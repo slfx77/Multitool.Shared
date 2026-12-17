@@ -83,10 +83,21 @@ public sealed class BoundedLruCache<TKey, TValue> where TKey : notnull
         var size = Math.Max(1, _sizeOf(value));
         lock (_gate)
         {
-            if (_entries.TryGetValue(key, out var existing)) Remove(existing);
-            if (size > _maximumBytes) return false;
+            if (_entries.TryGetValue(key, out var existing))
+            {
+                Remove(existing);
+            }
+
+            if (size > _maximumBytes)
+            {
+                return false;
+            }
+
             while (_order.Last is { } last && (_count >= _maximumEntries || _bytes > _maximumBytes - size))
+            {
                 Remove(last);
+            }
+
             var node = _order.AddFirst(new Entry(key, value, size));
             _entries.Add(key, node);
             _bytes += size;
@@ -104,7 +115,11 @@ public sealed class BoundedLruCache<TKey, TValue> where TKey : notnull
         lock (_gate)
         {
             var before = _bytes;
-            while (_order.Last is { } last && _bytes > targetBytes) Remove(last);
+            while (_order.Last is { } last && _bytes > targetBytes)
+            {
+                Remove(last);
+            }
+
             return before - _bytes;
         }
     }

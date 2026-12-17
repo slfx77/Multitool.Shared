@@ -1,0 +1,513 @@
+{
+  "schema": 1,
+  "date": "2026-10-09",
+  "component": "NMT exact Shared visibility/layer/cache adoption",
+  "applicationCheckpoint": "014df3679088b118e7dee8b5a217bd7ce03edd2c",
+  "previousSharedPin": "09f6610ca10afb936c926e3ad578a0fbe92de201",
+  "sharedPin": "087390b95dcffdf6a6749e1780a4e48d6db4c88c",
+  "sources": {
+    "applicationHead": "5cb793589f149ecd1f91afdc703f6ea553b1108d",
+    "sharedHead": "087390b95dcffdf6a6749e1780a4e48d6db4c88c",
+    "sources": [
+      {
+        "path": "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "sha256": "989243709cc44cde2a8ab1a2847bd4326169bf84a71295777656efa06cd156bb"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+        "sha256": "6ad931ca895556887fed9ad40a1cc62e3d01b958411cef7940eeaded756e387a"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/NativeLevelPreview.cs",
+        "sha256": "48982e8204fd68db073ae71e94a9ce43ede3c686801e794795e8bf6ad52f69fb"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmWorldDocumentSource.cs",
+        "sha256": "130ae689645ae3acd47eda90ce158e68e9f7e20b638e4108723709de090f2541"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Resources/en-US.json",
+        "sha256": "199350814483c6cef8986d84832cd79386b9b3a858699bb5db0ee31fee7040da"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Worlds/WorldSceneLayerLowering.cs",
+        "sha256": "f2c22eaee3d5dc1287c19c7cc58f7df8c02e41ba1116ecd688a015168ce95854"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Worlds/WorldSceneLoweredLayerSet.cs",
+        "sha256": "4dbcd6c59974a953e73268b655bfd0e82cc637415c8603bd0380fa22fc71a7d2"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneThumbnailIdentity.cs",
+        "sha256": "81080def3a1c9ab3401e80573edb9990b030034269b21d1fda005d4b36174966"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+        "sha256": "59928262a8045af88f1a36993c5621d73d4bf460c7fa94b65f3527abc47312b1"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/NativeWorldScenePresenter.cs",
+        "sha256": "f14721357de05d5d32746d232c5a45f82a05ad64a4d093905ff3311e311bc7f7"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneModelComposer.cs",
+        "sha256": "c8399f857645339f8487e3f27ae2e7308b898b8a90490372865a8e9c9e0ed230"
+      }
+    ],
+    "scope": "Current dirty consumer and exact clean Shared pin; clean-recursive acceptance remains open"
+  },
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "bytes": 33223168,
+      "sha256": "ff403baa511f58dbca6dbf65d2581e23305b1cdf2a1ca061538583c5b9905eab"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "bytes": 2645504,
+      "sha256": "bf46c19dc8e489eda5bff590a2fbd14684c6255bcf2ae71724f8d0890dd79b78"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "bytes": 1494528,
+      "sha256": "b96575eb8008373a9e8d2398058c6b7fab847c9f82efa3822468801d76a14d26"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "bytes": 1049600,
+      "sha256": "1c82077150c8cba3ae58aef3c7a54abe2836bf8bad855d374b975b12760bd608"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "bytes": 594944,
+      "sha256": "1b0e32ef78c043962b3419136baa71de736b606a200dd633e5a8a390ce8712ea"
+    }
+  ],
+  "fixtures": {
+    "schema": 1,
+    "scope": "NMT native placed-scene compatibility after exact Shared pin adoption",
+    "expectedSharedPinPrefix": "087390b95dcffdf6a6749e1780a4e48d6db4c88c",
+    "previousSharedPinPrefix": "09f6610c",
+    "source": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend",
+    "referenceReceipt": "C:\\dev\\Multitool\\Multitool.Shared\\docs\\validation\\nmt-native-ranked-ddm-20261009.json",
+    "inputs": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\earth.DDM",
+        "sha256": "6a1b6889692df614278dbc5005b72a72a51b4a5e801b6df88c666d25caf9e9d8",
+        "bytes": 14122
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\earth.DDX",
+        "sha256": "28690224bd78dcfbb125bc07d85fcf7120dfc81a46eeab608623aa1bef28751c",
+        "bytes": 266368
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\earth.psx",
+        "sha256": "6fcad8439f7bce80145c0edf6df98c87bad89b6d902925d903bb7b3247922cf7",
+        "bytes": 16036
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\xbcontrl.DDM",
+        "sha256": "a83951cc7e5fdc400889766ea368b8588a53d743fbe25c99909ca8bcd8703227",
+        "bytes": 73138
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\xbcontrl.DDX",
+        "sha256": "92664fc5e84fdb5fbc3867ed4b53e9d4154ccd1b45ddca2ea1648f8641eb4851",
+        "bytes": 266616
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\xbcontrl.PSX",
+        "sha256": "af4a3dad18bb472087768c15bb0ddb614e8a08636eae876dcd57cffee2da7b3e",
+        "bytes": 74092
+      }
+    ],
+    "models": {
+      "stem": "xbcontrl",
+      "name": "xbcontrl.DDM",
+      "mode": "Orbit",
+      "panel": "SettingsPanelItem"
+    },
+    "maps": {
+      "stem": "earth",
+      "name": "earth.DDM",
+      "mode": "Fly",
+      "panel": "DisplayPanelItem"
+    },
+    "captureCount": 2,
+    "captureBudgetBytesEach": 2097152,
+    "exports": 0,
+    "inputCopies": 0,
+    "presentationProof": "Actual visible NativeSceneView plus successful native camera mode commands, accepted only for a current presented source; screenshots require visual review",
+    "limitations": [
+      "Both originals are props, not verified semantic levels or game-world fidelity",
+      "No engine comparison, animation/export qualification, pointer picking, or exact request-generation probe"
+    ],
+    "restoration": "Each browser's original persistent List/Thumbnail preference restored in finally; theme/language never changed; session-only panels end with normal close"
+  },
+  "builds": {
+    "portable": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 245.732
+    },
+    "windows": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 271.032
+    }
+  },
+  "diagnostics": {
+    "scope": "Shared pinned production delta 09f6610c..087390b9; no NMT source edits",
+    "builds": {
+      "portable": {
+        "summary": {
+          "warning": 1364,
+          "error": 0
+        },
+        "distinctChangedFileFindings": [],
+        "distinctAddedOrChangedLineFindings": []
+      },
+      "windows": {
+        "summary": {
+          "warning": 988,
+          "error": 0
+        },
+        "distinctChangedFileFindings": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneRenderer.cs(164,9): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneRenderer.cs(165,9): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneRenderer.cs(214,13): warning S3877: Remove this 'throw' statement. [C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneRenderer.cs(714,13): warning S6640: Avoid using this unsafe code block. [C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]"
+        ],
+        "distinctAddedOrChangedLineFindings": []
+      }
+    }
+  },
+  "focusedTests": {
+    "passed": 95,
+    "failed": 0,
+    "execution": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshScanSlicingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmThumbnailCompositionTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmPlacedNativePreviewTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmRankedWorldAdapterTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmWorldDocumentSourceTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmNativePreviewAdapterTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshLevelPolicyTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmObservedSourceParserTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshThumbnailIdentitySourceTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Psx.PsxLayoutFileTests"
+      ],
+      "exitCode": 0,
+      "seconds": 8.748
+    }
+  },
+  "cacheRevision": {
+    "commit": "087390b9",
+    "revision": 8,
+    "existingIdentityTestsPassed": 41,
+    "fullBuildWarnings": 483,
+    "fullBuildErrors": 0
+  },
+  "gui": {
+    "passed": 6,
+    "failed": 0,
+    "checks": [
+      {
+        "name": "Exact owned candidate launch and unchanged original references",
+        "status": "PASS"
+      },
+      {
+        "name": "Models presents original controller with Shared native controls and Orbit",
+        "status": "PASS"
+      },
+      {
+        "name": "Native Models selection and Orbit survive navigation",
+        "status": "PASS"
+      },
+      {
+        "name": "Maps presents original Earth through Shared placed-scene routing with Fly",
+        "status": "PASS"
+      },
+      {
+        "name": "Refreshing the same original source replaces its snapshot and re-admits native Fly presentation",
+        "status": "PASS"
+      },
+      {
+        "name": "Restore persistent browser modes without theme, language or export changes",
+        "status": "PASS"
+      }
+    ],
+    "observations": [
+      {
+        "stem": "xbcontrl",
+        "source": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend",
+        "viewport": {
+          "type": "Group",
+          "name": "3D scene. Drag to turn the camera, use the movement keys to move, and click to inspect an object.",
+          "automationId": "WorldScene.Viewport",
+          "className": "NativeSceneView",
+          "isEnabled": true,
+          "isOffscreen": false,
+          "x": 966,
+          "y": 173,
+          "width": 282,
+          "height": 628,
+          "selector": "WorldScene.Viewport",
+          "isInvokable": false
+        },
+        "cameraId": "SceneCamera.Mode.Orbit",
+        "filename": "xbcontrl.DDM",
+        "proof": "Actual native mode transitions accepted for current presented input; visual frame review remains required"
+      },
+      {
+        "stem": "xbcontrl",
+        "source": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend",
+        "viewport": {
+          "type": "Group",
+          "name": "3D scene. Drag to turn the camera, use the movement keys to move, and click to inspect an object.",
+          "automationId": "WorldScene.Viewport",
+          "className": "NativeSceneView",
+          "isEnabled": true,
+          "isOffscreen": false,
+          "x": 966,
+          "y": 173,
+          "width": 282,
+          "height": 648,
+          "selector": "WorldScene.Viewport",
+          "isInvokable": false
+        },
+        "cameraId": "SceneCamera.Mode.Orbit",
+        "filename": "xbcontrl.DDM",
+        "proof": "Actual native mode transitions accepted for current presented input; visual frame review remains required"
+      },
+      {
+        "stem": "earth",
+        "source": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend",
+        "viewport": {
+          "type": "Group",
+          "name": "3D scene. Drag to turn the camera, use the movement keys to move, and click to inspect an object.",
+          "automationId": "WorldScene.Viewport",
+          "className": "NativeSceneView",
+          "isEnabled": true,
+          "isOffscreen": false,
+          "x": 977,
+          "y": 219,
+          "width": 300,
+          "height": 611,
+          "selector": "WorldScene.Viewport",
+          "isInvokable": false
+        },
+        "cameraId": "SceneCamera.Mode.Fly",
+        "filename": "earth.DDM",
+        "proof": "Actual native mode transitions accepted for current presented input; visual frame review remains required"
+      },
+      {
+        "stem": "earth",
+        "source": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend",
+        "viewport": {
+          "type": "Group",
+          "name": "3D scene. Drag to turn the camera, use the movement keys to move, and click to inspect an object.",
+          "automationId": "WorldScene.Viewport",
+          "className": "NativeSceneView",
+          "isEnabled": true,
+          "isOffscreen": false,
+          "x": 977,
+          "y": 219,
+          "width": 300,
+          "height": 591,
+          "selector": "WorldScene.Viewport",
+          "isInvokable": false
+        },
+        "cameraId": "SceneCamera.Mode.Fly",
+        "filename": "earth.DDM",
+        "proof": "Actual native mode transitions accepted for current presented input; visual frame review remains required"
+      }
+    ],
+    "exit": {
+      "stderrBytes": 0,
+      "exited": "2026-10-09T07:52:03.3469348-05:00",
+      "exitCode": 0,
+      "pid": 12444
+    },
+    "retirement": {
+      "checksPassed": true,
+      "preferencesRestored": true,
+      "normalClose": true,
+      "visualReview": "Root must inspect both actual captures",
+      "semantics": "Placed-scene routing; no game-world fidelity claim",
+      "inputs": [
+        {
+          "exclusiveRead": true,
+          "unchanged": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\earth.DDM"
+        },
+        {
+          "exclusiveRead": true,
+          "unchanged": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\earth.DDX"
+        },
+        {
+          "exclusiveRead": true,
+          "unchanged": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\earth.psx"
+        },
+        {
+          "exclusiveRead": true,
+          "unchanged": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\xbcontrl.DDM"
+        },
+        {
+          "exclusiveRead": true,
+          "unchanged": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\xbcontrl.DDX"
+        },
+        {
+          "exclusiveRead": true,
+          "unchanged": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\frontend\\xbcontrl.PSX"
+        }
+      ]
+    },
+    "captures": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\shared-adoption-20261009\\models-controller.png",
+        "bytes": 163853,
+        "sha256": "1f9b284848ca7b0bdbff599e22c34bd4f8ec14aa3c6dd48692f85e6e24471a3f",
+        "reviewed": true,
+        "kind": "Actual NMT native GUI; not exported-file or engine comparison"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\shared-adoption-20261009\\maps-earth.png",
+        "bytes": 166865,
+        "sha256": "7498ac69bf5659c37f0b5580a2bbe8ff7023d503fcd39ea2db901df1bf6dbdd7",
+        "reviewed": true,
+        "kind": "Actual NMT native GUI; not exported-file or engine comparison"
+      }
+    ],
+    "visualReview": "Both frames contain the original textured geometry; native controls and rounded panels are visible.",
+    "earlierAttempts": [
+      [
+        {
+          "name": "Exact owned candidate launch and unchanged original references",
+          "status": "PASS"
+        },
+        {
+          "status": "FAIL",
+          "detail": "Expected one visible native 'SceneCamera.Mode'.",
+          "name": "Models presents original controller with Shared native controls and Orbit"
+        },
+        {
+          "name": "Restore persistent browser modes without theme, language or export changes",
+          "status": "PASS"
+        }
+      ],
+      [
+        {
+          "name": "Exact owned candidate launch and unchanged original references",
+          "status": "PASS"
+        },
+        {
+          "name": "Models presents original controller with Shared native controls and Orbit",
+          "status": "FAIL",
+          "detail": "Ambiguous visible native 'SceneCamera.Mode'."
+        },
+        {
+          "name": "Restore persistent browser modes without theme, language or export changes",
+          "status": "PASS"
+        }
+      ]
+    ],
+    "harnessRepairs": "Two bounded lookup repairs; final attempt waits for one settled native identity through popup/layout transitions. No application fix or repeated build."
+  },
+  "storage": {
+    "logCompression": [
+      {
+        "source": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\shared-adoption-20261009\\portable.log",
+        "gzip": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\shared-adoption-20261009\\portable.log.gz",
+        "originalBytes": 1037036,
+        "gzipBytes": 40651,
+        "originalSha256": "3d9bae16420dd183a7531a2879d629cdf35f25a6b8b6f30aaa90214272a9c000",
+        "decodedSha256": "3d9bae16420dd183a7531a2879d629cdf35f25a6b8b6f30aaa90214272a9c000",
+        "gzipSha256": "684b4722f20896a8320d45b0219380a38d525dcd1cbee6d2512e7f71accff75e"
+      },
+      {
+        "source": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\shared-adoption-20261009\\windows.log",
+        "gzip": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\shared-adoption-20261009\\windows.log.gz",
+        "originalBytes": 697497,
+        "gzipBytes": 34217,
+        "originalSha256": "9c1f0442d55a12c6a2562d26dc9382aebf60a675a253fe692fd62cc99604bcf3",
+        "decodedSha256": "9c1f0442d55a12c6a2562d26dc9382aebf60a675a253fe692fd62cc99604bcf3",
+        "gzipSha256": "a5c757efd87cc37a78ab98363b89782bb99fdf51f621ab0069dd636b98210c90"
+      },
+      {
+        "source": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\rest-visibility-20261009\\thumbnail-build.log",
+        "gzip": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\rest-visibility-20261009\\thumbnail-build.log.gz",
+        "originalBytes": 284200,
+        "gzipBytes": 17676,
+        "originalSha256": "ec05d55dd817ad8315ec72e18c333be451c11851fd2d38bd5dda674c6942a465",
+        "decodedSha256": "ec05d55dd817ad8315ec72e18c333be451c11851fd2d38bd5dda674c6942a465",
+        "gzipSha256": "36500ee7b5c69b4e68789213f70489647949d88de9119e30702ba3d01ddc34f5"
+      }
+    ],
+    "payloadOrCorpusCopies": 0,
+    "disposableExports": 0,
+    "localEvidenceBytes": 611276
+  },
+  "remaining": [
+    "Inherited dirty application source is preserved; no clean-recursive or full application checkpoint claim.",
+    "Maps uses existing coarse placed-DDM eligibility. Controller and Earth are frontend props, not semantic game levels.",
+    "No engine, geometry/material fidelity, animated export, picking/source reveal, or direct source-generation telemetry qualification.",
+    "Archive live-language acceptance, buffered decoder/conversion paths, platform publishes, diagnostic remediation and all broader M1-M6/TB1-TB6 obligations remain open."
+  ]
+}

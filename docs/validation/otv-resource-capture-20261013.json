@@ -1,0 +1,87 @@
+{
+  "component": "OTV compact PE/NE resource capture",
+  "date": "2026-10-13",
+  "checkpoint": "ff0d4a3dfac97daed5fca72cc38252e2127dac75",
+  "base": "2bfdea65041a5d9ddf312b97e178b06855b35986",
+  "shared_pin": "bb4f49dd6c0ca9631eba6629595fa6deda9e51f4",
+  "implementation": "PE/NE metadata uses Shared bounded borrowed readers. ResourcePayloadStore retains merged resource ranges only: <=1 MiB payload memory or Shared bounded delete-on-close snapshot with 64 KiB copy buffer. Original files close before publication; resource bytes survive original path overwrite/deletion. Per-resource arrays remain.",
+  "source_sha256": {
+    "src/OregonTrailViewer/Core/PeResources.cs": "9ad3b890f97c840a9d406b7792ebea23379ff6f372d92d3de70f0705d5d5d277",
+    "src/OregonTrailViewer/Core/NeResources.cs": "a12977c804acbc997d9db7614643cd854a4d124db2add5430cfedda394132440",
+    "src/OregonTrailViewer/Core/ResourcePayloadStore.cs": "12ded724543553b32cbf4371d722a0994622b6eca338a6a63178575c59ad1df3",
+    "src/OregonTrailViewer/Core/ResourceContainer.cs": "d637a63a5a88d2ec997658b2a01455447d56dcde6653e76a00641b45a04514a4",
+    "tests/OregonTrailViewer.Tests/Core/ResourceCaptureTests.cs": "3e0bf1f54b15600adc73e7dd6525fbf97b8d262c6e4b60e13b59c762bdb15c52",
+    "tests/OregonTrailViewer.Tests/Core/ResourceCaptureTestStream.cs": "fc81ffafa73aa09f554528c59d542c4f8713777e15decea4c7ffd672841ea8c9",
+    "docs/foundation-resource-capture-20261013.md": "14564b5d02b9ba9dddbaf30c983df48f691450fa83755f3f6be0f3027dd4e76b"
+  },
+  "payload_sha256": {
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": "4bed930406a7e258ee58864afd6a25b4fb2b72eff5570a183803d8e29c32710f",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": "a7064976ac60a2eee8a67b20edf7de7c4a8bedc512407b18f9030e7cb9fdf7d5",
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": "c8921d0350716bbc66fae64b4947a267b6b4baffe8a1c4921f118abe1fc6f8e4"
+  },
+  "committed_source_matches_qualified_source": true,
+  "validation": {
+    "profile": "Release/Full, isolated, locked existing graph; actual Windows and portable consumers; no GUI launch",
+    "windows": {
+      "warnings": 21,
+      "errors": 0,
+      "seconds": 57.11
+    },
+    "portable_initial": {
+      "warnings": 10,
+      "errors": 0,
+      "seconds": 18.31,
+      "introduced": "One CS9124 test-helper capture and three xUnit1051 token omissions; repaired in tests only. Initial 45 cases passed."
+    },
+    "portable_final": {
+      "warnings": 6,
+      "errors": 0,
+      "seconds": 10.93
+    },
+    "focused": {
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "new_cases": 6,
+      "receipt": "TestOutput/otv-resource-capture-20261013/focused-final.ctrf.json",
+      "sha256": "edb26e0e049ab01295c6c6b4f3c5a441f2d4a5343fd45111c024ab85a8ba407e"
+    },
+    "review": "No introduced source/lifetime/layering/call-site findings. Existing consumers dispose modules including scanner failure paths. Original tests unchanged; production source unchanged after Windows build. Existing ImageSharp/Win2D/test diagnostic debt remains."
+  },
+  "bounded_read_evidence": {
+    "fixture": "In-memory sparse logical 8 GiB inputs; no giant disk fixture or payload copy",
+    "pe32_and_pe32plus": "Resource section at 1 GiB; <=64 KiB actual reads and requests; named, neutral and other language bytes exact; fragmented reads; original cursor/open state retained.",
+    "ne": "<=4 KiB reads; exact padded bytes; valid truncated prefix survives while full overrun still fails.",
+    "capture": "Overlap/duplicates total 15 bytes; original mutation and returned-array mutation cannot alter capture. >1 MiB case proves exact retained bytes with bounded requests and independent disposal; premature EOF restores borrowed input cursor/ownership."
+  },
+  "logs": {
+    "windows.log": {
+      "path": "TestOutput/otv-resource-capture-20261013/windows.log.gz",
+      "bytes": 198624,
+      "sha256": "74bdc6679f283b142e5896f49d5ff5dd55ec6287b502bc15c5f29c14ba0f2959",
+      "gzip_bytes": 16783,
+      "gzip_sha256": "ee9b90b7003e4f739e73e36a7ab655cbd8d49d566afa7eb7b97a277904d9f479"
+    },
+    "portable.log": {
+      "path": "TestOutput/otv-resource-capture-20261013/portable.log.gz",
+      "bytes": 76622,
+      "sha256": "32e0d0f2c497668e84bc45c8a730edf7f56f9416b954cc0eb0cc769d3ac08ea9",
+      "gzip_bytes": 6316,
+      "gzip_sha256": "00cbddc1d4702c6696f7baecf65480c53e68a3137b4222a9d34fbf6ddc7314a4"
+    },
+    "portable-final.log": {
+      "path": "TestOutput/otv-resource-capture-20261013/portable-final.log.gz",
+      "bytes": 43900,
+      "sha256": "693ce49d10faf6e3192d5f7cea727e71bb5ff738f19202bbfdc96390da0a821c",
+      "gzip_bytes": 4799,
+      "gzip_sha256": "609ae813974c2eb442d796eca2250e200ebc25a994bc0af4dc435485e58e097a"
+    }
+  },
+  "remaining": [
+    "Full-resource and decoder/render arrays remain; this is not whole-application bounded-memory acceptance.",
+    "Capture is synchronous; public cancellation and stream-returning resource APIs remain follow-up work.",
+    "Large captures use temporary storage proportional to readable indexed resource union; metadata grows with resource count/names.",
+    "Native workflow acceptance, real-game performance, quality, platform and release gates remain open."
+  ],
+  "handoff": "OTWINRe/docs/foundation-resource-capture-20261013.md"
+}

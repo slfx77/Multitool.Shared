@@ -6,7 +6,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.Media.Tests;
 
-/// <summary>Checks complete paired publication through exact source identities and independently expected positions and normals.</summary>
+/// <summary>
+///     Checks complete paired publication through exact source identities and independently expected positions and
+///     normals.
+/// </summary>
 public sealed class SceneSampleTests
 {
     /// <summary>Allocation does not expose a pose without normals or invent an initial sample revision.</summary>
@@ -29,11 +32,15 @@ public sealed class SceneSampleTests
         Assert.Same(sample.Pose.Instances, sample.Normals.Instances);
     }
 
-    /// <summary>Alternating private pairs have equal local versions while the public revision uniquely identifies each complete sample.</summary>
+    /// <summary>
+    ///     Alternating private pairs have equal local versions while the public revision uniquely identifies each
+    ///     complete sample.
+    /// </summary>
     [Fact]
     public void RevisionDoesNotAliasAlternatingPairVersions()
     {
-        var evaluator = new SceneSampleEvaluator(SceneSampleTestScenes.Animated(), cancellationToken: TestContext.Current.CancellationToken);
+        var evaluator = new SceneSampleEvaluator(SceneSampleTestScenes.Animated(),
+            cancellationToken: TestContext.Current.CancellationToken);
         var sample = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
         evaluator.EvaluateClip(sample, 0, 0, TestContext.Current.CancellationToken);
         var firstPose = sample.Pose;
@@ -58,11 +65,15 @@ public sealed class SceneSampleTests
         Assert.Null(sample.Normals.AuthoredDurationSeconds);
     }
 
-    /// <summary>A finite authored scale that overflows actual deformation preserves every borrowed active value, then permits recovery.</summary>
+    /// <summary>
+    ///     A finite authored scale that overflows actual deformation preserves every borrowed active value, then permits
+    ///     recovery.
+    /// </summary>
     [Fact]
     public void ArithmeticFailurePreservesTheCompleteActivePair()
     {
-        var evaluator = new SceneSampleEvaluator(SceneSampleTestScenes.Animated(), cancellationToken: TestContext.Current.CancellationToken);
+        var evaluator = new SceneSampleEvaluator(SceneSampleTestScenes.Animated(),
+            cancellationToken: TestContext.Current.CancellationToken);
         var sample = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
         evaluator.EvaluateRest(sample, TestContext.Current.CancellationToken);
         var pose = sample.Pose;
@@ -70,7 +81,8 @@ public sealed class SceneSampleTests
         var positions = pose.GetWorldPositions(0);
         var directions = normals.GetWorldNormals(0);
         var diagnostic = normals.GetDiagnostic(0);
-        Assert.Throws<ArithmeticException>(() => evaluator.EvaluateClip(sample, 1, 1, TestContext.Current.CancellationToken));
+        Assert.Throws<ArithmeticException>(() =>
+            evaluator.EvaluateClip(sample, 1, 1, TestContext.Current.CancellationToken));
         Assert.Equal(1, sample.Revision);
         Assert.Same(pose, sample.Pose);
         Assert.Same(normals, sample.Normals);
@@ -85,11 +97,15 @@ public sealed class SceneSampleTests
         Assert.Equal(-Vector3.UnitX, sample.Normals.GetWorldNormals(0).Span[1]);
     }
 
-    /// <summary>Valid transient zero scale publishes positions and a normal diagnostic, then restores defined normals at a later absolute time.</summary>
+    /// <summary>
+    ///     Valid transient zero scale publishes positions and a normal diagnostic, then restores defined normals at a
+    ///     later absolute time.
+    /// </summary>
     [Fact]
     public void SingularNormalDiagnosticIsACompleteSuccessfulSample()
     {
-        var evaluator = new SceneSampleEvaluator(SceneSampleTestScenes.Animated(), cancellationToken: TestContext.Current.CancellationToken);
+        var evaluator = new SceneSampleEvaluator(SceneSampleTestScenes.Animated(),
+            cancellationToken: TestContext.Current.CancellationToken);
         var sample = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
         evaluator.EvaluateClip(sample, 0, 1, TestContext.Current.CancellationToken);
         Assert.Equal(1, sample.Revision);
@@ -104,7 +120,10 @@ public sealed class SceneSampleTests
         Assert.Equal(-Vector3.UnitX, sample.Normals.GetWorldNormals(0).Span[1]);
     }
 
-    /// <summary>Only the exact owner can write samples, and callers cannot mutate exposed components with newly constructed evaluators.</summary>
+    /// <summary>
+    ///     Only the exact owner can write samples, and callers cannot mutate exposed components with newly constructed
+    ///     evaluators.
+    /// </summary>
     [Fact]
     public void ExactOwnerAndPrivateComponentEvaluatorsPreventIndependentWrites()
     {
@@ -115,9 +134,12 @@ public sealed class SceneSampleTests
         evaluator.EvaluateRest(sample, TestContext.Current.CancellationToken);
         Assert.Throws<ArgumentException>(() => other.EvaluateRest(sample, TestContext.Current.CancellationToken));
         var externalPose = new ScenePoseEvaluator(source, TestContext.Current.CancellationToken);
-        var externalNormals = new SceneNormalEvaluator(source, cancellationToken: TestContext.Current.CancellationToken);
-        Assert.Throws<ArgumentException>(() => externalPose.EvaluateRest(sample.Pose, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentException>(() => externalNormals.Evaluate(sample.Pose, sample.Normals, TestContext.Current.CancellationToken));
+        var externalNormals =
+            new SceneNormalEvaluator(source, cancellationToken: TestContext.Current.CancellationToken);
+        Assert.Throws<ArgumentException>(() =>
+            externalPose.EvaluateRest(sample.Pose, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentException>(() =>
+            externalNormals.Evaluate(sample.Pose, sample.Normals, TestContext.Current.CancellationToken));
         Assert.Equal(1, sample.Revision);
         Assert.Equal(1, sample.Pose.Version);
         Assert.Equal(1, sample.Normals.Version);
@@ -128,10 +150,13 @@ public sealed class SceneSampleTests
     public void SceneAndInstanceIdentityRemainExactAcrossPairs()
     {
         var template = SceneSampleTestScenes.Animated();
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [0]), new SceneDefinition("same", [1])],
-            [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
-             new SceneNode("same", Matrix4x4.CreateTranslation(5, 0, 0), meshIndex: 0)],
-            template.Meshes, materials: template.Materials);
+        var source = new ModelDocument("fixture", "same",
+            [new SceneDefinition("same", [0]), new SceneDefinition("same", [1])],
+            [
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("same", Matrix4x4.CreateTranslation(5, 0, 0), meshIndex: 0)
+            ],
+            template.Meshes, template.Materials);
         var evaluator = new SceneSampleEvaluator(source, cancellationToken: TestContext.Current.CancellationToken);
         var sample = evaluator.CreateWorkspace(1, TestContext.Current.CancellationToken);
         for (var index = 0; index < 3; index++)
@@ -142,25 +167,37 @@ public sealed class SceneSampleTests
             Assert.Same(sample.Pose.Instances, sample.Normals.Instances);
             Assert.Equal(new Vector3(7, 0, 0), sample.Pose.GetWorldPositions(0).Span[1]);
         }
-        Assert.Throws<ArgumentOutOfRangeException>(() => evaluator.CreateWorkspace(2, TestContext.Current.CancellationToken));
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            evaluator.CreateWorkspace(2, TestContext.Current.CancellationToken));
     }
 
-    /// <summary>The combined limit counts both complete pairs, including the normal mask and reference payload but retaining existing header exclusions.</summary>
+    /// <summary>
+    ///     The combined limit counts both complete pairs, including the normal mask and reference payload but retaining
+    ///     existing header exclusions.
+    /// </summary>
     [Fact]
     public void BudgetReservesBothCompletePairs()
     {
-        var evaluator = new SceneSampleEvaluator(SceneSampleTestScenes.Animated(), cancellationToken: TestContext.Current.CancellationToken);
+        var evaluator = new SceneSampleEvaluator(SceneSampleTestScenes.Animated(),
+            cancellationToken: TestContext.Current.CancellationToken);
         // Per pose: two nodes' matrix slots for one node, one TRS slot per bank, three float3 vertices per bank.
         var poseBytes = 2L * (2 * 64 + Unsafe.SizeOf<SceneTrs>()) + 2 * 3 * 12;
+        // Each bank also retains two clip identities, five per-property weights and one node ownership byte.
+        poseBytes += 2L * (2 * Unsafe.SizeOf<SceneAnimationLayer>() + 5 * sizeof(double) + sizeof(byte));
         // Per normal workspace: three float3 pairs and reference bytes, two six-Int32 diagnostics, three outer references.
         var normalBytes = 3 * (2 * 12 + 1) + 2 * 24 + 3L * IntPtr.Size;
         var total = 2 * (poseBytes + normalBytes);
         var sample = evaluator.CreateWorkspace(0, total, TestContext.Current.CancellationToken);
         Assert.Equal(total, sample.BufferByteCount);
-        Assert.Equal(total, evaluator.CreateWorkspace(0, total + 1, TestContext.Current.CancellationToken).BufferByteCount);
-        Assert.Throws<InvalidOperationException>(() => evaluator.CreateWorkspace(0, total - 1, TestContext.Current.CancellationToken));
-        Assert.Throws<InvalidOperationException>(() => evaluator.CreateWorkspace(0, total / 2, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => evaluator.CreateWorkspace(0, -1, TestContext.Current.CancellationToken));
+        Assert.Equal(total,
+            evaluator.CreateWorkspace(0, total + 1, TestContext.Current.CancellationToken).BufferByteCount);
+        Assert.Throws<InvalidOperationException>(() =>
+            evaluator.CreateWorkspace(0, total - 1, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidOperationException>(() =>
+            evaluator.CreateWorkspace(0, total / 2, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            evaluator.CreateWorkspace(0, -1, TestContext.Current.CancellationToken));
     }
 
     /// <summary>Invalid clip inputs and precancellation cannot change the complete active result or consume a revision.</summary>
@@ -178,20 +215,27 @@ public sealed class SceneSampleTests
         Assert.Throws<OperationCanceledException>(() => evaluator.EvaluateRest(sample, canceled.Token));
         Assert.Throws<OperationCanceledException>(() => evaluator.EvaluateClip(sample, 0, 1, canceled.Token));
         Assert.Throws<OperationCanceledException>(() => evaluator.CreateWorkspace(0, canceled.Token));
-        Assert.Throws<OperationCanceledException>(() => new SceneSampleEvaluator(source, cancellationToken: canceled.Token));
-        Assert.Throws<ArgumentOutOfRangeException>(() => evaluator.EvaluateClip(sample, -1, 0, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => evaluator.EvaluateClip(sample, 0, float.NaN, TestContext.Current.CancellationToken));
-        Assert.Throws<ArgumentOutOfRangeException>(() => evaluator.EvaluateClip(sample, 0, -1, TestContext.Current.CancellationToken));
+        Assert.Throws<OperationCanceledException>(() =>
+            new SceneSampleEvaluator(source, cancellationToken: canceled.Token));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            evaluator.EvaluateClip(sample, -1, 0, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            evaluator.EvaluateClip(sample, 0, float.NaN, TestContext.Current.CancellationToken));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            evaluator.EvaluateClip(sample, 0, -1, TestContext.Current.CancellationToken));
         Assert.Same(pose, sample.Pose);
         Assert.Same(normals, sample.Normals);
         Assert.Equal(1, sample.Revision);
     }
 
-    /// <summary>Empty selected scenes still require and publish both complete metadata results, within an exact zero buffer budget.</summary>
+    /// <summary>
+    ///     Empty selected scenes still require and publish both complete metadata results, within an exact zero buffer
+    ///     budget.
+    /// </summary>
     [Fact]
     public void EmptyScenePublishesCoherentMetadata()
     {
-        var source = new SceneDocument("fixture", "empty", [new SceneDefinition("same", [])], [], []);
+        var source = new ModelDocument("fixture", "empty", [new SceneDefinition("same", [])], [], []);
         var evaluator = new SceneSampleEvaluator(source, cancellationToken: TestContext.Current.CancellationToken);
         var sample = evaluator.CreateWorkspace(0, 0, TestContext.Current.CancellationToken);
         evaluator.EvaluateRest(sample, TestContext.Current.CancellationToken);
@@ -220,16 +264,26 @@ public sealed class SceneSampleTests
             poses.EvaluateClip(pose, 0, index % 3, token);
             normals.Evaluate(pose, normal, token);
         }
-        for (var index = 0; index < 32; index++) evaluator.EvaluateClip(sample, 0, index % 3, token);
+
+        for (var index = 0; index < 32; index++)
+        {
+            evaluator.EvaluateClip(sample, 0, index % 3, token);
+        }
+
         var directBefore = GC.GetAllocatedBytesForCurrentThread();
         for (var index = 0; index < 100; index++)
         {
             poses.EvaluateClip(pose, 0, index % 3, token);
             normals.Evaluate(pose, normal, token);
         }
+
         var directBytes = GC.GetAllocatedBytesForCurrentThread() - directBefore;
         var before = GC.GetAllocatedBytesForCurrentThread();
-        for (var index = 0; index < 100; index++) evaluator.EvaluateClip(sample, 0, index % 3, token);
+        for (var index = 0; index < 100; index++)
+        {
+            evaluator.EvaluateClip(sample, 0, index % 3, token);
+        }
+
         Assert.Equal(directBytes, GC.GetAllocatedBytesForCurrentThread() - before);
         Assert.Equal(132, sample.Revision);
         Assert.Equal(sample.Pose.Version, sample.Normals.PoseVersion);

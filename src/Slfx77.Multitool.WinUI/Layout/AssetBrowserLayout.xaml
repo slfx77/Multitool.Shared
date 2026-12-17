@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- SPDX-License-Identifier: 0BSD -->
+<!-- Owned BMT adaptation; see NOTICE.md in this folder for source provenance. -->
+<UserControl
+    x:Class="Slfx77.Multitool.WinUI.Layout.AssetBrowserLayout"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:layout="using:Slfx77.Multitool.WinUI.Layout"
+    xmlns:images="using:Slfx77.Multitool.WinUI.Images"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="HighContrast"/>
+                <ResourceDictionary x:Key="Light"/>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="#71D2FF"/>
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#62C1EF"/>
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#54ACE0"/>
+                    <SolidColorBrush x:Key="HyperlinkButtonForeground" Color="#71D2FF"/>
+                    <SolidColorBrush x:Key="HyperlinkButtonForegroundPointerOver" Color="#98DEFF"/>
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#71D2FF"/>
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#71D2FF"/>
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillIndeterminate" Color="#71D2FF"/>
+                    <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeIndeterminate" Color="#71D2FF"/>
+                    <SolidColorBrush x:Key="ComboBoxBackground" Color="#363636"/>
+                    <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#5A5A5A"/>
+                    <SolidColorBrush x:Key="TextControlBackground" Color="#363636"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <DataTemplate x:Key="FileMark" x:DataType="images:ThumbnailTile">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <CheckBox IsChecked="{x:Bind IsChecked, Mode=TwoWay}" MinWidth="0" Width="24" Padding="0"
+                              AutomationProperties.AutomationId="Gallery.FileCheck"
+                              AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
+                              Visibility="{x:Bind CheckVisibility, Mode=OneWay}" />
+                    <FontIcon Glyph="{x:Bind NoArtworkGlyph, Mode=OneWay}" FontSize="15" />
+                </StackPanel>
+            </DataTemplate>
+            <DataTemplate x:Key="FolderRow" x:DataType="TreeViewNode">
+                <!-- Native presenter adds 8 DIP padding and 4 DIP margins. -->
+                <ContentPresenter Content="{x:Bind Content, Mode=OneWay}" MinHeight="23" VerticalContentAlignment="Center"
+                                  HorizontalContentAlignment="Stretch"/>
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <!--  BMT's Explore > Assets columns (AssetBrowserTab.xaml:51-77): the tree, the gallery and the preview, then the
+          page rail on the preview's outer edge, over a command strip. The side columns are Shared CollapsiblePanels;
+          PanelWidthClamp shrinks them toward their minima on a narrow window. Minima sum to 742 DIPs
+          (180 + 1 + 240 + 1 + 320). Ctrl+Shift+T / Ctrl+Shift+P toggle the side panes while focus is inside this grid;
+          an application adds its own shortcuts (Alt+Up, BMT's Ctrl+Shift+M) to the layout's KeyboardAccelerators with
+          ScopeOwner set to the layout, as BMT scopes them to its columns (AssetBrowserTab.xaml:60-66); without a
+          ScopeOwner an accelerator fires anywhere in the window.  -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <ContentPresenter x:Name="LocationHost" HorizontalContentAlignment="Stretch" />
+        <Grid x:Name="Columns" Grid.Row="1">
+            <Grid.KeyboardAccelerators>
+                <KeyboardAccelerator Key="T" Modifiers="Control,Shift" ScopeOwner="{x:Bind Columns}"
+                                     Invoked="ToggleTreePane_Invoked" />
+                <KeyboardAccelerator Key="P" Modifiers="Control,Shift" ScopeOwner="{x:Bind Columns}"
+                                     Invoked="TogglePreviewPane_Invoked" />
+            </Grid.KeyboardAccelerators>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="TreeColumn" Width="280" MinWidth="180" />
+                <ColumnDefinition x:Name="TreeGap" Width="1" />
+                <ColumnDefinition x:Name="GalleryColumn" Width="*" MinWidth="240" />
+                <ColumnDefinition Width="1" />
+                <ColumnDefinition x:Name="PreviewColumn" Width="420" MinWidth="320" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!--  Column 0: the tree, inside a Shared collapsible panel that supplies the card and the title.  -->
+            <layout:CollapsiblePanel x:Name="TreePane" SurfaceStyle="{StaticResource ExplorePaneStyle}" Grid.Row="0" Grid.Column="0"
+                                     PanelContent="{x:Bind TreeContent, Mode=OneWay}" />
+
+            <controls:GridSplitter x:Name="TreeSplitter" Grid.Row="0" Grid.Column="1"
+                                   Style="{StaticResource ExploreColumnSplitterStyle}" />
+
+            <!--  Column 2: the gallery card.  -->
+            <Border x:Name="GalleryCard" Grid.Row="0" Grid.Column="2" Style="{StaticResource ExploreCanvasStyle}">
+                <ContentPresenter Content="{x:Bind GalleryContent, Mode=OneWay}"
+                                  HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+            </Border>
+
+            <controls:GridSplitter x:Name="PreviewSplitter" Grid.Row="0" Grid.Column="3"
+                                   Style="{StaticResource ExploreInspectorSplitterStyle}" />
+
+            <!--  Column 4: the preview pane. Its heading names the open rail page unless the application supplies
+                  PreviewHeader. The Preview page sits in the upper row and the other pages in the lower row (BMT's
+                  AssetBrowserTab.xaml:421-425); one page fills the pane unless the application keeps Preview above the
+                  open page, as BMT shows the previewed movie above Extraction settings (rows * and 1.15*).  -->
+            <layout:CollapsiblePanel x:Name="PreviewPane" SurfaceStyle="{StaticResource ExplorePaneStyle}" Grid.Row="0" Grid.Column="4">
+                <layout:CollapsiblePanel.HeaderContent>
+                    <TextBlock x:Name="PageTitle" Margin="8,4" VerticalAlignment="Center"
+                               Style="{StaticResource BodyStrongTextBlockStyle}" />
+                </layout:CollapsiblePanel.HeaderContent>
+                <layout:CollapsiblePanel.PanelContent>
+                    <Grid x:Name="PageHost">
+                        <Grid.RowDefinitions>
+                            <RowDefinition x:Name="PreviewPageRow" Height="*" />
+                            <RowDefinition x:Name="OpenPageRow" Height="0" />
+                        </Grid.RowDefinitions>
+                        <ContentPresenter x:Name="PreviewPagePresenter" Grid.Row="0"
+                                          Content="{x:Bind PreviewContent, Mode=OneWay}"
+                                          HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                    </Grid>
+                </layout:CollapsiblePanel.PanelContent>
+            </layout:CollapsiblePanel>
+
+            <!--  Column 5: the page rail. While the preview pane is collapsed it takes the pane's strip column instead.  -->
+            <layout:PanelRail x:Name="Rail" Grid.Row="0" Grid.Column="5" />
+
+            <!--  Row 1 under columns 0-4: the application's commands (BMT: Select all, Select none, Extract selected).  -->
+            <ContentPresenter x:Name="BottomCommandsPresenter" Grid.Row="1" Grid.ColumnSpan="5" Margin="0,8,0,0"
+                              Visibility="Collapsed" Content="{x:Bind BottomCommands, Mode=OneWay}"
+                              HorizontalContentAlignment="Stretch" />
+        </Grid>
+    </Grid>
+</UserControl>

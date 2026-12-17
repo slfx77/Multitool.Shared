@@ -34,6 +34,7 @@ public sealed class NativeSceneViewSurfaceTests
             0.25f, true, null, 0);
     }
 
+    /// <summary>The default view-state value denotes an empty view.</summary>
     [Fact]
     public void AViewStateThatWasNeverSetIsEmptyRatherThanPresented()
     {
@@ -43,6 +44,7 @@ public sealed class NativeSceneViewSurfaceTests
         Assert.Equal(0, (int)NativeSceneViewState.Empty);
     }
 
+    /// <summary>All declared lifecycle states, including faulted and disposed, have distinct values.</summary>
     [Fact]
     public void TheTerminalStatesAreDistinctFromEveryOtherState()
     {
@@ -57,6 +59,7 @@ public sealed class NativeSceneViewSurfaceTests
         Assert.Equal(all.Length, all.Distinct().Count());
     }
 
+    /// <summary>Distinct click coordinates, snapshot, authorities and counters retain their correct property assignments.</summary>
     [Fact]
     public void EveryClickArgumentReachesItsOwnProperty()
     {
@@ -79,6 +82,7 @@ public sealed class NativeSceneViewSurfaceTests
         Assert.Equal(303L, args.Ordinal);
     }
 
+    /// <summary>Click arguments preserve distinct view and input authority references.</summary>
     [Fact]
     public void TheTwoAuthoritiesAreNotInterchangeable()
     {
@@ -94,6 +98,7 @@ public sealed class NativeSceneViewSurfaceTests
         Assert.Same(viewAuthority, args.ViewAuthority);
     }
 
+    /// <summary>Click arguments retain the exact snapshot and its request identity.</summary>
     [Fact]
     public void AClickCarriesTheSnapshotItWasRaisedWithRatherThanACopy()
     {
@@ -108,6 +113,7 @@ public sealed class NativeSceneViewSurfaceTests
         Assert.Equal(11L, args.Snapshot.RequestIdentity);
     }
 
+    /// <summary>A snapshot without explicit playback admission defaults to nonplayable and noncurrent with no loop interval.</summary>
     [Fact]
     public void ASnapshotThatWasNotAdmittedToPlayCannotPlay()
     {

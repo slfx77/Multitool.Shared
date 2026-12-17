@@ -1,0 +1,292 @@
+{
+  "date": "2026-10-06",
+  "scope": "Retain native local coefficients and exact source-world owners to compare hierarchy defects before independent parent interval widths accumulate.",
+  "baseCommit": "ffb8eca5d6dde7a99f7394d28d2de2d6d7cea64f",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmeticCertificate.cs",
+      "sha256": "a09fbe835c793ae164d19a625d1c3e0b3d07f083a7eb77aa7509a8c3f9409bad"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "sha256": "9db7f885938527ba611dd7c48bfc9d011ec4404188cda7ffc68a6f907aca4441"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2WorldPointImages.cs",
+      "sha256": "a324097b7866c519cbd9b5083293d8bb88132926efee9b9ca96c33a45f8b6b14"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinBindError.cs",
+      "sha256": "f61d71095fb1b59a5e8c2d589a0e874a4ed7e65e248d3d993dabaae6b101351f"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionCertificate.cs",
+      "sha256": "952f0ed5183f238e6e7f377e752cc751a92f8952623bcf6cf655d7fbe92eab2e"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2LocalDefectComparisonTests.cs",
+      "sha256": "9e5e2c090ba3515d269ad02259b35a5cbffcfd9dbb08eb11cbc94efedfa6d6a2"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2DestinationReferenceTests.cs",
+      "sha256": "1eaed2757628b1597a2ef052cc1e2d46b967d49b13fa0c30052130ed87a4cf67"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2ReferencePositionTests.cs",
+      "sha256": "3b09e1c1e42220fd9fe47a9b5e723f270abddbf1fed978e8f46751895400686e"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RestPositionTests.cs",
+      "sha256": "4ebe987c13ad687765268e80d5d32d483cef6b02e036d6611ea928bf654f8065"
+    }
+  ],
+  "builds": [
+    {
+      "log": "TestOutput/near-zero-position-20261006/local-defect-core-build1.log",
+      "profile": "Full Release net10.0 isolated serial",
+      "warnings": 762,
+      "errors": 0,
+      "elapsed": "00:01:40.66"
+    },
+    {
+      "log": "TestOutput/near-zero-position-20261006/local-defect-media-build1.log",
+      "profile": "Full Release net10.0 isolated serial",
+      "warnings": 451,
+      "errors": 0,
+      "elapsed": "00:00:59.15"
+    },
+    {
+      "log": "TestOutput/near-zero-position-20261006/local-defect-core-build2.log",
+      "profile": "Full Release net10.0 isolated serial",
+      "warnings": 314,
+      "errors": 0,
+      "elapsed": "00:00:33.53"
+    }
+  ],
+  "tests": [
+    {
+      "path": "TestOutput/near-zero-position-20261006/local-defect-core-2",
+      "run": {
+        "project": "Core",
+        "configuration": "Release",
+        "requiredAnalyzerProfile": "Full",
+        "targetFramework": "net10.0",
+        "executable": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.exe",
+        "startedUtc": "2026-10-07T04:52:48.7099448Z",
+        "finishedUtc": "2026-10-07T04:52:54.2950153Z",
+        "exitCode": 0,
+        "filters": [
+          "*SceneGranny2LocalDefectComparisonTests",
+          "*SceneGranny2DestinationReferenceTests",
+          "*SceneGranny2WorldPointBoundsTests",
+          "*SceneHierarchyPointComparisonTests",
+          "*SceneHierarchyOptionalPointComparisonTests",
+          "*SceneHierarchyPointCutTests",
+          "*SceneHierarchySignedLocalDefectTests",
+          "*SceneHierarchySignedDestinationCutTests",
+          "*SceneHierarchyDestinationPathTests",
+          "*SceneSkinBindComparisonTests",
+          "*SceneSkinBindCorrelationTests",
+          "*SceneSkinPositionCertificateTests",
+          "*SceneSkinPositionComparisonTests",
+          "*SceneGranny2ReferenceErrorTests"
+        ],
+        "arguments": [
+          "--parallel",
+          "none",
+          "--explicit",
+          "off",
+          "--filter-class",
+          "*SceneGranny2LocalDefectComparisonTests",
+          "*SceneGranny2DestinationReferenceTests",
+          "*SceneGranny2WorldPointBoundsTests",
+          "*SceneHierarchyPointComparisonTests",
+          "*SceneHierarchyOptionalPointComparisonTests",
+          "*SceneHierarchyPointCutTests",
+          "*SceneHierarchySignedLocalDefectTests",
+          "*SceneHierarchySignedDestinationCutTests",
+          "*SceneHierarchyDestinationPathTests",
+          "*SceneSkinBindComparisonTests",
+          "*SceneSkinBindCorrelationTests",
+          "*SceneSkinPositionCertificateTests",
+          "*SceneSkinPositionComparisonTests",
+          "*SceneGranny2ReferenceErrorTests",
+          "--timeout",
+          "120s",
+          "--report-junit",
+          "--report-junit-filename",
+          "tests.xml",
+          "--results-directory",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261006\\local-defect-core-2"
+        ],
+        "baseCommit": "ffb8eca5d6dde7a99f7394d28d2de2d6d7cea64f",
+        "sources": [
+          {
+            "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmeticCertificate.cs",
+            "sha256": "a09fbe835c793ae164d19a625d1c3e0b3d07f083a7eb77aa7509a8c3f9409bad"
+          },
+          {
+            "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+            "sha256": "9db7f885938527ba611dd7c48bfc9d011ec4404188cda7ffc68a6f907aca4441"
+          },
+          {
+            "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2WorldPointImages.cs",
+            "sha256": "a324097b7866c519cbd9b5083293d8bb88132926efee9b9ca96c33a45f8b6b14"
+          },
+          {
+            "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinBindError.cs",
+            "sha256": "f61d71095fb1b59a5e8c2d589a0e874a4ed7e65e248d3d993dabaae6b101351f"
+          },
+          {
+            "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionCertificate.cs",
+            "sha256": "952f0ed5183f238e6e7f377e752cc751a92f8952623bcf6cf655d7fbe92eab2e"
+          },
+          {
+            "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2LocalDefectComparisonTests.cs",
+            "sha256": "9e5e2c090ba3515d269ad02259b35a5cbffcfd9dbb08eb11cbc94efedfa6d6a2"
+          },
+          {
+            "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2DestinationReferenceTests.cs",
+            "sha256": "1eaed2757628b1597a2ef052cc1e2d46b967d49b13fa0c30052130ed87a4cf67"
+          },
+          {
+            "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2ReferencePositionTests.cs",
+            "sha256": "3b09e1c1e42220fd9fe47a9b5e723f270abddbf1fed978e8f46751895400686e"
+          },
+          {
+            "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RestPositionTests.cs",
+            "sha256": "4ebe987c13ad687765268e80d5d32d483cef6b02e036d6611ea928bf654f8065"
+          }
+        ],
+        "payload": [
+          {
+            "file": "Slfx77.Multitool.Core.dll",
+            "sha256": "6e177cda0213c3dd1a083cb3c4a94630ceb359bb773bbd2588b785a4b93af2bb"
+          },
+          {
+            "file": "Slfx77.Multitool.Media.dll",
+            "sha256": "fb9097c16b9f2ca7d9c8e6fddbbde313713b1f4e62ba05f3816f8e8c49817e85"
+          },
+          {
+            "file": "Slfx77.Multitool.Core.Tests.dll",
+            "sha256": "43e79481f7ce51ed28770a315d387e1f94ceecf1b328bfac8ed90d27ea795d18"
+          }
+        ]
+      },
+      "tests": 100,
+      "failures": 0,
+      "errors": 0,
+      "reportedSeconds": "2.363"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/local-defect-media-1",
+      "run": {
+        "project": "Media",
+        "configuration": "Release",
+        "requiredAnalyzerProfile": "Full",
+        "targetFramework": "net10.0",
+        "executable": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.exe",
+        "startedUtc": "2026-10-07T04:51:04.0697851Z",
+        "finishedUtc": "2026-10-07T04:51:10.1023175Z",
+        "exitCode": 0,
+        "filters": [
+          "*ModelGltfHierarchyProgressTests",
+          "*ModelGltfGranny2ReferencePositionTests",
+          "*ModelGltfGranny2RestPositionTests",
+          "*ModelGltfSkinPositionFailureTests",
+          "*ModelGltfGranny2Static*"
+        ],
+        "arguments": [
+          "--parallel",
+          "none",
+          "--explicit",
+          "off",
+          "--filter-class",
+          "*ModelGltfHierarchyProgressTests",
+          "*ModelGltfGranny2ReferencePositionTests",
+          "*ModelGltfGranny2RestPositionTests",
+          "*ModelGltfSkinPositionFailureTests",
+          "*ModelGltfGranny2Static*",
+          "--timeout",
+          "120s",
+          "--report-junit",
+          "--report-junit-filename",
+          "tests.xml",
+          "--results-directory",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261006\\local-defect-media-1"
+        ],
+        "baseCommit": "ffb8eca5d6dde7a99f7394d28d2de2d6d7cea64f",
+        "sources": [
+          {
+            "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmeticCertificate.cs",
+            "sha256": "a09fbe835c793ae164d19a625d1c3e0b3d07f083a7eb77aa7509a8c3f9409bad"
+          },
+          {
+            "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+            "sha256": "9db7f885938527ba611dd7c48bfc9d011ec4404188cda7ffc68a6f907aca4441"
+          },
+          {
+            "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2WorldPointImages.cs",
+            "sha256": "a324097b7866c519cbd9b5083293d8bb88132926efee9b9ca96c33a45f8b6b14"
+          },
+          {
+            "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinBindError.cs",
+            "sha256": "f61d71095fb1b59a5e8c2d589a0e874a4ed7e65e248d3d993dabaae6b101351f"
+          },
+          {
+            "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionCertificate.cs",
+            "sha256": "952f0ed5183f238e6e7f377e752cc751a92f8952623bcf6cf655d7fbe92eab2e"
+          },
+          {
+            "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2LocalDefectComparisonTests.cs",
+            "sha256": "9e5e2c090ba3515d269ad02259b35a5cbffcfd9dbb08eb11cbc94efedfa6d6a2"
+          },
+          {
+            "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2DestinationReferenceTests.cs",
+            "sha256": "1eaed2757628b1597a2ef052cc1e2d46b967d49b13fa0c30052130ed87a4cf67"
+          },
+          {
+            "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2ReferencePositionTests.cs",
+            "sha256": "3b09e1c1e42220fd9fe47a9b5e723f270abddbf1fed978e8f46751895400686e"
+          },
+          {
+            "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RestPositionTests.cs",
+            "sha256": "4ebe987c13ad687765268e80d5d32d483cef6b02e036d6611ea928bf654f8065"
+          }
+        ],
+        "payload": [
+          {
+            "file": "Slfx77.Multitool.Core.dll",
+            "sha256": "6e177cda0213c3dd1a083cb3c4a94630ceb359bb773bbd2588b785a4b93af2bb"
+          },
+          {
+            "file": "Slfx77.Multitool.Media.dll",
+            "sha256": "fb9097c16b9f2ca7d9c8e6fddbbde313713b1f4e62ba05f3816f8e8c49817e85"
+          },
+          {
+            "file": "Slfx77.Multitool.Media.Tests.dll",
+            "sha256": "4f649dcd5e3378f13d259b68ac26caddca4f413460aef7070d20d91fa10f4dc9"
+          }
+        ]
+      },
+      "tests": 40,
+      "failures": 0,
+      "errors": 0,
+      "reportedSeconds": "3.033"
+    }
+  ],
+  "earlier": "Initial Core build introduced two exact-homogeneous S1244 diagnostics and two test style diagnostics; its 100 focused tests passed. Final source uses a narrow exact-proof suppression, helper rename, and original-cut snapshot. No arithmetic or correctness assertion changed.",
+  "review": [
+    "Original complete destination proof remains mandatory. New query can only publish smaller complete finite bounds after cancellation checks.",
+    "Retains actual SSE basis, stored translation, native operation order and world roundoff. No exact-unit substitution or x87/SSE replacement.",
+    "Exact source-world/output owners and parent correspondence required; unsupported native edges stop at previously complete cuts.",
+    "Fixed scratch, no per-vertex cache or recursion; at most 256 ancestors. Additional traversal prepaid on cache hits and misses.",
+    "Real destination displacement, mixed translation/SSE Pc24/Pc53 samples, ownership failures, cancellation and depth/work limits checked."
+  ],
+  "limitations": [
+    "Focused Core/Media validation only; no new actual Reporter conversion, saved-file fidelity, performance or consumer acceptance.",
+    "Previous Reporter 311a82f7 still declined all twelve windows: deepest bound .0005790903328431947 exceeds unchanged .0005.",
+    "Accepted AWE pin remains 703e34e6; working consumer remains 311a82f7. BMT S1 files/pins and peer dirt untouched.",
+    "No full export retry, tolerance/budget relaxation, WSL, backup, payload copy or publication."
+  ]
+}

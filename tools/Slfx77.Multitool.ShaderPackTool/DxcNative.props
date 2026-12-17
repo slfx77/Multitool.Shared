@@ -1,0 +1,21 @@
+<Project>
+  <!--
+    DXC for shader model 6 entries (RC2), imported by the pack tool and by the Direct3D12 tests that link its
+    DxcCompilation.cs. The package carries native binaries only: dxcompiler.dll and the validator dxil.dll, which signs
+    the DXIL Direct3D 12 accepts. Both are copied beside the assembly that loads them. The tool runs on the build
+    machine, so the binaries follow that machine's architecture. Nothing that ships references this file.
+  -->
+  <PropertyGroup>
+    <!-- DXC is called through its COM virtual tables. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <_MultitoolDxcArchitecture>x64</_MultitoolDxcArchitecture>
+    <_MultitoolDxcArchitecture Condition="'$([System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture)' == 'Arm64'">arm64</_MultitoolDxcArchitecture>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Direct3D.DXC" GeneratePathProperty="true" ExcludeAssets="all" />
+    <None Include="$(PkgMicrosoft_Direct3D_DXC)/build/native/bin/$(_MultitoolDxcArchitecture)/dxcompiler.dll" Link="dxcompiler.dll"
+          CopyToOutputDirectory="PreserveNewest" Visible="false" Condition="'$(PkgMicrosoft_Direct3D_DXC)' != ''" />
+    <None Include="$(PkgMicrosoft_Direct3D_DXC)/build/native/bin/$(_MultitoolDxcArchitecture)/dxil.dll" Link="dxil.dll"
+          CopyToOutputDirectory="PreserveNewest" Visible="false" Condition="'$(PkgMicrosoft_Direct3D_DXC)' != ''" />
+  </ItemGroup>
+</Project>

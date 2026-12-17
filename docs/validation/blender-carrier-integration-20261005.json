@@ -1,0 +1,66 @@
+{
+  "schema": "component-integration-v1",
+  "dateUtc": "2026-10-05T10:32:15.602280+00:00",
+  "component": "Blender bounded exact-source carriers",
+  "integratedCommits": [
+    "a28126f155094c8819ec17f2f5bf605e00c0402c",
+    "d8a48348b5d5b1310f8425abe0f8b5b721a17c72"
+  ],
+  "mergeCommit": "3b2a38f69f3caf38d86ca80e86915675d16d11ea",
+  "sourceCorrespondence": "All 19 committed file hashes and four referenced receipt hashes match the peer checkpoint. At merge, Blender/Core/Media.Processing sources, Blender tests, Python tools and build inputs match the tested bundle. Canonical differences are documents plus the independent Media GLB weight guard outside this dependency graph. No new build or saved-file run is claimed.",
+  "peerCheckpoint": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\adopted-plan-20261005\\shared-coordination\\carrier-checkpoint-receipt.json",
+  "peerCheckpointSha256": "806049e88aa7b9c68d243d23937f8f84d89df6298846667890ef0da0de985173",
+  "peerSourceSnapshotSha256": "2f32c9e02d2b8b73b13f9c2b11ad93818c7035a471f3a473e4b2786a96f7af0c",
+  "peerValidation": {
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "runtimeWarnings": 103,
+    "testWarnings": 112,
+    "buildErrors": 0,
+    "receiptRoot": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\adopted-plan-20261005",
+    "results": {
+      "carrier-module-2": {
+        "receiptSha256": "862df8034556de5a062d53f48ee7b5aee2157055ae5b8ec1f45684a5cb9301ee",
+        "junitSha256": "4ff53e0d30f4d18878b934cf97b5d3ab3b98245e65b6659942660653554f7786",
+        "registered": 1480,
+        "executed": 1446,
+        "passed": 1446,
+        "excluded": 34,
+        "failures": 0
+      },
+      "carrier-saved-2": {
+        "receiptSha256": "5aeb226d8915b5541805eb6cd8ef189865f0403756419933b56c5fac7c9f9967",
+        "junitSha256": "d622c6208396fb97bbbde04013b33894298ed72a89394d99ab73a5f101644ba9",
+        "registered": 1,
+        "executed": 1,
+        "passed": 1,
+        "excluded": 0,
+        "failures": 0
+      }
+    },
+    "savedFile": "Separate Blender 5.1 explicit case: 23 saved/reopened corruptions and four literal controls. Synthetic exact source and native-resource occurrence checks, not complete shader/retail/renderer acceptance."
+  },
+  "followup": {
+    "commit": "0edb62dad2ed24f1a5a2ab5353d4db7d55a8979f",
+    "path": "tools/blender/readback.py",
+    "change": "Include expect_source_dump in the summary checked flag. Comparison and exit-code logic are unchanged.",
+    "validation": "Four actual argument-parser/helper scenarios passed: no expectations, source dump only, source package only, and zero-valued roughness. Full script syntax parsed; no Blender launched or output files written.",
+    "workingFileSha256": "601b1c9888ff7fcfc36eed2a2a04292faa49fb24030b9d0e91e5f1aa5a2ee0e1",
+    "callableReview": {
+      "callable": "_expectations_requested",
+      "sourceSha256": "1bfee0e5ddb45cf969e358cb72fa028afa6788fcaa50601d65c591749ecfd390",
+      "sourceLine": 1241,
+      "sourceHashDefinition": "Exact UTF-8 working-file lines for the entire function, including its docstring and terminating newline.",
+      "time": "O(1), fixed ten expectation options",
+      "auxiliarySpace": "O(1), fixed-size tuple and generator",
+      "assumptionsAndExternalCosts": "argparse namespace with ordinary field access; nullable numeric zero is a request. The invoked comparisons have separate costs and are outside this summary predicate.",
+      "status": "reviewed"
+    }
+  },
+  "limits": [
+    "All-layer eligibility changes and the new rigid test repair remain on the peer branch, outside this merge.",
+    "Application pins unchanged; no consumer adoption/build/publish acceptance.",
+    "Native restoration, reader completeness, retail fixtures, broad saved-file cases, peak memory and full six-milestone acceptance remain open.",
+    "Existing dirty mailbox, work-state, handoff, license deletion and lock files were preserved byte-for-byte during the merge."
+  ]
+}

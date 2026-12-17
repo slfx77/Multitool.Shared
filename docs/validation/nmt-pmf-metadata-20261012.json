@@ -1,0 +1,428 @@
+{
+  "date": "2026-10-12",
+  "scope": "NMT source-backed PMF metadata, one archive admission/duration probe, retryable exact cursor/snapshot ownership",
+  "implementation": {
+    "state": "committed and source-bound",
+    "files": {
+      "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioExtractor.cs": "a9f03f07322706cea2f2246a83b38a6835810c98fe7d3e1631d5475663d4cf84",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": "ea4bbdfe62eacc8964797ef88de86a7788fce5192e575b204a4ade70d3bea361",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "37c8e899e4cb43c0844626b0053d51746525cccc575d6c723163fcb3917b725a",
+      "src/NeversoftMultitool/App/Tabs/Models/AudioFileEntry.cs": "2a7509441df037d1f9cc80b51a4b5ba8b9e98395cea150f8dbc0b6e6c66e163d",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfAudioExtractorTests.cs": "79767aa3e138ac17c4bbe5f4b2461ce0e1d8e0d308ce98d4b47a94c1651ea82c",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioDurationProbeTests.cs": "5dd2479ee28738b068b0a26f08217ae9ad9336caff643cab339269d370986cf2",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioSourceInput.cs": "020f42c7361e080cca847cabd976c04d61c2e700272a62d1ca20db8d12e5a9fb",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioSourceRetirementTests.cs": "a43c3426c0fb3b73779f41ad28789040f97d436425b389b8058f3bab0946a04d"
+    },
+    "commit": "d96917630c810aed276ff6075c187b55f197c789",
+    "gitBlobs": {
+      "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioExtractor.cs": "420312bbef70b8f8690418749462dd0c3355e1b9",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": "0c681ad7f8e1cf3d682a199927b9c12d62222a4a",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "67502763724c4900811751c4da13bfb0af6a423a",
+      "src/NeversoftMultitool/App/Tabs/Models/AudioFileEntry.cs": "7dbaeb32e043c9957af5d4ca4e57d063f54f91c7",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfAudioExtractorTests.cs": "521742d8214861ae73a1eed9a3573f32f900c433",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioDurationProbeTests.cs": "95654d70202893f6b85aff0c6a1e644225ab3799",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioSourceInput.cs": "a8de1765ceb31692a0de12392c7feb38e5498035",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioSourceRetirementTests.cs": "f38118ae3f73658f5c113e3fc7f92fb2fb8fed50"
+    }
+  },
+  "consumerIntegration": {
+    "state": "primary NMT portable and Windows compiled; exact clean Shared pin unchanged",
+    "baseline": "4f3ab2a5b2606b2bf1dde43be2897b363453464b",
+    "sharedPin": "49beb8553b140467873a39de9f1a6d28ef24b74e",
+    "canonicalSharedBaseline": "95bf7a58605dde264223e62c20e6bb2be5dcac5b",
+    "guiInteraction": false,
+    "checkpoint": "d96917630c810aed276ff6075c187b55f197c789"
+  },
+  "acceptance": {
+    "focused": {
+      "tests": 134,
+      "passed": 131,
+      "failed": 0,
+      "pending": 3,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791794778006,
+      "stop": 1791794780496
+    },
+    "newCases": 19,
+    "explicitCorpusNotSelected": [
+      "NeversoftMultitool.Tests.Core.Formats.Audio.PsmfAudioExtractorTests.Corpus_PreviouslyFailing1325FrameTrackNowConvertsWithCompleteAudio",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.PsmfAudioExtractorTests.Corpus_EachAtracFrameLayoutProducesAacMp4AndPcmWav",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.PsmfAudioExtractorTests.Corpus_All334PmfFilesHaveExactlyConsumedAudioOrAreIntentionallySilent"
+    ],
+    "native": "pending: actual archive admission, metadata publication, keyboard/localization, source replacement and shutdown",
+    "wholeProgram": "M1-M6/TB1-TB6 remains active; this is not clean recursive/platform publish/release readiness"
+  },
+  "gates": {
+    "portable-app-final": {
+      "phase": "portable-app-final",
+      "inputs": {
+        "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioExtractor.cs": "a9f03f07322706cea2f2246a83b38a6835810c98fe7d3e1631d5475663d4cf84",
+        "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": "ea4bbdfe62eacc8964797ef88de86a7788fce5192e575b204a4ade70d3bea361",
+        "src/NeversoftMultitool/Core/Formats/Audio/AudioSourceInput.cs": "020f42c7361e080cca847cabd976c04d61c2e700272a62d1ca20db8d12e5a9fb"
+      },
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "pin": "49beb8553b140467873a39de9f1a6d28ef24b74e",
+      "nmtHead": "4f3ab2a5b2606b2bf1dde43be2897b363453464b",
+      "exitCode": 0,
+      "seconds": 158.94556229999944,
+      "warnings": 312,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "portable-tests": {
+      "phase": "portable-tests",
+      "inputs": {
+        "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfAudioExtractorTests.cs": "79767aa3e138ac17c4bbe5f4b2461ce0e1d8e0d308ce98d4b47a94c1651ea82c",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioDurationProbeTests.cs": "5dd2479ee28738b068b0a26f08217ae9ad9336caff643cab339269d370986cf2",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioSourceRetirementTests.cs": "a43c3426c0fb3b73779f41ad28789040f97d436425b389b8058f3bab0946a04d"
+      },
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "pin": "49beb8553b140467873a39de9f1a6d28ef24b74e",
+      "nmtHead": "4f3ab2a5b2606b2bf1dde43be2897b363453464b",
+      "exitCode": 0,
+      "seconds": 116.63171440000042,
+      "warnings": 619,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "tests": {
+      "phase": "tests",
+      "inputs": {
+        "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioExtractor.cs": "a9f03f07322706cea2f2246a83b38a6835810c98fe7d3e1631d5475663d4cf84",
+        "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": "ea4bbdfe62eacc8964797ef88de86a7788fce5192e575b204a4ade70d3bea361",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfAudioExtractorTests.cs": "79767aa3e138ac17c4bbe5f4b2461ce0e1d8e0d308ce98d4b47a94c1651ea82c",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioDurationProbeTests.cs": "5dd2479ee28738b068b0a26f08217ae9ad9336caff643cab339269d370986cf2",
+        "src/NeversoftMultitool/Core/Formats/Audio/AudioSourceInput.cs": "020f42c7361e080cca847cabd976c04d61c2e700272a62d1ca20db8d12e5a9fb",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioSourceRetirementTests.cs": "a43c3426c0fb3b73779f41ad28789040f97d436425b389b8058f3bab0946a04d"
+      },
+      "arguments": [
+        "dotnet",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.PsmfAudioExtractorTests",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.AudioDurationProbeTests",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.AudioSourceRetirementTests",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.ExploreSourceLifetimeTests",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.AudioSourceReadStreamTests",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.AudioConversionOperationTests",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.AudioConversionRetirementTests",
+        "--explicit",
+        "off",
+        "--parallel",
+        "none",
+        "--timeout",
+        "10m",
+        "--progress",
+        "off",
+        "--no-ansi",
+        "--minimum-expected-tests",
+        "30",
+        "--report-xunit-ctrf",
+        "--report-xunit-ctrf-filename",
+        "tests.ctrf.json",
+        "--results-directory",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-pmf-metadata-20261012"
+      ],
+      "pin": "49beb8553b140467873a39de9f1a6d28ef24b74e",
+      "nmtHead": "4f3ab2a5b2606b2bf1dde43be2897b363453464b",
+      "exitCode": 0,
+      "seconds": 10.56147620000047,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "windows": {
+      "phase": "windows",
+      "inputs": {
+        "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioExtractor.cs": "a9f03f07322706cea2f2246a83b38a6835810c98fe7d3e1631d5475663d4cf84",
+        "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": "ea4bbdfe62eacc8964797ef88de86a7788fce5192e575b204a4ade70d3bea361",
+        "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "37c8e899e4cb43c0844626b0053d51746525cccc575d6c723163fcb3917b725a",
+        "src/NeversoftMultitool/App/Tabs/Models/AudioFileEntry.cs": "2a7509441df037d1f9cc80b51a4b5ba8b9e98395cea150f8dbc0b6e6c66e163d",
+        "src/NeversoftMultitool/Core/Formats/Audio/AudioSourceInput.cs": "020f42c7361e080cca847cabd976c04d61c2e700272a62d1ca20db8d12e5a9fb"
+      },
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64;RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "pin": "49beb8553b140467873a39de9f1a6d28ef24b74e",
+      "nmtHead": "4f3ab2a5b2606b2bf1dde43be2897b363453464b",
+      "exitCode": 0,
+      "seconds": 231.48610849999932,
+      "warnings": 332,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    }
+  },
+  "artifacts": {
+    "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": {
+      "bytes": 32188928,
+      "sha256": "85fea061e1c1a60ce1e59ae999a84e7f74ef170721c78d62151300d39f491d7c"
+    },
+    "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": {
+      "bytes": 33631232,
+      "sha256": "59ab4df5ee36f5c4b06f8c671b5ce583cc7cf475df400343756a2fa207d3c36e"
+    },
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll": {
+      "bytes": 10907136,
+      "sha256": "6bb0fddb83b5beea99f68bedcdba7dc10ecaf23df16725d2613358bc7d0736de"
+    },
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.dll": {
+      "bytes": 32188928,
+      "sha256": "85fea061e1c1a60ce1e59ae999a84e7f74ef170721c78d62151300d39f491d7c"
+    }
+  },
+  "cli": {
+    "cases": [
+      {
+        "platform": "portable",
+        "artifact": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "artifactSha256": "85fea061e1c1a60ce1e59ae999a84e7f74ef170721c78d62151300d39f491d7c",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 10311,
+            "stdoutSha256": "7db3d0a397703dabb34c7abe1f9b3899e91b0b6dc26fb0dc36ea67f00581752a",
+            "stderrBytes": 0,
+            "all63DescriptorsPreserved": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          }
+        ]
+      },
+      {
+        "platform": "windows",
+        "artifact": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "artifactSha256": "59ab4df5ee36f5c4b06f8c671b5ce583cc7cf475df400343756a2fa207d3c36e",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 10311,
+            "stdoutSha256": "7db3d0a397703dabb34c7abe1f9b3899e91b0b6dc26fb0dc36ea67f00581752a",
+            "stderrBytes": 0,
+            "all63DescriptorsPreserved": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          }
+        ]
+      }
+    ],
+    "desktopInteraction": false,
+    "publication": false
+  },
+  "postBuildWinuiReview": {
+    "findings": [],
+    "scope": "New AudioConverterTab ownership, threading, cancellation, stale publication and metadata coalescing; no XAML change or native interaction",
+    "lineReferences": [
+      780,
+      850,
+      507,
+      229,
+      754
+    ]
+  },
+  "limits": [
+    "PSMF parser and ATRAC arrays are unchanged; no complete bounded metadata-memory claim.",
+    "Seekable probing skips video packet bodies; forward-only sources still require O(payload) snapshot time/disk with a 64 KiB copy buffer.",
+    "Archived PMF HasAudio/duration coalescing is compiled consumer integration; this run is not native GUI/corpus verification.",
+    "Global analyzer debt and ImageSharp 3.1.12 advisories remain; zero scoped findings does not clear them.",
+    "BuildProjectReferences=false reuses previously qualified exact-pin references; no clean recursive restore/build or new platform claim."
+  ],
+  "preservation": {
+    "indexes": true,
+    "readmes": true,
+    "peer": true,
+    "locks": true,
+    "pin": true,
+    "submoduleClean": true
+  },
+  "publication": false,
+  "desktopInteraction": false,
+  "wsl": false,
+  "logRetention": {
+    "closedLogs": [
+      {
+        "name": "portable-app-final.log",
+        "bytes": 244963,
+        "compressedBytes": 10006,
+        "sha256": "d24bece0066e89130cbf8aaa4ffdde4715787b0f432b565bd9d5343cab665ccc"
+      },
+      {
+        "name": "portable-app.log",
+        "bytes": 244962,
+        "compressedBytes": 9914,
+        "sha256": "b61e35f3066bd195e88b96dd11fa270512b13dda8a545d7f7acacd864a6ea7e0"
+      },
+      {
+        "name": "portable-tests.log",
+        "bytes": 499030,
+        "compressedBytes": 14682,
+        "sha256": "d7f5de60d7e0ceacd7c7e6a0981e531c02cc7db4c21171ce063c8db2ad5ef90b"
+      },
+      {
+        "name": "tests.log",
+        "bytes": 946,
+        "compressedBytes": 444,
+        "sha256": "589fbb0a45dc40a233e8837f47c54e34d2f459ff8a54413a5731c68ab960235f"
+      },
+      {
+        "name": "windows.log",
+        "bytes": 241018,
+        "compressedBytes": 8756,
+        "sha256": "803199ca7b04d56a880c3b9e4011d284c060cfde05984e77551c30b95d56cdf2"
+      }
+    ],
+    "originalBytes": 1230919,
+    "compressedBytes": 43802,
+    "losslessVerified": true,
+    "payloadCopies": 0
+  },
+  "predecessorPortableGate": {
+    "file": "TestOutput/nmt-pmf-metadata-20261012/portable-app.json",
+    "status": "passed with earlier helper; superseded by final inputs for deduplication fix"
+  }
+}

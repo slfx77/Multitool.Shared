@@ -1,0 +1,381 @@
+{
+  "scope": "One bounded six-edge diagnostic on the original Reporter node42/primitive0/vertex137 window; no full conversion or runtime change",
+  "applicationCommit": "d2378f65c6b352f892e1a905ddd4ab978d4ec43f",
+  "sharedCommit": "031417f7d6739c13407820186e103a5d57fbb077",
+  "passedDiagnostic": true,
+  "bitwiseCorrespondence": true,
+  "positionBound": 0.0005443616238551727,
+  "requiredBound": 0.0005,
+  "exportAcceptance": "declined",
+  "elapsedSeconds": 4.6650749,
+  "peakWorkingSetBytes": 104034304,
+  "edges": [
+    {
+      "depth": 0,
+      "node": 34,
+      "name": "Bip01 R Forearm",
+      "dispatch": "Translation, Rotation",
+      "projectionAvailable": true,
+      "narrowsMappedDefect": false,
+      "oldMappedDefect": [
+        {
+          "Low": -2.517153892619267e-05,
+          "High": 2.6747449287872622e-05
+        },
+        {
+          "Low": -3.2132635001756706e-05,
+          "High": 3.091732043768861e-05
+        },
+        {
+          "Low": -1.5422836913067652e-05,
+          "High": 1.4643412511041012e-05
+        },
+        {
+          "Low": 0,
+          "High": 0
+        }
+      ],
+      "projectedCandidate": [
+        {
+          "Low": -0.0002698168285912347,
+          "High": 0.00027127130531063274
+        },
+        {
+          "Low": -0.00013757340757791783,
+          "High": 0.0001362673000713244
+        },
+        {
+          "Low": -0.00030187957204574905,
+          "High": 0.00030122233081897326
+        }
+      ]
+    },
+    {
+      "depth": 1,
+      "node": 33,
+      "name": "Bip01 R UpperArm",
+      "dispatch": "Translation, Rotation",
+      "projectionAvailable": true,
+      "narrowsMappedDefect": false,
+      "oldMappedDefect": [
+        {
+          "Low": -8.535621112981781e-05,
+          "High": 8.37022305236745e-05
+        },
+        {
+          "Low": -5.764587676430016e-05,
+          "High": 5.40333202026033e-05
+        },
+        {
+          "Low": -9.839942212624012e-05,
+          "High": 9.490189133717709e-05
+        },
+        {
+          "Low": 0,
+          "High": 0
+        }
+      ],
+      "projectedCandidate": [
+        {
+          "Low": -0.00016170366895096325,
+          "High": 0.00016004994928309205
+        },
+        {
+          "Low": -5.764589418788547e-05,
+          "High": 5.403333764064656e-05
+        },
+        {
+          "Low": -0.00017644889722667759,
+          "High": 0.00017295140359108177
+        }
+      ]
+    },
+    {
+      "depth": 2,
+      "node": 32,
+      "name": "Bip01 R Clavicle",
+      "dispatch": "Translation, Rotation",
+      "projectionAvailable": true,
+      "narrowsMappedDefect": false,
+      "oldMappedDefect": [
+        {
+          "Low": -8.569540893995411e-06,
+          "High": 1.817872915483937e-05
+        },
+        {
+          "Low": -1.4476823622313905e-05,
+          "High": 1.4199526167725749e-05
+        },
+        {
+          "Low": -1.1639813761282639e-05,
+          "High": 5.800215107035434e-06
+        },
+        {
+          "Low": 0,
+          "High": 0
+        }
+      ],
+      "projectedCandidate": [
+        {
+          "Low": -8.907557623416552e-05,
+          "High": 9.868475644481124e-05
+        },
+        {
+          "Low": -4.477980774630908e-05,
+          "High": 4.4502522674960694e-05
+        },
+        {
+          "Low": -0.00014009813829707343,
+          "High": 0.00013425859100246742
+        }
+      ]
+    },
+    {
+      "depth": 3,
+      "node": 4,
+      "name": "Bip01 Neck",
+      "dispatch": "Translation",
+      "projectionAvailable": false,
+      "narrowsMappedDefect": false,
+      "oldMappedDefect": [
+        {
+          "Low": -3.770151829686083e-08,
+          "High": 3.770150660423272e-08
+        },
+        {
+          "Low": -3.815075648751829e-06,
+          "High": 3.815075653825372e-06
+        },
+        {
+          "Low": -4.783920485079681e-07,
+          "High": 4.783920497463854e-07
+        },
+        {
+          "Low": 0,
+          "High": 0
+        }
+      ],
+      "projectedCandidate": null
+    },
+    {
+      "depth": 4,
+      "node": 3,
+      "name": "Bip01 Spine1",
+      "dispatch": "Translation",
+      "projectionAvailable": false,
+      "narrowsMappedDefect": false,
+      "oldMappedDefect": [
+        {
+          "Low": -5.315290641476245e-10,
+          "High": 5.315171419496908e-10
+        },
+        {
+          "Low": -3.814698909979529e-06,
+          "High": 3.814698937739599e-06
+        },
+        {
+          "Low": -6.742322477813322e-09,
+          "High": 6.742320803179193e-09
+        },
+        {
+          "Low": 0,
+          "High": 0
+        }
+      ],
+      "projectedCandidate": null
+    },
+    {
+      "depth": 5,
+      "node": 2,
+      "name": "Bip01 Spine",
+      "dispatch": "Translation, Rotation",
+      "projectionAvailable": true,
+      "narrowsMappedDefect": false,
+      "oldMappedDefect": [
+        {
+          "Low": -3.7954956290841306e-08,
+          "High": 3.8880045675375314e-08
+        },
+        {
+          "Low": -9.540255816178714e-07,
+          "High": 9.547240871137048e-07
+        },
+        {
+          "Low": -4.812507867727607e-07,
+          "High": 4.929890565025383e-07
+        },
+        {
+          "Low": 0,
+          "High": 0
+        }
+      ],
+      "projectedCandidate": [
+        {
+          "Low": -0.00010619772109521365,
+          "High": 0.00010619864490735155
+        },
+        {
+          "Low": -7.519308402947901e-05,
+          "High": 7.519378253562083e-05
+        },
+        {
+          "Low": -0.00014686039867761738,
+          "High": 0.0001468721364217274
+        }
+      ]
+    }
+  ],
+  "cut": {
+    "step": 6,
+    "node": 1,
+    "name": "Bip01 Pelvis",
+    "axes": [
+      {
+        "axis": 0,
+        "signedPrefix": {
+          "Low": -0.00011917347895365781,
+          "High": 0.0001287055220358082
+        },
+        "signedCut": {
+          "Low": -3.477432895599734e-05,
+          "High": 5.748458953742015e-05
+        },
+        "signedTail": 5.748458953742015e-05,
+        "combined": {
+          "Low": -0.00015394780790965517,
+          "High": 0.00018619011157322836
+        },
+        "prefixRoundoff": 4.73413292695052e-05,
+        "combinedCandidate": 0.00023353144084273359,
+        "bestBefore": 0.0002464337781327772,
+        "bestAfter": 0.00023353144084273359,
+        "bestStep": 6,
+        "attribution": {
+          "Kind": 7,
+          "CutDepth": 6,
+          "Prefix": 4.73413292695052e-05,
+          "Tail": 0.00018619011157322836,
+          "DescendantRoundoff": 4.73413292695052e-05,
+          "HasSignedDifference": true,
+          "SignedDifferenceLow": -0.00015394780790965517,
+          "SignedDifferenceHigh": 0.00018619011157322836,
+          "LargestLocalRoundoff": 1.2392560661070392e-05,
+          "LargestLocalRoundoffDepth": 1
+        }
+      },
+      {
+        "axis": 1,
+        "signedPrefix": {
+          "Low": -0.00011283913552872009,
+          "High": 0.00010773466548669641
+        },
+        "signedCut": {
+          "Low": -3.8179391563563645e-05,
+          "High": 1.5681270834981796e-05
+        },
+        "signedTail": 3.8179391563563645e-05,
+        "combined": {
+          "Low": -0.00015101852709228377,
+          "High": 0.00012341593632167824
+        },
+        "prefixRoundoff": 0.0001903469597745008,
+        "combinedCandidate": 0.0003413654868667846,
+        "bestBefore": 0.00020445135307765565,
+        "bestAfter": 0.00020445135307765565,
+        "bestStep": 0,
+        "attribution": {
+          "Kind": 3,
+          "CutDepth": 0,
+          "Prefix": 0,
+          "Tail": 0.00020445135307765565,
+          "DescendantRoundoff": 0,
+          "HasSignedDifference": false,
+          "SignedDifferenceLow": 0,
+          "SignedDifferenceHigh": 0,
+          "LargestLocalRoundoff": 0,
+          "LargestLocalRoundoffDepth": -1
+        }
+      },
+      {
+        "axis": 2,
+        "signedPrefix": {
+          "Low": -0.00012642845795834908,
+          "High": 0.0001163236423823057
+        },
+        "signedCut": {
+          "Low": -6.602404531365474e-05,
+          "High": 7.330809944520286e-05
+        },
+        "signedTail": 7.330809944520286e-05,
+        "combined": {
+          "Low": -0.00019245250327200384,
+          "High": 0.00018963174182750857
+        },
+        "prefixRoundoff": 2.5564512930106583e-05,
+        "combinedCandidate": 0.00021801701620211046,
+        "bestBefore": 0.00022329953183257626,
+        "bestAfter": 0.00021801701620211046,
+        "bestStep": 6,
+        "attribution": {
+          "Kind": 7,
+          "CutDepth": 6,
+          "Prefix": 2.5564512930106583e-05,
+          "Tail": 0.00019245250327200384,
+          "DescendantRoundoff": 2.5564512930106583e-05,
+          "HasSignedDifference": true,
+          "SignedDifferenceLow": -0.00019245250327200384,
+          "SignedDifferenceHigh": 0.00018963174182750857,
+          "LargestLocalRoundoff": 4.117016103523932e-06,
+          "LargestLocalRoundoffDepth": 1
+        }
+      }
+    ]
+  },
+  "observations": [
+    "All four rotation edges admit projected native images; neither they nor the two translation-only edges tighten the prior mapped defect.",
+    "Some intermediate native projection bounds tighten, but subtracting the independent written image still fails to improve any mapped defect.",
+    "Depth6 remains the winning X/Z hierarchy cut; the earlier destination-path candidate wins Y."
+  ],
+  "limits": [
+    "Shows dispatch and candidate selection for one original point/window, not whole-model fidelity.",
+    "Does not isolate or quantify shared-input dependency loss; that remains a specific source-supported hypothesis, not a measured acceptance claim.",
+    "Unchanged tolerances, repair keys, work limits, source/payload and original116timebits."
+  ],
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\projected-local-six-1\\run.json",
+      "bytes": 6211,
+      "sha256": "6a7be01e406aec6969d3fcdc2356667b67c2e321b22a81d4f59164537ae0ecab"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\projected-local-six-1\\probe.json",
+      "bytes": 51092,
+      "sha256": "20ad6001065de5596e0f5b0b2406b439d63a03b43ad256cb24be8eb5b0a410f6"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\projected-local-six-1\\build.log.gz",
+      "bytes": 226,
+      "sha256": "a4ed03d3f6e18392f926a513db2707a70901f13c3b3d07b989a946663f30d6f2",
+      "rawSha256": "e6933d6a9d4dc789b597ff214e34ad5468bf8a2db25c929e3df30e25dd951fac"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\projected-local-six-1\\restore.log.gz",
+      "bytes": 163,
+      "sha256": "624ea144a244dea237b005d02f8235b80759f2d03fe5664f76036724dab7c690",
+      "rawSha256": "00aae27a4a148bf0da24727ff2b623cb246fc6df2e6f68c0dc1759fdcaf18cbc"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\projected-local-six-1\\run.log.gz",
+      "bytes": 114,
+      "sha256": "81fd4f00bd1c56ad061d7f7d397f2d93f1b823ced8c2ece5d735875c04edb5d5",
+      "rawSha256": "0ad2215844a08a13e5afc360835eb78f8d42c099d04d4714387bfce832919b88"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\projected-local-six-1-console.log.gz",
+      "bytes": 1720,
+      "sha256": "e5d4662ff9770b1d74e8d60441245d6e7be3a4400e49a7c06918ba84dccb9918",
+      "rawSha256": "6a7be01e406aec6969d3fcdc2356667b67c2e321b22a81d4f59164537ae0ecab"
+    }
+  ],
+  "diagnosticArtifactsBytes": 990596
+}

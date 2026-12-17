@@ -39,7 +39,7 @@ def install(cache: Path, pin: dict) -> Path:
 
 
 def snapshot(roots: list[Path], output: Path) -> list[dict]:
-    """Capture Git-cataloged C# source with hashes while excluding corpora, generated files, and known imports."""
+    """Copy Git-cataloged C# inputs and record membership, excluding generated and imported files."""
     manifest = []
     omitted = {"sample", "corpus", "testoutput", "artifacts", ".worktrees", "obj", "bin", "vendor", "generated", "ddxconv"}
     for index, root in enumerate(roots):
@@ -56,15 +56,14 @@ def snapshot(roots: list[Path], output: Path) -> list[dict]:
             target = output / f"{index}-{root.name}" / path
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(payload)
-            digest = hashlib.sha256(payload).hexdigest()
-            if hashlib.sha256(source.read_bytes()).hexdigest() != digest:
+            if source.read_bytes() != payload:
                 raise RuntimeError(f"Source changed while snapshotting: {source}")
-            manifest.append({"root": str(root), "path": relative, "sha256": digest, "bytes": len(payload)})
+            manifest.append({"root": str(root), "path": relative, "bytes": len(payload)})
     return manifest
 
 
 def main() -> None:
-    """Produce XML duplicates and a reproducible source/tool manifest; exit four means duplicates were found."""
+    """Produce XML duplicates and an input/tool manifest; exit four means duplicates were found."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, action="append", required=True)
     parser.add_argument("--output", type=Path, required=True)

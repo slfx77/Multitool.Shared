@@ -187,11 +187,17 @@ application adoption acceptance is claimed. This execution wording is a later
 documentation-only update; the tested executable sources remain those of the
 candidate commit above.
 
-The intersection flow adapts the already mapped Bethesda MIT source; attribution
-and its exact donor hash are in
-`src/Slfx77.Multitool.Core/Inspection/NOTICE.md`. The adjacent MIT license is
-unchanged. Existing Core metadata already carries both files to build, publish
-and package output under `notices/Slfx77.Multitool.Core/Inspection`, with package
-expression `0BSD AND MIT`. Both platforms verified eight exact notice-byte
+At that reviewed candidate, the intersection flow retained the mapped Bethesda
+MIT terms; attribution and its exact donor hash were recorded in
+`src/Slfx77.Multitool.Core/Inspection/NOTICE.md`. The adjacent MIT license was
+unchanged. Core metadata carried both files to build, publish and package output
+under `notices/Slfx77.Multitool.Core/Inspection`, with package expression
+`0BSD AND MIT`. Both platforms verified eight exact notice-byte
 comparisons across build, test-runtime, no-build publish and local package output.
 No new package/native dependency was introduced and no package was published.
+
+The later scoped [ownership review](owned-source-licensing.md) places these owned
+inspection adaptations under the root 0BSD license. Current Core metadata retains
+the provenance notice and declares `0BSD`; the copied MIT license is removed.
+The historical comparisons above remain evidence for their identified MIT
+payloads, not validation of the later package metadata.

@@ -1,0 +1,72 @@
+{
+  "schema": "component-validation-v1",
+  "dateUtc": "2026-10-05 11:10:53 UTC",
+  "component": "GLB All layer own-mesh eligibility and metadata-only rigid clip coverage",
+  "headBefore": "6b646640dcb1495c7349b35750f00f9d1bcd9298",
+  "peerCommit": "7273e7d6154d61c48cfe072a6a2262ea30d14327",
+  "prospectiveTree": "f0bda0f98ba17af0e4324f45918873d9f2d41261",
+  "files": [
+    "docs/glb-all-layer-selection.md",
+    "src/Slfx77.Multitool.Media/Models/ModelGltfDrawSelection.cs",
+    "src/Slfx77.Multitool.Media/Models/ModelGltfLayers.cs",
+    "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbRigidSkinTests.cs",
+    "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfAllLayerEligibilityTests.cs"
+  ],
+  "peerTreeDifferences": [
+    "INTER-SESSION.md"
+  ],
+  "sourceSnapshotSha256": "ab0469c75e6f91f541a159b339900303d39d33823eace7bc1078980f1be5c359",
+  "sourceFilesVerified": 1777,
+  "tests": [
+    {
+      "name": "all-eligibility-tests-3",
+      "receiptSha256": "571568ecccc37a1a1b0c2ae8d4606f55a67628943ea30fdceea2f91d4d689afb",
+      "junitSha256": "52c3ee8d87846c013a111e9be938bb550d26239ac09a58055431e45a478c6136",
+      "cases": 96,
+      "verifiedPayloadCopies": 11,
+      "verifiedConsumerFiles": 27
+    },
+    {
+      "name": "shared-canonical-cleanup-2",
+      "receiptSha256": "4044e0ec363851576607b68edcc556e4703f83e06bf6d2f4d36df339abcde9fe",
+      "junitSha256": "1b50675f158ad44288e4af39855838eb4d97fb80ed885866313af5ec55000f10",
+      "cases": 56,
+      "verifiedPayloadCopies": 11,
+      "verifiedConsumerFiles": 27
+    }
+  ],
+  "distinctPassedCases": 152,
+  "build": {
+    "exitCode": 0,
+    "analyzerProfile": "Full",
+    "memoryStopped": false,
+    "completedUtc": "2026-10-05T11:02:05.4874113Z"
+  },
+  "warnings": 697,
+  "errors": 0,
+  "mergeCommit": "75588088ce92598e11fed4536997433da5914bbd",
+  "dirtyPathsPreserved": {
+    "INTER-SESSION.md": "3988711074325a49e08a53d89833470894543c9bdfd86501785377912ca73d1a",
+    "WORKING-STATE.md": "af46ae31820b6d5f01ea97cd09477f33b3b1483f73bbdb0d04ea602682c9ff09",
+    "docs/bethesda-session-handoff.md": "b8b1bbd948346bc12fedcf48495324e7b6d77e562be5044e1aa840c263fa5099",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt": null
+  },
+  "indexEmpty": true,
+  "verification": {
+    "freshFoundationBuildOrTests": false,
+    "method": "Read-only source review and live verification of existing peer build logs, receipt/JUnit hashes, source manifest and producer/consumer binaries; prospective and merged Git tree equals the tested peer except INTER-SESSION.md.",
+    "sourceFilesVerified": 1777,
+    "sourceSnapshotIsByteHash": true,
+    "caseCountsIndependentAndDisjoint": true,
+    "peerOwnedCheckout": "C:/dev/Multitool-worktrees/shared-glb-lowering-20261003",
+    "receiptRoot": "C:/dev/Multitool/BethesdaMultitool/TestOutput/adopted-plan-20261005",
+    "warningQualification": "697 is the recorded aggregate baseline, not a clean analyzer result."
+  },
+  "consumerPinsMoved": false,
+  "limits": [
+    "General shared-root instance representation remains unsupported.",
+    "Production consumer adoption/export acceptance and R1/R2/reusable preparation remain open.",
+    "No new GUI, native renderer, Blender saved-file, cross-platform or release acceptance.",
+    "The full six-milestone program and TB1-TB6 remain incomplete."
+  ]
+}

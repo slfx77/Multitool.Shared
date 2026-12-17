@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "scope": "NMT owned compressed PSMF input, reused by actual conversion; direct decoded playback not yet registered",
+  "status": "Scoped implementation and consumer compilation qualified; broader acceptance remains open",
+  "sourceBaseline": "57d653ba9e3fce6c0db5e38dcf3402ea1078c0b6",
+  "sharedPin": "5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429",
+  "sources": {
+    "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioExtractor.cs": "aad3aceea2b5387d03dda8f5c2ca94efd66547f3831c561f8a32ec93058838a2",
+    "src/NeversoftMultitool/Core/Formats/Audio/PsmfPreparedAudio.cs": "e85338f89595116c2c24cf4ff08f67531b724bdacea06ea69bc633459fc40244",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfPreparedAudioTests.cs": "1c21e42689ca46602f576947a8ccc11f67408487213fd8d64b4d07a4c79799d6"
+  },
+  "tests": {
+    "tests": 75,
+    "passed": 72,
+    "failed": 0,
+    "pending": 3,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792178040382,
+    "stop": 1792178041979
+  },
+  "newPassingTests": 16,
+  "implementation": {
+    "writer": "Actual existing two bounded passes now expose raw format/I/O/cancellation failures; legacy bool/error wrapper retained.",
+    "preparedInput": "Unique compressed OMA file, original metadata, borrowed original cursor, retryable exact file owner.",
+    "consumer": "Physical, prepared bytes and source-stream ConvertToWav reuse actual preparation and existing decoder/publication retirement.",
+    "deliberateRepair": "Preparation plus cleanup failure retains original exception and published cleanup owner/path; no ordinary error converted into unsupported codec.",
+    "buffering": "Existing rented <=65535-byte PES buffer and fixed frame state; no complete movie or PCM buffer introduced. Output disk is proportional to selected compressed bodies."
+  },
+  "callableReview": {
+    "reviewedAffectedRuntime": [
+      "ConvertToWav private dispatch",
+      "TryWriteOma Stream wrapper",
+      "WriteOma",
+      "PrepareAudio",
+      "RetireOma",
+      "PsmfPreparedAudio constructor/DisposeAsync"
+    ],
+    "time": "Demux/preparation O(n) source bytes per each of two passes. Conversion adds external decoder/output costs; no new decode algorithm.",
+    "auxiliarySpace": "O(1) managed parsing state with fixed per-channel/PES bounds; O(a) temporary compressed-file storage where a is selected audio body bytes.",
+    "externalCosts": [
+      "Source/output filesystem I/O",
+      "Directory creation/deletion/access/sharing semantics",
+      "External FFmpeg conversion and process retirement"
+    ],
+    "limit": "Scoped human review, not completion of repository-wide source-hashed callable inventory."
+  },
+  "timing": {
+    "referencesSha256": "3b4ba2a37097498351bdc7c8e1eff01a475519b623baf0aa2bb883df379cb8e2",
+    "referenceReport": {
+      "schemaVersion": 1,
+      "recordedUtc": "2026-10-16T19:07:39.885Z",
+      "scope": "PSMF source-fidelity reconnaissance; only this receipt written. No runtime edits, builds/tests, GUI, corpus copies or downloaded-source files.",
+      "checkouts": {
+        "nmt": "57d653ba9e3fce6c0db5e38dcf3402ea1078c0b6",
+        "nmtSharedPinAndCheckout": "5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429",
+        "coordinatorProvidedCanonicalShared": "da4d6fcc"
+      },
+      "sources": [
+        {
+          "url": "https://github.com/jpcsp/jpcsp/blob/00ac4d6daedd89c0492093ae83fb0d3d819af414/src/jpcsp/HLE/modules/sceMpeg.java#L2262-L2278",
+          "function": "sceMpegGetAtracAu",
+          "facts": [
+            "Read BE16 at packetDataAddr+2; 0xFFFF means no timestamped AU start while searching. Non-sentinel binds packet PTS/DTS to the indicated AU.",
+            "AU header starts at packetDataAddr+4+pointer: channel and three private bytes precede elementary payload, so pointer is elementary-payload-relative.",
+            "Continuation packets contribute data from offset4. This establishes PSP pointer base; do not import DVD LPCM pointer arithmetic.",
+            "The first private byte's meaning is not established by this routine."
+          ]
+        },
+        {
+          "url": "https://github.com/jpcsp/jpcsp/blob/00ac4d6daedd89c0492093ae83fb0d3d819af414/src/jpcsp/HLE/modules/sceMpeg.java#L2785-L2822",
+          "function": "sceMpegAtracDecode",
+          "facts": [
+            "init1 initializes codec from AU header, then decodes complete AU.",
+            "No RIFF fact rule, 0x170-sample skip or front/tail sample trim in this low-level path."
+          ]
+        },
+        {
+          "url": "https://github.com/jpcsp/jpcsp/blob/00ac4d6daedd89c0492093ae83fb0d3d819af414/src/jpcsp/HLE/modules/scePsmfPlayer.java#L835-L857",
+          "function": "atracDecode",
+          "facts": [
+            "Retain explicit AU PTS; missing PTS falls back to previous+4180.",
+            "After initialized/reset AU decode, clear entire decoded output buffer. This is a player-level full-block mute, not a codec sample skip."
+          ],
+          "exactAdditionalLines": {
+            "audioDecode": "940-967: drop whole decoded buffers only for pts<targetTimestamp-4180; otherwise queue with PTS.",
+            "seekSelection": "2359-2396: choose source EP, schedule seek/reset.",
+            "seekFlush": "1315-1380: source seek and sceMpegFlushAllStream.",
+            "atracReset": "2438-2465: reset initialization state and current timestamp.",
+            "origin": "2591-2593: absolute target=header startTime+requested relative PTS.",
+            "endAdmission": "3101-3104: reject startTime+initPts>=header endTime.",
+            "termination": "997-1039: ordinary completion follows source/stream drainage, not strict PCM clipping at header end.",
+            "startupSync": "3376-3388: accept initial audio/video gap<=6006; otherwise consume whole audio buffer."
+          }
+        },
+        {
+          "url": "https://github.com/hrydgard/ppsspp/blob/c5e4d0d90dfa1687f15124fc5a7aa85433e30551/Core/HW/MediaEngine.cpp#L1063-L1142",
+          "functions": [
+            "getNextAudioFrame",
+            "getAudioSamples",
+            "getAudioTimeStamp"
+          ],
+          "facts": [
+            "Decode complete ATRAC AUs; use observed PTS and subtract header first timestamp for relative clock. Early audio is possible.",
+            "Integer4180 fallback is emulator/player policy, not exact2048/44100 PCM duration.",
+            "PPSSPP skips the three private bytes; Jpcsp's explicit pointer handling is stronger evidence for exact AU association."
+          ]
+        },
+        {
+          "url": "https://github.com/hrydgard/ppsspp/blob/c5e4d0d90dfa1687f15124fc5a7aa85433e30551/Core/HLE/scePsmf.cpp",
+          "functions": [
+            "Psmf::Psmf",
+            "scePsmfGetPresentationStartTime",
+            "scePsmfGetPresentationEndTime"
+          ],
+          "facts": [
+            "Header timestamps are presentation start/end and exposed through the named APIs. Metadata alone does not establish strict sample-accurate clipping."
+          ]
+        },
+        {
+          "url": "https://github.com/pspdev/pspsdk/blob/9356a6481959977bac6515ee2d696fab96df41bc/src/mpeg/pspmpeg.h",
+          "facts": [
+            "SceMpegAu has separate PTS/DTS fields. sceMpegAtracDecode documents init1 for first call."
+          ],
+          "limit": "Homebrew SDK declarations do not specify private pointer grammar or sample trimming."
+        }
+      ],
+      "sourceAuthority": "Pinned emulator implementation and homebrew SDK API facts, not Sony original implementation or fresh hardware measurements. Sufficient to implement/test scoped pointer, initialization, sample-rate and replay contracts without making hardware an arbitrary blocker.",
+      "unchangedShaba": {
+        "path": "C:/dev/Multitool/NeversoftMultitool/Sample/Builds/Tony Hawk's Underground 2 Remix (2005-2-15, PSP - Final)/PSP_GAME/USRDIR/Movies/shaba.pmf",
+        "length": 352256,
+        "sha256": "a1eddbb35db73b364d6d02d5201bebab83243253590e9a06d2afdb049c278f68",
+        "observation": "Original hash checked. Read-only bounded PES/header traversal skipped video bodies; no decoder run.",
+        "headerStart90Khz": 90000,
+        "headerEnd90Khz": 690600,
+        "headerInterval90Khz": 600600,
+        "channel": 0,
+        "privatePesPackets": 42,
+        "framedAudioBytes": 82928,
+        "frameBytes": 568,
+        "accessUnits": 146,
+        "pcmCapacityFrames": 299008,
+        "sampleRate": 44100,
+        "channels": 2,
+        "nonSentinelPointers": 41,
+        "allNonSentinelTargetsAreAuBoundaries": true,
+        "anchors": [
+          {
+            "pes": 4110,
+            "elementary": 0,
+            "pointer": 0,
+            "au": 0,
+            "pts": 85820
+          },
+          {
+            "pes": 6158,
+            "elementary": 2013,
+            "pointer": 259,
+            "au": 4,
+            "pts": 102538
+          },
+          {
+            "pes": 79886,
+            "elementary": 4029,
+            "pointer": 515,
+            "au": 8,
+            "pts": 119257
+          },
+          {
+            "pes": 112654,
+            "elementary": 10074,
+            "pointer": 150,
+            "au": 18,
+            "pts": 161052
+          },
+          {
+            "pes": 147470,
+            "elementary": 14103,
+            "pointer": 97,
+            "au": 25,
+            "pts": 190309
+          },
+          {
+            "pes": 348174,
+            "elementary": 80616,
+            "pointer": 40,
+            "au": 142,
+            "pts": 679322
+          }
+        ],
+        "finalPacket": {
+          "pes": 350222,
+          "elementary": 82632,
+          "bytes": 296,
+          "pointer": 65535,
+          "pts": null
+        },
+        "rationalCandidate": {
+          "formula": "headerStart+(AU-1)*2048*90000/44100",
+          "observedResiduals": [
+            {
+              "au": 18,
+              "actual": 161052,
+              "candidateFloor": 161053
+            },
+            {
+              "au": 25,
+              "actual": 190309,
+              "candidateFloor": 190310
+            }
+          ],
+          "consequence": "Exact rational-floor equality is false; retain observed source anchors. Do not accumulate4180 as exact PCM rate or invent a new approximation admission gate."
+        }
+      },
+      "presentationConclusion": [
+        "Low-level decoder consumes AU0 and builds state. Higher Jpcsp player mutes its complete initial output and still queues it at85820: target90000-4180 equals85820, so startup does not drop it.",
+        "Source does not establish simply removing exactly2048 samples, applying RIFF368 delay, or hard-clipping PCM at header end.",
+        "Header start is presentation/relative-seek origin; early AU clock and output buffering remain separate. Direct playback remains unfinished."
+      ],
+      "nextConcreteAdapter": {
+        "scope": "Owning bounded audio timeline adapter around existing OMA audio child, with original AU identity/PTS mapping, explicit initial presentation policy, rational complete-frame timestamps and inverse seeks.",
+        "mapping": [
+          "Join original packet timestamp to ElementaryOffset+BE16 pointer and validated AU header, not the packet fragment's first sample.",
+          "Relate2048 decoded PCM frames per admitted AU to original clock; OMA's own timestamps cannot recover PSMF origin.",
+          "Reopen/replay from OMA frame0 and discard bounded decoded windows for seek. Decode priming prefix rather than assuming arbitrary-AU restart; preserve original frames and deterministic linear-versus-seek equivalence.",
+          "Drain old decoder before retiring OMA/preparation/source owners.",
+          "Keep header-relative UI origin separate from audio AU0. Any suppression of pre-header output or tail trimming must be an explicit chosen presentation policy, not inferred from header fields."
+        ],
+        "remainingUncertainty": "Exact THUG2 Remix caller scheduling and Sony hardware PCM/wall-clock equivalence, including adoption of libpsmfplayer mute/tolerance policy. These are broader parity questions, not blockers for owned OMA preparation, pointer mapping or deterministic bounded replay."
+      },
+      "existingNativeTestSeams": [
+        {
+          "url": "https://github.com/hrydgard/pspautotests/blob/a9b26db62a895c93f87550d37bf3833819bdc49f/tests/video/mpeg/basic.c#L25-L31",
+          "note": "Existing GetAtracAu/AtracDecode and AU logging; small extension can log initial PCM blocks/init transitions. Not run."
+        },
+        {
+          "url": "https://github.com/hrydgard/pspautotests/blob/a9b26db62a895c93f87550d37bf3833819bdc49f/tests/video/psmfplayer/getaudiodata.cpp#L18-L31",
+          "note": "Existing warm-up/audio-video pulls and buffer scan. TEST_VIDEO_FILENAME is NULL and committed expected output has no successful audio, so it does not already prove shaba priming. Not run."
+        }
+      ],
+      "noTcrfAccess": true
+    },
+    "next": "Map pointer-associated AU timing onto bounded OMA PCM reads and replay seeks, then compose/register through Shared. No new priming/trim policy or hardware prerequisite."
+  },
+  "acceptanceOpen": [
+    "Direct PSMF decoded player/clock/seek integration",
+    "Native GUI interaction remains stopped",
+    "Three explicit broader corpus tests not run",
+    "Full-suite/clean committed consumer/platform publish/fidelity/quality/licensing/release gates"
+  ],
+  "history": "v1 tests compiled with8new S6966 test warnings; execution and Windows stopped. v2 test-only async fixes preserve already-qualified production portable source.",
+  "recordedUtc": "2026-10-16T19:20:54.840130+00:00",
+  "sourceCommit": "1d9117a2fc5c61b783e474e110a5b8a799ade8e2",
+  "handoffCommit": "96b464924de0cc5248c1507944db36a63711c6c4",
+  "builds": {
+    "portable": {
+      "exitCode": 0,
+      "finishedUtc": "2026-10-16T19:08:06.6901931+00:00",
+      "phase": "portable",
+      "startedUtc": "2026-10-16T19:04:46.0294203+00:00",
+      "warnings": 313,
+      "errors": 0,
+      "touchedFileFindings": []
+    },
+    "tests": {
+      "phase": "tests",
+      "startedUtc": "2026-10-16T19:11:21.5689426+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-16T19:13:52.6724479+00:00",
+      "warnings": 617,
+      "errors": 0,
+      "touchedFileFindings": []
+    },
+    "windows": {
+      "phase": "windows",
+      "startedUtc": "2026-10-16T19:14:02.8563262+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-16T19:18:44.8955366+00:00",
+      "warnings": 290,
+      "errors": 0,
+      "touchedFileFindings": []
+    }
+  },
+  "compiledSourceAndDeployment": {
+    "deployments": [
+      {
+        "sha256": "3a15f005d8f660aafff11fdf102244c412d14a5e06cd15d6e90f956917414bd8",
+        "producer": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+        "consumer": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.dll"
+      },
+      {
+        "sha256": "e69fffd7a3a4b38704fbc380d8c142a79a88fd9246f0aa8b79611aed7c7afa02",
+        "producer": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.pdb",
+        "consumer": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.pdb"
+      }
+    ],
+    "sourceBindings": {
+      "portable": {
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfAudioExtractor.cs": {
+          "sha256": "aad3aceea2b5387d03dda8f5c2ca94efd66547f3831c561f8a32ec93058838a2",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfAudioExtractor.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfPreparedAudio.cs": {
+          "sha256": "e85338f89595116c2c24cf4ff08f67531b724bdacea06ea69bc633459fc40244",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfPreparedAudio.cs"
+        }
+      },
+      "tests": {
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PsmfPreparedAudioTests.cs": {
+          "sha256": "1c21e42689ca46602f576947a8ccc11f67408487213fd8d64b4d07a4c79799d6",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PsmfPreparedAudioTests.cs"
+        }
+      },
+      "windows": {
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfAudioExtractor.cs": {
+          "sha256": "aad3aceea2b5387d03dda8f5c2ca94efd66547f3831c561f8a32ec93058838a2",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfAudioExtractor.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfPreparedAudio.cs": {
+          "sha256": "e85338f89595116c2c24cf4ff08f67531b724bdacea06ea69bc633459fc40244",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfPreparedAudio.cs"
+        }
+      }
+    }
+  },
+  "gitTextCorrespondence": {
+    "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioExtractor.cs": {
+      "worktreeSha256": "aad3aceea2b5387d03dda8f5c2ca94efd66547f3831c561f8a32ec93058838a2",
+      "gitBlobSha256": "32e7b15599c5cdc94e9846e5af9f5abc4d6d5e3b9b9a3351e8accf81f6e29b47",
+      "sameTextAfterGitLineEndingNormalization": true
+    },
+    "src/NeversoftMultitool/Core/Formats/Audio/PsmfPreparedAudio.cs": {
+      "worktreeSha256": "e85338f89595116c2c24cf4ff08f67531b724bdacea06ea69bc633459fc40244",
+      "gitBlobSha256": "ca3e69e39e24c9e285b69b5912afa3310814a9e3329f5b4cbb2af1f74e7b9c7e",
+      "sameTextAfterGitLineEndingNormalization": true
+    },
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfPreparedAudioTests.cs": {
+      "worktreeSha256": "1c21e42689ca46602f576947a8ccc11f67408487213fd8d64b4d07a4c79799d6",
+      "gitBlobSha256": "1c21e42689ca46602f576947a8ccc11f67408487213fd8d64b4d07a4c79799d6",
+      "sameTextAfterGitLineEndingNormalization": true
+    },
+    "docs/formats/psmf-playback.md": {
+      "worktreeSha256": "717015ab4a7412ed8bb918b245146063ca7ea65ca91c138ad458977ec57dbd33",
+      "gitBlobSha256": "c7935f1e6a0208b4975af6f0f9a791502b565a09ded899289b69fd59bc24fe7b",
+      "sameTextAfterGitLineEndingNormalization": true
+    }
+  },
+  "preservation": {
+    "originalStatusEntries": 310,
+    "indexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "protectedReadmeAndLockFiles": 26,
+    "globalJsonRemainsAbsent": true,
+    "pinClean": true,
+    "noGuiOrWslOrPublicOperation": true,
+    "noRoutineBackupCloneOrPayloadCopy": true
+  },
+  "storage": [
+    {
+      "log": "portable-build-v1.log",
+      "uncompressedBytes": 247012,
+      "retainedBytes": 10489,
+      "sha256": "808341f380799f45094eb8de19f87020cab3f1c939edb5866974c499453a4765",
+      "lossless": true
+    },
+    {
+      "log": "psmf-tests-v2.log",
+      "uncompressedBytes": 954,
+      "retainedBytes": 448,
+      "sha256": "03f0d2513df81ed506be8eec57c8c10d1cd9063aa0f37a7d81b0f950da739ff6",
+      "lossless": true
+    },
+    {
+      "log": "tests-build-v1.log",
+      "uncompressedBytes": 502137,
+      "retainedBytes": 15639,
+      "sha256": "ba48307aba8a2e49ca3468f294da08de2ecb9404302502a762404c043f007398",
+      "lossless": true
+    },
+    {
+      "log": "tests-build-v2.log",
+      "uncompressedBytes": 497813,
+      "retainedBytes": 15009,
+      "sha256": "3ff9cbe3aebdfca60262483164161f5ced3a024cb3ef25cb130a148c36b3b7ed",
+      "lossless": true
+    },
+    {
+      "log": "windows-build-v2.log",
+      "uncompressedBytes": 215007,
+      "retainedBytes": 8091,
+      "sha256": "954a6a5103ad51efe85f5e11893bbb0beccedb24e908d7083aace5ab6697ba06",
+      "lossless": true
+    }
+  ]
+}

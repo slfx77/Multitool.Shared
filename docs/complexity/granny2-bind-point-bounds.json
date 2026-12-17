@@ -1,0 +1,827 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "27fa5de56382365aac8acc8961b3279bd43704ad",
+  "changeCommits": [
+    "71d195974fa8370f105c973d0c8bcec5a49f5313",
+    "e5cfa697d9e4b4bd881ecfea1bee5c9b2382a05c",
+    "27fa5de56382365aac8acc8961b3279bd43704ad"
+  ],
+  "scope": "M6 static review of thirteen changed/new runtime callables across two Core and two Blender files, and every authored method/delegate in the two new focused test files. The change is an optional native source bound contraction and actual Blender consumer integration, not source sampling replacement or export acceptance.",
+  "sourceHashDefinition": "sourceGitBlob is the Git blob object id at sourceCommit. sourceSha256 is SHA256 of exact committed blob bytes. callableSourceSha256 hashes the exact UTF-8 byte span at zero-based byteOffset/byteLength; spans include signature/body, exclude XML docs/attributes, and preserve committed line endings. Expression-bodied declarations include their terminating semicolon. Nested lambda spans overlap their owner. Changes invalidate affected entries.",
+  "inputVariables": [
+    "N original source nodes; J total original palette joints across skins; V original vertices in a primitive; U visited vertices before possible rejection, U <= V. Pose/world/skin owners are borrowed and already complete, so new runtime point refinement does not allocate O(N) or O(J) state.",
+    "Native point dimensions are fixed: four original byte slots, three coordinates, sixteen affine matrix components. Optional SSE refinement executes 4*3*(21 palette + 7 point/weight) + 9 pair-reduction = 345 Stored Taylor nodes, each with RN64 then Float32 allowances. This is a static operation count, not a timing benchmark.",
+    "C_v is existing optional destination channel/hierarchy contraction dependency cost, N_v existing normal query cost, W_v supplied charge callback cost. Complete primitive integration adds O(V) bounded source work; original persistent budget still counts one complete query per visited vertex, not individual scalar instructions.",
+    "P denotes source evaluator/pose preparation dependency cost for the fixed synthetic document; E denotes one actual hierarchy/skin sample evaluation. M=17 actual sample times. L denotes compared interval count for exact endpoint assertions; N/J snapshot costs are explicit even though fixtures have only two or three nodes and one or two joints per skin."
+  ],
+  "commonExternalCosts": "Assume O(1) immutable Count/index reads and fixed scalar arithmetic. Dependency traversals, source validation, cancellation handlers, allocation/GC, exception construction/dispatch, xUnit diagnostics and retained source workspaces keep their independent costs. Source controls, source sampling, hierarchy dispatch, original four-slot stores, declared units, tolerances and persistent work limits remain unchanged. Static source hashes and asymptotic review do not establish executable correctness or end-to-end acceptance.",
+  "callableCount": 52,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinBounds.cs",
+      "sourceGitBlob": "5eaa8eaff293ba22e8b257ea69bfb11785a14706",
+      "sourceSha256": "8f8253442a7284dbf07fd553b87c020fc72b5ca9baf7983ece0ed4e63d49e01c",
+      "callable": "TransformPositionDefined (source pose overload)",
+      "callableSourceSha256": "1cfc2e36e1467ebf679c354b1bc72f40dd78232d33feba0c8d5a95849d9f8b00",
+      "callableSourceSpan": {
+        "byteOffset": 9083,
+        "byteLength": 1130
+      },
+      "time": "O(1): existing four-slot stored-palette proof plus at most 345 fixed rounded Taylor nodes",
+      "auxiliarySpace": "O(1) three-lane output scratch plus fixed optional refinement scratch; no proportional allocation",
+      "assumptionsAndExternalCosts": "Selects the original source skin from the immutable pose. Validates original skin, tuple, all four slots including zero weights and complete stored-palette arithmetic before optional refinement. Original caller output remains unchanged until the final cancellation check. The producer guarantees finite ordered times; start < stop selects only nonsingleton windows. Equal start/stop times skip refinement and retain original endpoint bits. Source hierarchy definedness is a producer premise, not inferred by this overload.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinImages.cs",
+      "sourceGitBlob": "24b6e04b74b9af8b9bc059968a6e14314b83a304",
+      "sourceSha256": "7b59044c09b23d3cecf07f9f75e7f88243e73883d822c83905811cb9c87e8874",
+      "callable": "Refine",
+      "callableSourceSha256": "50b7b8f92c45cc3c5631ea4405dc65675ffa546c0fc932d61dc54714615e746b",
+      "callableSourceSpan": {
+        "byteOffset": 1686,
+        "byteLength": 1604
+      },
+      "time": "O(1): four fixed slots, three axes, and at most 345 Stored evaluations",
+      "auxiliarySpace": "O(1): twelve Taylor contributions and three private result intervals, plus fixed callee scratch",
+      "assumptionsAndExternalCosts": "Original source images are already admitted. Supports checks all slots. Each contribution carries original palette and skin losses, while only its exact-real reference is reassociated. Pair sums execute (0+1), (2+3), then second+first with separate RN64 and Float32 allowances. Strict endpoint comparisons preserve tied original bits. Complete optional nonfinite/disjoint proof failure keeps all original axes; cancellation propagates before atomic publication. No source pose or matrix is mutated.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinImages.cs",
+      "sourceGitBlob": "24b6e04b74b9af8b9bc059968a6e14314b83a304",
+      "sourceSha256": "7b59044c09b23d3cecf07f9f75e7f88243e73883d822c83905811cb9c87e8874",
+      "callable": "Supports",
+      "callableSourceSha256": "06235002ddef16369d3f5d77fa05e6ed8806d4fa3b967bbd04b2423ecef320dc",
+      "callableSourceSpan": {
+        "byteOffset": 3804,
+        "byteLength": 555
+      },
+      "time": "O(1): at most four original joint/frame checks",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Only InverseBind skins whose every referenced joint retains a native frame without ScaleShear are eligible. None, Translation and Rotation flags use the same modeled SSE palette schedule, independently of the frame PC24/PC53 policy. Ordinary parents are allowed because the actual stored world is the input. Even a zero-weight unsupported slot conservatively retains the complete original result.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinImages.cs",
+      "sourceGitBlob": "24b6e04b74b9af8b9bc059968a6e14314b83a304",
+      "sourceSha256": "7b59044c09b23d3cecf07f9f75e7f88243e73883d822c83905811cb9c87e8874",
+      "callable": "FillContribution",
+      "callableSourceSha256": "241b92d5718bf1646256106682676fbe8fd65b4613effee6e8da9e3b016a1419",
+      "callableSourceSpan": {
+        "byteOffset": 4957,
+        "byteLength": 1249
+      },
+      "time": "O(1): three axes, each with 21 palette and seven skin/weight Stored evaluations",
+      "auxiliarySpace": "O(1): sixteen source bind floats, three bind-point intervals and local Taylor values",
+      "assumptionsAndExternalCosts": "Borrows the exact source bind and world through original skin/joint identities. The equivalent reference is ((p*sourceInverseBind)*actualSourceWorld)*actualStoredWeight. It substitutes this reference only after the complete original contribution error is known. Upstream world uncertainty is present in its actual range and is not charged again as sampler error. Duplicate identities remain independent ordered contributions.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinImages.cs",
+      "sourceGitBlob": "24b6e04b74b9af8b9bc059968a6e14314b83a304",
+      "sourceSha256": "7b59044c09b23d3cecf07f9f75e7f88243e73883d822c83905811cb9c87e8874",
+      "callable": "BindPoint",
+      "callableSourceSha256": "eae603fd0ffb9cf367b8ba2a65a06c8f1d86ca3598a952d2b934a0a85e880485",
+      "callableSourceSpan": {
+        "byteOffset": 6583,
+        "byteLength": 393
+      },
+      "time": "O(1): three coordinates and three fixed products per coordinate",
+      "auxiliarySpace": "O(1): caller-owned three-lane output and scalar intervals",
+      "assumptionsAndExternalCosts": "Uses outward exact-real sums/products over the authored Float32 position and inverse bind. This is proof reference algebra only: it does not execute a replacement transform in the source sampler, invert a bind, or substitute a destination bind.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinImages.cs",
+      "sourceGitBlob": "24b6e04b74b9af8b9bc059968a6e14314b83a304",
+      "sourceSha256": "7b59044c09b23d3cecf07f9f75e7f88243e73883d822c83905811cb9c87e8874",
+      "callable": "Contribution",
+      "callableSourceSha256": "fe6b360e468ab2836a375b3df48a10431d3efb22d2e60d10be5c804fcee76ca7",
+      "callableSourceSpan": {
+        "byteOffset": 7608,
+        "byteLength": 608
+      },
+      "time": "O(1): four palette-lane proofs and seven skin/weight Stored evaluations",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Replays the original position order in the error algebra: stored x product, translation plus x, stored y product/add, stored z product/add, stored weight product. Palette errors are propagated before skin rounding. Raw bytes are never normalized, merged or pruned; the actual pre-rounded weight is seeded exactly.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinImages.cs",
+      "sourceGitBlob": "24b6e04b74b9af8b9bc059968a6e14314b83a304",
+      "sourceSha256": "7b59044c09b23d3cecf07f9f75e7f88243e73883d822c83905811cb9c87e8874",
+      "callable": "PaletteLane",
+      "callableSourceSha256": "adf9a757e7dbb17ecbf1391d21819a4d237e1ce695b3067fdab1de0d91176f3d",
+      "callableSourceSpan": {
+        "byteOffset": 8815,
+        "byteLength": 688
+      },
+      "time": "O(1): five Stored evaluations for basis rows or six for the translation row",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Each of three bind-times-world products is separately RN64-evaluated and Float32-stored. Basis order is (first+second)+third; translation is ((first+second)+worldTranslation)+third. ExactImage seeds actual stored world ranges with zero preceding execution error. World generation remains the source pose producer responsibility. This helper applies only after native SSE dispatch admission.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinImages.cs",
+      "sourceGitBlob": "24b6e04b74b9af8b9bc059968a6e14314b83a304",
+      "sourceSha256": "7b59044c09b23d3cecf07f9f75e7f88243e73883d822c83905811cb9c87e8874",
+      "callable": "StoredWeight",
+      "callableSourceSha256": "f6b29220386fbef9037eeeb860e7bccbee874a5bdf82c419cacd5210ace5c8d7",
+      "callableSourceSpan": {
+        "byteOffset": 9930,
+        "byteLength": 120
+      },
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "A byte has at most eight significant bits and the stored reciprocal has at most 24; their product is exactly representable in binary64. The explicit Float32 cast therefore reproduces the native byte-times-0x3b808081 store exactly. Using that actual rounded value as reference preserves partial/nonunit byte sums without double-charging earlier weight computation.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinImages.cs",
+      "sourceGitBlob": "24b6e04b74b9af8b9bc059968a6e14314b83a304",
+      "sourceSha256": "7b59044c09b23d3cecf07f9f75e7f88243e73883d822c83905811cb9c87e8874",
+      "callable": "Stored",
+      "callableSourceSha256": "049d161f22f193a77d5ce896739c95a69656afd374664822407304b1ce681599",
+      "callableSourceSpan": {
+        "byteOffset": 10493,
+        "byteLength": 211
+      },
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) value-type Taylor copies",
+      "assumptionsAndExternalCosts": "Charges RN64 relative error and gradual underflow through the existing Pc53 Round helper, then the separate Float32 store and its gradual underflow. RequireFinite rejects only this optional enlarged proof domain. No FMA, PC24 rounding, inverse transpose or normalization is introduced.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeSkinPositionBounds.cs",
+      "sourceGitBlob": "fc2330e0772bb68613375c8d7e7f0ebb10157009",
+      "sourceSha256": "f03d6679b7c763a7bbf1941da0d895c35627c4932be6fcad4b5a3a3db1e53e78",
+      "callable": "Enclose (diagnostic and optional source pose overload)",
+      "callableSourceSha256": "c251f62682dcdc41861e5ec83b65965ffce3f2efe841b2b2373dccdc6d3d5aa6",
+      "callableSourceSpan": {
+        "byteOffset": 5058,
+        "byteLength": 746
+      },
+      "time": "O(1 + C_v)",
+      "auxiliarySpace": "O(1) authored stack scratch plus peak destination-proof dependency scratch",
+      "assumptionsAndExternalCosts": "Forwards optional original pose and skin context to the existing complete comparison with null admission limit. Normal callers retain prior default behavior. The added context borrows original ownership; no palette or hierarchy copy is made.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeSkinPositionBounds.cs",
+      "sourceGitBlob": "fc2330e0772bb68613375c8d7e7f0ebb10157009",
+      "sourceSha256": "f03d6679b7c763a7bbf1941da0d895c35627c4932be6fcad4b5a3a3db1e53e78",
+      "callable": "EncloseForAdmission",
+      "callableSourceSha256": "cf043410ba3eee67cbb4250581def89f84de73bcd0f2bcfb261aea641fbf2a0e",
+      "callableSourceSpan": {
+        "byteOffset": 6323,
+        "byteLength": 999
+      },
+      "time": "O(1 + C_v) worst case; O(1) when coarse destination admission succeeds",
+      "auxiliarySpace": "O(1) authored scratch plus peak optional destination-proof scratch",
+      "assumptionsAndExternalCosts": "Retains finite nonnegative admission validation and forwards the original pose/skin context. Complete source refinement runs before either destination path; the existing coarse destination rule and unchanged allowance remain the same. Resource/cancellation failures still propagate.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeSkinPositionBounds.cs",
+      "sourceGitBlob": "fc2330e0772bb68613375c8d7e7f0ebb10157009",
+      "sourceSha256": "f03d6679b7c763a7bbf1941da0d895c35627c4932be6fcad4b5a3a3db1e53e78",
+      "callable": "EncloseCore",
+      "callableSourceSha256": "aa878ee86091309bb08831e1d4b88a8f17b8e7a5c22439ccc79dafe347a65146",
+      "callableSourceSpan": {
+        "byteOffset": 7602,
+        "byteLength": 3312
+      },
+      "time": "O(1 + C_v) worst case; O(1) when coarse destination admission succeeds",
+      "auxiliarySpace": "O(1) fixed four-slot/group and three-axis scratch plus peak destination dependency scratch",
+      "assumptionsAndExternalCosts": "Requires reference identity between the supplied source palette and selected pose palette, rejecting a copied equal palette, another pose, or another skin. Without context, the original stored-palette path is unchanged. With context, calls the new pose-aware Core overload once. Existing destination validation, optional contractions, output conversion, diagnostics and atomic publication remain unchanged. Native source refinement adds bounded constant work only; no new retained state.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeSkinGeometry.cs",
+      "sourceGitBlob": "128737921c95384faea625c6d508a3f98273f56b",
+      "sourceSha256": "b4db299df70d5aa107541f2afa3e5f82ab345c93f75002cca42e9ec4c8bc8815",
+      "callable": "EncloseCore",
+      "callableSourceSha256": "e26a9cccf2a1bfb5828498107b1fa4a762fd0ee77dba87754f863b9b775cc495",
+      "callableSourceSpan": {
+        "byteOffset": 8795,
+        "byteLength": 3226
+      },
+      "time": "O(U + sum_v(C_v + N_v + W_v)), U <= V; complete scan O(V) added source work",
+      "auxiliarySpace": "O(1) authored scratch/result plus peak existing destination/normal dependency scratch",
+      "assumptionsAndExternalCosts": "Each visited vertex retains the original chargeWork(1) before calculation and now passes this window.SourcePose and original static skin identity alongside its identical selected palette. Four-slot source refinement is included in that existing complete-query unit; no extra vertex traversal, charge category or persistent cache is added. Position/normal thresholds, early rejection, all-vertex maxima and diagnostic selection remain unchanged. Work units are visits, not individual Taylor arithmetic operations or elapsed-time cost.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "NearBindOriginContractsCompletePositionRanges",
+      "callableSourceSha256": "cac0c019558f9c266a410e33d1109143e06721c688e25806019e7b81b80fe14a",
+      "callableSourceSpan": {
+        "byteOffset": 1619,
+        "byteLength": 891
+      },
+      "time": "O(P + M*E)",
+      "auxiliarySpace": "O(1) fixed fixture/results plus evaluator/pose dependency state",
+      "assumptionsAndExternalCosts": "Two precision cases compare the actual source pose-aware result with the original coarse palette path, requiring strict contraction and subset bounds. Seventeen independent source hierarchy/skin samples check containment; a trailing sentinel remains unchanged. This is a synthetic fixture and finite sample evidence, not a proof of production clip acceptance.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "DuplicateAndZeroSlotsRetainOriginalWeightArithmetic",
+      "callableSourceSha256": "fde0f3a82de75e2518e3391936159868bfdfd17808665c8179954b3acbb15e95",
+      "callableSourceSpan": {
+        "byteOffset": 2828,
+        "byteLength": 581
+      },
+      "time": "O(P + M*E)",
+      "auxiliarySpace": "O(1) fixed fixture/results plus evaluator/pose dependencies",
+      "assumptionsAndExternalCosts": "Both precisions retain ordered duplicate joints [1,0,1,0], bytes [23,0,151,41], and a zero contribution. Samples use the unchanged native skin sampler. The sum is not normalized; contraction is compared with the original enclosure.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "SingletonRetainsOriginalStoredEndpointBits",
+      "callableSourceSha256": "477cb79c0e251f591d37169065896ec7d72e9bf4d51370ff2c8150c022398894",
+      "callableSourceSpan": {
+        "byteOffset": 3736,
+        "byteLength": 460
+      },
+      "time": "O(P + M*E)",
+      "auxiliarySpace": "O(1) fixed fixture/results plus evaluator/pose dependencies",
+      "assumptionsAndExternalCosts": "Both precision cases request identical stored times, compare every lower/upper endpoint bit with the original path, then check actual source samples. Equal casts alone would not satisfy the endpoint-bit assertion.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "UnsupportedPalettePoliciesRetainOriginalEnclosure",
+      "callableSourceSha256": "00e54f324509a4ee0af916ceb0059f58df67058043cdf7f1eba127c57f769e6c",
+      "callableSourceSpan": {
+        "byteOffset": 4910,
+        "byteLength": 621
+      },
+      "time": "O(P + M*E)",
+      "auxiliarySpace": "O(1) fixed fixture/results plus evaluator/pose dependencies",
+      "assumptionsAndExternalCosts": "Four cases cover ordinary joints, native ScaleShear/x87 dispatch, JointLocalIdentity and a mixed native/ordinary zero-weight slot. Every case requires complete endpoint-bit fallback and native sample containment, without partial slot refinement.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "ValidationAndCancellationRetainCallerAndSourceState",
+      "callableSourceSha256": "0c7bf32c25195761e4098e66813833de644d8a1076399e3441fcd5a654410e15",
+      "callableSourceSpan": {
+        "byteOffset": 5692,
+        "byteLength": 2034
+      },
+      "time": "O(P + N + J)",
+      "auxiliarySpace": "O(N + J) source snapshots plus fixed sentinels/closures and pose dependencies",
+      "assumptionsAndExternalCosts": "A successful refined query precedes null/negative/out-of-range skin, invalid zero-weight joint, empty slots/weights, short destination and precanceled-token checks. All source matrices are snapshotted and checked after the calls. Exceptions do not authorize partial output. The fixture has three nodes and two joints; snapshot cost is explicit rather than described as universally constant.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "ValidationAndCancellationRetainCallerAndSourceState.lambda1",
+      "callableSourceSha256": "355a33b0b7efe44c4a2e1896b8e8b222bde46383564d38a840ffbb6beb992d1e",
+      "callableSourceSpan": {
+        "byteOffset": 6076,
+        "byteLength": 126
+      },
+      "time": "O(1) fixed callback work plus invoked dependency/exception costs",
+      "auxiliarySpace": "O(1) delegate/capture state plus invoked dependency scratch",
+      "assumptionsAndExternalCosts": "Calls the existing tested API for exception observation; preserves original fixture operands and does not mutate the source owner. xUnit diagnostics and original exception costs are external.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "ValidationAndCancellationRetainCallerAndSourceState.lambda2",
+      "callableSourceSha256": "867583d09a0271a8432d376ee2eed3491ae8ab0f28fce426d0145d164a96cf32",
+      "callableSourceSpan": {
+        "byteOffset": 6256,
+        "byteLength": 126
+      },
+      "time": "O(1) fixed callback work plus invoked dependency/exception costs",
+      "auxiliarySpace": "O(1) delegate/capture state plus invoked dependency scratch",
+      "assumptionsAndExternalCosts": "Calls the existing tested API for exception observation; preserves original fixture operands and does not mutate the source owner. xUnit diagnostics and original exception costs are external.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "ValidationAndCancellationRetainCallerAndSourceState.lambda3",
+      "callableSourceSha256": "0deeff6cab178929aa55e5497f3d6478b94d33222f411184f09877cb78e7d21d",
+      "callableSourceSpan": {
+        "byteOffset": 6436,
+        "byteLength": 125
+      },
+      "time": "O(1) fixed callback work plus invoked dependency/exception costs",
+      "auxiliarySpace": "O(1) delegate/capture state plus invoked dependency scratch",
+      "assumptionsAndExternalCosts": "Calls the existing tested API for exception observation; preserves original fixture operands and does not mutate the source owner. xUnit diagnostics and original exception costs are external.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "ValidationAndCancellationRetainCallerAndSourceState.lambda4",
+      "callableSourceSha256": "8bdb47c3d1cc7a96935ab5fcdd61202aff48af98abe49c927ab36dd0673b1ba5",
+      "callableSourceSpan": {
+        "byteOffset": 6615,
+        "byteLength": 131
+      },
+      "time": "O(1) fixed callback work plus invoked dependency/exception costs",
+      "auxiliarySpace": "O(1) delegate/capture state plus invoked dependency scratch",
+      "assumptionsAndExternalCosts": "Calls the existing tested API for exception observation; preserves original fixture operands and does not mutate the source owner. xUnit diagnostics and original exception costs are external.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "ValidationAndCancellationRetainCallerAndSourceState.lambda5",
+      "callableSourceSha256": "abeecd0e57d7348eb6fc0c818cddcd011446a92bc52f212491e64e24f443dfed",
+      "callableSourceSpan": {
+        "byteOffset": 6790,
+        "byteLength": 118
+      },
+      "time": "O(1) fixed callback work plus invoked dependency/exception costs",
+      "auxiliarySpace": "O(1) delegate/capture state plus invoked dependency scratch",
+      "assumptionsAndExternalCosts": "Calls the existing tested API for exception observation; preserves original fixture operands and does not mutate the source owner. xUnit diagnostics and original exception costs are external.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "ValidationAndCancellationRetainCallerAndSourceState.lambda6",
+      "callableSourceSha256": "effe1f5a3dcdb32b69fe173e1bc19f74ff021d205786e7acd68f50d260b09b00",
+      "callableSourceSpan": {
+        "byteOffset": 6952,
+        "byteLength": 115
+      },
+      "time": "O(1) fixed callback work plus invoked dependency/exception costs",
+      "auxiliarySpace": "O(1) delegate/capture state plus invoked dependency scratch",
+      "assumptionsAndExternalCosts": "Calls the existing tested API for exception observation; preserves original fixture operands and does not mutate the source owner. xUnit diagnostics and original exception costs are external.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "ValidationAndCancellationRetainCallerAndSourceState.lambda7",
+      "callableSourceSha256": "ee58da22da5853cfcf8a69fb803d7ace5fa9b8d5bfa70cda807a0f0686fb2e34",
+      "callableSourceSpan": {
+        "byteOffset": 7111,
+        "byteLength": 138
+      },
+      "time": "O(1) fixed callback work plus invoked dependency/exception costs",
+      "auxiliarySpace": "O(1) delegate/capture state plus invoked dependency scratch",
+      "assumptionsAndExternalCosts": "Calls the existing tested API for exception observation; preserves original fixture operands and does not mutate the source owner. xUnit diagnostics and original exception costs are external.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "ValidationAndCancellationRetainCallerAndSourceState.lambda8",
+      "callableSourceSha256": "24fcf04a63161e6197429c18e83e771a017ba5c02d7990228bc82690228b3ecb",
+      "callableSourceSpan": {
+        "byteOffset": 7443,
+        "byteLength": 149
+      },
+      "time": "O(1) fixed callback work plus invoked dependency/exception costs",
+      "auxiliarySpace": "O(1) delegate/capture state plus invoked dependency scratch",
+      "assumptionsAndExternalCosts": "Calls the existing tested API for exception observation; preserves original fixture operands and does not mutate the source owner. xUnit diagnostics and original exception costs are external.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "OriginalDomainFailurePrecedesPointRefinement",
+      "callableSourceSha256": "1c16d00af73832eb1fd5903ee093aedd21fa2b9b6866088cb6e46e14c82880bb",
+      "callableSourceSpan": {
+        "byteOffset": 7869,
+        "byteLength": 889
+      },
+      "time": "O(P + N + J)",
+      "auxiliarySpace": "O(N + J) source snapshots plus fixed exception delegates/results",
+      "assumptionsAndExternalCosts": "A float.MaxValue source coordinate must fail the original palette arithmetic even when every weight is zero. Both original and pose-aware paths throw ArithmeticException and retain destination/source state; optional contraction cannot rescue failed original admission.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "OriginalDomainFailurePrecedesPointRefinement.lambda1",
+      "callableSourceSha256": "de88f7a5873a0177e56bc007350c29e3f98ec080c8e4e481401c3b643de8846d",
+      "callableSourceSpan": {
+        "byteOffset": 8252,
+        "byteLength": 139
+      },
+      "time": "O(1) fixed callback work plus invoked dependency/exception costs",
+      "auxiliarySpace": "O(1) delegate/capture state plus invoked dependency scratch",
+      "assumptionsAndExternalCosts": "Calls the existing tested API for exception observation; preserves original fixture operands and does not mutate the source owner. xUnit diagnostics and original exception costs are external.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "OriginalDomainFailurePrecedesPointRefinement.lambda2",
+      "callableSourceSha256": "a131a731809d5e46f8809c1b53c017195a668db1ac4a1c8c855e38c80e554531",
+      "callableSourceSpan": {
+        "byteOffset": 8471,
+        "byteLength": 124
+      },
+      "time": "O(1) fixed callback work plus invoked dependency/exception costs",
+      "auxiliarySpace": "O(1) delegate/capture state plus invoked dependency scratch",
+      "assumptionsAndExternalCosts": "Calls the existing tested API for exception observation; preserves original fixture operands and does not mutate the source owner. xUnit diagnostics and original exception costs are external.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "CreateEvaluator",
+      "callableSourceSha256": "a3a447b597f64f9a26644d5e1141cfd70f035efd8c69d0ed119083959510213b",
+      "callableSourceSpan": {
+        "byteOffset": 9453,
+        "byteLength": 1487
+      },
+      "time": "O(1) authored fixture setup plus fixed-document evaluator validation",
+      "auxiliarySpace": "O(1) authored three-node/two-joint/two-key fixture plus evaluator dependency state",
+      "assumptionsAndExternalCosts": "Native joint dispatch and skin bind mode are explicit. The ordinary animated parent has exact authored endpoint matrices. Two source inverse binds are retained without reconstruction. No destination scene or private corpus is required.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "Enclose",
+      "callableSourceSha256": "5d8eb98a9fad69d5dd89a46a4ab2e07d8b5594a14fafe356f4c3bca46248c249",
+      "callableSourceSpan": {
+        "byteOffset": 11335,
+        "byteLength": 1097
+      },
+      "time": "O(P + 2*E)",
+      "auxiliarySpace": "O(1) fixed sixteen-lane envelope and workspace plus producer dependency state",
+      "assumptionsAndExternalCosts": "Evaluates the actual ordinary parent at both requested endpoints, constructs its componentwise range, and calls the public source producer with a callback verifying node/time identity. Whole-window validity relies on this fixture linear component track; a general nonlinear track would need separate proof. Pose production is the existing implementation.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "Enclose.lambda1",
+      "callableSourceSha256": "049fc3b488ad19756e004521d0d23f170986b15afe10aea5e0e13ba5118a1d65",
+      "callableSourceSpan": {
+        "byteOffset": 12198,
+        "byteLength": 200
+      },
+      "time": "O(1) fixed callback work plus invoked dependency/exception costs",
+      "auxiliarySpace": "O(1) delegate/capture state plus invoked dependency scratch",
+      "assumptionsAndExternalCosts": "Checks the requested ordinary node identity and both exact fixture window endpoints, then returns the previously prepared immutable parent envelope. No matrix copy or independent source evaluation occurs.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "Original",
+      "callableSourceSha256": "f60914399d6e79f813c81bfd3481ffdb5aa3a9e004a2a84e390dc7644c8dec6b",
+      "callableSourceSpan": {
+        "byteOffset": 12818,
+        "byteLength": 328
+      },
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) four-lane returned array and fixed source-kernel scratch",
+      "assumptionsAndExternalCosts": "Calls the unchanged complete stored-palette entry on the same source palette; trailing sentinel allows caller publication checks. Does not recreate native arithmetic in the test.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "Refined",
+      "callableSourceSha256": "755c3434ce089bbeeeec440794bf75c1f015fde1d3f1afb72d2b00f3a47b5d5c",
+      "callableSourceSpan": {
+        "byteOffset": 13516,
+        "byteLength": 314
+      },
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) four-lane returned array and fixed source/refinement scratch",
+      "assumptionsAndExternalCosts": "Calls the new public pose-aware overload on original skin zero and unchanged slots/bytes, allowing source correlation while preserving source ownership.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "AssertSamples",
+      "callableSourceSha256": "011cdbd62f070f8679efaff1e2ea10fe8093d227da170ee4c78a0417b300174c",
+      "callableSourceSpan": {
+        "byteOffset": 14302,
+        "byteLength": 772
+      },
+      "time": "O(M*E), M=17",
+      "auxiliarySpace": "O(1) authored loop/scalars plus one reused source workspace",
+      "assumptionsAndExternalCosts": "Seventeen evenly parameterized stored times invoke the actual source evaluator and native skin sampler, then check all three axes. This is finite behavioral evidence, not exhaustive representable-time enumeration.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "Snapshot",
+      "callableSourceSha256": "cc418bf0c9813d8d331e8ea09860f086017fe52fdc52dae74194c8279aa67bc2",
+      "callableSourceSpan": {
+        "byteOffset": 15368,
+        "byteLength": 240
+      },
+      "time": "O(N + J)",
+      "auxiliarySpace": "O(N + J) returned interval array plus fixed LINQ iterator state",
+      "assumptionsAndExternalCosts": "Enumerates original local matrices, worlds and all skin palettes, copying exactly sixteen lanes per matrix. J denotes total palette entries across all skins; the input is immutable. Each selector is separately reviewed below.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "Snapshot.lambda1",
+      "callableSourceSha256": "983595457576f10970eaa5c05ab1105e16cdce1067efa10211da662037536150",
+      "callableSourceSpan": {
+        "byteOffset": 15524,
+        "byteLength": 18
+      },
+      "time": "O(1) fixed callback work plus invoked dependency/exception costs",
+      "auxiliarySpace": "O(1) delegate/capture state plus invoked dependency scratch",
+      "assumptionsAndExternalCosts": "Returns a borrowed immutable palette or component list for lazy SelectMany enumeration. Per-invocation work is constant; complete enumeration and retained copy are charged to Snapshot.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "Snapshot.lambda2",
+      "callableSourceSha256": "fb2799bb129084dc46379ac7402dd4029aa803959f51f30e1f1333d14ecf692a",
+      "callableSourceSpan": {
+        "byteOffset": 15569,
+        "byteLength": 27
+      },
+      "time": "O(1) fixed callback work plus invoked dependency/exception costs",
+      "auxiliarySpace": "O(1) delegate/capture state plus invoked dependency scratch",
+      "assumptionsAndExternalCosts": "Returns a borrowed immutable palette or component list for lazy SelectMany enumeration. Per-invocation work is constant; complete enumeration and retained copy are charged to Snapshot.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "Sentinels",
+      "callableSourceSha256": "696274fbe34ce4f834bf5171c101725ca57dc4bb9bf0907d55ceb13244c7d743",
+      "callableSourceSpan": {
+        "byteOffset": 15829,
+        "byteLength": 107
+      },
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) four-lane array",
+      "assumptionsAndExternalCosts": "Creates fixed distinct constants; the fourth is outside the required three output lanes.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+      "sourceGitBlob": "c397355116be8973b13094fb23f4efaeef2f3e54",
+      "sourceSha256": "edd2b60477baa5e0334a725a1260bde774951702f1164bba21b6e4360338b6f3",
+      "callable": "AssertEndpointBits",
+      "callableSourceSha256": "f42b50cffedcc234e2d2b483001611a9d9803109569f4cb1e9ec934c1142d022",
+      "callableSourceSpan": {
+        "byteOffset": 16202,
+        "byteLength": 475
+      },
+      "time": "O(L), L compared interval count",
+      "auxiliarySpace": "O(1) authored scratch plus assertion diagnostics",
+      "assumptionsAndExternalCosts": "Checks equal lengths and exact binary64 encodings of both endpoints for every lane. Signed zeros are distinguished. Callers use both fixed result arrays and proportional immutable-source snapshots.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendNativeSkinSourcePoseBoundsTests.cs",
+      "sourceGitBlob": "af597cc6d1200632446550c86849e3af967bd152",
+      "sourceSha256": "fd8c679fe76fceb2e9a2ac8e2aeb8b3b07dfa2c6d8dcb987548c42542909d083",
+      "callable": "CoherentSourcePoseRefinesTheActualSourceOperand",
+      "callableSourceSha256": "d7aff4044c7e804ea484c6bff81a28ab163c461b0504beb31255d5526154f2df",
+      "callableSourceSpan": {
+        "byteOffset": 1613,
+        "byteLength": 2848
+      },
+      "time": "O(P + M*E + C_v)",
+      "auxiliarySpace": "O(1) authored fixture/results plus source/pose/destination dependency state",
+      "assumptionsAndExternalCosts": "Two cases exercise full and allowance-aware actual Blender consumer entry points. Synthetic explicit destination identity matrices isolate source operand contraction; comparisons retain exact original source palette identity. Bounds, diagnostic source width, retained sentinel and seventeen actual native sample displacements are checked. This is not measured Blender runtime/readback evidence.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendNativeSkinSourcePoseBoundsTests.cs",
+      "sourceGitBlob": "af597cc6d1200632446550c86849e3af967bd152",
+      "sourceSha256": "fd8c679fe76fceb2e9a2ac8e2aeb8b3b07dfa2c6d8dcb987548c42542909d083",
+      "callable": "CoherentSourcePoseRefinesTheActualSourceOperand.lambda1",
+      "callableSourceSha256": "01816d5b7a1f5e067f5512b01fe0d9d9a64eea56cfede0c55e60d7322c88ba06",
+      "callableSourceSpan": {
+        "byteOffset": 4221,
+        "byteLength": 29
+      },
+      "time": "O(1) fixed callback work plus invoked dependency/exception costs",
+      "auxiliarySpace": "O(1) delegate/capture state plus invoked dependency scratch",
+      "assumptionsAndExternalCosts": "Squares one of the fixed three actual sampled displacement values for the test Euclidean-norm assertion; it does not participate in production proof arithmetic.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendNativeSkinSourcePoseBoundsTests.cs",
+      "sourceGitBlob": "af597cc6d1200632446550c86849e3af967bd152",
+      "sourceSha256": "fd8c679fe76fceb2e9a2ac8e2aeb8b3b07dfa2c6d8dcb987548c42542909d083",
+      "callable": "MismatchedSourceContextIsRejectedAndAbsentContextKeepsTheExistingPath",
+      "callableSourceSha256": "9dace391542326f8ab4245d2330a9b44c972e4125884e7656eb60426e0d9736b",
+      "callableSourceSpan": {
+        "byteOffset": 4639,
+        "byteLength": 2345
+      },
+      "time": "O(P + C_v + J)",
+      "auxiliarySpace": "O(J) copied mismatch palette plus fixed fixture/results/closures and dependencies",
+      "assumptionsAndExternalCosts": "Two equal-valued independently produced poses and two equal-valued skins test strict ownership. Default absent context retains result/diagnostic bits; another pose, another skin and an equal palette copy must throw without modifying caller differences or diagnostic sentinel. J=1 in this fixture; ToArray copying remains explicit.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendNativeSkinSourcePoseBoundsTests.cs",
+      "sourceGitBlob": "af597cc6d1200632446550c86849e3af967bd152",
+      "sourceSha256": "fd8c679fe76fceb2e9a2ac8e2aeb8b3b07dfa2c6d8dcb987548c42542909d083",
+      "callable": "MismatchedSourceContextIsRejectedAndAbsentContextKeepsTheExistingPath.lambda1",
+      "callableSourceSha256": "db1c288258326cc83f4c7446c8eda20e9969f6974c0fc1922dbe60a344463e1e",
+      "callableSourceSpan": {
+        "byteOffset": 6043,
+        "byteLength": 180
+      },
+      "time": "O(1) fixed callback work plus invoked dependency/exception costs",
+      "auxiliarySpace": "O(1) delegate/capture state plus invoked dependency scratch",
+      "assumptionsAndExternalCosts": "Calls the existing tested API for exception observation; preserves original fixture operands and does not mutate the source owner. xUnit diagnostics and original exception costs are external.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendNativeSkinSourcePoseBoundsTests.cs",
+      "sourceGitBlob": "af597cc6d1200632446550c86849e3af967bd152",
+      "sourceSha256": "fd8c679fe76fceb2e9a2ac8e2aeb8b3b07dfa2c6d8dcb987548c42542909d083",
+      "callable": "MismatchedSourceContextIsRejectedAndAbsentContextKeepsTheExistingPath.lambda2",
+      "callableSourceSha256": "7826219b5b5151c0103c00ff786ba13c6882d4de3d2afebc009a5cb21fac2ce3",
+      "callableSourceSpan": {
+        "byteOffset": 6359,
+        "byteLength": 198
+      },
+      "time": "O(1) fixed callback work plus invoked dependency/exception costs",
+      "auxiliarySpace": "O(1) delegate/capture state plus invoked dependency scratch",
+      "assumptionsAndExternalCosts": "Calls the existing tested API for exception observation; preserves original fixture operands and does not mutate the source owner. xUnit diagnostics and original exception costs are external.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendNativeSkinSourcePoseBoundsTests.cs",
+      "sourceGitBlob": "af597cc6d1200632446550c86849e3af967bd152",
+      "sourceSha256": "fd8c679fe76fceb2e9a2ac8e2aeb8b3b07dfa2c6d8dcb987548c42542909d083",
+      "callable": "MismatchedSourceContextIsRejectedAndAbsentContextKeepsTheExistingPath.lambda3",
+      "callableSourceSha256": "952dbe3adf5b7bb173221d9cdb514bee110b2f4aa6e38a2ae95b1cc26d379c4d",
+      "callableSourceSpan": {
+        "byteOffset": 6693,
+        "byteLength": 191
+      },
+      "time": "O(J) copied palette entries plus fixed rejection validation",
+      "auxiliarySpace": "O(J) temporary palette array plus fixed capture/exception state",
+      "assumptionsAndExternalCosts": "Creates an equal-valued but differently owned source palette copy before invoking the consumer; reference mismatch must fail without publishing differences or diagnostics.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendNativeSkinSourcePoseBoundsTests.cs",
+      "sourceGitBlob": "af597cc6d1200632446550c86849e3af967bd152",
+      "sourceSha256": "fd8c679fe76fceb2e9a2ac8e2aeb8b3b07dfa2c6d8dcb987548c42542909d083",
+      "callable": "Source",
+      "callableSourceSha256": "1ad18de131d276e600ded696a9f87460c114c32eec38a66e85be800f20bdab41",
+      "callableSourceSpan": {
+        "byteOffset": 7246,
+        "byteLength": 878
+      },
+      "time": "O(1) authored setup plus fixed-document source validation",
+      "auxiliarySpace": "O(1) two-node/two-skin/two-key source fixture plus evaluator dependencies",
+      "assumptionsAndExternalCosts": "Builds a native None-flags child of an ordinary animated parent, and retains two equal-valued but independently owned skins. An authored inverse translation is used rather than a reconstructed bind.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendNativeSkinSourcePoseBoundsTests.cs",
+      "sourceGitBlob": "af597cc6d1200632446550c86849e3af967bd152",
+      "sourceSha256": "fd8c679fe76fceb2e9a2ac8e2aeb8b3b07dfa2c6d8dcb987548c42542909d083",
+      "callable": "EncloseSource",
+      "callableSourceSha256": "7d10127d40ad83c4392d1cf3610d049511de1cd624c0f58da168694a4fe57abf",
+      "callableSourceSpan": {
+        "byteOffset": 8444,
+        "byteLength": 250
+      },
+      "time": "O(P)",
+      "auxiliarySpace": "O(1) authored callback plus producer-owned source pose state",
+      "assumptionsAndExternalCosts": "Calls the public original source producer over [0,1] with an explicit complete ordinary parent envelope. Source palette identity is retained for the actual consumer. Callback reviewed independently below.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendNativeSkinSourcePoseBoundsTests.cs",
+      "sourceGitBlob": "af597cc6d1200632446550c86849e3af967bd152",
+      "sourceSha256": "fd8c679fe76fceb2e9a2ac8e2aeb8b3b07dfa2c6d8dcb987548c42542909d083",
+      "callable": "EncloseSource.lambda1",
+      "callableSourceSha256": "b0eac65bf8d33e73b773ecad7cd127da887c9fdf90b0b7497b49b541ce0514ff",
+      "callableSourceSpan": {
+        "byteOffset": 8589,
+        "byteLength": 33
+      },
+      "time": "O(1) fixed callback work plus invoked dependency/exception costs",
+      "auxiliarySpace": "O(1) delegate/capture state plus invoked dependency scratch",
+      "assumptionsAndExternalCosts": "Supplies the fixture ParentRange to the original source producer. It is a static delegate without captured source state; fixed matrix construction is charged to ParentRange.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendNativeSkinSourcePoseBoundsTests.cs",
+      "sourceGitBlob": "af597cc6d1200632446550c86849e3af967bd152",
+      "sourceSha256": "fd8c679fe76fceb2e9a2ac8e2aeb8b3b07dfa2c6d8dcb987548c42542909d083",
+      "callable": "ParentRange",
+      "callableSourceSha256": "0c43c175ea0b497aae0d9d78c6122a03858f4d9116a77d61ae92846ff19aabb6",
+      "callableSourceSpan": {
+        "byteOffset": 8962,
+        "byteLength": 675
+      },
+      "time": "O(1): two exact matrix envelopes and nine basis interval widenings",
+      "auxiliarySpace": "O(1) sixteen-lane owned envelope arrays",
+      "assumptionsAndExternalCosts": "Explicit synthetic +/-0.005 basis widening encloses this linear fixture and makes inverse-bind coefficient dependency visible. Homogeneous border and translation remain exact. Fixture widening does not change production tolerance or source values.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendNativeSkinSourcePoseBoundsTests.cs",
+      "sourceGitBlob": "af597cc6d1200632446550c86849e3af967bd152",
+      "sourceSha256": "fd8c679fe76fceb2e9a2ac8e2aeb8b3b07dfa2c6d8dcb987548c42542909d083",
+      "callable": "Weights",
+      "callableSourceSha256": "a30e1276e742de928ac46db58e3db633323cef34cce417b4bc2e12732eb85848",
+      "callableSourceSpan": {
+        "byteOffset": 9857,
+        "byteLength": 248
+      },
+      "time": "O(1) fixed four-slot setup and preparation",
+      "auxiliarySpace": "O(1) fixed immutable influence/group state",
+      "assumptionsAndExternalCosts": "Retains original bytes [255,0,0,0] and their actual emitted group projection using the existing preparation path; no independent normalization or destination approximation is implemented here.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendNativeSkinSourcePoseBoundsTests.cs",
+      "sourceGitBlob": "af597cc6d1200632446550c86849e3af967bd152",
+      "sourceSha256": "fd8c679fe76fceb2e9a2ac8e2aeb8b3b07dfa2c6d8dcb987548c42542909d083",
+      "callable": "Sentinels",
+      "callableSourceSha256": "2db9ca90f2758a2f75f9681225d107a86e18288ad76df6e982593d6859af21c5",
+      "callableSourceSpan": {
+        "byteOffset": 10283,
+        "byteLength": 88
+      },
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) four-lane array",
+      "assumptionsAndExternalCosts": "Three output sentinels and one trailing sentinel detect partial publication or an overrun.",
+      "reviewStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim"
+    }
+  ],
+  "nonCallableAndGeneratedNotes": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinBounds.cs",
+      "note": "Only the new source-pose overload is reviewed here. Existing stored-palette, direction and core native execution bodies are unchanged. Their original all-slot arithmetic/domain admission remains outside the optional helper catch."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinImages.cs",
+      "note": "All eight authored helper methods are included. No explicit constructors, accessors, local functions or delegates are present. Stack spans have fixed dimensions; no source-proportional collection or cache is introduced."
+    },
+    {
+      "paths": [
+        "src/Slfx77.Multitool.Media.Blender/BlendNativeSkinPositionBounds.cs",
+        "src/Slfx77.Multitool.Media.Blender/BlendNativeSkinGeometry.cs"
+      ],
+      "note": "The three changed position-consumer methods and changed geometry EncloseCore are included. Unchanged overload wrappers, native destination arithmetic, normal evaluation and preparation methods retain their previously documented dependency costs. Existing work units continue charging one complete vertex visit before the added fixed-cost source proof."
+    },
+    {
+      "paths": [
+        "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2BindPointBoundsTests.cs",
+        "tests/Slfx77.Multitool.Media.Blender.Tests/BlendNativeSkinSourcePoseBoundsTests.cs"
+      ],
+      "note": "Every authored method and lambda in both new test files is reviewed. Implicit instance/static constructors, closure classes, framework iterator implementations and collection-expression generated helpers are excluded as generated code. Fixed field initializers are non-callable declarations. The sources declare twelve Core cases and three Blender-consumer cases; declared cases are not execution evidence."
+    }
+  ],
+  "validationStatus": "static-reviewed; test execution tracked separately; no test-pass or end-to-end acceptance claim",
+  "validationBoundary": "This review invokes no compiler, test runner, native executable or production conversion. Parent-owned receipts record actual execution separately. The reference identity, original operation schedule, fallback and bounded ownership were statically reviewed; synthetic sampled tests provide their stated behavior evidence only once run. No complete production clip, saved Blender package, readback, rendered fidelity, GUI or release readiness is established by this JSON."
+}

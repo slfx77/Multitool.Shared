@@ -1,0 +1,117 @@
+{
+  "scope": "Windows portable net10.0 Release focused tests and NMT application/test build; no GUI build or publish.",
+  "coordination": "Maintained shared build pool; two slots, one requested project at a time, 4 GiB admission, isolated compilation and locked restore. Request memory precedes actual admission.",
+  "runs": [
+    {
+      "startedUtc": "2026-09-14T03:10:49.2685522Z",
+      "finishedUtc": "2026-09-14T03:11:13.7392655Z",
+      "sourceCommit": "d5072749a83f68d4b31947305f657153a77075ca",
+      "consumerCommit": "f4e4b83021d17b1fc6f5c6a579ad84734df30ee9",
+      "sharedCommit": "d5072749a83f68d4b31947305f657153a77075ca",
+      "freeGiBAtRequest": 4.801059722900391,
+      "exitCode": 0,
+      "sourceValidationAfter": true,
+      "payloadScope": "Regular top-level portable Release/net10.0 test output files; not GUI/native payload correspondence",
+      "name": "SharedTestsV7",
+      "receipt": "TestOutput/archive-streaming-v1/SharedTestsV7/exit.json",
+      "receiptSha256": "189e3fc7bbd8474bbef1877d93ebda89b64eab9c3ad089d25d2da2b876f96133",
+      "passed": 102,
+      "skipped": 2,
+      "failed": 0
+    },
+    {
+      "startedUtc": "2026-09-14T03:12:07.3583775Z",
+      "finishedUtc": "2026-09-14T03:12:25.4751688Z",
+      "sourceCommit": "d5072749a83f68d4b31947305f657153a77075ca",
+      "consumerCommit": "f4e4b83021d17b1fc6f5c6a579ad84734df30ee9",
+      "sharedCommit": "d5072749a83f68d4b31947305f657153a77075ca",
+      "freeGiBAtRequest": 4.520160675048828,
+      "exitCode": 0,
+      "sourceValidationAfter": true,
+      "payloadScope": "Regular top-level portable Release/net10.0 test output files; not GUI/native payload correspondence",
+      "name": "SharedMediaTestsV7",
+      "receipt": "TestOutput/archive-streaming-v1/SharedMediaTestsV7/exit.json",
+      "receiptSha256": "d9506db7d27c5670d0e447c6ff570b4cdac7c58e5049de59c4a0c64b3600c248",
+      "passed": 38,
+      "skipped": 1,
+      "failed": 0
+    },
+    {
+      "startedUtc": "2026-09-14T03:15:02.7729732Z",
+      "finishedUtc": "2026-09-14T03:19:43.0438276Z",
+      "sourceCommit": "f4e4b83021d17b1fc6f5c6a579ad84734df30ee9",
+      "consumerCommit": "f4e4b83021d17b1fc6f5c6a579ad84734df30ee9",
+      "sharedCommit": "d5072749a83f68d4b31947305f657153a77075ca",
+      "freeGiBAtRequest": 3.958995819091797,
+      "exitCode": 0,
+      "sourceValidationAfter": true,
+      "payloadScope": "Regular top-level portable Release/net10.0 test output files; not GUI/native payload correspondence",
+      "name": "NmtBuildV7",
+      "receipt": "TestOutput/archive-streaming-v1/NmtBuildV7/exit.json",
+      "receiptSha256": "575bd4dc4a15a64e3b75cdbbc5df0d18e825a179b5c25621533560859572f31b",
+      "errors": 0,
+      "warnings": 749,
+      "buildElapsed": "00:04:04.81"
+    },
+    {
+      "startedUtc": "2026-09-14T03:21:40.9491437Z",
+      "finishedUtc": "2026-09-14T03:22:16.9972872Z",
+      "sourceCommit": "f4e4b83021d17b1fc6f5c6a579ad84734df30ee9",
+      "consumerCommit": "f4e4b83021d17b1fc6f5c6a579ad84734df30ee9",
+      "sharedCommit": "d5072749a83f68d4b31947305f657153a77075ca",
+      "freeGiBAtRequest": 4.711921691894531,
+      "exitCode": 0,
+      "sourceValidationAfter": true,
+      "payloadScope": "Regular top-level portable Release/net10.0 test output files; not GUI/native payload correspondence",
+      "name": "NmtTestsV7",
+      "receipt": "TestOutput/archive-streaming-v1/NmtTestsV7/exit.json",
+      "receiptSha256": "99dd672bb9d73cf7f15aa5d46989ef2f4c5da4d0ba77811a380031407cfa4668",
+      "passed": 616,
+      "skipped": 57,
+      "failed": 0
+    }
+  ],
+  "newCasesPassed": {
+    "SharedCoreOccurrence": 18,
+    "SharedMediaProtectedPoster": 25,
+    "NeversoftOccurrenceAndPosters": 21
+  },
+  "neversoftSkipReasons": {
+    "Not run (due to explicit test filtering)": 47,
+    "WAD fixture not available": 1,
+    "Set VID1_RUN_PERF_TESTS=1 to run VID1 performance checks": 3,
+    "Set VID1_RUN_REGRESSION_TESTS=1 to run VID1 presentation-hash regressions": 3,
+    "Representative THAW GameCube ATVI VID sample not found": 1,
+    "Representative THAW GameCube long-form VID sample not found": 1,
+    "Sample builds unavailable": 1
+  },
+  "sharedSkips": [
+    "Two existing symbolic-link cases need host privileges.",
+    "One existing loose-file snapshot case applies only outside Windows; generic archive-source snapshot cases ran here."
+  ],
+  "compatibility": "The selected unchanged worldzone empty-output-directory/exit regression passed. CLI names, tests and output conventions were not relaxed.",
+  "followup": "Current-source analyzer corrections and AWT native preparation changes require their own checks. The build reported three Shared diagnostics (including one only in its Core tests) and seven NMT poster brace diagnostics addressed in the next source increment.",
+  "remaining": [
+    "Other actionable warnings",
+    "Actual GUI lifecycle, keyboard, localization and rendered corpus parity",
+    "Archive FFmpeg integration",
+    "Windows GUI publishes, Linux and macOS checks"
+  ],
+  "followupAdmission": {
+    "startedUtc": "2026-09-14T03:33:17.8592679Z",
+    "finishedUtc": "2026-09-14T03:35:20.3006358Z",
+    "sourceCommit": "8301d91b9ab9317a0e2b06a38a92da462107574c",
+    "consumerCommit": "5da97adf5b85d349900484e2e4bfe1c845396eb1",
+    "sharedCommit": "8301d91b9ab9317a0e2b06a38a92da462107574c",
+    "sourceValidationAfter": true,
+    "freeGiBAtRequest": 2.788806915283203,
+    "minFreeGiB": 4,
+    "exitCode": 1,
+    "coordinatorExitCode": 1,
+    "receipt": "TestOutput/archive-streaming-v1/SharedTestsV8/exit.json",
+    "receiptSha256": "108602f89de2d77ba646d745cc7b3dde3ac1cd9fa5681146b97b6d4ea1abbc07",
+    "sdkStarted": false,
+    "result": "Timed out waiting for build admission; no tests ran.",
+    "payloadUnchanged": true
+  }
+}

@@ -1,0 +1,140 @@
+{
+  "sourceCommit": "232d2f8f51a78a6b16a01948dbb9c5715bbd4ac2",
+  "sourceParent": "1be1996ece03c5f890a99f2fdaf7fb126898125f",
+  "sharedCanonicalSource": "c50a07ae49db1bf72013570a2b7d015c91efac4a",
+  "sharedPin": "94bf7f9d091a5a65a73afc840687fab842404a27",
+  "sharedPinParent": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+  "sharedTreeDelta": [
+    "src/Slfx77.Multitool.WinUI/Operations/TypedExportJobPresenter.cs",
+    "src/Slfx77.Multitool.WinUI/Operations/NativeExportJobStatus.cs"
+  ],
+  "sharedBackport": "Canonical Git two-file immutable backport; all other paths retained at the prior consumer pin; no child framework edits or new checkout.",
+  "sources": [
+    {
+      "repository": "shared",
+      "path": "src/Slfx77.Multitool.WinUI/Operations/TypedExportJobPresenter.cs",
+      "sha256": "3e59120bb6fa90da7425e316a22713d1765ee2215f7000d744e184794aa12634",
+      "committedSha256": "3e59120bb6fa90da7425e316a22713d1765ee2215f7000d744e184794aa12634"
+    },
+    {
+      "repository": "shared",
+      "path": "src/Slfx77.Multitool.WinUI/Operations/NativeExportJobStatus.cs",
+      "sha256": "ab6c2e2109f6bcb596f76acf6fea8f382901136d70eb4b33d101464ce1e9bf64",
+      "committedSha256": "ab6c2e2109f6bcb596f76acf6fea8f382901136d70eb4b33d101464ce1e9bf64"
+    },
+    {
+      "repository": "nmt",
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+      "sha256": "d9343f3aff03b72c90224eddd95d1a6ea278ce925d821cb2d3c8307301eea87c",
+      "committedSha256": "93f249e678a576879d921f5e3ff455f41e35521b2ebfe68d4a9d093f93165554"
+    },
+    {
+      "repository": "nmt",
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml",
+      "sha256": "fbfbdfc4e995463796d484cc903ee034e4c79bbbe898739483407ec8a54e004c",
+      "committedSha256": "cc373e40285f31d2b369c0abb0295d91d774c36a7e1caf2daabaa0f5bfabbbea"
+    }
+  ],
+  "frozenCount": 61,
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "sha256": "68cdc37fdc52f7ef209f1ce7938c115299d0fde3bca96fb415fb070f983c5081",
+      "bytes": 33352192
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+      "sha256": "39df20ddc53ade80f8cfafb6cd0a08ca51db6422117c59926daa3a9bcee99e44",
+      "bytes": 1061888
+    }
+  ],
+  "build": {
+    "startUtc": "2026-10-10T17:01:17.9760976Z",
+    "endUtc": "2026-10-10T17:06:33.7257383Z",
+    "seconds": 315.7499198,
+    "warnings": 982,
+    "errors": 0,
+    "exitCode": 0,
+    "changedFrozenInputs": []
+  },
+  "sharedBuild": {
+    "startUtc": "2026-10-10T16:53:33.0500633Z",
+    "endUtc": "2026-10-10T16:55:35.6990807Z",
+    "seconds": 122.649313,
+    "warnings": 537,
+    "errors": 0,
+    "exitCode": 0,
+    "changedFrozenInputs": [],
+    "scopedFindings": []
+  },
+  "diagnostics": {
+    "introduced": 0,
+    "inherited": []
+  },
+  "logRetention": [
+    {
+      "path": "windows-build-attempt1.log",
+      "sha256": "c292b463a07592f1b4b283894e05cbf42d1da61161f22c70aba7d3e716b9e28e",
+      "bytes": 693091,
+      "gzipBytes": 33850
+    },
+    {
+      "path": "windows-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 54
+    },
+    {
+      "path": "winui-build-attempt1.log",
+      "sha256": "ba81070deea48ebb3fe8afdb738ed3b546eec89de87ba5c07e84a89ef122100f",
+      "bytes": 310212,
+      "gzipBytes": 19916
+    },
+    {
+      "path": "winui-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 52
+    }
+  ],
+  "reuse": {
+    "extracted": "NativeExportJobStatus is the single implementation of native control writes, one-slot dispatcher coalescing, revision invalidation, default Shared captions and existing LocalizationController binding.",
+    "existingPresenter": "ExportJobPresenter<TInput,TResult> delegates display to the extracted implementation; it retains OwnedSequentialJob admission, cancellation, input transfer, drainage, result classification and failed-owner reporting. Its public API and the existing one-type-argument facade remain unchanged.",
+    "captionPolicy": "The existing ExportStatusText.CreateRenderer implements optional typed caption catalog policy. No second localization implementation or new catalog entries.",
+    "schedulerBoundary": "NativeExportJobStatus owns no task, CTS, input lease, result payload or processing scheduler. Texture keeps Parallel.ForEachAsync with min(processor count,4), original occurrence slots, worker/result policy and failed-lease retry list."
+  },
+  "compatibility": [
+    "Counts are original input occurrences, not texture child outputs. Out-of-order cumulative progress cannot regress the native display; results remain in original occurrence slots.",
+    "Texture source reset clears display authority and live binding but does not cancel its independently leased admitted export. Original global terminal status authority survives cleanup/source replacement.",
+    "Texture owns its existing Cancel control. Optional visibility-only cancel support serves the existing sequential presenter and introduces no cancellation handler.",
+    "All Texture workers drain before the original lease retirement attempt; failed leases remain in the existing retry collection. Native failures are reported only after lease retirement and original-row reconciliation.",
+    "Normal Texture completion restores the original visible 100-percent terminal bar. Cancellation/failure retains the last displayed percentage; shared inline captions retain original occurrence counts and raw failure messages.",
+    "Preparing/progress/terminal native sequences preserve stop-on-first-native-failure. Reusable clear attempts each control independently and aggregates failures; final detach propagates its first native failure while the typed caller still drains its job.",
+    "Per-property identity checks reject source changes, newer admissions and reentrant disposal. Terminal state is fenced before caption factories/classifiers run; cleared or disposed jobs still return original typed results.",
+    "Initial typed progress before native admission is retained in one summary and replayed after admission, without a second dispatcher queue or coalescer.",
+    "Existing per-item I/O, result counts, global captions, export options, Core/CLI/codec behavior and partial output policy are unchanged.",
+    "OwnedSequentialJob.cs lines286-293 at both canonical and pinned source creates Faulted only when ExecutionFailure, CancellationFailure or CleanupFailure is nonnull. The private typed job therefore cannot reach the old Faulted-without-error Completed fallback. Direct external observer completion with Faulted and no diagnostic intentionally displays Failed with an empty diagnostic; no inferred job failure is added.",
+    "The public native failure observer must retain original exceptions and should not throw. If it throws, Trace.TraceError reports both native and observer exceptions. Actual typed and Texture callers use their original List<Exception>.Add collectors; native exception identity remains available in those collectors."
+  ],
+  "bounds": {
+    "nativeState": "O(1) count/revision state, one pending summary and at most one queued dispatch; no payload or input ownership. Each Report does O(1) work and allocates one small summary.",
+    "typedBridge": "O(1) latest typed summary; default terminal classification remains O(N) over retained results. Existing sequential job/result allocation is unchanged.",
+    "texture": "Existing O(N) occurrence slots and bounded four-worker scheduling remain. Terminal occurrence accounting adds two O(N) scans; no new payload allocation.",
+    "externalCosts": "Native property callbacks, catalog resolution, dispatcher scheduling and failure observers retain their external costs. Error collection is O(F). No universal performance claim."
+  },
+  "pinCompatibility": {
+    "contractCount": 19,
+    "frameworkPackageInputs": 10,
+    "usedResourceKeys": 5,
+    "allRetainedAtParent": true,
+    "fullInventoryPath": "TestOutput/nmt-texture-export-presentation-20261010/pin-compatibility.json",
+    "inventorySha256": "99956272f7c183a80cc17c8c81c906fa53b77444c32cbd4adfa570ac90982a2a"
+  },
+  "review": "Post-build WinUI/lifetime review: one native control/coalescing/catalog implementation; typed public APIs and owned sequential jobs retained; parallel Texture scheduler, occurrence slots, failed lease retries and output policy unchanged. Native per-write authority, UI-thread display operations, bounded worker progress, terminal barriers and custom caption policies reviewed.",
+  "tests": "No unrelated portable tests/builds repeated: only two Shared WinUI and two NMT App paths changed; portable Core/CLI/codec/dependency trees retained at prior pin.",
+  "nativeAcceptance": "queued: existing sequential default/custom captions; parallel progress ordering; clear/source replacement/reentry/cancellation/error reporting/language/keyboard/resizing/shutdown",
+  "inheritedIndexPreserved": true,
+  "readmePreserved": true,
+  "acceptance": "M1-M6/TB1-TB6, fidelity, platform publishes, quality, licensing and release remain open",
+  "applicationHandoffCommit": "45691917df59c170325f535576e6285628d7b759"
+}

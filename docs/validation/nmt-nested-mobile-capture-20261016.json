@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-16",
+  "component": "NMT retained nested mobile archives",
+  "status": "Implemented and qualified in the actual consumer; broader acceptance remains open.",
+  "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+  "sourceCommit": "ba97dd2d39e8670a9f2045ea64a0421fe9dd65fe",
+  "sharedPin": "692e6ace083050b91669a2fe545e95e06aa1a151",
+  "focusedToolCommit": "2a0bd56de844e39306b8307b14de0dc270057db1",
+  "qualifiedPhysicalSource": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs": "b507e0bad1ec0156244391703c09bfce1f461757fd6e844b128a1b914f78a118",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs": "684440c1359f58cf915c4b9707042c169919d0643972661deedd504fbf1842d2",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs": "5d6f3770aa7a59dd61ce76627a31d34b963908c1e88d487c8602da5a4735f54a",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputFixture.cs": "96942bde5cae299d08799bc71eda73bc1694887964d97722b4c9674d68210e24",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileParentFileSystem.cs": "f3ba0ceccc8130f6ae8f4d71f35f30811dbab5fb84ae4bc57c3ef5f142f6f86a"
+  },
+  "committedBlobSha256": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs": "ed45d0e1a2e498ae78ee5766cb5d8c531fbb128b41ccec9215c38c92987732d7",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs": "4c4ecf0864a1a8f64d573779c61cb2671cbb2640f83d9b6d3b3bbdc809d20c05",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs": "5d6f3770aa7a59dd61ce76627a31d34b963908c1e88d487c8602da5a4735f54a",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputFixture.cs": "96942bde5cae299d08799bc71eda73bc1694887964d97722b4c9674d68210e24",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileParentFileSystem.cs": "f3ba0ceccc8130f6ae8f4d71f35f30811dbab5fb84ae4bc57c3ef5f142f6f86a"
+  },
+  "sourceCorrespondence": "Actual portable/native runtime PDBs and focused test PDB match current physical source; committed blobs differ only by line endings where applicable.",
+  "behavior": [
+    "Already supported nested res*.raw J2ME, .dat Zodiac and .dz DTRZ now use the existing bounded complete capture and unchanged stream parsers instead of parent whole-container arrays.",
+    "Original resource-name admission, exact occurrence, catalog order/ranges/flags, byte-array API and DTRZ Deflate interpretation remain.",
+    "Independent member snapshots survive source/child retirement; marked close failures retain explicit retry prerequisites.",
+    "This is bounded copy memory, not zero buffering: original and decoded member temporary disk, format metadata and caller-requested member arrays remain explicit costs."
+  ],
+  "builds": {
+    "portable": {
+      "framework": "net10.0",
+      "warnings": 311,
+      "errors": 0,
+      "msbuildSeconds": 434.45,
+      "analyzers": "Full",
+      "isolated": true,
+      "restore": false,
+      "referencesBuilt": false,
+      "limitation": "Compiler text was observed in terminal but not retained by the original redirection. Original null step metadata and correction remain; no scoped portable diagnostic-clearance claim or repeated app build."
+    },
+    "windows": {
+      "framework": "net10.0-windows10.0.19041.0",
+      "warnings": 288,
+      "errors": 0,
+      "msbuildSeconds": 181.67,
+      "analyzers": "Full",
+      "isolated": true,
+      "restore": false,
+      "referencesBuilt": false,
+      "changedRuntimeFileDiagnostics": 0,
+      "guiLaunched": false
+    },
+    "focusedTests": {
+      "scope": "NestedMobileCapturedInputTests only, not full suite",
+      "warnings": 6,
+      "errors": 0,
+      "msbuildSeconds": 6.86,
+      "analyzers": "Full",
+      "applicationBuildRepeated": false
+    }
+  },
+  "tests": {
+    "passed": 25,
+    "failed": 0,
+    "skipped": 0,
+    "maintainedToolHelperCases": 37,
+    "coverage": [
+      "bounded reads and exact occurrences",
+      "independent member cursors and retirement",
+      "during-capture cancellation",
+      "close failure and retry",
+      "malformed input",
+      "ordinary read failure",
+      "depth and pre-cancellation",
+      "resource-name admission",
+      "DTRZ decoded-length diagnostics"
+    ]
+  },
+  "preservedPredecessors": [
+    "Prepare refused the residual seven-source count before SDK/build; explicit helper count repaired.",
+    "Initial focused compile reported one xUnit1051; the test-only token forwarding fix reused the unchanged application and passed all 25 cases.",
+    "Portable output capture limitation retained without relabeling or repeating the build."
+  ],
+  "cleanup": {
+    "firstCompileOnlyWorkspaceRemoved": true,
+    "finalWorkspace": {
+      "removedBytes": 72350416.0,
+      "workspaceAbsent": true,
+      "removedFiles": 171,
+      "exitCode": 0
+    },
+    "normalApplicationOutputsRetained": true,
+    "noRoutineBackupsClonesPayloadCopiesOrWsl": true
+  },
+  "callableReview": {
+    "path": "docs/complexity/nmt-nested-mobile-capture-20261016.json",
+    "count": 25,
+    "scope": "New, changed or documentation-updated C# callables only; not repository-wide coverage."
+  },
+  "preservation": {
+    "stagedDeletions": [
+      "D\ttools/corpus/SampleGenerator/SampleGeneratorBuildOperations.cs",
+      "D\ttools/corpus/SampleGenerator/SampleGeneratorDiscOperations.cs",
+      "D\ttools/corpus/SampleGenerator/SampleGeneratorTypes.cs",
+      "D\ttools/corpus/SampleGenerator/SampleGeneratorXboxIsoOperations.cs"
+    ],
+    "readmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "locksAndConsumerPinUnchanged": true,
+    "inheritedChangesRemainOutsideThisCommit": true
+  },
+  "evidenceRoot": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-nested-mobile-20261016",
+  "evidence": [
+    {
+      "path": "TestOutput/nmt-nested-mobile-20261016/source-commit.json",
+      "sha256": "5951013015d08664320e80754359af5c966c227c6e6979108dd0140a617f65b4"
+    },
+    {
+      "path": "TestOutput/nmt-nested-mobile-20261016/portable-app-observation-v2.json",
+      "sha256": "c39b18fa803d6e6ff0ff194ec979f46fbf8d2a61c0322c11ac483c5c06f25dfd"
+    },
+    {
+      "path": "TestOutput/nmt-nested-mobile-20261016/windows-app-v1.json",
+      "sha256": "65b79289557619aa9849020922207f402769549f63151ed68f8f4fccf7f42b38"
+    },
+    {
+      "path": "TestOutput/nmt-nested-mobile-20261016/windows-source-v1.json",
+      "sha256": "525442da08e6d0361437b12931117b7a2a7448d6f9d817658d119fd94d06f745"
+    },
+    {
+      "path": "TestOutput/nmt-nested-mobile-20261016/focused-build-v2.json",
+      "sha256": "ac4f9002e2da690e1d1fea200bc3e3c6f093c04c85dc4acc0d629b1019b411e9"
+    },
+    {
+      "path": "TestOutput/nmt-nested-mobile-20261016/tests-v1.json",
+      "sha256": "8f5911d57a77c98dbe4bddc2639ddcd2f14c63b3c1111169ee61f811af0792e1"
+    },
+    {
+      "path": "TestOutput/nmt-nested-mobile-20261016/tests-step-v1.json",
+      "sha256": "59a2bf8de5a62b3ed50632c8d16de8c4c36b61699def6995ada982aab130ee52"
+    },
+    {
+      "path": "TestOutput/nmt-nested-mobile-20261016/source-and-payload-v2.json",
+      "sha256": "94f66c64a2bd5185d3c397ae49916f271416b630c8ae4e6d3cec8df26bd82693"
+    },
+    {
+      "path": "TestOutput/nmt-nested-mobile-20261016/cleanup-v2.json",
+      "sha256": "bdd86dc63074a9232e528f017da272730079dfa863e96f92fd4d06fb630d40ab"
+    },
+    {
+      "path": "TestOutput/nmt-nested-mobile-20261016/tool-profile-tests-v2.json",
+      "sha256": "563761d45317e4d0cf9b5dc6891ec5f175dcc621db523de578c88091551bbe04"
+    },
+    {
+      "path": "TestOutput/nmt-nested-mobile-20261016/callable-reviews-v2.json",
+      "sha256": "84658c739548a19066565fafa20b04b0bdf82b3530dd4fa737a5b3db0e6688ae"
+    }
+  ],
+  "payload": [
+    {
+      "sha256": "14ff811c123e14a2b4d6e50b94d073f5ddf2ce85dc1cbacca79af898e558c178",
+      "name": "NeversoftMultitool.dll",
+      "length": 32352768
+    },
+    {
+      "sha256": "547cd8751bc548a388c1e2ed1e2ba0d8399f68b1cb8a40fff7dc264469e81cdb",
+      "name": "NeversoftMultitool.pdb",
+      "length": 6787440
+    },
+    {
+      "sha256": "b4cd6ecb8f52ca2789e8a4a27d9e68db07285d235e12925990c4b639e19df6e7",
+      "name": "NeversoftMultitool.Tests.dll",
+      "length": 49152
+    },
+    {
+      "sha256": "f6f74f5aa12e4f629074a77270780b8820d115967abf6797622695de73149291",
+      "name": "NeversoftMultitool.Tests.pdb",
+      "length": 24252
+    }
+  ],
+  "nativePayload": {
+    "sourceDocuments": [
+      {
+        "sha256": "b507e0bad1ec0156244391703c09bfce1f461757fd6e844b128a1b914f78a118",
+        "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs",
+        "matches": true
+      },
+      {
+        "sha256": "684440c1359f58cf915c4b9707042c169919d0643972661deedd504fbf1842d2",
+        "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+        "matches": true
+      }
+    ],
+    "scopedDiagnostics": [],
+    "dllSha256": "fc186f1f075e2e1db47e6a33fba3e5c340d0f7e455ea5cbff3eddfa79ccc9a6c",
+    "guiLaunched": false,
+    "pdbSha256": "385a4b301e4408bf5c84a841ba55ee87b28e95140b56946cc6db146685580e99"
+  },
+  "remaining": [
+    "No GUI input after physical Escape; native interaction/private-corpus acceptance remains open.",
+    "Not a clean recursive build, full suite, Linux/macOS check or publish.",
+    "Repository-wide diagnostics, graphs, callable reviews, duplication, licensing and all remaining M1-M6/TB1-TB6 work stay open.",
+    "No public publication or consumer dependency/pin change."
+  ]
+}

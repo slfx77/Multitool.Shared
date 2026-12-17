@@ -23,7 +23,7 @@ internal sealed class SceneCameraGallerySource : IAsyncDisposable
     /// <param name="name">Development ledger label, never source identity.</param>
     /// <param name="document">Exact immutable source supplied by the opt-in inspection fixture.</param>
     /// <param name="holdRelease">Whether normal source retirement waits for an explicit prepublished fixture gate.</param>
-    internal SceneCameraGallerySource(string name, SceneDocument document, bool holdRelease = false)
+    internal SceneCameraGallerySource(string name, ModelDocument document, bool holdRelease = false)
     {
         Name = name;
         Document = document;
@@ -37,7 +37,7 @@ internal sealed class SceneCameraGallerySource : IAsyncDisposable
     /// <summary>Gets the stable development label.</summary>
     internal string Name { get; }
     /// <summary>Gets the exact original fixture document owned by this factory.</summary>
-    internal SceneDocument Document { get; }
+    internal ModelDocument Document { get; }
     /// <summary>Gets actual factory entry count.</summary>
     internal int Acquisitions => Volatile.Read(ref _acquisitions);
     /// <summary>Gets whether an actual NativeSceneInput transferred to the production preparation route.</summary>

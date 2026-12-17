@@ -1,0 +1,209 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "6a00900fd045ddc72fb7573dcd50a1e1784b70e0",
+  "scope": "Only the new SceneSkinPositionCertificate.EncloseGranny2Stored entry point, all four SceneGranny2StoredSkinPosition methods, and all eight test methods/five helpers/fourteen contained lambdas in SceneGranny2StoredSkinPositionTests. Generated members, unchanged certificate methods, existing arithmetic helpers, ignored runner code, application adaptation and writer integration are outside coverage.",
+  "sourceHashDefinition": "SHA256 of exact committed Git blob bytes at 6a00900fd045ddc72fb7573dcd50a1e1784b70e0, without checkout newline conversion; sourceBlob is the Git SHA1 identity. Wrapper and result documentation blobs are unchanged from cd0de71b. Containing-file edits invalidate prior file-hashed reviews.",
+  "supersession": "Earlier reviews of SceneSkinPositionCertificate and SceneHierarchyPositionError remain historical for their old hashes. Only the new wrapper is reviewed here in SceneSkinPositionCertificate; the documentation-only SceneHierarchyPositionError change is identified separately and does not silently renew its authored bodies.",
+  "reviewStatus": "source-reviewed; focused Full builds and tests passed",
+  "callableCount": 32,
+  "productionCallableCount": 5,
+  "testCallableCount": 27,
+  "testMethodCount": 8,
+  "testHelperCount": 5,
+  "testLambdaCount": 14,
+  "newTestCases": 12,
+  "validation": {
+    "status": "Core02 passes Full isolated Core and Core.Tests builds and all 48 selected cases, including 12 new cases; zero failures/skips/errors. Existing 197/313 warnings remain, with no new changed-file findings.",
+    "historical": "Granny2StoredSkinCore01 at cd0de71b compiled both Full projects, then passed 47 of 48 selected cases. One overflow fixture failed during palette preparation before the intended operation; its source scale/point now use 1e30f/1e10f. Three new analyzer findings in production were identified after that run and are corrected separately. No production arithmetic correction was inferred from the fixture failure.",
+    "evidence": [
+      "TestOutput/archive-waveform-20260914/Granny2StoredSkinCore01/result.json",
+      "TestOutput/archive-waveform-20260914/Granny2StoredSkinCore02/result.json"
+    ],
+    "scope": "Synthetic tests exercise actual production source math and independent destination observers. This increment performs no original-DLL execution and makes no animation-window, direction, GLB, Blender or AWE adoption claim.",
+    "receiptSha256": "f5be3d29c98f17d9858e739289481b9609fbf09f6f778ce52a23d6891c1e7ad9",
+    "payload": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "E889AD47E59EDD27C276F64B8DFDCC7DC1E43E5C34CAC8FB2C7D5A716F16F57A",
+        "version": "0.1.0-preview.20260910.1+6a00900fd045ddc72fb7573dcd50a1e1784b70e0",
+        "sourceCommit": "6a00900fd045ddc72fb7573dcd50a1e1784b70e0"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "2B4DBC7F5623FF53322C8F1F37807D31DF205C63FD6506DC5C49944CAF69B6A7",
+        "version": "0.1.0-preview.20260910.1+6a00900fd045ddc72fb7573dcd50a1e1784b70e0",
+        "sourceCommit": "6a00900fd045ddc72fb7573dcd50a1e1784b70e0"
+      }
+    ]
+  },
+  "benchmarkStatus": "No benchmark; bounds are source-derived.",
+  "assumptionsAndExternalCosts": [
+    "The palette owns array-backed joint evidence with O(1) lookup. Every referenced source matrix must be a finite singleton exactly representable as stored Float32; four slots are required even for zero bytes or duplicate joints. Palette/source-pose correspondence is a caller premise.",
+    "Prepared destination runtime envelopes already include hierarchy, inverse binds and the matching output root. Source points finish qualified paired Float32 arithmetic before ideal linear output conversion. Both conservative destination groupings, fused subsets, arbitrary association and optional FTZ/DAZ remain included; finite admission is not weakened.",
+    "Output context validity, joint-envelope ownership and large-palette preparation belong to existing APIs. The new per-point method does not iterate the total palette or certify a continuous source interval. Its position-only return does not imply generic source linear-map or inverse-transpose normal evidence.",
+    "Fixed-width arithmetic, interval operations, token checks, exception/JIT/GC machinery and xUnit diagnostics are external implementation costs. Cancellation checks precede work, occur during bounded loops and run before completed publication. Constant-size certificate allocations are real allocations, not a no-allocation claim.",
+    "Only fixed fixture test methods receive constant-size bounds. Private array-owning helpers retain parameter-dependent costs; the number of current test cases is not an input-size bound. Tests load no private corpus or native library."
+  ],
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionCertificate.cs",
+      "reviews": [
+        {
+          "callables": [
+            "EncloseGranny2Stored(SceneSkinPositionPalette, ReadOnlySpan<int>, ReadOnlySpan<byte>, ReadOnlySpan<float>, Vector3, CancellationToken)"
+          ],
+          "inputVariables": "Four borrowed ordered indices, bytes and actual written weights; one point and one prepared palette.",
+          "time": "O(1), including the delegated four-slot certificate.",
+          "auxiliarySpace": "O(1), including fixed helper scratch and returned evidence.",
+          "assumptionsAndExternalCosts": "Thin entry point delegates complete validation/source evaluation/destination proof to SceneGranny2StoredSkinPosition.Enclose. Existing generic methods are outside this scoped review.",
+          "reviewStatus": "source-reviewed"
+        }
+      ],
+      "sourceCommit": "6a00900fd045ddc72fb7573dcd50a1e1784b70e0",
+      "sourceBlob": "86218be6db28e2b37bd2133d28bf736786b1e5bc",
+      "sourceSha256": "24260e0e33cf9d489d552af382e9992d5de7154ac70c3935d85165e3917681a8",
+      "sourceBytes": 25003
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2StoredSkinPosition.cs",
+      "reviews": [
+        {
+          "callables": [
+            "Enclose(SceneSkinPositionPalette, ReadOnlySpan<int>, ReadOnlySpan<byte>, ReadOnlySpan<float>, Vector3, CancellationToken)"
+          ],
+          "inputVariables": "Exactly four slots and one finite three-lane point; total palette count is only an index domain.",
+          "time": "O(1), four matrix reconstructions and one qualified source/destination evaluation.",
+          "auxiliarySpace": "O(1), four stack Matrix4x4 values and fixed three-axis result arrays/wrappers.",
+          "assumptionsAndExternalCosts": "Validates every index and finite destination weight, including zero slots. Separate repeated matrices preserve slot order. Calls actual SceneGranny2SkinMath rather than recreating generic binary64 source arithmetic; source overflow propagates. Returns only after cancellation check.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "StoredMatrix(SceneAffineMatrixEnvelope)"
+          ],
+          "inputVariables": "Exactly sixteen source component intervals.",
+          "time": "O(1), sixteen exact singleton/Float32 representability checks.",
+          "auxiliarySpace": "O(1), sixteen stack floats and one value matrix.",
+          "assumptionsAndExternalCosts": "Exact comparison is deliberate and documented by a narrow analyzer suppression. No midpoint, tolerance or reconstruction from inverse binds replaces the authoritative snapshot; unrepresentable or varying lanes refuse.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "SourceReference(Vector3, SceneHierarchyOutputTransform?)"
+          ],
+          "inputVariables": "Three stored source coordinates; optional validated linear output envelope.",
+          "time": "O(1), at most nine products/sums.",
+          "auxiliarySpace": "O(1), one three-interval array and scalar temporaries.",
+          "assumptionsAndExternalCosts": "Source point storage has already occurred. Applies ideal output once without turning it into a source hierarchy parent or rounding it back to Float32. Finite interval operations are checked.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "DestinationErrors(SceneSkinPositionPalette, ReadOnlySpan<int>, ReadOnlySpan<float>, Vector3, SceneClockInterval[], CancellationToken)"
+          ],
+          "inputVariables": "Four admitted slots; fixed 3-axis/4-row matrices and source reference.",
+          "time": "O(1), four weighted-point evaluations, twelve weighted matrix lanes and both final groupings.",
+          "auxiliarySpace": "O(1), fixed stack scalar/magnitude blocks and three result doubles.",
+          "assumptionsAndExternalCosts": "Uses actual destination runtime operands and existing conservative arithmetic helpers. Every slot participates in finite admission; only proven nonzero weight count refines reduction rounding. Takes the maximum of point-first and matrix-first bounds, not their intersection. No source LinearMap is synthesized.",
+          "reviewStatus": "source-reviewed"
+        }
+      ],
+      "sourceCommit": "6a00900fd045ddc72fb7573dcd50a1e1784b70e0",
+      "sourceBlob": "23c7f2fd6063ecb4e985cabbe9a96f47f971e845",
+      "sourceSha256": "6af6285b7a92c958b05bbf7d23eb44129fea554d42d30f5f92be4ab8cac0e5cd",
+      "sourceBytes": 9664
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2StoredSkinPositionTests.cs",
+      "reviews": [
+        {
+          "callables": [
+            "NativeStoredPointIsTheReference",
+            "SourcePairsRemainDistinctFromLinearAccumulation",
+            "Non255BytesAndDuplicateSlotsUseOriginalStoredConversion",
+            "DestinationSchedulesAndOutputRootAreEnclosed",
+            "InvalidDomainsAndFiniteInputsRefuse",
+            "OnlyExactStoredSourcePalettesAreAdmitted",
+            "SourceAndDestinationOverflowAreNotHidden",
+            "CancellationDoesNotChangeRetainedPalette"
+          ],
+          "inputVariables": "Six fixed facts plus four destination-schedule and two source-snapshot theory rows; fixtures use at most four joints, four slots and three points.",
+          "time": "O(1) per fixed fixture case plus xUnit/runtime costs.",
+          "auxiliarySpace": "O(1) bounded fixture/palette/result storage and delegates.",
+          "containedLambdas": {
+            "count": 13,
+            "identities": [
+              "one SourceArithmeticErrors assertion",
+              "eight invalid-domain actions",
+              "one exact-source refusal action",
+              "two overflow actions",
+              "one canceled request action"
+            ],
+            "time": "O(1) per invocation on fixed fixture domains",
+            "auxiliarySpace": "O(1)"
+          },
+          "assumptionsAndExternalCosts": "Literal source expectations distinguish translation-first stores, pair reduction and reciprocal byte conversion. Actual destination observers test alternative weighted-point/weighted-matrix and fused schedules. Preparation failure is distinct from the intended source overflow assertion; corrected source scale and point admit preparation first.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "Prepare(Matrix4x4[], Matrix4x4[], SceneHierarchyOutputTransform?)"
+          ],
+          "inputVariables": "Js stored source matrices and Jd destination matrices; valid requests have Js=Jd=J.",
+          "time": "O(Js+Jd) delegated copying/hierarchy/palette preparation, within existing node/joint caps.",
+          "auxiliarySpace": "O(Js+Jd) owner arrays and certificates.",
+          "containedLambdas": {
+            "count": 1,
+            "identities": [
+              "Select destination matrix to a one-factor node"
+            ],
+            "time": "O(1) per invocation",
+            "auxiliarySpace": "O(1) per invocation; O(Jd) aggregate output"
+          },
+          "assumptionsAndExternalCosts": "Calls public EncloseStoredWorlds/PrepareStoredPalettes with identity destination inverse binds; does not rebuild production certificate arithmetic or assume arbitrary array sizes constant.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "AssertEnclosed(SceneHierarchyPositionError, Vector3, Vector3)",
+            "Lane(Matrix4x4, int, int)",
+            "Accumulate(float, float, float, bool)"
+          ],
+          "inputVariables": "Fixed three-axis proof/vector, one matrix lane or one scalar operation.",
+          "time": "O(1)",
+          "auxiliarySpace": "O(1)",
+          "assumptionsAndExternalCosts": "AssertEnclosed checks each axis and Euclidean displacement. Lane reads fixed matrix components. Accumulate deliberately executes either MathF.FusedMultiplyAdd or separately stored Float32 multiply/add as an alternative destination observer; no production proof helper is called.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "callables": [
+            "ObserveDestination(Vector3, Matrix4x4[], int[], float[], bool, bool)"
+          ],
+          "inputVariables": "F ordered destination indices/weights and O(1)-indexed matrix palette.",
+          "time": "O(F), with fixed three axes/four rows; current callers use F=4.",
+          "auxiliarySpace": "O(1), four homogeneous coordinates and scalar/vector accumulators.",
+          "assumptionsAndExternalCosts": "Private callers guarantee matching valid index/weight arrays. Runs one actual destination schedule: point blending or matrix blending, independently toggling FMA. It is an execution observer, not a duplicated error-bound implementation.",
+          "reviewStatus": "source-reviewed"
+        }
+      ],
+      "sourceCommit": "6a00900fd045ddc72fb7573dcd50a1e1784b70e0",
+      "sourceBlob": "989c07b8131d47bcb7a8c1935c078c1147c2d8d8",
+      "sourceSha256": "25e7f9907399190203006c969e07cedcd0d75fd13202c8b1d33e90a7f5c63617",
+      "sourceBytes": 16411
+    }
+  ],
+  "supportingSourceIdentities": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPositionError.cs",
+      "role": "Documentation clarifies that explicit stored-source skin callers may return position-only evidence; authored bodies unchanged and outside this review.",
+      "sourceCommit": "6a00900fd045ddc72fb7573dcd50a1e1784b70e0",
+      "sourceBlob": "36ab479b1782223cf4bbfed5caf0fe11ffe3598b",
+      "sourceSha256": "fc71051f58df094231d99c1d91e71378a4fdc6269b501dca74f261416508b18b",
+      "sourceBytes": 6403
+    }
+  ],
+  "implementationCommits": [
+    "cd0de71b9e6f7478c56af345e72f5ea1505596fc",
+    "6a00900fd045ddc72fb7573dcd50a1e1784b70e0"
+  ]
+}

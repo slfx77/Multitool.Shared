@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 1,
+  "component": "nmt-placed-models",
+  "runtimeCommit": "d3ac1fbd02dcaefef1148b8904ea2d792417fd85",
+  "sharedPin": "09f6610ca10afb936c926e3ad578a0fbe92de201",
+  "sourceHashes": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs",
+      "checkoutSha256": "ad863db3d90ba34c76a6821b4cd5fd314b4485cf9c3ca705d53cfbc1baabfa76",
+      "committedBlobSha256": "e023d6e0f48a0f213ddca0f3576fafc09ef3017b8c1893911104bc19166e21f2"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml",
+      "checkoutSha256": "9b80420e603c37b176a03045693d7644f498eeca8508d21c96331030621c8474",
+      "committedBlobSha256": "f7bc3ab4d2751c37bc87ee24e882ff6b7818235d5e1c196bdfb88949afb27469"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+      "checkoutSha256": "6ad931ca895556887fed9ad40a1cc62e3d01b958411cef7940eeaded756e387a",
+      "committedBlobSha256": "61a90c7290726fd0060558a9f996f1a7d6b28dc070e7b50fd17fd23e289eb023"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs",
+      "checkoutSha256": "9715af63a3ff7ff20fa22bea90a45def2a6a1fb1ad3d640792a84df14cace696",
+      "committedBlobSha256": "e0f4324e9988dfd4f36152f38f9bb76a5d2e1abc6259f75486c12333803f0cb6"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs",
+      "checkoutSha256": "bbd03a7d40a81dbe28449f91feac5dbdb3c90038301c46e2ae9f538d1c55de05",
+      "committedBlobSha256": "4b1d727a0103b1910635cb617b832378859744dcd43c13349e82e082c356f179"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshTabScanSession.cs",
+      "checkoutSha256": "c93786c6e52f291681acba91a1330696cdd73c718763808785ce9b6c95609c50",
+      "committedBlobSha256": "302eafff70d6af505e7df55d280a0c8604808c0161267196ed91e5129a00e35e"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/NativeLevelPreview.cs",
+      "checkoutSha256": "48982e8204fd68db073ae71e94a9ce43ede3c686801e794795e8bf6ad52f69fb",
+      "committedBlobSha256": "5af2bfef5344f364c71a8e8ed3f8a4fd412cde4b1514a0daf8eb4cb3258272f0"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmWorldDocumentSource.cs",
+      "checkoutSha256": "130ae689645ae3acd47eda90ce158e68e9f7e20b638e4108723709de090f2541",
+      "committedBlobSha256": "130ae689645ae3acd47eda90ce158e68e9f7e20b638e4108723709de090f2541"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshModelParser.cs",
+      "checkoutSha256": "b74dbe44958f17acb205c93e1b4a0d360cc8c55a5f9263738f0bf16c2b7d77d5",
+      "committedBlobSha256": "2e1123d958b81845c9dedd3c7e0aa7b58def448d6afd0a3c278519eb2b61a6e2"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshScanSlice.cs",
+      "checkoutSha256": "6ef0959486cccdd3c7aa906ba5bb7b73c95c8860c9472a99ae7b49cfcd7373b1",
+      "committedBlobSha256": "b46b73791a0e8918e056e66110680685183df7ec1f0b6689a51f9a171c5554e6"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshScanSlicing.cs",
+      "checkoutSha256": "edb254eae86eeb6430102a289066461470bf3d1abe4a15ca7786ef207a1f56ce",
+      "committedBlobSha256": "7d2ace215d3b97fcb7b826b769c60d5dc07be0e1a79ded76219e37510c3181b1"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs",
+      "checkoutSha256": "7e56c1409613df887aec82e24202d7ed8f8c8da13051a7a7af060ae2a68dd70b",
+      "committedBlobSha256": "7e56c1409613df887aec82e24202d7ed8f8c8da13051a7a7af060ae2a68dd70b"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Psx/PsxLayoutFile.cs",
+      "checkoutSha256": "731b557a084c2b4d496ce03fe86886bdfcb5f362d9a2191a79141a52389d9e30",
+      "committedBlobSha256": "84eb4afeede07068af8cb61f6ca6ead4a9fcb81e1aa6bd274fc5bb8e18082125"
+    },
+    {
+      "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+      "checkoutSha256": "c04b4aa32e87302841755f9bbfd502735cc83689c46b88a8c9a179f3206e1c85",
+      "committedBlobSha256": "0c491ef8e2fa56555fa589e4771aeb3cf081870d4bf965d171cb5f1bee962888"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshScanSlicingTests.cs",
+      "checkoutSha256": "3bd1e9fe5a0bdadc2d2b037c53e8b9d78a85df29c7b4815c23280c3aaa863166",
+      "committedBlobSha256": "3bd1e9fe5a0bdadc2d2b037c53e8b9d78a85df29c7b4815c23280c3aaa863166"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySourceTests.cs",
+      "checkoutSha256": "25d84b2506a3f566a926a681225ab68f1b60a3a58f95917e132296aca210b950",
+      "committedBlobSha256": "25d84b2506a3f566a926a681225ab68f1b60a3a58f95917e132296aca210b950"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdmThumbnailCompositionTests.cs",
+      "checkoutSha256": "8fc0717945dd6d0aaf3574ac0c38da87ee6e1a390f2847f92829e6029da45efb",
+      "committedBlobSha256": "8fc0717945dd6d0aaf3574ac0c38da87ee6e1a390f2847f92829e6029da45efb"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdmObservedSourceParserTests.cs",
+      "checkoutSha256": "98da59debd85cb85b38c1b5ea4c8d6606a70af4b42f2746670433385d7553b94",
+      "committedBlobSha256": "98da59debd85cb85b38c1b5ea4c8d6606a70af4b42f2746670433385d7553b94"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdmObservedParserFixtureSource.cs",
+      "checkoutSha256": "16a7f4cf24de9c49eb80c2385269b9abbf9c0a3490e7b227c4839c7cf6cef56c",
+      "committedBlobSha256": "16a7f4cf24de9c49eb80c2385269b9abbf9c0a3490e7b227c4839c7cf6cef56c"
+    }
+  ],
+  "windowsPayloadHashes": [
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "sha256": "309a2fed89cd8f0ce8873dfa2c3f77ea46650ff9c2d91a2360d37939a4e581df",
+      "bytes": 33183744
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+      "sha256": "dcb831da8ecdb4b0bb1bfd78b6335b319e96621911ee109af69c428b439a1f36",
+      "bytes": 2640896
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "3d5ce129c4e94a11761026546f6e99174798f1e29faeb09cdee6a987ffbef89e",
+      "bytes": 592896
+    }
+  ],
+  "originalFixtureHashes": [
+    {
+      "path": "Sample/Builds/Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)/frontend/earth.DDM",
+      "sha256": "6a1b6889692df614278dbc5005b72a72a51b4a5e801b6df88c666d25caf9e9d8",
+      "bytes": 14122,
+      "matchesRankedReceipt": true
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)/frontend/earth.DDX",
+      "sha256": "28690224bd78dcfbb125bc07d85fcf7120dfc81a46eeab608623aa1bef28751c",
+      "bytes": 266368,
+      "matchesRankedReceipt": true
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)/frontend/earth.psx",
+      "sha256": "6fcad8439f7bce80145c0edf6df98c87bad89b6d902925d903bb7b3247922cf7",
+      "bytes": 16036,
+      "matchesRankedReceipt": true
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)/frontend/xbcontrl.DDM",
+      "sha256": "a83951cc7e5fdc400889766ea368b8588a53d743fbe25c99909ca8bcd8703227",
+      "bytes": 73138,
+      "matchesRankedReceipt": true
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)/frontend/xbcontrl.DDX",
+      "sha256": "92664fc5e84fdb5fbc3867ed4b53e9d4154ccd1b45ddca2ea1648f8641eb4851",
+      "bytes": 266616,
+      "matchesRankedReceipt": true
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)/frontend/xbcontrl.PSX",
+      "sha256": "af4a3dad18bb472087768c15bb0ddb614e8a08636eae876dcd57cffee2da7b3e",
+      "bytes": 74092,
+      "matchesRankedReceipt": true
+    }
+  ],
+  "gates": {
+    "portable": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 606.685
+    },
+    "tests": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshScanSlicingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmThumbnailCompositionTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmPlacedNativePreviewTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmRankedWorldAdapterTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmWorldDocumentSourceTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmNativePreviewAdapterTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshLevelPolicyTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmObservedSourceParserTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshThumbnailIdentitySourceTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Psx.PsxLayoutFileTests"
+      ],
+      "exitCode": 0,
+      "seconds": 9.819
+    },
+    "windows": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 260.348
+    }
+  },
+  "gui": [
+    {
+      "name": "Original controller is available in Models and uses native placed preview with Orbit",
+      "status": "PASS"
+    },
+    {
+      "name": "Independent export check remains off across List and Thumbnail modes",
+      "status": "PASS"
+    },
+    {
+      "name": "Models navigation retains the source, native camera and collapsed file list",
+      "status": "PASS"
+    },
+    {
+      "name": "Maps retains the same original source and independent Fly navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "Returning to Models retains its camera and replaces controller with original Earth",
+      "status": "PASS"
+    },
+    {
+      "name": "Controller thumbnail preparation no longer reports unsupported placed format",
+      "status": "PASS"
+    }
+  ],
+  "shutdown": {
+    "pid": 31592,
+    "closeAccepted": true,
+    "exited": true,
+    "exitCode": 0,
+    "stderrBytes": 0
+  },
+  "stderrBytes": 0,
+  "earlierAttempts": [
+    "portable-first",
+    "portable-second",
+    "tests-first",
+    "tests-second",
+    "windows-first",
+    "windows-second",
+    "windows-third",
+    "gui-first",
+    "gui-second"
+  ],
+  "evidenceDirectory": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\placed-models-20261009",
+  "evidenceBytes": 4426082,
+  "remaining": [
+    "Actual pointer picking and source reveal",
+    "Wider materials/animation/backends and compatibility retirement",
+    "Complete corpus/platform/quality/licensing/release acceptance",
+    "QZip candidate remains unapplied and untested"
+  ]
+}

@@ -1,0 +1,714 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-10-09T09:10:48.663221+00:00",
+  "scope": "NMT retained PRE/PKR/BON caller inputs and bounded raw extraction; independent Archive remains separate from Explore",
+  "runtimeCommit": "2649a00957bd63cb40acd2cf65b7dd01aeb81b1d",
+  "parentCommit": "6e462730a235942569d1f0c071c94099f11e824e",
+  "recordedAndWorkingSharedPin": "09f6610ca10afb936c926e3ad578a0fbe92de201",
+  "sourceFiles": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs",
+      "bytes": 26329,
+      "sha256": "93c890c5ea2a242bee3ea644ce483d03e22a68cfe60ce4f7e0f7dca620d164d0",
+      "committedBlobSha256": "5280b50aa9f27cb33c0f4694e16ca7fdb85b3088d133d5c75493e8f3aa035335",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/ArchiveCommand.cs",
+      "bytes": 26202,
+      "sha256": "25483f4ba5f8b38c4db26907c50f7c78750ea642ef811de8c3448f7f3ed51cd8",
+      "committedBlobSha256": "25483f4ba5f8b38c4db26907c50f7c78750ea642ef811de8c3448f7f3ed51cd8",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/ArchiveExtractionOperation.cs",
+      "bytes": 6154,
+      "sha256": "bea484850ac5d95282c0e4600f3621b718e296eda0e174663235fef2baf64454",
+      "committedBlobSha256": "bea484850ac5d95282c0e4600f3621b718e296eda0e174663235fef2baf64454",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/ArchiveExtractionRequest.cs",
+      "bytes": 1487,
+      "sha256": "d1d2e165bc3a5129147c394c680970f13715986fb4d9107867dc466a65ae45ad",
+      "committedBlobSha256": "d1d2e165bc3a5129147c394c680970f13715986fb4d9107867dc466a65ae45ad",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/BonArchive.cs",
+      "bytes": 11442,
+      "sha256": "16bfaa391afad6e680aefc4e6f7243b38d480a8e82f3a0fbb6e0d9be7a25cfe5",
+      "committedBlobSha256": "817b31d2c9e783b780a75b0fda3c94ee183121bf39dcaf0f35c90b7cedd44ef8",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/CompressedPreArchive.cs",
+      "bytes": 9913,
+      "sha256": "96f2d8180dfa133e1840e6df43b61147784b2d543d571a0d9c0c74d06468e96c",
+      "committedBlobSha256": "9600ca40165dad27ac4c125ecbd7d99261b8d9f9f6037e92e681653993bef1f3",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/PkrArchive.cs",
+      "bytes": 16350,
+      "sha256": "34ae464bc4cea73140704bfd1d12f7f90e7a7f86b6bd442bc21455271f5dca2e",
+      "committedBlobSha256": "bbdc3216ab5c5ab8056f49693ff05a889e3b5450253b6a8a619101d4a6ea5b5d",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/PreArchive.cs",
+      "bytes": 8904,
+      "sha256": "303385b2c2d26009e06d47d61bec9725c5eacff1839fa955940fa2af62430c3a",
+      "committedBlobSha256": "3f9014ecf6b94273aa48ac51f3f72a0ea994e526dab0aa2e59cd450f451b0d10",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/RetainedArchiveExtractionLease.cs",
+      "bytes": 2340,
+      "sha256": "3f0d44abf2a0e4b6fafb0bcc0649b62164a05d6f1c37d410c5b42baf243831e9",
+      "committedBlobSha256": "3f0d44abf2a0e4b6fafb0bcc0649b62164a05d6f1c37d410c5b42baf243831e9",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/RetainedArchiveInput.cs",
+      "bytes": 8068,
+      "sha256": "4a2b2052b6405c887a002e8096dae03c21c3b14d46fed4745aa11d88cf802557",
+      "committedBlobSha256": "4a2b2052b6405c887a002e8096dae03c21c3b14d46fed4745aa11d88cf802557",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/RetainedZipInputTests.cs",
+      "bytes": 15263,
+      "sha256": "5aca188881cd6d5f91553ad6237e425c088e40a773f8f92d23d40d679846dfc5",
+      "committedBlobSha256": "7b603731f4b821c42746f7b7073147a67ff315b9550b478088ba2423718d91d1",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/SingleInputArchiveFixture.cs",
+      "bytes": 7434,
+      "sha256": "8e3995b7da68087494ff52e0ca019e99bf9ab6a6988675b3843a5772dd7c19ef",
+      "committedBlobSha256": "8e3995b7da68087494ff52e0ca019e99bf9ab6a6988675b3843a5772dd7c19ef",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/SingleInputArchiveReadProbe.cs",
+      "bytes": 3347,
+      "sha256": "2b32c54fcd8c1e3946a6d15d5b5bf23900400858305c013c10edfce761ac4c5e",
+      "committedBlobSha256": "2b32c54fcd8c1e3946a6d15d5b5bf23900400858305c013c10edfce761ac4c5e",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/SingleInputArchiveStreamingTests.cs",
+      "bytes": 19307,
+      "sha256": "418387b76eb95467d8142c75b8a60128a6b82931c1721f800ff5204f708ec7fa",
+      "committedBlobSha256": "418387b76eb95467d8142c75b8a60128a6b82931c1721f800ff5204f708ec7fa",
+      "matchesCommitIgnoringLineEndings": true
+    }
+  ],
+  "supportingTestSources": [
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/QZipStreamingExtractionTests.cs",
+      "bytes": 14119,
+      "sha256": "e7bfab4acbcc878b629b342b6958e5cba021e5457a65792745d053da49cd75ad",
+      "committedBlobSha256": "0b1b388229775df2fe77ae798689c746bbd3542a2ecfa58d775a3424ff555220",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/ArchiveExtractionOperationTests.cs",
+      "bytes": 9405,
+      "sha256": "32f537f6c8864370b46dc3b0c2bc1894b96edf8a799329ff04d61430a95a231e",
+      "committedBlobSha256": "32f537f6c8864370b46dc3b0c2bc1894b96edf8a799329ff04d61430a95a231e",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PreArchiveTests.cs",
+      "bytes": 5966,
+      "sha256": "23efd8d04af5884ecdb2a1bba8ca18b4306f01166d8f13529326f490c05a9d59",
+      "committedBlobSha256": "23efd8d04af5884ecdb2a1bba8ca18b4306f01166d8f13529326f490c05a9d59",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PkrArchiveTests.cs",
+      "bytes": 10038,
+      "sha256": "35d583dc9385e9833c3aec865ca81f6a214dd30ec3ad8cbd5331027a43c87655",
+      "committedBlobSha256": "e60c62c1a1f2b96d86042b1bee10f007c4460a4e89954361842f691e5bd158e0",
+      "matchesCommitIgnoringLineEndings": false
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/BonArchiveTests.cs",
+      "bytes": 6552,
+      "sha256": "8e37f9072403937dde78fbedf8b34afebbfc5dcd6a5448e12abd0cfe76261321",
+      "committedBlobSha256": "8e37f9072403937dde78fbedf8b34afebbfc5dcd6a5448e12abd0cfe76261321",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PkrArchiveExtractionPathTests.cs",
+      "bytes": 3815,
+      "sha256": "3f45884e7e876e2f1fd7c1b1c7fc8600992ef771fde4489e6c649197c63b8b87",
+      "committedBlobSha256": "5c586a5c0d270b155cfdbd921163dbd0f03101b118f62092957a519bc302e196",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/CompressedPreArchiveExtractionPathTests.cs",
+      "bytes": 3475,
+      "sha256": "5513b0b8b59c6293afe05ae27667cce25a341f690dbd55117084d79ebb7432c6",
+      "committedBlobSha256": "149e2aae336fbbbf89cb28623a811a80b52773a5955af4b70b801711051bd676",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/ArchiveCommandTests.cs",
+      "bytes": 3623,
+      "sha256": "cebd42b115fe885d6d978ebff829fedf3db76a96477c910eeb7835a8a3a70f4f",
+      "committedBlobSha256": "6240890946aea2951dadd14ff6c2e5015341fccc6350d3457a5a008f9073d866",
+      "matchesCommitIgnoringLineEndings": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/RetainedZipCommandTests.cs",
+      "bytes": 3796,
+      "sha256": "280607a642013a6c0159eb2512f592ca2d7ba095e13c8b64175a005625697821",
+      "committedBlobSha256": "280607a642013a6c0159eb2512f592ca2d7ba095e13c8b64175a005625697821",
+      "matchesCommitIgnoringLineEndings": true
+    }
+  ],
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 31964160,
+      "sha256": "f91e5cfa85bccae0cad660c7cc874528e4b28c20fc233d2e8f02a6effa8af374"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "bytes": 9327616,
+      "sha256": "ae1204312b8e726081985b100901263df89f879164cad89fdad01ec31cce4499"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.exe",
+      "bytes": 492032,
+      "sha256": "16ac66751c861443438b97c6984ffae43b3ace10f4327e9a7a9e32e68f8d5d87"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33203200,
+      "sha256": "ef78fc5d815f4374cdbd9d73bc3818bba0232ac99795666d363e1daac39db96e"
+    }
+  ],
+  "builds": {
+    "portable": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 208.654,
+      "warnings": 931,
+      "errors": 0,
+      "analyzerProfile": "Full",
+      "minPhysicalGiB": 1,
+      "minCommitHeadroomGiB": 4,
+      "maxNodes": 1,
+      "restore": "--no-restore"
+    },
+    "windows": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 144.281,
+      "warnings": 344,
+      "errors": 0,
+      "analyzerProfile": "Full",
+      "minPhysicalGiB": 1,
+      "minCommitHeadroomGiB": 4,
+      "maxNodes": 1,
+      "restore": "--no-restore"
+    }
+  },
+  "tests": {
+    "command": [
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.SingleInputArchiveStreamingTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.RetainedZipInputTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.QZipStreamingExtractionTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.PreArchiveTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.PkrArchiveTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.BonArchiveTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.PkrArchiveExtractionPathTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.CompressedPreArchiveExtractionPathTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.CLI.ArchiveCommandTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.CLI.RetainedZipCommandTests"
+    ],
+    "exitCode": 0,
+    "seconds": 5.517,
+    "passed": 83,
+    "failed": 0,
+    "explicitUnrun": 3,
+    "newStreamingCases": 18
+  },
+  "gui": {
+    "checks": [
+      {
+        "status": "PASS",
+        "name": "Bounded independent fixtures and fresh TestOutput destinations"
+      },
+      {
+        "status": "PASS",
+        "name": "Navigate to independent Archive Extractor"
+      },
+      {
+        "status": "PASS",
+        "name": "pre retained listing, type and count"
+      },
+      {
+        "status": "PASS",
+        "name": "pre explicit TestOutput destination and replaced-source retirement"
+      },
+      {
+        "status": "PASS",
+        "name": "pre complete exact output against independent oracle"
+      },
+      {
+        "status": "PASS",
+        "name": "pkr retained listing, type and count"
+      },
+      {
+        "status": "PASS",
+        "name": "pkr explicit TestOutput destination and replaced-source retirement"
+      },
+      {
+        "status": "PASS",
+        "name": "pkr complete exact output against independent oracle"
+      },
+      {
+        "status": "PASS",
+        "name": "bon retained listing, type and count"
+      },
+      {
+        "status": "PASS",
+        "name": "bon explicit TestOutput destination and replaced-source retirement"
+      },
+      {
+        "status": "PASS",
+        "name": "bon complete exact output against independent oracle"
+      },
+      {
+        "status": "PASS",
+        "name": "Original and authored sources remain byte-identical"
+      },
+      {
+        "status": "PASS",
+        "name": "One final BON capture"
+      }
+    ],
+    "exit": {
+      "stderrBytes": 0,
+      "pid": 64556,
+      "exitCode": 0,
+      "exited": "2026-10-09T04:07:05.9941251-05:00"
+    },
+    "finalRetirement": [
+      {
+        "unchanged": true,
+        "label": "pre",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater (1999-8-22, PSX - Final)\\CD\\sprites.pre",
+        "exclusiveRead": true
+      },
+      {
+        "unchanged": true,
+        "label": "pkr",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\single-input-archives-20261009\\independent-gui.pkr",
+        "exclusiveRead": true
+      },
+      {
+        "unchanged": true,
+        "label": "bon",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)\\newspapr.bon",
+        "exclusiveRead": true
+      }
+    ],
+    "fixtures": {
+      "schemaVersion": 1,
+      "fixtures": [
+        {
+          "label": "pre",
+          "archiveType": "PRE",
+          "sourceLabel": "original retail input; never copied",
+          "version": "plain-v1",
+          "path": "Sample/Builds/Tony Hawk's Pro Skater (1999-8-22, PSX - Final)/CD/sprites.pre",
+          "bytes": 14356,
+          "sha256": "e0712b0f12d4a0b2f4434eb72338a8a7978a6a2e5dd1d4e3eeda694531df9b60",
+          "header12": "040000006c6576627574312e",
+          "entryCount": 4,
+          "entries": [
+            {
+              "name": "levbut1.bmp",
+              "relativePath": "sprites/levbut1.bmp",
+              "offset": 20,
+              "bytes": 3676,
+              "sha256": "9fa9f31933257882894e8541d71ebd192da4b26396dca77d5a3f21442d9ffaa1"
+            },
+            {
+              "name": "levbut2.bmp",
+              "relativePath": "sprites/levbut2.bmp",
+              "offset": 3712,
+              "bytes": 3676,
+              "sha256": "30f1332efdeeee2c2ab449c36054eef558e798c8ff60d7001015fff500370304"
+            },
+            {
+              "name": "levbut3.bmp",
+              "relativePath": "sprites/levbut3.bmp",
+              "offset": 7404,
+              "bytes": 3468,
+              "sha256": "c389e5c75786e4795f033dc7eed2fd613be2555bd22c9d539b40349c3d661f8b"
+            },
+            {
+              "name": "levbut4.bmp",
+              "relativePath": "sprites/levbut4.bmp",
+              "offset": 10888,
+              "bytes": 3468,
+              "sha256": "aeadd5901ab63a57df326453eb5777f7930dce0d8d4e10e11b4bee69b8d6acba"
+            }
+          ]
+        },
+        {
+          "label": "pkr",
+          "archiveType": "PKR3",
+          "sourceLabel": "independently authored synthetic stored+zlib fixture",
+          "version": 3,
+          "path": "TestOutput/single-input-archives-20261009/independent-gui.pkr",
+          "bytes": 305,
+          "sha256": "0d340722ba97dd844aaa7aa647e32dc67a9e1c479110deed66aa4baf5bfbdc27",
+          "header12": "504b52330800000000000000",
+          "entryCount": 2,
+          "entries": [
+            {
+              "name": "stored.bin",
+              "relativePath": "gui-evidence/stored.bin",
+              "bytes": 52,
+              "sha256": "abf22efb46e0641e6a9ded7352736381a1f858c7fecc207ee134fd3584b0a719",
+              "crc32": "97568382",
+              "compression": "stored"
+            },
+            {
+              "name": "zlib.bin",
+              "relativePath": "gui-evidence/zlib.bin",
+              "bytes": 3584,
+              "sha256": "d7a129f9cc99c1dbf73f4bf76222ee7cf08de73e8554a3f30499e985108e973a",
+              "crc32": "832981d5",
+              "compression": "zlib"
+            }
+          ]
+        },
+        {
+          "label": "bon",
+          "archiveType": "BON",
+          "sourceLabel": "original retail input; never copied",
+          "version": 3,
+          "path": "Sample/Builds/Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)/newspapr.bon",
+          "bytes": 15553,
+          "sha256": "5ec85607d15a5424b88aa2abc7925128fe22760debcaef4fbfb9732766bc0fb0",
+          "header12": "426f6e000300000001000900",
+          "entryCount": 1,
+          "entries": [
+            {
+              "name": "newspape.DDS",
+              "relativePath": "newspapr/newspape.DDS",
+              "offset": 51,
+              "bytes": 11064,
+              "sha256": "151cbf494fb6b0931d80f0694606d605a2d20d601a5ffcae93e7da510f381839"
+            }
+          ]
+        }
+      ],
+      "outputBytes": 28988,
+      "maximumOutputBytes": 2097152,
+      "captureCount": 1,
+      "capturePlan": "Only after final BON; about 1 MiB",
+      "selection": "Smallest nonempty candidates in examined THPS PSX/DC PRE and THPS2X Xbox BON sets; metadata/header selection only. No existing Sample/test.pkr found.",
+      "oracle": "Independent Python metadata/range SHA256 and authored PKR payload+zlib/CRC; no production API.",
+      "scope": "GUI listing, retained source replacement and exact raw output only; not full corpus or BON1 texture fidelity."
+    },
+    "outputs": [
+      {
+        "fixture": "pre",
+        "bytes": 3676,
+        "sha256": "9FA9F31933257882894E8541D71EBD192DA4B26396DCA77D5A3F21442D9FFAA1",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\single-input-archives-20261009\\gui-output\\pre\\sprites\\levbut1.bmp"
+      },
+      {
+        "fixture": "pre",
+        "bytes": 3676,
+        "sha256": "30F1332EFDEEEE2C2AB449C36054EEF558E798C8FF60D7001015FFF500370304",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\single-input-archives-20261009\\gui-output\\pre\\sprites\\levbut2.bmp"
+      },
+      {
+        "fixture": "pre",
+        "bytes": 3468,
+        "sha256": "C389E5C75786E4795F033DC7EED2FD613BE2555BD22C9D539B40349C3D661F8B",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\single-input-archives-20261009\\gui-output\\pre\\sprites\\levbut3.bmp"
+      },
+      {
+        "fixture": "pre",
+        "bytes": 3468,
+        "sha256": "AEADD5901AB63A57DF326453EB5777F7930DCE0D8D4E10E11B4BEE69B8D6ACBA",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\single-input-archives-20261009\\gui-output\\pre\\sprites\\levbut4.bmp"
+      },
+      {
+        "fixture": "pkr",
+        "bytes": 52,
+        "sha256": "ABF22EFB46E0641E6A9DED7352736381A1F858C7FECC207EE134FD3584B0A719",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\single-input-archives-20261009\\gui-output\\pkr\\gui-evidence\\stored.bin"
+      },
+      {
+        "fixture": "pkr",
+        "bytes": 3584,
+        "sha256": "D7A129F9CC99C1DBF73F4BF76222EE7CF08DE73E8554A3F30499E985108E973A",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\single-input-archives-20261009\\gui-output\\pkr\\gui-evidence\\zlib.bin"
+      },
+      {
+        "fixture": "bon",
+        "bytes": 11064,
+        "sha256": "151CBF494FB6B0931D80F0694606D605A2D20D601A5FFCAE93E7DA510F381839",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\single-input-archives-20261009\\gui-output\\bon\\newspapr\\newspape.DDS"
+      }
+    ],
+    "capture": {
+      "path": "TestOutput/single-input-archives-20261009/archive-bon-extracted.png",
+      "bytes": 130014,
+      "sha256": "7502ad81d496f01cf0d295c858f555f68762d2f0d4cf611cd90ce018c2c31290"
+    },
+    "review": "Actual native screenshot reviewed; not model-rendering evidence"
+  },
+  "review": {
+    "introducedFileDiagnostics": [],
+    "lifetime": "Worker/callback drain, prequeue child capture, exact reader/path admission and retryable disposal reviewed",
+    "complexity": "Raw extraction O(entries + copied bytes), metadata/path storage O(entries + names), constant64KiB payload buffers; zlib/IO external costs, staging disk proportional to current output. BON1 decoder remains unbounded.",
+    "completeCallableQualityCoverage": false
+  },
+  "cleanup": {
+    "recursiveDeletion": false,
+    "remainingFiles": 0,
+    "removedFiles": [
+      {
+        "bytes": 3676,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\single-input-archives-20261009\\gui-output\\pre\\sprites\\levbut1.bmp",
+        "sha256": "9FA9F31933257882894E8541D71EBD192DA4B26396DCA77D5A3F21442D9FFAA1"
+      },
+      {
+        "bytes": 3676,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\single-input-archives-20261009\\gui-output\\pre\\sprites\\levbut2.bmp",
+        "sha256": "30F1332EFDEEEE2C2AB449C36054EEF558E798C8FF60D7001015FFF500370304"
+      },
+      {
+        "bytes": 3468,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\single-input-archives-20261009\\gui-output\\pre\\sprites\\levbut3.bmp",
+        "sha256": "C389E5C75786E4795F033DC7EED2FD613BE2555BD22C9D539B40349C3D661F8B"
+      },
+      {
+        "bytes": 3468,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\single-input-archives-20261009\\gui-output\\pre\\sprites\\levbut4.bmp",
+        "sha256": "AEADD5901AB63A57DF326453EB5777F7930DCE0D8D4E10E11B4BEE69B8D6ACBA"
+      },
+      {
+        "bytes": 52,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\single-input-archives-20261009\\gui-output\\pkr\\gui-evidence\\stored.bin",
+        "sha256": "ABF22EFB46E0641E6A9DED7352736381A1F858C7FECC207EE134FD3584B0A719"
+      },
+      {
+        "bytes": 3584,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\single-input-archives-20261009\\gui-output\\pkr\\gui-evidence\\zlib.bin",
+        "sha256": "D7A129F9CC99C1DBF73F4BF76222EE7CF08DE73E8554A3F30499E985108E973A"
+      },
+      {
+        "bytes": 11064,
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\single-input-archives-20261009\\gui-output\\bon\\newspapr\\newspape.DDS",
+        "sha256": "151CBF494FB6B0931D80F0694606D605A2D20D601A5FFCAE93E7DA510F381839"
+      }
+    ],
+    "removedBytes": 28988.0
+  },
+  "evidence": [
+    {
+      "path": "TestOutput/single-input-archives-20261009/archive-bon-extracted.png",
+      "bytes": 130014,
+      "sha256": "7502ad81d496f01cf0d295c858f555f68762d2f0d4cf611cd90ce018c2c31290"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/cleanup-generated.ps1",
+      "bytes": 1822,
+      "sha256": "f2b8553ec3bcb8f53f796d0c0c24217badc50d6aceee521c12a3ae4401847134"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/cleanup.json",
+      "bytes": 1948,
+      "sha256": "c25cf1aa373fa4cc16555bb50af33210583851256bed2a5d518f344976d149df"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/gui-checks.ps1",
+      "bytes": 11162,
+      "sha256": "6541c50ed3aca0d0159dfa0127e601d52f9980f585f9ba3b1add6d56396f8f37"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/gui-exit.json",
+      "bytes": 111,
+      "sha256": "a64d3bdcf4c3ef6d2063ec1d54b42279c6143e67a6cb57f0c6fa3a1a6d9ee983"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/gui-final-retirement.json",
+      "bytes": 649,
+      "sha256": "11fdf6f3430e0e534d0a744f633a0575204a448e5af9e25827136667c38e1297"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/gui-fixtures.json",
+      "bytes": 3773,
+      "sha256": "16628d4f98d41ff015db2cd8e86353e0e822de8fbd04e89154d07abb2e3894fe"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/gui-output-manifest.json",
+      "bytes": 1930,
+      "sha256": "0d85ac8ee43508e4fb26dda88b485be40668ac8a0280ffa483d815290bc2684f"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/gui-process.json",
+      "bytes": 238,
+      "sha256": "2d25f1d4bd71ee3e0707978f2333aabc9440c4d32ffabfa48104f97f06d619e4"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/gui-results.json",
+      "bytes": 1292,
+      "sha256": "9bd2c62288d12cd908915bdaa5d3bc5b6065d0a34ad0447060e7f8245e9a4f3b"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/gui-stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/gui-stdout.log",
+      "bytes": 265,
+      "sha256": "212b2cbf2eb8a71e2b5bf4191acc81f6ee120e0e93e4ec2b913be6413113ebd5"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/independent-gui.pkr",
+      "bytes": 305,
+      "sha256": "0d340722ba97dd844aaa7aa647e32dc67a9e1c479110deed66aa4baf5bfbdc27"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/integrate-callers.py",
+      "bytes": 4298,
+      "sha256": "a4642626bbb510e0f25c432c113da6c6c300bf1c09f3e24186c7540cc29d411c"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/launch-and-wait.ps1",
+      "bytes": 1107,
+      "sha256": "ae7704539dde3c03cbd3c5174277cf5e01e2745249786df08153157ade22280a"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/portable-1-result.json",
+      "bytes": 413,
+      "sha256": "d16585873df9e515f523517e05f48e2a616cfdfa07e769569ef0d45fdb32e8e0"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/portable-1.log",
+      "bytes": 743035,
+      "sha256": "74c88b2a18269ef71493f50df34777a044c8cf88c560300d850932eb3abbc68d"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/prepare-gui-fixtures.py",
+      "bytes": 6271,
+      "sha256": "dd4c7729e456d7e9ae7867750d93448735d3f0ddb64c004a7d3eb345b66516a2"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/record-receipt.py",
+      "bytes": 6327,
+      "sha256": "3a21b12a8d80fca605f745f0c3a3e42aeadab93b0a924baac185395725f92676"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/run-validation.py",
+      "bytes": 2124,
+      "sha256": "3fcf5d4875a91ba1401005167557ea2a74ef823598bb0304102d11fe2ce439fa"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/tests-1-result.json",
+      "bytes": 1298,
+      "sha256": "f7e83cccb0b78cf6e1caf94661bd381361b05b00313694c35db657895b0373df"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/tests-1.log",
+      "bytes": 1295,
+      "sha256": "023812895e689f22a367351e63bba0cd94958b336eae64a02f056274218705ff"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/verify-retirement.ps1",
+      "bytes": 1080,
+      "sha256": "99e211cfd10257b33cabb9aea84e8238da93a4302c2552141d9ee4955bf523dc"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/windows-1-result.json",
+      "bytes": 458,
+      "sha256": "b4f2f357508fe0aa4e60c748c959ab5232083fc59556fb04997ffc231b09d503"
+    },
+    {
+      "path": "TestOutput/single-input-archives-20261009/windows-1.log",
+      "bytes": 252591,
+      "sha256": "3e82479cb1371e9320307a068a3e836384fbd5b213ca526781c5429e3609eb6b"
+    }
+  ],
+  "evidenceBytes": 1173806,
+  "preserved": {
+    "stagedSampleGeneratorDeletions": 4,
+    "inheritedSourceAndTests": true,
+    "peerSourcePinsProcesses": true,
+    "canonicalSharedRuntimeChanged": false
+  },
+  "gaps": [
+    "Compressed PRE extraction and BON1 texture decode retain their existing buffering/publication",
+    "WAD/HED and PAK/PAB companion inputs require their existing format adapters",
+    "Full corpus, loaded GUI cancellation/replacement races and injected GUI retirement failures",
+    "Clean recursive restores/publishes, Linux/macOS, wider fidelity, quality and licensing remain open"
+  ],
+  "next": "Retain WAD/HED companion input ownership and bounded extraction through the existing operation; PAK/PAB follows separately",
+  "noWslBackupsCorpusOrPayloadCopiesPublication": true
+}

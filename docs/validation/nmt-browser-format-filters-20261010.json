@@ -1,0 +1,493 @@
+{
+  "date": "2026-10-10",
+  "component": "NMT shared native browser format filters",
+  "sourceCommit": "2d7e907f2d215dadf74aa8f740297f379193468f",
+  "previousConsumerCommit": "44c3032a3472a4c3f1cde29da788606140eafd11",
+  "sharedCanonicalBaseline": "51269b54b3129336dd14010c068fdb1c439ecf18",
+  "exactRecordedAndWorkingSharedPin": "00a36cff690e2f58020b05b5f3768d8c7543df7e",
+  "implementation": "Audio, Video, Textures, Bitmaps, Models and Levels instantiate the pinned Shared checkbox filter control in their existing toolbar.",
+  "behavior": [
+    "Visibility-only filters combine with search; preview focus and export checks are retained.",
+    "Counts and identities use original root occurrences without decoding or expanding banks.",
+    "Source replacement resets choices; navigation, mode, metadata and language changes retain current-source choices.",
+    "Sixteen texture-format captions are localized; technical codec and extension names remain invariant.",
+    "Explicit mesh source navigation enables only the target type and rejects stale or reentrant callbacks.",
+    "Existing source, cache, player and cleanup ownership is retained."
+  ],
+  "committedSources": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioBrowserPresentation.cs",
+      "rawSha256": "763e99d58a8c48a00ba1826642a9f071f8d07debce91a600606ab4e0a19fdb0f",
+      "normalizedSha256": "763e99d58a8c48a00ba1826642a9f071f8d07debce91a600606ab4e0a19fdb0f"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+      "rawSha256": "b0d9f487fe10817918cec71e50062b8da205511f0a9a23c752e22fad5cf85f94",
+      "normalizedSha256": "b0d9f487fe10817918cec71e50062b8da205511f0a9a23c752e22fad5cf85f94"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureBrowserPresentation.cs",
+      "rawSha256": "49de0d3b6a99e807980a3f166eb18a9f0b9545634d3b864dfbb8efae9b234b3e",
+      "normalizedSha256": "093a03894953bee6081abc4003adeca2ab046602e404a1caee0f633a816434c0"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/BitmapBrowserPresentation.cs",
+      "rawSha256": "432d818e15a8b713a79b2529285f0d51e2056e3e1e576534d0362d62c4ec40c9",
+      "normalizedSha256": "21a78a77d191c1af2f0054d2e2bee34a6835133f7e0b1e3dfdac99e484565816"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshBrowserPresentation.cs",
+      "rawSha256": "3c050290d60c0540a0374f89457abb53f872be0af71d867d6a9a83be92420ebc",
+      "normalizedSha256": "3c050290d60c0540a0374f89457abb53f872be0af71d867d6a9a83be92420ebc"
+    },
+    {
+      "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+      "rawSha256": "37a8eddca39afd0ffe532e6c4b105f8678b317324b8501acb63753616221031b",
+      "normalizedSha256": "c56a45a87ad97717c8c02ea397c183e026d41591968fbd63cb92587f080a0f35"
+    }
+  ],
+  "windowsBuilds": [
+    {
+      "exitCode": 0,
+      "error": null,
+      "seconds": 223.3372253,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "headBefore": "44c3032a3472a4c3f1cde29da788606140eafd11",
+      "headAfter": "44c3032a3472a4c3f1cde29da788606140eafd11",
+      "pinBefore": "00a36cff690e2f58020b05b5f3768d8c7543df7e",
+      "pinAfter": "00a36cff690e2f58020b05b5f3768d8c7543df7e",
+      "sources": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\AudioBrowserPresentation.cs",
+          "sha256": "763e99d58a8c48a00ba1826642a9f071f8d07debce91a600606ab4e0a19fdb0f"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoBrowserPresentation.cs",
+          "sha256": "b0d9f487fe10817918cec71e50062b8da205511f0a9a23c752e22fad5cf85f94"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\TextureBrowserPresentation.cs",
+          "sha256": "49de0d3b6a99e807980a3f166eb18a9f0b9545634d3b864dfbb8efae9b234b3e"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\BitmapBrowserPresentation.cs",
+          "sha256": "432d818e15a8b713a79b2529285f0d51e2056e3e1e576534d0362d62c4ec40c9"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\MeshBrowserPresentation.cs",
+          "sha256": "4f9a5b01006339956d53bddbc44466f5802ff3a07f8531740e964ab254219452"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Resources\\Explore.en-US.json",
+          "sha256": "37a8eddca39afd0ffe532e6c4b105f8678b317324b8501acb63753616221031b"
+        }
+      ],
+      "references": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+          "sha256": "bdc1476edb75dfab1b7002fd983dc9f2a32e2ef1cffc7de1707e8be89bfc82e6"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+          "sha256": "db2092f30de0471b91ceec43195e2261ad8eeea05e70c59c73237ce70a0b95ae"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "f32151fa9d01d0744297f4fd004974f7a6e3aefdafe457e7596c56443b708398"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+          "sha256": "0785ae97e230c3ac2e7b300c20b58bab3625f24eb23db70b4db0d93655282bbd"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+          "sha256": "644b6386f7a0864c91a57785d86282d4f80d5258646078a9f0ae93e08db9e3ff"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+          "sha256": "3dd7047c332da35977856fd7e7078f07b3a84738f9f6ce317eff2651ab99341c"
+        }
+      ],
+      "inputsUnchanged": true,
+      "payload": {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "sha256": "abc1eb37485f8f5b98ebbcb4d078c9397ebaa64b92da818ebfe2aefac4d46bec"
+      },
+      "stdout": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-browser-format-filters-20261010\\WindowsFull-attempt1.log",
+      "stderr": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-browser-format-filters-20261010\\WindowsFull-attempt1.stderr.log"
+    },
+    {
+      "exitCode": 0,
+      "error": null,
+      "seconds": 241.4901256,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "headBefore": "44c3032a3472a4c3f1cde29da788606140eafd11",
+      "headAfter": "44c3032a3472a4c3f1cde29da788606140eafd11",
+      "pinBefore": "00a36cff690e2f58020b05b5f3768d8c7543df7e",
+      "pinAfter": "00a36cff690e2f58020b05b5f3768d8c7543df7e",
+      "sources": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\AudioBrowserPresentation.cs",
+          "sha256": "763e99d58a8c48a00ba1826642a9f071f8d07debce91a600606ab4e0a19fdb0f"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoBrowserPresentation.cs",
+          "sha256": "b0d9f487fe10817918cec71e50062b8da205511f0a9a23c752e22fad5cf85f94"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\TextureBrowserPresentation.cs",
+          "sha256": "49de0d3b6a99e807980a3f166eb18a9f0b9545634d3b864dfbb8efae9b234b3e"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\BitmapBrowserPresentation.cs",
+          "sha256": "432d818e15a8b713a79b2529285f0d51e2056e3e1e576534d0362d62c4ec40c9"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\MeshBrowserPresentation.cs",
+          "sha256": "3c050290d60c0540a0374f89457abb53f872be0af71d867d6a9a83be92420ebc"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Resources\\Explore.en-US.json",
+          "sha256": "37a8eddca39afd0ffe532e6c4b105f8678b317324b8501acb63753616221031b"
+        }
+      ],
+      "references": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+          "sha256": "bdc1476edb75dfab1b7002fd983dc9f2a32e2ef1cffc7de1707e8be89bfc82e6"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+          "sha256": "db2092f30de0471b91ceec43195e2261ad8eeea05e70c59c73237ce70a0b95ae"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "f32151fa9d01d0744297f4fd004974f7a6e3aefdafe457e7596c56443b708398"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+          "sha256": "0785ae97e230c3ac2e7b300c20b58bab3625f24eb23db70b4db0d93655282bbd"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+          "sha256": "644b6386f7a0864c91a57785d86282d4f80d5258646078a9f0ae93e08db9e3ff"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+          "sha256": "3dd7047c332da35977856fd7e7078f07b3a84738f9f6ce317eff2651ab99341c"
+        }
+      ],
+      "inputsUnchanged": true,
+      "payload": {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "sha256": "42a7972660bf0371e5d877c288248ce57adcea23d8d88755b623323167299699"
+      },
+      "stdout": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-browser-format-filters-20261010\\WindowsFull-attempt2.log",
+      "stderr": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-browser-format-filters-20261010\\WindowsFull-attempt2.stderr.log"
+    }
+  ],
+  "finalBuild": {
+    "warnings": 335,
+    "errors": 0,
+    "scope": "Release Full app-only Windows x64, no restore; six qualified unchanged project references",
+    "committedNormalizedSourcesMatchBuiltInputs": true
+  },
+  "winuiReview": {
+    "scope": "Five native browser adapters and one caption catalog; no XAML/control implementation changes.",
+    "result": "No remaining functional source-review blocker; explicit source Reveal repaired after first build.",
+    "checks": [
+      "Pinned Shared API and retained controls",
+      "visibility-only predicates and independent export checks",
+      "hidden focus without playback restart",
+      "cached parent-format grouping without source reads or expansion",
+      "live localization and direct unopened-flyout bindings",
+      "source reset and event/control retirement",
+      "revision-guarded explicit source Reveal and deferred reentrant selection mutation"
+    ],
+    "inheritedScopedFindings": 16,
+    "introducedScopedFindings": 0,
+    "modifiedPreexistingGuards": 2,
+    "diagnostics": [
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+        "line": 74,
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "sourceLine": "if (_localization is not null) return;",
+        "originalLine": 69,
+        "inherited": true,
+        "evidence": "unchanged source line"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+        "line": 90,
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "sourceLine": "if (_cache is not null && !ReferenceEquals(_cache, cache))",
+        "originalLine": 84,
+        "inherited": true,
+        "evidence": "unchanged source line"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+        "line": 120,
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "sourceLine": "if (SupportsPoster(entry.FileName) &&",
+        "originalLine": 114,
+        "inherited": true,
+        "evidence": "unchanged source line"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+        "line": 139,
+        "code": "IDE0011",
+        "message": "Add braces to 'foreach' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "sourceLine": "foreach (var entry in items)",
+        "originalLine": 133,
+        "inherited": true,
+        "evidence": "unchanged source line"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+        "line": 177,
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "sourceLine": "if (extension.Equals(\".str\", StringComparison.OrdinalIgnoreCase))",
+        "originalLine": 162,
+        "inherited": true,
+        "evidence": "unchanged source line"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+        "line": 179,
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "sourceLine": "else if (extension.Equals(\".vid\", StringComparison.OrdinalIgnoreCase))",
+        "originalLine": 164,
+        "inherited": true,
+        "evidence": "unchanged source line"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+        "line": 181,
+        "code": "IDE0011",
+        "message": "Add braces to 'else' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "sourceLine": "else",
+        "originalLine": 166,
+        "inherited": true,
+        "evidence": "unchanged source line"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+        "line": 204,
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "sourceLine": "if (!_disposed && tile is VideoBrowserTile video && video.CanRequestThumbnail && _tileMembership.Contains(video))",
+        "originalLine": 189,
+        "inherited": true,
+        "evidence": "unchanged source line"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+        "line": 238,
+        "code": "IDE0011",
+        "message": "Add braces to 'foreach' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "sourceLine": "foreach (var tile in _tiles) tile.Dispose();",
+        "originalLine": 220,
+        "inherited": true,
+        "evidence": "unchanged source line"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+        "line": 311,
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "sourceLine": "if (_disposed || _updatingTypes) return;",
+        "originalLine": 288,
+        "inherited": true,
+        "evidence": "same existing unbraced guard with added filter-update condition"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+        "line": 320,
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "sourceLine": "if (_disposed) return;",
+        "originalLine": 288,
+        "inherited": true,
+        "evidence": "unchanged source line"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+        "line": 321,
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "sourceLine": "if (_focused is not null && _filter.VisibleItems.Contains(_focused) && _gallery.ItemsView.Items.Contains(_focused))",
+        "originalLine": 289,
+        "inherited": true,
+        "evidence": "unchanged source line"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+        "line": 330,
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "sourceLine": "if (_disposed || _updatingTypes || _filter.IsUpdating || _gallery.ItemsView.SelectedItem is not VideoBrowserTile tile ||",
+        "originalLine": 298,
+        "inherited": true,
+        "evidence": "same existing unbraced guard with added filter-update condition"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+        "line": 341,
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "sourceLine": "if (_disposed || _localization is null) return;",
+        "originalLine": 309,
+        "inherited": true,
+        "evidence": "unchanged source line"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+        "line": 344,
+        "code": "IDE0011",
+        "message": "Add braces to 'foreach' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "sourceLine": "foreach (var tile in _tiles) tile.SetDisplayCatalog(language.Catalog, shared);",
+        "originalLine": 312,
+        "inherited": true,
+        "evidence": "unchanged source line"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+        "line": 382,
+        "code": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+        "sourceLine": "if (_localization is not null) _localization.Language.Changed -= OnLanguageChanged;",
+        "originalLine": 349,
+        "inherited": true,
+        "evidence": "unchanged source line"
+      }
+    ],
+    "diagnosticDebtRemains": true,
+    "guiAcceptance": "Not run; source review and compilation do not establish native interaction."
+  },
+  "captionCheck": {
+    "uniqueCatalogKeys": true,
+    "textureFormatCount": 16,
+    "allCaptionsPresent": true,
+    "formats": [
+      "Psx",
+      "Ps2Tex",
+      "NgcTex",
+      "Pvr",
+      "XbxTex",
+      "XbxImg",
+      "Thps4PcDatImg",
+      "NextGenTex",
+      "Ps3Img",
+      "N64Tex",
+      "Fnt",
+      "GbaImage",
+      "GbcImages",
+      "NdsTextureBank",
+      "StandardImage",
+      "InfospaceImages"
+    ],
+    "portableTests": "not repeated: application-only native control composition and caption data"
+  },
+  "preservation": {
+    "indexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "readmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "indexReadmeAndPinPreserved": true,
+    "unrelatedWorkPreserved": true
+  },
+  "acceptance": {
+    "implementation": "committed",
+    "consumerIntegration": "actual Windows compilation passed",
+    "nativeGui": "open: flyout/keyboard/localization/source reset/focus/checks/loaded-media interaction; no GUI launch or capture",
+    "portableTests": "not repeated for native composition and caption data",
+    "broaderProgram": "M1-M6, TB1-TB6, rendering/media fidelity, inherited diagnostics, licensing, platforms and releases remain open"
+  },
+  "logArchives": [
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-browser-format-filters-20261010\\WindowsFull-attempt1.log",
+      "archive": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-browser-format-filters-20261010\\WindowsFull-attempt1.log.gz",
+      "rawSha256": "26131353e3ac70b03ae3909322f3bfdc664888d7d7e53a78fca862bf27cd8ad0",
+      "archiveSha256": "d822050e802ecd56f4505ada9ca8beb806e4e5577f884de1d0bf7fe40220b2c9",
+      "rawBytes": 243322,
+      "archiveBytes": 8992,
+      "roundTripVerified": true
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-browser-format-filters-20261010\\WindowsFull-attempt1.stderr.log",
+      "archive": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-browser-format-filters-20261010\\WindowsFull-attempt1.stderr.log.gz",
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "archiveSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "rawBytes": 0,
+      "archiveBytes": 20,
+      "roundTripVerified": true
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-browser-format-filters-20261010\\WindowsFull-attempt2.log",
+      "archive": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-browser-format-filters-20261010\\WindowsFull-attempt2.log.gz",
+      "rawSha256": "87cfd93e64f5de96d987ca73cc06df91657464d8057d8d7a91b1bf2e2e2e480a",
+      "archiveSha256": "a61131ef2e1b60bf2efb7d637a445c4520274441f6857c326cf2940f7cb18134",
+      "rawBytes": 243322,
+      "archiveBytes": 8526,
+      "roundTripVerified": true
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-browser-format-filters-20261010\\WindowsFull-attempt2.stderr.log",
+      "archive": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-browser-format-filters-20261010\\WindowsFull-attempt2.stderr.log.gz",
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "archiveSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "rawBytes": 0,
+      "archiveBytes": 20,
+      "roundTripVerified": true
+    }
+  ],
+  "storage": {
+    "rawLogBytes": 486644,
+    "archivedLogBytes": 17558,
+    "policy": "Only four finished own logs compacted and byte-verified; no fixtures, clones, backups or payload copies."
+  }
+}

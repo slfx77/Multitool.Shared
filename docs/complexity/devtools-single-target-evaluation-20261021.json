@@ -1,0 +1,52 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Scoped ordinary single-target evaluation repair: changed MsBuildReader.ReadAsync and new MsBuildReaderTests source callables only. An initial local TargetFramework evaluation can differ from an early global -p:TargetFramework override; reuse deliberately follows ordinary single-target evaluation and does not promise identical historical graph results for all projects. TargetFrameworks declarations retain pinned inner evaluations, including a one-entry list. CLI names/options and JSON field contract are unchanged. This source review is not a build/test receipt, a sole-cause watchdog diagnosis, an elapsed-time improvement claim, or repository-wide M6/graph/quality completion.",
+  "hashDefinition": "SHA-256 of exact current full source-file bytes, paths relative to canonical Multitool.Shared. Any edit invalidates all entries for that source path.",
+  "symbols": {
+    "F_L": "F=selected framework-token count after existing split/trim rules; L=total framework-list character count.",
+    "I_H": "I=total returned Compile, ProjectReference, PackageReference and PackageVersion item counts across selected evaluations; H=total characters processed by copied item/property values, path normalization and inherited reference/assembly-identity parsing.",
+    "J0_Jinner_O": "J0=initial evaluation JSON storage; Jinner=maximum current pinned evaluation JSON storage (zero when initial data is reused); O=retained EvaluatedProject results, copied strings and arrays.",
+    "Q_i": "Unchanged EvaluateAsync(path, framework, token) external dependency: each call starts one dotnet msbuild read-only property/item query, captures complete stdout/stderr and parses returned JSON. Q_i and Q_i_space include process startup, SDK/project evaluation, scheduling, I/O, captured output, parse work and child memory; there is no output-byte cap or finite input-derived elapsed-time guarantee. This helper is named as an inherited dependency, not subjected to a broad new audit.",
+    "G_J": "G=the existing full SourceAnalyzer.AnalyzeAsync fixture-analysis cost and G_space its actual storage; J=returned project/method/edge collection sizes scanned by assertions. Existing source-analysis internals are not re-reviewed.",
+    "N_B_P": "N=actual fixture-file count; B=total fixture bytes written/read/hashed; P=maximum path length used by ordinal sorting/relative-path construction. FS is actual filesystem enumeration/read/write latency and storage outside managed operation counts."
+  },
+  "assumptions": "Expected amortized hash-container operations and ordinary ordinal string comparisons are assumed; H accounts key/value/path character processing. Project evaluation is an external cost, not constant-time. Unchanged EvaluateAsync creates its linked two-minute CancelAfter timer after Process.Start, concurrently drains stdout/stderr, waits with the linked token, then parses JSON. On OperationCanceledException it calls Kill(entireProcessTree:true) if HasExited is false and rethrows; that branch does not explicitly await post-kill exit or drain completion. The timer is a cancellation/kill policy, not proof of a hard wall-clock bound or process absence; startup, OS scheduling, kill/release completion, JSON parsing and arbitrary MSBuild property/import work have no finite guarantee here. ReadAsync now checks caller cancellation before starting evaluation, before each selected result and immediately before returning; synchronous materialization itself is not interruptible at every item. Historical watchdog evidence is unchanged and does not establish the sole timeout cause.",
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.DevTools/MsBuildReader.cs",
+      "sourceSha256": "43f6b575a0bb49bf9928848683c33997fb7f426ab5dcb879a2d9ffe0f952d444",
+      "callable": "ReadAsync(string path, CancellationToken cancellationToken)",
+      "time": "O(L + I + H + sum(Q_i)); one query for admitted initial reuse, otherwise 1 + F queries",
+      "auxiliarySpace": "O(J0 + Jinner + O + current-version-map storage + max(Q_i_space))",
+      "assumptionsAndExternalCosts": "Reuse requires blank TargetFrameworks, exactly one selected token, and exact Ordinal equality between that token and the initial evaluated TargetFramework. Its complete initial Properties/Items feed the existing projections; the initial document remains alive until all copied results are materialized. All declarations using TargetFrameworks keep framework-pinned inner JSON, even when F=1, preserving conditional Compile/reference/constants evaluation. A non-reused inner document is disposed per iteration; copied strings/arrays survive in O. Existing central-version grouping/lookups and metadata parsing are included through I/H, not independently re-audited. No source acquisition, compilation, restore/build target or new CLI/schema path is added. Query-count reduction does not imply a measured or guaranteed latency improvement.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.DevTools.Tests/MsBuildReaderTests.cs",
+      "sourceSha256": "d3e35b68e78ce78bd63e470c5c20f90db57875c50e237ca286345c9b241bba3c",
+      "callable": "SingleTargetReusesItsCompleteInitialEvaluation() and its project-reference/package assertion predicates",
+      "time": "O(B + G + J + N*log(N + 1)*P + FS)",
+      "auxiliarySpace": "O(G_space + J + N*P + file-hash working storage)",
+      "assumptionsAndExternalCosts": "One fixed trusted single-target fixture uses an early conditional missing Import as a regression canary: ordinary initial evaluation succeeds, while an unnecessary global TargetFramework query would take the rejected path. Framework-conditioned Compile, DefineConstants, disabled project-reference metadata and central package-version resolution are checked through the real SourceAnalyzer pipeline. The before/after Files snapshots assert no changed inputs or generated outputs. Passes TestContext cancellation into SourceAnalyzer and inherits its actual MSBuild/native process costs; assertions and the bounded fixture/hash helper have no extra cancellation token. This is authored coverage, not an executed result.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.DevTools.Tests/MsBuildReaderTests.cs",
+      "sourceSha256": "d3e35b68e78ce78bd63e470c5c20f90db57875c50e237ca286345c9b241bba3c",
+      "callable": "FrameworkListsRetainTheirConditionalInnerEvaluations(string frameworks) and its project/method/reference assertion callbacks",
+      "time": "O(B + G + L + F*J + N*log(N + 1)*P + FS)",
+      "auxiliarySpace": "O(G_space + J + L + N*P + file-hash working storage)",
+      "assumptionsAndExternalCosts": "Two authored theory cases use one-entry and two-entry TargetFrameworks lists. Initial outer evaluation has no selected Compile/reference/constants set; each required pinned evaluation must retain exactly its own source and preprocessor-selected Read method. Its disabled project reference must produce exactly two edges to the selected target: one declared and one excluded-from-compilation. The added assertion callbacks and edge-array materialization remain within the existing F*J time and J space terms. The small per-framework assertion loop scans returned collections; supplied F is at most two, without generalizing that cap to production input. The original fixture file set/bytes must remain unchanged. The real analyzer receives TestContext cancellation; subprocess/SDK work, filesystem access and scheduling retain their external costs. No timing/process-count extrapolation is used.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.DevTools.Tests/MsBuildReaderTests.cs",
+      "sourceSha256": "d3e35b68e78ce78bd63e470c5c20f90db57875c50e237ca286345c9b241bba3c",
+      "callable": "Files(string root) and its path/hash projection callback",
+      "time": "O(B + N*log(N + 1)*P + FS)",
+      "auxiliarySpace": "O(N*P + N + file-hash working storage)",
+      "assumptionsAndExternalCosts": "Enumerates every actual file below the existing test-owned temporary root, sorts paths ordinally, and emits one relative path plus SHA-256 string per file. Hash CPU work is linear in bytes B; enumeration/read latency is an external filesystem cost. Returned evidence strings scale with path lengths and fixed hash text. This synchronous fixture helper has no cancellation token and is not a general filesystem traversal or cleanup framework.",
+      "status": "reviewed"
+    }
+  ]
+}

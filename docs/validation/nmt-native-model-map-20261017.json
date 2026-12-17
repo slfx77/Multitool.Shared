@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-17T19:25:04.135591+00:00",
+  "scope": "NMT M4 ordinary native model-to-plan-map composition and source-bound focus. Not whole migration, native interaction or engine fidelity acceptance.",
+  "sourceCommit": "ad248753566d73bb8c6441d6d790530697643829",
+  "sourceBaseCommit": "011d0ede24d1ed4103b3dc5b6078d42727a74414",
+  "exactSharedPin": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+  "sources": {
+    "src/NeversoftMultitool/Core/Rendering/NativeSceneMapAdapter.cs": "e978817cbd495c87f7c7173122545151c84702f8642745ffeb9a1110a36011d7",
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs": "a224f6d3eb67d5d7311d436e754d4133d013138a92f93c1f9550132df5745d1b",
+    "tests/NeversoftMultitool.Tests/Core/Rendering/NativeSceneMapAdapterTests.cs": "148b2ed28d0107c6b7b4df5d709da21cd55ef15face7de9c06ed0b6aaf41bbd1"
+  },
+  "implementation": {
+    "consumer": "MeshConverterTabPreview supplies MapCoordinates on the same NativeScenePresentation after existing render admission.",
+    "families": [
+      "DDM",
+      "RenderWare DFF including admitted rest skins",
+      "Admitted static PSX v6",
+      "GBA including admitted morph animation"
+    ],
+    "plane": {
+      "origin": [
+        0,
+        0,
+        0
+      ],
+      "horizontal": [
+        1,
+        0,
+        0
+      ],
+      "vertical": [
+        0,
+        0,
+        1
+      ],
+      "unitIdentifier": "nmt.preview-unit",
+      "physicalScaleKnown": false
+    },
+    "identity": "Exact document SourceIdentity plus invariant presented scene ordinal; existing Shared inspection domain retains source generation, placement and selection.",
+    "basis": "Absent basis uses demonstrated reader preview convention. Explicit basis requires +Y up, +Z forward, optional +X right and right-handedness; NormalizedByReader does not override declarations.",
+    "reuse": "Existing Shared native map composition, scene/map mode controls, camera/focus exchange, selection and obsolete-source guards. No parallel presenter or source owner.",
+    "preserved": "Render capability admission, geometry/materials/skins/animations, existing factory/camera/frame/default scene/result identity, source lifetime, CLI/export and exact pin.",
+    "separate": "GBA/GBC pixel maps and placed-world presentation keep independent coordinate frames. No raster/geographic/physical registration is inferred."
+  },
+  "builds": {
+    "configuration": "Release; Full analyzers; isolated compiler; one node; locked/no restore; normal maintained coordinator admission.",
+    "portableApplicationAndTests": {
+      "warnings": 934,
+      "errors": 0,
+      "execution": {
+        "command": [
+          "C:/Program Files/PowerShell/7/pwsh.exe",
+          "-NoProfile",
+          "-File",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-native-model-map-20261017\\build-portable-tests.ps1"
+        ],
+        "startedUtc": "2026-10-17T19:12:52.588552+00:00",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-17T19:16:55.416280+00:00",
+        "logSha256": "f0a797cc1bf3bdc62a4fd3112b508dee3287f230d851398288e7f83c1c5ac82a"
+      }
+    },
+    "windowsConsumer": {
+      "warnings": 293,
+      "errors": 0,
+      "execution": {
+        "command": [
+          "C:/Program Files/PowerShell/7/pwsh.exe",
+          "-NoProfile",
+          "-File",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-native-model-map-20261017\\build-windows.ps1"
+        ],
+        "startedUtc": "2026-10-17T19:17:24.946413+00:00",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-17T19:20:49.067433+00:00",
+        "logSha256": "fedc006137c95f2d5e77f2f88c3fec7dba0e0cf6b33eddb09a79b2d8c47b4563"
+      }
+    },
+    "changedSourceDiagnostics": [],
+    "remainingDebt": "Existing analyzer/dependency warnings and NU1900 retrieval gap are not cleared."
+  },
+  "tests": {
+    "summary": {
+      "tests": 26,
+      "passed": 26,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792264644027,
+      "stop": 1792264644364
+    },
+    "selector": "NeversoftMultitool.Tests.Core.Rendering.NativeSceneMapAdapterTests",
+    "scope": "26 synthetic cases over actual adapter and Shared focus contracts: four families, repeated identities/scene ordinals, independent raster frame, perspective/orthographic round trips, stale domains, skin/animation/unit retention and strict basis refusals.",
+    "reportSha256": "658abd8d9ebb311275f54aac68930a608891453b537a6b35deff84b8db6eece7",
+    "execution": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-native-model-map-20261017\\run-tests.ps1"
+      ],
+      "startedUtc": "2026-10-17T19:17:17.807035+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T19:17:24.837500+00:00",
+      "logSha256": "2b6c1d3910594a6a1e20c65a2f69d700bf0a9286162a9e03dbc342d364e0a87d"
+    }
+  },
+  "sourceCorrespondence": {
+    "count": 5,
+    "pePdbIdentityMatched": true,
+    "testDeploymentMatched": true,
+    "reportSha256": "625e006bb5695cb052c5aa260a44bccdd63a558165db146d0ed625699f53d463",
+    "execution": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-native-model-map-20261017\\bind-source.ps1"
+      ],
+      "startedUtc": "2026-10-17T19:21:17.169052+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T19:21:19.315689+00:00",
+      "logSha256": "a40a5b35a44e30684f98395d41f767abd114b63a1bad72fb30000bf7f1621f1b"
+    }
+  },
+  "review": {
+    "postBuildWinUi": "No blocking scoped issue. Pure portable frame policy stays out of code-behind; the initializer reuses shared localized/accessible controls and existing request/domain lifetimes. No XAML, player, user-visible caption or additional owner introduced.",
+    "complexity": "docs/complexity/nmt-native-model-map-20261017.json",
+    "reviewedRows": 17,
+    "earlierAttempt": "R1 portable/tests compilation succeeded934/0 but was not executed/accepted; source review caught the normalization-provenance basis issue. Original freeze/log retained; R2 fixes helper/test assumptions and adds five refusal cases."
+  },
+  "preservation": {
+    "head": "ad248753566d73bb8c6441d6d790530697643829",
+    "shared": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+    "inheritedExpandedStatusRecords": 312,
+    "protectedFileHashes": 26,
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "sourceHashes": {
+      "src/NeversoftMultitool/Core/Rendering/NativeSceneMapAdapter.cs": "e978817cbd495c87f7c7173122545151c84702f8642745ffeb9a1110a36011d7",
+      "src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs": "a224f6d3eb67d5d7311d436e754d4133d013138a92f93c1f9550132df5745d1b",
+      "tests/NeversoftMultitool.Tests/Core/Rendering/NativeSceneMapAdapterTests.cs": "148b2ed28d0107c6b7b4df5d709da21cd55ef15face7de9c06ed0b6aaf41bbd1"
+    },
+    "consumerSubmoduleClean": true,
+    "preserved": true
+  },
+  "acceptanceOpen": [
+    "Actual native UI selection, mode switching/focus, keyboard/localization/DPI, playback and source-replacement interaction.",
+    "Real-game map appearance, renderer/material/animation/inspection fidelity and remaining M1-M6/release/platform/quality work."
+  ],
+  "evidenceDirectory": "TestOutput/nmt-native-model-map-20261017",
+  "evidenceHashes": {
+    "source.json": "3d385b155734a3d972f75ee5b98c421f881b98e5d4e67242a881a999326c72ae",
+    "source-r2.json": "c93bb509515ebec567917f947760caa5509fdfb26773df263bcab5eed8766486",
+    "model-map-tests.json": "658abd8d9ebb311275f54aac68930a608891453b537a6b35deff84b8db6eece7",
+    "source-correspondence.json": "625e006bb5695cb052c5aa260a44bccdd63a558165db146d0ed625699f53d463",
+    "postcommit-preservation.json": "84c6ab575d162158f5b81f433405e953fc37c0401dabf51b7efbfad4b8096717"
+  }
+}

@@ -1,0 +1,150 @@
+{
+  "schema": "callable-review-v1",
+  "date": "2026-10-06",
+  "scope": "Single-TRS-first candidate generation for Granny2 matrix chords, retaining the existing two-node representation and complete SVD fallback. Three source files only; no accuracy, source-evidence, topology or consumer-pin changes.",
+  "runtimeCommit": "fa2557f69474f6c3c98d591263a4fd7b40abc57d",
+  "status": "component-tests-pass-consumer-build-pass-retail-cancelled",
+  "hashDefinition": "Exact full-file SHA256 binds every callable group below. Subsequent source changes invalidate the affected review. Tests ran against the final uncommitted source before the runtime commit; run.json records the then-current base HEAD and exact assembly hashes.",
+  "validation": {
+    "analyzerProfile": "Full",
+    "builds": [
+      {
+        "log": "TestOutput/native-motion-images-20261005/animation-input-build1.log",
+        "warnings": 700,
+        "errors": 0,
+        "seconds": 88.96,
+        "note": "Initial build passed; the new LowerCore CA1068 was subsequently fixed by moving CancellationToken last. This build does not bind the final source hash."
+      },
+      {
+        "log": "TestOutput/native-motion-images-20261005/animation-input-build2.log",
+        "warnings": 202,
+        "errors": 0,
+        "seconds": 14.68,
+        "note": "Final incremental Full build after the token-order correction. No new diagnostic remains in the three reviewed files. Counts are build-specific, not a warning-reduction claim."
+      }
+    ],
+    "focusedTests": {
+      "receipt": "TestOutput/native-motion-images-20261005/animation-input-tests1/run.json",
+      "results": "TestOutput/native-motion-images-20261005/animation-input-tests1/tests.xml",
+      "log": "TestOutput/native-motion-images-20261005/animation-input-tests1/tests.log",
+      "exitCode": 0,
+      "passed": 136,
+      "failed": 0,
+      "skipped": 0,
+      "consoleSeconds": 6.748,
+      "runnerSeconds": 11.745237,
+      "newSingleTrsCases": 6,
+      "scope": "Combined animated-affine/factorization, builder/writer/visibility and timestamp-sharing fixtures; all six new single-TRS cases passed."
+    },
+    "consumer": {
+      "status": "not-adopted",
+      "applicationReceiptCommit": "844c1b4",
+      "applicationReceipt": "../AweMultitool/docs/validation/native-normal-adoption-20261005.json#singleTrsCandidate",
+      "candidatePin": "fa2557f69474f6c3c98d591263a4fd7b40abc57d",
+      "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30",
+      "build": {
+        "elapsed": "00:03:13.84",
+        "errors": 0,
+        "warnings": 563,
+        "profile": "Full"
+      },
+      "retail": {
+        "visitedVertices": 515269,
+        "watchdogKilled": false,
+        "sourceWork": 929934,
+        "window": [
+          0.023050576,
+          0.023050576
+        ],
+        "attempts": 482,
+        "publicationSucceeded": false,
+        "outcome": "cooperative cancellation at original120s",
+        "requestedKeys": 124,
+        "geometryMilliseconds": 106391.4015,
+        "lastRefusal": null,
+        "elapsedSeconds": 121.2431166,
+        "refinementPasses": 1,
+        "peakWorkingSetBytes": 119496704
+      },
+      "next": "Inspect repeated geometry/normal work in refinement discovery. No threshold, accuracy, watchdog or work limit changed. Position at cancellation is progress context, not full-clip acceptance or a measured trajectory error."
+    }
+  },
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAnimatedAffineConversion.cs",
+      "sourceSha256": "b019bcde01c8a5b772b11eea5d1ba28aaa9bdff591524e12cac5b2135ed88831",
+      "callables": [
+        "Lower(ModelGltfAnimatedAffineInput source, long retainedBytes, Action<int>? chargeWork, CancellationToken token)",
+        "LowerCore(ModelGltfAnimatedAffineInput source, long inputBytes, Action<int>? chargeWork, bool singleTrs, ref int attempts, CancellationToken token)"
+      ],
+      "inputSizeVariables": "I original keys/chords, A adaptive attempts across both families, K live/output keys and P pending subdivisions. I and K remain capped at 65,536; A remains capped at twice MaximumKeys across the direct attempt and any fallback.",
+      "time": "O(I+A+K), excluding caller callback costs. Existing input validation visits each segment once; source-control counts are read without resampling. Each endpoint factorization/certificate is fixed-size. A failed optional attempt retains its work charges and shared attempt count.",
+      "auxiliarySpace": "O(K+P) provisional endpoints, segments, pending times and publication arrays under the existing combined 128 MiB reservation. Only one candidate family is reachable at a time; abandoned provisional buffers are released before fallback allocation. No per-vertex storage or new retained hierarchy matrices.",
+      "assumptionsAndExternalCosts": "Only Granny2Candidate input tries single TRS. Every child in that complete attempt stays exact identity; every endpoint and interval is independently admitted. An unavailable representation discards the whole attempt before SVD restarts, preventing family switching at accepted keys. Original source owners, source-evidence flags, selector policy, native sampling, rest recipes, topology and downstream whole-window position/normal checks remain unchanged. Resource, callback and cancellation exceptions propagate; they never trigger fallback. Existing fixed-size SVD/alignment/certificate work and caller callbacks are external costs.",
+      "status": "source-reviewed-component-tests-pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAnimatedAffineConversion.cs",
+      "sourceSha256": "b019bcde01c8a5b772b11eea5d1ba28aaa9bdff591524e12cac5b2135ed88831",
+      "callables": [
+        "Point",
+        "PointBound",
+        "TryAdmit (XML changed; arithmetic body unchanged)"
+      ],
+      "inputSizeVariables": "One 4x4 chord image, two fixed-size TRS factors and one original segment policy.",
+      "time": "O(1) per call. The direct branch bypasses SVD axis alignment; the fallback retains the original fixed-size factorization and alignment. No new source evaluation.",
+      "auxiliarySpace": "O(1) existing 16-lane reference/certificate arrays and endpoint/segment objects. No variable-size scratch or persistent cache.",
+      "assumptionsAndExternalCosts": "Decomposition supplies only a candidate. Original outward EndpointError, first-point evidence and whole-chord/selector certificates decide admission against the unchanged 1e-6 normalized factor allowance. Nonfinite or unproved optional endpoints return null; the original SVD failure semantics remain. A representable endpoint never establishes interval representability or native source evidence.",
+      "status": "source-reviewed-component-tests-pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfSingleTrsFactorization.cs",
+      "sourceSha256": "7f9b8d97f90dd85c9601b854011750ca26dbf07de157e8ae4910b42b53a06e74",
+      "callables": [
+        "TryFactor(Matrix4x4 matrix, out SceneTrs factor)",
+        "Finite(Vector3 value)"
+      ],
+      "inputSizeVariables": "One 4x4 matrix, one quaternion and two three-component vectors.",
+      "time": "O(1), using fixed-size Matrix4x4.Decompose and ToMatrix operations plus finite checks and binary64 quaternion normalization.",
+      "auxiliarySpace": "O(1) value-type locals; no heap or retained buffers.",
+      "assumptionsAndExternalCosts": "Output is published only after finite affine input, successful decomposition, finite scale/translation, positive finite quaternion norm and finite reconstructed matrix. Signed scale and rank deficiency remain candidates, not proofs. The caller certifies reconstruction, complete intervals and unchanged downstream source/normal obligations; shear is never silently discarded.",
+      "status": "source-reviewed-component-tests-pass"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfAnimatedSingleTrsTests.cs",
+      "sourceSha256": "bbe715b88d11f37697df8b643daf29a1d16bb2b2819a477942be51084d86d9dd",
+      "callables": [
+        "NearlyIsotropicNativeRotationRetainsIdentityChildrenAndOriginalEvidence",
+        "InteriorShearRestartsTheWholeAttemptWithSvdFactors",
+        "GenuineShearKeepsItsSvdReconstruction",
+        "WorkCallbackFailureCannotBeSwallowedBySvdFallback",
+        "WorkCallbackFailureCannotBeSwallowedBySvdFallback.Charge",
+        "CancellationAndRetainedMemoryFailureRejectTheCompleteAttempt",
+        "CancellationAndRetainedMemoryFailureRejectTheCompleteAttempt.Charge"
+      ],
+      "inputSizeVariables": "Six bounded cases with two or three original keys and production-derived K result keys.",
+      "time": "Production lowering cost plus AssertPointBounds O(K*I). Callback/cancellation fixtures fail at bounded call indices; all assertion predicates and exception lambdas have fixed work per invocation.",
+      "auxiliarySpace": "Production result storage O(K), fixed small fixture controls and source matrices, with O(1) peak independent playback scratch.",
+      "assumptionsAndExternalCosts": "Checks actual native PC24 nearly-isotropic and sheared fixtures, an interior-shear chord whose TRS endpoints cannot justify one family, unchanged controls/source identity and absent candidate source evidence. The first SVD factors after interior rejection prove whole-attempt reset. Exact callback exception identity, cancellation token and retained-memory refusal are checked. xUnit and original production certificates are external; independent samples supplement, never replace, complete interval admission.",
+      "status": "source-reviewed-six-cases-pass"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfAnimatedSingleTrsTests.cs",
+      "sourceSha256": "bbe715b88d11f37697df8b643daf29a1d16bb2b2819a477942be51084d86d9dd",
+      "callables": [
+        "Candidate",
+        "Values",
+        "Identity",
+        "AssertPointBounds",
+        "Apply",
+        "Unit",
+        "Fixed-size LINQ selectors/reducers and assertion lambdas in the test methods/helpers"
+      ],
+      "inputSizeVariables": "N supplied 4x4 matrices; I original segments; K admitted result keys; five independent samples per result segment; fixed three spatial axes and four quaternion lanes.",
+      "time": "Candidate/Values O(N); Identity/Apply/Unit O(1). AssertPointBounds O(K*I) because original-segment lookup restarts for each leaf, followed by fixed five-sample point playback. Fixtures keep I <= 2 segments. LINQ callbacks are O(1) per element.",
+      "auxiliarySpace": "Candidate/Values O(N) owned input arrays. Playback uses O(1) peak short-array scratch and O(K) total short allocations across all samples; it retains no full playback dump.",
+      "assumptionsAndExternalCosts": "Candidate explicitly constructs unqualified native matrix chords without claiming equality to its source track. Apply independently evaluates normalized shortest-arc SLERP, linear scale/translation and row-vector SRT in binary64. AssertPointBounds compares those points with the unchanged matrix chord and completed component certificate. No production interval recurrence is duplicated.",
+      "status": "source-reviewed-component-tests-pass"
+    }
+  ]
+}

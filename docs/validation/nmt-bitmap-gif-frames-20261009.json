@@ -1,0 +1,1494 @@
+{
+  "schemaVersion": 1,
+  "component": "Neversoft manual GIF frame inspection",
+  "recordedAtUtc": "2026-10-09T18:32:44.974057+00:00",
+  "scope": {
+    "program": "Existing M1–M6/TB1–TB6, active Neversoft migration; no reduction or replacement plan.",
+    "implementation": "Committed application adapter reuses Shared frame census/decoding/native selector and existing latest-only worker/source lifetime.",
+    "consumerIntegration": "Windows and portable builds pass at exact source/pin; actual GIF pane not reached.",
+    "acceptance": "38 focused passes, four corpus tests explicitly unrun; native frame/retention/capture acceptance remains open after bounded retry cap.",
+    "release": "Incomplete; no release, public push, platform/publish, full consumer/fidelity or quality-debt clearance."
+  },
+  "source": {
+    "applicationCommit": "ec3b9366afd5cd1ac8fc80eb86134620b713e57c",
+    "sharedRecordedCommit": "43c2fd0399062ee4e4345d1638b6812e65e03107",
+    "sharedWorkingCommit": "43c2fd0399062ee4e4345d1638b6812e65e03107",
+    "manifest": {
+      "path": "TestOutput/bitmap-gif-frames-20261009/candidate-source-v2.json",
+      "bytes": 7448,
+      "sha256": "0eddcaa7932e28bcaf31525cf8137cbb6533dea54ed8912b36119b81c24dfe4b"
+    },
+    "previousManifest": {
+      "path": "TestOutput/bitmap-gif-frames-20261009/candidate-source.json",
+      "bytes": 7197,
+      "sha256": "f2f4cfe05cf65e2da4aa07df8fb883d74a6998112194edd149c2087ad4452ecf"
+    },
+    "files": [
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs",
+        "bytes": 33643,
+        "sha256": "6573e409d16e849e9ccf5b59a7946f53966f69a6e99d5c958e35e4a4e71ef241"
+      },
+      {
+        "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+        "bytes": 24277,
+        "sha256": "c66cbeec43b34e11d10870dc31fac273a4bdfd91d0787c0c9357551b9f04dcc9"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapGifPreview.cs",
+        "bytes": 9029,
+        "sha256": "745317b2bfbb4f876a5b4d3806c914213cf263dd247e4281c8ca4bdd8828424e"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Rle/BitmapGifPreviewTests.cs",
+        "bytes": 14711,
+        "sha256": "f63d80448d255c41d5192f04add6880aa752cac56b45f3faebee8a776ab13ec4"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Rle/BitmapGifPreviewTestSource.cs",
+        "bytes": 1800,
+        "sha256": "0ddb9f0941f5a15e99aeaaf7644845ca5783230c019d838bb32ece3023e0d4f9"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Rle/BitmapGifPreviewBudgetReadStream.cs",
+        "bytes": 2754,
+        "sha256": "df81f47746ff8275c4881dc6b1b053f5b2d9a370f35feea60d3a4e8a83c2d63e"
+      }
+    ],
+    "existingLocks": [
+      {
+        "path": "src/NeversoftMultitool/packages.lock.json",
+        "bytes": 25038,
+        "sha256": "09af5773a40f3173114ccaaef756132bbaf5368c8b8269ddae0cf5b240725fa0"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/packages.lock.json",
+        "bytes": 10244,
+        "sha256": "109848538cca160e4c6b43366404120f31c00c22b2263820f065ce9e6a193ebc"
+      },
+      {
+        "path": "tools/research/gbc/windows-level-route-oracle/packages.lock.json",
+        "bytes": 66,
+        "sha256": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json",
+        "bytes": 567,
+        "sha256": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.DevTools/packages.lock.json",
+        "bytes": 1508,
+        "sha256": "e5cffbdcaa58337ec36014a42fdf5807f351cfeb5717576a859dc66773943265"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/packages.lock.json",
+        "bytes": 818,
+        "sha256": "5adee23d7513f0190bac191edbc3af2839592215ae22df9026c428559f98a401"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/packages.lock.json",
+        "bytes": 635,
+        "sha256": "0d54c8bab2e303ce31e287352d001600111190bb59339c42288ce01000629c36"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/packages.lock.json",
+        "bytes": 1710,
+        "sha256": "0819e94cae857d29bf428e4001ff58eace2739ae6fcd958aef3f82fcdd61152c"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/packages.lock.json",
+        "bytes": 2813,
+        "sha256": "59992d831053fa149fb9588585801762327ed88def2c97c9fe6195efbbda101e"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json",
+        "bytes": 16644,
+        "sha256": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/packages.lock.json",
+        "bytes": 13327,
+        "sha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+      },
+      {
+        "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/packages.lock.json",
+        "bytes": 7069,
+        "sha256": "15dd1c956bb7da0107946f729f02b903495fbeffc265cb53d5557c98f6dbd9f1"
+      },
+      {
+        "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.DevTools.Tests/packages.lock.json",
+        "bytes": 6569,
+        "sha256": "06516fd745f8cf8d6ea5e82b2f98cde52c0080ccc08a9d816aad01a7b3eb9656"
+      },
+      {
+        "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Blender.Tests/packages.lock.json",
+        "bytes": 6904,
+        "sha256": "0fd84bc0745fb05b63cb868a2118baf6a5ed9ceec3f3988cac06d27a001ad7c6"
+      },
+      {
+        "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/packages.lock.json",
+        "bytes": 7670,
+        "sha256": "93cf1588879a7f98963473ce2cfca221cac37f84191f7a42ea5e7295e11241da"
+      },
+      {
+        "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/packages.lock.json",
+        "bytes": 9601,
+        "sha256": "5960fb24651da936897583082b82ce984476cc5d1a61c312c6a91f06a1b184a5"
+      },
+      {
+        "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Tests/packages.lock.json",
+        "bytes": 5453,
+        "sha256": "1956c0e0d0d651d0981cf71ed768fbb787bad1961bd8c21f49685270886bbbf3"
+      },
+      {
+        "path": "shared/Multitool.Shared/third_party/SharpGLTF/packages.lock.json",
+        "bytes": 61,
+        "sha256": "a29c6aa8cfb81874ff8bb78dc369d7416f28c9b8cc47e99592bfc019b20c41eb"
+      },
+      {
+        "path": "shared/Multitool.Shared/tools/Slfx77.Multitool.ControlGallery/packages.lock.json",
+        "bytes": 14954,
+        "sha256": "7bd917f1b0105f02bc1f0c52fa672b1c4204288cf7e55fbcb0c7745f0bb62eea"
+      },
+      {
+        "path": "shared/Multitool.Shared/tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json",
+        "bytes": 17257,
+        "sha256": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c"
+      },
+      {
+        "path": "shared/Multitool.Shared/tools/benchmarks/Selection/packages.lock.json",
+        "bytes": 133,
+        "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+      },
+      {
+        "path": "shared/Multitool.Shared/tools/validation/neutral-scene-consumer/packages.lock.json",
+        "bytes": 981,
+        "sha256": "a43748e0dbdf58b4010ac4917cdd7e37d3a9e90011de5428f8a60d608c2471bb"
+      },
+      {
+        "path": "shared/Multitool.Shared/tools/validation/package-consumer/packages.lock.json",
+        "bytes": 976,
+        "sha256": "e23215db27ed745dbed65ef8f33c3c644cfbfdbb32e28063874080a862f134ab"
+      },
+      {
+        "path": "shared/Multitool.Shared/tools/validation/thumbnail-cache-worker/packages.lock.json",
+        "bytes": 133,
+        "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+      }
+    ],
+    "stagedDeletionsPreserved": 4,
+    "stagedReadmeEmpty": true
+  },
+  "behavior": {
+    "formats": [
+      "GIF87a",
+      "GIF89a"
+    ],
+    "manualFramesOnly": true,
+    "autoplay": false,
+    "legacyFirstFrameConversionAndThumbnailUnchanged": true,
+    "sourceFocusWidthRevisionGuards": true,
+    "failedFrameKeepsLastImageAndRestoresSelector": true,
+    "channelZoomPanPreservedByExistingSharedControls": true,
+    "sourceReplacementClearsOptions": true,
+    "existingWorkerAndSourceDrainRetained": true,
+    "maximumOptionalFrames": 256,
+    "maximumOptionalEncodedBytes": 67108864,
+    "maximumDecodedPrefixScratchResultBytes": 268435456,
+    "limits": "Codec workspace and metadata are additional. Forward-only chunk joining can retain twice the accepted encoded payload. Legacy first-frame complete buffering/admission is unchanged and remains a wider allocation gap."
+  },
+  "builds": [
+    {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "startedAtUtc": "2026-10-09T18:05:21.609885+00:00",
+      "seconds": 230.694,
+      "candidateSha256": "f2f4cfe05cf65e2da4aa07df8fb883d74a6998112194edd149c2087ad4452ecf",
+      "changedFrozenInputs": [],
+      "warnings": 931,
+      "errors": 0,
+      "log": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/portable.log",
+        "bytes": 743035,
+        "sha256": "5c456f218f93507ebdbeabea984c50739384f50a985898d3cb8eec70fa700aaa"
+      },
+      "result": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/portable-result.json",
+        "bytes": 611,
+        "sha256": "46b5f543433b5ed87ba7afc466a9103a11bb3b431dbcd68131b72b5206cf9c50"
+      },
+      "changedFileDiagnostics": []
+    },
+    {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "startedAtUtc": "2026-10-09T18:09:56.623407+00:00",
+      "seconds": 154.52,
+      "candidateSha256": "0eddcaa7932e28bcaf31525cf8137cbb6533dea54ed8912b36119b81c24dfe4b",
+      "changedFrozenInputs": [],
+      "warnings": 314,
+      "errors": 0,
+      "log": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/portable-v2.log",
+        "bytes": 247122,
+        "sha256": "9bd76ba69025c56c0b4a488fa293eda2a17c63878363685a92950aaac114a6a9"
+      },
+      "result": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/portable-v2-result.json",
+        "bytes": 610,
+        "sha256": "e8e38ca403238c4cae9858aa7296bd6340370a685664bf84ed21fe1b3b9fd632"
+      },
+      "changedFileDiagnostics": []
+    },
+    {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Property",
+        "Platform=x64",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "startedAtUtc": "2026-10-09T18:13:11.822845+00:00",
+      "seconds": 322.457,
+      "candidateSha256": "0eddcaa7932e28bcaf31525cf8137cbb6533dea54ed8912b36119b81c24dfe4b",
+      "changedFrozenInputs": [],
+      "warnings": 339,
+      "errors": 0,
+      "log": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/windows-v2.log",
+        "bytes": 248912,
+        "sha256": "a5a6e8c464264cc6a9f99d7546548879f2ef16039d9efb902abc4f2aff45256f"
+      },
+      "result": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/windows-v2-result.json",
+        "bytes": 656,
+        "sha256": "45de042dff45ccd9f37ac463806d765a380d43e59f873822491a98fd0b4e2d5b"
+      },
+      "changedFileDiagnostics": []
+    }
+  ],
+  "tests": [
+    {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Rle.BitmapGifPreviewTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Rle.BitmapFileTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Rle.BitmapBrowserThumbnailProducerTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Rle.BitmapConversionOperationTests"
+      ],
+      "exitCode": 2,
+      "seconds": 6.48,
+      "testDllSha256": "ed0b8ec806e35d2236930051a14364f1fb2c9aa0d45aa6dffff0ab7580594a8c",
+      "succeeded": 37,
+      "failed": 1,
+      "explicitlyUnrun": 4,
+      "total": 42,
+      "log": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/focused-tests.log",
+        "bytes": 3356,
+        "sha256": "febe5ce274c1156dff2afedd2a66231636cbe9a72133dae6ab1f12ba8096a58f"
+      },
+      "result": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/focused-tests-result.json",
+        "bytes": 682,
+        "sha256": "08b17274e50eb8d2bb5d95e6341b7a62c5b5e3eb30a354725d45ac1a0f71ac57"
+      }
+    },
+    {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Rle.BitmapGifPreviewTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Rle.BitmapFileTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Rle.BitmapBrowserThumbnailProducerTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Rle.BitmapConversionOperationTests"
+      ],
+      "exitCode": 0,
+      "seconds": 4.345,
+      "testDllSha256": "ed0b8ec806e35d2236930051a14364f1fb2c9aa0d45aa6dffff0ab7580594a8c",
+      "succeeded": 38,
+      "failed": 0,
+      "explicitlyUnrun": 4,
+      "total": 42,
+      "log": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/focused-tests-v2.log",
+        "bytes": 895,
+        "sha256": "d8454a46d2dad5575504a1c3487d0b7c73a9a61785b9dff79fc4234dade18063"
+      },
+      "result": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/focused-tests-v2-result.json",
+        "bytes": 683,
+        "sha256": "5b45107031694f093fb5390a6780554a834a28ac2a1cd0a86fa55831c22a1d0f"
+      }
+    }
+  ],
+  "portablePayloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 31983104,
+      "sha256": "ac754f9da3f27902a67b6bda332e16ddd9fde702ef5da5a8c4f69a5b038b96c0"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "bytes": 2659328,
+      "sha256": "3f23e51fb381b61e83001915c57f4b6a1686e374a38b6070410d70f60fe92a20"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+      "bytes": 1497088,
+      "sha256": "2947544a84893dd5b13d5d70b64e626a0636edeb89cc0f8d1c6048ea9037ae08"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "bytes": 9615360,
+      "sha256": "ed0b8ec806e35d2236930051a14364f1fb2c9aa0d45aa6dffff0ab7580594a8c"
+    }
+  ],
+  "windowsPayloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.exe",
+      "bytes": 492032,
+      "sha256": "ba952f94a92b6d33e43c961c208c20066a81017855a6463de4ff0b10b310ebad"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33234432,
+      "sha256": "650d6b1c6b80b89d8b58c897879f9301e0aed107688ca70162d968a957486406"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+      "bytes": 2658816,
+      "sha256": "4d1f23de27e4db91fc004362340ac500ce099240bc686429f80f4732217febc4"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll",
+      "bytes": 1496576,
+      "sha256": "5bc78b5f59e96c6f3febec162b5104e0f96bec1db054a6c3173c337fd3305a6f"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+      "bytes": 1049600,
+      "sha256": "3667a200e210049b78bb224acbd9c9e10e05ee00669cfe3a69ae3d628ec32e75"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "bytes": 596992,
+      "sha256": "c4d50de3b09340df2820ec01c11b42b5ace79d945ac8e8f017331a7367cc9e98"
+    }
+  ],
+  "nativeAttempts": [
+    {
+      "attempt": "gif-gui",
+      "result": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/gif-gui-results.json",
+        "bytes": 2749,
+        "sha256": "333082113deeb2e1d6716c99c95e6999b363722a56e5fac9027dcdca52a3e3e0"
+      },
+      "manifest": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/gif-gui-manifest.json",
+        "bytes": 10580,
+        "sha256": "406ef05f42a026d4269121edae11d9229542ecfd15739729869d3ba6100f6b86"
+      },
+      "runner": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/gif-gui-run.ps1",
+        "bytes": 16582,
+        "sha256": "ea3ef13dad67862fd725de8bfe99e1cbc3627c9a5beb6b6f937a097261bdf2e3"
+      },
+      "checks": [
+        {
+          "name": "Exact GIF candidate and bounded original occurrence reach native frame1 preview",
+          "status": "FAIL",
+          "detail": "{\n  \"found\": false,\n  \"waitedMs\": 15239,\n  \"timedOut\": true\n}"
+        }
+      ],
+      "failures": [
+        "Exact GIF candidate and bounded original occurrence reach native frame1 preview: {\n  \"found\": false,\n  \"waitedMs\": 15239,\n  \"timedOut\": true\n}"
+      ],
+      "elapsedSeconds": 22.1703515,
+      "phase": "not recorded; SourcePath or Browser.Search wait unresolved",
+      "launch": {
+        "pid": 27068,
+        "source": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bitmap-gif-frames-20261009\\gui-input",
+        "hwnd": "116004852",
+        "sharedPin": "43c2fd0399062ee4e4345d1638b6812e65e03107",
+        "head": "ec3b9366afd5cd1ac8fc80eb86134620b713e57c",
+        "executable": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe"
+      },
+      "shutdown": {
+        "stderrBytes": 0,
+        "normalClose": true,
+        "exitCode": 0,
+        "forceTermination": false
+      },
+      "restoration": {
+        "workflowBytesRestored": true,
+        "uiRestored": true,
+        "themeOrLanguageTouched": false
+      },
+      "inputs": {
+        "fixtureBytes": 66,
+        "unchanged": true,
+        "inputCount": 1,
+        "exclusiveAfterShutdown": true
+      },
+      "previewReached": false,
+      "capture": null,
+      "navigationAdmitted": false
+    },
+    {
+      "attempt": "gif-gui-attempt2",
+      "result": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/gif-gui-attempt2-results.json",
+        "bytes": 22162,
+        "sha256": "cda2cca96aad0a76953021cc3fe31140272079389e61cbf57146db71fcb0587e"
+      },
+      "manifest": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/gif-gui-attempt2-manifest.json",
+        "bytes": 10818,
+        "sha256": "f166de00ed8b191d1ea14e17fce61f60776ca1c7e8de25a603dd77a7c57054af"
+      },
+      "runner": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/gif-gui-attempt2-run.ps1",
+        "bytes": 17644,
+        "sha256": "3f2db6ef05ed257a9140733cebba38c235460dae7c32045ffca9e65cb38e9b4b"
+      },
+      "checks": [
+        {
+          "name": "Exact GIF candidate and bounded original occurrence reach native frame1 preview",
+          "detail": "{\n  \"found\": false,\n  \"waitedMs\": 15185,\n  \"timedOut\": true\n}",
+          "status": "FAIL"
+        }
+      ],
+      "failures": [
+        "Exact GIF candidate and bounded original occurrence reach native frame1 preview: {\n  \"found\": false,\n  \"waitedMs\": 15185,\n  \"timedOut\": true\n}"
+      ],
+      "elapsedSeconds": 22.5242532,
+      "phase": "Bitmap browser search readiness",
+      "launch": {
+        "head": "ec3b9366afd5cd1ac8fc80eb86134620b713e57c",
+        "hwnd": "37687126",
+        "source": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bitmap-gif-frames-20261009\\gui-input",
+        "executable": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+        "sharedPin": "43c2fd0399062ee4e4345d1638b6812e65e03107",
+        "pid": 66204
+      },
+      "shutdown": {
+        "stderrBytes": 0,
+        "exitCode": 0,
+        "forceTermination": false,
+        "normalClose": true
+      },
+      "restoration": {
+        "workflowBytesRestored": true,
+        "uiRestored": true,
+        "themeOrLanguageTouched": false
+      },
+      "inputs": {
+        "inputCount": 1,
+        "fixtureBytes": 66,
+        "unchanged": true,
+        "exclusiveAfterShutdown": true
+      },
+      "previewReached": false,
+      "capture": null,
+      "navigationAdmitted": false
+    },
+    {
+      "attempt": "gif-gui-attempt3",
+      "result": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/gif-gui-attempt3-results.json",
+        "bytes": 23348,
+        "sha256": "a6a2dd20f38810015052cdc12fce0da76b76866fcc6e2f12da0003e3dbcc65b6"
+      },
+      "manifest": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/gif-gui-attempt3-manifest.json",
+        "bytes": 10935,
+        "sha256": "e1a2a774100d404d608682b1de19aa99e43e9f5c294ebd4a940545fd15f95ca2"
+      },
+      "runner": {
+        "path": "TestOutput/bitmap-gif-frames-20261009/gif-gui-attempt3-run.ps1",
+        "bytes": 17965,
+        "sha256": "447fec3cb622d481179a34b3bb0e3c5980eac4bc44b823db78264ed120977c97"
+      },
+      "checks": [
+        {
+          "detail": "{\n  \"found\": false,\n  \"waitedMs\": 15022,\n  \"timedOut\": true\n}",
+          "name": "Exact GIF candidate and bounded original occurrence reach native frame1 preview",
+          "status": "FAIL"
+        }
+      ],
+      "failures": [
+        "Exact GIF candidate and bounded original occurrence reach native frame1 preview: {\n  \"found\": false,\n  \"waitedMs\": 15022,\n  \"timedOut\": true\n}"
+      ],
+      "elapsedSeconds": 21.4967217,
+      "phase": "wait for source-action navigation admission",
+      "launch": {
+        "pid": 55968,
+        "hwnd": "243994348",
+        "sharedPin": "43c2fd0399062ee4e4345d1638b6812e65e03107",
+        "executable": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+        "source": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bitmap-gif-frames-20261009\\gui-input",
+        "head": "ec3b9366afd5cd1ac8fc80eb86134620b713e57c"
+      },
+      "shutdown": {
+        "forceTermination": false,
+        "stderrBytes": 0,
+        "exitCode": 0,
+        "normalClose": true
+      },
+      "restoration": {
+        "workflowBytesRestored": true,
+        "uiRestored": true,
+        "themeOrLanguageTouched": false
+      },
+      "inputs": {
+        "unchanged": true,
+        "fixtureBytes": 66,
+        "inputCount": 1,
+        "exclusiveAfterShutdown": true
+      },
+      "previewReached": false,
+      "capture": null,
+      "navigationAdmitted": false
+    }
+  ],
+  "fixture": {
+    "schema": 1,
+    "scope": "Independent literal GIF authoring; no application or codec validation.",
+    "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\bitmap-gif-frames-20261009\\gui-input\\red-blue.gif",
+    "bytes": 66,
+    "sha256": "a161c8549eec29418b5aae2dac59df3d45ae9baa3955323f5d183267b7ff8406",
+    "format": "GIF89a",
+    "width": 2,
+    "height": 1,
+    "frameCount": 2,
+    "delayCentisecondsEach": 10,
+    "expectedFrames": [
+      {
+        "index": 0,
+        "rgba": [
+          255,
+          0,
+          0,
+          255,
+          255,
+          0,
+          0,
+          255
+        ],
+        "sha256": "42af801193fad22a2c6b98d9fe22f22d9c00f8f927539f65d98a41178fa31142"
+      },
+      {
+        "index": 1,
+        "rgba": [
+          255,
+          0,
+          0,
+          255,
+          0,
+          0,
+          255,
+          255
+        ],
+        "sha256": "e0b8f3a91e53b2aee7be9493043f0d54efa0b1d7bfa018ea8f192295a7229836"
+      }
+    ],
+    "recipe": "Two full canvases; global red/blue palette; 3-bit clear-per-pixel LZW.",
+    "authoringChecks": "Fixed structure and unpacked palette pixels asserted with Python stdlib."
+  },
+  "complexity": {
+    "schema": 1,
+    "component": "NMT optional GIF frame preview",
+    "sourceManifest": {
+      "path": "TestOutput/bitmap-gif-frames-20261009/candidate-source-v2.json",
+      "sha256": "0eddcaa7932e28bcaf31525cf8137cbb6533dea54ed8912b36119b81c24dfe4b"
+    },
+    "sharedPin": "43c2fd0399062ee4e4345d1638b6812e65e03107",
+    "scope": "Only six v2 candidate paths; changed native methods plus all new portable/test/helper members. Not repository-wide callable coverage.",
+    "hashPolicy": "Raw file hashes match frozen v2 inputs. Callable hashes cover exact identified line ranges normalized to LF; auto/primary-constructor rows hash authored declarations whose bodies are generated.",
+    "variables": {
+      "b": "Remaining encoded bytes",
+      "p": "Canvas pixels",
+      "j": "Selected prefix length=index+1",
+      "k": "Admitted choices<=256 default",
+      "m": "Encoded cap=64 MiB default for optional frames",
+      "d": "Diagnostic/caption characters",
+      "e": "Visible/source rows",
+      "r": "Retired owners",
+      "w": "Pending jobs",
+      "f": "Cleanup failures",
+      "a": "Action-menu items",
+      "s": "Entry-name characters",
+      "q": "Read request bytes",
+      "c": "Returned read bytes",
+      "D0": "Legacy first-frame decoder cost",
+      "Dj": "Shared prefix decode/compositing/copy cost",
+      "C": "Shared structural census cost",
+      "E": "Fixture encoder cost",
+      "W": "Additional codec/metadata workspace",
+      "R": "Underlying cursor read cost",
+      "U": "Underlying disposal cost"
+    },
+    "costProfiles": {
+      "constant": {
+        "time": "O(1) local",
+        "auxiliary": "O(1) local",
+        "output": "None unless overridden",
+        "external": "None unless overridden"
+      },
+      "reject": {
+        "time": "O(1)",
+        "auxiliary": "O(1)",
+        "output": "One exception; no payload work",
+        "external": "None"
+      },
+      "forward": {
+        "time": "O(1) local + delegated cost",
+        "auxiliary": "O(1) local + delegate workspace",
+        "output": "Delegate result, no wrapper copy",
+        "external": "Specified per row"
+      },
+      "fixture": {
+        "time": "O(b)+E+D+C+assertions for bounded fixed cases",
+        "auxiliary": "O(b+p*j)+codec workspace W",
+        "output": "Test-only encoded/decoded arrays and assertions",
+        "external": "ImageSharp, cursor fixture, xUnit. Inputs fixed tiny canvases; no benchmark qualification."
+      },
+      "custom": {
+        "time": "Explicit row bound",
+        "auxiliary": "Explicit row bound",
+        "output": "Explicit row bound",
+        "external": "Explicit row costs"
+      }
+    },
+    "files": {
+      "F1": {
+        "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs",
+        "sourceSha256": "6573e409d16e849e9ccf5b59a7946f53966f69a6e99d5c958e35e4a4e71ef241",
+        "bytes": 33643
+      },
+      "F2": {
+        "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+        "sourceSha256": "c66cbeec43b34e11d10870dc31fac273a4bdfd91d0787c0c9357551b9f04dcc9",
+        "bytes": 24277,
+        "callableDisposition": "JSON catalog, no managed callables; changed FirstGifFrame and three frame-detail/failure strings."
+      },
+      "F3": {
+        "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapGifPreview.cs",
+        "sourceSha256": "745317b2bfbb4f876a5b4d3806c914213cf263dd247e4281c8ca4bdd8828424e",
+        "bytes": 9029
+      },
+      "F4": {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Rle/BitmapGifPreviewTests.cs",
+        "sourceSha256": "f63d80448d255c41d5192f04add6880aa752cac56b45f3faebee8a776ab13ec4",
+        "bytes": 14711
+      },
+      "F5": {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Rle/BitmapGifPreviewTestSource.cs",
+        "sourceSha256": "0ddb9f0941f5a15e99aeaaf7644845ca5783230c019d838bb32ece3023e0d4f9",
+        "bytes": 1800
+      },
+      "F6": {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Rle/BitmapGifPreviewBudgetReadStream.cs",
+        "sourceSha256": "df81f47746ff8275c4881dc6b1b053f5b2d9a370f35feea60d3a4e8a83c2d63e",
+        "bytes": 2754
+      }
+    },
+    "rows": [
+      {
+        "source": "F1",
+        "member": "BitmapConverterTab",
+        "kind": "method",
+        "lines": [
+          48,
+          59
+        ],
+        "callableLfSha256": "e21c286a12cecbd754d8fa3500b039087243aa76a4f9ba9c59f2f983782092dc",
+        "costProfile": "constant",
+        "external": "InitializeComponent and existing browser/operation creation: XAML/control/resource costs outside this review; new event subscription O(1).",
+        "output": "Existing UI owners; no decoded pixel output."
+      },
+      {
+        "source": "F1",
+        "member": "BitmapConverterTab_Loaded",
+        "kind": "method",
+        "lines": [
+          65,
+          93
+        ],
+        "callableLfSha256": "ca4d12f7bfcf21cde4209db7576d6c14225ff4677b274ae67e6f62365d396a45",
+        "costProfile": "custom",
+        "time": "O(a)+browser initialization+selected preview cost",
+        "auxiliary": "O(1) local async state + delegated work",
+        "output": "Existing selection/frame retained; preview output as below.",
+        "inputs": "a action-menu items; k retained frame choices",
+        "external": "Localization/resource setup and retained browser initialization; then PreviewFrameAsync or PreviewAsync. Async wall-time includes worker admission/decoding."
+      },
+      {
+        "source": "F1",
+        "member": "ResetSourceAsync",
+        "kind": "method",
+        "lines": [
+          148,
+          198
+        ],
+        "callableLfSha256": "fe162308d87f3c9eedc85abaf5d4422a77866122c177eb636cd2fd2f4f09bbac",
+        "costProfile": "custom",
+        "time": "O(e+r)+worker/cache/owner drainage",
+        "auxiliary": "O(r+f) local retained-owner snapshot/errors + delegated cleanup",
+        "output": "No new pixels; old frame references/options cleared.",
+        "inputs": "e rows; r retired owners; f cleanup failures; w pending jobs",
+        "external": "LatestOnlyJob drains all w requests; browser/cache/cursor disposal wall-time is external. File List.Clear/owner iteration linear; UI Clear/SetFrames costs external."
+      },
+      {
+        "source": "F1",
+        "member": "PreviewAsync",
+        "kind": "method",
+        "lines": [
+          360,
+          443
+        ],
+        "callableLfSha256": "b4b908a14e9103e4c8ec15b28974384ed12d7eb761cd8baeec40c93836aa54a4",
+        "costProfile": "custom",
+        "time": "O(b+k+p+d)+D0+C(b,k)+scheduler/UI costs",
+        "auxiliary": "O(b+k)+codec W; Shared image staging separate",
+        "output": "Original first-frame result/4p pixels, k options; Shared retains its image copy/surface.",
+        "inputs": "b encoded bytes; p canvas pixels; k admitted frames<=256; d diagnostic length",
+        "external": "GIF ReadFirst or unchanged non-GIF decoder; existing NormalizePreview. UI SetSource copies 4p, queues channel conversion/upload. SetFrames enumerates k. Optional 300 ms debounce is wall-time, not CPU complexity."
+      },
+      {
+        "source": "F1",
+        "member": "BitmapPreview_FrameChanged",
+        "kind": "method",
+        "lines": [
+          448,
+          455
+        ],
+        "callableLfSha256": "9fe6192c6dbdbc5f3442cb2adec0bd5b0cc7f675fc8d9f1b14c781b40988f993",
+        "costProfile": "custom",
+        "time": "O(k)+PreviewFrameAsync",
+        "auxiliary": "O(1) local + delegated decode/UI",
+        "output": "Selected-frame request; no synchronous pixels.",
+        "inputs": "k admitted choices",
+        "external": "Any scans the admitted options; await uses owning UI context and existing one-worker LatestOnlyJob."
+      },
+      {
+        "source": "F1",
+        "member": "PreviewFrameAsync",
+        "kind": "method",
+        "lines": [
+          461,
+          505
+        ],
+        "callableLfSha256": "88082a69d1ee819fa6c4d7075bfc74986218f9e58ced3b244bbb77d70ec5a6e8",
+        "costProfile": "custom",
+        "time": "DecodeFrame+O(p+k+d)+scheduler/UI costs",
+        "auxiliary": "DecodeFrame storage + O(1) local state; native image staging external",
+        "output": "Selected 4p RGBA pixels, then Shared owned copy/channel surface.",
+        "inputs": "b,p,j,k,d,m",
+        "external": "One bounded worker; source/focus/width/revision and cancellation prevent stale publication. UI SetSource copies pixels, SetFrames restores k options without another decode. Wall-time includes pending predecessor drainage."
+      },
+      {
+        "source": "F1",
+        "member": "ShowFrameDetails",
+        "kind": "method",
+        "lines": [
+          509,
+          521
+        ],
+        "callableLfSha256": "cb104580047ba0cb9f6dad51641513828930bef53fc3af264cf2f27f508099ad",
+        "costProfile": "custom",
+        "time": "O(d) formatting/binding",
+        "auxiliary": "O(1) arguments + caption formatting",
+        "output": "O(d) caption text",
+        "inputs": "d diagnostic/caption length; dimensions/frame integers bounded",
+        "external": "LiveText binding/localization/rendering; no codec work."
+      },
+      {
+        "source": "F1",
+        "member": "ClearFrameChoices",
+        "kind": "method",
+        "lines": [
+          524,
+          531
+        ],
+        "callableLfSha256": "52cb1439d5aa916b8ef6b6eb0eb8d12efa60ffd3551d9b59035c000b2d28be24",
+        "costProfile": "constant",
+        "external": "Shared SetFrames(empty) retires old native option presentation; realized control teardown/GC costs external.",
+        "output": "Empty retained choices; previous references released, no forced GC."
+      },
+      {
+        "source": "F1",
+        "member": "CompleteDisposalAsync",
+        "kind": "method",
+        "lines": [
+          701,
+          735
+        ],
+        "callableLfSha256": "ac035973faa940d71d6d59353f276c65e68ea11db3146392ac11ac2dd5d02c29",
+        "costProfile": "custom",
+        "time": "ResetSourceAsync+job/lease/browser drainage; O(1) local orchestration",
+        "auxiliary": "O(1) local error-list entries + delegated cleanup storage",
+        "output": "One retained shutdown completion; no pixels.",
+        "inputs": "e,r,w plus failed conversion leases",
+        "external": "Detaches new frame event in O(1). Existing source/conversion/browser owners supply cleanup costs and possible failures; no fixed shutdown wall-time promised."
+      },
+      {
+        "source": "F3",
+        "member": "DefaultPolicy.get",
+        "kind": "auto-accessor declaration",
+        "lines": [
+          20,
+          20
+        ],
+        "callableLfSha256": "59c205c78611dadc903cebd30131a3d18ed52efabbe5e9ad44c53d5ca128cbdf",
+        "costProfile": "constant",
+        "external": "One-time ImageFramePolicy construction validates constants; generated getter O(1).",
+        "output": "Borrowed immutable policy; no per-read allocation."
+      },
+      {
+        "source": "F3",
+        "member": "ReadFirst",
+        "kind": "method",
+        "lines": [
+          35,
+          66
+        ],
+        "callableLfSha256": "9aba7a04f99fcd3bf8f373850f262ba7717e9597d3d3f5574e48479b71a619f2",
+        "costProfile": "custom",
+        "time": "O(b)+D0+C(b,k)",
+        "auxiliary": "O(b)+census/codec workspace W",
+        "output": "Original first image/result (4p RGBA where present), census/diagnostic; no second pixel decode.",
+        "inputs": "b,p,k,m",
+        "external": "Legacy complete encoded read and BitmapFile.Convert remain. Optional census skipped when b>m; admitted metadata work delegated to Shared. First-frame admission intentionally unchanged."
+      },
+      {
+        "source": "F3",
+        "member": "DecodeFrame",
+        "kind": "method",
+        "lines": [
+          84,
+          104
+        ],
+        "callableLfSha256": "7c11e5ad4a4e51e2102ce047338227ac98d908560bb4aec6a1c434f7381f45aa",
+        "costProfile": "custom",
+        "time": "O(min(b,m+1))+C(b,j)+Dj",
+        "auxiliary": "Seekable: O(1) local; forward-only: <=2m retained payload bytes plus chunk bookkeeping; codec W separate",
+        "output": "Independent composited 4p RGBA pixels",
+        "inputs": "b remaining encoded bytes; m encoded cap; j selected prefix frames; p pixels",
+        "external": "Seekable extent rejection precedes payload reads. Forward cursor probes at most one excess byte. Shared pixel prefix/scratch/result budget <=256 MiB by default; codec workspace is additional. Cursor OpenRead/Dispose costs external."
+      },
+      {
+        "source": "F3",
+        "member": "ValidateRequest",
+        "kind": "method",
+        "lines": [
+          110,
+          119
+        ],
+        "callableLfSha256": "63d7d6fbc5f66778357b848edd4cf12f0d250cf06c7be5022eb2d20011d318fb",
+        "costProfile": "constant",
+        "external": "AssetSource.EntryName getter may have adapter-specific cost; fixed four-character suffix comparison is constant.",
+        "output": "No data; argument/cancellation/unsupported exceptions O(1)."
+      },
+      {
+        "source": "F3",
+        "member": "DecodeBorrowed",
+        "kind": "method",
+        "lines": [
+          127,
+          147
+        ],
+        "callableLfSha256": "513f854d4d6f58ebe9fd5a492dd57f68732e0d0b7708236e6c99b341507bdf0f",
+        "costProfile": "custom",
+        "time": "O(1)+C(b,j)+Dj",
+        "auxiliary": "Six signature bytes on stack + Shared codec W",
+        "output": "Independent 4p RGBA pixels from Shared",
+        "inputs": "b,p,j",
+        "external": "ReadExactly(6), seek restoration and Shared decoder cursor/census/copy costs. Caller owns/serializes cursor. Synchronous ImageSharp computation between reads is not independently cancellable."
+      },
+      {
+        "source": "F4",
+        "member": "FirstAndSelectedFramesPreservePixelsAndLegacyDefault",
+        "kind": "method",
+        "lines": [
+          14,
+          47
+        ],
+        "callableLfSha256": "66fadf6f71415598ebf7fe33009300248cf6fb24abb9faea606c93922a235e66",
+        "costProfile": "fixture",
+        "external": "Encoded clone/clear O(b), three cursor requests plus legacy decode; independent literal expected pixels."
+      },
+      {
+        "source": "F4",
+        "member": "ForwardOnlySelectionReturnsOwnedPixelsAndDisposesCursor",
+        "kind": "method",
+        "lines": [
+          51,
+          66
+        ],
+        "callableLfSha256": "7a4940233e6405d0001c06421ae43cdfa64026e0f10e1c9326731ccc42f9c8a9",
+        "costProfile": "fixture",
+        "external": "One two-frame forward-only decode; owned pixel copy/read/disposal observations."
+      },
+      {
+        "source": "F4",
+        "member": "ForwardOnlyEncodedBudgetBoundsConsumptionAndDisposesCursor",
+        "kind": "method",
+        "lines": [
+          70,
+          100
+        ],
+        "callableLfSha256": "1fb4deb474a1ef95976d90ab5d8c09ce683ad48ed87933d618f92229e85f6504",
+        "costProfile": "fixture",
+        "external": "32-byte cap: forward read <=33, seekable rejected before reads; fixture clone/equality O(b)."
+      },
+      {
+        "source": "F4",
+        "member": "EncodedDiscoveryLimitPreservesFirstImageWithoutOfferingFrames",
+        "kind": "method",
+        "lines": [
+          104,
+          120
+        ],
+        "callableLfSha256": "a8b83313fdb1f5b246d0088464dff75ab752ca4313835895a2c9838fc4f2a1f0",
+        "costProfile": "fixture",
+        "external": "32-byte optional cap preserves literal first pixels/closed cursor and offers no choices."
+      },
+      {
+        "source": "F4",
+        "member": "PreCanceledRequestsDoNotOpenSource",
+        "kind": "method",
+        "lines": [
+          124,
+          139
+        ],
+        "callableLfSha256": "cf0860a0fff2079f532f1ddfa0da1e381a67ee0983bf0875b83197978ecaa7e7",
+        "costProfile": "fixture",
+        "external": "After bounded fixture generation both adapter calls reject before open; constant exception/assertion work."
+      },
+      {
+        "source": "F4",
+        "member": "CancellationDuringReadDisposesEachRequestCursor",
+        "kind": "method",
+        "lines": [
+          143,
+          172
+        ],
+        "callableLfSha256": "59f36ed15f3d9c42a3bb0535320981957a7c6715f16dd7b94ed2f246b4172835",
+        "costProfile": "fixture",
+        "external": "Two fixed cases; first real read cancels, closed cursor and original token asserted."
+      },
+      {
+        "source": "F4",
+        "member": "LimitedInspectionPreservesFirstPixelsAndRejectsSecondFrame",
+        "kind": "method",
+        "lines": [
+          176,
+          209
+        ],
+        "callableLfSha256": "bc390a3c848ef16af19a8e26ab42fbadb8b486e5e7d22ba1bbd4aebd10e7244b",
+        "costProfile": "fixture",
+        "external": "Two fixed policies (count/memory); admitted first pixels and refusal of second frame independently asserted."
+      },
+      {
+        "source": "F4",
+        "member": "MalformedLaterFramePreservesFirstResultAndReportsDiagnostic",
+        "kind": "method",
+        "lines": [
+          213,
+          236
+        ],
+        "callableLfSha256": "2c557f6e09f2349e4a6f44c7e8eb9bc018ef4f8fea42c851fe0c09bc2869a7bb",
+        "costProfile": "fixture",
+        "external": "49-byte literal malformed stream; legacy first decode plus failed census/index selection."
+      },
+      {
+        "source": "F4",
+        "member": "WrongExtensionAndNonGifContentAreRejected",
+        "kind": "method",
+        "lines": [
+          240,
+          264
+        ],
+        "callableLfSha256": "0a2dd59a86a3a6621cf19d44fafe63796d629324758693ebb276ff09ae393f5a",
+        "costProfile": "fixture",
+        "external": "Wrong filename rejects before open; one-pixel PNG encoding and GIF-content refusal observed."
+      },
+      {
+        "source": "F4",
+        "member": "Animation",
+        "kind": "method",
+        "lines": [
+          268,
+          277
+        ],
+        "callableLfSha256": "f3d2cbc6bceddd18dc47027107df39b41591305249c3bbd47f94124fb7a4053e",
+        "costProfile": "custom",
+        "time": "O(p*j)+E(p,j)",
+        "auxiliary": "O(p*j+b)+encoder W",
+        "output": "b encoded GIF bytes",
+        "inputs": "Fixed p=2,j=2 authored canvases",
+        "external": "ImageSharp creates/copies two canvases and encodes GIF; MemoryStream.ToArray copies b. Not a throughput benchmark."
+      },
+      {
+        "source": "F5",
+        "member": "BitmapGifPreviewTestSource.primary",
+        "kind": "primary constructor declaration",
+        "lines": [
+          10,
+          11
+        ],
+        "callableLfSha256": "3749425131d9667f3f53bddb30d00bc9bb6fdfa5680d20e7c07f35202c7729eb",
+        "costProfile": "constant",
+        "output": "Three captured references; no payload copy."
+      },
+      {
+        "source": "F5",
+        "member": "DisplayName.get",
+        "kind": "expression getter",
+        "lines": [
+          14,
+          14
+        ],
+        "callableLfSha256": "e0cba255c131a141ec90ac302fa20f924b2dcdb770fc707df0ea0191fe57ea3f",
+        "costProfile": "custom",
+        "time": "O(s)",
+        "auxiliary": "O(1) beyond output",
+        "output": "O(s) new string",
+        "inputs": "s entry-name characters",
+        "external": "String concatenation; no source read."
+      },
+      {
+        "source": "F5",
+        "member": "EntryName.get",
+        "kind": "expression getter",
+        "lines": [
+          17,
+          17
+        ],
+        "callableLfSha256": "4931e8a9ab66c75ee61595caee565d64ce793b5845e91d3eed16b8a8ca9a3b36",
+        "costProfile": "constant",
+        "output": "Borrowed string reference."
+      },
+      {
+        "source": "F5",
+        "member": "ReadBytes",
+        "kind": "method",
+        "lines": [
+          20,
+          20
+        ],
+        "callableLfSha256": "064b47d3b2cf0105eac2eec83ee75ba6b6b66f600f0f2792d84c1dd1743ad015",
+        "costProfile": "forward",
+        "external": "Observed source fixture reads/allocates b bytes or explicitly rejects this route; wrapper adds no loop/copy."
+      },
+      {
+        "source": "F5",
+        "member": "OpenRead",
+        "kind": "method",
+        "lines": [
+          23,
+          24
+        ],
+        "callableLfSha256": "bca77d81fc610424908f01fec26ffc3308faf91b4d7196ef1f3c5d5b1b923fd2",
+        "costProfile": "forward",
+        "external": "Invokes observed source or supplied instrumentation delegate; returned cursor ownership belongs to request."
+      },
+      {
+        "source": "F5",
+        "member": "CompanionExists",
+        "kind": "method",
+        "lines": [
+          27,
+          27
+        ],
+        "callableLfSha256": "e520889214a56198bae9bf0fe8e3ded2b56232ef8432b46279b83902a3e5e93f",
+        "costProfile": "forward",
+        "external": "Observed fixture companion lookup cost outside six-file scope."
+      },
+      {
+        "source": "F5",
+        "member": "TryReadCompanion(name)",
+        "kind": "method",
+        "lines": [
+          30,
+          30
+        ],
+        "callableLfSha256": "893a301cbdc0394d0cd68cce091cb63dfa41beddbe786b2b7d21fa677d14e9fc",
+        "costProfile": "forward",
+        "external": "Observed companion lookup/result ownership and byte costs outside scope."
+      },
+      {
+        "source": "F5",
+        "member": "TryReadCompanion(stem,extensions,subdirs)",
+        "kind": "method",
+        "lines": [
+          33,
+          34
+        ],
+        "callableLfSha256": "a22cfeab01b576e1f047bfa58aaaa531828ce65db2425e30c93afa38fd660d8f",
+        "costProfile": "forward",
+        "external": "Observed multi-candidate lookup costs outside scope; wrapper adds no traversal."
+      },
+      {
+        "source": "F6",
+        "member": "BitmapGifPreviewBudgetReadStream.primary",
+        "kind": "primary constructor declaration",
+        "lines": [
+          5,
+          5
+        ],
+        "callableLfSha256": "46c5f68844a92ff3304a75aba1123b699c60c3fbecb5ba68dd0db8f82450d705",
+        "costProfile": "constant",
+        "output": "Retained input reference, no copy."
+      },
+      {
+        "source": "F6",
+        "member": "ConsumedBytes.get",
+        "kind": "auto-accessor declaration",
+        "lines": [
+          8,
+          8
+        ],
+        "callableLfSha256": "de08737640fc44ca704e99beed1c6b94d9122bab027a22847e394d3ece22e932",
+        "costProfile": "constant",
+        "output": "Scalar field; implementation generated."
+      },
+      {
+        "source": "F6",
+        "member": "ConsumedBytes.private set",
+        "kind": "auto-accessor declaration",
+        "lines": [
+          8,
+          8
+        ],
+        "callableLfSha256": "de08737640fc44ca704e99beed1c6b94d9122bab027a22847e394d3ece22e932",
+        "costProfile": "constant",
+        "output": "Scalar field; implementation generated."
+      },
+      {
+        "source": "F6",
+        "member": "LargestRequest.get",
+        "kind": "auto-accessor declaration",
+        "lines": [
+          11,
+          11
+        ],
+        "callableLfSha256": "f9e927d4f0c3385dfc38cc512b4a2456f1a1326cb35ebfd1bb0c4dc2946824ee",
+        "costProfile": "constant",
+        "output": "Scalar field; implementation generated."
+      },
+      {
+        "source": "F6",
+        "member": "LargestRequest.private set",
+        "kind": "auto-accessor declaration",
+        "lines": [
+          11,
+          11
+        ],
+        "callableLfSha256": "f9e927d4f0c3385dfc38cc512b4a2456f1a1326cb35ebfd1bb0c4dc2946824ee",
+        "costProfile": "constant",
+        "output": "Scalar field; implementation generated."
+      },
+      {
+        "source": "F6",
+        "member": "DisposeCalls.get",
+        "kind": "auto-accessor declaration",
+        "lines": [
+          14,
+          14
+        ],
+        "callableLfSha256": "4408998454aa270d8f0485645b9c0cb63dbc67f7c90ccd3a0efe3a2bdbfb3043",
+        "costProfile": "constant",
+        "output": "Scalar field; implementation generated."
+      },
+      {
+        "source": "F6",
+        "member": "DisposeCalls.private set",
+        "kind": "auto-accessor declaration",
+        "lines": [
+          14,
+          14
+        ],
+        "callableLfSha256": "4408998454aa270d8f0485645b9c0cb63dbc67f7c90ccd3a0efe3a2bdbfb3043",
+        "costProfile": "constant",
+        "output": "Scalar field; implementation generated."
+      },
+      {
+        "source": "F6",
+        "member": "CanRead.get",
+        "kind": "expression getter",
+        "lines": [
+          17,
+          17
+        ],
+        "callableLfSha256": "09d5886c3dfc53d7d3e45c8c23a22c8ae88e3dfe7c1607149339ac284a824c13",
+        "costProfile": "constant",
+        "output": "Boolean scalar.",
+        "external": "Underlying input.CanRead getter cost external."
+      },
+      {
+        "source": "F6",
+        "member": "CanSeek.get",
+        "kind": "expression getter",
+        "lines": [
+          20,
+          20
+        ],
+        "callableLfSha256": "37e88c2e4d4fbe075eda6a4847ce13f3c9c63fd38bb3b9139e431f6a8565e90a",
+        "costProfile": "constant",
+        "output": "Boolean scalar.",
+        "external": "None."
+      },
+      {
+        "source": "F6",
+        "member": "CanWrite.get",
+        "kind": "expression getter",
+        "lines": [
+          23,
+          23
+        ],
+        "callableLfSha256": "89c2b4ae92a339bbcea42dd3c09d670f96e340bab3b2d0af69a36ce24294e713",
+        "costProfile": "constant",
+        "output": "Boolean scalar.",
+        "external": "None."
+      },
+      {
+        "source": "F6",
+        "member": "Length.get",
+        "kind": "expression getter",
+        "lines": [
+          26,
+          26
+        ],
+        "callableLfSha256": "dccbd36e79702adb41fcf8ed81ee247358c35eed3d6b62c945ff781811f983cc",
+        "costProfile": "reject"
+      },
+      {
+        "source": "F6",
+        "member": "Position.get",
+        "kind": "explicit accessor",
+        "lines": [
+          31,
+          31
+        ],
+        "callableLfSha256": "60fdb54dc93e7257dcd0ffbad1af65df58af96e955a4e278297dd9b3456a36c3",
+        "costProfile": "reject"
+      },
+      {
+        "source": "F6",
+        "member": "Position.set",
+        "kind": "explicit accessor",
+        "lines": [
+          32,
+          32
+        ],
+        "callableLfSha256": "7109799e04df1826868090f16affffcc36209486e2127eb5abc396135611ef7c",
+        "costProfile": "reject"
+      },
+      {
+        "source": "F6",
+        "member": "Read(byte[],offset,count)",
+        "kind": "method",
+        "lines": [
+          36,
+          36
+        ],
+        "callableLfSha256": "5e42401471ceca2494b77dc97ec2c451e19e0fac913bf5acf72871a2979c9333",
+        "costProfile": "custom",
+        "time": "O(1) local + R(q)",
+        "auxiliary": "O(1)",
+        "output": "c bytes into borrowed caller buffer",
+        "inputs": "q requested, c returned<=q",
+        "external": "Span validates range without copy; delegates to counted Read span."
+      },
+      {
+        "source": "F6",
+        "member": "Read(Span<byte>)",
+        "kind": "method",
+        "lines": [
+          39,
+          46
+        ],
+        "callableLfSha256": "e22d44f061567e6955c7c70ef08c6b9f84e6b09726582949858eff68c856ebf5",
+        "costProfile": "custom",
+        "time": "O(1) local + R(q)",
+        "auxiliary": "O(1)",
+        "output": "c bytes into borrowed caller span",
+        "inputs": "q requested, c returned<=q",
+        "external": "Underlying cursor reads/copies c bytes; helper only updates two counters, no allocation."
+      },
+      {
+        "source": "F6",
+        "member": "ReadByte",
+        "kind": "method",
+        "lines": [
+          49,
+          53
+        ],
+        "callableLfSha256": "24caf8b473e67ded416e99bd0931dc6e73ee747002db2fac2355358552c0998e",
+        "costProfile": "custom",
+        "time": "O(1)+R(1)",
+        "auxiliary": "One stack byte",
+        "output": "Byte value or -1",
+        "external": "One bounded underlying read; no array allocation."
+      },
+      {
+        "source": "F6",
+        "member": "Flush",
+        "kind": "method",
+        "lines": [
+          56,
+          56
+        ],
+        "callableLfSha256": "79dd91ff29ff5a1cf6d678dd8ca2ed6639fff9605683be21d273f4530eac1e67",
+        "costProfile": "reject"
+      },
+      {
+        "source": "F6",
+        "member": "Seek",
+        "kind": "method",
+        "lines": [
+          59,
+          59
+        ],
+        "callableLfSha256": "ec3448f9397455f7b845cac8a0c43f579e212106c017daaa5a3437fb2a7ecd7c",
+        "costProfile": "reject"
+      },
+      {
+        "source": "F6",
+        "member": "SetLength",
+        "kind": "method",
+        "lines": [
+          62,
+          62
+        ],
+        "callableLfSha256": "6214d09bd8db724e93a12828ee9125cf138d4861e854f4742d5ae65113d19a15",
+        "costProfile": "reject"
+      },
+      {
+        "source": "F6",
+        "member": "Write",
+        "kind": "method",
+        "lines": [
+          65,
+          65
+        ],
+        "callableLfSha256": "fbba41f34c8289c8f47663efb7c7f91dd61a6f20638eb85a4942bc4a201cb44b",
+        "costProfile": "reject"
+      },
+      {
+        "source": "F6",
+        "member": "Dispose",
+        "kind": "method",
+        "lines": [
+          68,
+          79
+        ],
+        "callableLfSha256": "deb4ca80d03239d81949a1897bf148ead6d291c10fa642453d5c0f05e2b2b749",
+        "costProfile": "custom",
+        "time": "O(1) local + U(input)",
+        "auxiliary": "O(1)",
+        "output": "No bytes; first explicit disposal releases original cursor.",
+        "external": "Underlying cursor and base disposal costs/failures external; repeated explicit calls do not repeat input disposal."
+      }
+    ],
+    "staticReview": {
+      "encodedAdmission": "Fixed: ReadFirst preserves legacy image but suppresses choices/diagnoses b>m, matching DecodeFrame.",
+      "initialReview": "No further actionable lifecycle defects were found, but this static clearance missed the optional InvalidDataException filter gap.",
+      "regressionDiscovery": "Unchanged malformed-later-frame regression exposed valid-first-image discard: 37 passed, 1 failed, 4 explicitly unrun as reported by root.",
+      "v2Correction": "ReadFirst filter explicitly includes InvalidDataException. Source/callable hashes use v2; rerun build/tests are root-owned and not yet claimed by this review.",
+      "remaining": "No further actionable defect identified in reviewed corrected source. Static review is not runtime acceptance."
+    },
+    "reviewStatus": "Scoped static complexity assessment; invalidated by any affected source change.",
+    "nestedCallbacks": "Worker/publication/option/test assertion lambdas are included in enclosing callable source hashes and costs; no authored local functions found.",
+    "execution": "No build/test/GUI/source/index/pin operation; only this ignored JSON draft written."
+  },
+  "repairs": [
+    "Static review aligned optional discovery with indexed encoded admission; valid first image retained without impossible choices.",
+    "Unchanged malformed-later-frame regression exposed InvalidDataException escaping optional census; explicit exception filter repaired it and corrected test run passes.",
+    "GUI attempts retained: source-field publication precedes source-action completion. Attempts2/3 add explicit navigation, owned-window diagnostics and enabled-navigation wait; actual cause remains unresolved. No product edit or rebuild between GUI attempts."
+  ],
+  "visual": {
+    "captureCreated": false,
+    "reviewed": false,
+    "reason": "All three attempts stopped before first GIF preview; no visual or animation evidence claimed."
+  },
+  "next": "Diagnose exact source/navigation readiness with a source-specific current consumer; do not rerun the failed batch beyond its two repair cycles. Continue independent NMT implementation while acceptance remains open.",
+  "storage": {
+    "fixtureBytes": 66,
+    "manualPayloadCopies": 0,
+    "corpusCopies": 0,
+    "exportsFromGui": 0,
+    "routineBackups": 0,
+    "rejectedCleanupProbeBytes": 315924459,
+    "reusedTemporaryMailboxDraftBytes": 753740,
+    "cleanupReason": "Automatic approval review rejected earlier probe/draft removal as blocked by policy; no removal command ran and no bypass."
+  },
+  "limitations": [
+    "No GIF GUI selection, channel/zoom/check/navigation, failed selectable-frame recovery, language/theme/DPI or actual pixels validated by these runs.",
+    "Corpus tests explicitly unrun; no archive or nonseekable GUI source, replacement/cancellation race, nonzero pan, large GIF, unsupported revision or forced retirement failure GUI evidence.",
+    "No animated media playback, APNG/TIFF/WebP selection, repository-wide diagnostics/graphs/complexity/licensing, clean recursive restore, Linux/macOS or final Windows publish qualification."
+  ],
+  "preparation": "Owned manifest helper included an unused recursive lock enumeration; stopped only its verified child Python before any manifest write. Exact24 prior lock paths used instead; no build/test or product issue."
+}

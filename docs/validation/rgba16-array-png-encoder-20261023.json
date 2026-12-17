@@ -1,0 +1,159 @@
+{
+  "schema": "rgba16-array-png-qualification-v1",
+  "status": "qualified-portable-ordinary-array-component",
+  "runtimeCommit": "9594ac43b3c48ae19d6a85ecfae3a5822560a2d8",
+  "scope": "Canonical portable Media ordinary-array/slice RGBA16 fast path and existing raw PNG/overload regressions only.",
+  "implementation": {
+    "internalEntry": "RawPngEncoder.EncodeRgba16Async",
+    "sourceFiles": {
+      "src/Slfx77.Multitool.Media/Images/Png/Raw8PngEncoder.cs": null,
+      "src/Slfx77.Multitool.Media/Images/Png/RawPngEncoder.cs": "7776a9e645d43402b25c6c7985f74d4156e73ed2b62f974cd841e6ce56cf72f4",
+      "src/Slfx77.Multitool.Media/Images/Png/PngExporter.cs": "067139c28baeb1c1a4157efff73f372d2a66ae7bd270e5d11120a6899f1a2254",
+      "src/Slfx77.Multitool.Media/Images/Png/NOTICE.md": "5664da2d9c35e52128b755a4a8e3fe21c058c42172d8c0302ca35de22974c1aa",
+      "tests/Slfx77.Multitool.Media.Tests/Images/Rgba16PngExporterTests.cs": "d32376e6e2314f3262ee02485e15c7e959220d7bb0e3c9a4c99e7a7bbd96bc20",
+      "tests/Slfx77.Multitool.Media.Tests/PngBorrowedRgbExporterTests.cs": "674706b14cd465f9012e5edf27e97ef415aa77f21a2a0b87d33a163fbb49404a"
+    },
+    "arrayAdmission": "Validate image/output/pre-cancel first; exclude every MemoryManager with TryGetMemoryManager before TryGetArray. Only ordinary arrays/slices reach the new kernel.",
+    "policy": "LE16 words become PNG BE16,type6,Paeth stride8; Optimal at all sizes and default pHYs3780x3780pixels/metre. No color conversion,alpha rewrite,unsafe,pinning,new public type or feature flag.",
+    "fallback": "Every MemoryManager retains the exact prior ImageSharp full Rgba64 copy before output,including managers exposing an array. Original source-read exception/cancel identity and borrowed ownership remain."
+  },
+  "managedAcceptance": {
+    "qualified": true,
+    "configuration": "Release/Full net10.0",
+    "builds": {
+      "media": {
+        "warnings": 206,
+        "errors": 0,
+        "affectedFileDiagnostics": [
+          "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Images\\Png\\PngExporter.cs(481,27): warning S6966: Await LoadAsync instead. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]"
+        ],
+        "changedHunkDiagnostics": []
+      },
+      "media-tests": {
+        "warnings": 291,
+        "errors": 0,
+        "affectedFileDiagnostics": [],
+        "changedHunkDiagnostics": []
+      }
+    },
+    "actualCases": 71,
+    "actualMethods": 43,
+    "pass": 71,
+    "fail": 0,
+    "skip": 0,
+    "bindings": [
+      {
+        "name": "media",
+        "assemblySha256": "1e7458b14bceb9d315ef564de57f9a4f74cfb35c2d1b46985a6ecc099fc639a5",
+        "pdbSha256": "4a21d8cb90bf3e53885e4622b529a39ce8c557e2da030128c441001016d300b1",
+        "verifiedSourceFiles": 428,
+        "requiredSourceCount": 2,
+        "virtualGeneratedDocuments": 0
+      },
+      {
+        "name": "media-tests",
+        "assemblySha256": "35c7e0885236ad8ba524d399c2231d50d1b34c4825e50956dc6235df9d5aabd3",
+        "pdbSha256": "a052977f822f7147d4e900d1fd94178d6252a66af355684609f5bc3bec263441",
+        "verifiedSourceFiles": 422,
+        "requiredSourceCount": 5,
+        "virtualGeneratedDocuments": 0
+      }
+    ],
+    "normalDeployments": {
+      "counterparts": 16,
+      "noticeCopies": 2,
+      "currentBoundSourcesAndNormalFileListsVerified": true
+    },
+    "changedHunkDiagnostics": [],
+    "rawFlags": {
+      "passed": true,
+      "consumerQualified": false,
+      "diagnosticReviewPending": false,
+      "safeToRelease": true,
+      "failure": null
+    },
+    "normalReturn": {
+      "allRecordedOwnersTerminalOutputClosed": true,
+      "supervisorTerminalLogsDrained": true,
+      "preflightLeaseReturnedBeforeWork": true,
+      "testLeaseReleased": true,
+      "matchingHoldRemoved": true,
+      "rootThread": 19,
+      "cleanupFailures": [],
+      "timedOut": false,
+      "killedOwnedTree": false,
+      "normalReturnedUtc": "2026-10-23T20:05:54.2097795+00:00"
+    },
+    "caseExecutions": 71
+  },
+  "focusedScope": "Original RGBA16 16cases/9methods remain; six new cases/two methods cover odd-offset literal/wide arrays and opaque/array-exposing managers crossed with second-row original fault/cancel. Prior raw8 and complete-image/publication regressions remain selected; no new source-text tests.",
+  "priorQualifiedEpochs": {
+    "rgb8": {
+      "runtimeCommit": "8ff08964ca3803db2b8aff764122e804557354af",
+      "cases": 65,
+      "methods": 41,
+      "caseExecutions": 69,
+      "composition": "61retained+4fresh; not a full R2rerun. RawR1false/testCA1861 remains historical.",
+      "qualification": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\docs\\validation\\rgb8-png-encoder-20261023.json",
+        "sha256": "45b820f2fc0330a39701422fa12fbc75f2d1049007215bb1dae8c68d84db3775"
+      }
+    },
+    "rgba8": {
+      "runtimeCommit": "707bdc88af1400ece8e4876674f67840bd99ebb0",
+      "cases": 61,
+      "methods": 39,
+      "qualification": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\docs\\validation\\rgba8-png-encoder-20261023.json",
+        "sha256": "53aa8200a8faf0ba8842923004b1cd15ca3db586293903acd28b2de8f3830480"
+      }
+    }
+  },
+  "ownershipGate": "All owned controllers/wrappers/phases/readers and test lease must retire normally; matching root HOLD must be removed. No result is inferred from a start or child exit alone.",
+  "limits": [
+    "Named synthetic component scope,not whole-image or release acceptance. Existing S6966 in PngExporter remains outside changed lines; this is not zero-warning debt clearance.",
+    "Memory-manager RGBA16,complete-image/normalization/decoder ImageSharp3.1.12 uses remain. No package removal/advisory clearance.",
+    "No consumer build/pin,Windows/native/GUI/corpus,all-image fidelity or release acceptance.",
+    "No all-size compressed parity,throughput,total-process-memory or universal allocation reduction claim.",
+    "Unexpected compressor cleanup double-failure aggregation remains source-reviewed,not separately fault-injected."
+  ],
+  "evidence": {
+    "source": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba16-array-encoder-20261023\\source-complete-r2.json",
+      "sha256": "f3e7c589df106460390b67160b5848e772fc65196186464db3a4df84e8ee5066"
+    },
+    "sourceReview": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba16-array-encoder-20261023\\independent-source-review-awe-test-cohort.json",
+      "sha256": "f8bd529a839052d42d29c71e28a5a8d565a5ec1c200722e5cb8dfc2e56bf476b"
+    },
+    "executionPlan": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba16-array-encoder-20261023\\activation-r1\\plan.execution.json",
+      "sha256": "e937a5084dd27d8b7a8ab37c52b371def601e3bdaebdcb6b4827f0911ddc948c"
+    },
+    "actualQualification": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba16-array-encoder-20261023\\actual-r1\\qualification.json",
+      "sha256": "5461eb2e01557f7e15e9d215695fec9615f3b2691433a1719140934b1c40b49c"
+    },
+    "xml": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba16-array-encoder-20261023\\actual-r1\\png-cases.xml",
+      "sha256": "b5300d61d800a930cebde98165155851119d32f1e78f1c81fbd0c6a62b47340b"
+    },
+    "activationReturn": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba16-array-encoder-20261023\\activation-r1\\result.json",
+      "sha256": "5d45c7d3862933d764dc4c9c543a1eb80de660770736b3ed4dc0acecbcc9f6be"
+    },
+    "supervisorReturn": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba16-array-encoder-20261023\\supervisor-r1\\result.json",
+      "sha256": "60200b7f9f088ce9d9a91fee89fff6866872d49c031cf1266f8e66da6aedfebc"
+    },
+    "runtimeDelivery": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba16-array-encoder-20261023\\runtime-delivery.json",
+      "sha256": "b7ce84d507ab5be254e5e7955830ad77b144af288eb5b1356d1f41b26158f871"
+    },
+    "independentReconciliation": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba16-array-encoder-20261023\\actual-r1-independent-reconciliation.json",
+      "sha256": "682bc9e1f3f6446a133d901d49ed369c66c126230df1785dec09a2a9e825a3eb"
+    }
+  },
+  "deliveryScope": "One fresh71-case/43-method cohort ran against exact canonical working-source bytes later committed unchanged. No separate clean-checkout rerun or consumer adoption."
+}

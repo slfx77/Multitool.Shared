@@ -1,0 +1,459 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "1c5a95bf808278b8a4e71a6a3f2ce47abf776aca",
+  "status": "Historical candidate review; original hashes invalidated by subsequent source changes. Current scoped responsive-layout review follows.",
+  "scope": "All 30 authored callables in the toolbar, modified gallery preview and modified GalleryStrings catalog. Core filter-controller evidence is maintained separately.",
+  "hashDefinition": "SHA-256 of UTF-8 with CRLF normalized to LF; physical hashes are recorded separately in the receipt. Source changes invalidate affected callable reviews.",
+  "variables": {
+    "N": "Current source item count; generated fixture fixes 512.",
+    "P": "Previous source item count.",
+    "Q": "Query characters, at least 1 in conservative substring bounds.",
+    "F": "Total searchable field characters per item.",
+    "L": "Relevant display/metadata characters.",
+    "B": "Generated RGBA bytes.",
+    "D": "Toolbar visual ancestor count.",
+    "H": "Explicit external native, callback, shared controller/worker, catalog load or file I/O cost as qualified per callable."
+  },
+  "globalAssumptions": [
+    "All access is on the presentation thread. Shared source/decoder ownership remains external.",
+    "Anonymous delegates are reviewed with their containing callable; filter-field delegate construction and execution are covered by fixture construction and filtering respectively.",
+    "Bounds describe live managed auxiliary allocations, not native graphics memory, process RSS or OS caching.",
+    "GUI partial classes and XAML-generated InitializeComponent/event hookup are required framework glue, not manually split processing classes."
+  ],
+  "callableCount": 30,
+  "callables": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/BrowserFilterToolbar.xaml.cs",
+      "line": 23,
+      "name": "BrowserFilterToolbar",
+      "kind": "constructor_declaration",
+      "lfNormalizedSourceSha256": "58455475c998c224c53a576afa6a8ccee879e56df9164ddd7f069ccc9c265571",
+      "lfNormalizedCallableSha256": "fa5daf7b2c6601f650a223ae88ac5e61a4a2097a92c570e5554d8f148fdb66cb",
+      "time": "O(1) + H.",
+      "auxiliarySpace": "O(1) + external native/event storage.",
+      "assumptionsAndExternalCosts": "H includes native control creation, content reparenting, flyout close callbacks, localization context assignment, or subscribed events as applicable. PresentationActivity may later retain O(D) ancestor registrations.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/BrowserFilterToolbar.xaml.cs",
+      "line": 36,
+      "name": "Query.get",
+      "kind": "accessor_declaration",
+      "lfNormalizedSourceSha256": "58455475c998c224c53a576afa6a8ccee879e56df9164ddd7f069ccc9c265571",
+      "lfNormalizedCallableSha256": "75583b000d4ca0f70f7936ca8cf10f289f5b2e93ec71a4ba67c4ede2a88abc87",
+      "time": "O(Q) + H.",
+      "auxiliarySpace": "O(Q) + external property/callback storage.",
+      "assumptionsAndExternalCosts": "Native text marshaling and any synchronous SearchChanged subscribers are included in H; text assignment does not perform filtering itself.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/BrowserFilterToolbar.xaml.cs",
+      "line": 37,
+      "name": "Query.set",
+      "kind": "accessor_declaration",
+      "lfNormalizedSourceSha256": "58455475c998c224c53a576afa6a8ccee879e56df9164ddd7f069ccc9c265571",
+      "lfNormalizedCallableSha256": "e6b20c92613ac81e5fa02c30f2b9615453bbfce080a9182662d03855558b2dbb",
+      "time": "O(Q) + H.",
+      "auxiliarySpace": "O(Q) + external property/callback storage.",
+      "assumptionsAndExternalCosts": "Native text marshaling and any synchronous SearchChanged subscribers are included in H; text assignment does not perform filtering itself.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/BrowserFilterToolbar.xaml.cs",
+      "line": 51,
+      "name": "Filters.get",
+      "kind": "accessor_declaration",
+      "lfNormalizedSourceSha256": "58455475c998c224c53a576afa6a8ccee879e56df9164ddd7f069ccc9c265571",
+      "lfNormalizedCallableSha256": "fabf88dc582b878266447b71573a3d0a5e3a794aa5377f07c40187b57481db40",
+      "time": "O(1) + H.",
+      "auxiliarySpace": "O(1) + external native/event storage.",
+      "assumptionsAndExternalCosts": "H includes native control creation, content reparenting, flyout close callbacks, localization context assignment, or subscribed events as applicable. PresentationActivity may later retain O(D) ancestor registrations.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/BrowserFilterToolbar.xaml.cs",
+      "line": 52,
+      "name": "Filters.set",
+      "kind": "accessor_declaration",
+      "lfNormalizedSourceSha256": "58455475c998c224c53a576afa6a8ccee879e56df9164ddd7f069ccc9c265571",
+      "lfNormalizedCallableSha256": "3b7afeca4f5bfeeee629246e4903282094489706f50340ec243fcc535241c204",
+      "time": "O(1) + H.",
+      "auxiliarySpace": "O(1) + external native/event storage.",
+      "assumptionsAndExternalCosts": "H includes native control creation, content reparenting, flyout close callbacks, localization context assignment, or subscribed events as applicable. PresentationActivity may later retain O(D) ancestor registrations.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/BrowserFilterToolbar.xaml.cs",
+      "line": 78,
+      "name": "InitializeAsync",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "58455475c998c224c53a576afa6a8ccee879e56df9164ddd7f069ccc9c265571",
+      "lfNormalizedCallableSha256": "e55eae212fa61ca846b9b21fd4a6fdc3cb7bb93418a2e6cb47b5ab5c88d6f3df",
+      "time": "O(L) + H.",
+      "auxiliarySpace": "O(L) + O(1) retained bindings per call.",
+      "assumptionsAndExternalCosts": "A fixed number of bindings is installed. H includes native property notifications, optional preference I/O, and the shared catalog cold-load cost; captions alone are localized.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/BrowserFilterToolbar.xaml.cs",
+      "line": 102,
+      "name": "Bind",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "58455475c998c224c53a576afa6a8ccee879e56df9164ddd7f069ccc9c265571",
+      "lfNormalizedCallableSha256": "8cecdb9d0b67da67ed9b234274702ddf071163d1ca6b2e12433406732dee6f43",
+      "time": "O(L) + H.",
+      "auxiliarySpace": "O(L) + O(1) retained bindings per call.",
+      "assumptionsAndExternalCosts": "A fixed number of bindings is installed. H includes native property notifications, optional preference I/O, and the shared catalog cold-load cost; captions alone are localized.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/BrowserFilterToolbar.xaml.cs",
+      "line": 109,
+      "name": "OnSearchTextChanged",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "58455475c998c224c53a576afa6a8ccee879e56df9164ddd7f069ccc9c265571",
+      "lfNormalizedCallableSha256": "fbf6712e5b982ab87dbda01ae8f13387fd5e61ed64f648c344adcc9be23d6dbb",
+      "time": "O(1) + H.",
+      "auxiliarySpace": "O(1) + external native/event storage.",
+      "assumptionsAndExternalCosts": "H includes native control creation, content reparenting, flyout close callbacks, localization context assignment, or subscribed events as applicable. PresentationActivity may later retain O(D) ancestor registrations.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/BrowserFilterToolbar.xaml.cs",
+      "line": 117,
+      "name": "OnSettingsFailed",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "58455475c998c224c53a576afa6a8ccee879e56df9164ddd7f069ccc9c265571",
+      "lfNormalizedCallableSha256": "a3c8b8d92da72d6c9027eb48c00bc2ea9c6bb0a415f6f166021387d2496ff633",
+      "time": "O(1) + H.",
+      "auxiliarySpace": "O(1) + external native/event storage.",
+      "assumptionsAndExternalCosts": "H includes native control creation, content reparenting, flyout close callbacks, localization context assignment, or subscribed events as applicable. PresentationActivity may later retain O(D) ancestor registrations.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/BrowserFilterToolbar.xaml.cs",
+      "line": 123,
+      "name": "HideFilters",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "58455475c998c224c53a576afa6a8ccee879e56df9164ddd7f069ccc9c265571",
+      "lfNormalizedCallableSha256": "3d8b09b59928ae55a0eaf732337ea364199abf380b8389a22d1c6ac088e7b7fd",
+      "time": "O(1) + H.",
+      "auxiliarySpace": "O(1) + external native/event storage.",
+      "assumptionsAndExternalCosts": "H includes native control creation, content reparenting, flyout close callbacks, localization context assignment, or subscribed events as applicable. PresentationActivity may later retain O(D) ancestor registrations.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/BrowserFilterToolbar.xaml.cs",
+      "line": 128,
+      "name": "OnUnloaded",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "58455475c998c224c53a576afa6a8ccee879e56df9164ddd7f069ccc9c265571",
+      "lfNormalizedCallableSha256": "0fc82cdb92da473bff7e3b7eade818732b1534a1a7c07e28357267bf74a62d07",
+      "time": "O(1) + H.",
+      "auxiliarySpace": "O(1) + external native/event storage.",
+      "assumptionsAndExternalCosts": "H includes native control creation, content reparenting, flyout close callbacks, localization context assignment, or subscribed events as applicable. PresentationActivity may later retain O(D) ancestor registrations.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/BrowserFilterToolbar.xaml.cs",
+      "line": 132,
+      "name": "DisposeAsync",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "58455475c998c224c53a576afa6a8ccee879e56df9164ddd7f069ccc9c265571",
+      "lfNormalizedCallableSha256": "447e6734f8c33ccda0f54a75e88dd2b1ef6b82c5f2b3c2c39c7e18bc5b129611",
+      "time": "O(D) + H on first disposal; O(1) + H for a retained task.",
+      "auxiliarySpace": "O(1) new state; existing O(D) ancestor observations are released.",
+      "assumptionsAndExternalCosts": "The existing PresentationActivity unregisters D ancestors; H includes flyout notifications and waiting for queued selector writes. No source is owned.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/BrowserFilterToolbar.xaml.cs",
+      "line": 136,
+      "name": "DisposeCoreAsync",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "58455475c998c224c53a576afa6a8ccee879e56df9164ddd7f069ccc9c265571",
+      "lfNormalizedCallableSha256": "48ddf623acb906535824ddd787b77a81a3456c141a6cfd907d2dcb336e56e42d",
+      "time": "O(D) + H on first disposal; O(1) + H for a retained task.",
+      "auxiliarySpace": "O(1) new state; existing O(D) ancestor observations are released.",
+      "assumptionsAndExternalCosts": "The existing PresentationActivity unregisters D ancestors; H includes flyout notifications and waiting for queued selector writes. No source is owned.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ThumbnailGalleryPreview.cs",
+      "line": 33,
+      "name": "ThumbnailGalleryPreview",
+      "kind": "constructor_declaration",
+      "lfNormalizedSourceSha256": "ff6ac1176d7d206c57226049b87dfb3a6241cb3fb7663eb1fa65f3c90b36125c",
+      "lfNormalizedCallableSha256": "f515a5e705791a2a53d151627bbdffb89847f17bb6f78e690efd6c853bffba4c",
+      "time": "O(1) + H.",
+      "auxiliarySpace": "O(1) + external native/loader storage.",
+      "assumptionsAndExternalCosts": "Fixed fixture-control composition or one shared loader request. H includes native construction, localization bindings, notifications and the existing loader operation; no new image generation occurs synchronously in the constructor.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ThumbnailGalleryPreview.cs",
+      "line": 76,
+      "name": "Action",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "ff6ac1176d7d206c57226049b87dfb3a6241cb3fb7663eb1fa65f3c90b36125c",
+      "lfNormalizedCallableSha256": "ea258ad54ed396bd607f9000568d4ffbae66c28b948728fe17b7beefe77cb8f0",
+      "time": "O(1) + H.",
+      "auxiliarySpace": "O(1) + external native/loader storage.",
+      "assumptionsAndExternalCosts": "Fixed fixture-control composition or one shared loader request. H includes native construction, localization bindings, notifications and the existing loader operation; no new image generation occurs synchronously in the constructor.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ThumbnailGalleryPreview.cs",
+      "line": 88,
+      "name": "ConfigureFilter",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "ff6ac1176d7d206c57226049b87dfb3a6241cb3fb7663eb1fa65f3c90b36125c",
+      "lfNormalizedCallableSha256": "cdc5e7b5dd9024f05ce0e66a12913d4229342ae1b45907050ad496c5bcfa9e51",
+      "time": "O(1) + H.",
+      "auxiliarySpace": "O(1) + external native/loader storage.",
+      "assumptionsAndExternalCosts": "Fixed fixture-control composition or one shared loader request. H includes native construction, localization bindings, notifications and the existing loader operation; no new image generation occurs synchronously in the constructor.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ThumbnailGalleryPreview.cs",
+      "line": 99,
+      "name": "OnSearchChanged",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "ff6ac1176d7d206c57226049b87dfb3a6241cb3fb7663eb1fa65f3c90b36125c",
+      "lfNormalizedCallableSha256": "8672f59bf11aea597c643398c453cae6dffde3c53ee68f6977eeb58162b4dfaa",
+      "time": "O(N*(F*Q + L) + N + P) + H.",
+      "auxiliarySpace": "O(N + L) + external native presentation storage.",
+      "assumptionsAndExternalCosts": "Conservative substring bound; generated search metadata has L characters across F searchable characters per item. The shared controller evaluates finite fields/predicate, builds a result and compares references. Inspect also scans current and previous fixture arrays. Native collection notifications are H.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ThumbnailGalleryPreview.cs",
+      "line": 104,
+      "name": "OnFilterChanged",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "ff6ac1176d7d206c57226049b87dfb3a6241cb3fb7663eb1fa65f3c90b36125c",
+      "lfNormalizedCallableSha256": "9e8601883e0e9c42944400c28c2c65fbd6100cad922fefe60eb970c7000c1384",
+      "time": "O(N*(F*Q + L) + N + P) + H.",
+      "auxiliarySpace": "O(N + L) + external native presentation storage.",
+      "assumptionsAndExternalCosts": "Conservative substring bound; generated search metadata has L characters across F searchable characters per item. The shared controller evaluates finite fields/predicate, builds a result and compares references. Inspect also scans current and previous fixture arrays. Native collection notifications are H.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ThumbnailGalleryPreview.cs",
+      "line": 107,
+      "name": "ApplyFilter",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "ff6ac1176d7d206c57226049b87dfb3a6241cb3fb7663eb1fa65f3c90b36125c",
+      "lfNormalizedCallableSha256": "3fb44bd7cc7ef1c2cb2ff1b878c81bad9b0f3c59d550b04cf452c932634e0219",
+      "time": "O(N*(F*Q + L) + N + P) + H.",
+      "auxiliarySpace": "O(N + L) + external native presentation storage.",
+      "assumptionsAndExternalCosts": "Conservative substring bound; generated search metadata has L characters across F searchable characters per item. The shared controller evaluates finite fields/predicate, builds a result and compares references. Inspect also scans current and previous fixture arrays. Native collection notifications are H.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ThumbnailGalleryPreview.cs",
+      "line": 120,
+      "name": "OnLoaded",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "ff6ac1176d7d206c57226049b87dfb3a6241cb3fb7663eb1fa65f3c90b36125c",
+      "lfNormalizedCallableSha256": "0370411eedb8eb3ca443c390b6e579bb5d7777cc74ca06687cddd541e55385cd",
+      "time": "O(N*(F*Q + L) + N + P) + H.",
+      "auxiliarySpace": "O(N + L) + external loader/native storage.",
+      "assumptionsAndExternalCosts": "The fixture fixes N=512 but the bound exposes scaling. Retires/drains the prior worker, creates new item objects, calls shared filtering and scans diagnostics; worker drain, optional decoding and XAML notifications are H.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ThumbnailGalleryPreview.cs",
+      "line": 133,
+      "name": "OnThumbnailRequested",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "ff6ac1176d7d206c57226049b87dfb3a6241cb3fb7663eb1fa65f3c90b36125c",
+      "lfNormalizedCallableSha256": "01ed2bbcbd312316617748846e8c507b927769e96474a9d3d9bb80a63d8b4694",
+      "time": "O(1) + H.",
+      "auxiliarySpace": "O(1) + external native/loader storage.",
+      "assumptionsAndExternalCosts": "Fixed fixture-control composition or one shared loader request. H includes native construction, localization bindings, notifications and the existing loader operation; no new image generation occurs synchronously in the constructor.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ThumbnailGalleryPreview.cs",
+      "line": 141,
+      "name": "OnReplace",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "ff6ac1176d7d206c57226049b87dfb3a6241cb3fb7663eb1fa65f3c90b36125c",
+      "lfNormalizedCallableSha256": "2452951b193d601d679889f5ede1cf534e67c8bbe73fe232ec7f1868f7eba5d5",
+      "time": "O(N*(F*Q + L) + N + P) + H.",
+      "auxiliarySpace": "O(N + L) + external loader/native storage.",
+      "assumptionsAndExternalCosts": "The fixture fixes N=512 but the bound exposes scaling. Retires/drains the prior worker, creates new item objects, calls shared filtering and scans diagnostics; worker drain, optional decoding and XAML notifications are H.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ThumbnailGalleryPreview.cs",
+      "line": 144,
+      "name": "ReplaceSource",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "ff6ac1176d7d206c57226049b87dfb3a6241cb3fb7663eb1fa65f3c90b36125c",
+      "lfNormalizedCallableSha256": "e87313a5c8a0a9fc271abb8e4ab8e17e961f18f39b627f219e957f0a9694ae35",
+      "time": "O(N*(F*Q + L) + N + P) + H.",
+      "auxiliarySpace": "O(N + L) + external loader/native storage.",
+      "assumptionsAndExternalCosts": "The fixture fixes N=512 but the bound exposes scaling. Retires/drains the prior worker, creates new item objects, calls shared filtering and scans diagnostics; worker drain, optional decoding and XAML notifications are H.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ThumbnailGalleryPreview.cs",
+      "line": 168,
+      "name": "Generate",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "ff6ac1176d7d206c57226049b87dfb3a6241cb3fb7663eb1fa65f3c90b36125c",
+      "lfNormalizedCallableSha256": "42b81040d15f94fb02dc689bb553c10f819d3daa03cf70e673cb06575b77e1cb",
+      "time": "O(B).",
+      "auxiliarySpace": "O(B) owned image bytes.",
+      "assumptionsAndExternalCosts": "Preserved recipe, B=4*cellPixels*max(1, floor(2*cellPixels/3)); malformed references return null in O(1). Cancellation is checked before this bounded fixture loop.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ThumbnailGalleryPreview.cs",
+      "line": 187,
+      "name": "OnClear",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "ff6ac1176d7d206c57226049b87dfb3a6241cb3fb7663eb1fa65f3c90b36125c",
+      "lfNormalizedCallableSha256": "a4fcd1903bb48d92b2601a329fa0679915afc6373713f4956008eb331eca7d7e",
+      "time": "O(N + P + L) + H.",
+      "auxiliarySpace": "O(L) new storage; retains the previous O(N) source array.",
+      "assumptionsAndExternalCosts": "The shared controller publishes an empty source, and diagnostics inspect the retained previous array. Native reset notifications may release up to N realized tiles and remain H.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ThumbnailGalleryPreview.cs",
+      "line": 198,
+      "name": "OnInspect",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "ff6ac1176d7d206c57226049b87dfb3a6241cb3fb7663eb1fa65f3c90b36125c",
+      "lfNormalizedCallableSha256": "812a899eab98e32e292902e682c0c0df9b7faec5ac2d174a28aba4045717bad8",
+      "time": "O(N + P + L) + H.",
+      "auxiliarySpace": "O(L).",
+      "assumptionsAndExternalCosts": "Scans current and prior references to count realized bitmaps; L is the invariant diagnostic string. Native text assignment and subscribers are H.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ThumbnailGalleryPreview.cs",
+      "line": 201,
+      "name": "Inspect",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "ff6ac1176d7d206c57226049b87dfb3a6241cb3fb7663eb1fa65f3c90b36125c",
+      "lfNormalizedCallableSha256": "ed724348cae5cc6c7805265ad7ea3433ac80f18df96d45e2b7c54b4f08dd3d91",
+      "time": "O(N + P + L) + H.",
+      "auxiliarySpace": "O(L).",
+      "assumptionsAndExternalCosts": "Scans current and prior references to count realized bitmaps; L is the invariant diagnostic string. Native text assignment and subscribers are H.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ThumbnailGalleryPreview.cs",
+      "line": 209,
+      "name": "DisposeAsync",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "ff6ac1176d7d206c57226049b87dfb3a6241cb3fb7663eb1fa65f3c90b36125c",
+      "lfNormalizedCallableSha256": "447e6734f8c33ccda0f54a75e88dd2b1ef6b82c5f2b3c2c39c7e18bc5b129611",
+      "time": "O(D + N) + H on first disposal; O(1) + H for a retained task.",
+      "auxiliarySpace": "O(1) new state; existing source, tile and ancestor storage is released.",
+      "assumptionsAndExternalCosts": "Cancels/drains the loader, disposes the composed toolbar, releases realized gallery tiles and borrowed filter item references. H includes asynchronous settings writes and bounded-worker retirement.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ThumbnailGalleryPreview.cs",
+      "line": 212,
+      "name": "DisposeCoreAsync",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "ff6ac1176d7d206c57226049b87dfb3a6241cb3fb7663eb1fa65f3c90b36125c",
+      "lfNormalizedCallableSha256": "f86b238fe4cd906aca27782fd5d572181feb83a7c0bcf07dfe8ab19526941e00",
+      "time": "O(D + N) + H on first disposal; O(1) + H for a retained task.",
+      "auxiliarySpace": "O(1) new state; existing source, tile and ancestor storage is released.",
+      "assumptionsAndExternalCosts": "Cancels/drains the loader, disposes the composed toolbar, releases realized gallery tiles and borrowed filter item references. H includes asynchronous settings writes and bounded-worker retirement.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/GalleryStrings.cs",
+      "line": 94,
+      "name": "Create",
+      "kind": "method_declaration",
+      "lfNormalizedSourceSha256": "ccf7bd735c4de63f7e17193a946ebaa7d8742e257b3c58f9b8d28cb255988106",
+      "lfNormalizedCallableSha256": "3290f365de9f5297a38a798877783dfdceeee3832777656ffefca530ede76c24",
+      "time": "O(1) + H.",
+      "auxiliarySpace": "O(1) + external catalog storage.",
+      "assumptionsAndExternalCosts": "Preserved catalog wrapper factory; H includes catalog implementation work. The fixed static dictionary initializer is generated accounting, not a handwritten method body.",
+      "reviewStatus": "source-reviewed; native and compiled checks unrun"
+    }
+  ],
+  "generatedAccounting": [
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/ThumbnailGalleryPreview.cs",
+      "line": 70,
+      "name": "View.get;",
+      "kind": "auto-accessor",
+      "accounting": "Compiler-generated backing access; no authored body."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/BrowserFilterToolbar.xaml.cs",
+      "kind": "XAML-generated",
+      "accounting": "InitializeComponent, named fields and template hookup require WinUI compilation; not generated or validated here."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/GalleryStrings.cs",
+      "kind": "static-field-initializer",
+      "accounting": "Fixed catalog dictionary initializer; native/compiled code is unexecuted."
+    }
+  ],
+  "currentIncrement": {
+    "sourceCommit": "ef7acdabf96921880c0ab25431116a55427eb2d3",
+    "path": "src/Slfx77.Multitool.WinUI/Browsing/BrowserFilterToolbar.xaml.cs",
+    "lfNormalizedSourceSha256": "9b9cfbdf644dc2009d7aeed9ed7714ba369cd9de87109e08ac14c8cf9a9d7f1e",
+    "hashDefinition": "UTF-8 LF; callable declaration through closing body brace, excluding preceding XML comments.",
+    "scope": "Five authored callables changed or introduced by responsive toolbar; original broader gallery/catalog review remains historical.",
+    "callables": [
+      {
+        "name": "BrowserFilterToolbar",
+        "kind": "constructor",
+        "line": 26,
+        "lfNormalizedCallableSha256": "4df4cee0aac73c7dfd24c877db73da9c08f2b0e39a3b047497b96925ee1fd035",
+        "time": "O(1) managed work; exactly three retained command groups. External native measure/arrange, localization, event and selector-drain costs remain explicit.",
+        "auxiliarySpace": "O(1) managed space; at most three native RowDefinitions and three event registrations.",
+        "reviewStatus": "Source reviewed; actual default-width English/pseudo Models interaction passed. Physical breakpoint/text-scaling checks outstanding."
+      },
+      {
+        "name": "MeasureOverride",
+        "kind": "method",
+        "line": 146,
+        "lfNormalizedCallableSha256": "2359e0f33effe95f061d1a0375dd9edc827ba0e22c82c589271a00699f0bfb57",
+        "time": "O(1) managed work; exactly three retained command groups. External native measure/arrange, localization, event and selector-drain costs remain explicit.",
+        "auxiliarySpace": "O(1) managed space; at most three native RowDefinitions and three event registrations.",
+        "reviewStatus": "Source reviewed; actual default-width English/pseudo Models interaction passed. Physical breakpoint/text-scaling checks outstanding."
+      },
+      {
+        "name": "ArrangeCommandRows",
+        "kind": "method",
+        "line": 178,
+        "lfNormalizedCallableSha256": "2cea7c0cf1f70b529b0ea6b15dcfcbeda4115644eb33d18987e109607ae9eb5b",
+        "time": "O(1) managed work; exactly three retained command groups. External native measure/arrange, localization, event and selector-drain costs remain explicit.",
+        "auxiliarySpace": "O(1) managed space; at most three native RowDefinitions and three event registrations.",
+        "reviewStatus": "Source reviewed; actual default-width English/pseudo Models interaction passed. Physical breakpoint/text-scaling checks outstanding."
+      },
+      {
+        "name": "OnCommandSizeChanged",
+        "kind": "method",
+        "line": 207,
+        "lfNormalizedCallableSha256": "6f74ea25384bf6b88568b50452474039e7429bcb418f8f86779a20acfaa5aa1b",
+        "time": "O(1) managed work; exactly three retained command groups. External native measure/arrange, localization, event and selector-drain costs remain explicit.",
+        "auxiliarySpace": "O(1) managed space; at most three native RowDefinitions and three event registrations.",
+        "reviewStatus": "Source reviewed; actual default-width English/pseudo Models interaction passed. Physical breakpoint/text-scaling checks outstanding."
+      },
+      {
+        "name": "DisposeCoreAsync",
+        "kind": "method",
+        "line": 296,
+        "lfNormalizedCallableSha256": "f65d47ca29065734a347fcf1b334f31104acf3cb2af4739dcc1b2a839766c33e",
+        "time": "O(1) managed work; exactly three retained command groups. External native measure/arrange, localization, event and selector-drain costs remain explicit.",
+        "auxiliarySpace": "O(1) managed space; at most three native RowDefinitions and three event registrations.",
+        "reviewStatus": "Source reviewed; actual default-width English/pseudo Models interaction passed. Physical breakpoint/text-scaling checks outstanding."
+      }
+    ]
+  }
+}

@@ -7,19 +7,44 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <Platforms>AnyCPU;x64</Platforms>
+    <!-- Declare the Windows App SDK restore graph before generated package imports exist. -->
+    <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
     <Description>Shared WinUI Explore controls for Multitool applications.</Description>
-    <PackageLicenseExpression>0BSD AND MIT</PackageLicenseExpression>
+    <PackageLicenseExpression>0BSD</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
     <ProjectReference Include="../Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="Microsoft.Graphics.Win2D" GeneratePathProperty="true" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.Sizers" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
+    <!-- The development gallery's world viewer probe reads the map's internal tile streaming diagnostics. -->
+    <InternalsVisibleTo Include="Slfx77.Multitool.ControlGallery" />
   </ItemGroup>
   <ItemGroup>
-    <None Update="**/LICENSE.*;**/NOTICE.md" Pack="true" PackagePath="notices/WinUI/%(RecursiveDir)%(Filename)%(Extension)"
+    <None Include="../../LICENSE" Link="LICENSE.0BSD.txt" Pack="true"
+          PackagePath="notices/WinUI/LICENSE.0BSD.txt"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.WinUI/LICENSE.0BSD.txt" />
+    <None Update="**/LICENSE.*;**/NOTICE.md;CommunityToolkit/THIRD-PARTY-NOTICES.Common.txt"
+          Pack="true" PackagePath="notices/WinUI/%(RecursiveDir)%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.WinUI/%(RecursiveDir)%(Filename)%(Extension)" />
+    <None Update="Maps/NOTICE.md;CommunityToolkit/**/*" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PkgMicrosoft_Graphics_Win2D)' != ''">
+    <None Include="$(PkgMicrosoft_Graphics_Win2D)/LICENSE.txt" Link="notices/Win2D/LICENSE.MIT.txt"
+          Pack="true" PackagePath="notices/Win2D/LICENSE.MIT.txt"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Win2D/LICENSE.MIT.txt" ExcludeFromSingleFile="true" />
+    <None Include="$(PkgMicrosoft_Graphics_Win2D)/NOTICE.md" Link="notices/Win2D/NOTICE.source-package.md"
+          Pack="true" PackagePath="notices/Win2D/NOTICE.source-package.md"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Win2D/NOTICE.source-package.md" ExcludeFromSingleFile="true" />
+    <None Include="$(PkgMicrosoft_Graphics_Win2D)/UPSTREAM.json" Link="notices/Win2D/UPSTREAM.source-package.json"
+          Pack="true" PackagePath="notices/Win2D/UPSTREAM.source-package.json"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Win2D/UPSTREAM.source-package.json" ExcludeFromSingleFile="true" />
   </ItemGroup>
 </Project>

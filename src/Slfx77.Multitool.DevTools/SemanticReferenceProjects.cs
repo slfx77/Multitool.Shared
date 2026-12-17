@@ -1,6 +1,9 @@
 namespace Slfx77.Multitool.DevTools;
 
-/// <summary>Admits only explicit contained source projects without widening authored discovery or following filesystem links.</summary>
+/// <summary>
+///     Admits only explicit contained source projects without widening authored discovery or following filesystem
+///     links.
+/// </summary>
 internal static class SemanticReferenceProjects
 {
     /// <summary>Validates all requested project identities before any MSBuild evaluation begins.</summary>
@@ -11,7 +14,10 @@ internal static class SemanticReferenceProjects
     internal static IReadOnlyList<string> Select(string root, string[] requested, IReadOnlyList<string> authored)
     {
         if (requested is null)
-            throw new InvalidDataException("SemanticReferenceProjects must be an array of repository-relative project paths.");
+        {
+            throw new InvalidDataException(
+                "SemanticReferenceProjects must be an array of repository-relative project paths.");
+        }
 
         var comparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
         var authoredPaths = authored.ToHashSet(comparer);
@@ -20,11 +26,19 @@ internal static class SemanticReferenceProjects
         {
             var path = RequireContainedFile(root, relative);
             if (!Path.GetExtension(path).Equals(".csproj", StringComparison.OrdinalIgnoreCase))
+            {
                 throw new InvalidDataException($"Semantic reference must name a .csproj file: {relative}");
+            }
+
             if (authoredPaths.Contains(path))
+            {
                 throw new InvalidDataException($"Project cannot be both authored and semantic-only: {relative}");
+            }
+
             if (!selected.Add(path))
+            {
                 throw new InvalidDataException($"Duplicate semantic reference project: {relative}");
+            }
         }
 
         return selected.Order(StringComparer.Ordinal).ToArray();
@@ -38,16 +52,24 @@ internal static class SemanticReferenceProjects
     {
         root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
         if (string.IsNullOrWhiteSpace(relative) || (relative.Length > 1 && relative[1] == ':'))
+        {
             throw new InvalidDataException($"Expected a nonempty repository-relative semantic input: {relative}");
+        }
 
         var path = SourceDiscovery.ContainedPath(root, SourceDiscovery.Normalize(relative));
         if (!File.Exists(path))
+        {
             throw new InvalidDataException($"Semantic source input is missing or is not a file: {relative}");
+        }
 
         var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         for (var current = path; !current.Equals(root, comparison); current = Path.GetDirectoryName(current)!)
+        {
             if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+            {
                 throw new InvalidDataException($"Semantic source input cannot follow a filesystem link: {relative}");
+            }
+        }
 
         return path;
     }

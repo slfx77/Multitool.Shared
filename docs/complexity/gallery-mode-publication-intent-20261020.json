@@ -1,0 +1,182 @@
+{
+  "schema": "callable-review-v1",
+  "repository": "Multitool.Shared",
+  "createdUtc": "2026-10-20T05:26:06.905259+00:00",
+  "sourceCheckpoint": "599d01c5ff031d5fdae8afb7d80564aa91ddcc0f",
+  "scope": "Only the pending publication-intent follow-up: two changed enclosing methods, the changed lexical finally region and one new fixture lambda.",
+  "status": "SOURCE-ONLY / UNBUILT / UNEXECUTED. No SDK, test, native, GUI, consumer adoption or runtime acceptance claim.",
+  "callableCount": 3,
+  "nestedRegionCount": 1,
+  "methodology": {
+    "ranges": "Zero-based raw UTF-8 byte offsets and lengths, without newline normalization; declaration/lambda/finally keyword through closing brace. Body ranges include braces. Line numbers are 1-based. Lexical finally region is separately reviewed and is not counted as a callable.",
+    "qualification": "Constant additional runtime bookkeeping only. All original fixture assertions and 1-DIP checks and actual11 0.1-percent tolerance remain. This review does not establish the cause or repair of the retained AWE 4-pass/1-fail/6-unreached result."
+  },
+  "inputs": {
+    "N/R": "Source rows / realized containers; existing fixture N=240 initially.",
+    "V/D": "Native template nodes visited / recursive lookup depth.",
+    "T_publication/S_publication": "Borrowed synchronous publication time / peak temporary storage, including its notifications.",
+    "E_native/E_trace": "Existing native/event operations / bounded opt-in trace and externally drained stderr cost.",
+    "T_filter/S_filter": "Existing filter construction and projection helper time / storage; no new bound is asserted for those unchanged helpers.",
+    "K/T_step/S_step": "Fixed number of authored fixture actions / existing action-helper and callback time / peak temporary storage, including projection replacement and native layout.",
+    "P/T_observe/S_observe": "Actual asynchronous observation count / observation-helper time / peak storage, including receipt I/O and external scheduling.",
+    "E_subscribers/S_subscribers/S_native": "Additional synchronous collection subscriber time / temporary storage and native temporary storage."
+  },
+  "sourceFiles": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.xaml.cs",
+      "sourceSha256": "da863b6e07f999a4b3a1cf4f918bd4db62c3515a472729698dcb599f6fa68bc1",
+      "byteLength": 72501
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.ScrollTrace.cs",
+      "sourceSha256": "7b14ee03c0bebc562d64347bdffe2689d1b5b077d4ac0fed1bdff7cd0c1d843d",
+      "byteLength": 7860
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/GalleryContextProbeWindow.cs",
+      "sourceSha256": "052f39b20ba453ff1201d97e64581cb417e515fadca7c31391e4070a9a729fe5",
+      "byteLength": 84849
+    }
+  ],
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.xaml.cs",
+      "kind": "method",
+      "line": 1220,
+      "endLine": 1266,
+      "sourceSha256": "da863b6e07f999a4b3a1cf4f918bd4db62c3515a472729698dcb599f6fa68bc1",
+      "callableByteOffset": 63625,
+      "callableByteLength": 2154,
+      "callableSha256": "dd5270ad2b1bca0ba4a7c1934f91c977bf29e972655ba57bc9bfe940ff064c7c",
+      "bodyByteOffset": 63683,
+      "bodyByteLength": 2096,
+      "bodySha256": "4b157e79ff7376f847d33b531599bacb574909ee0593d689dfe5cc90224760d2",
+      "callable": "PublishPreservingView",
+      "time": "O(V + T_publication + E_native + E_trace)",
+      "auxiliarySpace": "O(D + S_publication)",
+      "analysis": "Added pending-presence, ownership and nullable viewport snapshots are O(1) time/space. Existing host searches, borrowed publication and restoration operations retain their costs. Revision/mode/host guards, original-exception preservation and input/source/unload cancellation remain authoritative."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.xaml.cs",
+      "kind": "finally-block",
+      "line": 1249,
+      "endLine": 1265,
+      "sourceSha256": "da863b6e07f999a4b3a1cf4f918bd4db62c3515a472729698dcb599f6fa68bc1",
+      "callableByteOffset": 64980,
+      "callableByteLength": 793,
+      "callableSha256": "67e4d333f8b616cb4cc7c3779ac9ff1194cef8ac8595a79731eb82d93ec155a6",
+      "bodyByteOffset": 64996,
+      "bodyByteLength": 777,
+      "bodySha256": "0820b9b095dc29f36670a323ed7f4b655b66a25353195fd81c18441165f29c61",
+      "callable": "PublishPreservingView.finally",
+      "time": "O(V + E_native + E_trace)",
+      "auxiliarySpace": "O(D)",
+      "analysis": "Changed lexical finally region, not a callable or callback. The ownership assignment is O(1). Existing conditional host lookup, observer scheduling and trace remain; no publication callback is invoked here."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/GalleryContextProbeWindow.cs",
+      "kind": "method",
+      "line": 359,
+      "endLine": 477,
+      "sourceSha256": "052f39b20ba453ff1201d97e64581cb417e515fadca7c31391e4070a9a729fe5",
+      "callableByteOffset": 19714,
+      "callableByteLength": 6692,
+      "callableSha256": "3548bb83a62e52bcaff602af938dbe0fed5e1dfe2d24dc24da84e4d1ba14cfcf",
+      "bodyByteOffset": 19770,
+      "bodyByteLength": 6636,
+      "bodySha256": "0e2e5abdb9f11f3e80f362e69219eb1bddc9a30428a1c12668211c8f48d6d051",
+      "callable": "RunPublicationScrollCasesAsync",
+      "time": "O(N + T_filter + K*T_step + P*T_observe)",
+      "auxiliarySpace": "O(N + S_filter + S_step + S_observe)",
+      "analysis": "K is a fixed authored sequence, not a new N-dependent loop. Three new observations compose pending mode returns/reset with publication. Existing replace callback executes twice more. Source creation, projection/filtering, notifications, mode layout, receipt I/O and asynchronous observation helpers remain explicit costs; deadlines do not bound synchronous native stalls. The added structural Add is outside the new lambda: amortized O(1), worst O(N) backing growth, plus notification costs."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/GalleryContextProbeWindow.cs",
+      "kind": "lambda",
+      "line": 460,
+      "endLine": 464,
+      "sourceSha256": "052f39b20ba453ff1201d97e64581cb417e515fadca7c31391e4070a9a729fe5",
+      "callableByteOffset": 25648,
+      "callableByteLength": 197,
+      "callableSha256": "7ec04b00556b912ead9057d6e09f981d28fefe1814707d94e000afebacec0a44",
+      "bodyByteOffset": 25666,
+      "bodyByteLength": 179,
+      "bodySha256": "a9dc849b9336ce83d852ab181f6599053fb082d50243669854ef51a326437cd3",
+      "callable": "RunPublicationScrollCasesAsync.resetPublicationLambda",
+      "time": "O(N + R + E_subscribers + E_native)",
+      "auxiliarySpace": "O(R + S_subscribers + S_native)",
+      "analysis": "Own body reads index zero, allocates one wrapper and copies two references in O(1). ObservableCollection indexed replacement synchronously invokes subscribers. Existing gallery OnItemsChanged scans N source items and snapshots/scans R realized containers for this single replacement, expected O(N+R) time and O(R) temporary space. Remaining subscribers/native costs are external. Following Add is not in this byte range."
+    }
+  ],
+  "priorCoverageReuse": {
+    "review": "gallery-mode-extent-restoration-20261019.json",
+    "reviewFileSha256": "935f960f3c7f5646b2f5d7048fa4d6ff0961ebcdcd4f377d0fb569232b87e6b0",
+    "policy": "Reuse only exact prior body bytes. For each index below, use that prior review entry path, bodyByteLength and bodySha256 with currentBodyByteOffset and the current sourceFiles hash. Every such body slice was rehashed and matched. Historical whole-file hashes are not relabeled as current. PublishPreservingView is replaced by the fresh review above; unchanged nested fixture lambdas are not relabeled as new bodies.",
+    "verifiedUnchangedBodies": [
+      {
+        "priorReviewIndex": 0,
+        "currentBodyByteOffset": 16095
+      },
+      {
+        "priorReviewIndex": 1,
+        "currentBodyByteOffset": 16816
+      },
+      {
+        "priorReviewIndex": 2,
+        "currentBodyByteOffset": 17772
+      },
+      {
+        "priorReviewIndex": 3,
+        "currentBodyByteOffset": 24577
+      },
+      {
+        "priorReviewIndex": 4,
+        "currentBodyByteOffset": 26260
+      },
+      {
+        "priorReviewIndex": 5,
+        "currentBodyByteOffset": 50694
+      },
+      {
+        "priorReviewIndex": 6,
+        "currentBodyByteOffset": 51514
+      },
+      {
+        "priorReviewIndex": 7,
+        "currentBodyByteOffset": 60767
+      },
+      {
+        "priorReviewIndex": 9,
+        "currentBodyByteOffset": 66142
+      },
+      {
+        "priorReviewIndex": 10,
+        "currentBodyByteOffset": 67332
+      },
+      {
+        "priorReviewIndex": 11,
+        "currentBodyByteOffset": 67847
+      },
+      {
+        "priorReviewIndex": 12,
+        "currentBodyByteOffset": 68802
+      },
+      {
+        "priorReviewIndex": 13,
+        "currentBodyByteOffset": 69330
+      },
+      {
+        "priorReviewIndex": 14,
+        "currentBodyByteOffset": 71656
+      },
+      {
+        "priorReviewIndex": 15,
+        "currentBodyByteOffset": 4481
+      },
+      {
+        "priorReviewIndex": 16,
+        "currentBodyByteOffset": 10151
+      }
+    ]
+  }
+}

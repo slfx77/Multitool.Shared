@@ -1,0 +1,313 @@
+{
+  "schema": "granny2-candidate-animation-validation-v1",
+  "date": "2026-10-01",
+  "implementationCommit": "66f9a9ddc507efbe14873de1a6994a8b8b403bc3",
+  "verifiedCommit": "7273ab4ff930dd91d4ea186d91d8a924d3b4ce7e",
+  "scope": "Original native clip/track clocks and flag-dispatched samples flow into the existing two-TRS factorizer and shared encoded helper channels. Candidates retain explicit absent source-local evidence; full animated writer admission remains unchanged.",
+  "build": {
+    "profile": "Full",
+    "isolated": true,
+    "minFreeGiB": 4,
+    "warnings": [
+      201,
+      254
+    ],
+    "errors": [
+      0,
+      0
+    ],
+    "newDiagnostics": [],
+    "sourceUnchanged": true,
+    "stages": [
+      {
+        "project": "src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj",
+        "status": "completed",
+        "startedUtc": "2026-10-01T22:12:00.3226262Z",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-01T22:12:38.8900201Z"
+      },
+      {
+        "project": "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+        "status": "completed",
+        "startedUtc": "2026-10-01T22:12:38.8909503Z",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-01T22:13:36.5741862Z"
+      },
+      {
+        "name": "tests",
+        "status": "completed",
+        "started": true,
+        "admittedFreeGiB": 6.9060516357421875,
+        "exitCode": 0
+      }
+    ]
+  },
+  "tests": {
+    "total": 122,
+    "succeeded": 122,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 19,
+    "samplingCases": 14,
+    "factorAndAdmissionCases": 5,
+    "evidence": [
+      "Exact native matrix bits across PC24/PC53, flags, selector successors, nested rounded clocks and reversed/wrapped cycles.",
+      "Candidate private ownership and finite bounded keys/visits, complete-window refusal, invalid source/clock input and cancellation.",
+      "Actual saved GLB helper playback matches native samples at retained keys; this is not a continuous geometry or GPU certificate.",
+      "Legacy qualified factorization, destination, hierarchy, singleton and source-metadata behavior remains covered."
+    ]
+  },
+  "payload": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "847530CE6D143BA321D2216479422E4362585971557BAF1F48364EC9174A0114",
+      "version": "0.1.0-preview.20260910.1+7273ab4ff930dd91d4ea186d91d8a924d3b4ce7e"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+      "sha256": "508FB2EF3B2DA0F1ABA8FF4CD50EF56AD1FF36181AD8F46A7AADC1329419A4F9",
+      "version": "0.1.0-preview.20260910.1+7273ab4ff930dd91d4ea186d91d8a924d3b4ce7e"
+    }
+  ],
+  "retainedCore": {
+    "sourceCommit": "f9eb86ccbb20dffbcef3430f1e785fb000e51b26",
+    "sha256": "EAEAF9B1CE35046F7EAD5A67DD4EF2F6D40999E92A9E8E741BF1C021DE10C501",
+    "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\NormalRange01\\result.json",
+    "receiptSha256": "84EE3898D471FE76DA3BC806BA3EFC7A1E274E7A08CB61541265931FDF712713"
+  },
+  "priorFailure": {
+    "run": "Granny2Candidate01",
+    "testsRan": false,
+    "cause": "One new test used nonexistent SceneMatrixInterpolation.Step; corrected to the existing ordinary LinearClamped value. An unnecessary iterator argument check introduced S4456 and was removed.",
+    "libraryWarnings": 202,
+    "testCompileErrors": 1
+  },
+  "artifacts": [
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2Candidate01/executed-script.ps1",
+      "bytes": 6718,
+      "sha256": "5e151d1f2af250b532ed51019da5ee17b902b943d776195af9b08df88e92d484"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2Candidate01/log-retirement.json",
+      "bytes": 416,
+      "sha256": "22e96b9a3970cc8dae462b0b4c032db541f689c4b95901342573fe44b5bb9a56"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2Candidate01/result.json",
+      "bytes": 5578,
+      "sha256": "2e2e2456ed7e20464c91d8bc499d715e921c45b805c20e649f42ab05958e5fd8"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2Candidate01/stderr.txt",
+      "bytes": 97,
+      "sha256": "a610d0ada35b613ad69ff9f174e4d8b2500ae6bbb41559375407e8ee23493926"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2Candidate01/stdout.txt.gz",
+      "bytes": 15348,
+      "sha256": "1f7f572ecc005b5116fd17761bd79dcab0a875be0a73d3a3da9b6fef73b55437"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2Candidate02/log-retirement.json",
+      "bytes": 416,
+      "sha256": "24ffb127500c2e5170884ff81fdc1f23b8311d6ad73d45821766e0583ad0df46"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2Candidate02/result.json",
+      "bytes": 6274,
+      "sha256": "962152c1cc0c275f2c0131690d98e9a5d1ee660d7abfab13c78d83aae24a12ae"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2Candidate02/runner-retirement.json",
+      "bytes": 233,
+      "sha256": "81a19e3c16adfdbb5ebe7893e50d1b07b3690a19ae8ff29e4d76f67d4001ed13"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2Candidate02/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Granny2Candidate02/stdout.txt.gz",
+      "bytes": 15578,
+      "sha256": "3661b8a9a9c11efd81c4dc71891d231a1c452025a3b171dbebca69e1c2689e05"
+    }
+  ],
+  "scopedReview": {
+    "scope": "Candidate implementation, modified factor/source-evidence boundaries and new tests; not repository-wide review completion.",
+    "files": [
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAnimatedAffineConversion.cs",
+        "gitBlobSha256": "6697c64641328eb10f3f5a7292b94c68fd4c2655f9d35ca87b3c977287b10a35",
+        "workingFileSha256": "6697c64641328eb10f3f5a7292b94c68fd4c2655f9d35ca87b3c977287b10a35"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAnimatedAffineInput.cs",
+        "gitBlobSha256": "c6125bb00aa49452bdc31a11da00cbddd5334a7cfdbd317f21bf209150af4c84",
+        "workingFileSha256": "c6125bb00aa49452bdc31a11da00cbddd5334a7cfdbd317f21bf209150af4c84"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAnimatedAffineInputSegment.cs",
+        "gitBlobSha256": "9d9c764dd4791aa0bbc07e80e67f5563e3699c7451cfa1277b5eb6a4a859fb78",
+        "workingFileSha256": "9d9c764dd4791aa0bbc07e80e67f5563e3699c7451cfa1277b5eb6a4a859fb78"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAnimatedAffineOrigin.cs",
+        "gitBlobSha256": "07634cb27128b3639f2b6b650ae28e5b86d6099017ea31fbeb396907db490973",
+        "workingFileSha256": "07634cb27128b3639f2b6b650ae28e5b86d6099017ea31fbeb396907db490973"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAnimatedAffineResult.cs",
+        "gitBlobSha256": "3472a8acde710a6a0a250a7f6b8805020bf9886f30b2aac9dd44e99d2101e0a8",
+        "workingFileSha256": "3472a8acde710a6a0a250a7f6b8805020bf9886f30b2aac9dd44e99d2101e0a8"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAnimatedAffineSegment.cs",
+        "gitBlobSha256": "509b663b67c94fefd90a665385e28924613806f2ad44cbac80333538be25dc2d",
+        "workingFileSha256": "509b663b67c94fefd90a665385e28924613806f2ad44cbac80333538be25dc2d"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationInput.cs",
+        "gitBlobSha256": "8452d05a4e650188d5cb75c1f6ffce430d42d0b0ecb2aa309d7dd5f164a015ce",
+        "workingFileSha256": "8452d05a4e650188d5cb75c1f6ffce430d42d0b0ecb2aa309d7dd5f164a015ce"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtFidelity.cs",
+        "gitBlobSha256": "8ce57cc0bb6cb808867bf5fdf85b65977621ea49b83280584d9cba13a6fede40",
+        "workingFileSha256": "8ce57cc0bb6cb808867bf5fdf85b65977621ea49b83280584d9cba13a6fede40"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtTrack.cs",
+        "gitBlobSha256": "56519eef49321e8b84da087fb54b8cff77ddf28823552e2064ce7d1eb5f05bab",
+        "workingFileSha256": "56519eef49321e8b84da087fb54b8cff77ddf28823552e2064ce7d1eb5f05bab"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfSingletonMatrixMetadata.cs",
+        "gitBlobSha256": "aa7b116fadbfcdc4d3a351ff6d522cbd8dec229b7781dc4e3643e79aac20231a",
+        "workingFileSha256": "aa7b116fadbfcdc4d3a351ff6d522cbd8dec229b7781dc4e3643e79aac20231a"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfTrsDestinationCertificate.cs",
+        "gitBlobSha256": "723b4ba5a5405c1fc7efcedf51fde9197dcf3f8b690bc8333e7a6d035a5df0b4",
+        "workingFileSha256": "723b4ba5a5405c1fc7efcedf51fde9197dcf3f8b690bc8333e7a6d035a5df0b4"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2AnimationInputTests.cs",
+        "gitBlobSha256": "ca92a30761c1de465b67a853dcb5c91572c53e6c131af08b67a5a2300c85fc6c",
+        "workingFileSha256": "ca92a30761c1de465b67a853dcb5c91572c53e6c131af08b67a5a2300c85fc6c"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2CandidateFactorTests.cs",
+        "gitBlobSha256": "d76412b251ff927d37ed2fb13a898c5a362482fa9255256591daf2da963645b5",
+        "workingFileSha256": "d76412b251ff927d37ed2fb13a898c5a362482fa9255256591daf2da963645b5"
+      }
+    ],
+    "inputVariables": "C clip channels; N source controls per channel; W selector/clock windows; K retained/derived keys; S input/output segments; A bounded factorization attempts; T source tracks; B retained numeric/text/output bytes.",
+    "rows": [
+      {
+        "callables": [
+          "ModelGltfAnimatedAffineInput constructors (all three)",
+          "ModelGltfAnimatedAffineInput.Unchanged",
+          "ModelGltfAnimatedAffineInput explicit source/evidence/error getters",
+          "ModelGltfAnimatedAffineInput.RequireSourceEvidence"
+        ],
+        "time": "Candidate constructor O(K); Unchanged O(S); qualified constructor and getters O(1); singleton constructor O(1).",
+        "auxiliarySpace": "Candidate O(K), including copied 17 scalar lanes per key and segment owners; Unchanged O(S); other callables O(1).",
+        "externalCosts": "Immutable original source controls are retained; constructor copying observes cancellation per key and segment."
+      },
+      {
+        "callables": [
+          "ModelGltfAnimatedAffineInputSegment constructor, explicit getters and Require",
+          "ModelGltfAnimatedAffineSegment constructor, explicit getters and Require"
+        ],
+        "time": "O(1)",
+        "auxiliarySpace": "O(1)",
+        "externalCosts": "Fixed-size factor envelopes are ownership-transferred and wrapped; nullable source fields preserve absent evidence. Qualified combined bounds use existing interval scalar arithmetic."
+      },
+      {
+        "callables": [
+          "ModelGltfAnimatedAffineConversion.Lower (both overloads)",
+          "ModelGltfAnimatedAffineConversion.Point",
+          "ModelGltfAnimatedAffineConversion.Reference",
+          "ModelGltfAnimatedAffineConversion.PointBound",
+          "ModelGltfAnimatedAffineConversion.InputBytes",
+          "ModelGltfAnimatedAffineConversion.CurveBytes",
+          "ModelGltfAnimatedAffineConversion.CheckBudget"
+        ],
+        "time": "Lower O(S + A + K), including existing fixed-dimension factorization/certificate calls; InputBytes O(S); Point/Reference/PointBound/CurveBytes/CheckBudget O(1).",
+        "auxiliarySpace": "Lower O(K + S + pending intervals); remaining helper work O(1).",
+        "externalCosts": "Existing two-TRS factorization/alignment and numerical certificates; at most 131,072 attempts, 65,536 keys and 128 MiB admission. Native source error is not inferred from chord-factor accuracy."
+      },
+      {
+        "callables": [
+          "ModelGltfGranny2AnimationInput.Prepare",
+          "ModelGltfGranny2AnimationInput.Preflight",
+          "ModelGltfGranny2AnimationInput.Bytes",
+          "ModelGltfGranny2AnimationInput.Add"
+        ],
+        "time": "Prepare O(C + W log N + K log K + K log N), plus bounded existing clock-window/partition work; Preflight O(C), Bytes O(1), Add O(log K).",
+        "auxiliarySpace": "Prepare O(W + K) with complete raw controls charged; other helpers O(1).",
+        "externalCosts": "Exact nested clock mapping, native selector partitions and SampleFrame.ComposeWorld(identity); no matrix inversion or native-to-chord certificate. W and K at most 65,536; C at most 1,048,576."
+      },
+      {
+        "callables": [
+          "ModelGltfGrannySrtTrack constructors (both)",
+          "ModelGltfGrannySrtTrack.HasSourceEvidence getter",
+          "ModelGltfGrannySrtTrack.Destination getter"
+        ],
+        "time": "O(1)",
+        "auxiliarySpace": "O(1)",
+        "externalCosts": "Identity checks and direct factor ownership; candidates cannot expose a fabricated source-qualified destination."
+      },
+      {
+        "callables": [
+          "ModelGltfTrsDestinationCertificate.Analyze",
+          "ModelGltfTrsDestinationCertificate.AnalyzeWindow",
+          "ModelGltfGrannySrtFidelity.Rows",
+          "ModelGltfSingletonMatrixMetadata.Apply (including origin-filter lambda)"
+        ],
+        "time": "New guards/filter O(1) per input/track; existing Analyze O(K), AnalyzeWindow O(log K + intersecting intervals), fidelity O(S + rows), metadata O(C + T + B).",
+        "auxiliarySpace": "Guards O(1); existing result/fidelity ownership and O(T + B) metadata allocation.",
+        "externalCosts": "Existing local source certification and source-only JSON/accessor encoding remain limited to qualified origins; actual raw writer admission stays closed."
+      },
+      {
+        "callables": [
+          "ModelGltfGranny2AnimationInputTests: eight tests, Source and AssertSamples; assertion lambdas and five fixed field initializers",
+          "ModelGltfGranny2CandidateFactorTests: five tests, RawTrack, SampleValues, CandidatePlan, Document, AssertMatrixClose and DeleteTestDirectory; assertion/projection lambdas and fixed field initializers"
+        ],
+        "time": "Fixed synthetic cases plus O(K log K) bounded union-ceiling checks and existing GLB preparation/readback; matrix comparison O(K) with 16 fixed lanes.",
+        "auxiliarySpace": "O(K + W + B) for bounded fixtures; saved GLB and temporary directories removed in finally.",
+        "externalCosts": "xUnit, original managed native evaluation, SharpGLTF builder/export/readback and filesystem I/O. No fresh engine DLL/GPU/pixel measurement."
+      }
+    ],
+    "generated": "Enum storage, auto-property accessors, record equality/copy machinery and async/iterator state machines are generated. Handwritten constructors, explicit getters, helper bodies and test lambdas are covered above.",
+    "assumptions": [
+      "Caller collections remain stable during construction; published candidate arrays are private immutable copies.",
+      "The factorizer certifies its retained chord only; native source error and interior definedness remain independent.",
+      "Legacy certification guards execute before candidate source/error getters. Missing evidence never becomes a zero error.",
+      "Source-bound writer plans must preserve full clip identity and retained ownership when this candidate path is integrated."
+    ],
+    "hashInvalidation": "Any change to a listed file hash invalidates this scoped review.",
+    "status": "Reviewed; Full builds and 122 affected cases pass, no new diagnostics."
+  },
+  "storage": {
+    "retainedRunBytes": 50658,
+    "compressedLogOriginalBytes": 584226,
+    "compressedLogRetainedBytes": 30926,
+    "duplicateRunnerRemovedBytes": 6718,
+    "existingBuildTreesReused": true,
+    "temporaryFixtureDirectoriesRemaining": 0,
+    "manualPayloadCopies": 0,
+    "newCheckouts": 0,
+    "backupGenerations": 0,
+    "blockedDirectoryCleanupRetried": false
+  },
+  "remaining": [
+    "Integrate candidate plans with all clips, raw metadata and bounded outer native-key refinement.",
+    "Compare complete source worlds/palettes, positions and raw forward normals with actual prepared/written animation across common time cells.",
+    "Generalize existing static geometry visitation without creating a duplicate exporter.",
+    "Independent Blender destination proof/writer integration; consumer adoption and actual fixture/render/release acceptance."
+  ],
+  "consumerPinsChanged": false
+}

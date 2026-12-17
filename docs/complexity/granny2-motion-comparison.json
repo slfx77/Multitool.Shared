@@ -1,0 +1,543 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Granny 2 same-time source/written motion comparison: every new authored callable and every modified callable body in this component's 23 runtime/test files. Existing unchanged bodies retain their earlier inventories; compiler-generated automatic accessors and lambda bodies within reviewed methods are not separate declarations here.",
+  "hashDefinition": "Exact full-file SHA-256 binds each listed callable group to the reviewed source. Any later file change invalidates its rows until refreshed.",
+  "validationStatus": "Coordinating-session final corrected-source validation: Full build passed with 713 aggregate warnings, 0 errors and no changed-file diagnostics; all 130 focused Core cases passed in 3.731 seconds. These hashes cover the 23 source2 snapshot files. Actual AWE consumer animation comparison remains pending; no conversion pass is claimed.",
+  "storageSummary": "Complete optional source and written motion retains O(N+J+F) certificates over exactly three phases. Source/hierarchy/palette admission uses the existing 128 MiB limit; local/vertex primitives use fixed-size scratch. No caps or tolerances are raised. Existing complete range proof storage is separate and remains required.",
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2CurveTaylor.cs",
+      "sourceSha256": "fbc32158f7d96c82a9bd1bbd998fc2c1e7b34ee0333f91320c688f2e90cb19e8",
+      "callables": [
+        "Enclose",
+        "EncloseAdmitted"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(log K) for stable-selector lookup and constant-size curve graph; Enclose additionally executes the existing original defined-domain admission.",
+      "auxiliarySpace": "O(1): at most four component certificates and three gathered controls.",
+      "assumptionsAndExternalCosts": "The exact source document/window must already have completed original finite-domain admission. Optional Taylor references use the same stored output seconds; separate runtime-error terms retain original arithmetic. Callback, cancellation and marked resource failures remain observable. No clips, source slots, tolerances or caps are relaxed. EncloseAdmitted borrows that exact premise; it still checks selector identity and finite optional graph results.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtTaylor.cs",
+      "sourceSha256": "9bf4a202b0affc32d4030c2d19a3d4223fcb52a668e63463b250ed36042fe400",
+      "callables": [
+        "EncloseAdmitted"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(log K) across at most five fixed-width native curves; original domain admission is no longer repeated.",
+      "auxiliarySpace": "O(1) fixed translation, quaternion, scale and normalization scratch.",
+      "assumptionsAndExternalCosts": "The exact source document/window must already have completed original finite-domain admission. Optional Taylor references use the same stored output seconds; separate runtime-error terms retain original arithmetic. Callback, cancellation and marked resource failures remain observable. No clips, source slots, tolerances or caps are relaxed. Stable quaternion contribution signs and one finalization branch are necessary for derivatives.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinPosition.cs",
+      "sourceSha256": "78cdc4e13f5bd0e4ace247237a0e53368c32186425075152d02e2d3481f78a2d",
+      "callables": [
+        "DestinationErrors",
+        "EncloseDestination"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(1) per vertex: exactly four complete ordered slots, two destination groupings and three result axes.",
+      "auxiliarySpace": "O(1) fixed stack scratch and fixed-size result array.",
+      "assumptionsAndExternalCosts": "The exact source document/window must already have completed original finite-domain admission. Optional Taylor references use the same stored output seconds; separate runtime-error terms retain original arithmetic. Callback, cancellation and marked resource failures remain observable. No clips, source slots, tolerances or caps are relaxed. Both destination groupings retain existing Float32/FMA/DAZ/FTZ allowances. Palette lookup and arithmetic helpers are constant-size; no track scan occurs.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDestinationNode.cs",
+      "sourceSha256": "710b36aa92f453670df1e4d72ad70bdc373b907d0c58e31f63cbcf2a91a295e4",
+      "callables": [
+        "SceneHierarchyDestinationNode(parentIndex,destinationFactors)",
+        "SceneHierarchyDestinationNode(parentIndex,destinationFactors,motion)"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(Fnode) to validate and copy factor/motion references; Fnode is bounded by sixteen.",
+      "auxiliarySpace": "O(Fnode) retained references; no factor payload cloning.",
+      "assumptionsAndExternalCosts": "Caller retains exact factor-to-motion correspondence and prior local-domain admission. Constructor validates count and null identities; hierarchy validation remains external.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsRotationBounds.cs",
+      "sourceSha256": "b9f95e8b2c4a6f325c40874f17a915438648dfff57970fc0f893a41b23818b84",
+      "callables": [
+        "SanitizedError"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(1) fixed scalar interval arithmetic.",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Retains the pinned SharpGLTF normalization/sanitation branch error from a positive admitted norm floor; interval square roots and runtime arithmetic are constant-size external primitives.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsVectorBounds.cs",
+      "sourceSha256": "ed7f0f50f706abe2d755ea65397437147bf20a24b989fdd6e94d2bcb1a11852b",
+      "callables": [
+        "DestinationError"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(1) fixed weighted/difference-form Lerp allowance.",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Stored finite endpoints and admitted fraction error are caller premises. The factorization preserves both original destination schedules.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseTaylor.cs",
+      "sourceSha256": "06ea3fe8921d09db7f7fee657d579a34dd0ca0de272f8fff7f50b6735c15babd",
+      "callables": [
+        "SceneSourcePoseTaylor"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(N+J+skin count), including zero-initialized result arrays and original skin offsets.",
+      "auxiliarySpace": "O(N+J) exclusively owned retained arrays for full/start/end; exact Source is borrowed.",
+      "assumptionsAndExternalCosts": "The exact source document/window must already have completed original finite-domain admission. Optional Taylor references use the same stored output seconds; separate runtime-error terms retain original arithmetic. Callback, cancellation and marked resource failures remain observable. No clips, source slots, tolerances or caps are relaxed. Constructor is private and follows work and 128 MiB peak-storage admission.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseTaylor.cs",
+      "sourceSha256": "06ea3fe8921d09db7f7fee657d579a34dd0ca0de272f8fff7f50b6735c15babd",
+      "callables": [
+        "World",
+        "Skin",
+        "TryCreate.Charge",
+        "ComposeSkin",
+        "Product",
+        "CopyMatrix",
+        "CopyFrame",
+        "ValidatePhase"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(1) per query, budget debit, fixed matrix composition or copy.",
+      "auxiliarySpace": "O(1): sixteen-lane spans or fixed 4x4 temporary arrays; accessors expose no mutable array.",
+      "assumptionsAndExternalCosts": "The exact source document/window must already have completed original finite-domain admission. Optional Taylor references use the same stored output seconds; separate runtime-error terms retain original arithmetic. Callback, cancellation and marked resource failures remain observable. No clips, source slots, tolerances or caps are relaxed. Charge invokes the caller's external accounting once and retains its original failure identity. One ComposeSkin entry uses current native flags/precision or the original ordinary/identity bind policy.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseTaylor.cs",
+      "sourceSha256": "06ea3fe8921d09db7f7fee657d579a34dd0ca0de272f8fff7f50b6735c15babd",
+      "callables": [
+        "TryCreate"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(N+J+T log K), with three fixed phases, one qualification pass and iterative parent traversal.",
+      "auxiliarySpace": "O(N+J) retained and working storage, checked against 128 MiB before proportional arrays.",
+      "assumptionsAndExternalCosts": "The exact source document/window must already have completed original finite-domain admission. Optional Taylor references use the same stored output seconds; separate runtime-error terms retain original arithmetic. Callback, cancellation and marked resource failures remain observable. No clips, source slots, tolerances or caps are relaxed. Original source admission is not repeated. Exact source phase constants and reused scratch avoid per-time history. Current source reserves 65,536 bytes for simultaneous fixed curve/pose/matrix scratch; all graph/identity work is charged before its block.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseTaylor.cs",
+      "sourceSha256": "06ea3fe8921d09db7f7fee657d579a34dd0ca0de272f8fff7f50b6735c15babd",
+      "callables": [
+        "SupportsClip"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(T) metadata qualification with no source samples.",
+      "auxiliarySpace": "O(1), excluding callback cost.",
+      "assumptionsAndExternalCosts": "The exact source document/window must already have completed original finite-domain admission. Optional Taylor references use the same stored output seconds; separate runtime-error terms retain original arithmetic. Callback, cancellation and marked resource failures remain observable. No clips, source slots, tolerances or caps are relaxed. Non-null clip/track clocks, ordinary driven channels and transform bases remain unavailable.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseTaylor.cs",
+      "sourceSha256": "06ea3fe8921d09db7f7fee657d579a34dd0ca0de272f8fff7f50b6735c15babd",
+      "callables": [
+        "PrepareLocals"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(N+T log K) per phase; static nodes copy original stored local/frame values.",
+      "auxiliarySpace": "O(1) incremental scratch over the preallocated O(N) local/frame arrays.",
+      "assumptionsAndExternalCosts": "The exact source document/window must already have completed original finite-domain admission. Optional Taylor references use the same stored output seconds; separate runtime-error terms retain original arithmetic. Callback, cancellation and marked resource failures remain observable. No clips, source slots, tolerances or caps are relaxed.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseTaylor.cs",
+      "sourceSha256": "06ea3fe8921d09db7f7fee657d579a34dd0ca0de272f8fff7f50b6735c15babd",
+      "callables": [
+        "ComposeWorlds"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(N) per phase: every validated parent edge and node is visited once.",
+      "auxiliarySpace": "O(N) preallocated state/path scratch; fixed matrix scratch per visited node.",
+      "assumptionsAndExternalCosts": "The exact source document/window must already have completed original finite-domain admission. Optional Taylor references use the same stored output seconds; separate runtime-error terms retain original arithmetic. Callback, cancellation and marked resource failures remain observable. No clips, source slots, tolerances or caps are relaxed. Rigid attachments use the parent's original palette before descendants; native root dispatch still executes against identity.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseTaylor.cs",
+      "sourceSha256": "06ea3fe8921d09db7f7fee657d579a34dd0ca0de272f8fff7f50b6735c15babd",
+      "callables": [
+        "ComposeSkins"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(J) per phase, preserving every original joint ordinal.",
+      "auxiliarySpace": "O(1) incremental scratch over O(J) preallocated results.",
+      "assumptionsAndExternalCosts": "The exact source document/window must already have completed original finite-domain admission. Optional Taylor references use the same stored output seconds; separate runtime-error terms retain original arithmetic. Callback, cancellation and marked resource failures remain observable. No clips, source slots, tolerances or caps are relaxed.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2MotionComparison.cs",
+      "sourceSha256": "e3448f08620d7f13062264c3532c74153052e5cac8d599c1db72255ea71774c6",
+      "callables": [
+        "SceneGranny2MotionComparison",
+        "TryCreate.Charge"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(1) ownership transfer or budget debit.",
+      "auxiliarySpace": "O(1) object fields; previously allocated arrays are transferred, not copied.",
+      "assumptionsAndExternalCosts": "The exact source document/window must already have completed original finite-domain admission. Optional Taylor references use the same stored output seconds; separate runtime-error terms retain original arithmetic. Callback, cancellation and marked resource failures remain observable. No clips, source slots, tolerances or caps are relaxed. Charge invokes caller accounting externally and never rolls back spent work.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2MotionComparison.cs",
+      "sourceSha256": "e3448f08620d7f13062264c3532c74153052e5cac8d599c1db72255ea71774c6",
+      "callables": [
+        "TryCreate"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(N+J+T log K+F), with expected O(1) integer dictionary operations; worst-case hash collisions add dictionary lookup cost.",
+      "auxiliarySpace": "O(N+J+F) retained worlds/source graphs and bounded traversal scratch, with 128 MiB admission.",
+      "assumptionsAndExternalCosts": "The exact source document/window must already have completed original finite-domain admission. Optional Taylor references use the same stored output seconds; separate runtime-error terms retain original arithmetic. Callback, cancellation and marked resource failures remain observable. No clips, source slots, tolerances or caps are relaxed. Full/start/end destination factors must match the exact source interval. Previously prepared local motion payloads are borrowed. Aggregate source/destination admission includes the source owner's 65,536-byte fixed scratch reserve.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2MotionComparison.cs",
+      "sourceSha256": "e3448f08620d7f13062264c3532c74153052e5cac8d599c1db72255ea71774c6",
+      "callables": [
+        "Compose"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(N+F): each compact parent and every child-to-parent helper factor executes once per phase.",
+      "auxiliarySpace": "O(N) phase worlds, state and traversal path, plus fixed matrix scratch.",
+      "assumptionsAndExternalCosts": "The exact source document/window must already have completed original finite-domain admission. Optional Taylor references use the same stored output seconds; separate runtime-error terms retain original arithmetic. Callback, cancellation and marked resource failures remain observable. No clips, source slots, tolerances or caps are relaxed. Original coordinate output root is applied once. Parent cycles/invalid indices remain errors.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2MotionComparison.cs",
+      "sourceSha256": "e3448f08620d7f13062264c3532c74153052e5cac8d599c1db72255ea71774c6",
+      "callables": [
+        "TryPrepareSkin"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(J) per skin, with expected O(1) original-node dictionary lookup.",
+      "auxiliarySpace": "O(J) retained source/written palette phases and constant per-joint scratch, admitted against remaining 128 MiB storage.",
+      "assumptionsAndExternalCosts": "The exact source document/window must already have completed original finite-domain admission. Optional Taylor references use the same stored output seconds; separate runtime-error terms retain original arithmetic. Callback, cancellation and marked resource failures remain observable. No clips, source slots, tolerances or caps are relaxed. Actual written inverse binds and exact joint order remain explicit. Owner preparation charges three phase visits per joint; source and destination arithmetic remain separate.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinMotion.cs",
+      "sourceSha256": "7c52fefc660af955ba70d24506036494b898442375227b11d23d8ab07a70006d",
+      "callables": [
+        "SceneGranny2SkinMotion"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(1) ownership transfer.",
+      "auxiliarySpace": "O(1) owner fields; exclusively supplied O(J) palette arrays are retained.",
+      "assumptionsAndExternalCosts": "The exact source document/window must already have completed original finite-domain admission. Optional Taylor references use the same stored output seconds; separate runtime-error terms retain original arithmetic. Callback, cancellation and marked resource failures remain observable. No clips, source slots, tolerances or caps are relaxed.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinMotion.cs",
+      "sourceSha256": "7c52fefc660af955ba70d24506036494b898442375227b11d23d8ab07a70006d",
+      "callables": [
+        "Refine"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(1) per vertex: three phases, four ordered slots, two destination schedules and three axes.",
+      "auxiliarySpace": "O(1) stack scratch; no source resampling, track search or heap-sized geometry buffer.",
+      "assumptionsAndExternalCosts": "The exact source document/window must already have completed original finite-domain admission. Optional Taylor references use the same stored output seconds; separate runtime-error terms retain original arithmetic. Callback, cancellation and marked resource failures remain observable. No clips, source slots, tolerances or caps are relaxed. The prior complete Euclidean bound executes first. Endpoint residual plus h^2/8 curvature and independent runtime error supplies an additional complete bound. Unsupported optional arithmetic returns the original bound.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinTaylor.cs",
+      "sourceSha256": "d4f038c5b52f5e00f76f706e76b5e200ae235dd753db4c4fb44cf33cce517805",
+      "callables": [
+        "TransformPosition",
+        "Add",
+        "Multiply",
+        "Store"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(1): exactly four original byte-weight slots and three output axes.",
+      "auxiliarySpace": "O(1) fixed matrix/contribution/result spans.",
+      "assumptionsAndExternalCosts": "The exact source document/window must already have completed original finite-domain admission. Optional Taylor references use the same stored output seconds; separate runtime-error terms retain original arithmetic. Callback, cancellation and marked resource failures remain observable. No clips, source slots, tolerances or caps are relaxed. Stored reciprocal 0x3b808081, translation-first reduction, every zero/duplicate slot and separate Float32 stores remain executed. Palette validation only visits the four referenced sixteen-lane matrices.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsLocalMotion.cs",
+      "sourceSha256": "1b017d03fd734f6a9107d51af8a864ec2aaf15aa616896b4af43990243708fa3",
+      "callables": [
+        "SceneTrsLocalMotion",
+        "Phase",
+        "CreateConstant",
+        "ValidateWindow"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(1) ownership/query or sixteen-lane constant certificate construction.",
+      "auxiliarySpace": "O(1) fixed-size retained matrix arrays; constant phases share the same immutable array.",
+      "assumptionsAndExternalCosts": "A constant factory requires an actually time-independent completed image. Query retains full/start/end phase identity; no mutable ownership escapes.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsLocalMotion.cs",
+      "sourceSha256": "1b017d03fd734f6a9107d51af8a864ec2aaf15aa616896b4af43990243708fa3",
+      "callables": [
+        "TryCreate"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(log K) for at most three immutable previously admitted tracks and three fixed phases.",
+      "auxiliarySpace": "O(1) bounded channel/phase/matrix arrays.",
+      "assumptionsAndExternalCosts": "Prepared writer owns full key ordering, payload and original runtime-domain admission. Stable LINEAR/STEP branches and null clocks are required. No complete key revalidation occurs on each query.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsLocalTaylor.cs",
+      "sourceSha256": "418b852bcc7a8ec0db9a664141434addf5aca6f393a4e4cf9fa69e4e8e1d83d3",
+      "callables": [
+        "TrySelect"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(log K) using the existing upper-key binary search; metadata checks are constant.",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Caller supplies previously validated immutable tracks; at most 65,536 keys are qualified. Endpoint ownership crossings decline optional smooth evidence.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsLocalTaylor.cs",
+      "sourceSha256": "418b852bcc7a8ec0db9a664141434addf5aca6f393a4e4cf9fa69e4e8e1d83d3",
+      "callables": [
+        "Enclose",
+        "Rotation"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(log K) worst case because a held rotation invokes the existing binary-search sampler; otherwise O(1) on preselected branches.",
+      "auxiliarySpace": "O(1) fixed arrays/spans.",
+      "assumptionsAndExternalCosts": "Pinned written TRS reference retains actual Float32 dot, Acos and reciprocal-Sin constants, original sanitation errors, and separate runtime losses. Trigonometric and root evaluations are fixed-size external numeric operations.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsLocalTaylor.cs",
+      "sourceSha256": "418b852bcc7a8ec0db9a664141434addf5aca6f393a4e4cf9fa69e4e8e1d83d3",
+      "callables": [
+        "Vector",
+        "Amount",
+        "Sin",
+        "Cos",
+        "ReciprocalRoot",
+        "Matrix",
+        "WithoutError",
+        "Intersect"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(1) fixed vector/quaternion/matrix arithmetic on one selected branch.",
+      "auxiliarySpace": "O(1) fixed scalar and sixteen-lane matrix scratch.",
+      "assumptionsAndExternalCosts": "Reference derivatives describe smooth unrounded expressions; preexisting destination runtime-error certificates remain separate. Finite/branch qualification failures do not authorize output.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsLocals.cs",
+      "sourceSha256": "193dba3f2212bd8fbe8248c912a08a6a88b5bde478d23034afe103078213661b",
+      "callables": [
+        "VectorError"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(1) fixed arithmetic through the extracted Core helper.",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "This delegation preserves the original two Lerp schedules and fraction premises.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsRotation.cs",
+      "sourceSha256": "a00eaa35574a79f4cac44f2e1ae77bb3769e75579db2aa188d6817bfee8d2449",
+      "callables": [
+        "Linear(first,last,amount,fractionError,out sourceComponents,out destinationComponents)"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(1) on one admitted quaternion branch.",
+      "auxiliarySpace": "O(1) four-lane arrays and scalar intervals.",
+      "assumptionsAndExternalCosts": "The extracted sanitation helper preserves the original pinned runtime profile. Complete component/normalization admission remains in the existing linear quaternion proof.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfWrittenLocalBounds.cs",
+      "sourceSha256": "a21efaf43f0496971862e39026d91d61cc14523dd2f6a10f86775d5989dd5f6b",
+      "callables": [
+        "EncloseMotion"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(log K) for prepared animated channels; O(1) for a retained static local.",
+      "auxiliarySpace": "O(1) optional full/start/end matrices.",
+      "assumptionsAndExternalCosts": "The existing Prepare owner has already validated every immutable key, including distant keys. This optional query does not replace ordinary window enclosure.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfWrittenHierarchyBounds.cs",
+      "sourceSha256": "9add34945c0903bcbfbe8e766c713bc2f212c6b6a7dd540549d1d7ecdf73f21a",
+      "callables": [
+        "Enclose(first,last,token,includeMotion)"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(N+F+sum local window-enclosure costs) for original factor images, plus O(F log K) optional motion in the worst case.",
+      "auxiliarySpace": "O(N+F) result/grouping/optional motion arrays, plus the existing bounded per-local enclosure workspace.",
+      "assumptionsAndExternalCosts": "Prepared topology and immutable key owners are reused. Existing local window proof can partition W spans, with O(W log K) query time and O(W) scratch; optional motion adds no complete-key scan. Each factor chain is capped at sixteen. Optional three-phase local owners have a separate peak preflight before allocation; lack of storage leaves original range behavior available.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+      "sourceSha256": "d04607dcea6bd8f8dfcee625d40016d3c026126252cb48b705e91665267cc855",
+      "callables": [
+        "MeasureGeometry"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(N+F+J+P+V+T log K+R) expected, where R is the existing source/destination range, normal and geometry proof cost; new per-vertex motion is O(1).",
+      "auxiliarySpace": "O(N+J+F) additional retained/working motion owners; existing bounded caches and range proof scratch remain external.",
+      "assumptionsAndExternalCosts": "Original source window and written hierarchy complete first. Grouping uses expected constant-time hash lookups. One current skin motion is assigned per original skin group and used by the unchanged geometry visitor. No omitted vertices/clips or allowance changes count as progress. The previous skin motion reference is released before preparing the next skin.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+      "sourceSha256": "ad1399383064068f5b95f59b5e9eb57642115d7ce29688fc4dd58fa72a75f8bf",
+      "callables": [
+        "VisitPrimitive"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(V*(1+E)) for V primitive vertices and existing per-vertex proof cost E; the added motion.Refine call is O(1) per vertex.",
+      "auxiliarySpace": "O(1) additional per-vertex stack scratch; existing palette/cache/normal-factor owners are borrowed.",
+      "assumptionsAndExternalCosts": "The independent original source-domain and destination proof still executes first. Normals, source positions, emitted weights, duplicate slots and geometry checks are unchanged. Auto-generated PositionMotion accessors add constant work and have no authored bodies.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2MotionComparisonTests.cs",
+      "sourceSha256": "96656f4ee6968c873db3405a929b2076ee9296e74202dcbbb4a003e93d8eafa3",
+      "callables": [
+        "NativeAndWrittenMotionCompareAtTheSameInstant",
+        "MissingFactorMotionDeclinesWithoutChargingSourceWork",
+        "DifferentFactorWindowIsRejected",
+        "CallerBudgetExceptionPropagatesUnchangedFromSourcePreparation",
+        "CancellationAndWrongPaletteIdentityAreRejected",
+        "Fixture"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "Fixed-fixture tests use O(Q) samples with constant-size numeric assertions; original evaluator/source preparation adds O(N+J+T log K) per sampled or prepared phase where present.",
+      "auxiliarySpace": "O(N+J+Q) fixture/certificate/assertion snapshots; all fixture sizes and sample counts are fixed and small.",
+      "assumptionsAndExternalCosts": "Test framework assertion/report costs are external. Final coordinated Full build and focused Core results are recorded above; consumer conversion remains a separate gate. Exercises exact owner/window/palette identity and bounded failure behavior.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2SkinMotionTests.cs",
+      "sourceSha256": "2d8bfc380a5407faf64ad7c12fbcf7741121589204b7107af4f235a4f44cc71e",
+      "callables": [
+        "CommonLinearMovementContractsToArithmeticAllowance",
+        "QuadraticInteriorUsesSecondDerivativeRemainder",
+        "OpposingSourceAndDestinationCurvatureCannotCancel",
+        "IdealOutputTransformScalesSourceCurvature",
+        "DestinationGroupingHelpersPreserveDerivatives",
+        "MixedFourSlotsUseOriginalBytesAndActualWrittenWeights",
+        "FullWindowRuntimeErrorRemainsAnAbsoluteFloor",
+        "EndpointMismatchIsNeverReplacedByZeroCurvature",
+        "UnsupportedOptionalGraphsReturnOriginalBound",
+        "CancellationCannotPublishARefinedBound",
+        "Create",
+        "Phases",
+        "Bow",
+        "MixedPalette",
+        "WithError"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "Fixed-fixture tests use O(Q) samples with constant-size numeric assertions; original evaluator/source preparation adds O(N+J+T log K) per sampled or prepared phase where present.",
+      "auxiliarySpace": "O(N+J+Q) fixture/certificate/assertion snapshots; all fixture sizes and sample counts are fixed and small.",
+      "assumptionsAndExternalCosts": "Test framework assertion/report costs are external. Final coordinated Full build and focused Core results are recorded above; consumer conversion remains a separate gate. All skin examples preserve four original slots and independent endpoint/curvature/runtime-error obligations. Phases calls its external fixed-size factory exactly three times.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2SkinMotionTests.cs",
+      "sourceSha256": "2d8bfc380a5407faf64ad7c12fbcf7741121589204b7107af4f235a4f44cc71e",
+      "callables": [
+        "Palette"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(J) for the supplied translation/palette count.",
+      "auxiliarySpace": "O(J) packed sixteen-lane matrix output.",
+      "assumptionsAndExternalCosts": "Only tiny literal palettes are used; helper dimensions remain explicit rather than being treated as an unbounded constant.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2SkinTaylorTests.cs",
+      "sourceSha256": "99e1951d7146bcf9c8b6a662e9821ec74edbdbb0e84406937bbaed57b820e4c8",
+      "callables": [
+        "MovingMatricesRetainIndependentReferenceDerivativesAndNativeExecution",
+        "StoredReciprocalAndByteRoundingRemainSeparate",
+        "PairCancellationIsCoveredByRuntimeError",
+        "TranslationFirstStoreLossIsCarriedSeparately",
+        "PaletteRuntimeErrorSurvivesDuplicateContributions",
+        "AllZeroWeightsPreserveZeroReference",
+        "ZeroWeightSlotsStillValidateOriginalIndices",
+        "ZeroWeightValidationAndArithmeticFailuresPreserveDestination",
+        "InvalidShapesAndCancellationPreserveDestination",
+        "Matrices",
+        "MovingPalette",
+        "AssertRuntime",
+        "AssertReference",
+        "Sentinels"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "Fixed-fixture tests use O(Q) samples with constant-size numeric assertions; original evaluator/source preparation adds O(N+J+T log K) per sampled or prepared phase where present.",
+      "auxiliarySpace": "O(N+J+Q) fixture/certificate/assertion snapshots; all fixture sizes and sample counts are fixed and small.",
+      "assumptionsAndExternalCosts": "Test framework assertion/report costs are external. Final coordinated Full build and focused Core results are recorded above; consumer conversion remains a separate gate. Native samples and literal derivative/bit expectations are separate evidence; no production helper derives expected source values.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2SkinTaylorTests.cs",
+      "sourceSha256": "99e1951d7146bcf9c8b6a662e9821ec74edbdbb0e84406937bbaed57b820e4c8",
+      "callables": [
+        "MatrixNodes"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "O(J) for the supplied matrix count.",
+      "auxiliarySpace": "O(J) packed matrix certificates.",
+      "assumptionsAndExternalCosts": "Literal source matrices are copied into exact certificates; sixteen lanes per matrix.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSourcePoseTaylorTests.cs",
+      "sourceSha256": "2f6920f959edbd77b826403d7f90d9f7bba432189364aff0aca3fd77b5093d57",
+      "callables": [
+        "MixedForestPreservesActualMatricesAndAnalyticDerivatives",
+        "RestMissingAndPresentEmptyTracksRemainDistinct",
+        "ClockMappingRemainsUnavailable",
+        "OrdinaryDrivenLocalsAndChangingNativeSelectorsRemainUnavailable",
+        "AccountingAndFailureIdentityRemainBoundedAndAtomic",
+        "ReusedCurveAdmissionPreservesEveryTaylorLane",
+        "Create",
+        "CheckSamples",
+        "AssertMatrix",
+        "AssertReference",
+        "NativeSource",
+        "MixedDocument"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "Fixed-fixture tests use O(Q) samples with constant-size numeric assertions; original evaluator/source preparation adds O(N+J+T log K) per sampled or prepared phase where present.",
+      "auxiliarySpace": "O(N+J+Q) fixture/certificate/assertion snapshots; all fixture sizes and sample counts are fixed and small.",
+      "assumptionsAndExternalCosts": "Test framework assertion/report costs are external. Final coordinated Full build and focused Core results are recorded above; consumer conversion remains a separate gate. Eight-node/three-skin fixtures check both original PC precisions, independently derived linear/quadratic motion, native roots, out-of-order parents, rigid modes and ordinary descendants. CheckSamples has O(Q*(N+J+T log K)) traversal/evaluator cost; scalar assertions and fixed constructors are O(1). Cancellation/budget callbacks perform O(1) work.",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsLocalMotionTests.cs",
+      "sourceSha256": "b6d48a215ead18c7513ccaed17481a63c18ad0fb207fc74f2bae0a3a1b860249",
+      "callables": [
+        "TranslationAndScaleDerivativesUseOutputSeconds",
+        "SineReferenceDerivativesMatchAnalyticalNormalizedCurve",
+        "StoredSamplerAndSanitationAreEnclosed",
+        "StableStepAndHoldsDoNotCrossKeyOwnership",
+        "StaticEnvelopeRetainsUncertaintyWithoutInventingMotion",
+        "UnsupportedAndInvalidInputsDoNotPublishEvidence",
+        "RotationTrack",
+        "RequireMotion",
+        "AssertSamples",
+        "AssertMatrix",
+        "Contains"
+      ],
+      "inputSizeVariables": "N: source or selected hierarchy nodes; J: original joint/palette slots; T: qualifying source channels; F: executed written helper factors; K: keys per track; W: source/destination selector windows; V: visited vertices; P: visited primitives; Q: test samples.",
+      "time": "Fixed-fixture tests use O(Q) samples with constant-size numeric assertions; original evaluator/source preparation adds O(N+J+T log K) per sampled or prepared phase where present.",
+      "auxiliarySpace": "O(N+J+Q) fixture/certificate/assertion snapshots; all fixture sizes and sample counts are fixed and small.",
+      "assumptionsAndExternalCosts": "Test framework assertion/report costs are external. Final coordinated Full build and focused Core results are recorded above; consumer conversion remains a separate gate. Includes independent derivative equations, actual stored destination sampling, held branches, unsupported input and cancellation. Sampling costs O(Q log K); direct scalar/matrix assertions are O(1).",
+      "status": "source-reviewed; final Full build and 130 focused Core cases passed"
+    }
+  ]
+}

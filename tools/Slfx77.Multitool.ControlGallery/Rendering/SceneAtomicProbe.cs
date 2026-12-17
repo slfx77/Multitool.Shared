@@ -163,7 +163,10 @@ internal sealed class SceneAtomicProbe : IAsyncDisposable
         _evaluator.EvaluateClip(_samples, 0, 0, token);
         var pixels = await SceneTexturePixels.PrepareAsync(_samples.Pose, 1024 * 1024, 0, token);
         token.ThrowIfCancellationRequested();
-        var actual = new SceneRenderer(_samples, pixels, new SceneRenderBudget(64 * 1024 * 1024,
+        // Geometry admits both vertex banks of the large input at SceneGpuVertex.Stride above the original 64 MiB, which
+        // refused them once the stride grew to 152 bytes (79.7 MB of vertices).
+        const ulong geometryBytes = 64UL * 1024 * 1024 + 2UL * SceneAtomicProbeInputs.LargeVertexCount * SceneGpuVertex.Stride;
+        var actual = new SceneRenderer(_samples, pixels, new SceneRenderBudget(geometryBytes,
             1024 * 1024, 16 * 1024 * 1024), SceneAtomicProbeInputs.Parameters(256, 0));
         _renderer = new SceneAtomicProbeRenderer(actual, _samples, _sibling!, _trace, _output);
         _host = new NativeViewport { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,

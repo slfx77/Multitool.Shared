@@ -1,0 +1,255 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-15",
+  "component": "NMT raw nested PAK/PAB capture and compressed-wrapper coordinate repair",
+  "status": "Implementation and affected consumer qualification pass; wider acceptance remains open.",
+  "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+  "sourceCommit": "36247aac82cf60e7d637f3937ca707780af7f271",
+  "handoffCommit": "91c4f5ee4b119135804e0db2ed52c8e4becd77a9",
+  "sharedPin": "d83bc64371760b9411c123eb77233412745c1b8c",
+  "qualifiedSource": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs": "5b52df4436693526f50dee15b7802d4d7372df41e251bed76d12dce991f75359",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs": "15d59133370db42c0fd9893416380863dad6fee9a7e3eaf6cada1b8ac54bba0d",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystem.cs": "cd63f0aef9e27662568d607243f0abca71e60d62d2fcd86f97513a579347622e",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs": "a7b9434fd437d5791cefac8824692d2347b714ed1e007a7dc5cb007a036e7d52"
+  },
+  "behavior": [
+    "Raw nested PAK and same-directory PAB use existing complete captured snapshots with bounded copy memory; original cursors close before child publication.",
+    "Exact occurrences, first same-directory companion precedence, original descriptor threshold and independent requested member snapshots remain.",
+    "Deliberate repair: compressed primary/PAB catalog, member arrays/cursors and weak-cache reloads use the same decoded coordinates. Existing Deflate/LZSS algorithms remain.",
+    "Malformed Deflate companions reject admission rather than publish incorrect encoded-coordinate children; permissive existing LZSS malformed handling is not relabeled strict.",
+    "Reloads use original parent callbacks and the admitted primary codec; marked failures and source-last cleanup remain."
+  ],
+  "evidenceRoot": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-nested-pak-staging-20261015",
+  "sourceManifest": {
+    "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/test-successor/consumer-source.json",
+    "sha256": "d52aa46befd5eba27640e0ede46a3764c4ebcede2a8f8dffcd13d9819bc81cca"
+  },
+  "executedQualifier": {
+    "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/test-successor/qualify.ps1",
+    "sha256": "3ae39cdf79f1542fdd71c51344547aad4a706dee16343bc32800408cc2f073c6"
+  },
+  "applicationBuildQualifier": {
+    "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/qualify.ps1",
+    "sha256": "758c4094b2a7e7f34fba7a29497e1c986a9cca185f1feca7e58966ac0b9cc05a"
+  },
+  "qualification": {
+    "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/test-successor/terminal.json",
+    "sha256": "8760c0d6ac7ff2b8321c57d646625f838c896ac400f94c0cb48b2183c4fa8dbf"
+  },
+  "sourceReview": [
+    {
+      "path": "TestOutput/nmt-nested-pak-staging-20261015/draft/source-review.json",
+      "sha256": "0d17e2232d5f25a670703b9d496c3b3545929c9525854e2681913d2771d410ac"
+    },
+    {
+      "path": "TestOutput/nmt-nested-pak-staging-20261015/draft/wrapper-source-review.json",
+      "sha256": "71b25818f56163bd391e768696501d487415bd104019fd553fcec83a66afe541"
+    }
+  ],
+  "builds": {
+    "portable-app": {
+      "warnings": 311,
+      "errors": 0,
+      "step": {
+        "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/portable-app-step.json",
+        "sha256": "0aa8aab06148382e6d5c3940fd44450f00cd4fe70165d9d364f3bbf783d8b0d5"
+      },
+      "log": {
+        "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/portable-app.log",
+        "sha256": "4809a6011c032454a4ba526305c2a2fd741fc27b31089041cddfe064ac62794c"
+      }
+    },
+    "portable-tests": {
+      "warnings": 617,
+      "errors": 0,
+      "step": {
+        "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/portable-tests-step.json",
+        "sha256": "f06a8de82181b82de3f97cef43f200562dda1215e9639f1671b0597d72cbe5e9"
+      },
+      "log": {
+        "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/portable-tests.log",
+        "sha256": "9de27c2759fbe88614d443b038bfe4321392fa4f186021df60de25f21581adb0"
+      }
+    },
+    "windows-app": {
+      "warnings": 288,
+      "errors": 0,
+      "step": {
+        "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/windows-app-step.json",
+        "sha256": "9151d2fd221615cb8497051d0dbc11ee6af54e8345d9f89b798012a489a2b8e6"
+      },
+      "log": {
+        "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/windows-app.log",
+        "sha256": "f397126bcbd894f8174190a8fda91502ea61f7aad4c863880bff08004d53235d"
+      }
+    },
+    "test-successor": {
+      "warnings": 617,
+      "errors": 0,
+      "step": {
+        "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/test-successor/portable-tests-step.json",
+        "sha256": "0d0bf614ff394da8d7904570868e658ea979d6f01064cfa8a6701d39808fa48a"
+      },
+      "log": {
+        "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/test-successor/portable-tests.log",
+        "sha256": "a02da15089bf6c66d73af854152fb261a5bab8f02d3491d949f0541b90214b6c"
+      }
+    }
+  },
+  "tests": {
+    "distinctAffectedPassedCases": 43,
+    "newCases": 22,
+    "combinedRunSummary": {
+      "tests": 43,
+      "passed": 41,
+      "failed": 2,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792104127015,
+      "stop": 1792104128327
+    },
+    "combinedRunReport": {
+      "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/tests.json",
+      "sha256": "6fcb1d4f5192b00a10fd923695a0f2a145b048d4742f178de813a63b0b5faf81"
+    },
+    "finalFiveCaseSummary": {
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792104543071,
+      "stop": 1792104543903
+    },
+    "finalFiveCaseReport": {
+      "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/test-successor/tests.json",
+      "sha256": "8f8fa2958f4ce59db460130dfb046ac54c96c4cd6bd1b0156816749d3bb8405e"
+    },
+    "runnerOptions": {
+      "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/test-successor/runner-options.json",
+      "sha256": "44a6450023d0139f57a4281817a23748c0e58151ab04b1a30d1b31ad294c40bc"
+    },
+    "reuse": "41 passing combined-run cases plus5passing final fixture cases,3overlap,43distinct; not a relabeled single43-case run. Only one test body changed; app builds and other32callables unchanged."
+  },
+  "initialAttempt": {
+    "review": {
+      "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/initial-review.json",
+      "sha256": "c25c3434d04efd3d515bdb4f4a9856de327f0c6a1f86639dfcf514601d7f1418"
+    },
+    "payload": {
+      "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/initial-payload-correspondence.json",
+      "sha256": "408d05cba763b56974e1bd519b4387e0c6c7b70334cd0edace6282917933debd"
+    },
+    "tests": {
+      "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/tests.json",
+      "sha256": "6c1c949fae8a9abbdf0ca0ec446e2ad8d24e1f1dcac8dba1151b7e593587b4f8"
+    },
+    "summary": {
+      "tests": 38,
+      "passed": 36,
+      "failed": 2,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792102899157,
+      "stop": 1792102900455
+    },
+    "baselineCause": {
+      "path": "TestOutput/nmt-nested-pak-staging-20261015/draft/wrapper-baseline-comparison.json",
+      "sha256": "3e8d8b4e891c3193e9cf640c1e789c81e41f6a5c8296e393e38cdfcf2648dab5"
+    },
+    "lateClosure": {
+      "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/late-initial-closure.json",
+      "sha256": "5b59fab7c776bfc265d9491c5d7a5d55062ed0b9e30a8d16136168d759b33233"
+    },
+    "note": "Initial36/38result retained. Prepared test-only successors were not applied or executed. Actual factory repair,3async reads and5additional tests were qualified together."
+  },
+  "combinedAttempt": {
+    "review": {
+      "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/failed-post-build-review.json",
+      "sha256": "37a4994e0aea73b3a37b92e564b7f37312a9453ca3bb261b4e1b3917fbaf04aa"
+    },
+    "payload": {
+      "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/failed-payload-correspondence.json",
+      "sha256": "258e74d3d7a222f77d55e86dd405d62d8a7ae429dd005f55e15802f849790f98"
+    },
+    "lateClosure": {
+      "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/late-full-closure.json",
+      "sha256": "8db891bc5354b8c482a5257a37dd0110b2144951a4045c66bc3b47bca9896ebf"
+    },
+    "testCorrection": {
+      "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/test-successor/source.json",
+      "sha256": "e84012778b8704f52dd95bb8905e0819e4e98b90f9b4a27b53dffd225ba9aabd"
+    },
+    "reason": "Second eviction used obsolete weak holders after Buffer replaced them;3calls now reacquire installed holders. Original count/byte/ownership assertions remain. Application source/builds unchanged."
+  },
+  "postBuildReview": {
+    "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/post-build-review.json",
+    "sha256": "a7c055d135d1fa3b37425ee713623bed7dfebc01f3694fca7473420354741f1e"
+  },
+  "introducedScopedFindings": 0,
+  "diagnosticDebt": "Full build warnings remain existing debt; no repository-wide diagnostic or release clearance. ImageSharp pin and owner no-upgrade decision unchanged.",
+  "scopedCallableCount": 33,
+  "complexityRecord": {
+    "path": "docs/complexity/nmt-nested-pak-staging-20261015.json",
+    "sha256": "85ddc43901b7d2ce3958a4ee6de422563260aefc3ca88e9c7887f32b08fcde5e"
+  },
+  "preservation": {
+    "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "protectedReadmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "inheritedStatusSha256": "dabe9e3ba19257064077167c5ed173b29513ab2bde31568fdaf452507439c3a3",
+    "inheritedNormalPorcelainRecords": 310,
+    "locks": {
+      "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+      "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media/packages.lock.json": "0819e94cae857d29bf428e4001ff58eace2739ae6fcd958aef3f82fcdd61152c",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/packages.lock.json": "5adee23d7513f0190bac191edbc3af2839592215ae22df9026c428559f98a401",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/packages.lock.json": "0d54c8bab2e303ce31e287352d001600111190bb59339c42288ce01000629c36",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/packages.lock.json": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/packages.lock.json": "59992d831053fa149fb9588585801762327ed88def2c97c9fe6195efbbda101e",
+      "shared/Multitool.Shared/third_party/SharpGLTF/packages.lock.json": "a29c6aa8cfb81874ff8bb78dc369d7416f28c9b8cc47e99592bfc019b20c41eb"
+    },
+    "restoredAssets": {
+      "src/NeversoftMultitool/obj/project.assets.json": "f5850e60a8c6791757f6f49bc04ae486f27c53d70101fcc11a0b6fffd47eacd5",
+      "tests/NeversoftMultitool.Tests/obj/project.assets.json": "be8cea8284bd19606da08b840687033e57504092dba7ab155808bb3fb5e698e2",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Core/obj/project.assets.json": "3ba9a756640208b7051b35a36d820ea20171ffbd9bd6f71fbfbe1bc6c7d46d1c"
+    },
+    "closureInputCount": 5820,
+    "closureDigest": "475d08caccefb7be60c36664a226b5a7a0fedb58ad2f3115dc26b4b13c59ee96",
+    "noRestoreDependencyRebuildOrPinChange": true,
+    "inheritedStatusVerifiedAfterCommits": true
+  },
+  "limits": [
+    "Raw captures retain O(primary+companion bytes) temporary disk and requested member arrays. Wrapper decoding still retains complete encoded/decoded arrays.",
+    "Existing parser loops and wrapper codecs are synchronous and not internally cancellation-aware.",
+    "Inherited dirty application/test inputs are preserved and bound by the manifest; this is not a clean recursive checkout validation.",
+    "Native GUI/source replacement/real-corpus codec fidelity, broader rendering/dialogue/quality/licensing/platform publish and complete M1-M6/TB1-TB6 acceptance remain open."
+  ],
+  "sourceCommitReceipt": {
+    "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/source-commit.json",
+    "sha256": "73fc94be1ee9d13cb3b7e71b63e069e7f33a3701b3a57019d3ad8da8d9b16df0"
+  },
+  "handoffCommitReceipt": {
+    "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/handoff-commit.json",
+    "sha256": "74022bcb8ffced7ab79b2a4ef220884c8acd6fad5991c939566dd2ff3e2a3d44"
+  },
+  "evidenceCompressionIndex": {
+    "path": "TestOutput/nmt-nested-pak-staging-20261015/evidence-compression.json",
+    "sha256": "506c9d0691d3938e920e4234bf3e340408c571313e05a1f697013b591aabd8d9"
+  },
+  "evidenceCompression": {
+    "files": 7,
+    "originalBytes": 2410604,
+    "storedBytes": 80974,
+    "originalHashesRemainLogicalReceiptBindings": true
+  }
+}

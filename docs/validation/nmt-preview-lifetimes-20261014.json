@@ -1,0 +1,87 @@
+{
+  "nmtBase": "20ea5c2089c209e7827f416279ed99befc56bbb5",
+  "sharedCommit": "64f53d2899038013e26813211ba0d38ee2b8768c",
+  "source": {
+    "src/NeversoftMultitool/App/Tabs/HashReviewerTab.xaml.cs": "62434fb25e3cd934de7acef7141f79c33e95a9817cfb0b413104be406e87eac8",
+    "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs": "bb39a924c45da5d9bb635f7380a596ece7482a60205c3b585ff287a077fcf1cb",
+    "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml.cs": "2efbbb5c42f03fed11b0a9a1c48273d5f2c26e5e7cc1b400c97d2cf239b2a45c"
+  },
+  "windows": {
+    "finishedUtc": "2026-10-15T03:39:45.0511709+00:00",
+    "name": "windows-combined",
+    "exitCode": 0,
+    "startedUtc": "2026-10-15T03:34:48.3923886+00:00",
+    "warnings": 308,
+    "errors": 0,
+    "scopedDiagnostics": 0
+  },
+  "dependencyOutputsReused": {
+    "sourceReceipt": "docs/validation/nmt-retained-preview-20261014.json",
+    "exactPinUnchanged": true,
+    "BuildProjectReferences": false,
+    "reason": "Only Windows App files changed; prior Windows dependency qualification remains at exact same source pin. Not a clean recursive build."
+  },
+  "consumerTests": {
+    "tests": 64,
+    "passed": 64,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792035617404,
+    "stop": 1792035618082
+  },
+  "testsPayloadReused": {
+    "sha256": "0f6048511880e11bb09ff922285afefdc29c6d15139fefe312b49dd1826ce493",
+    "reason": "No Core/decoder/test changes; App files excluded from portable compilation."
+  },
+  "sharedSchedulerTestsReused": {
+    "receipt": "docs/validation/nmt-retained-preview-20261014.json",
+    "passed": 47,
+    "sourceAndPinUnchanged": true
+  },
+  "winuiReview": {
+    "skill": "winui-code-review",
+    "afterWindowsBuild": true,
+    "source": {
+      "src/NeversoftMultitool/App/Tabs/HashReviewerTab.xaml.cs": "62434fb25e3cd934de7acef7141f79c33e95a9817cfb0b413104be406e87eac8",
+      "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs": "bb39a924c45da5d9bb635f7380a596ece7482a60205c3b585ff287a077fcf1cb",
+      "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml.cs": "2efbbb5c42f03fed11b0a9a1c48273d5f2c26e5e7cc1b400c97d2cf239b2a45c"
+    },
+    "issues": [],
+    "checks": [
+      "Captured UI context, original leases, current source/selection before publication and invalidation",
+      "Cancellation and admitted action drain including image channels and stale-reader cleanup",
+      "Immediate native clear and independent channel/control drains",
+      "Source reset, failed-owner retention and explicit shutdown retry"
+    ],
+    "limits": [
+      "No native GUI interaction or fault injection."
+    ]
+  },
+  "builtPayload": {
+    "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+    "sha256": "a1d7462d6720c595aa6a41ebcd7d27c363c2501ac35630bde874d6aa9d79b2d8"
+  },
+  "locksAndInheritedIndexUnchanged": true,
+  "interruptedAttempt": {
+    "receipt": "TestOutput/nmt-hash-preview-20261014/windows-interrupted.json",
+    "passed": false,
+    "successor": "windows-combined"
+  },
+  "behavior": [
+    "Hash lookup, publication and channel completion use one Shared serial action, removing local task-set/TCS.",
+    "Textures transfer original source lease synchronously into Shared preparation; preserve child discovery, palette provenance and mip choices.",
+    "Script contents keep independent reader leases and immediate native clear; Shared tracks factory and stale-reader cleanup.",
+    "Stale selections refuse before invalidation; error/unavailable presentation does not cancel its own accepted action.",
+    "Independent image/reader work remains explicitly drained during reset/shutdown."
+  ],
+  "limits": [
+    "Existing 308 warnings and advisory-feed failures remain; no broad diagnostic debt clearance.",
+    "No new GUI, held-channel/reset fault injection, native pixel or playback acceptance.",
+    "No clean recursive, platform, publish or release qualification.",
+    "Named source hashes do not freeze the entire inherited dirty compilation closure."
+  ],
+  "nmtCommit": "3827e6bad818ce989bc6b33bc36cd12d68aec35b"
+}

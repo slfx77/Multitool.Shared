@@ -1,0 +1,50 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "45b6375b95a297e523676b8e2b8dea33f71e6a4c",
+  "scope": "Retain quaternion component and squared-norm correlation with a constant-work mean-value image while charging the original native norm, polynomial and final-store arithmetic.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2NormalizedComponentImages.cs",
+      "sha256": "f93e24afa271c3895a00b799cdb744d7f3252346a12f4284a38b9f3ca4c8dc46"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2NormalizationImages.cs",
+      "sha256": "bbee1c1a5801316e91ff3145d3ddd1765248f6d0354d38aaa4ba79619ecbabc2"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtBounds.cs",
+      "sha256": "fa929d77367d581ddf7e80eb29146ee6acc235e2fb10fcbb808ec746198f2189"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2NormalizedComponentImageTests.cs",
+      "sha256": "fc416a70261ad5ce66e6204e98e71c765377fe57ce2de3097ee317b5a5b3ab14"
+    }
+  ],
+  "build": {
+    "changedFileDiagnostics": 0,
+    "profile": "Full Release",
+    "warnings": 758,
+    "log": "TestOutput/near-zero-position-20261006/normalized-component-core-build1.log",
+    "seconds": 130.86,
+    "errors": 0
+  },
+  "tests": {
+    "skipped": 0,
+    "coverage": "Both native precisions and contribution signs, independently bounded factor comparison, 81 native corner/midpoint tuples per case, norm rounding/store loss, reciprocal and crossing branches, atomic fallback/cancellation, buffer shape and existing source/skin/motion/hierarchy controls.",
+    "passed": 421,
+    "failed": 0,
+    "newCases": 12,
+    "seconds": 9.833
+  },
+  "evidence": [
+    "TestOutput/near-zero-position-20261006/normalized-component-core-tests1/run.json",
+    "TestOutput/near-zero-position-20261006/normalized-component-core-tests1/tests.xml"
+  ],
+  "complexity": {
+    "auxiliarySpace": "O(1), stack-only fixed spans",
+    "review": "Full rounded norm image must remain inside the original polynomial branch. Reference norm and component dependence are retained; separate native graph carries all new rounding losses. Original admission, budgets, signs, time windows and derivatives are unchanged. Atomic intersections retain previous evidence when optional arithmetic is unavailable.",
+    "time": "O(1), fixed four-component mean-value and native arithmetic graphs"
+  },
+  "acceptance": "Shared focused checks and actual AWE build51 pass. Same-input bounded Reporter comparison finishes but all twelve windows still decline; eleven selected prefix bounds improve slightly and the twelfth is unchanged. No full-clip, new animated output, performance improvement or accepted pin claim. AWE308883f records exact payload and measurements in docs/validation/native-component-normalization-20261006.json."
+}

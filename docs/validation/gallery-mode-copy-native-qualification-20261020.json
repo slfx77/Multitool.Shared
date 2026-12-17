@@ -1,0 +1,128 @@
+{
+  "schema": "gallery-mode-copy-native-qualification-v1",
+  "date": "2026-10-20",
+  "attempt": "R6",
+  "head": "5b67d735a0d167321312b9b4300959f40f6ccd91",
+  "freezeSha256": "046a92d09ce1b5f2af89d5ebc4c25ff55cddec91e263b0136782f19358ddead9",
+  "accepted": true,
+  "scope": "Synthetic native Gallery mode restoration/publication intent and keyboard table Copy after gallery disposal; nonphysical input only.",
+  "sources": {
+    "src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.xaml.cs": "8e49b7cbc280552a237bedb65c984f103dcbbd51870bfbdb58d84057b0d9aef2",
+    "src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.ScrollTrace.cs": "7b14ee03c0bebc562d64347bdffe2689d1b5b077d4ac0fed1bdff7cd0c1d843d",
+    "src/Slfx77.Multitool.WinUI/Tables/TableState.cs": "1984a233e362d16c4b41b1436ed51c1bcf0517d8750e0f7e2b3eb2956af4ec62",
+    "tools/Slfx77.Multitool.ControlGallery/GalleryContextProbeWindow.cs": "e3d498dee6a74d51bd87746fa48ea72ae23a2259d1922371e0370ad0bbdb45fc",
+    "src/Slfx77.Multitool.WinUI/Tables/HeaderRegistration.cs": "e2c58562b7d101c61afbde8dd706dc480db3529a9ef2dc214f8d45eb5d2e6302"
+  },
+  "winuiBuild": {
+    "profile": "Full",
+    "framework": "net10.0-windows10.0.19041.0",
+    "configuration": "Release",
+    "buildProjectReferences": false,
+    "noRestore": true,
+    "warnings": 107,
+    "errors": 0,
+    "reportedSeconds": 43.41,
+    "ownedFindings": 0,
+    "afterGuardMatched": true,
+    "products": {
+      "src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll": "363af4a7308bfb461a75b14d95e13d4240418eed6b42e92b862530799e2f119a",
+      "src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.pdb": "3c360fa301f1536a722f97fbb46037f0cc4480baf165cf3b89fc4a9dc1cabd34"
+    }
+  },
+  "retainedGallery": {
+    "attempt": "R5",
+    "profile": "Full",
+    "warnings": 290,
+    "errors": 0,
+    "ownedFindings": 0,
+    "rebuiltForR6": false,
+    "originalFreezeSha256": "032ada4775102591279d11556eeb51293d0f06587690e37c50b7e6a3c3970b97",
+    "products": {
+      "tools/Slfx77.Multitool.ControlGallery/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.ControlGallery.dll": "b74074d2827f72ae6b5530f26489f53b22fc8cbc6dac1218af40034b7416436f",
+      "tools/Slfx77.Multitool.ControlGallery/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.ControlGallery.pdb": "d27a7afeb82636934b351bdcd5c243745ef28a854f413be5f3e70be8d0c830ad"
+    },
+    "probeSourceSha256": "e3d498dee6a74d51bd87746fa48ea72ae23a2259d1922371e0370ad0bbdb45fc",
+    "reason": "Gallery/probe source, assertions and public consumed API are unchanged; only the qualified WinUI DLL/PDB were explicitly redeployed."
+  },
+  "deployment": {
+    "files": 2,
+    "producerDeploymentMatched": true,
+    "sourceDocuments": 5,
+    "sourceOccurrences": 9,
+    "sourceBindingAccepted": true,
+    "bindingSha256": "bd2c52ceec337db22aac59763fc8657a8a2d1e893c28e50bb706f63cf33fae4b"
+  },
+  "nativeRun": {
+    "processId": 74992,
+    "startedUtc": "2026-10-20T16:25:49.0107162+00:00",
+    "finishedUtc": "2026-10-20T16:26:24.7758476+00:00",
+    "exitCode": 0,
+    "checks": 77,
+    "passed": 77,
+    "failed": 0,
+    "actualTerminalSummary": "checks=77; failures=0; physicalInput=False",
+    "timedOut": false,
+    "processAbsent": true,
+    "leaseReleased": true,
+    "physicalInput": false,
+    "copyCheck": {
+      "name": "disposed-gallery-returns-keyboard-table-copy",
+      "passed": true,
+      "detail": "reached=True; menus=1; containerLoaded=True; containerCurrent=True; rowLoaded=True; rowConnected=True; rowRootCurrent=True; rowDataContextCurrent=True; headerConnected=False"
+    }
+  },
+  "preservedHistory": [
+    {
+      "attempt": "R3",
+      "accepted": false,
+      "compilationExitCode": 0,
+      "sourceQualityAccepted": false,
+      "ownedFindings": 3,
+      "diagnostic": "S3267",
+      "disposition": "Original quality rejection and all evidence preserved."
+    },
+    {
+      "attempt": "R4",
+      "accepted": false,
+      "compilationExitCode": 0,
+      "sourceQualityAccepted": false,
+      "ownedFindings": 3,
+      "diagnostic": "S2971",
+      "disposition": "Original preflight and quality rejection evidence preserved."
+    },
+    {
+      "attempt": "R5",
+      "buildAccepted": true,
+      "nativeAccepted": false,
+      "nativeChecks": 77,
+      "nativePassed": 76,
+      "nativeFailed": 1,
+      "copyMenus": 0,
+      "headerConnected": false,
+      "disposition": "Normal process exit did not pass the failed Copy assertion. Original failed receipt remains failed; R6 uses the same retained host/probe/assertions."
+    }
+  ],
+  "dependencyBoundary": {
+    "core": "Previously qualified Core producer retained; no new Core build.",
+    "media": "Previously qualified Media43/28 retained with its two exact test exceptions; no Media rebuild or repeat in this qualification.",
+    "retainedRenderingProvenanceGap": "Direct3D12/Shaders/Sample producer/deployed DLL/PDB pairs are equal and guarded. Existing R2 recursive build is referenced, but its source proof binds only WinUI/Gallery; dedicated retained dependency source/PDB proof remains unidentified. No rendering-fidelity claim."
+  },
+  "limits": [
+    "No AWE consumer adoption or pin qualification.",
+    "No physical keyboard/pointer interaction, game rendering or rendering-fidelity claim.",
+    "No whole-application migration or release readiness claim; inherited build warning debt remains.",
+    "Prior quality/native failures, original freezes and logs remain unchanged."
+  ],
+  "evidence": {
+    "root": "TestOutput/gallery-mode-and-table-copy-20261020",
+    "references": {
+      "qualification-r6/qualification-freeze.json": "046a92d09ce1b5f2af89d5ebc4c25ff55cddec91e263b0136782f19358ddead9",
+      "qualification-r6/winui-build.log.json": "4fa8b7a37307d308c2df275404f8503dd92dd72aa929c22cacdc752c3a293b8c",
+      "qualification-r6/winui-deployment.json": "ba094765e75fe9887846c1a9250115a8d90e4cd954d2643fb0439fe3e3c6b8a5",
+      "qualification-r6/source-correspondence.json": "bd2c52ceec337db22aac59763fc8657a8a2d1e893c28e50bb706f63cf33fae4b",
+      "qualification-r6/probe-01/result.json": "1c5fc86dd954f439ad37111835ab3c1fff6b65ddc01cab11e41570d20ebf4ec6",
+      "qualification-r6/probe-01/probe.jsonl": "a194a96e8c392089310f216b43272d452d2e7f543df43279ffbe6317b1ee2b8b",
+      "qualification-r5/gallery-build.log.json": "dd0e08c71c76cd22f696db8273e3e3dd8b0d4105495da31e847b70af5105cab1"
+    }
+  }
+}

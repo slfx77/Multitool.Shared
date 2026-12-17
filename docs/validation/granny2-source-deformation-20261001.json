@@ -1,0 +1,231 @@
+{
+  "schema": "granny2-source-deformation-validation-v1",
+  "date": "2026-10-01",
+  "implementation": {
+    "coreCommit": "58e01c11184c34b85b2b773e32f59845163ab4a6",
+    "mediaCommit": "5260952a1d0fcb618a4e59be7aaa697581f77db3",
+    "sourcePolicy": "LCP Granny 2.4.0.10 aligned four-weight SSE, explicit prepared policy; no game/version detection implied",
+    "behavior": [
+      "Own original four byte weights and ordered mapped slots including zeros and duplicates",
+      "Binary32 reciprocal multiply, translation-first position, paired reduction",
+      "Forward normal transport retains authored amplitude; ordinary inverse-transpose policy unchanged",
+      "Legacy validation and GLB/Blender refuse raw source until independent lowering exists",
+      "Raw authored tangents and camera-affected normal palettes produce explicit diagnostics"
+    ]
+  },
+  "builds": [
+    {
+      "receipt": {
+        "path": "TestOutput\\archive-waveform-20260914\\Granny2VertexCore01\\result.json",
+        "sha256": "3a86f5a65e1595ffc75767d6db91bfeda7d27fec20c82a6229797928a8c7dd57"
+      },
+      "sourceCommit": "58e01c11184c34b85b2b773e32f59845163ab4a6",
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0,
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "225C73AC30B90E19945B0CCF6A7EB0425FBCFF37D4A71DABF1A534FEDD60D4F7",
+          "version": "0.1.0-preview.20260910.1+58e01c11184c34b85b2b773e32f59845163ab4a6"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "396C66D11FC1AD101EFDF3FC2E98D9C135367365A8D90F6616D129E6458CB1C9",
+          "version": "0.1.0-preview.20260910.1+58e01c11184c34b85b2b773e32f59845163ab4a6"
+        }
+      ],
+      "analyzerProfile": "Full",
+      "minimumFreeGiB": 4
+    },
+    {
+      "receipt": {
+        "path": "TestOutput\\archive-waveform-20260914\\Granny2VertexMedia01\\result.json",
+        "sha256": "6775446f522b0ce49cd6206aadad432cdffebb4f2a8119554a36572d0b44246a"
+      },
+      "sourceCommit": "5260952a1d0fcb618a4e59be7aaa697581f77db3",
+      "passed": 62,
+      "failed": 0,
+      "skipped": 0,
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "D33472D81682F4FB8D64053EBCB87200D5D56C03A84C0A91275F26331E6CF375",
+          "version": "0.1.0-preview.20260910.1+5260952a1d0fcb618a4e59be7aaa697581f77db3"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "483D2649F4A6541DB55950217DADF82EC580CC125A342E90890135F0F59FE59E",
+          "version": "0.1.0-preview.20260910.1+5260952a1d0fcb618a4e59be7aaa697581f77db3"
+        }
+      ],
+      "analyzerProfile": "Full",
+      "minimumFreeGiB": 4
+    },
+    {
+      "receipt": {
+        "path": "TestOutput\\archive-waveform-20260914\\Granny2VertexBlender01\\result.json",
+        "sha256": "01b1000aedc501a113b708f3b689851edb4f9ee98381dd9a0d38f68d3c33af6b"
+      },
+      "sourceCommit": "5260952a1d0fcb618a4e59be7aaa697581f77db3",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "8BD7FA59EFC9E74F95763C87DFFC331C34B0A7D00C6DAD27E605E00B80BAD2A8",
+          "version": "0.1.0-preview.20260910.1+5260952a1d0fcb618a4e59be7aaa697581f77db3"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.Tests.dll",
+          "sha256": "CF22AB6C290DDFA3544214D9904FF39637E4CE3311C96777615B03AF8E9F50FB",
+          "version": "0.1.0-preview.20260910.1+5260952a1d0fcb618a4e59be7aaa697581f77db3"
+        }
+      ],
+      "analyzerProfile": "Full",
+      "minimumFreeGiB": 4
+    }
+  ],
+  "productionComparison": {
+    "receipt": {
+      "path": "TestOutput\\archive-waveform-20260914\\Granny2ManagedVertexComparison01\\Run02\\result.json",
+      "sha256": "b584594bb5644e844fec5e639c66740f17e5310b9b06a78135742932359f5302"
+    },
+    "childReceipt": {
+      "path": "TestOutput\\archive-waveform-20260914\\Granny2ManagedVertexComparison01\\Run02\\child-result.json",
+      "sha256": "57c100d80ef4fefe17936a704ec50a37a7bbca227d68f50f869327245f6f1027"
+    },
+    "comparison": {
+      "path": "TestOutput\\archive-waveform-20260914\\Granny2ManagedVertexComparison01\\Run02\\comparison.json",
+      "sha256": "ae8f475e1c506f708c7c0d957e2becad177b274e35fc821a337cf4eda6c336cb"
+    },
+    "nativeCapture": {
+      "path": "TestOutput\\archive-waveform-20260914\\LcpNativeVertex03\\samples.json",
+      "sha256": "54c36f90a6e8e39f7928429e25aca7f3a3aadf95762f5e259bb844dcd31e82ad"
+    },
+    "rows": 6,
+    "verticesPerRow": 1395,
+    "vertexOutputs": 8370,
+    "totals": {
+      "directPosition": {
+        "Lanes": 25110,
+        "DifferentLanes": 0,
+        "DifferentValues": 0,
+        "MaximumAbsoluteError": 0,
+        "Examples": []
+      },
+      "directDirection": {
+        "Lanes": 25110,
+        "DifferentLanes": 0,
+        "DifferentValues": 0,
+        "MaximumAbsoluteError": 0,
+        "Examples": []
+      },
+      "pipelineWorld": {
+        "Lanes": 4032,
+        "DifferentLanes": 0,
+        "DifferentValues": 0,
+        "MaximumAbsoluteError": 0,
+        "Examples": []
+      },
+      "pipelinePalette": {
+        "Lanes": 4032,
+        "DifferentLanes": 0,
+        "DifferentValues": 0,
+        "MaximumAbsoluteError": 0,
+        "Examples": []
+      },
+      "pipelinePosition": {
+        "Lanes": 25110,
+        "DifferentLanes": 0,
+        "DifferentValues": 0,
+        "MaximumAbsoluteError": 0,
+        "Examples": []
+      },
+      "mediaNormal": {
+        "Lanes": 25110,
+        "DifferentLanes": 0,
+        "DifferentValues": 0,
+        "MaximumAbsoluteError": 0,
+        "Examples": []
+      },
+      "sourceUv": {
+        "Lanes": 16740,
+        "DifferentLanes": 0,
+        "DifferentValues": 0,
+        "MaximumAbsoluteError": 0,
+        "Examples": []
+      }
+    },
+    "scope": "Actual production helpers and stored-frame ScenePoseEvaluator world/palette/position plus SceneNormalEvaluator. Source UV retained. Diagnostic triangle coverage, not original topology. Rest and controlled 0/0.5 seconds, PC24/PC53, identity actor root. No new native DLL execution, curve sampling or AWE parser in this comparison."
+  },
+  "diagnosticAttempt": {
+    "receipt": {
+      "path": "TestOutput\\archive-waveform-20260914\\Granny2ManagedVertexComparison01\\Run01\\result.json",
+      "sha256": "48a360a038a8561d2997747b79856c718bd53431d45d5f5a596e11fe87417ce3"
+    },
+    "outcome": "Harness JSON BOM decoding failed before arithmetic. Run02 reads the same unchanged captured bytes as BOM-aware text; production code and inputs unchanged."
+  },
+  "awe": {
+    "sourceCommit": "91b37f857d0c2adb1c196e8d2fc6b596446a5f08",
+    "sharedPin": "5260952a1d0fcb618a4e59be7aaa697581f77db3",
+    "status": "locked portable Release builds and 88 focused cases passed",
+    "receipt": {
+      "path": "TestOutput\\archive-waveform-20260914\\AweGranny2RawSkin01\\result.json",
+      "sha256": "cebb9d5714477d8f779e18e9661f79cc4a879600fccef905caf42c0aa9498936"
+    },
+    "passed": 88,
+    "failed": 0,
+    "skipped": 0,
+    "graphWarnings": 552,
+    "testWarnings": 16,
+    "changedApplicationSourceWarnings": 0,
+    "runtimeArtifacts": [
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0\\AweMultitool.dll",
+        "relativePath": "src/AweMultitool/bin/Release/net10.0/AweMultitool.dll",
+        "sha256": "3F00BC0A2D371E4A4B50A781359A76D8DC3628E93086FB438FF5937259A6AA39",
+        "productVersion": "0.1.0+91b37f857d0c2adb1c196e8d2fc6b596446a5f08"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "sha256": "892EA19E396A6DA59427DEC07D41534F32829EB4FE96E61DA3C5F059C6DCE0E3",
+        "productVersion": "0.1.0-preview.20260910.1+5260952a1d0fcb618a4e59be7aaa697581f77db3"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "7A63654D095E39EB25EAEA7A873F2845B464CF5EB768DDCA506D39922F951907",
+        "productVersion": "0.1.0-preview.20260910.1+5260952a1d0fcb618a4e59be7aaa697581f77db3"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "sha256": "570D09C43DCB4B4D83D8577FC4ABA38362D3A73FA6A5736D684257E48BEF5C4D",
+        "productVersion": "0.1.0-preview.20260910.1+5260952a1d0fcb618a4e59be7aaa697581f77db3"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+        "sha256": "F2A492BBF261FF9FF308A94BB455D4B79D9343CEB558E904C67D645E86E3217C",
+        "productVersion": "0.1.0-preview.20260910.1+5260952a1d0fcb618a4e59be7aaa697581f77db3"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\third_party\\SharpGLTF\\bin\\Release\\net10.0\\SharpGLTF.Core.dll",
+        "relativePath": "shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.dll",
+        "sha256": "2FF25B9D0C2B21732C5C84B977FA0860FC6ABBEDAEA5A303C5F32D8B0748FB63",
+        "productVersion": "1.0.6+multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1.upstream.5153478a209ca2e276d8092f7166ff9d7ae4974f"
+      }
+    ],
+    "scope": "Original reader metadata/slots/normals, native appearance adapter, prior source-rig cases and one deliberately updated four-lane appearance contract. Known broader topology and model/group placement failures were not rerun or declared repaired. GUI/native render not checked this increment."
+  },
+  "remaining": [
+    "Independent source-aware GLB and Blender lowering; refusal is not export acceptance",
+    "AWE broader appearance topology assertions and two model/group placement defects",
+    "Actual GUI/rendered-lighting, original topology, eight rigid attachment and full controller playback evidence",
+    "Unaligned/other native vertex kernels and original game floating-point environment",
+    "All remaining M1-M6/TB1-TB6 consumer and release gates"
+  ]
+}

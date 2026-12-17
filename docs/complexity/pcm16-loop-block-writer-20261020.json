@@ -1,0 +1,595 @@
+{
+  "schemaVersion": 1,
+  "scope": "Declared-frame PCM16 block overload with literal sampler-loop metadata",
+  "status": "SOURCE_ONLY_ANALYZER_CORRECTION_UNBUILT_UNEXECUTED",
+  "baseCommit": "f19d8d0d02d5cc93fc36de57a911c2bfc6b03974",
+  "requirements": [
+    "Preserve the original WritePcm16Blocks signature, nonloop bytes, complete-frame block policy, current-position header patching, first-failure cleanup and borrowed stream ownership.",
+    "Add one overload with required known frame count before blocks and a required nullable loop argument, leaving only cancellation optional; no new five-argument ambiguity.",
+    "Reuse one streaming core, original loop bounds and sampler/header serialization. No full PCM collection, second enumeration, loop sample generation, framework, feature flags, transcoding or pin change.",
+    "Validate declared count, loop and RIFF/format before obtaining the enumerator or writing. During the single pass, reject excess blocks before writing and reject short EOF after partial output; never claim actual-content preflight.",
+    "Author independent literal RIFF/smpl field tests, exact array parity, count/late-block/cancellation/cleanup/ownership and existing staged-owner regressions. No SDK/test/native execution or payload/corpus access."
+  ],
+  "publicOverloads": {
+    "existing": "WritePcm16Blocks(Stream, int sampleRate, int channels, IEnumerable<ReadOnlyMemory<short>>, CancellationToken = default)",
+    "new": "WritePcm16Blocks(Stream, int sampleRate, int channels, long sampleFrames, IEnumerable<ReadOnlyMemory<short>>, Pcm16WaveLoop? loop, CancellationToken = default)",
+    "countContract": "Required declared frame count, exact actual EOF, complete frames in each block. Nullable loop is explicitly supplied, including null for no loop. Unknown-length caller keeps the original overload."
+  },
+  "variables": {
+    "B": "Total interleaved PCM sample words supplied",
+    "K": "Block enumeration count, including empty blocks",
+    "W": "Existing serializer write window <=64 KiB; producer storage belongs to caller"
+  },
+  "costProfiles": {
+    "streamingBlocks": {
+      "time": "O(B + K), exactly one enumerator and one pass; fixed-size sampler/header work and original flush/seek costs",
+      "space": "O(1) additional references/scalars plus existing BinaryWriter and at most 64 KiB endian-conversion workspace; no sample/count collection. Producer/output buffering is external."
+    },
+    "fixedMetadata": {
+      "time": "O(1) primitive loop/extent/format checks, wrappers or fixed 68-byte sampler serialization",
+      "space": "O(1) references/scalars; fixed header uses existing stack storage"
+    },
+    "arraySerialization": {
+      "time": "Original O(B) sample serialization plus fixed header/sampler work",
+      "space": "Original borrowed array; no extra full PCM storage. Existing array byte-cap validation remains unchanged."
+    },
+    "syntheticTestOrFixture": {
+      "time": "Authored bounded fixtures only, maximum 70002 sample words; staged cleanup/stream costs delegated to existing owners",
+      "space": "Finite expected sample/WAV arrays are test oracles, not production working-memory claims. Fixtures count enumeration/moves and record deterministic failures."
+    }
+  },
+  "sourceBindings": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Audio/WaveExporter.cs",
+      "beforeGitBlobSha256": "75209a119d07494202cfa4ecf3493176259940d81fd0feb1f6b0cef2e04cd41a",
+      "beforeWorkingTreeSha256": "c86e04010fb101482f08f65256643f7ad5feac196c133044830e7f0cd0d6b4c7",
+      "sha256": "e82cd8dc299c731acb8214cd0e9532f5acf9684f38c0175c12fe692e1e6efb6d",
+      "bytes": 44645,
+      "changedOrNewCallables": [
+        {
+          "name": "WaveExporter.WritePcm16Blocks",
+          "kind": "method_declaration",
+          "line": 265,
+          "endLine": 269,
+          "byteOffset": 18185,
+          "byteLength": 310,
+          "sha256": "b682e70d6e22c753d86b1e04d9e80e6b76e43bda81400a71d7cb5aa129e09b75",
+          "costProfile": "fixedMetadata"
+        },
+        {
+          "name": "WaveExporter.WritePcm16Blocks",
+          "kind": "method_declaration",
+          "line": 293,
+          "endLine": 298,
+          "byteOffset": 20857,
+          "byteLength": 367,
+          "sha256": "1ac671bcf31ab9e3d7bf5b8ce186198ea2d68b210e338b83a0fd3cd99ac89717",
+          "costProfile": "fixedMetadata"
+        },
+        {
+          "name": "WaveExporter.WritePcm16BlocksCore",
+          "kind": "method_declaration",
+          "line": 301,
+          "endLine": 429,
+          "byteOffset": 21360,
+          "byteLength": 5106,
+          "sha256": "93bee2b591ea0f475b439efc981f5931c993d3bdd5306c4599340675f6f09ade",
+          "costProfile": "streamingBlocks"
+        },
+        {
+          "name": "WaveExporter.ValidatePcm16Layout",
+          "kind": "method_declaration",
+          "line": 439,
+          "endLine": 476,
+          "byteOffset": 27278,
+          "byteLength": 1749,
+          "sha256": "3cde48d979eba172d4e9081e53337bbcc302c2b37a6ccaf36e96a77bec9687f8",
+          "costProfile": "fixedMetadata"
+        },
+        {
+          "name": "WaveExporter.ValidatePcm16Loop",
+          "kind": "method_declaration",
+          "line": 479,
+          "endLine": 495,
+          "byteOffset": 29152,
+          "byteLength": 707,
+          "sha256": "9b7d4c0e01b0f471977359606f132d39f1552964a3fd49baaedc9f7a78ffddeb",
+          "costProfile": "fixedMetadata"
+        },
+        {
+          "name": "WaveExporter.WritePcm16Content",
+          "kind": "method_declaration",
+          "line": 504,
+          "endLine": 517,
+          "byteOffset": 30495,
+          "byteLength": 531,
+          "sha256": "39af77b581d44f61c1759ca38c2ba23aaebc619f9c530226158a31795640240c",
+          "costProfile": "arraySerialization"
+        },
+        {
+          "name": "WaveExporter.WritePcm16Sampler",
+          "kind": "method_declaration",
+          "line": 520,
+          "endLine": 539,
+          "byteOffset": 31163,
+          "byteLength": 911,
+          "sha256": "c6c64126f7a07f1853b69daab73085d6537d73e3188e6b854878343a42a6db20",
+          "costProfile": "fixedMetadata"
+        }
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Pcm16LoopBlockWaveExporterTests.cs",
+      "beforeGitBlobSha256": null,
+      "beforeWorkingTreeSha256": null,
+      "sha256": "951634cd16e273f8b4bd765d49d005443aec74c8e9233aff2917e046f9e066f3",
+      "bytes": 15808,
+      "changedOrNewCallables": [
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.ReusedBlocksAppendLiteralSamplerAfterExactPayloadAndRestoreEndPosition",
+          "kind": "method_declaration",
+          "line": 15,
+          "endLine": 61,
+          "byteOffset": 537,
+          "byteLength": 2090,
+          "sha256": "004df910b83351823221a6de06cf5f614fd488e1a163c9c5a1510cb8ccdfbf32",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.ReusedBlocksAppendLiteralSamplerAfterExactPayloadAndRestoreEndPosition.Blocks",
+          "kind": "local_function_statement",
+          "line": 23,
+          "endLine": 37,
+          "byteOffset": 836,
+          "byteLength": 641,
+          "sha256": "72370bf6d7c503d501968e3c07d9a46075fec15bd6febf8d18009ce3bf990a38",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.DeclaredBlocksMatchArrayWriterAndRetainOnePassBoundedWrites",
+          "kind": "method_declaration",
+          "line": 64,
+          "endLine": 88,
+          "byteOffset": 2761,
+          "byteLength": 1220,
+          "sha256": "df1f6ad831796baf38373847ccdc602f88d2606a69f2c30e0a9558b2cf201ac7",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.DeclaredBlocksMatchArrayWriterAndRetainOnePassBoundedWrites.<lambda>",
+          "kind": "lambda_expression",
+          "line": 69,
+          "endLine": 69,
+          "byteOffset": 2971,
+          "byteLength": 40,
+          "sha256": "0c7eb44285f6b94a72367abfb294eff7ab7423b0111b4b5420f229f009318259",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.InvalidDeclaredExtentOrLoopPrecedesEnumerationAndOutput",
+          "kind": "method_declaration",
+          "line": 91,
+          "endLine": 110,
+          "byteOffset": 4109,
+          "byteLength": 847,
+          "sha256": "f3a291445a42e4fd401a0e313d2f67b6fbdc407eb3973f13833d5be96e75d6fb",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.InvalidDeclaredExtentOrLoopPrecedesEnumerationAndOutput.<lambda>",
+          "kind": "lambda_expression",
+          "line": 104,
+          "endLine": 105,
+          "byteOffset": 4701,
+          "byteLength": 122,
+          "sha256": "3ee8df4eb142a15de48d456b46972d29752393da87dd9eb2730e857b8e23a657",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.DeclaredShortOrLongProducerLeavesUnfinalizedPayloadWithoutSampler",
+          "kind": "method_declaration",
+          "line": 113,
+          "endLine": 134,
+          "byteOffset": 5095,
+          "byteLength": 1136,
+          "sha256": "198b25d968f9e9b8113e88d3fecabfd73b85246e7185139581456604f7004ca1",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.DeclaredShortOrLongProducerLeavesUnfinalizedPayloadWithoutSampler.<lambda>",
+          "kind": "lambda_expression",
+          "line": 123,
+          "endLine": 124,
+          "byteOffset": 5509,
+          "byteLength": 156,
+          "sha256": "afc20c459ebf5a689252afa2f48387074ab23c3add59ceaaadff389d001c38cb",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.LatePartialFrameFailsBeforeItsWriteAndBeforeSamplerFinalization",
+          "kind": "method_declaration",
+          "line": 137,
+          "endLine": 154,
+          "byteOffset": 6377,
+          "byteLength": 858,
+          "sha256": "3c42d9869db0c1d6d16b8229296e20b69aa8720b93bba1732b6d41ee51d89250",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.LatePartialFrameFailsBeforeItsWriteAndBeforeSamplerFinalization.<lambda>",
+          "kind": "lambda_expression",
+          "line": 145,
+          "endLine": 146,
+          "byteOffset": 6741,
+          "byteLength": 143,
+          "sha256": "845d0feb7f156634c3b742d367c588f13c8c494268e9c42a33b45284e5f73db0",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.OriginalProducerFailureSurvivesBothCleanupFailures",
+          "kind": "method_declaration",
+          "line": 157,
+          "endLine": 178,
+          "byteOffset": 7359,
+          "byteLength": 871,
+          "sha256": "1199164d337f86722c08d03a1e9334482512a6783c39b382dd8633d50086c7a7",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.OriginalProducerFailureSurvivesBothCleanupFailures.<lambda>",
+          "kind": "lambda_expression",
+          "line": 170,
+          "endLine": 171,
+          "byteOffset": 7881,
+          "byteLength": 143,
+          "sha256": "845d0feb7f156634c3b742d367c588f13c8c494268e9c42a33b45284e5f73db0",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.ProducerCancellationPreventsSamplerOrFurtherPayload",
+          "kind": "method_declaration",
+          "line": 181,
+          "endLine": 200,
+          "byteOffset": 8359,
+          "byteLength": 985,
+          "sha256": "f998d88f57c1dc822e67f4f6468b1f466a3c6006579cc13128b3fd6434ae1170",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.ProducerCancellationPreventsSamplerOrFurtherPayload.<lambda>",
+          "kind": "lambda_expression",
+          "line": 189,
+          "endLine": 189,
+          "byteOffset": 8760,
+          "byteLength": 53,
+          "sha256": "6b57276862357cd357daa531465c2e9cebfa8df9535888f6092387f5a32a0bfe",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.ProducerCancellationPreventsSamplerOrFurtherPayload.<lambda>",
+          "kind": "lambda_expression",
+          "line": 192,
+          "endLine": 193,
+          "byteOffset": 8930,
+          "byteLength": 124,
+          "sha256": "a15cbf38e7b1fba9144c9be81e71c44e58d9fb27a771fb978e5027619c7aa5e4",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.PreCancellationDoesNotObtainEnumeratorOrWriteHeader",
+          "kind": "method_declaration",
+          "line": 203,
+          "endLine": 217,
+          "byteOffset": 9470,
+          "byteLength": 683,
+          "sha256": "78ff3956b03d3dfdff5d55d4f780dff572566dfa9f78dc93a203086c033165ec",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.PreCancellationDoesNotObtainEnumeratorOrWriteHeader.<lambda>",
+          "kind": "lambda_expression",
+          "line": 211,
+          "endLine": 212,
+          "byteOffset": 9865,
+          "byteLength": 124,
+          "sha256": "78c8fa36cceb519bcaf5a3f3456cf8cd74f69efbc46f52e295a21bf4beea5a20",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.DestinationFailureRetainsBorrowedStreamAndStopsProducer",
+          "kind": "method_declaration",
+          "line": 220,
+          "endLine": 240,
+          "byteOffset": 10295,
+          "byteLength": 850,
+          "sha256": "4e0abfd797fa4fd95cd28731d55bf08298bd6375b8b4b4b3cf99579107a436c1",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.DestinationFailureRetainsBorrowedStreamAndStopsProducer.<lambda>",
+          "kind": "lambda_expression",
+          "line": 227,
+          "endLine": 227,
+          "byteOffset": 10562,
+          "byteLength": 56,
+          "sha256": "277dd13e99e79b3ba823d617f3fd30cb53b43ee2359e7c6ad5b2dbfa5a1d180c",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.DestinationFailureRetainsBorrowedStreamAndStopsProducer.<lambda>",
+          "kind": "lambda_expression",
+          "line": 230,
+          "endLine": 231,
+          "byteOffset": 10680,
+          "byteLength": 143,
+          "sha256": "845d0feb7f156634c3b742d367c588f13c8c494268e9c42a33b45284e5f73db0",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.EmptyDeclaredNonloopPreservesLegacyDefaultCallAndBytes",
+          "kind": "method_declaration",
+          "line": 243,
+          "endLine": 257,
+          "byteOffset": 11282,
+          "byteLength": 667,
+          "sha256": "f0ddbfe3f794c1ee85099dd730cf60c8b62338cba58b42d800c8234e53abbe55",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.ExistingStagedOwnerPreservesPreviousDestinationAfterLoopFailure",
+          "kind": "method_declaration",
+          "line": 260,
+          "endLine": 294,
+          "byteOffset": 12083,
+          "byteLength": 1701,
+          "sha256": "166be4e68403b620363d05d3c9e45ca8bf932b9a6cd9a6dbf3ccf35819bf49b9",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.ExistingStagedOwnerPreservesPreviousDestinationAfterLoopFailure.<lambda>",
+          "kind": "lambda_expression",
+          "line": 275,
+          "endLine": 275,
+          "byteOffset": 12818,
+          "byteLength": 79,
+          "sha256": "67a0eb0e48f1d440403ff1408f2e141fa7c5b8cecabb85743961ecf323dc1f49",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.ExistingStagedOwnerPreservesPreviousDestinationAfterLoopFailure.<lambda>",
+          "kind": "lambda_expression",
+          "line": 277,
+          "endLine": 281,
+          "byteOffset": 12969,
+          "byteLength": 198,
+          "sha256": "709dfb464917e004707742c15fe059f4831d898ac89680dfc12c61b0f0e75c8d",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.ExistingStagedOwnerPreservesPreviousDestinationAfterLoopFailure.<lambda>",
+          "kind": "lambda_expression",
+          "line": 284,
+          "endLine": 284,
+          "byteOffset": 13338,
+          "byteLength": 15,
+          "sha256": "66d692413261c07779ecad6c251be30ab6df7606575334c9e103702302c61b14",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.ExistingStagedOwnerPreservesPreviousDestinationAfterLoopFailure.<lambda>",
+          "kind": "lambda_expression",
+          "line": 289,
+          "endLine": 289,
+          "byteOffset": 13567,
+          "byteLength": 15,
+          "sha256": "66d692413261c07779ecad6c251be30ab6df7606575334c9e103702302c61b14",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.ObservedBlocks.GetEnumerator",
+          "kind": "method_declaration",
+          "line": 306,
+          "endLine": 311,
+          "byteOffset": 14303,
+          "byteLength": 264,
+          "sha256": "d7eaca33418ddb07d056339f7b321d3b42acfed570d30be8ead4085859200291",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.ObservedBlocks.GetEnumerator",
+          "kind": "method_declaration",
+          "line": 313,
+          "endLine": 313,
+          "byteOffset": 14577,
+          "byteLength": 59,
+          "sha256": "72efab0e984b9453fa25392d5feefa8395787e7e9fc6221ab37afa345e4a8d27",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.ObservedBlocks.Cursor.Current",
+          "kind": "property_declaration",
+          "line": 319,
+          "endLine": 319,
+          "byteOffset": 14849,
+          "byteLength": 55,
+          "sha256": "7bea19d2975d0a21527e89bd19a0f013f0741013f72f4778b8f5daf232b79b4d",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.ObservedBlocks.Cursor.Current",
+          "kind": "property_declaration",
+          "line": 320,
+          "endLine": 320,
+          "byteOffset": 14917,
+          "byteLength": 38,
+          "sha256": "7f90439b946a70e0782fb4d6af17b6c0b713c1f7fb16920b12f8513a8564d4f6",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.ObservedBlocks.Cursor.MoveNext",
+          "kind": "method_declaration",
+          "line": 321,
+          "endLine": 327,
+          "byteOffset": 14968,
+          "byteLength": 295,
+          "sha256": "e653654409e5270a10aaea95a63895a42ccb3f34dbac5aab673a12592ef39fce",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.ObservedBlocks.Cursor.Dispose",
+          "kind": "method_declaration",
+          "line": 328,
+          "endLine": 332,
+          "byteOffset": 15276,
+          "byteLength": 164,
+          "sha256": "32ca419d7aaae5604501892ecaad5788f6fe9c4ba8239d5e1cb9d484e3bde84c",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.ObservedBlocks.Cursor.Reset",
+          "kind": "method_declaration",
+          "line": 333,
+          "endLine": 333,
+          "byteOffset": 15453,
+          "byteLength": 57,
+          "sha256": "20c5cc72d368c9eb6502aafb53407f304a9fa407d0cd9a972b2bca48f87bc257",
+          "costProfile": "syntheticTestOrFixture"
+        },
+        {
+          "name": "Pcm16LoopBlockWaveExporterTests.FailedFlushStream.Flush",
+          "kind": "method_declaration",
+          "line": 340,
+          "endLine": 344,
+          "byteOffset": 15651,
+          "byteLength": 148,
+          "sha256": "545052ceb2abd58fc52ad1402d08267cf0b655154d0362ebe6f4b56bd8197535",
+          "costProfile": "syntheticTestOrFixture"
+        }
+      ]
+    }
+  ],
+  "unchangedLoopValue": {
+    "path": "src/Slfx77.Multitool.Media/Audio/Pcm16WaveLoop.cs",
+    "sha256": "ec02e699c1face9e99da60880162b96881e7a93f4dfcbb6d973051e4c13bcad2",
+    "modified": false
+  },
+  "extractionProof": {
+    "method": "Exact old/new text of the two extracted slices, normalizing CRLF only and renaming format.SampleRate to the new sampler parameter",
+    "samplerStatementsUnchanged": true,
+    "loopBoundsBlockUnchanged": true
+  },
+  "focusedTests": {
+    "path": "tests/Slfx77.Multitool.Core.Tests/Pcm16LoopBlockWaveExporterTests.cs",
+    "declaredCases": 20,
+    "declaredMethods": 11,
+    "inventory": [
+      {
+        "method": "ReusedBlocksAppendLiteralSamplerAfterExactPayloadAndRestoreEndPosition",
+        "cases": 1
+      },
+      {
+        "method": "DeclaredBlocksMatchArrayWriterAndRetainOnePassBoundedWrites",
+        "cases": 2
+      },
+      {
+        "method": "InvalidDeclaredExtentOrLoopPrecedesEnumerationAndOutput",
+        "cases": 6
+      },
+      {
+        "method": "DeclaredShortOrLongProducerLeavesUnfinalizedPayloadWithoutSampler",
+        "cases": 2
+      },
+      {
+        "method": "LatePartialFrameFailsBeforeItsWriteAndBeforeSamplerFinalization",
+        "cases": 1
+      },
+      {
+        "method": "OriginalProducerFailureSurvivesBothCleanupFailures",
+        "cases": 1
+      },
+      {
+        "method": "ProducerCancellationPreventsSamplerOrFurtherPayload",
+        "cases": 2
+      },
+      {
+        "method": "PreCancellationDoesNotObtainEnumeratorOrWriteHeader",
+        "cases": 1
+      },
+      {
+        "method": "DestinationFailureRetainsBorrowedStreamAndStopsProducer",
+        "cases": 1
+      },
+      {
+        "method": "EmptyDeclaredNonloopPreservesLegacyDefaultCallAndBytes",
+        "cases": 1
+      },
+      {
+        "method": "ExistingStagedOwnerPreservesPreviousDestinationAfterLoopFailure",
+        "cases": 2
+      }
+    ],
+    "execution": "NOT_RUN"
+  },
+  "futureAffectedTests": [
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Pcm16BlockWaveExporterTests.cs",
+      "sha256": "b0e68a627fe8bac7c238c46df874062ff0b7dbabfcbd456952becdbdd8ca40f3",
+      "declaredCases": 16,
+      "declaredMethods": 11,
+      "status": "UNCHANGED_SOURCE; FUTURE_AFFECTED_TESTS_UNEXECUTED"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/ExactPcm16WaveExporterTests.cs",
+      "sha256": "bed94105d86614455d26cb53b770915c9bbfc6fc15d0e6cf2d08d64743b318bb",
+      "declaredCases": 7,
+      "declaredMethods": 6,
+      "status": "UNCHANGED_SOURCE; FUTURE_AFFECTED_TESTS_UNEXECUTED"
+    }
+  ],
+  "verification": {
+    "csharpTreeSitter": {
+      "files": 2,
+      "errorOrMissingNodes": [],
+      "scope": "Syntax only"
+    },
+    "gitDiffCheck": "PASS",
+    "sdkBuild": "Historical R1 Media compilation succeeded (208 warnings / 0 errors / 12.65 s); current correction NOT_BUILT",
+    "analyzers": "Historical R1 Full source-quality gate FAILED: one new S3236 in WaveExporter.cs(316,65); current correction NOT_RUN",
+    "discovery": "NOT_RUN",
+    "testExecution": "NOT_RUN",
+    "sourcePayloadBinding": "NOT_RUN",
+    "overallQualification": false
+  },
+  "limits": [
+    "Preflight covers declared loop/count/format/RIFF only. Actual count, block alignment, producer failures and cancellation can fail after output begins; no sampler is appended unless actual EOF matches the count.",
+    "Block APIs are RIFF-size bounded and require writable/seekable borrowed output. Existing array-returning/convenience byte caps and forward-only array writer remain unchanged.",
+    "The loop is literal smpl metadata only; audio is not repeated, retimed, normalized or transcoded. Empty PCM cannot carry a valid loop.",
+    "Old unknown-length calls retain complete-frame rejection per block, header origin/end restoration, iterator disposal, borrowed output/flush and first failure preservation.",
+    "All pinned consumer sources/products, NMT d16 qualification inputs, BMT Direct3D12 overlay paths, dirty locks, README, index, historical receipts and pins remain outside this slice. No consumer adoption or execution acceptance is claimed."
+  ],
+  "qualificationR1Historical": {
+    "receipt": "TestOutput/pcm16-loop-block-writer-20261020/qualification-r1/media-build.log.json",
+    "receiptSha256": "bef8795ea29bc01ad82d55eff70c28438aae8451a1ecdba3892868d186837163",
+    "head": "5f866476beb023ed3aea782fb124c27566e0408e",
+    "freezeSha256": "99ae4011e7dc022ee5c6ba0e40804509625a3d895269f694e9454914990b0bc1",
+    "mediaWarnings": 208,
+    "mediaErrors": 0,
+    "mediaBuildSeconds": 12.65,
+    "guardsPassed": true,
+    "sourceQualityAccepted": false,
+    "changedSourceWarningCount": 1,
+    "changedSourceWarning": "S3236 at WaveExporter.cs(316,65): explicit caller-info argument to ThrowIfNegative.",
+    "testProjectBuild": "NOT_RUN",
+    "focused43Cases": "NOT_RUN",
+    "sourceBinding": "NOT_RUN",
+    "immutableHistoricalEvidence": true
+  },
+  "analyzerCorrection": {
+    "beforeSourceSha256": "52969b03a11fcfe49e52bbe26893bd1e20603eee91711e15576eda3609a5109f",
+    "afterSourceSha256": "e82cd8dc299c731acb8214cd0e9532f5acf9684f38c0175c12fe692e1e6efb6d",
+    "callable": "WaveExporter.WritePcm16BlocksCore",
+    "change": "Use explicit frames < 0 and ArgumentOutOfRangeException(nameof(sampleFrames)); keep public parameter name and eager rejection before loop validation/enumeration/output.",
+    "currentCandidate": "UNBUILT_UNEXECUTED",
+    "testsOrAssertionsChanged": false
+  }
+}

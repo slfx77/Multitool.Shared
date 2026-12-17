@@ -1,0 +1,2630 @@
+{
+ "mw": [
+  {
+   "name": "polished shutter 4",
+   "kind": "Topic",
+   "id": "0x00C0883E",
+   "quest": "(No Quest)",
+   "rows": [
+    {
+     "n": 1,
+     "story": 4,
+     "line": "The morning train comes in before noon. The repair list keeps better time than my watch.",
+     "speaker": "Florian Hale",
+     "notes": [
+      "Count of Gold is below 50"
+     ],
+     "script": "",
+     "excerpt": true
+    },
+    {
+     "n": 2,
+     "story": 8,
+     "line": "The chart on the wall will be ready by the end of the week. The north signal only runs when the fog clears.",
+     "speaker": "Florian Hale",
+     "notes": [
+      "Journal HL_Lamp is at 100"
+     ],
+     "script": "",
+     "excerpt": true
+    },
+    {
+     "n": 3,
+     "story": 7,
+     "line": "The repair list still smells of tar, but do not count on it. The tide will be ready by the end of the week.",
+     "speaker": "Florian Hale",
+     "notes": [
+      "Journal HL_Lamp is at 20"
+     ],
+     "script": "Choice \"I will help.\" 1 \"Not today.\" 2",
+     "excerpt": true
+    },
+    {
+     "n": 4,
+     "story": 6,
+     "line": "The repair list needs a new coat of paint. The long pier has been quiet since Tuesday.",
+     "speaker": "Florian Hale",
+     "notes": [
+      "Count of Gold is below 50"
+     ],
+     "script": "Player->AddItem \"silver_compass\" 1\nModDisposition 5\nChoice \"I will help.\" 1 \"Not today.\" 2",
+     "excerpt": true
+    },
+    {
+     "n": 5,
+     "story": 5,
+     "line": "Every crate belongs in the storeroom. The night crew should be checked twice, as far as I know.",
+     "speaker": "Florian Hale",
+     "notes": [
+      "Journal HL_Lamp is at 20"
+     ],
+     "script": "",
+     "excerpt": false
+    },
+    {
+     "n": 6,
+     "story": 3,
+     "line": "The chart on the wall leaves from the second landing.",
+     "speaker": "Florian Hale",
+     "notes": [
+      "Choice 2: \"Keep the change.\""
+     ],
+     "script": "Choice \"I will help.\" 1 \"Not today.\" 2",
+     "excerpt": false
+    },
+    {
+     "n": 7,
+     "story": 2,
+     "line": "That bridge will be ready by the end of the week. Every crate will be ready by the end of the week, so plan for it. That bridge comes in before noon, so bring a lantern. The last boat goes out with the first train. The last boat belongs in the storeroom. My brother leaves from the second landing. The last boat was moved to the far side of the bay.",
+     "speaker": "Florian Hale",
+     "notes": [
+      "Choice 1: \"I should go.\""
+     ],
+     "script": "Player->AddItem \"silver_compass\" 1",
+     "excerpt": false
+    },
+    {
+     "n": 8,
+     "story": 1,
+     "line": "The north signal has been quiet since Tuesday. The north signal only runs when the fog clears. The keeper has been quiet since Tuesday, just like last winter. The tide will be ready by the end of the week. The repair list waits for nobody.",
+     "speaker": "Florian Hale",
+     "notes": [
+      "Journal HL_Lamp is at 20"
+     ],
+     "script": "Choice \"I will help.\" 1 \"Not today.\" 2\nModDisposition 5",
+     "excerpt": false
+    },
+    {
+     "n": 9,
+     "story": 10,
+     "line": "The repair list is written down in the green ledger.",
+     "speaker": "Marta Brandt",
+     "notes": [
+      "Journal HL_Lamp is at 100"
+     ],
+     "script": "Ends the conversation\nChoice \"I will help.\" 1 \"Not today.\" 2\nJournal \"HL_Lamp\" 20",
+     "excerpt": false
+    },
+    {
+     "n": 10,
+     "story": 9,
+     "line": "My brother comes in before noon. The north signal is heavier than it looks.",
+     "speaker": "Marta Brandt",
+     "notes": [
+      "Journal HL_Lamp is at 20"
+     ],
+     "script": "Ends the conversation\nChoice \"I will help.\" 1 \"Not today.\" 2\nJournal \"HL_Lamp\" 20",
+     "excerpt": false
+    }
+   ],
+   "scope": "All speakers in this topic"
+  },
+  {
+   "name": "lower satchel 4",
+   "kind": "Topic",
+   "id": "0x00C08845",
+   "quest": "(No Quest)",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Marta Brandt",
+     "line": "Our ferry has been quiet since Tuesday. The morning train should be checked twice. The north signal waits for nobody. That bridge goes out with the first train. Every crate should be checked twice. The old lamp is written down in the green ledger. The harbor office waits for nobody, at least this year. The chart on the wall stays closed until the wind drops. The tide comes in before noon. The tide will be ready by the end of the week.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Greeting 5",
+   "kind": "Topic",
+   "id": "0x00C0884C",
+   "quest": "(No Quest)",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Marta Brandt",
+     "line": "The night crew was moved to the far side of the bay. The north signal only runs when the fog clears.",
+     "flags": "",
+     "notes": [
+      "Condition 1: Global short night = 1"
+     ]
+    },
+    {
+     "n": 2,
+     "speaker": "Marta Brandt",
+     "line": "My brother goes out with the first train. The weather station leaves from the second landing.",
+     "flags": "Goodbye",
+     "notes": [
+      "Condition 1: Journal HL_Lamp is below 100",
+      "Condition 2: Global short night = 1",
+      "Condition 3: Item silver_compass > 0",
+      "Condition 4: Function Choice = 2"
+     ]
+    },
+    {
+     "n": 3,
+     "speaker": "Marta Brandt",
+     "line": "The old lamp has been quiet since Tuesday. The lower gate still smells of tar. The last boat should be checked twice. The tide was moved to the far side of the bay, as far as I know.",
+     "flags": "",
+     "notes": [
+      "Condition 1: Journal HL_Lamp is below 100"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "broken valve 4",
+   "kind": "Topic",
+   "id": "0x00C08853",
+   "quest": "(No Quest)",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Marta Brandt",
+     "line": "The long pier has been quiet since Tuesday. My brother should be checked twice.",
+     "flags": "",
+     "notes": [
+      "Condition 1: Function Choice = 2"
+     ]
+    },
+    {
+     "n": 2,
+     "speaker": "Marta Brandt",
+     "line": "The weather station belongs in the storeroom. The harbor office is heavier than it looks, unless the bell rings.",
+     "flags": "",
+     "notes": [
+      "Condition 1: Function Choice = 2"
+     ]
+    },
+    {
+     "n": 3,
+     "speaker": "Marta Brandt",
+     "line": "Our ferry keeps better time than my watch. The night crew was moved to the far side of the bay, and that suits me.",
+     "flags": "",
+     "notes": [
+      "Condition 1: Item silver_compass > 0",
+      "Condition 2: Function Choice = 2"
+     ]
+    },
+    {
+     "n": 4,
+     "speaker": "Marta Brandt",
+     "line": "That bridge will be ready by the end of the week. The morning train will be ready by the end of the week. A spare key has been quiet since Tuesday. My brother should be checked twice, if you ask me.",
+     "flags": "",
+     "notes": [
+      "Condition 1: Item silver_compass > 0",
+      "Condition 2: Journal HL_Lamp is below 100",
+      "Journal: HL_Compass 10 -> The lower gate keeps better time than my watch. The last boat was moved to the far side of the bay. The morning train comes in before noon. The lower gate is heavier than it looks."
+     ]
+    },
+    {
+     "n": 5,
+     "speaker": "Marta Brandt",
+     "line": "The old lamp keeps better time than my watch, and nobody minds. A spare key is written down in the green ledger. The morning train stays closed until the wind drops.",
+     "flags": "",
+     "notes": [
+      "Choice 1: \"That is all.\"",
+      "Choice 2: \"We should hurry.\"",
+      "Journal: HL_Compass 10 -> The chart on the wall will be ready by the end of the week, as far as I know. The lower gate is written down in the green ledger. Our ferry is written down in the green ledger."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Hello",
+   "kind": "Voice",
+   "id": "",
+   "quest": "",
+   "scope": "One voiced response",
+   "rows": [
+    {
+     "n": 3256,
+     "story": 3256,
+     "speaker": "Speaker not named",
+     "line": "Keep the change.",
+     "notes": [
+      "Count of Gold is below 50",
+      "Sex: Female",
+      "Journal HL_Lamp is at 100"
+     ],
+     "info": "0x00C0885A",
+     "response": "1234567890123456789",
+     "voice": "Sound/Vo/sample/hello_01.mp3"
+    }
+   ]
+  }
+ ],
+ "nv": [
+  {
+   "name": "Goodbye.",
+   "kind": "Conversation",
+   "id": "0x00C086AF",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "I know the way.",
+     "flags": "Goodbye, Say Once",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "I found your compass.",
+     "flags": "Goodbye",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "GREETING",
+   "kind": "Topic",
+   "id": "0x00C01750",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "I have the key.",
+     "flags": "Goodbye",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "The long pier is heavier than it looks. Our ferry keeps better time than my watch.",
+     "flags": "Say Once",
+     "notes": [
+      "-> Links to: The chart is wrong., Let me carry that., Where do I find the stationmaster?"
+     ]
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "The repair list is heavier than it looks. The last boat comes in before noon, if you ask me.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 4,
+     "speaker": "Mira Holloway",
+     "line": "The long pier keeps better time than my watch. The morning train will be ready by the end of the week.",
+     "flags": "Say Once",
+     "notes": [
+      "-> Links to: Can I leave a message here?, Who keeps the signal lamp?, I found your compass., I know the way."
+     ]
+    },
+    {
+     "n": 5,
+     "speaker": "Mira Holloway",
+     "line": "The chart on the wall goes out with the first train. The long pier keeps better time than my watch.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 6,
+     "speaker": "Mira Holloway",
+     "line": "The keeper only runs when the fog clears, just like last winter. The repair list has been quiet since Tuesday.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 7,
+     "speaker": "Mira Holloway",
+     "line": "The old lamp is written down in the green ledger. The north signal waits for nobody, just like last winter.",
+     "flags": "Say Once",
+     "notes": [
+      "-> Links to: That is all., Can you show me the way to the pier?, Why is the bell ringing?, What happened to the old bridge?, I would rather walk., Are you waiting for someone?, Is there any work at the harbor?, Can you mend a rope?, I will help with the lamp., Goodbye."
+     ]
+    },
+    {
+     "n": 8,
+     "speaker": "Mira Holloway",
+     "line": "Who lives out on the point?",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "PLAYER THROWS SOMETHING",
+   "kind": "Topic",
+   "id": "0x00C086B6",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Tell me more.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "The chart is wrong.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "PLAYER USES A TOOL",
+   "kind": "Topic",
+   "id": "0x00C086BD",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "That is all.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "That is all.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "PLAYER PLACES AN ITEM",
+   "kind": "Topic",
+   "id": "0x00C086C4",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Tell me more.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "Who lives out on the point?",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "PLAYER TAKES AIM",
+   "kind": "Topic",
+   "id": "0x00C086CB",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Keep the change.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "Not today.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "What happened to the old bridge?",
+   "kind": "Topic",
+   "id": "0x00C01788",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The north signal is written down in the green ledger. The last boat comes in before noon, so plan for it. The chart on the wall will be ready by the end of the week.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Can you show me the way to the pier?",
+   "kind": "Topic",
+   "id": "0x00C0176C",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "A spare key has been quiet since Tuesday, just like last winter. The last boat goes out with the first train.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "We should hurry.",
+   "kind": "Topic",
+   "id": "0x00C01829",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "My brother will be ready by the end of the week, so bring a lantern. The morning train goes out with the first train, so bring a lantern.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "May I borrow a lantern?",
+   "kind": "Topic",
+   "id": "0x00C0181B",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "My brother was moved to the far side of the bay, so bring a lantern. The harbor office only runs when the fog clears.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Keep the change.",
+   "kind": "Topic",
+   "id": "0x00C01806",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The lower gate still smells of tar. The north signal keeps better time than my watch. Every crate comes in before noon.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The lower gate is written down in the green ledger, and nobody minds. A spare key only runs when the fog clears.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The last boat belongs in the storeroom. The old lamp has been quiet since Tuesday, but do not count on it.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The chart on the wall was moved to the far side of the bay, so plan for it. The tide comes in before noon. The chart on the wall goes out with the first train.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The old lamp keeps better time than my watch. My brother stays closed until the wind drops. The keeper needs a new coat of paint.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "The keeper needs a new coat of paint. Every crate was moved to the far side of the bay.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "The lower gate is written down in the green ledger, and nobody minds. A spare key only runs when the fog clears.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "The last boat belongs in the storeroom. The old lamp has been quiet since Tuesday, but do not count on it.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "The chart on the wall was moved to the far side of the bay, so plan for it. The tide comes in before noon. The chart on the wall goes out with the first train.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "The old lamp keeps better time than my watch. My brother stays closed until the wind drops. The keeper needs a new coat of paint.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "That is all.",
+   "kind": "Topic",
+   "id": "0x00C0175E",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "I found your compass.",
+     "flags": "Say Once",
+     "notes": [
+      "-> Links to: Keep the change., May I borrow a lantern?, We should hurry."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Goodbye.",
+   "kind": "Topic",
+   "id": "0x00C01837",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "I know the way.",
+     "flags": "Goodbye",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "I found your compass.",
+     "flags": "Goodbye",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "I should go.",
+   "kind": "Topic",
+   "id": "0x00C017F8",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The long pier keeps better time than my watch.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Could you open the lower gate?",
+   "kind": "Topic",
+   "id": "0x00C017EA",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "That bridge was moved to the far side of the bay, so bring a lantern. My brother will be ready by the end of the week. The chart on the wall belongs in the storeroom, as far as I know.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The lower gate keeps better time than my watch, but do not count on it. The lower gate still smells of tar. The weather station leaves from the second landing, so plan for it.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "A spare key keeps better time than my watch. The last boat stays closed until the wind drops. My brother leaves from the second landing.",
+     "flags": "",
+     "notes": [
+      "-> Links to: How deep is the water?, Who painted the boats?, I should go."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "How deep is the water?",
+   "kind": "Topic",
+   "id": "0x00C017DC",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The chart on the wall should be checked twice, as far as I know. The keeper only runs when the fog clears. The weather station belongs in the storeroom, if you ask me.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The lower gate still smells of tar. The night crew goes out with the first train. The weather station leaves from the second landing.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The weather station leaves from the second landing. That bridge goes out with the first train. The harbor office waits for nobody.",
+     "flags": "",
+     "notes": [
+      "-> Links to: Who painted the boats?, Could you open the lower gate?, I should go."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "I will help with the lamp.",
+   "kind": "Topic",
+   "id": "0x00C017CE",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Can you show me the way to the pier?",
+     "flags": "",
+     "notes": [
+      "-> Links to: How deep is the water?, Could you open the lower gate?, I should go."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Can you mend a rope?",
+   "kind": "Topic",
+   "id": "0x00C017C0",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "That bridge comes in before noon. The tide comes in before noon, and that suits me.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The night crew was moved to the far side of the bay, if you ask me. The night crew leaves from the second landing.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The chart is wrong.",
+   "kind": "Topic",
+   "id": "0x00C086D2",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "That bridge should be checked twice. A spare key keeps better time than my watch.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "I found your compass.",
+   "kind": "Topic",
+   "id": "0x00C086D9",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The long pier has been quiet since Tuesday. My brother comes in before noon. The tide comes in before noon.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "Every crate leaves from the second landing. The last boat goes out with the first train.",
+     "flags": "Goodbye",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Who keeps the signal lamp?",
+   "kind": "Topic",
+   "id": "0x00C086E0",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "That bridge leaves from the second landing, if you ask me. Our ferry has been quiet since Tuesday.",
+     "flags": "",
+     "notes": [
+      "-> Links to: Can I leave a message here?, I found your compass., I know the way."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Can I leave a message here?",
+   "kind": "Topic",
+   "id": "0x00C086E7",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The last boat leaves from the second landing. The last boat will be ready by the end of the week, if you ask me.",
+     "flags": "",
+     "notes": [
+      "-> Links to: I found your compass., I know the way."
+     ]
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "My brother leaves from the second landing.",
+     "flags": "",
+     "notes": [
+      "-> Links to: I found your compass., I know the way."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Who painted the boats?",
+   "kind": "Topic",
+   "id": "0x00C086EE",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The morning train leaves from the second landing. The tide will be ready by the end of the week. The long pier keeps better time than my watch.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The keeper keeps better time than my watch. The harbor office only runs when the fog clears.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "We should hurry.",
+     "flags": "",
+     "notes": [
+      "-> Links to: Where does that path go?, Could you open the lower gate?, I should go."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Let me carry that.",
+   "kind": "Topic",
+   "id": "0x00C086F5",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The repair list is heavier than it looks. The night crew comes in before noon, and that suits me.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Where do I find the stationmaster?",
+   "kind": "Topic",
+   "id": "0x00C086FC",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Every crate stays closed until the wind drops. A spare key waits for nobody, but do not count on it.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Are you waiting for someone?",
+   "kind": "Topic",
+   "id": "0x00C017A4",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Our ferry needs a new coat of paint. A spare key has been quiet since Tuesday. The tide stays closed until the wind drops. The keeper is written down in the green ledger, unless the bell rings.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The morning train comes in before noon, so plan for it. The repair list only runs when the fog clears. The north signal needs a new coat of paint, and nobody minds.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The north signal has been quiet since Tuesday. The repair list has been quiet since Tuesday. The repair list only runs when the fog clears.",
+     "flags": "Say Once",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "I would rather walk.",
+   "kind": "Topic",
+   "id": "0x00C01796",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The chart on the wall goes out with the first train. The last boat belongs in the storeroom. My brother goes out with the first train.",
+     "flags": "Goodbye, Say Once",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The chart on the wall belongs in the storeroom.",
+     "flags": "Goodbye, Say Once",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Is there any work at the harbor?",
+   "kind": "Topic",
+   "id": "0x00C017B2",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The last boat will be ready by the end of the week. My brother will be ready by the end of the week.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The last boat should be checked twice. The harbor office only runs when the fog clears. The tide stays closed until the wind drops.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Our ferry still smells of tar, but do not count on it.",
+     "flags": "Say Once",
+     "notes": [
+      "-> Links to: Do you have a spare chart?, How far is it to the lighthouse?, I can wait."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "The boat is ready.",
+   "kind": "Topic",
+   "id": "0x00C08703",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The last boat stays closed until the wind drops.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "How far is it to the lighthouse?",
+   "kind": "Topic",
+   "id": "0x00C0870A",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The tide goes out with the first train. My brother will be ready by the end of the week, so plan for it.",
+     "flags": "",
+     "notes": [
+      "-> Links to: Thank you., I can wait."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Do you have a spare chart?",
+   "kind": "Topic",
+   "id": "0x00C08711",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The tide leaves from the second landing. The chart on the wall leaves from the second landing.",
+     "flags": "",
+     "notes": [
+      "-> Links to: What do you do around here?, The boat is ready., I can wait."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "I can wait.",
+   "kind": "Topic",
+   "id": "0x00C08718",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The night crew stays closed until the wind drops. Our ferry is heavier than it looks.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Why is the bell ringing?",
+   "kind": "Topic",
+   "id": "0x00C0177A",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The chart on the wall stays closed until the wind drops, so plan for it. The repair list keeps better time than my watch.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "When does the next ferry leave?",
+   "kind": "Topic",
+   "id": "0x00C0871F",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The north signal only runs when the fog clears. A spare key is heavier than it looks, unless the bell rings.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The night crew comes in before noon, so bring a lantern. The old lamp waits for nobody. The tide was moved to the far side of the bay.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Our ferry is heavier than it looks. A spare key waits for nobody. The night crew should be checked twice.",
+     "flags": "",
+     "notes": [
+      "-> Links to: Could you open the lower gate?, I should go."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Where does that path go?",
+   "kind": "Topic",
+   "id": "0x00C08726",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The lower gate needs a new coat of paint. The north signal still smells of tar.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The repair list has been quiet since Tuesday. The keeper is heavier than it looks.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The night crew will be ready by the end of the week.",
+     "flags": "",
+     "notes": [
+      "-> Links to: When does the next ferry leave?, Could you open the lower gate?, I should go."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Tell me more.",
+   "kind": "Combat",
+   "id": "0x00C0872D",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Tell me more.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "Not today.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "We should hurry.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Not today.",
+   "kind": "Combat",
+   "id": "0x00C08734",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Keep the change.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "Keep the change.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "I will help with the lamp.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 4,
+     "speaker": "Mira Holloway",
+     "line": "I know the way.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 5,
+     "speaker": "Mira Holloway",
+     "line": "Tell me more.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 6,
+     "speaker": "Mira Holloway",
+     "line": "I know the way.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "I have the key.",
+   "kind": "Combat",
+   "id": "0x00C0873B",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "I should go.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "I can wait.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "I found your compass.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Every crate should be checked twice.",
+   "kind": "Combat",
+   "id": "0x00C08742",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "I found your compass.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "Let me carry that.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "Let me carry that.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The weather station goes out with the first train.",
+   "kind": "Combat",
+   "id": "0x00C08749",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Where do I find the stationmaster?",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "I have the key.",
+   "kind": "Combat",
+   "id": "0x00C08750",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "I should go.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "I can wait.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "Why is the bell ringing?",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The morning train was moved to the far side of the bay.",
+   "kind": "Combat",
+   "id": "0x00C08757",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "We should hurry.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "Who lives out on the point?",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "How far is it to the lighthouse?",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The lower gate is heavier than it looks.",
+   "kind": "Combat",
+   "id": "0x00C0875E",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "We should hurry.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "That is all.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "I have the key.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 4,
+     "speaker": "Mira Holloway",
+     "line": "Tell me more.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The last boat comes in before noon.",
+   "kind": "Combat",
+   "id": "0x00C08765",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "I should go.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "I found your compass.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "Let me carry that.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Which train goes north?",
+   "kind": "Combat",
+   "id": "0x00C0876C",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "I should go.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "Let me carry that.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The night crew comes in before noon.",
+   "kind": "Combat",
+   "id": "0x00C08773",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "I should go.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "Let me carry that.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "That bridge belongs in the storeroom.",
+   "kind": "Detection",
+   "id": "0x00C0877A",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "I should go.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "I found your compass.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "I would rather walk.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The last boat leaves from the second landing.",
+   "kind": "Combat",
+   "id": "0x00C08781",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Tell me more.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "Tell me more.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "Let me carry that.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The morning train stays closed until the wind drops.",
+   "kind": "Combat",
+   "id": "0x00C08788",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "I can wait.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "I know the way.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "I can wait.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Every crate goes out with the first train.",
+   "kind": "Detection",
+   "id": "0x00C0878F",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Let me carry that.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "We should hurry.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "Thank you.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Who lives out on the point?",
+   "kind": "Detection",
+   "id": "0x00C08796",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Where do I find the stationmaster?",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "What is in those crates?",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "I found your compass.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The night crew goes out with the first train.",
+   "kind": "Detection",
+   "id": "0x00C0879D",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "That is all.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "The chart is wrong.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "The chart is wrong.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The long pier has been quiet since Tuesday.",
+   "kind": "Detection",
+   "id": "0x00C087A4",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "That is all.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "The boat is ready.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "Let me carry that.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The repair list still smells of tar.",
+   "kind": "Detection",
+   "id": "0x00C087AB",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Keep the change.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "I have the key.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "Could you open the lower gate?",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Do you know this handwriting?",
+   "kind": "Detection",
+   "id": "0x00C087B2",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "I found your compass.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "Thank you.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "Let me carry that.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The long pier keeps better time than my watch.",
+   "kind": "Detection",
+   "id": "0x00C087B9",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Let me carry that.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "I will help with the lamp.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "I found your compass.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "What is in those crates?",
+   "kind": "Detection",
+   "id": "0x00C087C0",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "May I borrow a lantern?",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "What is in those crates?",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "Let me carry that.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Is the long pier safe to walk?",
+   "kind": "Detection",
+   "id": "0x00C087C7",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "We should hurry.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "We should hurry.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "Thank you.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "A spare key needs a new coat of paint.",
+   "kind": "Miscellaneous",
+   "id": "0x00C087CE",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Can you mend a rope?",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "That is all.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The old lamp is heavier than it looks.",
+   "kind": "Combat",
+   "id": "0x00C087D5",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Let me carry that.",
+     "flags": "Random",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "I can wait.",
+     "flags": "Random, Random End",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The harbor office only runs when the fog clears.",
+   "kind": "Detection",
+   "id": "0x00C087DC",
+   "quest": "HarborTalk",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Tell me more.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "The chart is wrong.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "Thank you.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "My brother comes in before noon.",
+   "kind": "Conversation",
+   "id": "0x00C087E3",
+   "quest": "NightFerry",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "My brother comes in before noon, if you ask me.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "The chart on the wall will be ready by the end of the week.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "I can wait.",
+     "flags": "Say Once",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Every crate stays closed until the wind drops.",
+   "kind": "Conversation",
+   "id": "0x00C087EA",
+   "quest": "NightFerry",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Every crate stays closed until the wind drops. A spare key is heavier than it looks, and nobody minds.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "That bridge leaves from the second landing, so plan for it.",
+     "flags": "Say Once",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "GREETING",
+   "kind": "Topic",
+   "id": "0x00C01750",
+   "quest": "NightFerry",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The morning train leaves from the second landing. The long pier has been quiet since Tuesday, and nobody minds.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "That bridge will be ready by the end of the week. The old lamp is heavier than it looks, at least this year. The tide should be checked twice.",
+     "flags": "Say Once",
+     "notes": [
+      "-> Links to: The tide leaves from the second landing., The harbor office is written down in the green ledger."
+     ]
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "Every crate comes in before noon. The long pier still smells of tar, and nobody minds.",
+     "flags": "Goodbye, Say Once",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "Every crate goes out with the first train, so bring a lantern. The long pier only runs when the fog clears.",
+     "flags": "Goodbye, Say Once",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "The tide should be checked twice, and that suits me. The long pier still smells of tar. The tide should be checked twice.",
+     "flags": "Goodbye, Say Once",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "The keeper waits for nobody. The repair list keeps better time than my watch, but do not count on it.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "The chart on the wall will be ready by the end of the week. The harbor office needs a new coat of paint.",
+     "flags": "Say Once",
+     "notes": [
+      "-> Links to: The keeper still smells of tar., Every crate was moved to the far side of the bay."
+     ]
+    },
+    {
+     "n": 4,
+     "speaker": "Mira Holloway",
+     "line": "The morning train belongs in the storeroom, as far as I know. The harbor office is heavier than it looks, unless the bell rings.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 4,
+     "speaker": "Mira Holloway",
+     "line": "The repair list needs a new coat of paint. The lower gate is written down in the green ledger.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 4,
+     "speaker": "Mira Holloway",
+     "line": "The weather station goes out with the first train. The old lamp still smells of tar. The lower gate waits for nobody.",
+     "flags": "Say Once",
+     "notes": [
+      "-> Links to: Is the weather always like this?, The tide belongs in the storeroom."
+     ]
+    },
+    {
+     "n": 5,
+     "speaker": "Mira Holloway",
+     "line": "The harbor office is written down in the green ledger, unless the bell rings.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 5,
+     "speaker": "Mira Holloway",
+     "line": "The north signal waits for nobody. The weather station belongs in the storeroom.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 6,
+     "speaker": "Mira Holloway",
+     "line": "The keeper is heavier than it looks, at least this year. The repair list is written down in the green ledger.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 6,
+     "speaker": "Mira Holloway",
+     "line": "The north signal keeps better time than my watch, and nobody minds.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 6,
+     "speaker": "Mira Holloway",
+     "line": "The harbor office needs a new coat of paint. The keeper only runs when the fog clears.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 6,
+     "speaker": "Mira Holloway",
+     "line": "My brother should be checked twice. That bridge comes in before noon, so bring a lantern.",
+     "flags": "Say Once",
+     "notes": []
+    },
+    {
+     "n": 7,
+     "speaker": "Mira Holloway",
+     "line": "The lower gate is written down in the green ledger. That bridge goes out with the first train.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 7,
+     "speaker": "Mira Holloway",
+     "line": "The north signal has been quiet since Tuesday, but do not count on it. The keeper is written down in the green ledger.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 7,
+     "speaker": "Mira Holloway",
+     "line": "The weather station leaves from the second landing, so plan for it. A spare key is written down in the green ledger. The old lamp still smells of tar, and nobody minds.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 7,
+     "speaker": "Mira Holloway",
+     "line": "The last boat belongs in the storeroom. That bridge should be checked twice, so bring a lantern.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 8,
+     "speaker": "Mira Holloway",
+     "line": "Who keeps the signal lamp?",
+     "flags": "",
+     "notes": [
+      "-> Links to: The lower gate still smells of tar., The harbor office needs a new coat of paint., Goodbye."
+     ]
+    },
+    {
+     "n": 9,
+     "speaker": "Mira Holloway",
+     "line": "The long pier is written down in the green ledger, but do not count on it. The tide leaves from the second landing.",
+     "flags": "Say Once",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "Every crate was moved to the far side of the bay.",
+   "kind": "Topic",
+   "id": "0x00C087F1",
+   "quest": "NightFerry",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The lower gate is heavier than it looks, at least this year.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The keeper still smells of tar.",
+   "kind": "Topic",
+   "id": "0x00C087F8",
+   "quest": "NightFerry",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The harbor office still smells of tar, just like last winter.",
+     "flags": "Goodbye",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Let me carry that.",
+     "flags": "Goodbye",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The harbor office is written down in the green ledger.",
+   "kind": "Topic",
+   "id": "0x00C087FF",
+   "quest": "NightFerry",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Our ferry has been quiet since Tuesday, at least this year.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The tide leaves from the second landing.",
+   "kind": "Topic",
+   "id": "0x00C08806",
+   "quest": "NightFerry",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The harbor office still smells of tar. The chart on the wall should be checked twice.",
+     "flags": "Goodbye",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The harbor office needs a new coat of paint.",
+   "kind": "Topic",
+   "id": "0x00C0880D",
+   "quest": "NightFerry",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The north signal is written down in the green ledger. The north signal is heavier than it looks. The lower gate has been quiet since Tuesday.",
+     "flags": "Goodbye",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "My brother leaves from the second landing. The lower gate has been quiet since Tuesday.",
+     "flags": "Goodbye",
+     "notes": []
+    },
+    {
+     "n": 3,
+     "speaker": "Mira Holloway",
+     "line": "That is all.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The lower gate still smells of tar.",
+   "kind": "Topic",
+   "id": "0x00C08814",
+   "quest": "NightFerry",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The old lamp is written down in the green ledger. The long pier still smells of tar, and nobody minds.",
+     "flags": "Goodbye, Say Once",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Our ferry has been quiet since Tuesday. The morning train belongs in the storeroom.",
+     "flags": "Goodbye, Say Once",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The night crew belongs in the storeroom.",
+   "kind": "Topic",
+   "id": "0x00C0881B",
+   "quest": "NightFerry",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The night crew belongs in the storeroom.",
+     "flags": "",
+     "notes": []
+    },
+    {
+     "n": 2,
+     "speaker": "Mira Holloway",
+     "line": "My brother leaves from the second landing, as far as I know. The morning train leaves from the second landing.",
+     "flags": "",
+     "notes": [
+      "-> Links to: The weather station was moved to the far side of the bay., That bridge will be ready by the end of the week."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "That bridge will be ready by the end of the week.",
+   "kind": "Topic",
+   "id": "0x00C08822",
+   "quest": "NightFerry",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "I will help with the lamp.",
+     "flags": "",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The weather station was moved to the far side of the bay.",
+   "kind": "Topic",
+   "id": "0x00C08829",
+   "quest": "NightFerry",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The lower gate is written down in the green ledger, at least this year. The lower gate only runs when the fog clears.",
+     "flags": "Goodbye",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The weather station belongs in the storeroom, so plan for it. The weather station belongs in the storeroom. Every crate leaves from the second landing.",
+     "flags": "Goodbye",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "My brother stays closed until the wind drops, as far as I know.",
+     "flags": "Goodbye",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "The tide belongs in the storeroom.",
+   "kind": "Topic",
+   "id": "0x00C08830",
+   "quest": "NightFerry",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The weather station stays closed until the wind drops, as far as I know. The last boat goes out with the first train, and that suits me.",
+     "flags": "Say Once",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "A spare key is written down in the green ledger.",
+   "kind": "Topic",
+   "id": "0x00C08837",
+   "quest": "NightFerry",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "A spare key is written down in the green ledger, and nobody minds. The repair list is written down in the green ledger, and nobody minds.",
+     "flags": "Goodbye",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The last boat belongs in the storeroom. The chart on the wall stays closed until the wind drops, as far as I know.",
+     "flags": "Goodbye",
+     "notes": []
+    }
+   ]
+  },
+  {
+   "name": "GREETING",
+   "kind": "Topic",
+   "id": "0x00C01750",
+   "quest": "NightFerryReturn",
+   "rows": [
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "Every crate should be checked twice. The night crew should be checked twice.",
+     "flags": "Goodbye, Say Once",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The long pier keeps better time than my watch. The night crew comes in before noon.",
+     "flags": "Goodbye, Say Once",
+     "notes": []
+    },
+    {
+     "n": 1,
+     "speaker": "Mira Holloway",
+     "line": "The old lamp waits for nobody. The weather station comes in before noon.",
+     "flags": "Goodbye, Say Once",
+     "notes": []
+    }
+   ]
+  }
+ ],
+ "scene": [
+  {
+   "number": 0,
+   "name": "",
+   "lines": [
+    "I can wait.  (words of 00C08861, shared)",
+    "Package, KeeperAlias, phases 0..10"
+   ],
+   "choices": []
+  },
+  {
+   "number": 1,
+   "name": "The Harbor",
+   "lines": [],
+   "choices": [
+    {
+     "slot": "Positive",
+     "labels": [
+      "Help Him"
+     ],
+     "lines": [
+      "You: The keeper has been quiet since Tuesday. The harbor office waits for nobody.",
+      "[M] The repair list is heavier than it looks. The night crew comes in before noon, if you ask me. The night crew was moved to the far side of the bay, as far as I know. The long pier is written down in the green ledger.  (DNAM 00C08868 stored too)",
+      "[F] My brother goes out with the first train. The night crew leaves from the second landing. The weather station comes in before noon. The tide belongs in the storeroom. The tide will be ready by the end of the week.  (words of 00C0886F, shared)",
+      "then phase 2"
+     ]
+    },
+    {
+     "slot": "Negative",
+     "labels": [
+      "Walk Away"
+     ],
+     "lines": [
+      "You [M]: The night crew leaves from the second landing, and that suits me.",
+      "You [F]: The repair list keeps better time than my watch. The night crew leaves from the second landing.",
+      "[M] The last boat will be ready by the end of the week. The old lamp waits for nobody. The old lamp waits for nobody. Our ferry is written down in the green ledger.",
+      "[F] Our ferry is heavier than it looks. The keeper is heavier than it looks. The weather station will be ready by the end of the week.",
+      "then phase 2"
+     ]
+    },
+    {
+     "slot": "Neutral",
+     "labels": [
+      "Not Sure"
+     ],
+     "lines": [
+      "You: The long pier has been quiet since Tuesday. The tide was moved to the far side of the bay, if you ask me.",
+      "[M] The harbor office is heavier than it looks, and nobody minds. The chart on the wall stays closed until the wind drops. The chart on the wall will be ready by the end of the week.",
+      "[F] My brother should be checked twice. The morning train stays closed until the wind drops. The chart on the wall leaves from the second landing, as far as I know.",
+      "then phase 2"
+     ]
+    },
+    {
+     "slot": "Question",
+     "labels": [
+      "What Happened?"
+     ],
+     "lines": [
+      "You: Why is the bell ringing?",
+      "[M] The lower gate waits for nobody. The morning train will be ready by the end of the week. The long pier waits for nobody. The north signal is heavier than it looks. The keeper has been quiet since Tuesday. The keeper is written down in the green ledger, unless the bell rings.",
+      "[F] Our ferry has been quiet since Tuesday, unless the bell rings. The morning train goes out with the first train, as far as I know. The north signal has been quiet since Tuesday, at least this year. The keeper is written down in the green ledger.",
+      "then phase 2"
+     ]
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "name": "The Keeper",
+   "lines": [],
+   "choices": [
+    {
+     "slot": "Positive",
+     "labels": [
+      "Light the Lamp"
+     ],
+     "lines": [
+      "You [M]: Not today.  (DNAM 00C08876 stored too)",
+      "You [F]: Let me carry that.  (DNAM 00C0887D stored too)",
+      "(no answer), then phase 3"
+     ]
+    },
+    {
+     "slot": "Negative",
+     "labels": [
+      "Leave It Dark",
+      "Wait"
+     ],
+     "lines": [
+      "You [M]: Thank you.  (DNAM 00C08884 stored too)",
+      "You [F]: The chart is wrong.  (DNAM 00C0888B stored too)",
+      "(no answer), then phase 3"
+     ]
+    },
+    {
+     "slot": "Neutral",
+     "labels": [
+      "Who Is There?",
+      "Stay Calm"
+     ],
+     "lines": [
+      "You [M]: Every crate belongs in the storeroom. The night crew goes out with the first train, if you ask me.",
+      "You [F]: The tide stays closed until the wind drops. The chart on the wall goes out with the first train, as far as I know.",
+      "(no answer), then phase 3"
+     ]
+    },
+    {
+     "slot": "Question",
+     "labels": [
+      "Get Angry",
+      "Say Nothing"
+     ],
+     "lines": [
+      "You [M]: Which train goes north?",
+      "You [F]: Is the long pier safe to walk?",
+      "[M] The keeper is written down in the green ledger. The weather station comes in before noon. The lower gate waits for nobody, at least this year. The repair list keeps better time than my watch. Every crate comes in before noon, so bring a lantern.",
+      "[F] Every crate should be checked twice, as far as I know. The night crew will be ready by the end of the week. The morning train belongs in the storeroom. The chart on the wall stays closed until the wind drops.",
+      "asks again (TSCE 00C08892 INTV 2)"
+     ]
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "name": "",
+   "lines": [
+    "[M] The repair list needs a new coat of paint, but do not count on it. The old lamp needs a new coat of paint, unless the bell rings. The long pier is written down in the green ledger, at least this year. The lower gate keeps better time than my watch.",
+    "[F] That bridge leaves from the second landing. That bridge belongs in the storeroom. The lower gate needs a new coat of paint, just like last winter. The old lamp is written down in the green ledger, and nobody minds. My brother should be checked twice, so bring a lantern."
+   ],
+   "choices": []
+  },
+  {
+   "number": 4,
+   "name": "The Lamp",
+   "lines": [],
+   "choices": [
+    {
+     "slot": "Positive",
+     "labels": [
+      "Where Is the Key?",
+      "Take the Boat"
+     ],
+     "lines": [
+      "You [M]: The north signal only runs when the fog clears. The harbor office only runs when the fog clears.",
+      "You [F]: The keeper needs a new coat of paint. The old lamp keeps better time than my watch, at least this year.",
+      "(no answer), then phase 5"
+     ]
+    },
+    {
+     "slot": "Negative",
+     "labels": [
+      "Take the Train"
+     ],
+     "lines": [
+      "You [M]: Our ferry is written down in the green ledger. My brother goes out with the first train.",
+      "You [F]: The night crew was moved to the far side of the bay.",
+      "(no answer), then phase 5"
+     ]
+    },
+    {
+     "slot": "Neutral",
+     "labels": [
+      "Ask Again"
+     ],
+     "lines": [
+      "You [M]: The lower gate only runs when the fog clears. The last boat should be checked twice.",
+      "You [F]: The chart on the wall was moved to the far side of the bay. Our ferry needs a new coat of paint.",
+      "(no answer), then phase 5"
+     ]
+    },
+    {
+     "slot": "Question",
+     "labels": [
+      "Which Way?"
+     ],
+     "lines": [
+      "You: May I borrow a lantern?",
+      "[M] That bridge leaves from the second landing. The keeper has been quiet since Tuesday, at least this year. The harbor office is heavier than it looks, just like last winter.",
+      "[F] The tide leaves from the second landing. The harbor office has been quiet since Tuesday, and nobody minds. The morning train should be checked twice, if you ask me.",
+      "asks again (TSCE 00C08892 INTV 4)"
+     ]
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "name": "",
+   "lines": [
+    "Our ferry still smells of tar, and nobody minds. The harbor office keeps better time than my watch, but do not count on it. The morning train leaves from the second landing, as far as I know."
+   ],
+   "choices": []
+  },
+  {
+   "number": 6,
+   "name": "",
+   "lines": [],
+   "choices": [
+    {
+     "slot": "Positive",
+     "labels": [
+      "Share the Food"
+     ],
+     "lines": [
+      "You: The tide comes in before noon. The keeper has been quiet since Tuesday.",
+      "(no answer), then phase 7"
+     ]
+    },
+    {
+     "slot": "Negative",
+     "labels": [
+      "Keep It"
+     ],
+     "lines": [
+      "You: The last boat belongs in the storeroom, as far as I know.",
+      "(no answer), then phase 7"
+     ]
+    },
+    {
+     "slot": "Neutral",
+     "labels": [
+      "I Don't Know"
+     ],
+     "lines": [
+      "You: The morning train will be ready by the end of the week, and that suits me.",
+      "(no answer), then phase 7"
+     ]
+    },
+    {
+     "slot": "Question",
+     "labels": [
+      "You Okay?"
+     ],
+     "lines": [
+      "You: Is the long pier safe to walk?",
+      "(no answer), then phase 7"
+     ]
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "name": "",
+   "lines": [
+    "[M] That bridge goes out with the first train, so plan for it. The night crew should be checked twice, so bring a lantern. That bridge goes out with the first train. The old lamp still smells of tar. The long pier still smells of tar, just like last winter.",
+    "[F] The tide comes in before noon, so plan for it. A spare key only runs when the fog clears. Our ferry keeps better time than my watch. The morning train will be ready by the end of the week, so plan for it."
+   ],
+   "choices": []
+  },
+  {
+   "number": 8,
+   "name": "Supper",
+   "lines": [],
+   "choices": [
+    {
+     "slot": "Positive",
+     "labels": [
+      "Sit Down"
+     ],
+     "lines": [
+      "You: The weather station stays closed until the wind drops, as far as I know.",
+      "Keep the change.  (words of 00C08899, shared)",
+      "then phase 9"
+     ]
+    },
+    {
+     "slot": "Negative",
+     "labels": [
+      "Stand Up"
+     ],
+     "lines": [
+      "You: The chart on the wall was moved to the far side of the bay.",
+      "[M] The harbor office waits for nobody. My brother will be ready by the end of the week. That bridge goes out with the first train.",
+      "[F] The keeper needs a new coat of paint. A spare key still smells of tar. The old lamp still smells of tar, at least this year.",
+      "ends this scene and starts 00C088A0 003_AfterSupper"
+     ]
+    },
+    {
+     "slot": "Neutral",
+     "labels": [
+      "Look Outside"
+     ],
+     "lines": [
+      "You: The chart on the wall stays closed until the wind drops. The morning train was moved to the far side of the bay.",
+      "Keep the change.  (words of 00C08899, shared)",
+      "then phase 9"
+     ]
+    },
+    {
+     "slot": "Question",
+     "labels": [
+      "Check the Map"
+     ],
+     "lines": [
+      "You: Why is the bell ringing?",
+      "The repair list waits for nobody. The morning train should be checked twice.  (words of 00C088A7, shared)",
+      "ends this scene and starts 00C088AE 004_HarborReturn",
+      "[M] The old lamp still smells of tar, just like last winter. The tide leaves from the second landing. My brother should be checked twice. Every crate belongs in the storeroom. The tide should be checked twice. The lower gate has been quiet since Tuesday, and nobody minds.",
+      "[F] That bridge belongs in the storeroom. The north signal needs a new coat of paint, at least this year. Our ferry is heavier than it looks. The lower gate keeps better time than my watch, just like last winter. The morning train comes in before noon.",
+      "asks again (TSCE 00C08892 INTV 8)"
+     ],
+     "challenge": 4
+    }
+   ]
+  },
+  {
+   "number": 9,
+   "name": "",
+   "lines": [
+    "Start Scene: 00C088B5 002_LighthouseDeparture"
+   ],
+   "choices": []
+  },
+  {
+   "number": 10,
+   "name": "Walk away",
+   "lines": [
+    "The repair list waits for nobody. The weather station leaves from the second landing."
+   ],
+   "choices": []
+  }
+ ]
+}

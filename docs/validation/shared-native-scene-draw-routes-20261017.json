@@ -1,0 +1,786 @@
+{
+  "component": "Native application draw routes and immutable source-attribute staging",
+  "verifiedUtc": "2026-10-17T07:03:44.910026+00:00",
+  "sourceCommit": "f378210c9a206160d14edc90e686fe9e76cf9d55",
+  "apiCheckpoint": "9b859d720d77de150b552db6fbc46ad38cb8de89",
+  "compiledBaseline": "0417ce653ebcc9cc16554785cb91f4e1428a1fc1",
+  "implementation": "Shared renderer, exact attribute bank, typed callbacks and both playback/capture forwarding implemented.",
+  "consumerIntegration": "External native rendering sample consumes the public API. No game application or consumer pin changed by this component.",
+  "acceptance": "17 portable cases and four synthetic windowless GPU cases pass; game/GUI/fidelity adoption remains open.",
+  "sources": {
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/INativeSceneDrawRoute.cs": "820e281f7279a072d8d5ea97b0a9b3e6ef1485764bed81d2f639e86fae2217ac",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/IDirect3D12NativeSceneDrawRoute.cs": "eb960718bcb2269a3bb92a6ce73ae1a9a1c03fa0439ed1ff757a2be1053502da",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePrimitiveDrawRoute.cs": "99427f8d1b01dfeabf2c0d198de9ddea87adad601bcd385448769184707546e1",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneVertexAttributeBinding.cs": "8fff8645dbc9880bf77161bd87ddbcaa2a18ba80323b70b03236f3bd1d984948",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs": "d0861e437c911774a84b135e0a8915a3df3e5ee71ec0d344109096f0100faa88",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawState.cs": "0758233ecdf09b83f4ae6334e587137e15292787437239f55b3d5f8828409dc6",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawPass.cs": "9ca0135cc96e9b16027e0d580182698899f2b6c7c68ed8cb825ba395e13fa7b6",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAttributeVertexPacking.cs": "862e43fff59d4ae7c5f2674098d8265d640407d6755a0e8e2378e186a98a9894",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAttributeBuffers.cs": "11930cf035510a4899fb117ecd119f9db8a534cd65647e15f99f04e018183389",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs": "6f9f8b18c4600c4ab9d89242d58631764476efd1ce6aa21f8c9ea96851476858",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/PreparedScene.cs": "75e090ba891a4de09606ae74ea37b0b0252daa6dd9c618ce647af7ee3db24858",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePlaybackRenderer.cs": "4978883b23e65a387c4f1e44670bd8588c6fc89ce475694774700f6280d5e935",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCapture.cs": "b64690857f082f89b3f6e876013814b85cd61e85f0e5f27cf2bae6b5a35b68a3",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresentation.cs": "52618b1fdea82e5d1e8caa389a3bc0f745d8a1c8bf9b1b0c1f535af580d71910",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs": "8f0a1fc3c37b682911bfa137289fde3d08ebf7bb45a8c974c826e9559ffee5aa",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs": "7a57538b3e065087ec1d204cde027bcdbec66338d8162e49ddc6e1e278ffed16",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Direct3D12RenderContext.cs": "58dfb02b4b533968c142408ec9b5db6abe16975b75ccf3ee4c4ca64bed21066b",
+    "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Slfx77.Multitool.WinUI.Direct3D12.Tests.csproj": "1dd16193debb4720711e9007a21640646078000e644c6a7c3b8e6d697e4b0aac",
+    "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneAttributeVertexPackingTests.cs": "785077b29083efe7be4fc91209dfa36cfb3784508cf8bf6c41980c4820313078",
+    "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/NativeSceneDrawRouteAdmissionTests.cs": "384f090ae42ffb659486e3cdec9157d999637b7d09b035b10347fb6363348541",
+    "tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs": "562dbfbc064d37ec86193767ba2fe225756b0aa0cb4bb1bd8b5916020ac7d39f"
+  },
+  "normalizedCommittedBytesMatchCompiledSource": true,
+  "portableTests": {
+    "tests": 17,
+    "passed": 17,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792219469385,
+    "stop": 1792219469635
+  },
+  "builds": {
+    "renderer": {
+      "warnings": 110,
+      "errors": 0,
+      "phase": "renderer-final-build"
+    },
+    "sample": {
+      "warnings": 14,
+      "errors": 0,
+      "phase": "sample-blend-build"
+    },
+    "portableTests": {
+      "warnings": 55,
+      "errors": 0,
+      "phase": "portable-final-build"
+    }
+  },
+  "diagnostics": {
+    "newScopedRendererDiagnostics": 0,
+    "newScopedPortableDiagnostics": 0,
+    "sampleNewRouteSourceDiagnostics": 0,
+    "sampleUnchangedOtherSourceDiagnostics": [
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\CustomTriangleRenderer.cs(131,17): warning S4136: All 'Render' method overloads should be adjacent. [C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\Slfx77.Multitool.NativeRendering.Sample.csproj]",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\CustomTriangleRenderer.cs(148,13): warning S3877: Remove this 'throw' statement. [C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\Slfx77.Multitool.NativeRendering.Sample.csproj]",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\CustomTriangleRenderer.cs(338,20): warning S8969: Remove this null-forgiving operator; the compiler already knows this expression is not null here. [C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\Slfx77.Multitool.NativeRendering.Sample.csproj]",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\CustomTriangleRenderer.cs(353,16): warning S8969: Remove this null-forgiving operator; the compiler already knows this expression is not null here. [C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\Slfx77.Multitool.NativeRendering.Sample.csproj]",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\CustomTriangleRenderer.cs(90,35): warning S8969: Remove this null-forgiving operator; the compiler already knows this expression is not null here. [C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\Slfx77.Multitool.NativeRendering.Sample.csproj]"
+    ],
+    "unclassifiedUnchangedRendererDiagnostics": 16,
+    "existingRepositoryDiagnosticDebt": "remains open",
+    "receiptPreparationRepair": "First receipt script incorrectly expected no source diagnostics anywhere in the sample project. Five unique findings are in untouched CustomTriangleRenderer; the new SourceAttributeSceneRoute has zero. No source/build/test replay for this metadata correction."
+  },
+  "correspondence": {
+    "nonCSharpFrozenSources": [
+      "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Slfx77.Multitool.WinUI.Direct3D12.Tests.csproj"
+    ],
+    "scope": "Changed-source PDB checks and exact native sample deployment; no claim of whole-payload or consumer GUI acceptance.",
+    "base": "0417ce653ebcc9cc16554785cb91f4e1428a1fc1",
+    "sourceFreezeSha256": "6c14fa550d3c02e0ad767ed206fe647158786429b26396b375e94c6057f0308e",
+    "bindings": {
+      "native": {
+        "pdbGuid": "8fa70e7f-d778-4081-8ba6-8cab46326971",
+        "pdbSha256": "0e12b7a52e718a2a79e46490a91789a6c5a73b478e8e9afd76ebd1e44cfb5e7e",
+        "assemblySha256": "9a521b323d29a4e11dcee24ca845a3efd4a375c6265eea3525b1551243147645",
+        "pdb": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.pdb",
+        "assembly": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sources": {
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs",
+            "sha256": "6f9f8b18c4600c4ab9d89242d58631764476efd1ce6aa21f8c9ea96851476858"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePlaybackRenderer.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePlaybackRenderer.cs",
+            "sha256": "4978883b23e65a387c4f1e44670bd8588c6fc89ce475694774700f6280d5e935"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawState.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawState.cs",
+            "sha256": "0758233ecdf09b83f4ae6334e587137e15292787437239f55b3d5f8828409dc6"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/INativeSceneDrawRoute.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/INativeSceneDrawRoute.cs",
+            "sha256": "820e281f7279a072d8d5ea97b0a9b3e6ef1485764bed81d2f639e86fae2217ac"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCapture.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCapture.cs",
+            "sha256": "b64690857f082f89b3f6e876013814b85cd61e85f0e5f27cf2bae6b5a35b68a3"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAttributeBuffers.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAttributeBuffers.cs",
+            "sha256": "11930cf035510a4899fb117ecd119f9db8a534cd65647e15f99f04e018183389"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawPass.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawPass.cs",
+            "sha256": "9ca0135cc96e9b16027e0d580182698899f2b6c7c68ed8cb825ba395e13fa7b6"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+            "sha256": "7a57538b3e065087ec1d204cde027bcdbec66338d8162e49ddc6e1e278ffed16"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Direct3D12RenderContext.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Direct3D12RenderContext.cs",
+            "sha256": "58dfb02b4b533968c142408ec9b5db6abe16975b75ccf3ee4c4ca64bed21066b"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/IDirect3D12NativeSceneDrawRoute.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/IDirect3D12NativeSceneDrawRoute.cs",
+            "sha256": "eb960718bcb2269a3bb92a6ce73ae1a9a1c03fa0439ed1ff757a2be1053502da"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAttributeVertexPacking.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAttributeVertexPacking.cs",
+            "sha256": "862e43fff59d4ae7c5f2674098d8265d640407d6755a0e8e2378e186a98a9894"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresentation.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresentation.cs",
+            "sha256": "52618b1fdea82e5d1e8caa389a3bc0f745d8a1c8bf9b1b0c1f535af580d71910"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneVertexAttributeBinding.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneVertexAttributeBinding.cs",
+            "sha256": "8fff8645dbc9880bf77161bd87ddbcaa2a18ba80323b70b03236f3bd1d984948"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs",
+            "sha256": "8f0a1fc3c37b682911bfa137289fde3d08ebf7bb45a8c974c826e9559ffee5aa"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/PreparedScene.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/PreparedScene.cs",
+            "sha256": "75e090ba891a4de09606ae74ea37b0b0252daa6dd9c618ce647af7ee3db24858"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs",
+            "sha256": "d0861e437c911774a84b135e0a8915a3df3e5ee71ec0d344109096f0100faa88"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePrimitiveDrawRoute.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePrimitiveDrawRoute.cs",
+            "sha256": "99427f8d1b01dfeabf2c0d198de9ddea87adad601bcd385448769184707546e1"
+          }
+        }
+      },
+      "sample": {
+        "pdbGuid": "46a0aae0-4b2a-4dcf-a0aa-2de9d2472d65",
+        "pdbSha256": "b8ef2d47b4d36d3aab857c869488eab1249eecee09a9b50c778c307b8e2b5321",
+        "assemblySha256": "82fec82adc062bbe8b760cd763eaafc9b3132ecbc07adc2f30d74b62f8c2e7c9",
+        "pdb": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\bin\\x64\\Release\\net10.0-windows10.0.19041.0/Slfx77.Multitool.NativeRendering.Sample.pdb",
+        "assembly": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\bin\\x64\\Release\\net10.0-windows10.0.19041.0/Slfx77.Multitool.NativeRendering.Sample.dll",
+        "sources": {
+          "tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs",
+            "sha256": "562dbfbc064d37ec86193767ba2fe225756b0aa0cb4bb1bd8b5916020ac7d39f"
+          }
+        }
+      },
+      "portable": {
+        "pdbGuid": "0f7f63f7-9729-4178-8e40-43b8f7240ba1",
+        "pdbSha256": "4f28800c9cc1b41686241d00860197cd45dfdde2cd255a581ac78957cded322c",
+        "assemblySha256": "9d796f197b0a30886a123ab8e59f89b28f3bc029aed8489efe78a60f54a9ac5f",
+        "pdb": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\bin\\Release\\net10.0/Slfx77.Multitool.WinUI.Direct3D12.Tests.pdb",
+        "assembly": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\bin\\Release\\net10.0/Slfx77.Multitool.WinUI.Direct3D12.Tests.dll",
+        "sources": {
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePrimitiveDrawRoute.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePrimitiveDrawRoute.cs",
+            "sha256": "99427f8d1b01dfeabf2c0d198de9ddea87adad601bcd385448769184707546e1"
+          },
+          "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/NativeSceneDrawRouteAdmissionTests.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/NativeSceneDrawRouteAdmissionTests.cs",
+            "sha256": "384f090ae42ffb659486e3cdec9157d999637b7d09b035b10347fb6363348541"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneVertexAttributeBinding.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneVertexAttributeBinding.cs",
+            "sha256": "8fff8645dbc9880bf77161bd87ddbcaa2a18ba80323b70b03236f3bd1d984948"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAttributeVertexPacking.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAttributeVertexPacking.cs",
+            "sha256": "862e43fff59d4ae7c5f2674098d8265d640407d6755a0e8e2378e186a98a9894"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/INativeSceneDrawRoute.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/INativeSceneDrawRoute.cs",
+            "sha256": "820e281f7279a072d8d5ea97b0a9b3e6ef1485764bed81d2f639e86fae2217ac"
+          },
+          "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs",
+            "sha256": "6f9f8b18c4600c4ab9d89242d58631764476efd1ce6aa21f8c9ea96851476858"
+          },
+          "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneAttributeVertexPackingTests.cs": {
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneAttributeVertexPackingTests.cs",
+            "sha256": "785077b29083efe7be4fc91209dfa36cfb3784508cf8bf6c41980c4820313078"
+          }
+        }
+      }
+    },
+    "utc": "2026-10-17T06:58:23.1479542Z",
+    "deployments": [
+      {
+        "sha256": "9a521b323d29a4e11dcee24ca845a3efd4a375c6265eea3525b1551243147645",
+        "consumer": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\bin\\x64\\Release\\net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "producer": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.dll"
+      },
+      {
+        "sha256": "0e12b7a52e718a2a79e46490a91789a6c5a73b478e8e9afd76ebd1e44cfb5e7e",
+        "consumer": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\bin\\x64\\Release\\net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.pdb",
+        "producer": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.pdb"
+      }
+    ],
+    "frozenSourceCount": 21
+  },
+  "gpu": {
+    "packageManifest": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\package-paths.json",
+      "sha256": "05aa1faa6528338195d714e41deeb03a32d334eeb856b0567aa164757cef02f6"
+    },
+    "startedUtc": "2026-10-17T06:56:56.9361219+00:00",
+    "scope": "Synthetic public draw-route/staging/state-restoration and lifetime seam; not game parity, shader displacement, native GUI interaction, or application adoption.",
+    "guiStarted": false,
+    "payloads": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.NativeRendering.Sample.dll",
+        "sha256": "82fec82adc062bbe8b760cd763eaafc9b3132ecbc07adc2f30d74b62f8c2e7c9"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "5ebac0dfd7eb1d06b77298e7f5dbb370fca5f5d4c6e303ab2893abfb0737e846"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+        "sha256": "2a6f5a7240d477154167d508362231abc14149d62b06f0c7365142734c53c8cc"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "9a521b323d29a4e11dcee24ca845a3efd4a375c6265eea3525b1551243147645"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "sha256": "c411a0508dae26d65b1127edcc49e5d30522a3b5b3a9ec142c60a76060c8f3da"
+      }
+    ],
+    "capture": {
+      "failurePoint": "none",
+      "colorDraws": 1,
+      "IsDisposed": true,
+      "sourceReleases": 1,
+      "originalFailurePreserved": true,
+      "events": [
+        "route initialized",
+        "route color recorded",
+        "route disposed",
+        "source released"
+      ],
+      "picture": {
+        "png": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\results-r4\\public-capture-custom-red-stock-green.png",
+        "pngBytes": 2621,
+        "red": 10344,
+        "green": 10344,
+        "blue": 0,
+        "redMeanY": 152.7464230471771,
+        "greenMeanY": 152.7464230471771,
+        "rgbaSha256": "a7804feac25ced7364d1c873b610af287a2eb2711bc9a3c8f6230ce81dd90ce3",
+        "pngSha256": "0886a105a03378b838a4a1605132bf1e2fa320354204fb9548d1bd16816105f5"
+      }
+    },
+    "partialInitialization": {
+      "failurePoint": "initialize",
+      "colorDraws": 0,
+      "IsDisposed": true,
+      "sourceReleases": 1,
+      "originalFailurePreserved": true,
+      "events": [
+        "route initialized",
+        "route disposed",
+        "source released"
+      ],
+      "picture": null
+    },
+    "partialRecording": {
+      "failurePoint": "color",
+      "colorDraws": 1,
+      "IsDisposed": true,
+      "sourceReleases": 1,
+      "originalFailurePreserved": true,
+      "events": [
+        "route initialized",
+        "route color recorded",
+        "route disposed",
+        "source released"
+      ],
+      "picture": null
+    },
+    "inspectionAndAnimatedPose": {
+      "actual": {
+        "frames": [
+          {
+            "pose": 0,
+            "version": 1,
+            "colors": {
+              "png": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\results-r4\\actual-renderer-pose-0.png",
+              "pngBytes": 2621,
+              "red": 10344,
+              "green": 10344,
+              "blue": 0,
+              "redMeanY": 152.7464230471771,
+              "greenMeanY": 152.7464230471771,
+              "rgbaSha256": "a7804feac25ced7364d1c873b610af287a2eb2711bc9a3c8f6230ce81dd90ce3",
+              "pngSha256": "0886a105a03378b838a4a1605132bf1e2fa320354204fb9548d1bd16816105f5"
+            },
+            "customIdentity": {
+              "instance": 1,
+              "triangle": 2,
+              "depth": 0.3939394,
+              "testedDepth": 0.3939394
+            },
+            "stockIdentity": {
+              "instance": 2,
+              "triangle": 1,
+              "depth": 0.3939394,
+              "testedDepth": 0.3939394
+            }
+          },
+          {
+            "pose": 1,
+            "version": 2,
+            "colors": {
+              "png": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\results-r4\\actual-renderer-pose-1.png",
+              "pngBytes": 2664,
+              "red": 10260,
+              "green": 10260,
+              "blue": 0,
+              "redMeanY": 114.94707602339182,
+              "greenMeanY": 114.94707602339182,
+              "rgbaSha256": "2b9f5ba3349805df100e9eca96d86a25447499ac2df5cad210938c941e8bbbc4",
+              "pngSha256": "17c2ff477a9b18f655414a6b278e3e1116edf0a42bca7804dc86a758f88ac4e8"
+            },
+            "customIdentity": {
+              "instance": 1,
+              "triangle": 2,
+              "depth": 0.3939394,
+              "testedDepth": 0.3939394
+            },
+            "stockIdentity": {
+              "instance": 2,
+              "triangle": 1,
+              "depth": 0.3939394,
+              "testedDepth": 0.3939394
+            }
+          }
+        ],
+        "inCallbackCancellationAndSubsequentQuery": true,
+        "noPresentations": 0
+      },
+      "sourceReleases": 1,
+      "events": [
+        "route initialized",
+        "route color recorded",
+        "route inspection recorded",
+        "route inspection recorded",
+        "route inspection recorded",
+        "route inspection recorded",
+        "route color recorded",
+        "route inspection recorded",
+        "route inspection recorded",
+        "route disposed",
+        "source released"
+      ]
+    },
+    "passed": true,
+    "elapsedSeconds": 2.7693188,
+    "finishedUtc": "2026-10-17T06:56:59.7055498+00:00"
+  },
+  "phases": {
+    "native-build": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\build-native.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:34:58.451131+00:00",
+      "exitCode": 1,
+      "finishedUtc": "2026-10-17T06:37:01.268194+00:00",
+      "logSha256": "150504972fa8e9c3cbe4d9519c0738fe541abf3c9dcf9923b4cfbbbd04bbf433"
+    },
+    "native-probe": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\run-probe.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:50:49.890505+00:00",
+      "exitCode": 1,
+      "finishedUtc": "2026-10-17T06:51:00.991881+00:00",
+      "logSha256": "2712f4fae54ef4acdf2c3cf743e9f1000863f1686f377b828864ebe3bf584936"
+    },
+    "native-probe-r2": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\run-probe-r2.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:53:02.944645+00:00",
+      "exitCode": 1,
+      "finishedUtc": "2026-10-17T06:53:06.510381+00:00",
+      "logSha256": "2712f4fae54ef4acdf2c3cf743e9f1000863f1686f377b828864ebe3bf584936"
+    },
+    "native-probe-r3": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\run-probe-r3.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:54:41.993639+00:00",
+      "exitCode": 1,
+      "finishedUtc": "2026-10-17T06:54:45.298198+00:00",
+      "logSha256": "2712f4fae54ef4acdf2c3cf743e9f1000863f1686f377b828864ebe3bf584936"
+    },
+    "native-probe-r4": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\run-probe-r4.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:56:54.329319+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T06:56:59.916464+00:00",
+      "logSha256": "c26e610c471b612b3011ac13913df943aca5d722865ec16f38ce7e4565bd5bb4"
+    },
+    "portable-build": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\build-tests.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:33:28.309403+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T06:33:42.980647+00:00",
+      "logSha256": "121b326aab5fbf32fefeda82396af62db92f1838113e57a1f83d6888d8ade9af"
+    },
+    "portable-final-build": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\build-tests.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:44:00.286396+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T06:44:11.141665+00:00",
+      "logSha256": "41fb269c2ccf6f6fc369c486a438a5547355e1bbdda85e8903897648f7f4036f"
+    },
+    "portable-final-tests": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\run-final-tests.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:44:27.636242+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T06:44:29.836688+00:00",
+      "logSha256": "e26ce2fe514ead975ba4a8d695d3b647cc647b544032ce93fa7eb82d332b63d5"
+    },
+    "portable-tests": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\run-tests.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:34:30.284797+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T06:34:34.491499+00:00",
+      "logSha256": "9e6aa35e88d59f7eadab0b4959c3950bee44e5a824094b10ba7d912eb19ef57b"
+    },
+    "renderer-build": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\build-renderer.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:39:08.664450+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T06:39:27.113783+00:00",
+      "logSha256": "845fe0c4c8bc1591cadd0bf88bcec804d949ed0cfdf74515b943457d621abdce"
+    },
+    "renderer-final-build": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\build-renderer.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:42:42.970071+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T06:43:02.670934+00:00",
+      "logSha256": "f0e478c858e6811885f6010f1536a3b8dc9016db0fb1899b0b7e22898de23b7c"
+    },
+    "sample-blend-build": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\build-sample.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:56:44.471845+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T06:56:54.164233+00:00",
+      "logSha256": "d6c968a5139b99f6ebd7b381bd2528627df815729e3454cd69540d4fc1cce679"
+    },
+    "sample-build": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\build-sample.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:40:59.320298+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T06:41:10.618456+00:00",
+      "logSha256": "ac085cee68bc135d269e054557d91383883eae366a62c2ef3cc2e6f5f3e3a1ac"
+    },
+    "sample-final-build": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\build-sample.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:43:51.859543+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T06:44:00.147007+00:00",
+      "logSha256": "d5c49d4c77ee716d921d6a27ba08513bc8cae08f44984975440e4c77c0aeb3fe"
+    },
+    "sample-hlsl-build": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\build-sample.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:52:13.507249+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T06:52:32.498125+00:00",
+      "logSha256": "a63c209375737691b62b0dbc7a13aaabe1aad247a16af0440131b075e3c527f9"
+    },
+    "sample-root-layout-build": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\build-sample.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:54:29.649224+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T06:54:41.842938+00:00",
+      "logSha256": "b6133cdca40d4e130dc4110e55a74dde4b257162361993711c87ca3aacf1ad9e"
+    },
+    "source-bind": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\bind-source.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:44:31.559787+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T06:44:32.697514+00:00",
+      "logSha256": "c6c43eb723e88d783a8ec180a18983e4eca8741b748bc76db71a8424d0602740"
+    },
+    "source-bind-final": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-shader-routes-20261017\\native\\bind-source.ps1"
+      ],
+      "startedUtc": "2026-10-17T06:58:22.128150+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T06:58:23.245698+00:00",
+      "logSha256": "c6c43eb723e88d783a8ec180a18983e4eca8741b748bc76db71a8424d0602740"
+    }
+  },
+  "retainedFailures": [
+    "Initial portable17/17 passed; S3236 in new primitive helper override repaired before native build. Original run retained.",
+    "Native compile refused float* blend setter; verified safe Vortice overloads locally. Replaced new unsafe IA/reset calls, new nested pass ternary and S3267 attribute loop.",
+    "Draw method signature retained an old S6640 pointer pattern. Replaced its unchanged root-constant and vertex-view pointer calls with verified safe Vortice ref/value overloads; same 240-byte constants and vertex view.",
+    "First native execution caught reserved HLSL keyword triangle in sample; renamed only that parameter and its use to triangleIndex. Renderer and all portable compiled sources remain unchanged.",
+    "Second native execution refused the sample integer PSO: its HLSL constant buffer rounds matrix+two scalar words to80bytes, so changed root count18to20 and initialize paddingwords. No renderer/portable changes.",
+    "Rootpadding change did not resolve PSO refusal; actual pinned Vortice BlendDescription.Opaque.RenderTarget.e0 measured BlendEnable=true with One/Zero. Integer target forbids blending. Explicitly disable blending in this opaque-only sample, retaining valid preset fields."
+  ],
+  "bounds": {
+    "immutableAttributeBanks": 1,
+    "uploadChunkBytes": 65536,
+    "maximumInputAssemblerStrideBytes": 2048,
+    "attributeAllocation": "Adapter-reported packed pages charged against the existing complete geometry budget before native allocation.",
+    "sourceBinding": "Original mesh/primitive/attribute ordinals; Vertex direct and Point explicit mapping only.",
+    "unsupported": "Face/FaceCorner lowering, shader displacement and unimplemented richer material/animation/game adapters remain rejected."
+  },
+  "limits": [
+    "Synthetic opaque unlit UInt8 RGBA Vertex route only; no PSX or other game admission.",
+    "Two TRS translations are measured; Point GPU binding, skin/morph, texture/alpha and occlusion parity are not established by this sample.",
+    "Source owner uses a saturated release-effect counter: order and a completed effect are asserted, not exactly one DisposeAsync invocation.",
+    "Allocated initialization and recorded-but-aborted draw failures preserve their original markers; uncertain submitted-work/fence failures were not injected.",
+    "Root/PSO/geometry restoration is exercised. Descriptor heaps, targets, viewport/scissor, blend factor and stencil reset are implemented but not independently perturbed by this sample.",
+    "No GUI interaction or presentation; no platform/release completion.",
+    "No consumer pin update, dependency upgrade, private corpus copy or WSL startup.",
+    "Existing material/animation/culling capability admission remains in force.",
+    "Full program M1-M6 and TB1-TB6 remains active."
+  ],
+  "packet": "TestOutput/shared-scene-shader-routes-20261017/native",
+  "logRetention": [
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/native-build.log.gz",
+      "rawBytes": 387024,
+      "rawSha256": "150504972fa8e9c3cbe4d9519c0738fe541abf3c9dcf9923b4cfbbbd04bbf433",
+      "gzipBytes": 23918,
+      "gzipSha256": "7f91cc3f8fe9035498df5cc8d5bb0062eee87af424032a9190859f4603b70b9a",
+      "verifiedFullReadback": true
+    },
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/native-probe.log.gz",
+      "rawBytes": 362,
+      "rawSha256": "2712f4fae54ef4acdf2c3cf743e9f1000863f1686f377b828864ebe3bf584936",
+      "gzipBytes": 241,
+      "gzipSha256": "c5a1beca97bf220742250db7db90295c4020c2327b6874ba8a5914d9c1799706",
+      "verifiedFullReadback": true
+    },
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/native-probe-r2.log.gz",
+      "rawBytes": 362,
+      "rawSha256": "2712f4fae54ef4acdf2c3cf743e9f1000863f1686f377b828864ebe3bf584936",
+      "gzipBytes": 241,
+      "gzipSha256": "c5a1beca97bf220742250db7db90295c4020c2327b6874ba8a5914d9c1799706",
+      "verifiedFullReadback": true
+    },
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/native-probe-r3.log.gz",
+      "rawBytes": 362,
+      "rawSha256": "2712f4fae54ef4acdf2c3cf743e9f1000863f1686f377b828864ebe3bf584936",
+      "gzipBytes": 241,
+      "gzipSha256": "c5a1beca97bf220742250db7db90295c4020c2327b6874ba8a5914d9c1799706",
+      "verifiedFullReadback": true
+    },
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/native-probe-r4.log.gz",
+      "rawBytes": 126,
+      "rawSha256": "c26e610c471b612b3011ac13913df943aca5d722865ec16f38ce7e4565bd5bb4",
+      "gzipBytes": 128,
+      "gzipSha256": "2285608fe6d6c1be099b297f5e2eca38aeec2a8a144c6adf841ba2b631ebebe7",
+      "verifiedFullReadback": true
+    },
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/portable-build.log.gz",
+      "rawBytes": 38569,
+      "rawSha256": "121b326aab5fbf32fefeda82396af62db92f1838113e57a1f83d6888d8ade9af",
+      "gzipBytes": 2140,
+      "gzipSha256": "88ede84c240e90fe322290cb961ce52fe178ec2c22aa08d8ccbb97efcc19a5cf",
+      "verifiedFullReadback": true
+    },
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/portable-final-build.log.gz",
+      "rawBytes": 37887,
+      "rawSha256": "41fb269c2ccf6f6fc369c486a438a5547355e1bbdda85e8903897648f7f4036f",
+      "gzipBytes": 2058,
+      "gzipSha256": "a74859eb478269bfbb7e4743aaff49eb66351249db4985cf6993dbd2284b249f",
+      "verifiedFullReadback": true
+    },
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/portable-final-tests.log.gz",
+      "rawBytes": 520,
+      "rawSha256": "e26ce2fe514ead975ba4a8d695d3b647cc647b544032ce93fa7eb82d332b63d5",
+      "gzipBytes": 335,
+      "gzipSha256": "db451c610fba2ca22adc5cbd9f705bea1b3dce87184b9396a76c7c23ac158d0a",
+      "verifiedFullReadback": true
+    },
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/portable-tests.log.gz",
+      "rawBytes": 517,
+      "rawSha256": "9e6aa35e88d59f7eadab0b4959c3950bee44e5a824094b10ba7d912eb19ef57b",
+      "gzipBytes": 332,
+      "gzipSha256": "e37a239f0edeaaf1cb466e5d3ab3e4c61f49358bbc03f15693ff9fc735141348",
+      "verifiedFullReadback": true
+    },
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/renderer-build.log.gz",
+      "rawBytes": 71306,
+      "rawSha256": "845fe0c4c8bc1591cadd0bf88bcec804d949ed0cfdf74515b943457d621abdce",
+      "gzipBytes": 4655,
+      "gzipSha256": "90ac989dc6fdb54d50e80c15579ce2fada7d14780e11d13043468d5153413127",
+      "verifiedFullReadback": true
+    },
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/renderer-final-build.log.gz",
+      "rawBytes": 70762,
+      "rawSha256": "f0e478c858e6811885f6010f1536a3b8dc9016db0fb1899b0b7e22898de23b7c",
+      "gzipBytes": 4649,
+      "gzipSha256": "838f739eaa8ce91dceeb0dd5fdb64daf1f196fbfa7278fd07df0f91681c2a34e",
+      "verifiedFullReadback": true
+    },
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/sample-blend-build.log.gz",
+      "rawBytes": 8719,
+      "rawSha256": "d6c968a5139b99f6ebd7b381bd2528627df815729e3454cd69540d4fc1cce679",
+      "gzipBytes": 962,
+      "gzipSha256": "e28cc91423935635ce1c3c9014a03aa38a37e3d84719dd1ce168c9bf18bd641f",
+      "verifiedFullReadback": true
+    },
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/sample-build.log.gz",
+      "rawBytes": 8719,
+      "rawSha256": "ac085cee68bc135d269e054557d91383883eae366a62c2ef3cc2e6f5f3e3a1ac",
+      "gzipBytes": 963,
+      "gzipSha256": "1de59a014b2b9ee064d0272a8d199930b8c6d7f5c8cd49524672b2318b126ba2",
+      "verifiedFullReadback": true
+    },
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/sample-final-build.log.gz",
+      "rawBytes": 8719,
+      "rawSha256": "d5c49d4c77ee716d921d6a27ba08513bc8cae08f44984975440e4c77c0aeb3fe",
+      "gzipBytes": 962,
+      "gzipSha256": "63bad05944d9014066db4551a4a3783709231a6a076e709a59157fd34f232d7f",
+      "verifiedFullReadback": true
+    },
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/sample-hlsl-build.log.gz",
+      "rawBytes": 8715,
+      "rawSha256": "a63c209375737691b62b0dbc7a13aaabe1aad247a16af0440131b075e3c527f9",
+      "gzipBytes": 959,
+      "gzipSha256": "1a7c56e31615f6a1ca133c5e525a4360d6581dceebbda2f01efd7045b3d8bd77",
+      "verifiedFullReadback": true
+    },
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/sample-root-layout-build.log.gz",
+      "rawBytes": 8719,
+      "rawSha256": "b6133cdca40d4e130dc4110e55a74dde4b257162361993711c87ca3aacf1ad9e",
+      "gzipBytes": 962,
+      "gzipSha256": "045561a7adf91c73913a44f9b36a744b27d9ee63891abfd7066ae7544c289693",
+      "verifiedFullReadback": true
+    },
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/source-bind.log.gz",
+      "rawBytes": 100,
+      "rawSha256": "c6c43eb723e88d783a8ec180a18983e4eca8741b748bc76db71a8424d0602740",
+      "gzipBytes": 109,
+      "gzipSha256": "97728d86d8fd2547452d54c916e391068195b473e4645eea10fdc1a4b65b71a4",
+      "verifiedFullReadback": true
+    },
+    {
+      "path": "TestOutput/shared-scene-shader-routes-20261017/native/source-bind-final.log.gz",
+      "rawBytes": 100,
+      "rawSha256": "c6c43eb723e88d783a8ec180a18983e4eca8741b748bc76db71a8424d0602740",
+      "gzipBytes": 109,
+      "gzipSha256": "97728d86d8fd2547452d54c916e391068195b473e4645eea10fdc1a4b65b71a4",
+      "verifiedFullReadback": true
+    }
+  ],
+  "retentionTotals": {
+    "rawBytes": 651588,
+    "gzipBytes": 43964,
+    "count": 18
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "schema": "awt-scoped-source-review-v1",
+  "recordedUtc": "2026-09-14T05:05:38.693402+00:00",
+  "checkout": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool",
+  "sourceCommit": "eabe4e2b81ac07e9b7cf18c0ded3a63772a7ecb6",
+  "pinnedSharedCommit": "38179c81a1430c5d2593fde9df5ab44a1b123e72",
+  "status": "",
+  "scope": "Three changed callables in two pending application files; no expanded callable census. Read-only source/API review; no SDK, GUI, test execution or commit by this reviewer.",
+  "files": [
+    {
+      "path": "src/AweMultitool/App/Helpers/SharedFolderBinding.cs",
+      "sha256": "40efebe8f94b97178f65a3d0f8dd4738ad27aaaa12f6009562353dd816b3be96"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ModelsTab.xaml.cs",
+      "sha256": "598d5685eb2866cc33b312a572ffc22b9945ab529a7aa8b05f41bb2e46667b6c"
+    }
+  ],
+  "methods": [
+    {
+      "path": "src/AweMultitool/App/Helpers/SharedFolderBinding.cs",
+      "signature": "private async Task ObserveAsync(Task task, BrowserSnapshot snapshot)",
+      "sourceFileSha256": "40efebe8f94b97178f65a3d0f8dd4738ad27aaaa12f6009562353dd816b3be96",
+      "methodLfSha256": "0dea6d51763e1abc4384180905de013689f440dbcf45f077c61df2e5660e3248",
+      "startLine": 101,
+      "endLine": 110,
+      "reviewStatus": "source-reviewed; build and runtime verification remain root-owned",
+      "inputSizeVariables": [
+        "D: external diagnostic formatting/listener work"
+      ],
+      "time": "O(1) local dispatch plus awaited task completion and ReportFailure(D); elapsed completion can be unbounded under the load/scheduler.",
+      "auxiliarySpace": "O(1) observer state excluding the observed task and diagnostic output.",
+      "behavior": "Cancellation is ignored only when the awaited task is canceled and this exact source token is canceled, matching the previous exception filter. Faulted OperationCanceledException and ordinary load/cleanup failures still call ReportFailure. Original task identity and explicit caller exceptions are unchanged.",
+      "assumptions": [
+        "Called with a non-null task and leased snapshot on the UI context.",
+        "Snapshot currentness and disposal guards remain in ReportFailure."
+      ]
+    },
+    {
+      "path": "src/AweMultitool/App/Helpers/SharedFolderBinding.cs",
+      "signature": "private void ReportFailure(BrowserSnapshot snapshot, Exception exception)",
+      "sourceFileSha256": "40efebe8f94b97178f65a3d0f8dd4738ad27aaaa12f6009562353dd816b3be96",
+      "methodLfSha256": "6f8c20bf57cb1909d81ed99f76ab8ec78263251060a99842cd66fad179bd9807",
+      "startLine": 117,
+      "endLine": 129,
+      "reviewStatus": "source-reviewed; analyzer acceptance remains unverified",
+      "inputSizeVariables": [
+        "D: exception chain/stack text and external status/debug listener work"
+      ],
+      "time": "O(1) local guards/dispatch plus external diagnostics O(D); listener costs are not bounded by this method.",
+      "auxiliarySpace": "O(1) local references/aggregate wrapper plus external diagnostic text O(D).",
+      "behavior": "Current-source failures still reach TabChrome.Report. Failure of that diagnostic path is contained and offered to Debug.WriteLine. Only a failure of the secondary debug listener is swallowed under the narrow RCS1075 method suppression; removing the terminal return does not change control flow. Debug.WriteLine calls are conditional on DEBUG.",
+      "assumptions": [
+        "No actions follow the secondary catch.",
+        "The original failed load task remains independently awaited by explicit callers."
+      ]
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ModelsTab.xaml.cs",
+      "signature": "internal async Task OpenParitySourceAsync(string path)",
+      "sourceFileSha256": "598d5685eb2866cc33b312a572ffc22b9945ab529a7aa8b05f41bb2e46667b6c",
+      "methodLfSha256": "1eb2aeec7685e0e5ff6e9f16f17ab196bd2b827666f3167e145c58a8840425cf",
+      "startLine": 182,
+      "endLine": 210,
+      "reviewStatus": "source-reviewed; GUI catalog and selection checks remain root-owned",
+      "inputSizeVariables": [
+        "N: catalog rows",
+        "P: maximum compared path length",
+        "A: selected ASE animation paths",
+        "V: visible rows including expanded children",
+        "L: catalog load work",
+        "R: preview preparation/render work"
+      ],
+      "time": "New lookup is O(N*P), with O(1) iterator state. Missing-row append is amortized O(1), worst-case O(N) for list growth. Whole method additionally delegates L, filter publication O(V) plus expanded-child loading, animation publication O(A), preview R and asynchronous lease cleanup. Filter clearing can trigger an additional existing ApplyFilter call.",
+      "auxiliarySpace": "New lookup O(1); missing-row append can allocate O(N) for capacity growth. Existing UI projection/animation publication O(V+A), plus retained catalog/preparation and delegated preview memory.",
+      "behavior": "Matches only ASE rows by full Windows path under OrdinalIgnoreCase and reuses the same object. This preserves source metadata, EngineClass and AnimationPaths. A missing explicit source still receives the existing fallback row. Source lease, exact catalog token check, selection suppression, explicit-selection verification and propagateFailure preview call remain unchanged.",
+      "assumptions": [
+        "ViewerParityOptions.Parse normalizes the incoming path with Path.GetFullPath; the workspace scan starts from its full parent folder.",
+        "Current GUI uses Windows path comparison; this is not a portable filesystem identity resolver.",
+        "Catalog ASE AnimationPaths has the base file first; resetting the combo to index 0 therefore selects the requested base file.",
+        "The unchanged synchronous ApplyFilter may clear selection before the explicit row is assigned."
+      ]
+    }
+  ],
+  "pinReview": {
+    "from": "0aee56736c1b2d0c29dc0987b8bde43152d2c85e",
+    "to": "b089516208ea8e40c8d383f2c6929d5e592ecac0",
+    "descendant": true,
+    "configurationFilesChanged": [],
+    "dependencyGraph": "No PackageReference/ProjectReference changes. Only Core csproj license metadata and notice-copy items differ. Windows/native/shared framework targets and central versions are unchanged. Retain locks and attempt locked restore; source review is not a restore result.",
+    "unchangedNativeContracts": "No diff in WinUI.Direct3D12, scene contract directories, BrowserSession, BrowserSnapshot or BrowserLease between these exact pins. The upcoming native automation peer is not present in b089 and requires review of its actual descendant commit.",
+    "compatibleAdditions": [
+      "ThumbnailTile CanCheck defaults false and IsChecked/CheckVisibility support explicit opt-in. Existing adapters retain unchecked presentation.",
+      "Gallery optional ListItemTemplate/ListHeader preserve defaults and existing source/preview selection ownership.",
+      "AssetReference retains the two-argument constructor and omits null OccurrenceId from JSON; legacy diagnostic formatting is preserved. Shared selections now distinguish exact occurrence identities."
+    ],
+    "requiredAdapterFollowup": {
+      "path": "src/AweMultitool/Core/Browsing/InstallShieldAssetSource.cs",
+      "method": "GetEntry",
+      "finding": "The current adapter validates only source/path and would silently ignore a supplied non-null OccurrenceId, violating the new IAssetSource contract. Current emitted record identities use null occurrences, so existing browsing remains compatible.",
+      "action": "Reject non-null occurrence tokens before lookup when adopting the new pin, unless implementing exact occurrence resolution. Verify rejection with a focused existing cabinet fixture test."
+    },
+    "noticeCaveat": "Notice payloads change with licensing migration. Preserve imported notices and verify the resulting output; unchanged dependency versions do not imply unchanged distribution files."
+  }
+}

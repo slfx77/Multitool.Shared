@@ -1,0 +1,116 @@
+{
+  "date": "2026-10-15",
+  "status": "Shared implementation qualified and committed; NMT adoption pending.",
+  "states": {
+    "implementation": "committed",
+    "consumerIntegration": "not adopted; NMT698a125e stays exactb19cb787",
+    "acceptance": "44 focused actual-shell process cases on Windows pass; no application GUI or STR conversion parity claim."
+  },
+  "apiCommit": "d83bc64371760b9411c123eb77233412745c1b8c",
+  "sourceBase": "5643725116075767b30f6f5eb1e61557b910abe3",
+  "source": {
+    "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessRunner.cs": "cb311cd168285589115f264f2809cb2ec506f48d5d6933689d44963dbdf0fdc0",
+    "src/Slfx77.Multitool.Media.Processing/Processes/StreamingMediaProcess.cs": "edbb5d4b20b4c255a9d8b78c336f1d108328fc0228a46ad685060eea7bd9eddc",
+    "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessAfterInputConversionTests.cs": "d8e9dcba0ccbaefbab865306b451df3c55f08ffc319682aae04e4bc137d15b7c",
+    "docs/decoded-media-playback.md": "02a68a1e3e0e5d66d9ec1f9975d5709715334beb3b3df48820699e08b6046d44"
+  },
+  "payload": {
+    "src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll": "fe83551382c807b6ff909ea89f84cf99abab70700543a7674c5eaadcef18ee6a",
+    "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll": "69a187bb90d1c4a7a3b6d75f1e282d4ed7a2950b4a0ae871cecc9b54b71e3920"
+  },
+  "profile": {
+    "entry": "MediaProcessRunner.RunOwnedConversionAfterInputAsync",
+    "requiredProducer": true,
+    "trigger": "Producer completion and stdin closure OR parent exit; pipe failures observed immediately. Stderr EOF alone never starts grace.",
+    "defaultGraceSeconds": 30,
+    "consumerRequirement": "STR retains its own60second post-frame setting when adopted.",
+    "ownership": "Same StreamingMediaProcess, launch, pipes, sequential borrowed callbacks, bounded diagnostics, CompleteOwnedAsync and retryable source-last retirement.",
+    "compatibility": "Existing public/internal entries and their default clocks remain; no new process framework, playback owner or whole-run deadline."
+  },
+  "qualification": {
+    "runtime": {
+      "step": "shared-runtime-step.json",
+      "warnings": 3,
+      "errors": 0
+    },
+    "testsBuild": {
+      "step": "shared-tests-build-step.json",
+      "warnings": 260,
+      "errors": 0
+    },
+    "cohort": {
+      "step": "shared-tests-step.json",
+      "results": "shared-tests.json",
+      "passed": 44,
+      "new": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "changedFileFindings": [],
+    "committedSourceEqualsQualifiedSource": true,
+    "sourceReview": {
+      "artifact": "runtime-review.json",
+      "sha256": "4f9e88c9871a551bacd38070d8402e55e317494f0ea2b3de0bdde724712afca7",
+      "findings": []
+    },
+    "newCoverage": [
+      "Actual early stderr EOF while producer remains active beyond grace.",
+      "Producer completion starts grace against a quiet live tree.",
+      "Parent exit starts grace while producer and EOF callback remain held.",
+      "Exact producer failure, failed input cleanup and explicit idempotent retry.",
+      "Original caller cancellation drains producer and EOF callback before input release."
+    ],
+    "platformLimit": "Exited-parent descendant case is Windows-only; the five cases ran on Windows without skips. No Linux/macOS run claimed.",
+    "frozenDependencies": {
+      "src/Slfx77.Multitool.Media.Processing/packages.lock.json": "a87bf5fb0fbe52f66776a3a12323c90821bdb2120e12e1dd3d67199f7bba6550",
+      "src/Slfx77.Multitool.Core/packages.lock.json": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e",
+      "src/Slfx77.Multitool.Media.Processing/obj/project.assets.json": "7e4e4e336fc77048ce84a5a43402849f44a6cd8d6a3f863e72eb5a5a71061876",
+      "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll": "6f238beadf2efd88e0113c7457a61af4fc687944a8502979d13a52c3750001da",
+      "tests/Slfx77.Multitool.Media.Tests/packages.lock.json": "b911f9a3da002c6aefee8b219da8988daba5a15105aa7f70ef1023e895dda4e4",
+      "tests/Slfx77.Multitool.Media.Tests/obj/project.assets.json": "a247081e00332692d1459a1cc5b0a4918b1b10a848254a30b0b63340ce87f3bb",
+      "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll": "6a839500722c8994270a928526ec40262b073c3ec2be44f9ebc5f436dcc2dacb",
+      "src/Slfx77.Multitool.Media.Processing/Slfx77.Multitool.Media.Processing.csproj": "b4f2a4254d463ea10bdf4ec95415f8c29c8d9fd890a04b110ce4413769a802ee",
+      "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj": "85b9dd64a7ea1da62ff8bed0fadd3b888a2e56a37898130d707cbacf12534a05",
+      "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessFixture.cs": "8ab312b1572ff8176dc2281acca4163f3eb1f879b284d78396b7698d15f6b20a",
+      "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessOwnedRunnerTestLease.cs": "56ec3d7150b84333211e41a8116599070c33664f16935ef6938caedc4480315a",
+      "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessOwnedCaptureTests.cs": "b7d8bc454722157e35cd06154269df2da29ae9e4ef69b80835a5e47d5a070cce",
+      "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessPipeConversionTests.cs": "f09b84445be5f6ccfc2021f993f735ba06966758c46ea206783cce3634eb4c25",
+      "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessOwnedRunnerTests.cs": "f8713efc798ec6e2e12a7e6cdc799c9df293d7ea4123cc6a4690db20b138fa2c",
+      "tests/Slfx77.Multitool.Media.Tests/Processes/StreamingMediaProcessInputTests.cs": "48de402fa882fec7dac2bb8821afc029a5461b4cca45de8461ec811209f42c98",
+      "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessOwnedProgressTests.cs": "f81a68add18f11b1057288a01db8938e81ee7c7d0992e2a682743a61ef42904e"
+    },
+    "reuse": "Core/Media assemblies and locked assets match prior qualified Shared source manifest exactly; no fresh graph/restore/platform claim."
+  },
+  "complexity": {
+    "artifact": "docs/complexity/after-input-conversion-20261015.json",
+    "sha256": "ce1ec31b376464884324618c10ba715d02495ed5fb6e6cb010a9e658dcafcc97",
+    "callables": 13,
+    "production": 5,
+    "testAndHelpers": 8,
+    "chargedCallbacks": 19,
+    "repositoryWideCoverage": false
+  },
+  "evidenceRoot": "TestOutput/nmt-str-owner-20261015",
+  "logRetention": [
+    {
+      "original": "shared-tests-build.log",
+      "archive": "shared-tests-build.log.gz",
+      "originalBytes": 178911,
+      "archiveBytes": 8546,
+      "originalSha256": "7b11efa946e3564dcd809034e9ed1afeed211f6131d20979d07edae795524fd6",
+      "archiveSha256": "e19f842273653d58d65bcdd72cd371c8c926b5764a75a6e748151c76c2a46027",
+      "roundTripVerified": true
+    }
+  ],
+  "preservation": {
+    "consumerSourceAndPinUnchanged": true,
+    "publicPush": false,
+    "gui": false,
+    "wsl": false,
+    "routineBackupClonePayloadCopy": false
+  },
+  "open": [
+    "STR production adapter/source/scratch/output/CLI integration and actual consumer qualification.",
+    "Real-game codec/timing/material/animation acceptance, diagnostic debt/licensing, clean recursive/platform/publish gates."
+  ]
+}

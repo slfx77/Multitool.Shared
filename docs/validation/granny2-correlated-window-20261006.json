@@ -1,0 +1,113 @@
+{
+  "schema": "diagnostic-validation-v1",
+  "date": "2026-10-06",
+  "scope": "Bounded same-payload Reporter windows after the anchored Taylor reference fix; no complete clip export.",
+  "status": "diagnostic-complete-export-incomplete",
+  "shared": "b101640f90",
+  "consumerReceipt": "../AweMultitool/docs/validation/granny2-correlated-taylor-adoption-20261006.json",
+  "path": "TestOutput/near-zero-position-20261006/correlated-window-consumer-b101/probe.json",
+  "sha256": "7e48337cd1c84a044158731e62982c011f02d73e262773b1d1ddd9183d5c20a9",
+  "elapsedSeconds": 35.2368195,
+  "peakWorkingSetBytes": 96014336,
+  "preparation": {
+    "expectedPasses": 2,
+    "expectedRequestedKeys": 116,
+    "stopReason": "actual finite decline with complete destination motion diagnosed"
+  },
+  "currentWindow": {
+    "first": 0,
+    "last": 0.00020833335,
+    "completedWindow": null,
+    "destinationReady": true,
+    "comparisonAvailable": true,
+    "node": 42,
+    "primitive": 0,
+    "vertex": 0,
+    "rawPositionBound": 0.0008597456196489582,
+    "motionCandidate": 0.0010336917513253142,
+    "selectedPositionBound": 0.0008597456196489582,
+    "fixedAllowance": 0.0005,
+    "axes": [
+      {
+        "axis": 0,
+        "maximum": 0.0004930867352072262,
+        "groupings": [
+          {
+            "name": "point-first",
+            "maximumEndpointResidual": 8.421467867947287E-06,
+            "curvatureContribution": 7.339803714275909E-08,
+            "sourceError": 0.0002661464048814856,
+            "destinationError": 0.00021668012798225266,
+            "completeAxisBound": 0.0004913213987688285
+          },
+          {
+            "name": "matrix-first",
+            "maximumEndpointResidual": 8.421467853736432E-06,
+            "curvatureContribution": 7.339803714275909E-08,
+            "sourceError": 0.0002661464048814856,
+            "destinationError": 0.0002184454644348613,
+            "completeAxisBound": 0.0004930867352072262
+          }
+        ]
+      },
+      {
+        "axis": 1,
+        "maximum": 0.000631344671054014,
+        "groupings": [
+          {
+            "name": "point-first",
+            "maximumEndpointResidual": 1.8085549868374077E-05,
+            "curvatureContribution": 1.896444634562734E-06,
+            "sourceError": 8.31095225191325E-05,
+            "destinationError": 0.0005282531540319445,
+            "completeAxisBound": 0.000631344671054014
+          },
+          {
+            "name": "matrix-first",
+            "maximumEndpointResidual": 1.8085549811530658E-05,
+            "curvatureContribution": 1.896444634562734E-06,
+            "sourceError": 8.31095225191325E-05,
+            "destinationError": 0.0005251662557839155,
+            "completeAxisBound": 0.0006282577727491416
+          }
+        ]
+      },
+      {
+        "axis": 2,
+        "maximum": 0.0006532901458405539,
+        "groupings": [
+          {
+            "name": "point-first",
+            "maximumEndpointResidual": 4.102917856130262E-06,
+            "curvatureContribution": 2.772439515059352E-07,
+            "sourceError": 0.00032186564186115684,
+            "destinationError": 0.0003265020451466132,
+            "completeAxisBound": 0.0006527478488154065
+          },
+          {
+            "name": "matrix-first",
+            "maximumEndpointResidual": 4.102917855686173E-06,
+            "curvatureContribution": 2.772439515059352E-07,
+            "sourceError": 0.00032186564186115684,
+            "destinationError": 0.00032704434217220476,
+            "completeAxisBound": 0.0006532901458405539
+          }
+        ]
+      }
+    ]
+  },
+  "interpretation": [
+    "The first normalization-branch refusal is resolved in the actual consumer: all destination motion exists and the complete source/destination motion comparison is now available.",
+    "The position result still fails. Runtime-rounding allowances dominate the small reference endpoint and curvature contributions, so this motion candidate does not contract the existing bound.",
+    "In the Y point-first grouping, destination rounding alone is 0.0005282531540319445, exceeding the unchanged 0.0005 whole-position target.",
+    "This is the measured next bottleneck. No changed tolerance, extra keys, budget relaxation, output publication or end-to-end speedup is inferred."
+  ],
+  "next": "Investigate existing completed runtime-image contraction against the same ideal reference, beginning with dominant destination and source rounding terms; retain all arithmetic and grouping guarantees. Do not repeat unchanged full exports.",
+  "reviewedNextCandidate": {
+    "status": "read-only design review; not implemented or measured",
+    "destination": "SceneGranny2MotionComparison.Compose: contract each completed local Taylor factor with the matching DestinationFactors[factor] image before FloatProduct.",
+    "source": "SceneSourcePoseTaylor.ComposeWorlds: contract each completed world Taylor node with Source.WorldMatrices[node] before children consume it.",
+    "reuse": "SceneMotionRuntimeImages.ContractErrors already retains reference values/derivatives and narrows only runtime Error. Existing final-palette contraction occurs after error propagation.",
+    "requirements": "Prove same document/clip/window/factor correspondence, retain all Full/Start/End reference functions, charge added work before execution and preserve cancellation/fallback. Do not reinterpret native SRT lanes as an affine matrix."
+  }
+}

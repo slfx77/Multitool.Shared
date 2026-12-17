@@ -1,0 +1,359 @@
+{
+  "component": "Shared standard image decoding and NMT bounded image preparation",
+  "nmtSource": "c418ede209129abfbfc971e1e737be88fb732203",
+  "canonicalSharedSource": "c51ab0f335960540bebad9384df36bd79ad72c7a",
+  "sharedPin": "00a36cff690e2f58020b05b5f3768d8c7543df7e",
+  "implementation": "PNG/JPEG/GIF preview and conversion share completed bounded disk capture and explicit Shared decoder; standard texture PNG/BMP/GIF retains validators and adopts Shared decoding/RGBA copy. Specialized codecs, limits, options, output and CLI policy unchanged.",
+  "consumerIntegration": "Actual portable runtime/tests and Windows application built. 70 Shared and 98 NMT focused cases pass.",
+  "acceptance": "Managed affected checks pass; native interaction, private corpus, OS storage fault, allocation benchmark, global quality and platform/release acceptance remain open.",
+  "sourceHashes": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapFile.cs",
+      "builtSha256": "0edc9080b59c65946cf079965ddb62764dda8ac1ec5cabf06bb364d2fbea11d8",
+      "committedSha256": "74ac0ff0bab07311e4574991a101d5332486997b6e7c8904c868a26ab8010439",
+      "normalizedEqual": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapConversion.cs",
+      "builtSha256": "f3edcde24ec34b5ffcc5df97bed6e9b7dd228264038d53db3aa5e12ff9aaad44",
+      "committedSha256": "f3edcde24ec34b5ffcc5df97bed6e9b7dd228264038d53db3aa5e12ff9aaad44",
+      "normalizedEqual": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapGifPreview.cs",
+      "builtSha256": "83b989c443830e5eb989e2c6bba30dfbeb80025dcd48ad81997fbfc488494a87",
+      "committedSha256": "cd9da999959485c0da8ec6490767673cedae002d734f70385065f082a9adcd66",
+      "normalizedEqual": true
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs",
+      "builtSha256": "54385ccde14391dade90860f3abdbbaac793f6e7304de0a65ccdda93e9297549",
+      "committedSha256": "1f9097c8e2ffb03deae9710bebc23d74d977c433b0840ba872b098e2a11f0a64",
+      "normalizedEqual": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Rle/BitmapFileTests.cs",
+      "builtSha256": "f43399b9097ae607fbc163e97871488dabb42fe694e65f8fb1b5a2ddbcbdf108",
+      "committedSha256": "995e66a567199fe8a69d922f09368130ea75beb3c259ed7b76b71361acb3a676",
+      "normalizedEqual": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Rle/BitmapConversionTests.cs",
+      "builtSha256": "b6065ffc19983f71cc5845fc440007f067e5c433709b3c696232f6667ff9991f",
+      "committedSha256": "b6065ffc19983f71cc5845fc440007f067e5c433709b3c696232f6667ff9991f",
+      "normalizedEqual": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Rle/BitmapGifPreviewTests.cs",
+      "builtSha256": "03d65b586039810e2606755124d9855dbda13d5e6a196065e631018c3bc010b0",
+      "committedSha256": "58e41881eb26700b98b7945d00f41e3198593daa58c21012429d712670ef4ead",
+      "normalizedEqual": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Texture/StandardImageFile.cs",
+      "builtSha256": "6b77470b6bb91633a65ce022fd2bb6724718fc57c6fd838aa165f1aec8314d08",
+      "committedSha256": "74cd88994e6008fa965d4466f8043c771a54d242ed4f31671872c378a6e35e23",
+      "normalizedEqual": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Texture/StandardImageFileTests.cs",
+      "builtSha256": "42f2dd46bbf3e0b9af56d7e3d2c990f8d9a813aefcaeec4785b4a3b54e98e751",
+      "committedSha256": "5b733c563af8ffc14ebe7ed9bb8d48a83c90f984efbab2631d23330b6b28399d",
+      "normalizedEqual": true
+    }
+  ],
+  "gates": {
+    "SharedFull-attempt4": {
+      "receipt": "TestOutput/nmt-standard-image-stream-draft-20261010/SharedFull-attempt4.json",
+      "sha256": "38ddbd67611e4552e0d8b21d3fecaa213099ac5c5425a9763c6bb54e4be13113",
+      "exitCode": 0,
+      "seconds": 47.6388965,
+      "warnings": 254,
+      "errors": 0,
+      "testEvidence": null,
+      "payloadAfter": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.exe",
+          "sha256": "252f913d68da24f79240dd70145f0e51538aaefc977d731ddcaf2babe9629a2f"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "83051b61e1a5c31b2ff6151ab7b82a40b409115a0bea58aeda2d6ca839ac4ee9"
+        }
+      ]
+    },
+    "SharedFocused-attempt2": {
+      "receipt": "TestOutput/nmt-standard-image-stream-draft-20261010/SharedFocused-attempt2.json",
+      "sha256": "485393c2a2442b13974ce2915b029287e16cc4b2915391af979565903f0c95b7",
+      "exitCode": 0,
+      "seconds": 5.9388416,
+      "warnings": null,
+      "errors": null,
+      "testEvidence": {
+        "testCount": 70,
+        "missingClasses": [],
+        "failures": 0,
+        "skips": 0,
+        "error": null
+      },
+      "payloadAfter": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.exe",
+          "sha256": "252f913d68da24f79240dd70145f0e51538aaefc977d731ddcaf2babe9629a2f"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "83051b61e1a5c31b2ff6151ab7b82a40b409115a0bea58aeda2d6ca839ac4ee9"
+        }
+      ]
+    },
+    "NmtPortableFull-attempt3": {
+      "receipt": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtPortableFull-attempt3.json",
+      "sha256": "dc3159439f66ecd778b6afd0ec5ccbf465cbec731e19aa82a53a07cc59b3c8a4",
+      "exitCode": 0,
+      "seconds": 286.3206545,
+      "warnings": 929,
+      "errors": 0,
+      "testEvidence": null,
+      "payloadAfter": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+          "sha256": "c1ec8e58c5ce05c9a0cbb92fa3e6fe93d2ee790c22af57256c543a46357e62e7"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+          "sha256": "2d135a33c0c81347950d66fe40817a9ca109638b7999433dcd8761ac7eaa564a"
+        }
+      ]
+    },
+    "NmtPortableFull-attempt5": {
+      "receipt": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtPortableFull-attempt5.json",
+      "sha256": "3cab5b053f1ca23fdb5ab6ca61777b739f576988edbf4f3978e0036fb4acd0a3",
+      "exitCode": 0,
+      "seconds": 122.6944659,
+      "warnings": 620,
+      "errors": 0,
+      "testEvidence": null,
+      "payloadAfter": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+          "sha256": "c1ec8e58c5ce05c9a0cbb92fa3e6fe93d2ee790c22af57256c543a46357e62e7"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+          "sha256": "1e637271d17dc1fecf475edd16f489e58be2df386bfd11fe3f9ec206c3ec5c8e"
+        }
+      ]
+    },
+    "NmtFocused-attempt3": {
+      "receipt": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtFocused-attempt3.json",
+      "sha256": "faa22ebbe0dbeb0b341600e78f1d6a4bfc43714adac62f6b2a6c101d6c314dee",
+      "exitCode": 0,
+      "seconds": 9.4057302,
+      "warnings": null,
+      "errors": null,
+      "testEvidence": {
+        "testCount": 98,
+        "missingClasses": [],
+        "failures": 0,
+        "skips": 0,
+        "error": null
+      },
+      "payloadAfter": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+          "sha256": "c1ec8e58c5ce05c9a0cbb92fa3e6fe93d2ee790c22af57256c543a46357e62e7"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+          "sha256": "1e637271d17dc1fecf475edd16f489e58be2df386bfd11fe3f9ec206c3ec5c8e"
+        }
+      ]
+    },
+    "NmtWindowsFull-attempt1": {
+      "receipt": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtWindowsFull-attempt1.json",
+      "sha256": "ff76aa73e736df7206c64130532538062a0f2093ec39ae14fb0abd6e65616c03",
+      "exitCode": 0,
+      "seconds": 305.3058447,
+      "warnings": 979,
+      "errors": 0,
+      "testEvidence": null,
+      "payloadAfter": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+          "sha256": "319a10722f8c7049377dcc67784ae29d919539467ea2f58f1d3f26951af726fb"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+          "sha256": "537641a56f7998330e03e23ff61d517b9daee79a59c0c435a779c2e83f6d7119"
+        }
+      ]
+    }
+  },
+  "preserved": {
+    "stagingSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "readmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "childClean": true,
+    "testRepairReferenceDllCount": 6,
+    "testRepairReferenceDllsUnchanged": true
+  },
+  "winuiReview": "Worker call remains under existing Task.Run, retained source lease, cancellation and generation/focus fences. No new scoped issue; native interaction remains open.",
+  "diagnostics": {
+    "introducedScoped": [],
+    "inheritedScoped": [
+      "SourceFileRead S4136",
+      "ImageFrameDecoder S3928",
+      "BitmapFileTests S8969 (two existing uses)"
+    ],
+    "globalDebt": "Counts are invocation-local, with incremental reuse. Existing analyzer, upstream and package-advisory findings remain."
+  },
+  "failedAttempts": {
+    "shared": "68/70 initial malformed decoder comparisons exposed EOF seek compatibility; two attempted nonexistent synchronous cancellation overloads failed compilation, then repaired. Original assertions and receipts retained.",
+    "nmt": "96/98 first combined texture run exposed two incorrect new test expectations. New tests now compare actual legacy pixels or exact failure type/message; runtime and original assertions unchanged. Full-source gate preceded a test-only rebuild with six unchanged reference DLLs.",
+    "drivers": "Fast asset absence, prohibited Full analyzer override and duplicate Property binding failed before compilation. Normal Full final gates passed; no profile or dependency bypass is qualified."
+  },
+  "logRetention": {
+    "originalBytes": 4810834,
+    "gzipBytes": 201632,
+    "verification": "Every completed owned log decompressed to its original SHA256 before raw removal. JSON/JUnit and failed receipts retained. No payload or unknown output removed.",
+    "logs": [
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtFocused-attempt1.log.gz",
+        "originalSha256": "7b511f8a44d354a5ea97f9800234f6de20eaf0ca706bd48bf0f3f1a17b6c3ac1"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtFocused-attempt1.stderr.log.gz",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtFocused-attempt2.log.gz",
+        "originalSha256": "e7719b62253e26dce0eab6532231da98b44ecc548654f542642395505eb60872"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtFocused-attempt2.stderr.log.gz",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtFocused-attempt3.log.gz",
+        "originalSha256": "78e45215532512f87c4f9c399cb490645f57ddc0547192246ca3bb0e547f9176"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtFocused-attempt3.stderr.log.gz",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtPortableFix-attempt2.log.gz",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtPortableFix-attempt2.stderr.log.gz",
+        "originalSha256": "203ef85ab0c389f62b022a5190f981d8f41aca354fdfe85414d3407976b4c288"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtPortableFix.log.gz",
+        "originalSha256": "8f754e03ecee795840ca7317dec01b2f6159e77060e044efdfb550c5b79a963f"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtPortableFix.stderr.log.gz",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtPortableFull-attempt1.log.gz",
+        "originalSha256": "40488664c3f1b2d799b4272b6eda34ef56a67a9ff05644eb3e9d06f8d9b5b9a3"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtPortableFull-attempt1.stderr.log.gz",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtPortableFull-attempt2.log.gz",
+        "originalSha256": "0168e0edaf6757878db026292dfe4c4afaa013e8dd29b187e2ec345434e13eb9"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtPortableFull-attempt2.stderr.log.gz",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtPortableFull-attempt3.log.gz",
+        "originalSha256": "7c44068187c09640978b39d19853034bc4d31ce54cb29c2fc0f8897dc89261eb"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtPortableFull-attempt3.stderr.log.gz",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtPortableFull-attempt4.log.gz",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtPortableFull-attempt4.stderr.log.gz",
+        "originalSha256": "47f79792cfdb5ef710904cbdfa204efb187c31f887597465ba9e5812667a1259"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtPortableFull-attempt5.log.gz",
+        "originalSha256": "19d0213ee9b30bb2d58efcba33d08cb9fd1c4b22d759646ab070fcb2c44af6b2"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtPortableFull-attempt5.stderr.log.gz",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtWindowsFull-attempt1.log.gz",
+        "originalSha256": "df5ced63ad397e2756d01b43a24ba4c096e226d6c46d048e9362c2b84227f62b"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/NmtWindowsFull-attempt1.stderr.log.gz",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/SharedFocused-attempt1.log.gz",
+        "originalSha256": "dd42aea948b372c9890b7b5c94f10fb9bbac98ffd6f11b25bfd8cee785535b8a"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/SharedFocused-attempt1.stderr.log.gz",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/SharedFocused-attempt2.log.gz",
+        "originalSha256": "75cac3ff2e06ad0cfdb0be46d8a47e106e654da93c5144e9113dd57497ecd08a"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/SharedFocused-attempt2.stderr.log.gz",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/SharedFull-attempt1.log.gz",
+        "originalSha256": "b95093258592df05b9d543e1914b001769b8f6729c0d20ff300ed8244801cb0e"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/SharedFull-attempt1.stderr.log.gz",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/SharedFull-attempt2.log.gz",
+        "originalSha256": "b26e231053791e76564cf5973320f0bd4d52ae9adda032091bd03333fb9813dc"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/SharedFull-attempt2.stderr.log.gz",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/SharedFull-attempt3.log.gz",
+        "originalSha256": "65d22463f230c5453d9d98e386cb2b5a6dcee5700cad7a5fad8e15e2ea0aa4bf"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/SharedFull-attempt3.stderr.log.gz",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/SharedFull-attempt4.log.gz",
+        "originalSha256": "2e64e8e8f29a3d10784ab2084d044463202a9ba2f474cf6b0b3736e5d9a1585a"
+      },
+      {
+        "path": "TestOutput/nmt-standard-image-stream-draft-20261010/SharedFull-attempt4.stderr.log.gz",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ]
+  },
+  "remainingProgram": "M1-M6 and TB1-TB6 remain active. No R6 freeze."
+}

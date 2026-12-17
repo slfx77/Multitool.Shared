@@ -5,9 +5,11 @@ using Xunit;
 namespace Slfx77.Multitool.Core.Tests;
 
 /// <summary>Exercises the authored tangent basis independently of any output encoder.</summary>
-/// <remarks>The tangent channel exists so a source that authors a basis keeps exactly that basis instead of
-/// having a consumer rebuild a different one from UVs. These cases pin the domains that make that claim
-/// true: a tangent per vertex, unit directions, and the glTF handedness convention in w.</remarks>
+/// <remarks>
+///     The tangent channel exists so a source that authors a basis keeps exactly that basis instead of
+///     having a consumer rebuild a different one from UVs. These cases pin the domains that make that claim
+///     true: a tangent per vertex, unit directions, and the glTF handedness convention in w.
+/// </remarks>
 public sealed class SceneTangentValidationTests
 {
     /// <summary>No malformed tangent buffer is repaired by renormalizing, padding or dropping a vertex.</summary>
@@ -47,7 +49,8 @@ public sealed class SceneTangentValidationTests
         var authored = (Vector4[])values.Clone();
         var tangents = new SceneTangents(values);
         var scene = Document(tangents);
-        Assert.Throws<InvalidDataException>(() => SceneValidation.Validate(scene, TestContext.Current.CancellationToken));
+        Assert.Throws<InvalidDataException>(() =>
+            SceneValidation.Validate(scene, TestContext.Current.CancellationToken));
         Assert.Equal(authored, tangents.Values);
     }
 
@@ -92,8 +95,10 @@ public sealed class SceneTangentValidationTests
     }
 
     /// <summary>A direction at the edge of the normal tolerance is accepted rather than rescaled.</summary>
-    /// <remarks>Mirrors the vertex-normal rule exactly: single-precision roundoff passes, authored
-    /// data is never rewritten, and a direction outside the tolerance fails instead of being fixed.</remarks>
+    /// <remarks>
+    ///     Mirrors the vertex-normal rule exactly: single-precision roundoff passes, authored
+    ///     data is never rewritten, and a direction outside the tolerance fails instead of being fixed.
+    /// </remarks>
     [Theory]
     [InlineData(0.00004f, false)]
     [InlineData(0.001f, true)]
@@ -113,18 +118,35 @@ public sealed class SceneTangentValidationTests
                 SceneValidation.Validate(scene, TestContext.Current.CancellationToken));
             return;
         }
+
         SceneValidation.Validate(scene, TestContext.Current.CancellationToken);
         Assert.Equal(length, scene.Meshes[0].Primitives[0].Tangents!.Values[0].X);
     }
 
-    private static SceneDocument Document(SceneTangents? tangents) =>
-        new("fixture", "tangents", [new SceneDefinition("scene", [0])],
+    /// <summary>Wraps the tangent fixture triangle in a one-scene, one-node model.</summary>
+    /// <param name="tangents">The optional tangent declaration passed to the primitive.</param>
+    /// <returns>The model to validate without modifying the supplied tangent values.</returns>
+    private static ModelDocument Document(SceneTangents? tangents)
+    {
+        return new ModelDocument("fixture", "tangents", [new SceneDefinition("scene", [0])],
             [new SceneNode("instance", Matrix4x4.Identity, meshIndex: 0)],
             [new SceneMesh("mesh", [Triangle(tangents)])]);
+    }
 
-    private static ScenePrimitive Triangle(SceneTangents? tangents) => new("triangle",
-        [new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
-         new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
-         new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)], [0, 1, 2],
-        tangents: tangents);
+    /// <summary>
+    ///     Creates an XY triangle with unit-Z normals, white vertex colors, UV coordinates and the supplied optional
+    ///     tangents.
+    /// </summary>
+    /// <param name="tangents">The tangent data being admitted or refused.</param>
+    /// <returns>The triangle primitive with fixed geometry and source tangent declaration.</returns>
+    private static ScenePrimitive Triangle(SceneTangents? tangents)
+    {
+        return new ScenePrimitive("triangle",
+            [
+                new SceneVertex(Vector3.Zero, Vector3.UnitZ, Vector4.One, Vector2.Zero),
+                new SceneVertex(Vector3.UnitX, Vector3.UnitZ, Vector4.One, Vector2.UnitX),
+                new SceneVertex(Vector3.UnitY, Vector3.UnitZ, Vector4.One, Vector2.UnitY)
+            ], [0, 1, 2],
+            tangents: tangents);
+    }
 }

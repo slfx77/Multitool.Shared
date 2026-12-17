@@ -1,0 +1,153 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "status": "focused-build-and-correctness-passed-consumer-performance-open",
+  "baseCommit": "6112f83cd7ef78f19826f7b0bb22be5990c66a17",
+  "changes": [
+    "Validate immutable generated normal channels once per retained channel, with identical per-window arithmetic and cancellation.",
+    "Omit unused destination point contraction only for broad all-skinned windows; rest, exact singleton, rigid and original API overload keep it.",
+    "Collect genuine failed singleton repair samples before adaptive clip verification; partial batches trigger replacement. A separate complete final proof remains mandatory."
+  ],
+  "source": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmeticCertificate.cs",
+      "sha256": "c418f29f7aa79322af47a73362b99a76e45ba36c63977c449b11c2752030844e"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationConversion.cs",
+      "sha256": "53e3d0be6b232836de88f0a97547529e78d9cf94d4a8ece47bce2dc6bfc9e253"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2NormalCorrection.cs",
+      "sha256": "6ffb2cc5642eb804b58f57b64fb1a2713fc0af97f00c756de548980296564f1e"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RefinementDiscovery.cs",
+      "sha256": "8235e08c15c59bb785a9109dbfc35b1817dbb73425e3f89e54b39aa264411355"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+      "sha256": "304c595b7ddd67507af4883ce6e513cbcc97c482a6fe0d4d7ffc2ffb27347a96"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfNormalCorrectionBasis.cs",
+      "sha256": "b6f6d13493dcabc9b4c65d653083c0c57f3bb16b8f80de949c9fa5130a3b093d"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfNormalCorrectionTrack.cs",
+      "sha256": "4185ecf18c64452c890d51a499cd1ad441bb87b7b540db6533cfa26fa9c9a672"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyOptionalPointComparisonTests.cs",
+      "sha256": "9a61ccb9bf899e15fa5a2f16746037ef9f057a1fc016e4f58a37bd963f15b97d"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2PointPreparationTests.cs",
+      "sha256": "1c21751775553eb3b7e9ada61557c51f461e9abb1c73360d54080cf6007b39b7"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RefinementDiscoveryTests.cs",
+      "sha256": "8dd9fd240499f5212919cdcdbd7d7de20e9f0fa82f469c7ffd764c01820e3ee8"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "sha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f"
+    }
+  ],
+  "reviews": [
+    "docs/complexity/granny2-normal-track-ownership.json",
+    "docs/complexity/unused-point-preparation.json",
+    "docs/complexity/granny2-refinement-discovery.json"
+  ],
+  "builds": [
+    {
+      "name": "media-build1",
+      "warnings": 700,
+      "errors": 0,
+      "elapsed": "00:02:35.07",
+      "path": "TestOutput/native-proof-preparation-20261005/media-build1.log",
+      "sha256": "863de842eb7f22219e6e0f74d9f8e1f242a11686aa4bdea5b0a30bd86efd482c"
+    },
+    {
+      "name": "core-build1",
+      "warnings": 758,
+      "errors": 0,
+      "elapsed": "00:02:44.70",
+      "path": "TestOutput/native-proof-preparation-20261005/core-build1.log",
+      "sha256": "bc8fd6dd5abe0ae3388921e84d759560f5ae1ca4db4b5ca676f120d6b24502e7"
+    },
+    {
+      "name": "media-build2",
+      "warnings": 456,
+      "errors": 0,
+      "elapsed": "00:01:49.24",
+      "path": "TestOutput/native-proof-preparation-20261005/media-build2.log",
+      "sha256": "d9aeb1ed1e77de5cb070a8338db46b23f4aeaefb29f805f507511c308de3b9c2"
+    }
+  ],
+  "tests": [
+    {
+      "name": "core1",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "classes": [
+        "Slfx77.Multitool.Core.Tests.SceneHierarchyArithmeticCertificateTests",
+        "Slfx77.Multitool.Core.Tests.SceneHierarchyOptionalPointComparisonTests",
+        "Slfx77.Multitool.Core.Tests.SceneHierarchyStoredWorldTests"
+      ],
+      "path": "TestOutput/native-proof-preparation-20261005/core1/tests.xml",
+      "sha256": "90b265dbce43d83b518c42ec01a36d3eb5e9669028a17ec28feff100520cdc4d",
+      "run": {
+        "exitCode": 0,
+        "finishedUtc": "2026-10-06T00:48:26.4160200Z",
+        "sourceHead": "6112f83cd7ef78f19826f7b0bb22be5990c66a17",
+        "payloadSha256": "ede355d5183f84519d23a4963a89af78adf257973d4d0fff47fcd547a07a1377"
+      }
+    },
+    {
+      "name": "media1",
+      "passed": 52,
+      "failed": 0,
+      "skipped": 0,
+      "classes": [
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2NormalCorrectionTests",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfGranny2PointPreparationTests",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfGranny2RefinementDiscoveryTests",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyProgressTests",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfNormalCorrectionBasisTests",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfNormalCorrectionTrackTests"
+      ],
+      "path": "TestOutput/native-proof-preparation-20261005/media1/tests.xml",
+      "sha256": "5a51924ed783eff6fd224fed85f46f6ef0e3b2bd2291d691bef4bfe1a92720f8",
+      "run": {
+        "exitCode": 0,
+        "finishedUtc": "2026-10-06T00:56:29.9981930Z",
+        "sourceHead": "6112f83cd7ef78f19826f7b0bb22be5990c66a17",
+        "payload": [
+          {
+            "sha256": "38ab935f04355deb42a83e89726d580d1488f9387486e02e6b7017992540cf6f",
+            "name": "Slfx77.Multitool.Media.Tests"
+          },
+          {
+            "sha256": "4447e9c27a8127e2a7c87989af121f75bf0b6735975ec6fe325ea1ff8bc67c1f",
+            "name": "Slfx77.Multitool.Media"
+          },
+          {
+            "sha256": "ede355d5183f84519d23a4963a89af78adf257973d4d0fff47fcd547a07a1377",
+            "name": "Slfx77.Multitool.Core"
+          }
+        ]
+      }
+    }
+  ],
+  "diagnostics": "Two introduced warnings in media-build1 (S1244 and CA1859) were repaired. Final changed runtime/test paths have no diagnostics; aggregate incremental warning counts are not repository warning clearance.",
+  "limitations": [
+    "Real AWE quadratic and sparse fixture timeouts are not yet closed; AWE remains at Shared4510b4d until deliberate adoption.",
+    "Preflight may encounter an existing singleton arithmetic or work-budget refusal earlier; untyped failures are preserved, not swallowed.",
+    "Preflight samples are not accepted geometry evidence. Complete final source/destination proof and all clips remain mandatory.",
+    "No controlled speedup, rendered-output, GUI, full-corpus or release acceptance is claimed."
+  ],
+  "storage": "Existing build directories reused; no backup generations, payload copies, clones or worktrees created."
+}

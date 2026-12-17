@@ -1,0 +1,72 @@
+{
+  "scope": "One completed bounded factor-operand diagnostic using the existing built AWE payload; no product-source change, export or fresh full conversion.",
+  "recordedUtc": "2026-10-15T21:13:37.477346+00:00",
+  "applicationCommit": "aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b",
+  "sharedCommit": "ba1944809b0c989d2366c680bd1f48ac44eca81c",
+  "buildApplicationCommit": "ec686b7d4088890ef4093bcadf88c104107f36f5",
+  "payload": "The four original in-place runtime DLL physical hashes, original source fixtures and build receipts were verified unchanged. Exact identities remain in the linked manifest/outcome.",
+  "originalRepairTimes": {
+    "count": 116,
+    "batches": [
+      64,
+      52
+    ],
+    "float32BitsJsonSha256": "c0d6d2ecf947218c77ec9784080d56138b2fc2c75b48bf8300bdc982dbe8dcd0",
+    "windowBits": [
+      "00000000",
+      "345A740F"
+    ],
+    "point": {
+      "node": 42,
+      "primitive": 0,
+      "vertex": 137
+    }
+  },
+  "diagnostic": {
+    "buildProfile": "Fast",
+    "productQualification": false,
+    "buildWarnings": 1,
+    "buildErrors": 0,
+    "inheritedWarning": "CS1591 in unchanged SingletonPointProbe.Describe",
+    "runExitCode": 0,
+    "elapsedSeconds": 12.1404774,
+    "bitwiseCorrespondence": true,
+    "previousBound": 0.0005242160844955159,
+    "currentBound": 0.0005242160844955159,
+    "bitwiseUnchanged": true,
+    "tolerance": 0.0005,
+    "verdict": "declined",
+    "conversionAccepted": false
+  },
+  "historicalSourceCaveat": "Seven explicitly mapped canonical-source descriptors were verified against exact repository/ba194480 commit/relative-path/Git-blob identity and original expected LF/CRLF byte hashes. This is historical source provenance, not current canonical-checkout qualification. Every unmapped descriptor and every consumer/runtime/fixture/receipt retained its original physical hash guard; 858 checks passed.",
+  "finding": "Every first factor in the six recorded two-factor pairs is exact identity, including zero matrix-construction errors. The proposed joint eight-quaternion contraction has no variable first factor to contract in this case and is withdrawn.",
+  "reducedCandidateDisposition": "Collecting scale coefficients produced only small operative scalar intersections and did not demonstrate the missing whole-position margin. It is not accepted as a Reporter fix. Stop fidelity probes here.",
+  "artifacts": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-bound-next-20261015\\draft\\diagnostic\\provenance-successor-outcome.json",
+      "bytes": 10918,
+      "sha256": "cc45f8971b4a7b3f67424ede950591560964607949ca443151daf57b870ea72c"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-bound-next-20261015\\draft\\diagnostic\\operand-run-provenance\\probe.json",
+      "bytes": 160867,
+      "sha256": "a85b9177686d94db576ca9c67e5a791c879631d67f0b3605b5ab760f067cff5a"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-bound-next-20261015\\draft\\diagnostic\\historical-source-map.json",
+      "bytes": 6941,
+      "sha256": "59412cc2409171a99ed57e50cc82d1481731a4241d052cb8dc1628fa0cee5118"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-bound-next-20261015\\draft\\diagnostic\\operand-run-provenance\\operand-reduction-summary.json",
+      "bytes": 7065,
+      "sha256": "8d66c826850112177bf0f4753ab1fb597e24e065b94bebe1e03979f415d6d20f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\two-factor-point-successor-1\\candidate-payload.json",
+      "bytes": 289367,
+      "sha256": "6ba5348fe92e946846e86d019fd4dc7cd7186acf3fab2ae8ec47bbe8a482a5c1"
+    }
+  ],
+  "preserved": "Original manifests, prior failed Full build and pre-model source-guard failure, preflight and original evidence remain unchanged. No tolerance, work limit or timing policy was changed."
+}

@@ -46,7 +46,7 @@ internal sealed class SceneViewProbeCallbacks
             await _probe.WaitAsync(() => source.ReleaseEntered.IsCompleted, "mount callback failure reaches actual source retirement");
             var snapshot = view.Snapshot;
             var request = SceneBufferProbeReadback.Field<NativeSceneRequest>(
-                SceneBufferProbeReadback.Field<NativeSceneController>(view, "_controller"), "_current");
+                view.CameraController, "_current");
             _probe.Require(entered && request.IsRetiring && request.Prepared is not null && snapshot.RequestIdentity == request.Identity &&
                 snapshot.State == NativeSceneViewState.Faulted && snapshot.SampleRevision == 0 && snapshot.PresentedCamera is null &&
                 ReferenceEquals(snapshot.Document, source.Document) && !opening.IsCompleted,

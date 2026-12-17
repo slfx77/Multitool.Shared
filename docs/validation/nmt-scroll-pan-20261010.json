@@ -1,0 +1,146 @@
+{
+  "date": "2026-10-11",
+  "exactSharedPin": "7f043f9a6e3964c86db6611feeb21b2505978022",
+  "implementation": "Committed Shared runtime and thin NMT adapters",
+  "consumerIntegration": "Compiled and committed NMT source with exact recorded Shared pin",
+  "acceptance": "Focused portable evidence; native interaction and release readiness remain open",
+  "component": "Shared native image/video pan gesture",
+  "sharedRuntimeCommit": "39cd8ef1933d3f6629716e8efa7ae7cef6971606",
+  "sharedWinUIFullQualified": {
+    "receipt": "TestOutput/nmt-scroll-pan-20261010/SharedWinUIFullQualified.json",
+    "exitCode": 0,
+    "seconds": 53.3254501,
+    "warnings": 104,
+    "errors": 0,
+    "inputsUnchanged": true
+  },
+  "preserved": [
+    "Caller device/button, bitmap/actual-size and transport-control admission",
+    "Original pointer origin, offsets, delta and capture-refusal semantics",
+    "No new focus, zoom, pointer identity or event-subscription policy",
+    "Existing source/player/job owners and XAML handlers"
+  ],
+  "retirement": "Clear/unload/disposal fences movement before native release, detaches borrowed controls on success, and retains failed release for retry",
+  "exception": {
+    "rule": "CA1001",
+    "scope": "ImagePreviewControl class",
+    "reason": "Remountable control ends the borrowed gesture on clear/unload; terminal disposal prevents remounting. Failed native release propagates and retains the host for retry."
+  },
+  "historicalReceipts": [
+    "TestOutput/nmt-scroll-pan-20261010/SharedWinUIFull.json",
+    "TestOutput/nmt-scroll-pan-20261010/SharedWinUIFullFinal.json"
+  ],
+  "gaps": [
+    "Native mouse/touch/pen and keyboard interaction",
+    "Capture loss, source replacement, unload, remount and shutdown interaction"
+  ],
+  "fixedSharedInputs": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Controls/ScrollViewerPanGesture.cs",
+      "compiledSHA256": "b83ba074e530c4e47ee794ad1185f1fb9f47597fa5766674a095046b074e7bbf",
+      "committedBlobSHA256": "b83ba074e530c4e47ee794ad1185f1fb9f47597fa5766674a095046b074e7bbf"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Images/ImagePreviewControl.xaml.cs",
+      "compiledSHA256": "de60f11e527ce2c311130da7d0126a74ee19a127cc9da1723419870efa835318",
+      "committedBlobSHA256": "0540679548f1d804d2582d5d1d8ebc44d9c0572889c5584e54d2038b0b44c31b"
+    }
+  ],
+  "scopedIntroducedDiagnostics": 0,
+  "sourceCommit": "2a2575022d2ff71883a5fa1b8aa1dd3bfef819df",
+  "windowsReleaseFull": {
+    "receipt": "TestOutput/nmt-scroll-pan-20261010/NmtWindowsFull.json",
+    "exitCode": 0,
+    "seconds": 360.5228397,
+    "warnings": 978,
+    "errors": 0,
+    "inputsUnchanged": true,
+    "payloads": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "sha256": "c7e501c175686efb1ecbfc749886b1af0b4f06bf77121748a51a6bd090b839c2"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "f28059c87b7a8d51120bab9632c235a88c0ecfcccab23f0596a38540a1e0005c"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "sha256": "f8c2edce0d731a3033e82cd17d0cf53bf970ea7dbd10448b574a7a2368a23880"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "34e02678b50b75eb2db7f89f86991295ede0f14e200b4bd5e4a758095057dd95"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "597b19b695a29056f79b24a8554a7f4ef98627f0095ed13b7442a48b9434af3d"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "sha256": "0d334c45e2083644fcdcc822552495fbb36bd01077b260a4522212c687f31c4b"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "e40c0fd778b4b2c1533b61e58f542dedbda7207323d17f6843be6953d952bbf4"
+      }
+    ]
+  },
+  "fixedConsumerInputs": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+      "compiledSHA256": "318e2be79511fbf5b02094fb1b5d350928066dc86a09fa181e0a97744c89c640",
+      "committedBlobSHA256": "99c04ed489d51963ed8f5faf11ab7f6d275906034235c13d394ad701580560bc",
+      "windowsCompiled": true
+    }
+  ],
+  "adoption": {
+    "canonicalCommit": "39cd8ef1933d3f6629716e8efa7ae7cef6971606",
+    "priorPin": "a5e160b0d37de1b057377a74cfa9862bf5341eb2",
+    "candidatePin": "7f043f9a6e3964c86db6611feeb21b2505978022",
+    "onlyChangedPinnedPaths": [
+      "src/Slfx77.Multitool.Media/Audio/WaveExporter.cs",
+      "src/Slfx77.Multitool.Media/Audio/Pcm16WaveLoop.cs",
+      "src/Slfx77.Multitool.WinUI/Controls/ScrollViewerPanGesture.cs",
+      "src/Slfx77.Multitool.WinUI/Images/ImagePreviewControl.xaml.cs"
+    ],
+    "canonicalRuntimeBlobsIdentical": true
+  },
+  "preservedSourceState": {
+    "stagingSHA256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "readmeSHA256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d"
+  },
+  "scopedWarnings": [
+    [
+      "ImagePreviewControl.xaml.cs",
+      "S108",
+      "Either remove or fill this block of code."
+    ],
+    [
+      "VideoConverterTab.xaml.cs",
+      "IDE0011",
+      "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+    ],
+    [
+      "VideoConverterTab.xaml.cs",
+      "S4136",
+      "All 'LoadExploreFolderAsync' method overloads should be adjacent."
+    ],
+    [
+      "VideoConverterTab.xaml.cs",
+      "S6966",
+      "Await CancelAsync instead."
+    ],
+    [
+      "VideoConverterTab.xaml.cs",
+      "S8949",
+      "Pass the 'snapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+    ],
+    [
+      "VideoConverterTab.xaml.cs",
+      "S8949",
+      "Pass the 'this._conversionSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+    ]
+  ],
+  "review": "Changed C# only; shared helper retains caller admission and existing owners. No introduced code-review blocker. Native pointer/player interaction remains open."
+}

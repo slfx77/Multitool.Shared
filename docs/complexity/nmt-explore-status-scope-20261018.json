@@ -1,0 +1,63 @@
+{
+  "scope": "Three affected callables only: two navigation methods and one captured source-authority lambda; not a whole-file/repository census",
+  "sourceCommit": "02770af3475a3bb4970ffbac1b9969b1fa873f4c",
+  "sharedPin": "9dc5490df1f82923ed7563bda6a2322c495c5a4c",
+  "sourcePath": "src/NeversoftMultitool/App/ExploreWorkspace.cs",
+  "sourceFileSha256": "86d68e3a6feb78085148b1ea69f20a40dd29778aac691fa2b8c0acc28e730ff7",
+  "sourceReviewSha256": "0613c2e8b82b8cc30d24c6ccbfee1e1f41a46d7bd6dbd390cb98d362e748c132",
+  "hashRebinding": "Published rows use the explicit byte ranges below and current committed raw bytes; original source-only review remains retained. Cost assessments are unchanged.",
+  "reviews": [
+    {
+      "name": "ExploreWorkspace.LoadSelectedAssetAsync",
+      "variables": "One admitted action; downstream scan delegated",
+      "time": "O(1) local admission plus existing complete-action and EnsureSelectedAsync costs",
+      "auxiliarySpace": "O(1) local delegate/task tracking, excluding downstream tasks and retained owner failures",
+      "assumptions": "Existing serialized UI context and ExclusiveWorkflowOperation admission policy",
+      "externalCosts": "Existing starting/completed/failure callbacks, downstream scan and reporting",
+      "status": "Reviewed for this exact source",
+      "path": "src/NeversoftMultitool/App/ExploreWorkspace.cs",
+      "sourceFileSha256": "86d68e3a6feb78085148b1ea69f20a40dd29778aac691fa2b8c0acc28e730ff7",
+      "callableSha256": "258007cd653f3b830953b82e6486467d574ad879a1f76fe1e10015ec8bc57079",
+      "byteOffset": 19579,
+      "byteLength": 90,
+      "line": 426,
+      "endLine": 426,
+      "hashScope": "Exact UTF-8 declaration/body or lambda expression bytes at the given offset, including declaration indentation and excluding trailing newline"
+    },
+    {
+      "name": "ExploreWorkspace.EnsureSelectedAsync",
+      "variables": "C toolbar commands; R navigation items/children; S delegated scan workload; E rendered exception/stack length",
+      "time": "O(C + R) local busy transitions plus delegated scan/lease-retirement cost; failure adds trace formatting O(E) and existing status dispatch/publication cost",
+      "auxiliarySpace": "O(1) local async state, captured scope and argument count; exception formatting/output O(E) is external diagnostic workspace; no asset-sized local buffer",
+      "assumptions": "No await between scope capture and loader selection/lease acquisition; existing source action excludes competing application source commands",
+      "externalCosts": "Existing semaphore wait, UI dependency-property callbacks, LoadSelectedAsync scan and asynchronous lease disposal, Trace listeners and localization/status publication; their latency is not bounded by this method",
+      "status": "Reviewed for this exact source",
+      "path": "src/NeversoftMultitool/App/ExploreWorkspace.cs",
+      "sourceFileSha256": "86d68e3a6feb78085148b1ea69f20a40dd29778aac691fa2b8c0acc28e730ff7",
+      "callableSha256": "5d2d3a51905ab0c63b423007273ee8b68dac778015c21b9819ce445d1ac80e2d",
+      "byteOffset": 19786,
+      "byteLength": 1541,
+      "line": 429,
+      "endLine": 472,
+      "hashScope": "Exact UTF-8 declaration/body or lambda expression bytes at the given offset, including declaration indentation and excluding trailing newline"
+    },
+    {
+      "name": "EnsureSelectedAsync captured status-authority lambda",
+      "variables": "Fixed disposal/window/snapshot/cancellation checks",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1), borrowing the captured snapshot without a new source lease",
+      "assumptions": "Pure current-source/window access on serialized presentation context",
+      "externalCosts": "Existing source and window state getters",
+      "status": "Reviewed for this exact source",
+      "path": "src/NeversoftMultitool/App/ExploreWorkspace.cs",
+      "sourceFileSha256": "86d68e3a6feb78085148b1ea69f20a40dd29778aac691fa2b8c0acc28e730ff7",
+      "callableSha256": "1e375cb172f0b05e1b0321daed16cd5a6875788300478b7daa2857e0296a0d95",
+      "byteOffset": 20460,
+      "byteLength": 192,
+      "line": 448,
+      "endLine": 449,
+      "hashScope": "Exact UTF-8 declaration/body or lambda expression bytes at the given offset, including declaration indentation and excluding trailing newline"
+    }
+  ],
+  "remaining": "Whole authored-callable/XML/analyzer census and actual Windows route lifecycle acceptance remain open."
+}

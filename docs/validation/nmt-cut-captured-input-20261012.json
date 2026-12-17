@@ -1,0 +1,269 @@
+{
+  "component": "CUT single-capture extraction and bounded member publication",
+  "baseline": "1503b6ff50066d5f536962415ff84b74e6f4c351",
+  "checkpoint": "a7cc983d5a77ee40b4938e49aa5c9fef1ce2c862",
+  "shared": "82f2fa0a4fe42b67d060a2c30e52be33ac8afd8f",
+  "source_sha256": {
+    "src/NeversoftMultitool/Core/Formats/Archives/CutArchive.cs": "ae1c1bb5a4dd49e67e3440f50492f21191d5d3ac979942705b73b92abb6fd59c",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Archives/CutCapturedInputTests.cs": "80a3cf40f936b76f2386cfd66da1193374fbe3ac6a18c876ee9ab1769b85b6da",
+    "docs/foundation-cut-captured-input-20261012.md": "6616b7591609b245eba7a6b6c94056acb2e947a59b86e616a8ad19f96b28445b"
+  },
+  "payloads": {
+    "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": {
+      "sha256": "ec3c85d5a173b663261cb885399247a5e83e1d7c8589540987c8918b61520a47",
+      "bytes": 32221696
+    },
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": {
+      "sha256": "4dc0e9771fa133980ffd4d19ac8483ad1501c64706d4811febfdcfd6031fe295",
+      "bytes": 32637440
+    },
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll": {
+      "sha256": "b7f1bbfab4c978d86cefbd80d7343ec3abd7727a550a3f56047a7d44db696fdb",
+      "bytes": 11090944
+    }
+  },
+  "gates": {
+    "portable-app": {
+      "phase": "portable-app",
+      "inputs": {
+        "src/NeversoftMultitool/Core/Formats/Archives/CutArchive.cs": "ae1c1bb5a4dd49e67e3440f50492f21191d5d3ac979942705b73b92abb6fd59c"
+      },
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "pin": "82f2fa0a4fe42b67d060a2c30e52be33ac8afd8f",
+      "nmtHead": "1503b6ff50066d5f536962415ff84b74e6f4c351",
+      "exitCode": 0,
+      "seconds": 274.25834880000184,
+      "warnings": 311,
+      "errors": 0,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\CutArchive.cs(94,28): warning IL2026: Using member 'System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver.DefaultJsonTypeInfoResolver()' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\CutArchive.cs(229,13): warning IL2026: Using member 'System.Text.Json.JsonSerializer.Serialize<TValue>(TValue, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]"
+      ],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "portable-tests-fixture-final": {
+      "phase": "portable-tests-fixture-final",
+      "inputs": {
+        "tests/NeversoftMultitool.Tests/Core/Formats/Archives/CutCapturedInputTests.cs": "80a3cf40f936b76f2386cfd66da1193374fbe3ac6a18c876ee9ab1769b85b6da"
+      },
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "pin": "82f2fa0a4fe42b67d060a2c30e52be33ac8afd8f",
+      "nmtHead": "1503b6ff50066d5f536962415ff84b74e6f4c351",
+      "exitCode": 0,
+      "seconds": 192.07455829999526,
+      "warnings": 613,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "windows": {
+      "phase": "windows",
+      "inputs": {
+        "src/NeversoftMultitool/Core/Formats/Archives/CutArchive.cs": "ae1c1bb5a4dd49e67e3440f50492f21191d5d3ac979942705b73b92abb6fd59c"
+      },
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64;RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "pin": "82f2fa0a4fe42b67d060a2c30e52be33ac8afd8f",
+      "nmtHead": "1503b6ff50066d5f536962415ff84b74e6f4c351",
+      "exitCode": 0,
+      "seconds": 350.7658897000001,
+      "warnings": 308,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "tests-final": {
+      "phase": "tests-final",
+      "inputs": {
+        "src/NeversoftMultitool/Core/Formats/Archives/CutArchive.cs": "ae1c1bb5a4dd49e67e3440f50492f21191d5d3ac979942705b73b92abb6fd59c",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Archives/CutCapturedInputTests.cs": "80a3cf40f936b76f2386cfd66da1193374fbe3ac6a18c876ee9ab1769b85b6da"
+      },
+      "arguments": [
+        "dotnet",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.CutArchiveTests",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.CutArchiveExtractionPathTests",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.CutCapturedInputTests",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests",
+        "--explicit",
+        "off",
+        "--parallel",
+        "none",
+        "--timeout",
+        "10m",
+        "--progress",
+        "off",
+        "--no-ansi",
+        "--minimum-expected-tests",
+        "15",
+        "--report-xunit-ctrf",
+        "--report-xunit-ctrf-filename",
+        "tests-final.ctrf.json",
+        "--results-directory",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-cut-captured-input-20261012"
+      ],
+      "pin": "82f2fa0a4fe42b67d060a2c30e52be33ac8afd8f",
+      "nmtHead": "1503b6ff50066d5f536962415ff84b74e6f4c351",
+      "exitCode": 0,
+      "seconds": 29.931654699998035,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    }
+  },
+  "unchanged_findings": [
+    {
+      "diagnostic": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\CutArchive.cs(94,28): warning IL2026: Using member 'System.Text.Json.Serialization.Metadata.DefaultJsonTypeInfoResolver.DefaultJsonTypeInfoResolver()' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+      "current_line": 94,
+      "original_line": 91,
+      "unchanged": true
+    },
+    {
+      "diagnostic": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\CutArchive.cs(229,13): warning IL2026: Using member 'System.Text.Json.JsonSerializer.Serialize<TValue>(TValue, JsonSerializerOptions)' which has 'RequiresUnreferencedCodeAttribute' can break functionality when trimming application code. JSON serialization and deserialization might require types that cannot be statically analyzed. Use the overload that takes a JsonTypeInfo or JsonSerializerContext, or make sure all of the required types are preserved. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+      "current_line": 229,
+      "original_line": 179,
+      "unchanged": true
+    }
+  ],
+  "tests": {
+    "passed": 33,
+    "failed": 0,
+    "explicit_corpus_unrun": 3,
+    "new_cases": 7
+  },
+  "cli": {
+    "args": [
+      "dotnet",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "archive",
+      "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-cut-captured-input-20261012\\cli-cut-ije486nd\\sample.cut",
+      "--output",
+      "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-cut-captured-input-20261012\\cli-cut-ije486nd\\output",
+      "--verbose"
+    ],
+    "exitCode": 0,
+    "seconds": 2.3495426000008592,
+    "member_bytes": 4,
+    "member_sha256": "8b1589bbd8692fddb6ab32735d892ae933a10a00094f755bf1dee5aca1cf1b66",
+    "manifest": {
+      "source": "sample.cut",
+      "files": [
+        {
+          "file": "camera.cam",
+          "type": "cam",
+          "size": 4
+        }
+      ]
+    },
+    "fixture_removed_after_run": true
+  },
+  "open": [
+    "Complete source capture, independent listing and QB/CIF metadata buffering",
+    "Native/wider corpus and other common workflows",
+    "Global diagnostics, fidelity, licensing and platform/release acceptance"
+  ],
+  "initial_failures": [
+    "New test initially qualified QbKey with the wrong namespace; corrected to verified Core.QbKey.",
+    "Wrong intermediate test-build candidate was stopped before useful execution; original inputs/logs retained.",
+    "Fixture expected both CUT suffixes stripped; corrected to the existing scene.cut stem.",
+    "Fast-profile trial lacked its separate assets cache; abandoned. Final exact-source Full test build/cohort pass."
+  ],
+  "terminal_logs": {
+    "before_bytes": 1959400,
+    "after_bytes": 64449,
+    "lossless": true
+  }
+}

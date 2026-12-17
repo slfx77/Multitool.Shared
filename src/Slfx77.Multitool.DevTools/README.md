@@ -6,6 +6,12 @@ explicit repository root or artifact. Inventory does not restore, build, format,
 or modify application source. Run it after a normal locked restore for resolved
 package edges and better semantic resolution.
 
+Use Git diffs and the affected tests during feature development. At the M6
+checkpoint, review methods by symbol and revisit behavior or dependency costs
+that changed. The optional inventory command fingerprints declarations and files
+whenever it runs. Its exact-text ledger is available for reproducing a historical
+review. Formatting and documentation edits alone can flag that ledger as stale.
+
 ```powershell
 multitool-dev inventory --root C:\repos\Application --out TestOutput\application
 multitool-dev graph --inventory TestOutput\application\inventory.json --out TestOutput\application\graphs
@@ -35,6 +41,24 @@ aliases that can change call targets. Local function and declared type bodies
 remain separate from its branch and direct-call attribution. Multiple top-level
 files are individually inventoried but make source coverage incomplete because
 the compiler cannot select a unique entry point.
+
+The documentation audit requires an XML `summary` containing a letter or digit
+for ordinary authored callables. Local functions use an adjacent block of ordinary
+line comments instead, because C# rejects `///` documentation there with CS1587:
+
+```csharp
+// <summary>Resolves the captured selection only while its source is current.</summary>
+// <returns>The current target, or null after source replacement.</returns>
+InspectionTarget? ResolveCurrent() => IsCurrent() ? target : null;
+```
+
+The local block must contain exactly one direct `summary`; blank lines,
+directives and other trivia break its adjacency. Strings and function bodies do
+not supply documentation. `hasStructuredLocalDocumentation` records this case
+separately from `hasXmlDocumentation`; older records without the new field default
+to false. Local XML documentation produces `INVALID_LOCAL_XML_DOCUMENTATION`;
+missing or empty documentation produces `XML_DOCUMENTATION`. This local-function
+exception does not relax the XML requirement for ordinary members or accessors.
 
 Each human-reviewed method needs defined input-size variables, time and auxiliary
 space bounds, assumptions, symbolic external costs (or `None`), evidence, and a
@@ -102,6 +126,30 @@ Reflection targets are unresolved even when the reflection API call itself is
 known. Generated method bodies and possible runtime dispatch targets are not
 invented. Missing restored assets leave package declarations visible and add a
 coverage note rather than asserting a resolved transitive graph.
+
+Operator call extraction uses the same authored callable boundaries and exact
+source/external symbol ownership as ordinary calls. It records Roslyn-supplied
+unary, binary, conversion, increment/decrement and compound-assignment methods,
+including implicit and compound input/output conversions, checked overloads and
+lifted nullable operators. Anonymous functions stay with their authored owner;
+local functions remain separate, and `nameof` operands create no runtime calls.
+Built-in operations do not acquire invented method targets. Constrained static
+abstract interface operators retain their declared runtime-dependent target.
+Dynamic or unresolved operator semantics are explicit unresolved edges.
+
+The public binary operation model supplies the `&`/`|` method for user-defined
+`&&`/`||`, but does not expose its additional implicit `false`/`true` method. The
+graph records the known method and a separate unresolved truth-target edge; it
+does not infer a target by name. Direct condition truth methods exposed as unary
+operations are recorded normally. This is an operator-specific extension, not an
+inventory of every compiler-generated call, property access, disposal or runtime
+implementation. The [operator qualification](../../docs/devtools-operator-call-test-diagnostics-20261019.md)
+records 56 passing cases across 28 methods for the original runtime and test
+source. The later [test-only qualification](../../docs/foundation-source-qualification-20261020.md)
+passes both cases in the changed method with no finding in that test file,
+retaining the protected runtime. These are separate recorded phases, not a new
+whole-suite result. Repository-wide graph regeneration and quality remain open;
+the September baseline counts retain their original source and limitations.
 
 Layering policy declares an ordered source layering. `dependencies check` cannot
 express one - it validates central NuGet versions - so `layering` is a separate

@@ -1,0 +1,161 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "status": "sparse-animation-canceled-unresolved",
+  "consumerCommit": "7cc38b71b1209acdd67d3c727d9596384f7d7b58",
+  "sharedPin": "d57bdab3a707cfd07f5711fe8757476bd6a2f879",
+  "scope": "One maintained skinned/sheared two-bone triangle and the actual sparse root animation reader, through AWE ModelExportOperation. No test expectations, source arithmetic, allowances or work limits changed.",
+  "invocation": "AWE TestOutput/native-export-integration-20261005/run-sparse.ps1 -RunName sparse1; isolated standalone BCL-only diagnostic built through current AWE coordinator, one node; probe uses normal Windows 1 GiB physical and 4 GiB commit-headroom admission.",
+  "runnerBuild": {
+    "errors": 0,
+    "elapsedSeconds": 6.34,
+    "exitCode": 0,
+    "warnings": 0
+  },
+  "payload": [
+    {
+      "file": "AweMultitool.dll",
+      "sha256": "d808d3b04ebed5dddf9ab0c20d60d37be9384e317fe7a90bbd107852866f5d92"
+    },
+    {
+      "file": "AweMultitool.Tests.dll",
+      "sha256": "6dda808f3939744c88959e78225e20da21bf922810607a067426bf366a76fa1b"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "18fc7476d27070f68d33dd55484c43f9b648ca5d31900679acfd196b7dc09fba"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.dll",
+      "sha256": "be9e00c3cfcc9f891dcdd3eb3f31c13667f6bb4ae0f9818685803e3425ac93d0"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "../AweMultitool/TestOutput/native-export-integration-20261005/sparse1/progress.json",
+      "sha256": "48ba952e2899f3031f9f617af6b3549ec181a77b76a739ff9a47a3b4a6fd9fad"
+    },
+    {
+      "path": "../AweMultitool/TestOutput/native-export-integration-20261005/sparse1/process.json",
+      "sha256": "6569f32036ee1b5c67578256ad90906b0bc4d0625e012985ca4fec293a5cc313"
+    },
+    {
+      "path": "../AweMultitool/TestOutput/native-export-integration-20261005/sparse1/diagnostic.log",
+      "sha256": "07f917665c10f483a830ba716a202a4625a52ff7dce02a8bbe966bade2fdcbeb"
+    }
+  ],
+  "runnerSource": {
+    "path": "../AweMultitool/TestOutput/native-export-integration-20261005/sparse-runner/Program.cs",
+    "sha256": "c254652463c522c57c098e4e16149e71e052d71c9c5b7001b0d94345cd0d36f6"
+  },
+  "result": {
+    "exception": "System.OperationCanceledException",
+    "peakWorkingSetBytes": 82300928,
+    "hierarchyProgress": {
+      "attempts": 21061,
+      "sourceWork": 219972,
+      "acceptedWindows": 7061,
+      "refinedAttempts": 7000,
+      "requestedKeys": 64,
+      "refinementPasses": 1,
+      "clip": 0,
+      "window": [
+        0.2556572,
+        0.2556572
+      ],
+      "pendingSiblings": 4,
+      "stage": "destination",
+      "node": null,
+      "primitive": null,
+      "vertex": null,
+      "visitedVertices": 49052,
+      "declinedPositionBound": null,
+      "declinedNormalDegrees": null,
+      "declinedRawNormalLengthChange": null,
+      "nativePosition": null,
+      "localMilliseconds": 0,
+      "geometryMilliseconds": 11059.0388,
+      "sourceMilliseconds": 4666.867,
+      "destinationMilliseconds": 22400.4381,
+      "paletteMilliseconds": 3921.5492,
+      "otherMilliseconds": 255.7239,
+      "lastRefusal": "Native geometry window exceeds its fixed allowance.",
+      "lastAcceptedClip": 0,
+      "lastAcceptedWindow": [
+        0.25565147,
+        0.25565338
+      ],
+      "lastRefusedClip": 0,
+      "lastRefusedWindow": [
+        0.25565338,
+        0.255661
+      ],
+      "lastRefusedNode": null,
+      "lastRefusedVertex": null,
+      "lastRefusedBound": null
+    },
+    "passed": false,
+    "watchdogKilled": false,
+    "exitCode": 1,
+    "preparedSeconds": 1.764817,
+    "elapsedSeconds": 45.0784007
+  },
+  "finding": "The actual operation cooperatively unwound at 45.078 seconds. It spent 22.40 s enclosing destination hierarchy and 11.06 s in geometry, completing 21,061 attempts and 7,061 windows while traversing only approximately 0.25565 s of the two-second clip. This is repeated numerical subdivision, not a hung native decoder or uncontrolled allocation.",
+  "inference": "EncloseSourceWorlds explicitly compares independent source/destination interval boxes; cancellation occurred inside its DestinationPointComparison. Repeated microsecond-sized accepted windows are consistent with lost motion correlation. Existing progress clears the rejected position/normal maxima on the next singleton attempt, so this run does not identify which allowance forced the subdivision. No complete bottleneck repair or sparse export acceptance is claimed.",
+  "next": "The last-refusal diagnostics and separate normal correction built and passed focused tests. Adopt the combined Shared changes into AWE, then distinguish position versus direction pressure before a sound common-time source/destination correlation repair. Do not increase allowances, budgets or omit clips.",
+  "source": [
+    {
+      "sha256": "83cccc326dddbd6b14c514d3ecad55f422383ce519f0efe1f9c821f698f8d240",
+      "path": "../AweMultitool/src/AweMultitool/Core/Operations/ModelExportOperation.cs"
+    },
+    {
+      "sha256": "db5bae3accf1d17f2aa922caad765f8f7eb43103bfd04c0a30bf5b19dfeb0a37",
+      "path": "../AweMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationConversion.cs"
+    },
+    {
+      "sha256": "dbe4e4720fd009ffdf8cb1b9d9de7922b46211bb3e5f488212311d9225b4c1d4",
+      "path": "../AweMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmeticCertificate.cs"
+    }
+  ],
+  "diagnosticValidation": {
+    "source": [
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+        "sourceSha256": "dc41bb4770d51214499303b9a7f0835ce1f3aa8686335decf7633d095b2c5988"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs",
+        "sourceSha256": "e3efaae7e9c5542ca87b7703107f0a9e0e1ce2937cb93e05a6eb7ce9c8c51348"
+      }
+    ],
+    "fullMediaBuild": {
+      "sha256": "f0d5b0031ad720dd52a68097059538a355b072919f567a23fd57313e3fa56f49",
+      "warnings": 254,
+      "path": "TestOutput/native-normal-correction-20261005/media-build2.log",
+      "exitCode": 0,
+      "errors": 0,
+      "elapsedSeconds": 33.02
+    },
+    "focusedCases": 77,
+    "relevantProgressCases": 7,
+    "failures": 0,
+    "suites": [
+      {
+        "tests": 50,
+        "path": "TestOutput/native-normal-correction-20261005/core1/tests.xml",
+        "sha256": "74cd496ed0be788724c23780ce5132483cb67e1da05e728713c794df721af8ac"
+      },
+      {
+        "tests": 26,
+        "path": "TestOutput/native-normal-correction-20261005/media-static1/tests.xml",
+        "sha256": "8dd6fd640bd8e032ab302cd4505e58634703e02acac23cbc992cce0443e74566"
+      },
+      {
+        "tests": 1,
+        "path": "TestOutput/native-normal-correction-20261005/media-animation1/tests.xml",
+        "sha256": "f63a6a4042c3780e89bf41e6e3ef0beed1f40617d3069ab04bdb851e0cf2462e"
+      }
+    ],
+    "boundary": "New last-refusal fields preserve diagnostic maxima after a rejected window and clear them on a later nonnumeric refusal. These 77 tests include the separate normal correction; 7 exercise progress reporting. They do not complete the original AWE sparse clip."
+  }
+}

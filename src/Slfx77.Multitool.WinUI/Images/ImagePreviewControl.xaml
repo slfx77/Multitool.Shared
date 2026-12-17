@@ -15,45 +15,115 @@
     </UserControl.Resources>
     <Grid RowSpacing="8">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
+            <RowDefinition x:Name="UpperRow" Height="Auto" />
+            <RowDefinition x:Name="LowerRow" Height="*" />
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0">
-            <StackPanel Orientation="Horizontal" Spacing="12">
-                <ComboBox x:Name="ZoomModeCombo"
-                          AutomationProperties.AutomationId="Image.ZoomMode"
-                          MinWidth="120"
-                          SelectedIndex="0"
-                          SelectionChanged="ZoomModeCombo_SelectionChanged">
-                    <ComboBox.ItemTemplate>
-                        <DataTemplate x:DataType="images:ImageZoomOption">
-                            <TextBlock Text="{x:Bind Label, Mode=OneWay}" />
-                        </DataTemplate>
-                    </ComboBox.ItemTemplate>
-                    <ComboBox.ItemContainerStyle>
-                        <Style TargetType="ComboBoxItem">
-                            <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
-                        </Style>
-                    </ComboBox.ItemContainerStyle>
-                    <images:ImageZoomOption x:Name="FitModeItem" Label="Zoom to fit" />
-                    <images:ImageZoomOption x:Name="ActualSizeItem" Label="100%" />
-                </ComboBox>
-                <CheckBox x:Name="FilteringCheckbox"
-                          MinWidth="0"
-                          VerticalAlignment="Center"
-                          IsChecked="False"
-                          Checked="FilteringCheckbox_Changed"
-                          Unchecked="FilteringCheckbox_Changed"
-                          Content="Filtering" />
-            </StackPanel>
-            <TextBlock x:Name="DimensionsText"
+        <Grid x:Name="Toolbar" Grid.Row="0" ColumnSpacing="8" RowSpacing="4"
+              SizeChanged="Toolbar_SizeChanged">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="0" />
+                <ColumnDefinition Width="0" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <ComboBox x:Name="ZoomModeCombo"
+                      AutomationProperties.AutomationId="Image.ZoomMode"
+                      MinWidth="0" HorizontalAlignment="Stretch"
+                      SelectedIndex="0"
+                      SelectionChanged="ZoomModeCombo_SelectionChanged">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="images:ImageZoomOption">
+                        <TextBlock Text="{x:Bind Label, Mode=OneWay}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+                <ComboBox.ItemContainerStyle>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
+                    </Style>
+                </ComboBox.ItemContainerStyle>
+                <images:ImageZoomOption x:Name="FitModeItem" Label="Zoom to fit" />
+                <images:ImageZoomOption x:Name="ActualSizeItem" Label="100%" />
+            </ComboBox>
+            <CheckBox x:Name="WidthFitCheckbox" MinWidth="0" Visibility="Collapsed"
+                      AutomationProperties.AutomationId="Image.FitWidth"
+                      Content="Fit to width" IsChecked="True" Click="WidthFitCheckbox_Click" />
+            <CheckBox x:Name="FilteringCheckbox" Grid.Column="1"
+                      AutomationProperties.AutomationId="Image.Filtering"
+                      MinWidth="0"
+                      VerticalAlignment="Center"
+                      IsChecked="False"
+                      Checked="FilteringCheckbox_Changed"
+                      Unchecked="FilteringCheckbox_Changed"
+                      Content="Filtering" />
+            <ComboBox x:Name="ChannelCombo" Grid.Row="1" Visibility="Collapsed"
+                      MinWidth="0" HorizontalAlignment="Stretch"
+                      AutomationProperties.AutomationId="Image.Channel"
+                      AutomationProperties.Name="Image channels"
+                      SelectionChanged="ChannelCombo_SelectionChanged">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="images:ImageChannelOption">
+                        <TextBlock Text="{x:Bind Label, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+                <ComboBox.ItemContainerStyle>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
+                    </Style>
+                </ComboBox.ItemContainerStyle>
+            </ComboBox>
+            <ComboBox x:Name="MipCombo" Grid.Row="2" Grid.ColumnSpan="2" Visibility="Collapsed"
+                      MinWidth="0" HorizontalAlignment="Stretch"
+                      AutomationProperties.AutomationId="Image.MipLevel"
+                      AutomationProperties.Name="Image mip level"
+                      SelectionChanged="MipCombo_SelectionChanged">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="images:ImageMipOption">
+                        <TextBlock Text="{x:Bind Label, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+                <ComboBox.ItemContainerStyle>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
+                    </Style>
+                </ComboBox.ItemContainerStyle>
+            </ComboBox>
+            <ComboBox x:Name="FrameCombo" Grid.Row="2" Grid.ColumnSpan="2" Visibility="Collapsed"
+                      MinWidth="0" HorizontalAlignment="Stretch"
+                      AutomationProperties.AutomationId="Image.Frame"
+                      AutomationProperties.Name="Image frame"
+                      SelectionChanged="FrameCombo_SelectionChanged">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="images:ImageFrameOption">
+                        <TextBlock Text="{x:Bind Label, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+                <ComboBox.ItemContainerStyle>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
+                    </Style>
+                </ComboBox.ItemContainerStyle>
+            </ComboBox>
+            <ToggleButton x:Name="PaletteButton" Grid.Row="2" Grid.ColumnSpan="2"
+                          HorizontalAlignment="Left" Visibility="Collapsed" Content="Show palette"
+                          Click="PaletteButton_Click"
+                          AutomationProperties.AutomationId="Image.Palette" />
+            <TextBlock x:Name="DimensionsText" Grid.Row="1" Grid.Column="1"
+                       AutomationProperties.AutomationId="Image.Dimensions"
+                       TextTrimming="CharacterEllipsis"
                        HorizontalAlignment="Right"
                        VerticalAlignment="Center"
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
         </Grid>
 
-        <Border Grid.Row="1" Style="{StaticResource MultitoolCardBorderStyle}" Padding="4">
+        <Border x:Name="Stage" Grid.Row="1" Style="{StaticResource MultitoolCardBorderStyle}" Padding="4">
+            <Grid>
+            <!--  The palette replaces the image while the toolbar's palette toggle is on.  -->
+            <images:ImagePalettePreview x:Name="PalettePreview" Visibility="Collapsed" />
             <Grid x:Name="ImageSurface" SizeChanged="ImageSurface_SizeChanged">
                 <!--  A neutral checkerboard makes retained alpha visible. It sits behind the image rather
               than being baked into exports.  -->
@@ -99,6 +169,7 @@
                               VerticalAlignment="Center"
                               IsActive="False"
                               Visibility="Collapsed" />
+            </Grid>
             </Grid>
         </Border>
     </Grid>

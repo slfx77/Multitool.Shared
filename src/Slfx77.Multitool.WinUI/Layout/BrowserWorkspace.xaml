@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- SPDX-License-Identifier: 0BSD -->
+<UserControl
+    x:Class="Slfx77.Multitool.WinUI.Layout.BrowserWorkspace"
+    x:Name="WorkspaceRoot"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:layout="using:Slfx77.Multitool.WinUI.Layout"
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls">
+    <Grid x:Name="ColumnsGrid">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="LeftColumn" Width="320" MinWidth="220" />
+            <ColumnDefinition x:Name="LeftGapColumn" Width="1" />
+            <ColumnDefinition x:Name="CenterColumn" Width="*" MinWidth="320" />
+            <ColumnDefinition x:Name="RightGapColumn" Width="1" />
+            <ColumnDefinition x:Name="RightColumn" Width="340" MinWidth="260" />
+        </Grid.ColumnDefinitions>
+        <layout:CollapsiblePanel SurfaceStyle="{StaticResource ExplorePaneStyle}" x:Name="LeftPanel" Grid.Column="0"
+                                 HeaderContent="{x:Bind BrowserHeader, Mode=OneWay}"
+                                 PanelContent="{x:Bind BrowserContent, Mode=OneWay}" />
+        <controls:GridSplitter x:Name="LeftSplitter" Grid.Column="1"
+                               Style="{StaticResource ExploreColumnSplitterStyle}" />
+        <Border x:Name="PreviewCard" Grid.Column="2" Style="{StaticResource ExploreCanvasStyle}">
+            <Grid x:Name="PreviewLayout">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid x:Name="PreviewHeaderRow" Style="{StaticResource ExplorePaneHeaderStyle}" Visibility="Collapsed">
+                    <ContentPresenter x:Name="PreviewHeading" VerticalContentAlignment="Center"
+                                      HorizontalContentAlignment="Stretch" />
+                </Grid>
+                <ContentPresenter x:Name="PreviewPresenter" Grid.Row="1" Content="{x:Bind PreviewContent, Mode=OneWay}"
+                                  HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+            </Grid>
+        </Border>
+        <layout:CollapsiblePanel SurfaceStyle="{StaticResource ExplorePaneStyle}" x:Name="CenterPanel" Grid.Column="2" Visibility="Collapsed" />
+        <controls:GridSplitter x:Name="RightSplitter" Grid.Column="3"
+                               Style="{StaticResource ExploreInspectorSplitterStyle}" />
+        <layout:CollapsiblePanel SurfaceStyle="{StaticResource ExplorePaneStyle}" x:Name="RightPanel" Grid.Column="4"
+                                 HeaderContent="{x:Bind InspectorHeader, Mode=OneWay}"
+                                 PanelContent="{x:Bind InspectorContent, Mode=OneWay}" />
+    </Grid>
+</UserControl>

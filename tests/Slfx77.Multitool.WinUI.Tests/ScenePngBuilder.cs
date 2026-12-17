@@ -4,8 +4,10 @@ using System.IO.Compression;
 namespace Slfx77.Multitool.WinUI.Tests;
 
 /// <summary>Builds exact PNG byte sequences so admission cases state their own framing and checksums.</summary>
-/// <remarks>Chunk CRCs are computed here independently of the implementation's table, so a corrupted
-/// admission table cannot make an invalid fixture look valid.</remarks>
+/// <remarks>
+///     Chunk CRCs are computed here independently of the implementation's table, so a corrupted
+///     admission table cannot make an invalid fixture look valid.
+/// </remarks>
 internal static class ScenePngBuilder
 {
     internal static readonly byte[] Signature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
@@ -19,8 +21,12 @@ internal static class ScenePngBuilder
         foreach (var value in bytes)
         {
             crc ^= value;
-            for (var bit = 0; bit < 8; bit++) crc = (crc & 1) != 0 ? 0xEDB88320u ^ (crc >> 1) : crc >> 1;
+            for (var bit = 0; bit < 8; bit++)
+            {
+                crc = (crc & 1) != 0 ? 0xEDB88320u ^ (crc >> 1) : crc >> 1;
+            }
         }
+
         return crc ^ 0xFFFFFFFFu;
     }
 
@@ -34,7 +40,11 @@ internal static class ScenePngBuilder
         BinaryPrimitives.WriteUInt32BigEndian(length, (uint)payload.Length);
         output.AddRange(length);
         var typed = new byte[4 + payload.Length];
-        for (var index = 0; index < 4; index++) typed[index] = (byte)name[index];
+        for (var index = 0; index < 4; index++)
+        {
+            typed[index] = (byte)name[index];
+        }
+
         payload.CopyTo(typed.AsSpan(4));
         output.AddRange(typed);
         Span<byte> checksum = stackalloc byte[4];
@@ -48,8 +58,11 @@ internal static class ScenePngBuilder
     internal static byte[] Deflate(ReadOnlySpan<byte> filtered)
     {
         using var buffer = new MemoryStream();
-        using (var compressor = new ZLibStream(buffer, CompressionLevel.Optimal, leaveOpen: true))
+        using (var compressor = new ZLibStream(buffer, CompressionLevel.Optimal, true))
+        {
             compressor.Write(filtered);
+        }
+
         return buffer.ToArray();
     }
 
@@ -62,7 +75,10 @@ internal static class ScenePngBuilder
     /// <returns>The encoded PNG bytes.</returns>
     internal static byte[] Image(int width, int height, int color = 6, int depth = 8, byte[]? palette = null)
     {
-        var channels = color switch { 0 or 3 => 1, 2 => 3, 4 => 2, 6 => 4, _ => throw new ArgumentOutOfRangeException(nameof(color)) };
+        var channels = color switch
+        {
+            0 or 3 => 1, 2 => 3, 4 => 2, 6 => 4, _ => throw new ArgumentOutOfRangeException(nameof(color))
+        };
         var rowBytes = (width * channels * depth + 7) / 8;
         var filtered = new byte[height * (rowBytes + 1)];
         var output = new List<byte>(Signature);
@@ -72,7 +88,11 @@ internal static class ScenePngBuilder
         header[8] = (byte)depth;
         header[9] = (byte)color;
         Chunk(output, "IHDR", header);
-        if (palette is not null) Chunk(output, "PLTE", palette);
+        if (palette is not null)
+        {
+            Chunk(output, "PLTE", palette);
+        }
+
         Chunk(output, "IDAT", Deflate(filtered));
         Chunk(output, "IEND", []);
         return [.. output];

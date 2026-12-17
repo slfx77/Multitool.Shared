@@ -1,0 +1,131 @@
+{
+  "sourceCommit": "659dcb02685c0919149fb2cdd2c42fb800235a70",
+  "sharedPin": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+  "sources": [
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Texture/Pvr/PvrFileDecoder.cs",
+      "sha256": "8f5c01dd947077dfca9399e2477d0b682d8d4d26b3d45cadb606ebedc494afbe",
+      "committedLfSha256": "8f5c01dd947077dfca9399e2477d0b682d8d4d26b3d45cadb606ebedc494afbe"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTabTextureOperations.cs",
+      "sha256": "66645d58fb05ccd9964bd0353aff8578c75108be4f50a198d6b7481484026bf1",
+      "committedLfSha256": "66645d58fb05ccd9964bd0353aff8578c75108be4f50a198d6b7481484026bf1"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Texture/Pvr/PvrPreviewMipTests.cs",
+      "sha256": "3be2c2f12267563ab6c927c92ad486f1c602754d1681d4ca3d656a35771f11a9",
+      "committedLfSha256": "3be2c2f12267563ab6c927c92ad486f1c602754d1681d4ca3d656a35771f11a9"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Texture/Pvr/PvrTextureDecoder.cs",
+      "sha256": "f2fe9f0dd4d9d83f87897aae17bbea890ac16d75f8fb83b319ea7794579599c1"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Texture/Pvr/PvrMipChain.cs",
+      "sha256": "ce2b000cd0da9475ff10c4b0e182d5e8fca9feaeee18532b5147a38411865fd6"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Texture/ColorHelpers.cs",
+      "sha256": "bf5028510c15aa1d31755510837d6fbc1309c77ca4b3ddc9fa61749f9a8f268b"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+      "sha256": "868759ed9f8ae54302c4500a375a4c7b65cb5d82d7d292b872685e61df7765cf"
+    },
+    {
+      "path": "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "sha256": "989243709cc44cde2a8ab1a2847bd4326169bf84a71295777656efa06cd156bb"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+      "sha256": "f36be5cd589df4221721cc20b89872ffbfa35a31eaa8ffd8b0e9878e41a68fd7"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Media/DecodedImage.cs",
+      "sha256": "a895185a08374cf1b6ed8319f96689d5f5b5d915b87f3429837ea67505392199"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Images/ImagePreviewControl.xaml.cs",
+      "sha256": "8d573eccd3d3521c410517bd6bdc491f4982a2a68aa71183aebffa9d146058e4"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "sha256": "3f10edd5150b4dbb3e9a36f1216ddec9799e06089b9934538ea560d148f17193",
+      "bytes": 32036352
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.dll",
+      "sha256": "3f10edd5150b4dbb3e9a36f1216ddec9799e06089b9934538ea560d148f17193",
+      "bytes": 32036352
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "sha256": "f91c2f47f76cab068d938f902eac6ffada6bc0d7aef6d6827fe46fcdf366f03f",
+      "bytes": 9900544
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "sha256": "5a542f5485f8f372c0ee1ac8de87b9e3c32db088cc2e59b3017fc6d7154e50f3",
+      "bytes": 33337856
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+      "sha256": "b35a49343205cfd5e396f8c5adad9a7e5acc5b5859d2dc65f137ddd908c44a02",
+      "bytes": 1058304
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/x64/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll",
+      "sha256": "b35a49343205cfd5e396f8c5adad9a7e5acc5b5859d2dc65f137ddd908c44a02",
+      "bytes": 1058304
+    }
+  ],
+  "gates": {
+    "portable-build-attempt1": {
+      "exitCode": 0,
+      "seconds": 284.8442545,
+      "changedFrozenInputs": [],
+      "warnings": 929
+    },
+    "windows-build-attempt1": {
+      "exitCode": 0,
+      "seconds": 278.641028,
+      "changedFrozenInputs": [],
+      "warnings": 338
+    },
+    "portable-tests-attempt1": {
+      "exitCode": 0,
+      "seconds": 6.3886506,
+      "changedFrozenInputs": [],
+      "warnings": null
+    }
+  },
+  "focusedTests": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 11
+  },
+  "limits": [
+    "No actual native PVR selector/channel/zoom/language/replacement qualification.",
+    "No new real-game decoder fidelity/corpus/performance/release claim.",
+    "Legacy base decoder can consume physical trailing bytes beyond declared PVRT in some layouts; this candidate preserves that behavior while refusing additional mip exposure unless the declared chain is complete.",
+    "Existing full-chain decoder workspace, borrowed-array immutability assumptions and source.ReadBytes buffering remain."
+  ],
+  "bounds": {
+    "time": "O(W*H + log W) decoding/conversion; existing base is decoded before optional full-chain decode, so main 16-bit surface is decoded twice on admitted mip routes. Header parsed twice by the same implementation. No speedup claim.",
+    "managedStorage": "O(W*H) decoded surfaces/workspace plus already-required O(encoded input) ReadBytes array. Square chain pixels sum below4/3 base pixels; VQ fixed256-entry codebook. No new encoded payload copy.",
+    "options": "At most16 existing levels from ushort power-of-two dimensions, within Shared32-option admission.",
+    "cancellation": "Before base decode, after base, before/after existing full-chain decoder, between RGBA levels and before return. Existing pixel decoder loops are not made interruptible."
+  },
+  "preserved": "Original DecodeToRgba supplies exact base pixels/null/errors. Public base PNG, thumbnail, CLI, embedded PSX and non-PVR behavior unchanged. Single-surface fallback retained for nonmip/non-square/non-power-of-two/incomplete declared-chain layouts. Existing VQ chain stops at2x2, no fabricated1x1.",
+  "inheritedIndexPreserved": true,
+  "readmePreserved": true
+}

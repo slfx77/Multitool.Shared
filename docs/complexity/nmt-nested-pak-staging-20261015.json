@@ -1,0 +1,986 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-15",
+  "status": "Scoped source-hashed callable review with affected consumer qualification; broad census remains open.",
+  "sourceCommit": "36247aac82cf60e7d637f3937ca707780af7f271",
+  "handoffCommit": "91c4f5ee4b119135804e0db2ed52c8e4becd77a9",
+  "sharedPin": "d83bc64371760b9411c123eb77233412745c1b8c",
+  "qualifiedSource": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs": "5b52df4436693526f50dee15b7802d4d7372df41e251bed76d12dce991f75359",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs": "15d59133370db42c0fd9893416380863dad6fee9a7e3eaf6cada1b8ac54bba0d",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystem.cs": "cd63f0aef9e27662568d607243f0abca71e60d62d2fcd86f97513a579347622e",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs": "a7b9434fd437d5791cefac8824692d2347b714ed1e007a7dc5cb007a036e7d52"
+  },
+  "totalReviewedDeclarations": 33,
+  "testCases": {
+    "total": 43,
+    "new": 22
+  },
+  "callables": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs",
+      "declaration": "public IArchiveFileSystem? TryOpenNested(ArchiveEntry entry, CancellationToken cancellationToken)",
+      "startLine": 68,
+      "bodyStartLine": 69,
+      "endLine": 219,
+      "declarationLFsha256": "d5b81d45ce1a7db475d1dfc7168a82fff3f62c6a486b70e16a30ca27945e18dd",
+      "bodyLFsha256": "6034fae5d1089a3a3956f3adf48489e018da55d9b0ad97f929f769d583f2bc63",
+      "callableLFsha256": "1ebe0ded89d6be6efbe4b02a49b71c06ef3ffaed4f39aa30cfdf1edf82fea053",
+      "enclosedCallbacksCharged": 2,
+      "time": "O(P + C + C_pak + I_parent + R) on the raw PAK path; old non-PAK routes and nonraw wrapper decode/listing costs remain delegated.",
+      "auxiliarySpaceAndTemporaryDisk": "O(B + M_catalog + path characters) working memory, O(P+C) private capture disk for raw PAK. Wrapper whole arrays unchanged.",
+      "assumptionsAndExternalCosts": "Existing parent/captured stream IO, original cursor disposal, Shared snapshot storage and ordered failed-cleanup retry are external. Parser/copy bounds do not bound OS/callback wall-clock time. Existing non-token-aware parser loops stay synchronous.",
+      "reviewGroup": "runtime-costs"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "declaration": "private CapturedArchiveFileSystem(",
+      "startLine": 38,
+      "bodyStartLine": 42,
+      "endLine": 46,
+      "declarationLFsha256": "222e95ce003929e8767cff7d1de935de3dcc829d1a8e09f5efa71d3f0057a694",
+      "bodyLFsha256": "327be64baacb16560d0dc44187da4d6c7aa700f1c68292b393c4180d80afcef9",
+      "callableLFsha256": "53050651f4dc012f3636ab927951a0a7ce1b42f3b5acfacfc0bfe7e4ca719169",
+      "enclosedCallbacksCharged": 0,
+      "time": "O(display identity characters); base constructor creates lazy indexes without scanning entries.",
+      "auxiliarySpaceAndTemporaryDisk": "O(display identity characters) plus constant holder references; catalog/captures adopted without copying.",
+      "assumptionsAndExternalCosts": "Existing parent/captured stream IO, original cursor disposal, Shared snapshot storage and ordered failed-cleanup retry are external. Parser/copy bounds do not bound OS/callback wall-clock time. Existing non-token-aware parser loops stay synchronous.",
+      "reviewGroup": "runtime-costs"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "declaration": "internal static CapturedArchiveFileSystem? TryOpenNestedPak(",
+      "startLine": 59,
+      "bodyStartLine": 61,
+      "endLine": 126,
+      "declarationLFsha256": "563f127010a7d646e43506b78ca097fa500384fac78b0e2f8049961e88053be5",
+      "bodyLFsha256": "126752efec50935a9b34045cebcf5c437fb8209a77ca93871a44e0a96cc47ee4",
+      "callableLFsha256": "b3a0c126f76d9a39b0b795603e9109b68f559101d6e39076cbec26deb7bd1d0b",
+      "enclosedCallbacksCharged": 0,
+      "time": "O(P + C + C_pak + I_parent + R) for raw; bounded probe O(P) worst case for nonraw, then legacy fallback is caller-owned cost.",
+      "auxiliarySpaceAndTemporaryDisk": "O(B + M_catalog + path characters) working memory; O(P+C) private disk. Existing detector/window buffers are constant-count; no raw full-container array.",
+      "assumptionsAndExternalCosts": "Existing parent/captured stream IO, original cursor disposal, Shared snapshot storage and ordered failed-cleanup retry are external. Parser/copy bounds do not bound OS/callback wall-clock time. Existing non-token-aware parser loops stay synchronous.",
+      "reviewGroup": "runtime-costs"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "declaration": "private static ArchiveSnapshotPreparation? TryCapturePakCompanion(",
+      "startLine": 133,
+      "bodyStartLine": 135,
+      "endLine": 167,
+      "declarationLFsha256": "7402ca52416089258fa8b196b69f60f6a983cd8e355e916ce006f988d91595a6",
+      "bodyLFsha256": "89db829e763b993642bb77cd37520d7f2ba7679035360244bc41d0ac477e102b",
+      "callableLFsha256": "47adc7a41e795cc4f9cc29980d4d4ced3421b233ecf52dbe1a5520268196475a",
+      "enclosedCallbacksCharged": 0,
+      "time": "O(parent index initialization or path lookup + C + I_parent + R). No sibling scan beyond existing FindByPath index semantics.",
+      "auxiliarySpaceAndTemporaryDisk": "O(B + path characters) capture memory; O(C) private disk. Existing lazily built parent path index has O(parent entries/names) external storage.",
+      "assumptionsAndExternalCosts": "Existing parent/captured stream IO, original cursor disposal, Shared snapshot storage and ordered failed-cleanup retry are external. Parser/copy bounds do not bound OS/callback wall-clock time. Existing non-token-aware parser loops stay synchronous.",
+      "reviewGroup": "runtime-costs"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "declaration": "public override byte[] ReadEntry(ArchiveEntry entry)",
+      "startLine": 324,
+      "bodyStartLine": 325,
+      "endLine": 335,
+      "declarationLFsha256": "320773d91ae9a528c0a1b6d71edc9dd6b88cac5ecb6a329d179a75b11bc7d7fa",
+      "bodyLFsha256": "a68f597efb1b53db8fc9be0c31f6a6fff15cb9484d131eace24b4456ab9fde40",
+      "callableLFsha256": "78f2530cbe3dbe9e90e89244bd1e1a53c2a4de3833ef2ce5c87ff9539af5064d",
+      "enclosedCallbacksCharged": 0,
+      "time": "O(M + C_decode) under the existing gate, plus range/stream IO. For PAK C_decode is unchanged raw return.",
+      "auxiliarySpaceAndTemporaryDisk": "O(M + decoded bytes) requested-entry arrays; no complete primary/companion array. Unchanged other-format decoder allocations remain external.",
+      "assumptionsAndExternalCosts": "Existing parent/captured stream IO, original cursor disposal, Shared snapshot storage and ordered failed-cleanup retry are external. Parser/copy bounds do not bound OS/callback wall-clock time. Existing non-token-aware parser loops stay synchronous.",
+      "reviewGroup": "runtime-costs"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "declaration": "public override Stream OpenRead(ArchiveEntry entry, CancellationToken cancellationToken = default)",
+      "startLine": 346,
+      "bodyStartLine": 347,
+      "endLine": 363,
+      "declarationLFsha256": "7ae95ae980c5f519bde14bfbd24c752166e4a623fa59792090372bbdda18fd49",
+      "bodyLFsha256": "588755636634adb85aec8a6d91b565b90e4e92039fa5478194a795d7fdcda9e9",
+      "callableLFsha256": "08b5f87818f7e732372a619bd93c3e928691f1a054c7bb0283e229a24776459a",
+      "enclosedCallbacksCharged": 0,
+      "time": "O(M + C_decode + R_member) with token-aware raw capture and existing compressed-member preparation.",
+      "auxiliarySpaceAndTemporaryDisk": "O(B + M_decode) working storage; O(M or decoded member size) independent private member disk. Existing codec bounds unchanged.",
+      "assumptionsAndExternalCosts": "Existing parent/captured stream IO, original cursor disposal, Shared snapshot storage and ordered failed-cleanup retry are external. Parser/copy bounds do not bound OS/callback wall-clock time. Existing non-token-aware parser loops stay synchronous.",
+      "reviewGroup": "runtime-costs"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "declaration": "private (Stream Source, long Position, int StoredSize) ResolveStoredRange(ArchiveEntry entry)",
+      "startLine": 370,
+      "bodyStartLine": 371,
+      "endLine": 405,
+      "declarationLFsha256": "a49e67818420cb53b13cbfa8ec9fcd3398c8411bf3e702e0ed48d762b51a5a74",
+      "bodyLFsha256": "7fc950a7211f4170042080be40b16491beb2f62dad946b9c010045b2abeffdac",
+      "callableLFsha256": "62281a950f8ae13fe8994f9f062f9c780126590782d72c56d1478e2345aff36c",
+      "enclosedCallbacksCharged": 0,
+      "time": "O(1) successful numeric/range resolution; O(error diagnostic characters) on rejection.",
+      "auxiliarySpaceAndTemporaryDisk": "O(1) successful metadata references, O(error diagnostic characters) on rejection; no file creation/copy.",
+      "assumptionsAndExternalCosts": "Existing parent/captured stream IO, original cursor disposal, Shared snapshot storage and ordered failed-cleanup retry are external. Parser/copy bounds do not bound OS/callback wall-clock time. Existing non-token-aware parser loops stay synchronous.",
+      "reviewGroup": "runtime-costs"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs",
+      "callable": "RawLayoutsPreserveCatalogBytesAndIndependentMembers",
+      "declarationLine": 25,
+      "endLine": 95,
+      "sourceSha256": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3",
+      "lfNormalizedSourceSha256": "81827431728305d2d3aa6e747fa101a491431491e8eca9a84d7a779e02ccb865",
+      "declarationSha256": "d306faee98557092cd1962d34fee642a832c87a7e0a7e906340511795e06373d",
+      "bodySha256": "cb7718e0ae5d0e576ed3e36ca89df1e2f28b05d34e1e47a859931cf6b36ac334",
+      "callableSha256": "698e0411636f61fdf910a0386d59c4bc027f2f45c88dcadb5a430795d168e0ff",
+      "normalization": "UTF8/LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": "E+C bytes of source/companion and M fragmented reads; V=2 entries, three admitted member cursors",
+      "timeBound": "O(E+C+M)+T_parse+T_IO+T_retire+T_cancel",
+      "spaceBound": "O(E+C) fixed-size fixture/expected/requested arrays plus bounded production caches; O(E+C) snapshot disk",
+      "externalCostsAndAssumptions": "Raw primary detection may reread windows; only minimum full captured bytes and maximum request are asserted. Independent old buffer oracle supplies catalog/bytes. Admission cancellation does not own later member lifetime. The same three admitted member reads are awaited with TestContext token; byte/lifetime assertions unchanged.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 34,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        },
+        {
+          "line": 43,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        },
+        {
+          "line": 45,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        },
+        {
+          "line": 64,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        },
+        {
+          "line": 65,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        }
+      ],
+      "reviewStatus": "Unapplied combined repair candidate:3async reads and renamed wrapped decoded-range test. Requires separately authored real wrapper fix; no new execution.",
+      "reviewGroup": "test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs",
+      "callable": "ExactOccurrencesPreserveFirstSameDirectoryCompanion",
+      "declarationLine": 99,
+      "endLine": 129,
+      "sourceSha256": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3",
+      "lfNormalizedSourceSha256": "81827431728305d2d3aa6e747fa101a491431491e8eca9a84d7a779e02ccb865",
+      "declarationSha256": "dfe891e4f01dcdf571627034b4059bd91f847ca7cb007b103f90068035f9ed97",
+      "bodySha256": "900730385dd5ae4009d93b97c4f2c7bd087f7ae4838472dc124b86aed36adaf4",
+      "callableSha256": "602cf1037e44a22f410f829613744c6f444918528b2aca1d2100c454e2ce137a",
+      "normalization": "UTF8/LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": "V=5 original descriptors; E=416 primary bytes and C=96 companion bytes",
+      "timeBound": "O(V+E+C)+T_parse+T_IO+T_retire",
+      "spaceBound": "O(V+E+C) tiny fixture/capture references; snapshot disk O(E+C)",
+      "externalCostsAndAssumptions": "Only selected primary and first exact same-directory companion may be opened; basename-only and later duplicate descriptors fail assertions.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 111,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        }
+      ],
+      "reviewStatus": "Unapplied combined repair candidate:3async reads and renamed wrapped decoded-range test. Requires separately authored real wrapper fix; no new execution.",
+      "reviewGroup": "test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs",
+      "callable": "SmallCompanionDescriptorIsNotOpened",
+      "declarationLine": 136,
+      "endLine": 155,
+      "sourceSha256": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3",
+      "lfNormalizedSourceSha256": "81827431728305d2d3aa6e747fa101a491431491e8eca9a84d7a779e02ccb865",
+      "declarationSha256": "fe396a70f5fff5ad2de84161c3d44e12895c8ecca6595b58dd0a0f400e124bf2",
+      "bodySha256": "65cbc1938e450f3c31716e9a1da9710bfae5f85e7c2f160711474ae2b4684249",
+      "callableSha256": "0a24428594c9515acb2b7a29217fe4cbf4a8e9ca11da9b1fe0e7a8676c2393e8",
+      "normalization": "UTF8/LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": "V=2 descriptors; E=428 raw bytes; optional declared size0or32",
+      "timeBound": "O(V+E)+T_parse+T_IO+T_retire",
+      "spaceBound": "O(E) tiny fixture/returned arrays plus bounded capture; snapshot disk O(E)",
+      "externalCostsAndAssumptions": "Legacy metadata threshold controls optional admission; no actual sibling open or companion flag is allowed.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 142,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        },
+        {
+          "line": 152,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        }
+      ],
+      "reviewStatus": "Unapplied combined repair candidate:3async reads and renamed wrapped decoded-range test. Requires separately authored real wrapper fix; no new execution.",
+      "reviewGroup": "test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs",
+      "callable": "OrdinaryCompanionOpenFailureRemainsAbsent",
+      "declarationLine": 159,
+      "endLine": 183,
+      "sourceSha256": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3",
+      "lfNormalizedSourceSha256": "81827431728305d2d3aa6e747fa101a491431491e8eca9a84d7a779e02ccb865",
+      "declarationSha256": "2326bc329b18bedd9c8dfbd91655f8c49dbff239b0f3fe555d22879c7ee5037c",
+      "bodySha256": "ba09f9c1b2600b98abb8ad8085922cb5ca4e6f4704d1cdf1d07994bf4aae4320",
+      "callableSha256": "73c4bfc426fe9b54e3bc16853d7964a0ed216904373aaf5e1a15d6d37b46fce6",
+      "normalization": "UTF8/LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": "V=2 descriptors; E=428 raw bytes",
+      "timeBound": "O(V+E)+T_parse+T_IO+T_retire",
+      "spaceBound": "O(E) fixture/capture and tiny returned arrays",
+      "externalCostsAndAssumptions": "Original optional unmarked open IOException remains ordinary absent-companion behavior without closing the parent.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 165,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        },
+        {
+          "line": 179,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        }
+      ],
+      "reviewStatus": "Unapplied combined repair candidate:3async reads and renamed wrapped decoded-range test. Requires separately authored real wrapper fix; no new execution.",
+      "reviewGroup": "test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs",
+      "callable": "EmptyAndMalformedCatalogsRemainNull",
+      "declarationLine": 190,
+      "endLine": 196,
+      "sourceSha256": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3",
+      "lfNormalizedSourceSha256": "81827431728305d2d3aa6e747fa101a491431491e8eca9a84d7a779e02ccb865",
+      "declarationSha256": "a47e488e3523ae9f37a12ba2fbf608024c0f3c3b4753662886cef2b692203483",
+      "bodySha256": "b6cba9795c70741b4f8af3e3909c551923102228042497d43541a60b8c154bf5",
+      "callableSha256": "edd83294b8a3a17896762ffd276fffdbfee8736a2a195a72f691f37df1fb3846",
+      "normalization": "UTF8/LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": "E=32or64 bytes; V=1 parent descriptor",
+      "timeBound": "O(E)+T_parse+T_IO+T_retire",
+      "spaceBound": "O(E) fixed fixture and old buffer fallback; snapshot disk at mostO(E)",
+      "externalCostsAndAssumptions": "Actual Buffer parent services unchanged ReadEntry fallback; no OpenRead-only parent is falsely used for nonraw compatibility.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Unapplied combined repair candidate:3async reads and renamed wrapped decoded-range test. Requires separately authored real wrapper fix; no new execution.",
+      "reviewGroup": "test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs",
+      "callable": "CompressedWrappersReadDecodedRanges",
+      "declarationLine": 203,
+      "endLine": 215,
+      "sourceSha256": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3",
+      "lfNormalizedSourceSha256": "81827431728305d2d3aa6e747fa101a491431491e8eca9a84d7a779e02ccb865",
+      "declarationSha256": "281838e6e17ec623303731c1ca4bda0d09279853dd6dd3029af54ec773ed6b24",
+      "bodySha256": "4b1e028a3faf0d95feab5ed370222915914235b60d9465edb368828a9bd3e3c4",
+      "callableSha256": "58a4f3b4a35fa7242ef272cd34d26078d06fb6340466d2fad1f8c55076cbb228",
+      "normalization": "UTF8/LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": "E+C tiny compressed fixture extents; decoded extentD<=428+96",
+      "timeBound": "O(E+C+D)+T_codec+T_IO+T_retire",
+      "spaceBound": "O(E+C+D) original wrapper and legacy decoded-array storage",
+      "externalCostsAndAssumptions": "Actual Buffer parent must decode whole Deflate/LZSS primary and companion before applying catalog coordinates. Both original payload assertions and Buffer type are retained. This is a deliberate runtime coordinate repair; existing encoded wrapper bytes are not accepted as decoded output. Codec array/buffer costs remain explicit.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Unapplied combined repair candidate:3async reads and renamed wrapped decoded-range test. Requires separately authored real wrapper fix; no new execution.",
+      "reviewGroup": "test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs",
+      "callable": "PreCanceledAdmissionDoesNotOpenInputs",
+      "declarationLine": 220,
+      "endLine": 232,
+      "sourceSha256": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3",
+      "lfNormalizedSourceSha256": "81827431728305d2d3aa6e747fa101a491431491e8eca9a84d7a779e02ccb865",
+      "declarationSha256": "a1cd87550071b155dc9b5cba1bbd9c32f848804c8e7e6813fb73901e9242b454",
+      "bodySha256": "8476419581fa7b4f07964571542a1ddf73a488aad8cab21f0b29346b600b6413",
+      "callableSha256": "e79c8048d56fc0e6ee91624ce042119472002af30f76bf8b2d908e9b59314414",
+      "normalization": "UTF8/LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": "V=1 descriptor; no input bytes read",
+      "timeBound": "O(1)+T_cancel",
+      "spaceBound": "O(1) token/task/reference state",
+      "externalCostsAndAssumptions": "Signal is awaited via CancelAsync; exact own-token OCE and zero original opens are required.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 225,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        },
+        {
+          "line": 227,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        }
+      ],
+      "reviewStatus": "Unapplied combined repair candidate:3async reads and renamed wrapped decoded-range test. Requires separately authored real wrapper fix; no new execution.",
+      "reviewGroup": "test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs",
+      "callable": "CompanionCancellationRetiresOrRetainsExactInput",
+      "declarationLine": 240,
+      "endLine": 280,
+      "sourceSha256": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3",
+      "lfNormalizedSourceSha256": "81827431728305d2d3aa6e747fa101a491431491e8eca9a84d7a779e02ccb865",
+      "declarationSha256": "d2e0e7559fa24f4556b9fba7fbcc234ef46f7fdc12582bdd287a3baf74f1d4c4",
+      "bodySha256": "4b62ef49005fc2dbfefb6d51428c303a87c8cdb5d53bfd8ab8b7de7d621723ba",
+      "callableSha256": "e5ca3209ce6549543e3af274559834c7ded900d1040ed84d43f867c4744ae7af",
+      "normalization": "UTF8/LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": "E=416 and C=96 fixture bytes; R<=2 original cursors",
+      "timeBound": "O(E+C)+T_parse+T_IO+T_cancel+T_retire",
+      "spaceBound": "O(E+C+R) fixed fixture/marker references and bounded snapshots",
+      "externalCostsAndAssumptions": "Read callback starts CancelAsync without awaiting itself; caller drains signal. Close failure remains pending until explicit same-owner retry; primary close already succeeded.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 248,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        },
+        {
+          "line": 252,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        },
+        {
+          "line": 255,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        }
+      ],
+      "reviewStatus": "Unapplied combined repair candidate:3async reads and renamed wrapped decoded-range test. Requires separately authored real wrapper fix; no new execution.",
+      "reviewGroup": "test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs",
+      "callable": "CompanionReadAndCloseFailurePreserveOriginalAndRetry",
+      "declarationLine": 285,
+      "endLine": 316,
+      "sourceSha256": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3",
+      "lfNormalizedSourceSha256": "81827431728305d2d3aa6e747fa101a491431491e8eca9a84d7a779e02ccb865",
+      "declarationSha256": "af8e1a8d5ce3e7393053a7880d15a476b700db5d188188131747f959d6fd7555",
+      "bodySha256": "d0bc4b8326834d0b29edc34eaa7d2eb5dc4dcf6cb309159263e0a048aa03cee6",
+      "callableSha256": "46d79f2e83f1edf61f371ccd8c81adcc664f685cb8beccb4297fd27676fb1ef5",
+      "normalization": "UTF8/LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": "E=416; C=80KiB+6; failure after first4093-byte fragment; marker graphF small",
+      "timeBound": "O(E+C)+T_parse+T_IO+T_retire",
+      "spaceBound": "O(C+F) fixture and marker references; bounded production capture window and partial disk",
+      "externalCostsAndAssumptions": "The exact read exception must remain primary with separate close diagnostic; optional companion fallback cannot swallow marked ownership or retry closure implicitly.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 296,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        },
+        {
+          "line": 299,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        }
+      ],
+      "reviewStatus": "Unapplied combined repair candidate:3async reads and renamed wrapped decoded-range test. Requires separately authored real wrapper fix; no new execution.",
+      "reviewGroup": "test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs",
+      "callable": "CompletedCompanionCloseFailureBlocksPublicationWithoutRetry",
+      "declarationLine": 321,
+      "endLine": 347,
+      "sourceSha256": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3",
+      "lfNormalizedSourceSha256": "81827431728305d2d3aa6e747fa101a491431491e8eca9a84d7a779e02ccb865",
+      "declarationSha256": "22538b8e0b41f22007f5e936e2d9b4a68c5613fe36151da44114e2ce739956fa",
+      "bodySha256": "f4ae3f3ebb648ec5b91c12403c0c9019ab0b90f9a3b90e5edd7d09cd71515a5b",
+      "callableSha256": "ffe97a1b0f92fe97fe5165aff243339927633422192ad9b572e9bb6d90f34941",
+      "normalization": "UTF8/LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": "E=416,C=96; small retained marker graphF",
+      "timeBound": "O(E+C+F)+T_parse+T_IO+T_retire",
+      "spaceBound": "O(E+C+F) fixed fixtures/markers plus bounded snapshots",
+      "externalCostsAndAssumptions": "All companion bytes are read, first failed close prevents child publication, explicit retry retires exactly that original owner.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 328,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        },
+        {
+          "line": 331,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        }
+      ],
+      "reviewStatus": "Unapplied combined repair candidate:3async reads and renamed wrapped decoded-range test. Requires separately authored real wrapper fix; no new execution.",
+      "reviewGroup": "test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs",
+      "callable": "Entry",
+      "declarationLine": 353,
+      "endLine": 353,
+      "sourceSha256": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3",
+      "lfNormalizedSourceSha256": "81827431728305d2d3aa6e747fa101a491431491e8eca9a84d7a779e02ccb865",
+      "declarationSha256": "1d02ee4dedadf38daf4398be63877616be9e1db3e033fb48e93ab3f9a4a0a81e",
+      "bodySha256": "102fc4cb9e3d6c36d549f6f8cff4e3d230177ad56eab79828572770f578e7afb",
+      "callableSha256": "caa3aca4c34efb2bb166c55daf0b043bdb5e7c60b90ccf54041c7019878b7149",
+      "normalization": "UTF8/LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": "P source filename characters",
+      "timeBound": "O(1) references",
+      "spaceBound": "O(1) descriptor",
+      "externalCostsAndAssumptions": "No source or name index is opened; strings are borrowed.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Unapplied combined repair candidate:3async reads and renamed wrapped decoded-range test. Requires separately authored real wrapper fix; no new execution.",
+      "reviewGroup": "test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs",
+      "callable": "Companion",
+      "declarationLine": 359,
+      "endLine": 363,
+      "sourceSha256": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3",
+      "lfNormalizedSourceSha256": "81827431728305d2d3aa6e747fa101a491431491e8eca9a84d7a779e02ccb865",
+      "declarationSha256": "e79686c8a2864155dcb20aee460ec8280d3af862903a716466b0173eda18eeee",
+      "bodySha256": "abb23d42eb5966d3815bb1e321fccbc6821a709aacd10ca8cae3b696cc5dc3c5",
+      "callableSha256": "4605104a43e66bf2aa7ad2529cb8e6dc90f0cd0bf69eb3375cf34346d66e2b50",
+      "normalization": "UTF8/LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": "P primary filename/path characters",
+      "timeBound": "O(P)",
+      "spaceBound": "O(P) derived companion name/descriptor",
+      "externalCostsAndAssumptions": "Uses existing GetPabPath naming rather than cloning format naming equations.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Unapplied combined repair candidate:3async reads and renamed wrapped decoded-range test. Requires separately authored real wrapper fix; no new execution.",
+      "reviewGroup": "test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs",
+      "callable": "BufferedParent",
+      "declarationLine": 370,
+      "endLine": 385,
+      "sourceSha256": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3",
+      "lfNormalizedSourceSha256": "81827431728305d2d3aa6e747fa101a491431491e8eca9a84d7a779e02ccb865",
+      "declarationSha256": "c8f33d78ed261f19ada3b5400117647dbf5e4819e681892fd5ce9eb2d10754f8",
+      "bodySha256": "5166537879c4344c43ae6385764e6fd83ecb685fd43f2343d5cf6bb2554dfa6a",
+      "callableSha256": "5940430eac2944573652f69aca9d50e49ab2d6321dd357545984379ceb84c7f3",
+      "normalization": "UTF8/LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": "E+C carrier bytes; V<=2 descriptors",
+      "timeBound": "O(E+C)",
+      "spaceBound": "O(E+C+V) explicit test carrier; no claim that legacy buffer fallback is streaming",
+      "externalCostsAndAssumptions": "Actual original BufferArchiveFileSystem supplies both requested ReadEntry and member streams; reload closure retains the fixed carrier.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 384,
+          "cost": "Charged to enclosing method: existing original input opener/read/retirement assertion, exact descriptor projection or CancelAsync signal; no standalone scheduler or framework."
+        }
+      ],
+      "reviewStatus": "Unapplied combined repair candidate:3async reads and renamed wrapped decoded-range test. Requires separately authored real wrapper fix; no new execution.",
+      "reviewGroup": "test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs",
+      "callable": "AssertCaptured",
+      "declarationLine": 390,
+      "endLine": 396,
+      "sourceSha256": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3",
+      "lfNormalizedSourceSha256": "81827431728305d2d3aa6e747fa101a491431491e8eca9a84d7a779e02ccb865",
+      "declarationSha256": "41937028f4f8919356b59a21f6e9b49b72c1c6d39da309bab51d5e957afb2664",
+      "bodySha256": "9e5750fae6e8baf03032a45cd74ab1a06839b360fe9380f7f6628dcf1bd08ab9",
+      "callableSha256": "a4185e64113ec5d99ce435ac5e0228e7d5be566e837232075a29d607870f2f12",
+      "normalization": "UTF8/LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": "Fixed four assertions",
+      "timeBound": "O(1)",
+      "spaceBound": "O(1)",
+      "externalCostsAndAssumptions": "Maximum source request is checked; reused stream helper itself throws above64KiB. Full-capture minimum accommodates original raw probe rereads; one successful original close is required.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Unapplied combined repair candidate:3async reads and renamed wrapped decoded-range test. Requires separately authored real wrapper fix; no new execution.",
+      "reviewGroup": "test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs",
+      "callable": "RetireFailureAsync",
+      "declarationLine": 401,
+      "endLine": 405,
+      "sourceSha256": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3",
+      "lfNormalizedSourceSha256": "81827431728305d2d3aa6e747fa101a491431491e8eca9a84d7a779e02ccb865",
+      "declarationSha256": "60f401b29aaed02d39210ca2c23446e5b43e440ab7503d052876fb888be8f0b8",
+      "bodySha256": "b4d794b4059575dce6571a4eb8fbeebb812235c834370b4012951497d041e755",
+      "callableSha256": "3289979052d44ba78fe68cd73bdb68679a3a84caf919121407cdef536d5897ac",
+      "normalization": "UTF8/LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": "F existing retained owner graph",
+      "timeBound": "O(F)+T_retire",
+      "spaceBound": "O(F) existing owner references; no new source owner",
+      "externalCostsAndAssumptions": "Explicitly invokes actual marked IAsyncDisposable; retry external storage/source close latency is not bounded.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Unapplied combined repair candidate:3async reads and renamed wrapped decoded-range test. Requires separately authored real wrapper fix; no new execution.",
+      "reviewGroup": "test-costs-successor"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystem.cs",
+      "declaration": "internal static IArchiveFileSystem? TryOpenNested(",
+      "startLine": 229,
+      "bodyStartLine": 232,
+      "endLine": 306,
+      "declarationLFsha256": "31af57ab71277be9c23f5327ba7da926455c56c33c71b681b8c2057de4d03608",
+      "bodyLFsha256": "ed6d950de7b8a824681a1c73bd9ce192caf103b166bb3648b25261df2ee954ce",
+      "callableLFsha256": "65ca38f9d2c6ad130b12c7f7de500dfe00b83ffb5a56423c0404e01b1ea8a0c6",
+      "enclosedCallbacksCharged": 0,
+      "time": "PAK dispatch adds O(1) selection; delegates existing detection, decoded preparation and catalog costs. Other format bodies unchanged.",
+      "auxiliarySpaceAndTemporaryDisk": "PAK decoded arrays and existing weak holder; no new whole encoded copy. Other routes retain original storage.",
+      "assumptionsAndExternalCosts": "Original arrays are fully admitted by existing parent before this helper. Caller retains borrowed parent/source lease. Existing synchronous codecs/parser have no internal token checks; parent admission cancellation/retirement policy unchanged. Reload callbacks may throw exact original marked errors; no normalization here.",
+      "reviewGroup": "wrapper-runtime-costs"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystem.cs",
+      "declaration": "private static BufferArchiveFileSystem? OpenNestedPak(",
+      "startLine": 323,
+      "bodyStartLine": 326,
+      "endLine": 342,
+      "declarationLFsha256": "d6b62e99536ae7e877f326a44805c47c0e36c6e9a588f90ba72c2f01f5bd618d",
+      "bodyLFsha256": "648224fe9ad2a1a5c27007a5c28daba38429cca85ea7d416b3f39d9ad6a2433b",
+      "callableLFsha256": "3e682c7a2bdaae8022d8e604e061ca6b2b5b3d7b4c9ec5764312ec10f7965527",
+      "enclosedCallbacksCharged": 2,
+      "time": "O(C_decode_primary + C_decode_companion + C_catalog + P_identity) plus existing bounded parser IO; primary detection already occurred in caller.",
+      "auxiliarySpaceAndTemporaryDisk": "O(E_primary + D_primary + E_companion + D_companion + M_catalog + B) transient/returned weak arrays and bounded parser views. Existing decoder intermediates explicit; no temp disk added here.",
+      "assumptionsAndExternalCosts": "Original arrays are fully admitted by existing parent before this helper. Caller retains borrowed parent/source lease. Existing synchronous codecs/parser have no internal token checks; parent admission cancellation/retirement policy unchanged. Reload callbacks may throw exact original marked errors; no normalization here.",
+      "reviewGroup": "wrapper-runtime-costs"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystem.cs",
+      "declaration": "private static byte[] ReloadNestedPak(",
+      "startLine": 350,
+      "bodyStartLine": 351,
+      "endLine": 358,
+      "declarationLFsha256": "810f2aa263fa6d88eb2e75658f6b8c0c35949ba4323e0b839317a533c499a897",
+      "bodyLFsha256": "de53a0296df7fb7f3d095062514fa61928f1b259aa1e568f16d68f19733954db",
+      "callableLFsha256": "a7c74c1d1528133adab1a2669b638f4229c5a2f4e5d85dd1e1dc9da5c6aa8119",
+      "enclosedCallbacksCharged": 0,
+      "time": "O(T_reload + C_decode_primary); requires the same codec after decoding and validates the existing primary table through DecodeWrapper.",
+      "auxiliarySpaceAndTemporaryDisk": "Original encoded reload plus decoder decoded/intermediate arrays; no extra copy of decoded return.",
+      "assumptionsAndExternalCosts": "Original arrays are fully admitted by existing parent before this helper. Caller retains borrowed parent/source lease. Existing synchronous codecs/parser have no internal token checks; parent admission cancellation/retirement policy unchanged. Reload callbacks may throw exact original marked errors; no normalization here.",
+      "reviewGroup": "wrapper-runtime-costs"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystem.cs",
+      "declaration": "private static byte[] DecodeNestedPakCompanion(",
+      "startLine": 366,
+      "bodyStartLine": 367,
+      "endLine": 370,
+      "declarationLFsha256": "fd27d06b34597a0088ab348a99717615374d8b7a851f2f8658ffc4b280afafbb",
+      "bodyLFsha256": "29ba19ec87d54e259f48dd25817ddeffbb9e935bc44bdb38a6288a5244ebd413",
+      "callableLFsha256": "c8aff4fcf47ca4e946cde2041542913919d75e6fc2fa388d9e683d776a041149",
+      "enclosedCallbacksCharged": 0,
+      "time": "RawNone O(1); Deflate/LZSS O(existing codec cost), with full encoded extent read by existing stream Deflate implementation.",
+      "auxiliarySpaceAndTemporaryDisk": "RawNone returns original array; wrapped result/intermediate arrays use existing decoder space. Borrowed PakArchiveData view is constant metadata (memory-backed).",
+      "assumptionsAndExternalCosts": "Original arrays are fully admitted by existing parent before this helper. Caller retains borrowed parent/source lease. Existing synchronous codecs/parser have no internal token checks; parent admission cancellation/retirement policy unchanged. Reload callbacks may throw exact original marked errors; no normalization here.",
+      "reviewGroup": "wrapper-runtime-costs"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs",
+      "callable": "WeakCoordinatesReloadFromOriginalParentAndKeepIndependentMembers",
+      "declarationLine": 23,
+      "endLine": 57,
+      "sourceSha256": "a7b9434fd437d5791cefac8824692d2347b714ed1e007a7dc5cb007a036e7d52",
+      "lfNormalizedSourceSha256": "bd00d4206ed0f50d49a2459327501afed9b5b83a187e694291d59b0d9932f62c",
+      "declarationSha256": "fca210c9117e8cbc5ab5d569a2efb46d871d0af4cdfe7b23f5e9700f27884996",
+      "bodySha256": "98c8500e5a4916e843e52bb7c0930e0f61619071c0a9bb989932eb7863bf61e0",
+      "callableSha256": "b6ef54a1dd3d0d36f5f391545302f3b4e4d59d033762fb34a01418633aa97dad",
+      "normalization": "UTF8/LF; declaration indentation retained; body begins at outerbrace; callable excludes trailing newline.",
+      "inputVariables": "E+C encoded extents,D decoded extents,V=2 entries,H managed heap",
+      "timeBound": "O(E+C+D)+T_codec+T_IO+T_retire+T_GC",
+      "spaceBound": "O(E+C+D) fixtures/decoded buffers and requested arrays; independent cursor disk remains explicit",
+      "externalCostsAndAssumptions": "Both decoded weak arrays must collect before reads. Deterministic child+actual Buffer-parent eviction then observes two original parent reloads. Existing both read APIs and member cursor after both owners retire preserve exact bytes. Two full GC passes include whole runtime heap/finalizer costs. Second eviction reacquires currently installed child primary/companion and parent primary weak holders after first reload replaced them; exactly three extra constant-size existing reflection lookups. Both exact reload counts and byte/lifetime assertions unchanged.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 28,
+          "cost": "Charged to enclosing method: original parent reload copy/counter, immediate original member read/error or assertions; no new scheduled worker."
+        }
+      ],
+      "reviewStatus": "Unapplied test-only installed-holder correction; original43case/41pass/2fail receipt preserved; no execution of successor.",
+      "reviewGroup": "wrapped-test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs",
+      "callable": "PrimaryReloadRetainsCapturedWrapperInterpretation",
+      "declarationLine": 61,
+      "endLine": 76,
+      "sourceSha256": "a7b9434fd437d5791cefac8824692d2347b714ed1e007a7dc5cb007a036e7d52",
+      "lfNormalizedSourceSha256": "bd00d4206ed0f50d49a2459327501afed9b5b83a187e694291d59b0d9932f62c",
+      "declarationSha256": "752d5b2db4bf750a8ce8c2da59852e321cc69e920c064a97bcb58f880fee71ba",
+      "bodySha256": "d1b8eb7adcdd2aaef3f37f536846f77a7dfe2eba0cacb9eceffa9157915ba0b1",
+      "callableSha256": "23ab4e6b0841452534821d13ff8c3116cc39c521e268e3a830516b37cf898b45",
+      "normalization": "UTF8/LF; declaration indentation retained; body begins at outerbrace; callable excludes trailing newline.",
+      "inputVariables": "E+C encoded extents,D decoded extent",
+      "timeBound": "O(E+C+D)+T_codec+T_IO+T_retire",
+      "spaceBound": "O(E+C+D) fixed fixture/carrier and decoded caches",
+      "externalCostsAndAssumptions": "Original callback returns changed encoded bytes; captured Deflate interpretation rejects unrelated raw bytes without new ownership/normalization.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 65,
+          "cost": "Charged to enclosing method: original parent reload copy/counter, immediate original member read/error or assertions; no new scheduled worker."
+        },
+        {
+          "line": 72,
+          "cost": "Charged to enclosing method: original parent reload copy/counter, immediate original member read/error or assertions; no new scheduled worker."
+        }
+      ],
+      "reviewStatus": "Unapplied test-only installed-holder correction; original43case/41pass/2fail receipt preserved; no execution of successor.",
+      "reviewGroup": "wrapped-test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs",
+      "callable": "MalformedDeflateInputsDoNotPublishChild",
+      "declarationLine": 83,
+      "endLine": 93,
+      "sourceSha256": "a7b9434fd437d5791cefac8824692d2347b714ed1e007a7dc5cb007a036e7d52",
+      "lfNormalizedSourceSha256": "bd00d4206ed0f50d49a2459327501afed9b5b83a187e694291d59b0d9932f62c",
+      "declarationSha256": "5c26d112db942e4bc600d4d9781cdef9ceb99f751766fdf36909f195bf1940fb",
+      "bodySha256": "b77d615c4749dd254fa8679f33fbd6e0f698931b919e35c6eccc1b3d40eda411",
+      "callableSha256": "fed0c1fa38b36d84a08131924ed6f83b950d8a68cae306d5c74b9a4f2697fd07",
+      "normalization": "UTF8/LF; declaration indentation retained; body begins at outerbrace; callable excludes trailing newline.",
+      "inputVariables": "E+C tiny encoded extents; invalid64bytes",
+      "timeBound": "O(E+C+D)+T_codec+T_IO+T_retire",
+      "spaceBound": "O(E+C+D) fixture/carrier and existing decoder buffers",
+      "externalCostsAndAssumptions": "Malformed primary and reserved Deflate-block companion are null cases; no stricter LZSS integrity policy.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Unapplied test-only installed-holder correction; original43case/41pass/2fail receipt preserved; no execution of successor.",
+      "reviewGroup": "wrapped-test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs",
+      "callable": "CreateParent",
+      "declarationLine": 101,
+      "endLine": 120,
+      "sourceSha256": "a7b9434fd437d5791cefac8824692d2347b714ed1e007a7dc5cb007a036e7d52",
+      "lfNormalizedSourceSha256": "bd00d4206ed0f50d49a2459327501afed9b5b83a187e694291d59b0d9932f62c",
+      "declarationSha256": "a07965a938d4a7536dc846a1a963a4d87a0fdfd75b75f71da0f76d874edfd2dd",
+      "bodySha256": "750642d0b4d6def01d535db5d8ff015e571c2a29a3a9beeab2e91c2ab00411d0",
+      "callableSha256": "35bfb662c9626020cff9e085a16f4688d4b7aad072356431da299ef92c0a81b3",
+      "normalization": "UTF8/LF; declaration indentation retained; body begins at outerbrace; callable excludes trailing newline.",
+      "inputVariables": "E+C encoded carrier bytes,V=2descriptors",
+      "timeBound": "O(E+C) at construction and each actual reload callback",
+      "spaceBound": "O(E+C+V) carrier and original encoded arrays",
+      "externalCostsAndAssumptions": "Reload copies the same borrowed original encoded arrays into existing carrier and invokes synchronous observer; no decoded child coordinate array is captured.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 113,
+          "cost": "Charged to enclosing method: original parent reload copy/counter, immediate original member read/error or assertions; no new scheduled worker."
+        }
+      ],
+      "reviewStatus": "Unapplied test-only installed-holder correction; original43case/41pass/2fail receipt preserved; no execution of successor.",
+      "reviewGroup": "wrapped-test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs",
+      "callable": "GetWeakBuffer",
+      "declarationLine": 126,
+      "endLine": 130,
+      "sourceSha256": "a7b9434fd437d5791cefac8824692d2347b714ed1e007a7dc5cb007a036e7d52",
+      "lfNormalizedSourceSha256": "bd00d4206ed0f50d49a2459327501afed9b5b83a187e694291d59b0d9932f62c",
+      "declarationSha256": "c69b20d66d40782282312ae0e736d3c7e5321fc156f0a01b7c4a21c5e503942b",
+      "bodySha256": "de86b482181fba4cc848ad5db62d254e30c9e9cbf0380a88ab5c9c4fdb63dc3e",
+      "callableSha256": "3e1fc182fc0f573094affeeb9fd14549e955a8c9cbe34e1dfc0d74d3e810dceb",
+      "normalization": "UTF8/LF; declaration indentation retained; body begins at outerbrace; callable excludes trailing newline.",
+      "inputVariables": "Fixed existing field lookup",
+      "timeBound": "O(1) relative to fixture input size",
+      "spaceBound": "O(1) weak-reference/assertion state",
+      "externalCostsAndAssumptions": "Existing reflection pattern returns only the weak holder, never a strong decoded target.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Unapplied test-only installed-holder correction; original43case/41pass/2fail receipt preserved; no execution of successor.",
+      "reviewGroup": "wrapped-test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs",
+      "callable": "CollectUnreferencedCoordinates",
+      "declarationLine": 133,
+      "endLine": 140,
+      "sourceSha256": "a7b9434fd437d5791cefac8824692d2347b714ed1e007a7dc5cb007a036e7d52",
+      "lfNormalizedSourceSha256": "bd00d4206ed0f50d49a2459327501afed9b5b83a187e694291d59b0d9932f62c",
+      "declarationSha256": "b689f929da5e66921527a55e4dca565884081eb61f5e394c103f352752bab443",
+      "bodySha256": "fd7a6516afbeaa1c2493b082ef3d3f3111f51d5f5d09ff2e395c2d80b73e1032",
+      "callableSha256": "f697b670ddfa17ccfe23baff81b2ff5ae7c0f473def6d2313204db15426e17e9",
+      "normalization": "UTF8/LF; declaration indentation retained; body begins at outerbrace; callable excludes trailing newline.",
+      "inputVariables": "H managed heap and finalizer queue",
+      "timeBound": "O(H)+T_finalizers per collection; runtime-specific scan/compaction",
+      "spaceBound": "External runtime GC auxiliary state; no explicit payload array",
+      "externalCostsAndAssumptions": "Two forced full collections plus pending finalizers. Global managed heap/finalizer work is NOT bounded by fixture size; existing physical wrapper policy/S1215 rationale applies only to ownership proof.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Unapplied test-only installed-holder correction; original43case/41pass/2fail receipt preserved; no execution of successor.",
+      "reviewGroup": "wrapped-test-costs-successor"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs",
+      "callable": "AssertBothReadApisAsync",
+      "declarationLine": 148,
+      "endLine": 157,
+      "sourceSha256": "a7b9434fd437d5791cefac8824692d2347b714ed1e007a7dc5cb007a036e7d52",
+      "lfNormalizedSourceSha256": "bd00d4206ed0f50d49a2459327501afed9b5b83a187e694291d59b0d9932f62c",
+      "declarationSha256": "c5923242bb47fba70d00c8a819881dcd86726c0380a91fb75f3d26a02159ef0b",
+      "bodySha256": "b7ad38344fa935178d01c8ae6284988d4999cd3b0e99b36484937ab41438e926",
+      "callableSha256": "d86ab86a8098cea643dcabd779b7614a0c5c3e8230c86c327b9d4a4e9e32ba78",
+      "normalization": "UTF8/LF; declaration indentation retained; body begins at outerbrace; callable excludes trailing newline.",
+      "inputVariables": "S requested member bytes",
+      "timeBound": "O(S)+T_IO+T_retire",
+      "spaceBound": "O(S) requested arrays plus independent member snapshot disk",
+      "externalCostsAndAssumptions": "Actual ReadEntry array API retained; independent OpenRead cursor, async exact reads and EOF use test token. Existing source/decoder/storage costs remain explicit.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Unapplied test-only installed-holder correction; original43case/41pass/2fail receipt preserved; no execution of successor.",
+      "reviewGroup": "wrapped-test-costs-successor"
+    }
+  ],
+  "reviewGroups": [
+    {
+      "group": "runtime-costs",
+      "review": {
+        "path": "TestOutput/nmt-nested-pak-staging-20261015/draft/runtime-costs.json",
+        "sha256": "451d478fdd1a6da19870f9213d9bd10cd563d5e5300832a91dcf110966188fff"
+      },
+      "sourceReview": {
+        "schemaVersion": 1,
+        "status": "source-only unapplied unbuilt review; no runtime qualification",
+        "hashDefinition": "Physical SHA256 binds exact bytes. Declaration/body/callable hashes encode UTF8 after LF normalization; declaration starts at indentation and body ends at closing brace, excluding trailing newline. Enclosed callbacks charged to container.",
+        "variables": {
+          "P": "Complete encoded raw primary byte extent under original int-size admission.",
+          "C": "Selected companion byte extent, or zero if absent.",
+          "B": "64KiB capture/parser window, constant-count windows.",
+          "M": "Requested stored member extent under original array/range admission.",
+          "C_pak": "Unchanged raw PakArchive detection/table walking/name parsing costs; repeated sentinel/backward table walks are not assumed simply linear in primary size.",
+          "M_catalog": "Existing returned catalog/name storage.",
+          "C_decode": "Unchanged requested member decoder cost.",
+          "M_decode": "Unchanged codec scratch space.",
+          "I_parent": "Original exact-occurrence parent.OpenRead and optional path-index construction.",
+          "R": "Existing ordered cursor/snapshot/source retirement, including OS cleanup callbacks.",
+          "R_member": "Existing independent member snapshot retirement."
+        },
+        "sources": [
+          {
+            "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs",
+            "baselineSha256": "39257e5835c913f43c0a9145b758e053e570b94252c09ead4c5caa9a5327b24f",
+            "candidateSha256": "5b52df4436693526f50dee15b7802d4d7372df41e251bed76d12dce991f75359",
+            "candidateBytes": 14041
+          },
+          {
+            "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+            "baselineSha256": "03701d9a1f2ee1e5cacc2afed8a8a8b58bd376239a4d4d05ee5407bf516ad5d7",
+            "candidateSha256": "15d59133370db42c0fd9893416380863dad6fee9a7e3eaf6cada1b8ac54bba0d",
+            "candidateBytes": 23063
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs",
+            "baselineSha256": null,
+            "candidateSha256": "b7a154778bd852903ebdb3eb3258f76410aa880306820171648a3ad30adbb45f",
+            "candidateBytes": 21001
+          }
+        ],
+        "scopeLimits": [
+          "No broad source census; unchanged PKR/PRE/SDAT opener/detector/cleanup bodies are outside changed scope.",
+          "Wrapper fallback retains complete arrays; no wrapper streaming claim.",
+          "One lazy parent path index may be created at first companion lookup; ordinary dictionary lookup assumptions apply.",
+          "Managed catalog storage and temporary capture disk scale with admitted input; fixed copy buffers do not bound total disk."
+        ]
+      },
+      "callableCount": 7
+    },
+    {
+      "group": "test-costs-successor",
+      "review": {
+        "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/successor-v3/test-costs-successor.json",
+        "sha256": "507be3a2113e05c2bbb5341233cdd5c6631c8b92af74d5ea8755aa733f81f745"
+      },
+      "sourceReview": {
+        "schemaVersion": 1,
+        "title": "Nested raw PAK/PAB captured input: scoped new behavioral test callable costs",
+        "status": "Unapplied successor-v3 for combined real wrapper repair. Same17cases/15callables; v2legacy-oracle draft remains unapplied and is not the chosen acceptance behavior.",
+        "sources": {
+          "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs": "4612e00bd28b35788c5a5f81ed15feb69fc155a3d6ccbc3781fb0a73977a0fc3"
+        },
+        "callableCount": 15,
+        "testMethodCount": 10,
+        "authoredCases": 17,
+        "helperCallableCount": 5,
+        "variables": {
+          "T_IO": "Original/captured stream and temporary snapshot filesystem costs, including OS/cache latency.",
+          "T_parse": "Existing raw PAK metadata detector/parser; indexed extent/cache costs remain actual implementation concerns.",
+          "T_codec": "Existing compressed-wrapper fallback external decode cost; not newly bounded here.",
+          "T_retire": "Original cursor and ordered MediaInputOwner cleanup/retry; external failures may recur.",
+          "T_cancel": "Actual cancellation callbacks/task completion, with no wall-clock guarantee."
+        },
+        "assumptions": [
+          "Existing PakRetainedArchiveFixture, NestedJar.StreamingParent and NestedPkrCapturedInputStream are unchanged reused fixtures. No new helper file or production seam.",
+          "Largest data fixture is160KiB+19; source fragments4093bytes and rejects requests above64KiB. Snapshot disk and requested ReadEntry arrays remain explicit costs.",
+          "Tests target public parent.TryOpenNested; internal old byte-buffer dispatch is only the independent existing catalog/byte oracle. Compressed and malformed fallback uses actual Buffer parent.",
+          "No corpus, GUI, build, test execution, primary/source/pin/index changes were performed."
+        ],
+        "predecessor": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-nested-pak-staging-20261015\\draft\\test-costs.json",
+          "sha256": "4ad5bd68b8f983c6c783ddef2679109e370137ae352eb24c150d3e8f8cf49b0a"
+        },
+        "successorAttestation": {
+          "unchangedBodyCount": 14,
+          "unchangedBodies": [
+            {
+              "callable": "ExactOccurrencesPreserveFirstSameDirectoryCompanion",
+              "bodySha256": "900730385dd5ae4009d93b97c4f2c7bd087f7ae4838472dc124b86aed36adaf4"
+            },
+            {
+              "callable": "SmallCompanionDescriptorIsNotOpened",
+              "bodySha256": "65cbc1938e450f3c31716e9a1da9710bfae5f85e7c2f160711474ae2b4684249"
+            },
+            {
+              "callable": "OrdinaryCompanionOpenFailureRemainsAbsent",
+              "bodySha256": "ba09f9c1b2600b98abb8ad8085922cb5ca4e6f4704d1cdf1d07994bf4aae4320"
+            },
+            {
+              "callable": "EmptyAndMalformedCatalogsRemainNull",
+              "bodySha256": "b6cba9795c70741b4f8af3e3909c551923102228042497d43541a60b8c154bf5"
+            },
+            {
+              "callable": "CompressedWrappersReadDecodedRanges",
+              "bodySha256": "4b1e028a3faf0d95feab5ed370222915914235b60d9465edb368828a9bd3e3c4"
+            },
+            {
+              "callable": "PreCanceledAdmissionDoesNotOpenInputs",
+              "bodySha256": "8476419581fa7b4f07964571542a1ddf73a488aad8cab21f0b29346b600b6413"
+            },
+            {
+              "callable": "CompanionCancellationRetiresOrRetainsExactInput",
+              "bodySha256": "4b62ef49005fc2dbfefb6d51428c303a87c8cdb5d53bfd8ab8b7de7d621723ba"
+            },
+            {
+              "callable": "CompanionReadAndCloseFailurePreserveOriginalAndRetry",
+              "bodySha256": "d0bc4b8326834d0b29edc34eaa7d2eb5dc4dcf6cb309159263e0a048aa03cee6"
+            },
+            {
+              "callable": "CompletedCompanionCloseFailureBlocksPublicationWithoutRetry",
+              "bodySha256": "f4ae3f3ebb648ec5b91c12403c0c9019ab0b90f9a3b90e5edd7d09cd71515a5b"
+            },
+            {
+              "callable": "Entry",
+              "bodySha256": "102fc4cb9e3d6c36d549f6f8cff4e3d230177ad56eab79828572770f578e7afb"
+            },
+            {
+              "callable": "Companion",
+              "bodySha256": "abb23d42eb5966d3815bb1e321fccbc6821a709aacd10ca8cae3b696cc5dc3c5"
+            },
+            {
+              "callable": "BufferedParent",
+              "bodySha256": "5166537879c4344c43ae6385764e6fd83ecb685fd43f2343d5cf6bb2554dfa6a"
+            },
+            {
+              "callable": "AssertCaptured",
+              "bodySha256": "9e5750fae6e8baf03032a45cd74ab1a06839b360fe9380f7f6628dcf1bd08ab9"
+            },
+            {
+              "callable": "RetireFailureAsync",
+              "bodySha256": "b4d794b4059575dce6571a4eb8fbeebb812235c834370b4012951497d041e755"
+            }
+          ],
+          "changedBodies": [
+            {
+              "callable": "RawLayoutsPreserveCatalogBytesAndIndependentMembers",
+              "oldBodySha256": "a98ad7b9c4f31496219269151d57cefa818aec82b35feef7bf28693526d7568e",
+              "newBodySha256": "cb7718e0ae5d0e576ed3e36ca89df1e2f28b05d34e1e47a859931cf6b36ac334"
+            }
+          ],
+          "renamedDeclaration": "CompressedWrappersKeepExistingFallback -> CompressedWrappersReadDecodedRanges",
+          "productionPrerequisite": "Separately reviewed real wrapper coordinate repair in ArchiveFileSystem.cs; this test-only draft does not alter production."
+        }
+      },
+      "callableCount": 15
+    },
+    {
+      "group": "wrapper-runtime-costs",
+      "review": {
+        "path": "TestOutput/nmt-nested-pak-staging-20261015/draft/wrapper-runtime-costs.json",
+        "sha256": "8a2c63b9955cb51dd32d7378486b1e67735912ca0e75dc5f98a6adfe76e2a41b"
+      },
+      "sourceReview": {
+        "status": "unapplied-unbuilt source-only repair",
+        "sourceSha256": "cd63f0aef9e27662568d607243f0abca71e60d62d2fcd86f97513a579347622e",
+        "lfSourceSha256": "ff2c7c9ea41fb429046540b31285d709793f57bda3bcad476732964e94c83696",
+        "baselineSha256": "dc2f27cafe386d89c2acbb0b2ab1f727c061c562ea062e4bfe371e4b8990d529",
+        "hashDefinition": "UTF8 after LF normalization; indented declaration through final closing brace, XML/attributes/trailing newline excluded. Callbacks charged to containing callable.",
+        "variables": {
+          "E_primary/E_companion": "Original encoded arrays from exact parent occurrences.",
+          "D_primary/D_companion": "Complete decoded coordinate arrays, retained only weakly after factory returns.",
+          "C_decode_primary/C_decode_companion": "Existing Deflate/LZSS/raw decoder work, including expansion/intermediate allocations.",
+          "C_catalog/M_catalog": "Existing unchanged PakArchive table/sentinel/name algorithms and returned catalog storage.",
+          "B": "Fixed parser/window storage.",
+          "T_reload": "Exact original parent byte-array callback and its error/retirement work.",
+          "P_identity": "Nested display/name characters."
+        },
+        "deliberateRepairs": [
+          "Catalog, member ReadEntry/OpenRead and weak reload now use the same decoded coordinates.",
+          "Malformed Deflate companion rejects nested admission (null) instead of storing encoded bytes with decoded offsets.",
+          "Primary reload must retain captured codec; source format substitution rejects rather than silently reinterpreting original catalog."
+        ],
+        "remainingLimits": [
+          "Complete encoded/decoded wrapper arrays remain; no whole-wrapper streaming claim.",
+          "LZSS companion DecodeToEnd remains permissive with no invented integrity validation.",
+          "No new cancellation API or inside-codec latency promise.",
+          "Borrowed-parent/source-lifetime contract unchanged; no new source owner."
+        ]
+      },
+      "callableCount": 4
+    },
+    {
+      "group": "wrapped-test-costs-successor",
+      "review": {
+        "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/test-successor/wrapped-test-costs-successor.json",
+        "sha256": "94f496ce42d58f5b18856747314ff1fbb88bbc72835b43da7bbd9311a5b7c289"
+      },
+      "sourceReview": {
+        "schemaVersion": 1,
+        "status": "Unapplied test-only successor reacquires installed weak holders for second eviction; production unchanged.",
+        "title": "Nested wrapped PAK coordinate repair: complementary behavioral test callable costs",
+        "sources": {
+          "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs": "a7b9434fd437d5791cefac8824692d2347b714ed1e007a7dc5cb007a036e7d52"
+        },
+        "callableCount": 7,
+        "testMethodCount": 3,
+        "authoredCases": 5,
+        "helperCallableCount": 4,
+        "scope": "All7authored methods in this new test file; existing fixtures/production referenced rather than newly reviewed.",
+        "externalCosts": {
+          "T_codec": "Existing complete Deflate/LZSS wrapper decoders and encoded/decoded arrays.",
+          "T_IO": "Existing independent snapshot and stream costs.",
+          "T_retire": "Existing input/source cleanup and possible failure; no hard latency bound.",
+          "T_GC": "Whole managed heap scans/compaction plus arbitrary pending finalizers; not fixture bounded.",
+          "T_finalizers": "Pending-finalizer completion; no wall-clock guarantee."
+        },
+        "predecessor": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-nested-pak-staging-20261015\\draft\\wrapped-test-costs.json",
+          "sha256": "22292959e492933663f07e7a0d820ca0e0ace033d1ceb0dc9aa8a71f253f42d6"
+        },
+        "unchangedBodyAttestation": {
+          "unchangedBodies": [
+            {
+              "callable": "PrimaryReloadRetainsCapturedWrapperInterpretation",
+              "bodySha256": "d1b8eb7adcdd2aaef3f37f536846f77a7dfe2eba0cacb9eceffa9157915ba0b1"
+            },
+            {
+              "callable": "MalformedDeflateInputsDoNotPublishChild",
+              "bodySha256": "b77d615c4749dd254fa8679f33fbd6e0f698931b919e35c6eccc1b3d40eda411"
+            },
+            {
+              "callable": "CreateParent",
+              "bodySha256": "750642d0b4d6def01d535db5d8ff015e571c2a29a3a9beeab2e91c2ab00411d0"
+            },
+            {
+              "callable": "GetWeakBuffer",
+              "bodySha256": "de86b482181fba4cc848ad5db62d254e30c9e9cbf0380a88ab5c9c4fdb63dc3e"
+            },
+            {
+              "callable": "CollectUnreferencedCoordinates",
+              "bodySha256": "fd7a6516afbeaa1c2493b082ef3d3f3111f51d5f5d09ff2e395c2d80b73e1032"
+            },
+            {
+              "callable": "AssertBothReadApisAsync",
+              "bodySha256": "b7ad38344fa935178d01c8ae6284988d4999cd3b0e99b36484937ab41438e926"
+            }
+          ],
+          "changedBodies": [
+            {
+              "callable": "WeakCoordinatesReloadFromOriginalParentAndKeepIndependentMembers",
+              "oldBodySha256": "bf2b3d432599ed6b49a2a454ff122e87c5a02ef44dde018325eeab26fc0bc707",
+              "newBodySha256": "98c8500e5a4916e843e52bb7c0930e0f61619071c0a9bb989932eb7863bf61e0"
+            }
+          ],
+          "unchangedBodyCount": 6
+        }
+      },
+      "callableCount": 7
+    }
+  ],
+  "sourceManifest": {
+    "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/test-successor/consumer-source.json",
+    "sha256": "d52aa46befd5eba27640e0ede46a3764c4ebcede2a8f8dffcd13d9819bc81cca"
+  },
+  "postBuildReview": {
+    "path": "TestOutput/nmt-nested-pak-staging-20261015/consumer/combined-repair/post-build-review.json",
+    "sha256": "a7c055d135d1fa3b37425ee713623bed7dfebc01f3694fca7473420354741f1e"
+  },
+  "validationRecord": "docs/validation/nmt-nested-pak-staging-20261015.json"
+}

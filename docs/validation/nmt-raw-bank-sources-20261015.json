@@ -1,0 +1,120 @@
+{
+  "nmtBase": "5f03da8667691df9c1909283c75d2e44e2c63f91",
+  "sharedCommit": "64f53d2899038013e26813211ba0d38ee2b8768c",
+  "source": {
+    "src/NeversoftMultitool/Core/Formats/Audio/VabExtractor.cs": "3dc1e489afddfbd8289632d21a94693ae326245efe862d2f355b15c3b71a744a",
+    "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "e211affe3a5ddd2aa4c33ca7ef5010449877f5bcf556d5872cf04eefbd21d60d",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "caeee8e283b8d367a92efd13f1d4088be5c5424c8fd42eeb6cbf8e2bf4d859de",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VabSourceInputTests.cs": "690edd73795456415d352ccbaa8ce855b6ccdfafa9cf3d5d01632ca2c3e83212",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VabOversizedArchiveTestSource.cs": "9d45371c490292edb91e7e533f47a8e946ca4718d18e21eed350c50b48a1c8e7",
+    "src/NeversoftMultitool/Core/Formats/Audio/KatExtractor.cs": "efc445719f51f356d9cb96396d7219f87a3f464ae1afb2e4a1fc3d06a3fc91a4",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "abfa100f64f2bb47c35b89f9080768400749a21699a67661c19d027af1ef50a0",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/KatSourceInputTests.cs": "666488bd5e77cbc752ccc2d95fa1333a7805a76fa0787f625e7be0ddde0c5aa3",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/N64AudioGuiSourceContractTests.cs": "8eab7ed7185a9bee4b297abacb39588294a9e05c2eb60da215b57ebab854dcfd"
+  },
+  "locks": {
+    "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+    "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+    "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+    "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+  },
+  "qualification": {
+    "combined-portable": {
+      "name": "combined-portable",
+      "finishedUtc": "2026-10-15T05:11:52.0763336+00:00",
+      "startedUtc": "2026-10-15T05:05:08.5830186+00:00",
+      "exitCode": 0,
+      "warnings": 921,
+      "errors": 0,
+      "scopedDiagnostics": 0
+    },
+    "qualified-tests-build": {
+      "name": "qualified-tests-build",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T05:14:57.1835391+00:00",
+      "startedUtc": "2026-10-15T05:13:09.7899125+00:00",
+      "warnings": 614,
+      "errors": 0,
+      "scopedDiagnostics": 0
+    },
+    "qualified-tests": {
+      "name": "qualified-tests",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T05:15:01.5855345+00:00",
+      "startedUtc": "2026-10-15T05:14:58.3466664+00:00"
+    },
+    "combined-windows": {
+      "name": "combined-windows",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T05:27:54.9951984+00:00",
+      "startedUtc": "2026-10-15T05:15:02.0968076+00:00",
+      "warnings": 308,
+      "errors": 0,
+      "scopedDiagnostics": 0
+    }
+  },
+  "tests": {
+    "tests": 124,
+    "passed": 124,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792041300287,
+    "stop": 1792041301163
+  },
+  "newBankCases": 35,
+  "newVabCases": 13,
+  "newKatCases": 22,
+  "initialCombinedTests": {
+    "passed": 123,
+    "failed": 1,
+    "failure": "N64 child-publication source-contract literal expected former guard. Successor retains cancellation/disposal/row checks and adds exact-source/lease/marked-retirement ordering."
+  },
+  "interruptedTestsOnlySuccessor": "Initial VAB test-style successor lost its execution handle without terminal receipt; not counted as passed. Superseded by the combined source-qualified chain.",
+  "builtPayloads": {
+    "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": "ed438cc3123678792142750ffe52af62cc6ff7ace57af4e5b4bd40abceb06d26",
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": "f2d4974b42b7d2630e490fabd72f917d0c5e74ff6818a070dfa994c7aef212f2",
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll": "a8632b63a27b25b5e93f0427c877963609eb60712e4d3f72961436a2327749bf"
+  },
+  "locksAndInheritedIndexUnchanged": true,
+  "dependencyOutputsReused": {
+    "sharedExactPin": "64f53d2899038013e26813211ba0d38ee2b8768c",
+    "windowsBuildProjectReferences": false,
+    "testsOnlySuccessorBuildProjectReferences": false,
+    "cleanRecursive": false
+  },
+  "behavior": [
+    "Raw VAB metadata, batch and selected-sample source routes use existing Shared seekable snapshot with complete original capture/close before decoding/output.",
+    "Raw KAT metadata and selected samples use the same snapshot and original stream grammar; existing source/prepared KAT batch bodies are unchanged.",
+    "Source generations, original source leases and marked failed cursor/snapshot retirement survive canceled/stale lazy-child metadata until ordered reset/shutdown retries.",
+    "Raw bank parent previews return before input reads or output-directory admission; resolved cue/sample paths and explicit operation Payload/physical compatibility remain.",
+    "Original sample identities, names, VAB default/Auto/override rates, KAT encodings, malformed-input contracts and successful outputs remain."
+  ],
+  "limits": [
+    "The parent preview/GUI ownership assertions are structural source checks, not native runtime fault injection.",
+    "Per-sample encoded/decoded PCM arrays and resolved cue-sheet byte paths remain; this is not complete streaming PCM extraction.",
+    "Sources inheriting base OpenRead can retain their existing ReadBytes fallback; bounded capture applies to real cursor-backed sources.",
+    "No decoder-equation change, engine/audio fidelity, native playback, desktop or GPU acceptance.",
+    "Existing analyzer/advisory-feed warnings remain debt; no clean recursive, publish, Linux or macOS acceptance.",
+    "Named hashes do not freeze the entire inherited dirty compilation closure."
+  ],
+  "evidencePacket": "TestOutput/nmt-vab-source-20261014",
+  "winuiReview": {
+    "skill": "winui-code-review",
+    "afterWindowsBuild": true,
+    "issues": [],
+    "scope": [
+      "Original source lease captured before worker and held through publication.",
+      "Marked cursor/snapshot cleanup retained before canceled/stale row suppression and before source release.",
+      "Reset drains child tasks before retrying marked owners and root sources.",
+      "Cue fallback, sample identity, rates and shared operation delegation retained.",
+      "No new UI blocking, XAML/binding/styling behavior."
+    ],
+    "limits": [
+      "Code review and portable/source checks; no actual GUI/runtime fault injection."
+    ]
+  },
+  "nmtCommit": "661496ed0f1e95b280497aca96767a327484dec7"
+}

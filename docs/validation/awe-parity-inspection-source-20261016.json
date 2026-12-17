@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T16:26:00.292367+00:00",
+  "component": "AWE parity startup, Levels story/export and model-inspection source cleanup",
+  "programScope": "Existing M1-M6, original requirements and TB1-TB6 remain active; scoped implementation and consumer integration only.",
+  "aweSource": "95557dfca322cfed8e1f236e5a72d5cb087183a2",
+  "branch": "migration/foundation-pin",
+  "sharedPin": "f7cf9323659067e8782ab9fa55faae29867d0935",
+  "sharedRuntimeChanged": false,
+  "packet": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-remaining-source-scopes-20261016",
+  "implementation": [
+    "Existing RetainedAsyncDisposal owns Models/Levels parity-startup leases, story metadata and selected-level export through their original operation and final presentation.",
+    "Existing ModelExportInputOwner captures actual ModelInfoResult reader/cache handles before metadata presentation; reader then cache retire before original source.",
+    "Setup, cancellation, selection and status guards remain; failed cleanup stays reachable for explicit retry without replay.",
+    "Late source cleanup failure marks only the current inspection selection Failed. Processing/presentation and cleanup failures remain independently observable.",
+    "No new ownership framework, operation, UI destination, package or submodule update."
+  ],
+  "testSummary": {
+    "tests": 36,
+    "passed": 36,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792167652824,
+    "stop": 1792167656207
+  },
+  "testCohorts": {
+    "AweMultitool.Tests.Core.Operations.ModelSourceExportInputOwnerTests": 8,
+    "AweMultitool.Tests.Core.Operations.ModelExportInputOwnerTests": 8,
+    "AweMultitool.Tests.Core.Operations.LevelExportOperationTests": 20
+  },
+  "newCases": 3,
+  "newCaseScope": "Actual registered ASE inspection operation with presentation success/cancellation and independent reader/cache cleanup failures; not direct GUI automation.",
+  "builds": [
+    {
+      "startedUtc": "2026-10-16T16:16:35.9700093+00:00",
+      "exitCode": 0,
+      "phase": "tests",
+      "finishedUtc": "2026-10-16T16:18:29.6514428+00:00",
+      "warnings": 15,
+      "errors": 0,
+      "log": "awe-tests-build-v1.log.gz"
+    },
+    {
+      "startedUtc": "2026-10-16T16:18:29.8808306+00:00",
+      "exitCode": 0,
+      "phase": "windows",
+      "finishedUtc": "2026-10-16T16:20:47.0973508+00:00",
+      "warnings": 47,
+      "errors": 0,
+      "log": "awe-windows-build-v1.log.gz"
+    },
+    {
+      "finishedUtc": "2026-10-16T16:24:16.6233455+00:00",
+      "exitCode": 0,
+      "phase": "windows-application-only",
+      "startedUtc": "2026-10-16T16:22:46.3094194+00:00",
+      "warnings": 40,
+      "errors": 0,
+      "log": "awe-windows-build-v2.log.gz"
+    }
+  ],
+  "diagnostics": {
+    "initialWindowsIntroduced": [
+      "S1163",
+      "CA2219"
+    ],
+    "repair": "Report late cleanup through the existing failure callback; outer operation rethrows after finally.",
+    "finalAddedLineFindings": [],
+    "testRepeat": "36 affected cases executed once; final change affects GUI-only failure publication and was rebuilt in the actual Windows application.",
+    "debt": "Incremental graph warning counts do not establish repository-wide diagnostic closure."
+  },
+  "sourceEvidence": {
+    "finalManifest": "source-v2.json",
+    "initialAndProtectedManifest": "source-v1.json",
+    "sourcePdbBindings": 9,
+    "deploymentFiles": 2,
+    "correspondence": "source-correspondence.json",
+    "callableReview": "callable-review.json"
+  },
+  "preserved": [
+    "Exact clean Shared pin f7cf9323 and application tracked lock/dependency files.",
+    "Inherited canonical Shared dirty files, index and peer mailbox section.",
+    "Paused BMT S0b/D1 drafts and all other consumer pins."
+  ],
+  "acceptanceOpen": [
+    "Actual native parity/stories/export/inspection source-replacement, close and failed-cleanup retry interaction; GUI remains stopped after owner Escape.",
+    "Shared NativeScenePresenter rejected pre-adoption cleanup gap is identified but not edited or claimed by this checkpoint.",
+    "Richer rendering/animation/conversion fidelity, complete callable/analyzer/duplication coverage, licensing, clean recursive platform builds/publishes and release readiness."
+  ],
+  "logs": [
+    {
+      "file": "awe-tests-build-v1.log.gz",
+      "rawBytes": 8876,
+      "gzipBytes": 808,
+      "rawSha256": "4e04923918a70e1213a6dc95574da011052ae7809bed9c633406dd1e75f3c27c"
+    },
+    {
+      "file": "awe-windows-build-v1.log.gz",
+      "rawBytes": 30766,
+      "gzipBytes": 1613,
+      "rawSha256": "77227459f1d536d25976d8f05650badd87b756ddac73349450b348f9e73d1a76"
+    },
+    {
+      "file": "awe-windows-build-v2.log.gz",
+      "rawBytes": 21937,
+      "gzipBytes": 850,
+      "rawSha256": "180f80678717e5e73a6233f057f0099e4d2dcc9d7bb872b317e1ed2384611025"
+    },
+    {
+      "file": "awe-tests-v1.log.gz",
+      "rawBytes": 370,
+      "gzipBytes": 252,
+      "rawSha256": "7e3de14b6f8098271697d271cb5b8ae833c840ec901cb8829a39380b6de0aa4f"
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "component": "NMT bounded archive video discovery",
+  "date": "2026-10-11",
+  "requirements": [
+    "M3",
+    "bounded asset reads",
+    "source cancellation and ownership"
+  ],
+  "source": {
+    "commit": "4ca18569852dd849eeca7bf10f554f43aad16aa0",
+    "sharedPin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Video/ArchiveVideoAdmission.cs",
+        "sha256": "435eaac646781c3fcf060b5c9da32ad0ca4065a72266a433319d6ab99a6e4067"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTabOperations.cs",
+        "sha256": "970cfb027897b76de7cd25fa9b77e79b39df21fad90e0a6bdcc9a1e0fcc9aa69"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+        "sha256": "cbe1ef0e013b65d28a36264fbb3ff3817b1ce21e2cc0c0ab91d3277509573369"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTabPreviewController.cs",
+        "sha256": "4c61099ba24faef17373d20c0146682b9bd5003232b08b296dd3be276d51fb99"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/ArchiveVideoAdmissionTests.cs",
+        "sha256": "72e851ac0e9d310d1ab824e0cfa39bff35dff31e99072293dd9fa0bfc7da7b24"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/ArchiveVideoAdmissionSource.cs",
+        "sha256": "279d4972ea41549692cfbf2f67a3fcc046646fd9642e2de1ed22a76df5efb16b"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/ArchiveVideoAdmissionStream.cs",
+        "sha256": "4eecf7298131bea3c8307b3d2d47e075dadab021dc6f04914831bd5cf2b52c1f"
+      }
+    ],
+    "builtInputsMatchCommittedContent": true,
+    "consumerArtifacts": [
+      {
+        "phase": "portable",
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "bytes": 32133120,
+        "sha256": "3eadae7945cab5ac1eb10f4c42a7cd8fe8c84733457b86deb201369d1fc85e82"
+      },
+      {
+        "phase": "tests",
+        "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "bytes": 10613248,
+        "sha256": "6531e83c4b5520a1d6c8d4570db8a094f8334c2e02e125e3bbea4a6da5bc8c19"
+      },
+      {
+        "phase": "windows",
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33551872,
+        "sha256": "0d7217dd9a51443e79205324bbea34d6d33f7f4f2a15e3e7471933d79d977384"
+      }
+    ],
+    "qualifiedReferences": [
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+        "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "0e7fb7829315d8789b45fcd26e46346738ee97ff06c1cd7a6f66ca347c77a960"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+        "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "c5556c5ca759ab7c07e734656d2d8464a93bb417d3509ce6be62aac3ac1d0a2f"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "sha256": "7ec9cbbae11b7fa94b08268caa4d759239e045d7ea8d13dd01292576f5e21e99"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "0e7fb7829315d8789b45fcd26e46346738ee97ff06c1cd7a6f66ca347c77a960"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "sha256": "7ec9cbbae11b7fa94b08268caa4d759239e045d7ea8d13dd01292576f5e21e99"
+      }
+    ]
+  },
+  "implementation": "Existing NMT TGR/SMO gates classify source cursors using four/sixty bytes and actual length. Other suffixes remain name-only. Unknown/forward SMO uses Shared bounded-memory snapshot with Int32.MaxValue disk ceiling. Scan cancellation is forwarded. Failed cleanup retains ordered prerequisites before the source lease; pane shutdown drains admitted scans before preview retirement.",
+  "compatibilityRepair": "Cleanup failures now propagate with retained ownership rather than being swallowed as non-video; normal admission, names, independent jobs and CLI routes remain.",
+  "builds": {
+    "portable": {
+      "exitCode": 1,
+      "seconds": 247.3310885000392,
+      "warnings": 928,
+      "errors": 2,
+      "changedFileDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Video\\ArchiveVideoAdmissionTests.cs(233,13): error CS0815: Cannot assign void to an implicitly-typed variable [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Video\\ArchiveVideoAdmissionTests.cs(270,13): error CS0815: Cannot assign void to an implicitly-typed variable [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+      ],
+      "inputsUnchanged": true,
+      "stagingPreserved": true,
+      "readmePreserved": true,
+      "referencesUnchanged": true,
+      "logSha256": "aa2ce88167f495791c12720a86fb2ce70c65c390b8e3b5445082965d37e07a39"
+    },
+    "tests-final": {
+      "exitCode": 0,
+      "seconds": 104.50944330001948,
+      "warnings": 620,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "inputsUnchanged": true,
+      "stagingPreserved": true,
+      "readmePreserved": true,
+      "referencesUnchanged": true,
+      "logSha256": "7d68bc1b87c0220bc92cf7acb8e0cd43407f6507647753096ee9ad4fbbf9a3dc"
+    },
+    "windows-app": {
+      "exitCode": 0,
+      "seconds": 212.50397900003009,
+      "warnings": 333,
+      "errors": 0,
+      "changedFileDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(322,19): warning S4136: All 'LoadExploreFolderAsync' method overloads should be adjacent. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(141,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(136,19): warning S6966: Await CancelAsync instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(236,23): warning S6966: Await CancelAsync instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(300,28): warning S8949: Pass the 'this._conversionSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(346,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(357,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(352,29): warning S8949: Pass the 'snapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(583,21): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+      ],
+      "inputsUnchanged": true,
+      "stagingPreserved": true,
+      "readmePreserved": true,
+      "referencesUnchanged": true,
+      "logSha256": "96987dcab5b7745229b90a527c74e33267491e97be0aaacd78c5eed82b474d49"
+    }
+  },
+  "windowsDiagnosticComparison": {
+    "baselineLog": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-capabilities-20261011\\windows-app.log.gz",
+    "diagnostics": [
+      {
+        "diagnostic": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(322,19): warning S4136: All 'LoadExploreFolderAsync' method overloads should be adjacent. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "presentInPreviousBuild": true
+      },
+      {
+        "diagnostic": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(141,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "presentInPreviousBuild": true
+      },
+      {
+        "diagnostic": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(136,19): warning S6966: Await CancelAsync instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "presentInPreviousBuild": true
+      },
+      {
+        "diagnostic": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(236,23): warning S6966: Await CancelAsync instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "presentInPreviousBuild": true
+      },
+      {
+        "diagnostic": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(300,28): warning S8949: Pass the 'this._conversionSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "presentInPreviousBuild": true
+      },
+      {
+        "diagnostic": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(346,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "presentInPreviousBuild": true
+      },
+      {
+        "diagnostic": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(357,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "presentInPreviousBuild": true
+      },
+      {
+        "diagnostic": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(352,29): warning S8949: Pass the 'snapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "presentInPreviousBuild": true
+      },
+      {
+        "diagnostic": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(583,21): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "presentInPreviousBuild": true
+      }
+    ],
+    "introduced": []
+  },
+  "tests": {
+    "passed": 54,
+    "failed": 0,
+    "newCases": 20,
+    "excludedExplicit": 2,
+    "seconds": 6.939615299983416,
+    "xmlSha256": "8efd56fccf7b7bbdbd74b331ca40b355059d42b9e0567144e110fcb0b542256a",
+    "exclusion": "Unchanged real THPS4 PC TGR/SMO corpus sweeps; no codec change or repeated corpus scan.",
+    "initialRepair": "Two test-only CS0815 assignments used the void NotNull assertion overload. Corrected with typed assertions, rebuilt tests only; production unchanged."
+  },
+  "review": "Scoped WinUI lifecycle review identified concurrent shutdown race; scan completion now publishes before awaits and settles after transfer/lease release, before controller disposal. Final review after Windows compilation; no new XAML or control behavior.",
+  "preservation": {
+    "nmtIndex": true,
+    "nmtReadme": true,
+    "sharedIndex": true,
+    "sharedReadme": true,
+    "peerSuffix": true,
+    "pin": true
+  },
+  "storage": {
+    "closedLogs": [
+      {
+        "path": "TestOutput/nmt-video-discovery-20261011/portable.log.gz",
+        "originalBytes": 743786,
+        "gzipBytes": 24761,
+        "sha256": "aa2ce88167f495791c12720a86fb2ce70c65c390b8e3b5445082965d37e07a39"
+      },
+      {
+        "path": "TestOutput/nmt-video-discovery-20261011/tests-final.log.gz",
+        "originalBytes": 499703,
+        "gzipBytes": 14889,
+        "sha256": "7d68bc1b87c0220bc92cf7acb8e0cd43407f6507647753096ee9ad4fbbf9a3dc"
+      },
+      {
+        "path": "TestOutput/nmt-video-discovery-20261011/tests.log.gz",
+        "originalBytes": 721,
+        "gzipBytes": 380,
+        "sha256": "742ec321a6f75c7d609dfa90276688aa427b5cace4637136ceab434efff132a9"
+      },
+      {
+        "path": "TestOutput/nmt-video-discovery-20261011/windows-app.log.gz",
+        "originalBytes": 241757,
+        "gzipBytes": 8832,
+        "sha256": "96987dcab5b7745229b90a527c74e33267491e97be0aaacd78c5eed82b474d49"
+      }
+    ],
+    "originalBytes": 1485967,
+    "gzipBytes": 48862,
+    "payloadCopies": 0
+  },
+  "acceptance": {
+    "implementationAndAffectedConsumer": "qualified for this slice",
+    "open": [
+      "real archive GUI scan/replacement/shutdown",
+      "legacy OpenRead adapters that internally buffer",
+      "peak-memory and throughput benchmark",
+      "clean recursive builds/publishes and platform binaries",
+      "full M1-M6/TB1-TB6/fidelity/quality/licensing/release"
+    ]
+  }
+}

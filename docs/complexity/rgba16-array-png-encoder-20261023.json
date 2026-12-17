@@ -1,0 +1,157 @@
+{
+  "schema": "rgba16-array-png-complexity-v1",
+  "status": "actual-portable-component-with-static-allocation-bound",
+  "runtimeCommit": "9594ac43b3c48ae19d6a85ecfae3a5822560a2d8",
+  "variables": {
+    "W": "positive width",
+    "H": "positive height",
+    "P": "W*H",
+    "R": "8W PNG row bytes",
+    "C": "clamp(8P,1024,1048576)",
+    "N": "actual zlib bytes",
+    "K": "ceil(N/C)"
+  },
+  "callables": "WriteAsync(Rgba16Image) adds ordinary-array admission before the exact old manager fallback. EncodeRgba16Async delegates to the shared kernel; PrepareRgba16Row selects BE bytes directly from LE word pairs,Paeth stride8,then swaps the complete prior row only after filtering. Existing raw8 entry points receive only the internal rename.",
+  "fastPathRetainedScratch": "2R+1+C byte-array payload=16W+1+C,plus framing/objects/async overhead/shared CRC table and external BCL zlib workspace. Caller retains8P borrowed bytes; no complete8P Rgba64 copy or expanded source allocation.",
+  "fallbackRetainedScratch": "Every MemoryManager keeps the prior whole8P Rgba64 image and ImageSharp compressed workspace. No new manager array projection/Pin or ownership transfer.",
+  "memoryReturningApi": "Encode additionally retains existing MemoryStream capacity and ToArray output copy. Streaming preserves caller-owned output; failures may leave partial stream bytes. Publication policy is unchanged.",
+  "work": "O(8P) byte filtering/word swaps and previous-row writes,plus O(N+K) CRC/framing and external data-dependent Optimal compression/writes. PNG extent N+66+12K.",
+  "cancellationAndFailure": "Array conversion checks at most1024pixels apart,plus existing bounded CRC/output checks. Abort prevents compressor cleanup footer/IDAT writes after primary failure; original rethrow/double-fault aggregation stays. Managers complete all borrowed row reads before output as before.",
+  "widthLimit": "Two rows are width-dependent;16W can exceed the old8P full-copy payload for very short images. Removing the whole-image intermediate is not a universal memory/peak reduction claim.",
+  "namedCallerCoverage": "New row+IDAT array payload alone<=16P+1+1MiB. Existing ModelGltfImages64P+8MiB covers that contribution. RgbaDdsMipChain coverage uses its complete payload*8 plus count*65536 allowance: the per-level term also covers minimum1024-byte IDAT storage for tiny images, which the coefficient alone need not cover. No budget/MaximumPngBytes threshold changed. External zlib and concurrent process peaks are unmeasured.",
+  "actualOperationalPhaseCosts": [
+    {
+      "mode": "Build",
+      "elapsedSeconds": 46.63519699999597
+    },
+    {
+      "mode": "Bind",
+      "elapsedSeconds": 0.8227187999291345
+    },
+    {
+      "mode": "Build",
+      "elapsedSeconds": 70.84787120006513
+    },
+    {
+      "mode": "Bind",
+      "elapsedSeconds": 0.8947936000768095
+    },
+    {
+      "mode": "Tests",
+      "elapsedSeconds": 6.314349799999036
+    }
+  ],
+  "actualRaw8ComparisonRows": {
+    "PNG_COMPARISON": [
+      {
+        "pattern": "repeated",
+        "width": 513,
+        "height": 8,
+        "oldBytes": 147,
+        "newBytes": 157,
+        "oldMilliseconds": 6.517,
+        "newMilliseconds": 0.232
+      },
+      {
+        "pattern": "transparent",
+        "width": 127,
+        "height": 65,
+        "oldBytes": 853,
+        "newBytes": 844,
+        "oldMilliseconds": 0.7,
+        "newMilliseconds": 0.739
+      },
+      {
+        "pattern": "gradient2d",
+        "width": 257,
+        "height": 129,
+        "oldBytes": 1243,
+        "newBytes": 1311,
+        "oldMilliseconds": 1.979,
+        "newMilliseconds": 2.306
+      },
+      {
+        "pattern": "noise",
+        "width": 257,
+        "height": 129,
+        "oldBytes": 132894,
+        "newBytes": 132882,
+        "oldMilliseconds": 5.999,
+        "newMilliseconds": 7.238
+      },
+      {
+        "pattern": "wide-changing",
+        "width": 8193,
+        "height": 4,
+        "oldBytes": 917,
+        "newBytes": 1098,
+        "oldMilliseconds": 0.701,
+        "newMilliseconds": 0.446
+      }
+    ],
+    "RGB_PNG_COMPARISON": [
+      {
+        "pattern": "wide",
+        "width": 5463,
+        "height": 4,
+        "oldBytes": 571,
+        "newBytes": 619,
+        "oldMilliseconds": 61.595,
+        "newMilliseconds": 1.732
+      },
+      {
+        "pattern": "noise",
+        "width": 701,
+        "height": 509,
+        "oldBytes": 1071542,
+        "newBytes": 1071362,
+        "oldMilliseconds": 43.948,
+        "newMilliseconds": 42.958
+      },
+      {
+        "pattern": "gradient",
+        "width": 257,
+        "height": 129,
+        "oldBytes": 1366,
+        "newBytes": 1171,
+        "oldMilliseconds": 1.921,
+        "newMilliseconds": 2.1
+      }
+    ]
+  },
+  "comparisonScope": "No new RGBA16 size/time benchmark was added. Literal word/filter and old16 metadata/pixel comparisons discriminate encoding; existing fiveRGBA8 and threeRGB comparisons are regression observations only. No retained PNG payload files or timing threshold.",
+  "normalReturn": {
+    "allRecordedOwnersTerminalOutputClosed": true,
+    "supervisorTerminalLogsDrained": true,
+    "preflightLeaseReturnedBeforeWork": true,
+    "testLeaseReleased": true,
+    "matchingHoldRemoved": true,
+    "rootThread": 19,
+    "cleanupFailures": [],
+    "timedOut": false,
+    "killedOwnedTree": false,
+    "normalReturnedUtc": "2026-10-23T20:05:54.2097795+00:00"
+  },
+  "evidence": {
+    "source": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba16-array-encoder-20261023\\source-complete-r2.json",
+      "sha256": "f3e7c589df106460390b67160b5848e772fc65196186464db3a4df84e8ee5066"
+    },
+    "actualQualification": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba16-array-encoder-20261023\\actual-r1\\qualification.json",
+      "sha256": "5461eb2e01557f7e15e9d215695fec9615f3b2691433a1719140934b1c40b49c"
+    },
+    "independentReconciliation": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba16-array-encoder-20261023\\actual-r1-independent-reconciliation.json",
+      "sha256": "682bc9e1f3f6446a133d901d49ed369c66c126230df1785dec09a2a9e825a3eb"
+    },
+    "runtimeDelivery": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba16-array-encoder-20261023\\runtime-delivery.json",
+      "sha256": "b7ce84d507ab5be254e5e7955830ad77b144af288eb5b1356d1f41b26158f871"
+    }
+  },
+  "limits": [
+    "Allocation formulas are source-static; actual build/binding/test phase times and eight raw8 comparison observations do not measure RGBA16 throughput or process peaks.",
+    "ImageSharp3.1.12/fallback/complete-image paths and consumer pins remain; no dependency/advisory or release closure."
+  ]
+}

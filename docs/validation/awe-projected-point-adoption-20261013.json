@@ -1,0 +1,156 @@
+{
+  "scope": "AWE exact Shared projected-point adoption; no application source or lock changes",
+  "applicationCommit": "d2378f65c6b352f892e1a905ddd4ab978d4ec43f",
+  "sharedCommit": "031417f7d6739c13407820186e103a5d57fbb077",
+  "buildApplicationCommit": "60da120c37aabc4e1b657e809068afe482e74303",
+  "previousSharedCommit": "af51f8d6241dc066c89645387cc69762baa675cb",
+  "applicationSourceTree": "d73ae1d5169f6a7383f2a8a09fc6f69277742c89",
+  "applicationSourceChanged": false,
+  "dependencyLocksChanged": false,
+  "builds": [
+    {
+      "framework": "net10.0",
+      "profile": "Full",
+      "locked": true,
+      "warnings": 550,
+      "errors": 0,
+      "elapsed": "00:02:24.16",
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-projected-point-adoption-20261013\\portable-build.log",
+        "bytes": 370465,
+        "sha256": "e5d63a0da0ec4fb7c2f597490d92666767ae508ac12d5ddbdb92ef2f669b27e0",
+        "rawRetainedForProbeLineage": true
+      }
+    },
+    {
+      "framework": "net10.0-windows10.0.26100.0",
+      "profile": "Full",
+      "locked": true,
+      "warnings": 254,
+      "errors": 0,
+      "elapsed": "00:02:33.72",
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-projected-point-adoption-20261013\\windows-build.log",
+        "bytes": 180215,
+        "sha256": "02f66142e693db20cf2617fb254c7ca2b92e9a9db055cd618f1d597752bc09d4",
+        "compressed": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-projected-point-adoption-20261013\\windows-build.log.gz",
+          "bytes": 10474,
+          "sha256": "fcf776c1e9fab1a59d12c8d834d063b3b53200aa819edb568738f764d7222b47"
+        },
+        "rawRetained": false
+      }
+    }
+  ],
+  "tests": {
+    "tests": 8,
+    "passed": 8,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791922444409,
+    "stop": 1791922516629
+  },
+  "testReport": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-projected-point-adoption-20261013\\tests.json",
+    "bytes": 9339,
+    "sha256": "2b17b4659636a9d18957c8dba4c0c8b732a780458c0a346406d54a853ac0d686"
+  },
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.dll",
+      "bytes": 2351104,
+      "sha256": "9da1cae8640cefb34abfc2e3f1ef6a781ac92933c59cb14ed6803ae16c3c314b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.dll",
+      "bytes": 4710912,
+      "sha256": "997f6d875e7158527d0231727a8f8484dd7df5b44349b4b2ed1b0502fb3623c3"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "bytes": 2700800,
+      "sha256": "e32007bacf8c26dd9c589ebbb297ae60cd399b6b3b7dfbec5ecf6293cd122205"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "bytes": 1556480,
+      "sha256": "4f954a9a4c40eda73c9a7657899d8d09a0c9dd558019c7819064f3e6bf6c8c50"
+    }
+  ],
+  "source": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-projected-point-adoption-20261013\\source.json",
+    "bytes": 1438,
+    "sha256": "62137c6220dcd03d65bf0ddaeefde53fc55a635f32c9faca4d3b42fadca635a5"
+  },
+  "logs": {
+    "portable-build.log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-projected-point-adoption-20261013\\portable-build.log",
+      "bytes": 370465,
+      "sha256": "e5d63a0da0ec4fb7c2f597490d92666767ae508ac12d5ddbdb92ef2f669b27e0",
+      "rawRetainedForProbeLineage": true
+    },
+    "portable-interrupted.log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-projected-point-adoption-20261013\\portable-interrupted.log",
+      "bytes": 10730,
+      "sha256": "4a862c8c3a51f755b097b7893f2a8a9451447c7e0264a0cd73b5a503ff20e68b",
+      "compressed": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-projected-point-adoption-20261013\\portable-interrupted.log.gz",
+        "bytes": 721,
+        "sha256": "38385991e7d484a921c4798b67691600fceb4483340cff7fcb5466a9dc9785e4"
+      },
+      "rawRetained": false
+    },
+    "reporter-driver.log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-projected-point-adoption-20261013\\reporter-driver.log",
+      "bytes": 3485,
+      "sha256": "d98fb9de49f9121128f14223955797501d3c11281de2b9c3e88d95d7ae5e8967",
+      "compressed": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-projected-point-adoption-20261013\\reporter-driver.log.gz",
+        "bytes": 1170,
+        "sha256": "e786367e9446f3f305bad8878e79db8347140ed94276358e2c2f671a6137938f"
+      },
+      "rawRetained": false
+    },
+    "tests-rejected-options.log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-projected-point-adoption-20261013\\tests-rejected-options.log",
+      "bytes": 18220,
+      "sha256": "bdf8b47b64f413e753d51fbc0e887dd7641fdb4f89cfee119863568995da34ca",
+      "compressed": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-projected-point-adoption-20261013\\tests-rejected-options.log.gz",
+        "bytes": 4625,
+        "sha256": "3ce456a83f93fe2fa05dbc38043ebc8041c50259cf0387e2c098260112e85863"
+      },
+      "rawRetained": false
+    },
+    "tests.log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-projected-point-adoption-20261013\\tests.log",
+      "bytes": 366,
+      "sha256": "e599e08cfbabd8513f334ddbd155be147e9ca8dcb05b4ca2c904588f94a64904",
+      "compressed": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-projected-point-adoption-20261013\\tests.log.gz",
+        "bytes": 248,
+        "sha256": "c379b24e813cd40acc1ed53900534b529ad93c9d736ff09544d9f424a508d529"
+      },
+      "rawRetained": false
+    },
+    "windows-build.log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-projected-point-adoption-20261013\\windows-build.log",
+      "bytes": 180215,
+      "sha256": "02f66142e693db20cf2617fb254c7ca2b92e9a9db055cd618f1d597752bc09d4",
+      "compressed": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-projected-point-adoption-20261013\\windows-build.log.gz",
+        "bytes": 10474,
+        "sha256": "fcf776c1e9fab1a59d12c8d834d063b3b53200aa819edb568738f764d7222b47"
+      },
+      "rawRetained": false
+    }
+  },
+  "qualificationNotes": [
+    "An early portable invocation overlapped local fetch/checkout; canceled and superseded after submodule checkout completed. No source or payload acceptance from that invocation.",
+    "First test launch rejected CTRF options from the other runner revision; corrected supported options executed the eight affected cases.",
+    "Existing warnings remain debt; native GUI, platform publishes and complete animated export acceptance remain open."
+  ]
+}

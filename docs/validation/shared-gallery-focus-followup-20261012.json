@@ -1,0 +1,43 @@
+{
+  "sharedRuntimeCommit": "82f2fa0a4fe42b67d060a2c30e52be33ac8afd8f",
+  "sharedSourceSha256": "19361f736e1ffa3a285ac413b96ccb180431212935df38e61d9670ecbd7c3987",
+  "consumerSourceSha256": {
+    "src/NeversoftMultitool/App/Tabs/AudioBrowserPresentation.cs": "7408f1f3f0e0c6397d2c9ee4db856f89f0c6211371cf9ec1dcbeb0abaca06d80",
+    "src/NeversoftMultitool/App/Tabs/BitmapBrowserPresentation.cs": "04d8b98def4af1b92c412e3fef67859d23d629856ce746d82b83baae0c24b8cb",
+    "src/NeversoftMultitool/App/Tabs/MeshBrowserPresentation.cs": "7c1ea058a3fe730bed9a5537d45cbc0c17974b9515510e6719dbe9d98d3150e8"
+  },
+  "builds": {
+    "sharedWinUI": {
+      "exitCode": 0,
+      "warnings": 537,
+      "errors": 0,
+      "sourceUnchanged": true
+    },
+    "consumerWindows": {
+      "exitCode": 0,
+      "warnings": 1054,
+      "errors": 0,
+      "inputsUnchanged": true
+    }
+  },
+  "inheritedGalleryDiagnostics": [
+    "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Browsing\\ThumbnailGallery.xaml.cs(957,31): warning S3267: Loops should be simplified using the \"Where\" LINQ method [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]",
+    "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Browsing\\ThumbnailGallery.xaml.cs(967,30): warning S3267: Loops should be simplified using the \"Where\" LINQ method [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]",
+    "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Browsing\\ThumbnailGallery.xaml.cs(1146,30): warning S3267: Loops should be simplified using the \"Where\" LINQ method [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]"
+  ],
+  "newChangedHunkDiagnostics": [],
+  "behavior": [
+    "All five NMT gallery browsers use the existing shared focus owner",
+    "Bitmap wrapper replacement preserves the same entry without replay and rejects stale source revisions",
+    "Model reveal restores native selection synchronously before scrolling/focus",
+    "Queued restoration, hidden focus, export checks, source clear and callback retirement remain independent"
+  ],
+  "portableChecks": "Not repeated for App-only/control changes; preceding portable input-retirement evidence remains separately qualified.",
+  "acceptanceOpen": [
+    "Actual native keyboard/filter/width/reveal/replacement/shutdown interaction",
+    "Other consumers and full M1-M6/TB1-TB6 quality/fidelity/platform/release qualification"
+  ],
+  "desktopInteraction": false,
+  "evidenceDirectory": "TestOutput/shared-gallery-focus-followup-20261012",
+  "consumerCommit": "1503b6ff50066d5f536962415ff84b74e6f4c351"
+}

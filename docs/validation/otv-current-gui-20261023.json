@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "status": "NAMED_OTV_MONO_SEEK_NAVIGATION_AND_STEREO_VISIBLE_LAYOUT_PICKER_REPLACEMENT_QUALIFIED_HANDLE_CHECK_OPEN",
+  "reviewedUtc": "2026-10-23T12:25:00.608741+00:00",
+  "applicationMain": "2c34a4e73b14a6c58c44f4c80e4a4fbf30d6fa36",
+  "qualifiedRuntime": "1ee5d01240409f383aa96643d53f34d5877f85b5",
+  "sharedPin": "22a374b7c464490f2f3b8395f37a1b083f869485",
+  "scope": "Actual OTV Assets route with original LOGO.M mono and LAND18.S stereo. Structured mono seek/navigation plus picker replacement/default selection checks; actual mono and stereo visible layout. No build, restore, conversion or media copy.",
+  "evidence": {
+    "rawIncompleteResult": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\actual-r2\\result.json",
+      "bytes": 11347,
+      "sha256": "91ed080c3f6e68a94b98f724ad7a26402f188fa462fcd26a3d0e60adc3fe2230"
+    },
+    "rawActivationResult": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\activation-r2\\result.json",
+      "bytes": 595,
+      "sha256": "8ca169459eb5eeaddbc7b2be3c16f809990e55685ee5fe2e1a61cfe2beb42111"
+    },
+    "admission": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\activation-r2\\admission.json",
+      "bytes": 338,
+      "sha256": "c998d100009b40a392a91b53fa5b5f9fd61b6ef017ce22c17bfcf6fe3fa1530e"
+    },
+    "executionPlan": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\activation-r2\\plan.execution.json",
+      "bytes": 182614,
+      "sha256": "b5b4a6dd4abd14c1196a87df50ad28815608ee40e1b3ac0ce826e6f255847f5f"
+    },
+    "rootGrant": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\activation-r2\\root-grant.json",
+      "bytes": 1011,
+      "sha256": "cde8e1f1b095cb7093a35663f22ffd03e94f01a3ba51176619aca4ed1b084100"
+    },
+    "rootNormalResolution": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\activation-r2\\root-picker-resolution.json",
+      "bytes": 443,
+      "sha256": "677ab2e588063e367348a9e0563cd8a5fc8c4d33d6c69cd9c5983ed3c1a28e38"
+    },
+    "releaseOnlyWorkflowCommand": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\activation-r2\\workflow-yield.json",
+      "bytes": 235,
+      "sha256": "63ba8d7e345ff163975429fc5eee5b20cd60483fa0e841676215182dce9079e2"
+    }
+  },
+  "checks": [
+    {
+      "caption": "0:01 / 0:03",
+      "sharedPosition": 499.99998736491034,
+      "fixture": "C:\\dev\\Multitool\\OTWINRe\\Sample\\Oregon Trail CD\\OTWIN32\\LOGO.M",
+      "channels": 1,
+      "waveformStatus": "Waveform: 1 channels",
+      "sliderBounds": {
+        "x": 1278.0,
+        "height": 32.0,
+        "y": 803.0,
+        "width": 597.0
+      },
+      "nativeFraction": 0.49999998736491036,
+      "captionToleranceSeconds": 1,
+      "name": "LOGO.M-completed-halfseek",
+      "status": "PASS",
+      "nativeWitness": "OBSERVED",
+      "plotBounds": "Actual PNG review required."
+    },
+    {
+      "selectionScope": "Assets conversion deselection; independent Data selection not changed.",
+      "checked": "Off",
+      "source": "C:\\dev\\Multitool\\OTWINRe\\Sample\\Oregon Trail CD\\OTWIN32\\LOGO.M",
+      "name": "checked-selection-persists-navigation",
+      "status": "PASS"
+    }
+  ],
+  "captures": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\actual-r2\\01-otv-mono-centered-halfseek.png",
+      "bytes": 120426,
+      "sha256": "246db6c25540512c1c70c0eaaf3ee5dcfc216431e16137f36006c758b5d02320",
+      "visualReview": "ROOT_INSPECTED_ACTUAL_PNG: track/thumb cross envelope vertical center; native progress is half; layout unclipped."
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\actual-r3\\failure-app.png",
+      "bytes": 135807,
+      "sha256": "b03058c12bd8666978cf6fa17d2695818aae66b9cc773581f427ec49a0cb97a0",
+      "visualReview": "ROOT_INSPECTED_ACTUAL_PNG: LAND18.S source and stereo metadata, two distinct completed waveform channels; seekbar centered through the whole waveform; shared/native thumbs visibly approximately half, caption0:09/0:19. This does not substitute a logged RangeValue/tolerance pass."
+    }
+  ],
+  "originalInput": {
+    "path": "C:\\dev\\Multitool\\OTWINRe\\Sample\\Oregon Trail CD\\OTWIN32\\LOGO.M",
+    "bytes": 87302,
+    "sha256": "b7dd391cf5b378c84bbe6f6201bc04d18d822ae7e40c6281d66681b6c275e904"
+  },
+  "normalRetirement": {
+    "normalAppExit": true,
+    "appPid": 4052,
+    "normalPickerWmClose": true,
+    "pickerHwnd": 49154470,
+    "matchingHoldRemoved": true,
+    "scope": "Root normal cancel of proven app-owned picker and app after missing UIA Cancel child. Raw incomplete result retained.",
+    "leaseReleased": true,
+    "thread": 18,
+    "pickerPid": 27552,
+    "noForceKill": true,
+    "dialogNoLongerVisible": true,
+    "utc": "2026-10-23T12:08:21.7568594+00:00",
+    "cliCommandsExitedAndReadersTerminal": 10,
+    "rootHostSession": 60649,
+    "rootHostExitCode": 0,
+    "releaseOnlyWorkflowExitCode": 0,
+    "releaseOnlyWorkflowReleased": false,
+    "note": "Raw runner retained ownership after missing picker input/Cancel selectors. Root subsequently normally closed exact proven dialog and owned app, then returned lease/HOLD on acquiring thread18 before unchanged deadline. Later yield was a successful no-op, not an additional lease release."
+  },
+  "openChecks": [
+    "Old-source FileShare.None lifetime witness while the replacement preview remains active",
+    "Recorded stereo numeric seek-tolerance result; visible approximate-half position is reviewed separately",
+    "Listening, codec fidelity, source-replacement faults and broader GUI/platform/release acceptance"
+  ],
+  "historicalFailures": [
+    "R1 wrongly expected new source unchecked; actual default checked is correct. No product change.",
+    "R2 expected Edit/Button but actual picker peers were Pane. No filename input or replacement. Raw failures unchanged.",
+    "R3 native picker replacement/defaultchecks passed, but a subsequent UIA Position lookup reported0peers before a structured stereo result and handle witness. Actual failure PNG shows completed centered stereo and approximate-half seek; raw incomplete result retained."
+  ],
+  "limits": [
+    "Only named structured checks and separately reviewed actual visible mono/stereo states are accepted; neither incomplete full batch is promoted to passed.",
+    "Assets conversion deselection continuity and new-source defaultchecks only; independent Data selection unchanged.",
+    "Stereo capture proves visible state/centering/approximate-half position, not a recorded numeric RangeValue/tolerance pass.",
+    "Old-source exclusive-read/listening/whole-application completion remain open."
+  ],
+  "continuation": {
+    "rawIncompleteResult": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\actual-r3\\result.json",
+      "bytes": 13614,
+      "sha256": "8251f08c439e4a3686aa562d5ad4477603598bd887916aef3f878236d75368ba"
+    },
+    "activationResult": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\activation-r3\\result.json",
+      "bytes": 498,
+      "sha256": "7d9d61d81a3134e905c954e7409ab992cc6f512605af8d7ed1eb9bc69f6072fc"
+    },
+    "admission": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\activation-r3\\admission.json",
+      "bytes": 337,
+      "sha256": "b479101def718e82513dff37dff5a6778212b97d424858ec646041dc7e3e2821"
+    },
+    "executionPlan": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\activation-r3\\plan.execution.json",
+      "bytes": 187081,
+      "sha256": "083ac2af9a17a828d0962c9f40ede47bf8f073f34fe367219ab14d61d49fccaf"
+    },
+    "rootGrant": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\activation-r3\\root-grant.json",
+      "bytes": 1011,
+      "sha256": "ad911fd597fbf6a9cf1c34f933d1f3215ffc355e9f17b444f83a35661b491e0b"
+    },
+    "diagnostic": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\actual-r3\\failure-diagnostic.json",
+      "bytes": 17839,
+      "sha256": "a1ce23708916aacae7632ab3b09efbf3c719b8880e614bf46b7c017e22972b9a"
+    },
+    "checks": [
+      {
+        "name": "owned-native-picker-source-replacement",
+        "sourcePath": "C:\\dev\\Multitool\\OTWINRe\\Sample\\Oregon Trail CD\\OTWIN32\\LAND18.S",
+        "hostLifetime": "Only this proven dialog was borrowed; external host process was not created, terminated or required to exit.",
+        "status": "PASS",
+        "picker": {
+          "hwnd": 4457514,
+          "pid": 25276,
+          "startUtcTicks": 639283549010931861,
+          "executable": "C:\\Windows\\System32\\PickerHost.exe",
+          "class": "#32770",
+          "title": "Open",
+          "nativeOwnerHwnd": 32838328,
+          "ownerProof": "new visible top-level HWND; bounded native GW_OWNER chain reaches exact main HWND; main modal-disabled; UIA and native PID agree",
+          "dialogReturned": true,
+          "ownerRetained": false,
+          "hostProcessBorrowed": true,
+          "hostExitRequired": false,
+          "filenameAdmission": {
+            "writeVia": "native WM_SETTEXT",
+            "uiaFailure": null,
+            "pid": 25276,
+            "exactValue": "C:\\dev\\Multitool\\OTWINRe\\Sample\\Oregon Trail CD\\OTWIN32\\LAND18.S",
+            "hwnd": 39324466,
+            "readVia": "bounded WM_GETTEXT",
+            "nativeControlId": 1148,
+            "class": "Edit",
+            "isChild": true,
+            "timeoutMilliseconds": 1000
+          },
+          "openAdmission": {
+            "class": "Button",
+            "pid": 25276,
+            "hwnd": 1841558,
+            "normalAsynchronousBmClick": true,
+            "isChild": true,
+            "nativeControlId": 1
+          }
+        }
+      },
+      {
+        "status": "PASS",
+        "checked": "On",
+        "source": "C:\\dev\\Multitool\\OTWINRe\\Sample\\Oregon Trail CD\\OTWIN32\\LAND18.S",
+        "name": "replacement-source-checks-reset",
+        "previousSetupChecked": "Off",
+        "hiddenRetirement": "Source identity/row and stereo preview are observed; internal lease order is not inferred from UI."
+      }
+    ],
+    "normalRetirement": {
+      "appPickerCliReadersReleased": true,
+      "sameThreadLeaseReleased": true,
+      "matchingHoldRemoved": true,
+      "hostSession": 7698,
+      "hostExitCode": 0,
+      "finishedUtc": "2026-10-23T12:21:46.9104709+00:00",
+      "originalDeadlineUtc": "2026-10-23T12:24:27.3390102+00:00",
+      "cleanupFailures": []
+    },
+    "incompleteStage": "STEREO",
+    "failure": "Require exactly one app-owned control: Playback.Waveform.Position (0).",
+    "limitation": "Transient missing Position peer could be at one of several unguarded Range queries; raw result does not retain a substep/stack. Actual PNG independently qualifies visible stereo state only, not a numeric seek-tolerance result."
+  }
+}

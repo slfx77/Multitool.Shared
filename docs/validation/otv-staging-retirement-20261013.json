@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "state": "focused-qualified",
+  "recordedUtc": "2026-10-13T22:22:13.704665+00:00",
+  "scope": "OTV conversion staging failure identity and ordered staging/source retirement",
+  "applicationCommit": "1c26f06a154fe1548b3611729a70a09b6ff1c6cc",
+  "qualificationBase": "045c251c26b427a92ad9258de5ddfe04aba022d3",
+  "sharedPin": "d7080cceff754bc0c04a9a83447a235b52aa6022",
+  "sourceHashBasis": "Exact qualified checkout bytes and actual committed blobs. Runtime/test bytes match qualification; the scope document may be updated after builds. No wholly clean checkout claim.",
+  "sources": [
+    {
+      "path": "src/OregonTrailViewer/Core/Converters/BatchConverter.cs",
+      "gitBlob": "75aec1b44cfb35a93f78b4a725f778d644711e1c",
+      "committedSha256": "6713e5755f698388f6326ec941c04871d71dbdb8acc0e568e953120662076a81",
+      "qualifiedWorkingSha256": "6713e5755f698388f6326ec941c04871d71dbdb8acc0e568e953120662076a81",
+      "currentWorkingSha256": "6713e5755f698388f6326ec941c04871d71dbdb8acc0e568e953120662076a81",
+      "role": "owned-source"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Converters/BatchConversionStage.cs",
+      "gitBlob": "6dc89ef2facbab3792c5bfba03e11f21e0aa396f",
+      "committedSha256": "99fe838adadbaf9ac666bf7125ffdd6bc4fc4b24f9f5777ead4557a5f9b918c8",
+      "qualifiedWorkingSha256": "99fe838adadbaf9ac666bf7125ffdd6bc4fc4b24f9f5777ead4557a5f9b918c8",
+      "currentWorkingSha256": "99fe838adadbaf9ac666bf7125ffdd6bc4fc4b24f9f5777ead4557a5f9b918c8",
+      "role": "owned-source"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Converters/BatchConversionRetirement.cs",
+      "gitBlob": "d121b42b5b5a7711f05d95c174739a64112d6253",
+      "committedSha256": "0dcf62501ce9805336e70ef76fe9a18d4ffb2c2fa51f0e2c551f9449137f9e51",
+      "qualifiedWorkingSha256": "0dcf62501ce9805336e70ef76fe9a18d4ffb2c2fa51f0e2c551f9449137f9e51",
+      "currentWorkingSha256": "0dcf62501ce9805336e70ef76fe9a18d4ffb2c2fa51f0e2c551f9449137f9e51",
+      "role": "owned-source"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Operations/BatchConversionRequest.cs",
+      "gitBlob": "4be89dcc5bbca44b1ad5f0681fc370412b74fbef",
+      "committedSha256": "fe31a44a8937e03a0d5460d227bd0e1bfc84d453bd2300a6c26e2568ac8ed77b",
+      "qualifiedWorkingSha256": "fe31a44a8937e03a0d5460d227bd0e1bfc84d453bd2300a6c26e2568ac8ed77b",
+      "currentWorkingSha256": "fe31a44a8937e03a0d5460d227bd0e1bfc84d453bd2300a6c26e2568ac8ed77b",
+      "role": "owned-source"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Operations/BatchConversionOperation.cs",
+      "gitBlob": "ec21287d2cdbb856073a0d192295ceb33e5d1c64",
+      "committedSha256": "1ea9f03697fe5880b60d2b9680a8c3f703aeaeaac955e6204d50ec01ebc546c2",
+      "qualifiedWorkingSha256": "1ea9f03697fe5880b60d2b9680a8c3f703aeaeaac955e6204d50ec01ebc546c2",
+      "currentWorkingSha256": "1ea9f03697fe5880b60d2b9680a8c3f703aeaeaac955e6204d50ec01ebc546c2",
+      "role": "owned-source"
+    },
+    {
+      "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.Conversion.cs",
+      "gitBlob": "380a85f018260728e428c68b89dfb424f6c1c91a",
+      "committedSha256": "a53099668f159769dc8594c0088cf805ac1eea281ca8354a78373aeb3561cbdb",
+      "qualifiedWorkingSha256": "a53099668f159769dc8594c0088cf805ac1eea281ca8354a78373aeb3561cbdb",
+      "currentWorkingSha256": "a53099668f159769dc8594c0088cf805ac1eea281ca8354a78373aeb3561cbdb",
+      "role": "owned-source"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/BatchConversionStagingTests.cs",
+      "gitBlob": "ef8b724b87cfce194b31b37708c49bab032548b8",
+      "committedSha256": "87ecb52f1db613e52653bd417f105a26bd29872ca683d507d9773f481acb787e",
+      "qualifiedWorkingSha256": "87ecb52f1db613e52653bd417f105a26bd29872ca683d507d9773f481acb787e",
+      "currentWorkingSha256": "87ecb52f1db613e52653bd417f105a26bd29872ca683d507d9773f481acb787e",
+      "role": "owned-source"
+    },
+    {
+      "path": "docs/foundation-workspace-adoption-20261012.md",
+      "gitBlob": "e4f8a70a14c585cd9e6d24f1865f9fa93392266f",
+      "committedSha256": "cbe4323e58b042c20e48fb56e121c72f023d99b1d5e64caffa34c7100815abb3",
+      "qualifiedWorkingSha256": "444717d4c44d7e1163a37512b956dbd3fa060ab47f695765db9fff55f6c74c58",
+      "currentWorkingSha256": "bf69d46c1ef99c5e3e87a3882e4f30f93c288fd542f5b56a196449f8df5e895a",
+      "role": "owned-doc"
+    }
+  ],
+  "sourceManifest": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-staging-retirement-20261013\\source.json",
+    "bytes": 12419,
+    "sha256": "98c77ed1ea7d388c2a4a4a2101508d7dc7266466eb85e19bfa253d6f2e7e66a3"
+  },
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\bin\\Release\\net10.0\\OregonTrailViewer.Tests.dll",
+      "bytes": 534016,
+      "sha256": "19a27a03a32bd2ef796cbb3f09aa8eef9f141a6e5ee09985328a2304dd7e9aa4"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\bin\\Release\\net10.0\\OregonTrailViewer.dll",
+      "bytes": 294400,
+      "sha256": "d3e8fd6b5942ed82453d1ff488f0d7716e9fba1c10b95832f82db16bde7b7820"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "bytes": 2696192,
+      "sha256": "e5029ac8dc6ee9bb490b4304519db2fb78eaa2bafbb7139b43fc87dafc070e3b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "bytes": 1554944,
+      "sha256": "fb035e0c8c8f3a74218c9e1ab4716bb82635133a5a21b771b76f7dd70979f78b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\OregonTrailViewer.dll",
+      "bytes": 663552,
+      "sha256": "f636130227c8d9dfeb2cf45f39fc11b0bf60f7b08185986c4544c0d7e5156784"
+    }
+  ],
+  "checks": {
+    "portableFull": {
+      "exitCode": 0,
+      "warnings": 6,
+      "errors": 0,
+      "summary": [
+        "    6 Warning(s)",
+        "    0 Error(s)",
+        "Time Elapsed 00:00:18.61"
+      ],
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-staging-retirement-20261013\\successor-portable.log.gz",
+        "bytes": 838,
+        "sha256": "ff1af657a5ce9ed7a032884db6fc830868ffdb092430ba3e13e54e81733ba4f1",
+        "uncompressedBytes": 4695,
+        "uncompressedSha256": "85fa52f83660bfeed3942fa94c8e091d1360d13c053d7279d233c869f1f5d6a4",
+        "roundtripVerified": true
+      },
+      "diagnostics": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-staging-retirement-20261013\\successor-portable-diagnostics.json",
+        "bytes": 2115,
+        "sha256": "0b86e14298fa3ca6da297bc6fcb9aab9a522c07fd43e4b1c9f837be37fc3a50a"
+      },
+      "changedFileDiagnostics": [],
+      "absentFromQualifiedPredecessor": []
+    },
+    "windowsFull": {
+      "exitCode": 0,
+      "warnings": 21,
+      "errors": 0,
+      "summary": [
+        "    21 Warning(s)",
+        "    0 Error(s)",
+        "Time Elapsed 00:01:15.00"
+      ],
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-staging-retirement-20261013\\successor-windows.log.gz",
+        "bytes": 1144,
+        "sha256": "d4203c666dff389c9bec1d15ff9548d8d0c56c655ea928a735a344e943d874c3",
+        "uncompressedBytes": 13486,
+        "uncompressedSha256": "636923934c9e5a8c815074fcb19749c4623ba75344a269cb5003ad8c846f193c",
+        "roundtripVerified": true
+      },
+      "diagnostics": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-staging-retirement-20261013\\successor-windows-diagnostics.json",
+        "bytes": 3144,
+        "sha256": "bdd72ae4601a5f67aacaa01d3befe7ae4a2f03455c47843d4983326299bf6b07"
+      },
+      "changedFileDiagnostics": [],
+      "absentFromQualifiedPredecessor": []
+    },
+    "focusedTests": {
+      "tests": 35,
+      "passed": 35,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791929690444,
+      "stop": 1791929692850
+    },
+    "newCases": 5,
+    "testReport": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-staging-retirement-20261013\\successor-tests.json",
+      "bytes": 21881,
+      "sha256": "0e579480134ac8186b9ba7473210638d1b2a28fde929db65320d3effc6cd8a59"
+    },
+    "testLog": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-staging-retirement-20261013\\successor-tests.log.gz",
+      "bytes": 325,
+      "sha256": "0f8f518a3a5e08f1684a858f5fff2d54f05271398eb9ffa7ad24e75766aeb364",
+      "uncompressedBytes": 466,
+      "uncompressedSha256": "dd84a34c8b7e8da614249a737acd121d0ee3d166a5eeb48a41e41180b606fbe3",
+      "roundtripVerified": true
+    },
+    "profile": "Release Full, isolated, MaxNodes 1, RestoreLockedMode=true with --no-restore; no fresh locked restore in this qualification"
+  },
+  "commands": {
+    "portable": [
+      "-NoProfile",
+      "-File",
+      "tools/scripts/build.ps1",
+      "-Action",
+      "build",
+      "-Configuration",
+      "Release",
+      "-AnalyzerProfile",
+      "Full",
+      "-Isolated",
+      "-MaxNodes",
+      "1",
+      "-ShutdownAfter",
+      "-Property",
+      "RestoreLockedMode=true",
+      "-Project",
+      "tests/OregonTrailViewer.Tests/OregonTrailViewer.Tests.csproj",
+      "-Framework",
+      "net10.0",
+      "--no-restore"
+    ],
+    "tests": [
+      "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll",
+      "--no-progress",
+      "--report-ctrf",
+      "--results-directory",
+      "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-staging-retirement-20261013",
+      "--max-threads",
+      "1",
+      "--minimum-expected-tests",
+      "35",
+      "--filter-class",
+      "OregonTrailViewer.Tests.Core.BatchConversionStagingTests",
+      "--filter-class",
+      "OregonTrailViewer.Tests.Core.BatchConversionRetainedResultsTests",
+      "--filter-class",
+      "OregonTrailViewer.Tests.Core.BatchConversionOperationTests",
+      "--filter-class",
+      "OregonTrailViewer.Tests.Core.ConversionResultPreparationTests",
+      "--filter-class",
+      "OregonTrailViewer.Tests.Core.MidiBatchBankTests",
+      "--filter-class",
+      "OregonTrailViewer.Tests.Core.PortableCliTests",
+      "--report-ctrf-filename",
+      "successor-tests.json"
+    ],
+    "windows": [
+      "-NoProfile",
+      "-File",
+      "tools/scripts/build.ps1",
+      "-Action",
+      "build",
+      "-Configuration",
+      "Release",
+      "-AnalyzerProfile",
+      "Full",
+      "-Isolated",
+      "-MaxNodes",
+      "1",
+      "-ShutdownAfter",
+      "-Property",
+      "RestoreLockedMode=true",
+      "-Project",
+      "src/OregonTrailViewer/OregonTrailViewer.csproj",
+      "-Framework",
+      "net10.0-windows10.0.19041.0",
+      "--no-restore"
+    ]
+  },
+  "initialEvidence": {
+    "artifacts": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-staging-retirement-20261013\\source-initial.json",
+        "bytes": 12016,
+        "sha256": "8458bd5972985eafd9358e672dc91c5e595ff4db355526adf810bee2529f6df5"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-staging-retirement-20261013\\initial-portable.log.gz",
+        "bytes": 1048,
+        "sha256": "e5434c73a73555198df233e5592068a011decf00b9233e19715e4b7ee04a0010",
+        "uncompressedBytes": 6021,
+        "uncompressedSha256": "c7074332bb8083a2f24c01293838a050ee08fba1da75eb4fab645099d001b8b3",
+        "roundtripVerified": true
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-staging-retirement-20261013\\initial-portable-diagnostics.json",
+        "bytes": 3556,
+        "sha256": "beb22c3d644ea27360fcb917997b37191a906e05eb6e39e49ac7cb9912962e37"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-staging-retirement-20261013\\initial-portable.json",
+        "bytes": 261,
+        "sha256": "924eabd26ba7b1c9878686f9013e55d0a9d1fe6ef15d5b54881c2436651f9d20"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-staging-retirement-20261013\\initial-tests.log.gz",
+        "bytes": 324,
+        "sha256": "99a4e1eaacbc979bc9357b42926bacb54d041dd06de2bffc4003daadd6e3f156",
+        "uncompressedBytes": 464,
+        "uncompressedSha256": "84043b61b5340ab3a64fcc29284b2e67b66ebbc7abf7494c35a0479b8bcefaf1",
+        "roundtripVerified": true
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-staging-retirement-20261013\\initial-tests.json",
+        "bytes": 255,
+        "sha256": "f9a96f28c16760cd5c9ef787f3476083c21eba38d1bb270c77dc5393dbb2e2df"
+      }
+    ],
+    "disposition": "Initial Full build 8 warnings/0 errors included CA2219 and S1163. EDI capture moved cleanup and propagation outside finally; successor verifies the correction without suppression.",
+    "testReportLimit": "Initial console reports 35/35 pass, but the first runner overwrote its per-case CTRF with the step receipt now stored as initial-tests.json. That file is not a test report; no reconstruction was attempted. Authentic successor CTRF supplies the qualified per-case evidence."
+  },
+  "diagnosticComparison": {
+    "basis": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-dls-cancellation-20261013\\portable-final.log.gz",
+        "sha256": "4a6813d83ea1eaa95ea754187bd5412bad58c16a9946137596d71643b9da2120"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-dls-cancellation-20261013\\windows.log.gz",
+        "sha256": "230ed3d89827443f3d98eab8873c13144bc2779858d8ea1b80b12dca2e61a72f"
+      }
+    ],
+    "scope": "Captured OTV component logs and authored-file findings only; normalized duplicate/line-location identities. Not a fresh whole-repository warning audit or clean rebuild baseline."
+  },
+  "behavior": [
+    "Original execution/cancellation exception identity and stack retained; cleanup-only failure still fails.",
+    "Confirmed result groups and installed files survive failed stage cleanup; explicit retry uses the same stage owner.",
+    "Actual OregonOperations and OwnedSequentialJob retain CleanupFailure and FailedInputOwner during cooperative cancellation; source lease waits behind stage cleanup.",
+    "Public reusable requests, CLI result fields and exit policy remain; no Shared or dependency change."
+  ],
+  "pending": [
+    "Native GUI cancellation, failure presentation, retry and close acceptance.",
+    "Existing dependency/advisory and unrelated analyzer debt.",
+    "Shared cooperative cancellation retains its cancellation flag and separate cleanup accounting, not the original OCE object."
+  ],
+  "indexAtQualificationSha256": "c2940cdd3f5e0c70ae8deb118f5a4c40a594f4f303e67bfd75267243e74f7b9a",
+  "cachedDiffAfterCommitSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "evidenceDirectory": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-staging-retirement-20261013",
+  "logArchive": {
+    "map": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-staging-retirement-20261013\\archive-map.json",
+    "sha256": "e25950e0b001e058262312019a069a7066513511d2efd58bea12994825dc56cd",
+    "files": 5,
+    "roundtripVerified": true,
+    "historicalReferences": "Original step JSON and frozen source manifests remain unchanged; archive-map.json resolves their original log paths losslessly."
+  }
+}

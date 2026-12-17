@@ -1,0 +1,1280 @@
+[
+ {
+  "id": "stormhold",
+  "name": "Stormhold",
+  "slots": [
+   {
+    "store": "es_gamestate1002",
+    "modified": "2026-01-04 09:00:00 UTC",
+    "cell": "4, 11",
+    "path": "save/rms/Stormhold/es_gamestate1002.rms",
+    "formId": "7CC00001",
+    "fileId": "7CC10001"
+   },
+   {
+    "store": "es_gamestate1001",
+    "modified": "2026-01-03 09:00:00 UTC",
+    "cell": "4, 12",
+    "path": "save/rms/Stormhold/es_gamestate1001.rms",
+    "formId": "7CC00002",
+    "fileId": "7CC10002"
+   }
+  ],
+  "sections": [
+   {
+    "title": "Save",
+    "fields": [
+     [
+      "Store",
+      "es_gamestate1001"
+     ],
+     [
+      "Last modified",
+      "2026-01-03 09:00:00 UTC"
+     ],
+     [
+      "Container",
+      "Sample record store"
+     ]
+    ]
+   },
+   {
+    "title": "Character",
+    "fields": [
+     [
+      "Name",
+      "Anton Ushant"
+     ],
+     [
+      "Race",
+      "Islander (1)"
+     ],
+     [
+      "Class",
+      "Keeper (0)"
+     ],
+     [
+      "Level",
+      "3"
+     ],
+     [
+      "Level XP",
+      "4 / 30"
+     ],
+     [
+      "Health",
+      "52 / 60"
+     ],
+     [
+      "Magicka",
+      "20 / 25"
+     ],
+     [
+      "Fatigue",
+      "90 / 110"
+     ],
+     [
+      "Corruption",
+      "0"
+     ],
+     [
+      "Corruption progress",
+      "3"
+     ],
+     [
+      "Gift points",
+      "1"
+     ],
+     [
+      "Ailments",
+      "none"
+     ],
+     [
+      "Magicka multiplier",
+      "4"
+     ]
+    ]
+   },
+   {
+    "title": "Attributes",
+    "fields": [
+     [
+      "Strength",
+      "50"
+     ],
+     [
+      "Intelligence",
+      "35"
+     ],
+     [
+      "Willpower",
+      "55"
+     ],
+     [
+      "Agility",
+      "20"
+     ],
+     [
+      "Speed",
+      "30"
+     ],
+     [
+      "Endurance",
+      "30"
+     ],
+     [
+      "Personality",
+      "40"
+     ],
+     [
+      "Luck",
+      "60"
+     ]
+    ]
+   },
+   {
+    "title": "Skills",
+    "fields": [
+     [
+      "Axe",
+      "rank 0, percentage 50"
+     ],
+     [
+      "Alteration",
+      "rank 3, percentage 20"
+     ],
+     [
+      "Blunt Weapon",
+      "rank 3, percentage 45"
+     ],
+     [
+      "Conjuration",
+      "rank 3, percentage 55"
+     ],
+     [
+      "Destruction",
+      "rank 0, percentage 20"
+     ],
+     [
+      "Heavy Armor",
+      "rank 0, percentage 40"
+     ],
+     [
+      "Illusion",
+      "rank 1, percentage 25"
+     ],
+     [
+      "Light Armor",
+      "rank 0, percentage 60"
+     ],
+     [
+      "Long Blade",
+      "rank 1, percentage 30"
+     ],
+     [
+      "Perception",
+      "rank 1, percentage 30"
+     ],
+     [
+      "Restoration",
+      "rank 0, percentage 45"
+     ],
+     [
+      "Security",
+      "rank 2, percentage 45"
+     ],
+     [
+      "Short Blade",
+      "rank 0, percentage 60"
+     ],
+     [
+      "Speechcraft",
+      "rank 3, percentage 40"
+     ]
+    ]
+   },
+   {
+    "title": "Spells",
+    "fields": [
+     [
+      "Known spells",
+      "none"
+     ],
+     [
+      "Readied spell",
+      "none"
+     ]
+    ]
+   },
+   {
+    "title": "Place",
+    "fields": [
+     [
+      "Map",
+      "Tidal Point (2)"
+     ],
+     [
+      "Cell",
+      "4, 12"
+     ],
+     [
+      "Facing",
+      "east"
+     ]
+    ]
+   },
+   {
+    "title": "Inventory",
+    "fields": [
+     [
+      "1",
+      "Boat Hook (1), equipped"
+     ],
+     [
+      "2",
+      "Signal Lamp (2)"
+     ],
+     [
+      "3",
+      "Wool Coat (3), equipped"
+     ],
+     [
+      "4",
+      "Copper Key (4)"
+     ],
+     [
+      "5",
+      "Dried Fish (5)"
+     ],
+     [
+      "6",
+      "Glass Float (6)"
+     ]
+    ]
+   },
+   {
+    "title": "Equipment",
+    "fields": [
+     [
+      "Weapon",
+      "Boat Hook (1)"
+     ],
+     [
+      "Body armor",
+      "Wool Coat (3)"
+     ]
+    ]
+   },
+   {
+    "title": "Monsters",
+    "fields": [
+     [
+      "Tidal Point (2)",
+      "Marsh Crab (1), 30, 7, health 25"
+     ],
+     [
+      "Tidal Point (2)",
+      "Tunnel Moth (3), 6, 16, health 35"
+     ],
+     [
+      "Tidal Point (2)",
+      "Tunnel Moth (3), 18, 25, health 30"
+     ],
+     [
+      "Tidal Point (2)",
+      "Marsh Crab (1), 12, 10, health 45"
+     ],
+     [
+      "Tidal Point (2)",
+      "Old Heron (4), 9, 15, health 40"
+     ],
+     [
+      "Tidal Point (2)",
+      "Old Heron (4), 8, 21, health 35"
+     ],
+     [
+      "Tidal Point (2)",
+      "Tunnel Moth (3), 2, 26, health 20"
+     ],
+     [
+      "Tidal Point (2)",
+      "Old Heron (4), 13, 17, health 40"
+     ],
+     [
+      "Folding Bay (3)",
+      "Old Heron (4), 11, 19, health 25"
+     ],
+     [
+      "Folding Bay (3)",
+      "Wild Hound (2), 14, 24, health 40"
+     ],
+     [
+      "Folding Bay (3)",
+      "Marsh Crab (1), 22, 22, health 25"
+     ],
+     [
+      "Folding Bay (3)",
+      "Marsh Crab (1), 2, 3, health 40"
+     ],
+     [
+      "Folding Bay (3)",
+      "Wild Hound (2), 14, 19, health 25"
+     ],
+     [
+      "Folding Bay (3)",
+      "Marsh Crab (1), 27, 7, health 30"
+     ],
+     [
+      "Folding Bay (3)",
+      "Wild Hound (2), 15, 8, health 25"
+     ],
+     [
+      "Folding Bay (3)",
+      "Tunnel Moth (3), 12, 28, health 40"
+     ],
+     [
+      "Narrow Hollow (4)",
+      "Tunnel Moth (3), 4, 21, health 20"
+     ],
+     [
+      "Narrow Hollow (4)",
+      "Marsh Crab (1), 14, 16, health 30"
+     ],
+     [
+      "Narrow Hollow (4)",
+      "Tunnel Moth (3), 27, 18, health 45"
+     ],
+     [
+      "Narrow Hollow (4)",
+      "Wild Hound (2), 17, 26, health 30"
+     ],
+     [
+      "Narrow Hollow (4)",
+      "Old Heron (4), 20, 20, health 40"
+     ],
+     [
+      "Narrow Hollow (4)",
+      "Tunnel Moth (3), 23, 1, health 30"
+     ],
+     [
+      "Narrow Hollow (4)",
+      "Old Heron (4), 11, 26, health 30"
+     ],
+     [
+      "Narrow Hollow (4)",
+      "Marsh Crab (1), 29, 13, health 30"
+     ],
+     [
+      "Granite Ridge (5)",
+      "Old Heron (4), 13, 24, health 25"
+     ],
+     [
+      "Granite Ridge (5)",
+      "Tunnel Moth (3), 8, 13, health 20"
+     ],
+     [
+      "Granite Ridge (5)",
+      "Marsh Crab (1), 13, 16, health 25"
+     ],
+     [
+      "Granite Ridge (5)",
+      "Marsh Crab (1), 8, 18, health 20"
+     ],
+     [
+      "Granite Ridge (5)",
+      "Marsh Crab (1), 28, 12, health 45"
+     ],
+     [
+      "Granite Ridge (5)",
+      "Wild Hound (2), 3, 8, health 40"
+     ],
+     [
+      "Granite Ridge (5)",
+      "Wild Hound (2), 28, 17, health 40"
+     ],
+     [
+      "Granite Ridge (5)",
+      "Old Heron (4), 28, 1, health 35"
+     ],
+     [
+      "Long Crossing (6)",
+      "Marsh Crab (1), 4, 8, health 45"
+     ],
+     [
+      "Long Crossing (6)",
+      "Old Heron (4), 6, 22, health 20"
+     ],
+     [
+      "Long Crossing (6)",
+      "Wild Hound (2), 29, 9, health 35"
+     ],
+     [
+      "Long Crossing (6)",
+      "Wild Hound (2), 30, 27, health 25"
+     ],
+     [
+      "Long Crossing (6)",
+      "Old Heron (4), 5, 11, health 40"
+     ],
+     [
+      "Long Crossing (6)",
+      "Wild Hound (2), 27, 29, health 25"
+     ],
+     [
+      "Long Crossing (6)",
+      "Tunnel Moth (3), 5, 15, health 40"
+     ],
+     [
+      "Long Crossing (6)",
+      "Old Heron (4), 27, 14, health 20"
+     ],
+     [
+      "Inner Station (7)",
+      "Tunnel Moth (3), 6, 28, health 25"
+     ],
+     [
+      "Inner Station (7)",
+      "Tunnel Moth (3), 26, 29, health 25"
+     ],
+     [
+      "Inner Station (7)",
+      "Marsh Crab (1), 12, 26, health 40"
+     ],
+     [
+      "Inner Station (7)",
+      "Marsh Crab (1), 22, 10, health 40"
+     ],
+     [
+      "Inner Station (7)",
+      "Tunnel Moth (3), 24, 12, health 45"
+     ],
+     [
+      "Inner Station (7)",
+      "Marsh Crab (1), 12, 28, health 25"
+     ],
+     [
+      "Inner Station (7)",
+      "Tunnel Moth (3), 21, 25, health 25"
+     ],
+     [
+      "Inner Station (7)",
+      "Marsh Crab (1), 27, 11, health 25"
+     ]
+    ]
+   },
+   {
+    "title": "Chests",
+    "fields": [
+     [
+      "Tidal Point (2)",
+      "7, 23: Dried Fish (5), lock tier 1, level 1"
+     ],
+     [
+      "Tidal Point (2)",
+      "10, 23: Boat Hook (1), lock tier 0, level 1"
+     ],
+     [
+      "Tidal Point (2)",
+      "30, 9: Dried Fish (5), lock tier 2, level 1"
+     ],
+     [
+      "Tidal Point (2)",
+      "10, 11: Glass Float (6), lock tier 2, level 1"
+     ],
+     [
+      "Folding Bay (3)",
+      "29, 23: Copper Key (4), lock tier 1, level 1"
+     ],
+     [
+      "Folding Bay (3)",
+      "18, 8: Dried Fish (5), lock tier 1, level 1"
+     ],
+     [
+      "Folding Bay (3)",
+      "11, 14: Wool Coat (3), lock tier 1, level 1"
+     ],
+     [
+      "Folding Bay (3)",
+      "19, 10: Dried Fish (5), lock tier 1, level 1"
+     ],
+     [
+      "Narrow Hollow (4)",
+      "13, 10: Wool Coat (3), lock tier 0, level 1"
+     ],
+     [
+      "Narrow Hollow (4)",
+      "2, 30: Boat Hook (1), lock tier 2, level 1"
+     ],
+     [
+      "Narrow Hollow (4)",
+      "14, 12: Boat Hook (1), lock tier 2, level 1"
+     ],
+     [
+      "Narrow Hollow (4)",
+      "21, 4: Wool Coat (3), lock tier 2, level 1"
+     ],
+     [
+      "Granite Ridge (5)",
+      "2, 7: Glass Float (6), lock tier 1, level 1"
+     ],
+     [
+      "Granite Ridge (5)",
+      "16, 23: Boat Hook (1), lock tier 0, level 1"
+     ],
+     [
+      "Granite Ridge (5)",
+      "16, 9: Dried Fish (5), lock tier 1, level 1"
+     ],
+     [
+      "Granite Ridge (5)",
+      "15, 18: Wool Coat (3), lock tier 0, level 1"
+     ],
+     [
+      "Long Crossing (6)",
+      "16, 6: Glass Float (6), lock tier 2, level 1"
+     ],
+     [
+      "Long Crossing (6)",
+      "17, 19: Signal Lamp (2), lock tier 0, level 1"
+     ],
+     [
+      "Long Crossing (6)",
+      "4, 19: Glass Float (6), lock tier 0, level 1"
+     ],
+     [
+      "Long Crossing (6)",
+      "7, 7: Dried Fish (5), lock tier 1, level 1"
+     ],
+     [
+      "Inner Station (7)",
+      "8, 16: Copper Key (4), lock tier 1, level 1"
+     ],
+     [
+      "Inner Station (7)",
+      "8, 20: Wool Coat (3), lock tier 1, level 1"
+     ],
+     [
+      "Inner Station (7)",
+      "10, 28: Dried Fish (5), lock tier 1, level 1"
+     ],
+     [
+      "Inner Station (7)",
+      "25, 2: Signal Lamp (2), lock tier 1, level 1"
+     ]
+    ]
+   },
+   {
+    "title": "Camp",
+    "fields": [
+     [
+      "Selma Ostler",
+      "in the camp"
+     ],
+     [
+      "Magnus Hobb",
+      "in the camp"
+     ],
+     [
+      "Ines Arden",
+      "in the camp"
+     ],
+     [
+      "Hugo Hobb",
+      "in the camp"
+     ],
+     [
+      "Warden visits",
+      "0"
+     ],
+     [
+      "Warden in the camp",
+      "no"
+     ]
+    ]
+   },
+   {
+    "title": "Other stored values",
+    "fields": [
+     [
+      "Item serial counter",
+      "41"
+     ],
+     [
+      "Monster serial counter",
+      "48"
+     ],
+     [
+      "Record 1, byte 12",
+      "0"
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dawnstar",
+  "name": "Dawnstar",
+  "slots": [
+   {
+    "store": "es_gamestate1012",
+    "modified": "2026-01-04 09:00:00 UTC",
+    "cell": "4, 11",
+    "path": "save/rms/Dawnstar/es_gamestate1012.rms",
+    "formId": "7CC00001",
+    "fileId": "7CC10001"
+   },
+   {
+    "store": "es_gamestate1011",
+    "modified": "2026-01-03 09:00:00 UTC",
+    "cell": "4, 12",
+    "path": "save/rms/Dawnstar/es_gamestate1011.rms",
+    "formId": "7CC00002",
+    "fileId": "7CC10002"
+   }
+  ],
+  "sections": [
+   {
+    "title": "Save",
+    "fields": [
+     [
+      "Store",
+      "es_gamestate1011"
+     ],
+     [
+      "Last modified",
+      "2026-01-03 09:00:00 UTC"
+     ],
+     [
+      "Container",
+      "Sample record store"
+     ]
+    ]
+   },
+   {
+    "title": "Character",
+    "fields": [
+     [
+      "Name",
+      "Alma Hobb"
+     ],
+     [
+      "Race",
+      "Islander (1)"
+     ],
+     [
+      "Class",
+      "Keeper (0)"
+     ],
+     [
+      "Level",
+      "3"
+     ],
+     [
+      "Level XP",
+      "4 / 30"
+     ],
+     [
+      "Health",
+      "52 / 60"
+     ],
+     [
+      "Magicka",
+      "20 / 25"
+     ],
+     [
+      "Fatigue",
+      "90 / 110"
+     ],
+     [
+      "Corruption",
+      "0"
+     ],
+     [
+      "Corruption progress",
+      "4"
+     ],
+     [
+      "Gift points",
+      "1"
+     ],
+     [
+      "Gold",
+      "4"
+     ],
+     [
+      "Eligible attributes",
+      "4"
+     ],
+     [
+      "Sanctuary armor bonus",
+      "0"
+     ],
+     [
+      "Ailments",
+      "none"
+     ],
+     [
+      "Magicka multiplier",
+      "4"
+     ]
+    ]
+   },
+   {
+    "title": "Attributes",
+    "fields": [
+     [
+      "Strength",
+      "40"
+     ],
+     [
+      "Intelligence",
+      "30"
+     ],
+     [
+      "Willpower",
+      "40"
+     ],
+     [
+      "Agility",
+      "55"
+     ],
+     [
+      "Speed",
+      "20"
+     ],
+     [
+      "Endurance",
+      "60"
+     ],
+     [
+      "Personality",
+      "35"
+     ],
+     [
+      "Luck",
+      "35"
+     ]
+    ]
+   },
+   {
+    "title": "Skills",
+    "fields": [
+     [
+      "Axe",
+      "rank 2, percentage 60"
+     ],
+     [
+      "Alteration",
+      "rank 0, percentage 50"
+     ],
+     [
+      "Blunt Weapon",
+      "rank 0, percentage 30"
+     ],
+     [
+      "Conjuration",
+      "rank 0, percentage 50"
+     ],
+     [
+      "Destruction",
+      "rank 2, percentage 45"
+     ],
+     [
+      "Heavy Armor",
+      "rank 1, percentage 40"
+     ],
+     [
+      "Illusion",
+      "rank 2, percentage 40"
+     ],
+     [
+      "Light Armor",
+      "rank 1, percentage 30"
+     ],
+     [
+      "Long Blade",
+      "rank 2, percentage 40"
+     ],
+     [
+      "Perception",
+      "rank 0, percentage 60"
+     ],
+     [
+      "Restoration",
+      "rank 0, percentage 55"
+     ],
+     [
+      "Security",
+      "rank 2, percentage 35"
+     ],
+     [
+      "Short Blade",
+      "rank 3, percentage 50"
+     ],
+     [
+      "Speechcraft",
+      "rank 3, percentage 35"
+     ]
+    ]
+   },
+   {
+    "title": "Spells",
+    "fields": [
+     [
+      "Known spells",
+      "none"
+     ],
+     [
+      "Readied spell",
+      "none"
+     ]
+    ]
+   },
+   {
+    "title": "Place",
+    "fields": [
+     [
+      "Map",
+      "Outer Cove (2)"
+     ],
+     [
+      "Map level",
+      "1"
+     ],
+     [
+      "Cell",
+      "4, 12"
+     ],
+     [
+      "Facing",
+      "east"
+     ]
+    ]
+   },
+   {
+    "title": "Inventory",
+    "fields": [
+     [
+      "1",
+      "Boat Hook (1), equipped"
+     ],
+     [
+      "2",
+      "Signal Lamp (2)"
+     ],
+     [
+      "3",
+      "Wool Coat (3), equipped"
+     ],
+     [
+      "4",
+      "Copper Key (4)"
+     ],
+     [
+      "5",
+      "Dried Fish (5)"
+     ],
+     [
+      "6",
+      "Glass Float (6)"
+     ]
+    ]
+   },
+   {
+    "title": "Equipment",
+    "fields": [
+     [
+      "Weapon",
+      "Boat Hook (1)"
+     ],
+     [
+      "Body armor",
+      "Wool Coat (3)"
+     ]
+    ]
+   },
+   {
+    "title": "Monsters",
+    "fields": [
+     [
+      "Outer Cove (2)",
+      "Tunnel Moth (3), 8, 20, health 40"
+     ],
+     [
+      "Outer Cove (2)",
+      "Tunnel Moth (3), 15, 26, health 20"
+     ],
+     [
+      "Outer Cove (2)",
+      "Tunnel Moth (3), 13, 13, health 30"
+     ],
+     [
+      "Outer Cove (2)",
+      "Marsh Crab (1), 13, 19, health 45"
+     ],
+     [
+      "Outer Cove (2)",
+      "Marsh Crab (1), 12, 7, health 25"
+     ],
+     [
+      "Outer Cove (2)",
+      "Wild Hound (2), 12, 14, health 30"
+     ],
+     [
+      "Outer Cove (2)",
+      "Marsh Crab (1), 9, 14, health 35"
+     ],
+     [
+      "Outer Cove (2)",
+      "Tunnel Moth (3), 9, 26, health 45"
+     ],
+     [
+      "Granite Bay (3)",
+      "Old Heron (4), 18, 3, health 40"
+     ],
+     [
+      "Granite Bay (3)",
+      "Tunnel Moth (3), 16, 21, health 35"
+     ],
+     [
+      "Granite Bay (3)",
+      "Wild Hound (2), 4, 1, health 45"
+     ],
+     [
+      "Granite Bay (3)",
+      "Tunnel Moth (3), 16, 16, health 35"
+     ],
+     [
+      "Granite Bay (3)",
+      "Old Heron (4), 26, 2, health 25"
+     ],
+     [
+      "Granite Bay (3)",
+      "Marsh Crab (1), 7, 26, health 35"
+     ],
+     [
+      "Granite Bay (3)",
+      "Marsh Crab (1), 15, 10, health 40"
+     ],
+     [
+      "Granite Bay (3)",
+      "Wild Hound (2), 29, 11, health 35"
+     ],
+     [
+      "Upper Causeway (4)",
+      "Wild Hound (2), 16, 7, health 25"
+     ],
+     [
+      "Upper Causeway (4)",
+      "Wild Hound (2), 7, 16, health 35"
+     ],
+     [
+      "Upper Causeway (4)",
+      "Tunnel Moth (3), 16, 7, health 20"
+     ],
+     [
+      "Upper Causeway (4)",
+      "Marsh Crab (1), 18, 2, health 45"
+     ],
+     [
+      "Upper Causeway (4)",
+      "Tunnel Moth (3), 15, 14, health 40"
+     ],
+     [
+      "Upper Causeway (4)",
+      "Wild Hound (2), 15, 3, health 45"
+     ],
+     [
+      "Upper Causeway (4)",
+      "Marsh Crab (1), 11, 17, health 40"
+     ],
+     [
+      "Upper Causeway (4)",
+      "Marsh Crab (1), 18, 11, health 30"
+     ],
+     [
+      "Long Basin (5)",
+      "Old Heron (4), 25, 18, health 25"
+     ],
+     [
+      "Long Basin (5)",
+      "Old Heron (4), 5, 17, health 40"
+     ],
+     [
+      "Long Basin (5)",
+      "Old Heron (4), 6, 11, health 40"
+     ],
+     [
+      "Long Basin (5)",
+      "Tunnel Moth (3), 28, 1, health 20"
+     ],
+     [
+      "Long Basin (5)",
+      "Tunnel Moth (3), 13, 2, health 45"
+     ],
+     [
+      "Long Basin (5)",
+      "Old Heron (4), 25, 14, health 20"
+     ],
+     [
+      "Long Basin (5)",
+      "Marsh Crab (1), 19, 29, health 40"
+     ],
+     [
+      "Long Basin (5)",
+      "Wild Hound (2), 19, 30, health 30"
+     ],
+     [
+      "Outer Cove (6)",
+      "Wild Hound (2), 27, 11, health 25"
+     ],
+     [
+      "Outer Cove (6)",
+      "Marsh Crab (1), 10, 30, health 20"
+     ],
+     [
+      "Outer Cove (6)",
+      "Old Heron (4), 20, 23, health 20"
+     ],
+     [
+      "Outer Cove (6)",
+      "Old Heron (4), 12, 9, health 35"
+     ],
+     [
+      "Outer Cove (6)",
+      "Tunnel Moth (3), 7, 26, health 40"
+     ],
+     [
+      "Outer Cove (6)",
+      "Wild Hound (2), 4, 5, health 35"
+     ],
+     [
+      "Outer Cove (6)",
+      "Tunnel Moth (3), 9, 25, health 30"
+     ],
+     [
+      "Outer Cove (6)",
+      "Old Heron (4), 21, 7, health 35"
+     ],
+     [
+      "Harbor Dunes (7)",
+      "Wild Hound (2), 5, 3, health 25"
+     ],
+     [
+      "Harbor Dunes (7)",
+      "Marsh Crab (1), 27, 5, health 40"
+     ],
+     [
+      "Harbor Dunes (7)",
+      "Tunnel Moth (3), 7, 25, health 30"
+     ],
+     [
+      "Harbor Dunes (7)",
+      "Old Heron (4), 27, 28, health 40"
+     ],
+     [
+      "Harbor Dunes (7)",
+      "Wild Hound (2), 13, 11, health 40"
+     ],
+     [
+      "Harbor Dunes (7)",
+      "Old Heron (4), 15, 26, health 30"
+     ],
+     [
+      "Harbor Dunes (7)",
+      "Marsh Crab (1), 22, 10, health 20"
+     ],
+     [
+      "Harbor Dunes (7)",
+      "Tunnel Moth (3), 24, 28, health 35"
+     ]
+    ]
+   },
+   {
+    "title": "Chests",
+    "fields": [
+     [
+      "Outer Cove (2)",
+      "19, 28: Glass Float (6), lock tier 1, level 1"
+     ],
+     [
+      "Outer Cove (2)",
+      "30, 17: Signal Lamp (2), lock tier 0, level 1"
+     ],
+     [
+      "Outer Cove (2)",
+      "20, 8: Signal Lamp (2), lock tier 2, level 1"
+     ],
+     [
+      "Outer Cove (2)",
+      "4, 27: Glass Float (6), lock tier 2, level 1"
+     ],
+     [
+      "Granite Bay (3)",
+      "22, 29: Wool Coat (3), lock tier 1, level 1"
+     ],
+     [
+      "Granite Bay (3)",
+      "19, 15: Glass Float (6), lock tier 0, level 1"
+     ],
+     [
+      "Granite Bay (3)",
+      "8, 13: Dried Fish (5), lock tier 2, level 1"
+     ],
+     [
+      "Granite Bay (3)",
+      "19, 23: Dried Fish (5), lock tier 0, level 1"
+     ],
+     [
+      "Upper Causeway (4)",
+      "3, 22: Signal Lamp (2), lock tier 1, level 1"
+     ],
+     [
+      "Upper Causeway (4)",
+      "7, 20: Wool Coat (3), lock tier 0, level 1"
+     ],
+     [
+      "Upper Causeway (4)",
+      "14, 8: Glass Float (6), lock tier 0, level 1"
+     ],
+     [
+      "Upper Causeway (4)",
+      "25, 12: Copper Key (4), lock tier 2, level 1"
+     ],
+     [
+      "Long Basin (5)",
+      "30, 2: Boat Hook (1), lock tier 1, level 1"
+     ],
+     [
+      "Long Basin (5)",
+      "28, 12: Dried Fish (5), lock tier 1, level 1"
+     ],
+     [
+      "Long Basin (5)",
+      "17, 21: Boat Hook (1), lock tier 1, level 1"
+     ],
+     [
+      "Long Basin (5)",
+      "9, 16: Boat Hook (1), lock tier 0, level 1"
+     ],
+     [
+      "Outer Cove (6)",
+      "7, 4: Boat Hook (1), lock tier 1, level 1"
+     ],
+     [
+      "Outer Cove (6)",
+      "13, 18: Glass Float (6), lock tier 0, level 1"
+     ],
+     [
+      "Outer Cove (6)",
+      "12, 6: Glass Float (6), lock tier 0, level 1"
+     ],
+     [
+      "Outer Cove (6)",
+      "28, 27: Boat Hook (1), lock tier 0, level 1"
+     ],
+     [
+      "Harbor Dunes (7)",
+      "29, 4: Signal Lamp (2), lock tier 1, level 1"
+     ],
+     [
+      "Harbor Dunes (7)",
+      "7, 6: Boat Hook (1), lock tier 1, level 1"
+     ],
+     [
+      "Harbor Dunes (7)",
+      "17, 1: Boat Hook (1), lock tier 2, level 1"
+     ],
+     [
+      "Harbor Dunes (7)",
+      "12, 30: Wool Coat (3), lock tier 1, level 1"
+     ]
+    ]
+   },
+   {
+    "title": "Clues",
+    "fields": [
+     [
+      "Rumor stage",
+      "1"
+     ],
+     [
+      "Traitor",
+      "Wilma Birch"
+     ],
+     [
+      "Ambushes over",
+      "no"
+     ]
+    ]
+   },
+   {
+    "title": "Town",
+    "fields": [
+     [
+      "Wilma Winslow",
+      "first greeting pending"
+     ],
+     [
+      "Magnus Marsh",
+      "first greeting pending"
+     ],
+     [
+      "Marek Dunmore",
+      "first greeting pending"
+     ],
+     [
+      "Anton Lindqvist",
+      "first greeting pending"
+     ],
+     [
+      "Wilma Birch",
+      "first greeting pending"
+     ],
+     [
+      "Death response pending",
+      "no"
+     ]
+    ]
+   },
+   {
+    "title": "Champions",
+    "fields": [
+     [
+      "Wilma Winslow",
+      "Attempts 0, points 0, Befriend used no, Threaten no"
+     ],
+     [
+      "Magnus Marsh",
+      "Attempts 0, points 0, Befriend used no, Threaten no"
+     ],
+     [
+      "Marek Dunmore",
+      "Attempts 0, points 0, Befriend used no, Threaten no"
+     ],
+     [
+      "Anton Lindqvist",
+      "Attempts 0, points 0, Befriend used no, Threaten no"
+     ]
+    ]
+   },
+   {
+    "title": "Other stored values",
+    "fields": [
+     [
+      "Item serial counter",
+      "41"
+     ],
+     [
+      "Monster serial counter",
+      "48"
+     ],
+     [
+      "Record 1, byte 12",
+      "0"
+     ]
+    ]
+   }
+  ]
+ }
+]

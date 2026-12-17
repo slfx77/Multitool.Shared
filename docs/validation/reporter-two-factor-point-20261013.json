@@ -1,0 +1,40 @@
+{
+  "applicationCommit": "aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b",
+  "sharedCommit": "ba1944809b0c989d2366c680bd1f48ac44eca81c",
+  "buildApplicationCommit": "ec686b7d4088890ef4093bcadf88c104107f36f5",
+  "applicationAndSubmoduleClean": true,
+  "qualifiedPortablePayloadUnchanged": true,
+  "passed": true,
+  "verdict": "declined",
+  "priorBound": 0.0005242160845453473,
+  "currentBound": 0.0005242160844955159,
+  "decrease": 4.9831341310258015e-14,
+  "bitwiseUnchanged": false,
+  "tolerance": 0.0005,
+  "node": 42,
+  "primitive": 0,
+  "vertex": 137,
+  "elapsedSeconds": 5.8081461,
+  "peakWorkingSetBytes": 102842368,
+  "artifacts": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\two-factor-point-successor-1\\probe.json",
+      "bytes": 25500,
+      "sha256": "db1853dcb3f865df0fdf0e4ec1a17fbb6ef4dbfb691737f554769c07398423d1"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\two-factor-point-successor-1\\candidate-payload.json",
+      "bytes": 289367,
+      "sha256": "6ba5348fe92e946846e86d019fd4dc7cd7186acf3fab2ae8ec47bbe8a482a5c1"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\two-factor-point-successor-1\\run.json",
+      "bytes": 3633,
+      "sha256": "61a75fbe6877e05ec1981724c81eeb891c62a918deaff814d85c6f72d7f65921"
+    }
+  ],
+  "noFullConversion": true,
+  "recordedUtc": "2026-10-14T00:19:10.413614+00:00",
+  "conversionAccepted": false,
+  "interpretation": "Two-factor evidence is qualified and adopted, but its 4.983e-14 bound reduction is negligible for this Reporter case. The original window still declines. No full conversion rerun is justified by this result alone."
+}

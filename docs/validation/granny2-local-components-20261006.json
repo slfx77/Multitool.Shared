@@ -1,0 +1,241 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "4557248842f917e5bec2fef8bfeca1c1ee799f79",
+  "status": "core337-media52-pass",
+  "scope": "Preserve exact vector constants and quaternion component sensitivity in written local motion; reuse one Core implementation from Media.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsLocalTaylor.cs",
+      "sha256": "47c14f0460d5f6326a447ad4b45e2c258ef9e6acc079da64ccf54bc8ac2d1ffe"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsVectorBounds.cs",
+      "sha256": "ab71718b52a12b76cac8c3876be8e151f771a3798f0de64d4d6b0c2bd604f7aa"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsMatrixArithmetic.cs",
+      "sha256": "8aa1b8fb8adb24a67d1aba4df5fae7905ad20fabb0ca901e6c6ee07a458c6508"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsQuaternionComponentErrors.cs",
+      "sha256": "80c20d961ab5742322771b5c9cc20b89843cca5898ef05e951b256bb657cbff5"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfQuaternionComponentErrors.cs",
+      "sha256": "3f97409e08c7faaa37a9f7f359ca7ffc437789e427503925d61e3157bbb3b3b4"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsLocalMotionTests.cs",
+      "sha256": "cea170dfe707209980585f3d46cca896ef527d91aff54bc67cbec5a6a0bac2dd"
+    }
+  ],
+  "measuredMotivation": {
+    "probe": "TestOutput/near-zero-position-20261006/hierarchy-chain-attribution-026a/probe.json",
+    "sha256": "074043fe5bdccfc54d92594cd592767307829c6c79ff3cfdf02c50e5ae87d090",
+    "identityFactors": "Reporter Spine1 and Neck factor1 retained1.192092902169151e-7 diagonal error after image contraction; head world Y translation allowance reached.00012358870003481576."
+  },
+  "implementation": [
+    "Extract quaternion component normalization/sanitation sensitivity unchanged from Media into public Core; the existing Media helper delegates.",
+    "Run original vector arithmetic admission, then preserve exact equal signed-unit runtime values. Equal nonunit controls keep their original execution error while their ideal affine reference becomes exactly constant.",
+    "Retain original local scaled-matrix finite admission; optionally contract complete rotation/scale errors using the same normalized reference and independent component losses.",
+    "After original matrix component admission, use existing runtime images to preserve lanes independent of an uncertain quaternion component. No held-input substitution or cancellation between source and destination errors.",
+    "No changes to native source arithmetic, output keys, accuracy, global caps or output formats; added component algebra has constant work/scratch within the existing local query."
+  ],
+  "builds": [
+    {
+      "profile": "Full Release isolated one node",
+      "errors": 0,
+      "project": "Core.Tests",
+      "seconds": 80.36,
+      "warnings": 761,
+      "note": "Three exact-comparison S1244 diagnostics were narrowly documented afterward; no executable arithmetic changed after these337 cases.",
+      "log": "TestOutput/near-zero-position-20261006/local-components-core-build1.log"
+    },
+    {
+      "log": "TestOutput/near-zero-position-20261006/local-components-media-build1.log",
+      "profile": "Full Release isolated one node",
+      "changedFileDiagnostics": 0,
+      "note": "Final Core and Media source, including the explained exact-comparison annotations.",
+      "project": "Media.Tests",
+      "seconds": 54.63,
+      "warnings": 451,
+      "errors": 0
+    }
+  ],
+  "tests": [
+    {
+      "result": "TestOutput/near-zero-position-20261006/local-components-core-tests1/tests.xml",
+      "failed": 0,
+      "newCases": 5,
+      "filters": [
+        "*SceneHierarchyRuntimeContractionTests",
+        "*SceneTrsLocalMotionTests",
+        "*SceneMotionRuntimeErrorTests",
+        "*SceneGranny2RuntimePaletteImagesTests",
+        "*SceneGranny2CurveTaylorTests",
+        "*SceneGranny2SrtTaylorTests",
+        "*SceneSourcePoseTaylorTests",
+        "*SceneGranny2TransformTaylorTests",
+        "*SceneGranny2SkinTaylorTests",
+        "*SceneGranny2MotionComparisonTests",
+        "*SceneGranny2SkinMotionTests",
+        "*SceneMotionRuntimeErrorTests",
+        "*SceneGranny2RoundImageTests",
+        "*SceneGranny2CurveBoundsTests",
+        "*SceneGranny2QuaternionSamplerTests",
+        "*SceneHierarchyRuntimeImageTests"
+      ],
+      "suite": "Core",
+      "skipped": 0,
+      "passed": 337,
+      "seconds": 3.998,
+      "payload": [
+        {
+          "file": "Slfx77.Multitool.Core.dll",
+          "sha256": "e4fd23ff5601aa23b6442341d0a1c8c520fa88f8a957767ea0ebe2a05520cf64"
+        },
+        {
+          "file": "Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "bfa2b654e0da1e27813d648d6e085f0973b81c895686bdc277e065b663a12fac"
+        }
+      ],
+      "runnerSeconds": 9.2798415
+    },
+    {
+      "failed": 0,
+      "componentPayload": {
+        "suite": "Media",
+        "sources": [
+          {
+            "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsLocalTaylor.cs",
+            "sha256": "47c14f0460d5f6326a447ad4b45e2c258ef9e6acc079da64ccf54bc8ac2d1ffe"
+          },
+          {
+            "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsVectorBounds.cs",
+            "sha256": "ab71718b52a12b76cac8c3876be8e151f771a3798f0de64d4d6b0c2bd604f7aa"
+          },
+          {
+            "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsMatrixArithmetic.cs",
+            "sha256": "8aa1b8fb8adb24a67d1aba4df5fae7905ad20fabb0ca901e6c6ee07a458c6508"
+          },
+          {
+            "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsQuaternionComponentErrors.cs",
+            "sha256": "80c20d961ab5742322771b5c9cc20b89843cca5898ef05e951b256bb657cbff5"
+          },
+          {
+            "path": "src/Slfx77.Multitool.Media/Models/ModelGltfQuaternionComponentErrors.cs",
+            "sha256": "3f97409e08c7faaa37a9f7f359ca7ffc437789e427503925d61e3157bbb3b3b4"
+          },
+          {
+            "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsLocalMotionTests.cs",
+            "sha256": "cea170dfe707209980585f3d46cca896ef527d91aff54bc67cbec5a6a0bac2dd"
+          }
+        ],
+        "testAssemblySha256": "7283b35314721787d56fdecd52b3906e5f856582fa7fb30ddbcda9d45e5c37c6",
+        "mediaAssemblySha256": "d53ef176eb0a9be99b8969646ca4af54af4c0a4fca8f1d558a0e3645eab3074d"
+      },
+      "result": "TestOutput/near-zero-position-20261006/local-components-media-tests1/tests.xml",
+      "filters": [
+        "*ModelGltfQuaternionComponentErrorsTests",
+        "*ModelGltfQuaternionNormalizationSensitivityTests",
+        "*ModelGltfHierarchyTrsComponentErrorTests",
+        "*ModelGltfHierarchyTrsImageTests",
+        "*ModelGltfTrsMatrixArithmeticTests",
+        "*ModelGltfTrsRoundingTests",
+        "*ModelGltfTrsDestinationWindowTests",
+        "*ModelGltfAnimatedSingleTrsTests"
+      ],
+      "suite": "Media",
+      "skipped": 0,
+      "passed": 52,
+      "seconds": 4.948,
+      "payload": [
+        {
+          "file": "Slfx77.Multitool.Core.dll",
+          "sha256": "ca5cfc187b020a17ad6291288c28641abbdf43ea0ead04291bb9d86ceeefaf78"
+        },
+        {
+          "file": "Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "7283b35314721787d56fdecd52b3906e5f856582fa7fb30ddbcda9d45e5c37c6"
+        }
+      ],
+      "runnerSeconds": 9.6995098
+    }
+  ],
+  "callableReview": [
+    {
+      "source": {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsLocalTaylor.cs",
+        "sha256": "47c14f0460d5f6326a447ad4b45e2c258ef9e6acc079da64ccf54bc8ac2d1ffe"
+      },
+      "status": "reviewed current source hash",
+      "time": "O(1) fixed three-channel, four-quaternion, sixteen-matrix-lane arithmetic; existing key selection remains O(log K).",
+      "auxiliarySpace": "O(1) fixed-size arrays and stack scratch; no stream, cache or unbounded allocation.",
+      "assumptions": "Original finite nearest-even/gradual-underflow TRS profile; pinned sanitation policy and existing native source admission retained.",
+      "externalCosts": "Existing cancellation checks; no I/O, process or renderer changes."
+    },
+    {
+      "source": {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsVectorBounds.cs",
+        "sha256": "ab71718b52a12b76cac8c3876be8e151f771a3798f0de64d4d6b0c2bd604f7aa"
+      },
+      "status": "reviewed current source hash",
+      "time": "O(1) fixed three-channel, four-quaternion, sixteen-matrix-lane arithmetic; existing key selection remains O(log K).",
+      "auxiliarySpace": "O(1) fixed-size arrays and stack scratch; no stream, cache or unbounded allocation.",
+      "assumptions": "Original finite nearest-even/gradual-underflow TRS profile; pinned sanitation policy and existing native source admission retained.",
+      "externalCosts": "Existing cancellation checks; no I/O, process or renderer changes."
+    },
+    {
+      "source": {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsMatrixArithmetic.cs",
+        "sha256": "8aa1b8fb8adb24a67d1aba4df5fae7905ad20fabb0ca901e6c6ee07a458c6508"
+      },
+      "status": "reviewed current source hash",
+      "time": "O(1) fixed three-channel, four-quaternion, sixteen-matrix-lane arithmetic; existing key selection remains O(log K).",
+      "auxiliarySpace": "O(1) fixed-size arrays and stack scratch; no stream, cache or unbounded allocation.",
+      "assumptions": "Original finite nearest-even/gradual-underflow TRS profile; pinned sanitation policy and existing native source admission retained.",
+      "externalCosts": "Existing cancellation checks; no I/O, process or renderer changes."
+    },
+    {
+      "source": {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsQuaternionComponentErrors.cs",
+        "sha256": "80c20d961ab5742322771b5c9cc20b89843cca5898ef05e951b256bb657cbff5"
+      },
+      "status": "reviewed current source hash",
+      "time": "O(1) fixed three-channel, four-quaternion, sixteen-matrix-lane arithmetic; existing key selection remains O(log K).",
+      "auxiliarySpace": "O(1) fixed-size arrays and stack scratch; no stream, cache or unbounded allocation.",
+      "assumptions": "Original finite nearest-even/gradual-underflow TRS profile; pinned sanitation policy and existing native source admission retained.",
+      "externalCosts": "Existing cancellation checks; no I/O, process or renderer changes."
+    },
+    {
+      "source": {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfQuaternionComponentErrors.cs",
+        "sha256": "3f97409e08c7faaa37a9f7f359ca7ffc437789e427503925d61e3157bbb3b3b4"
+      },
+      "status": "reviewed current source hash",
+      "time": "O(1) fixed three-channel, four-quaternion, sixteen-matrix-lane arithmetic; existing key selection remains O(log K).",
+      "auxiliarySpace": "O(1) fixed-size arrays and stack scratch; no stream, cache or unbounded allocation.",
+      "assumptions": "Original finite nearest-even/gradual-underflow TRS profile; pinned sanitation policy and existing native source admission retained.",
+      "externalCosts": "Existing cancellation checks; no I/O, process or renderer changes."
+    },
+    {
+      "source": {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsLocalMotionTests.cs",
+        "sha256": "cea170dfe707209980585f3d46cca896ef527d91aff54bc67cbec5a6a0bac2dd"
+      },
+      "status": "reviewed current source hash",
+      "time": "Fixed-size fixtures and finite boundary samples, plus existing bounded curve queries.",
+      "auxiliarySpace": "O(1) fixed-size arrays and stack scratch; no stream, cache or unbounded allocation.",
+      "assumptions": "Original finite nearest-even/gradual-underflow TRS profile; pinned sanitation policy and existing native source admission retained.",
+      "externalCosts": "Existing cancellation checks; no I/O, process or renderer changes."
+    }
+  ],
+  "acceptance": {
+    "retailAnimatedOutput": false,
+    "sharedImplementation": true,
+    "actualConsumer": false,
+    "release": false
+  },
+  "next": "Build AWE against this exact local commit and repeat the bounded actual Reporter comparison before any full export."
+}

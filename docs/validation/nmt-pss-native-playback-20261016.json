@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T09:25:08.955600+00:00",
+  "component": "NMT PSS native-playback processing integration",
+  "milestones": [
+    "M2",
+    "M3",
+    "M6-scoped-only"
+  ],
+  "applicationSourceCommit": "9173d65f86cff46823ff91e6ccca975ecc93aed6",
+  "exactSharedPin": "62b230588b0c64514b7e8f5cd20f03dcfd47ca37",
+  "implementation": "committed",
+  "consumerIntegration": "production registration and original-container preview route committed; native runtime interaction not accepted",
+  "acceptance": "partial; see openGaps",
+  "profile": {
+    "video": "one MPEG-2 video occurrence matching original E0-EF identity",
+    "audio": "one A0 ADS PCM16LE/code1/48000Hz/stereo/512-byte interleave with FF-A0-00-00 on all selected packets",
+    "clock": "PCM sample zero is anchored to the actual first decoded video frame; audio PES PTS is not used",
+    "staging": "bounded disk-backed ADS and generated WAV; no whole-video transcode and no whole-PCM array",
+    "unsupported": "legacy conversion preserved for other profiles, including PSMF/private ATRAC"
+  },
+  "framingCorrection": {
+    "supersedes": "one-0x00-prelude hypothesis in the prior preparation receipt/handoff",
+    "correct": "FF precedes A0; existing A0+3 extraction is correct and unchanged",
+    "engineEvidence": "TestOutput/pss-private-framing-20261016/engine-and-framing.json",
+    "fixtureSha256": "99a93079bf2f7d9d71d2a784edc5769db9ebbb9fa48e9a7f77c2447a0ea3d2b4",
+    "fixtureBytes": 10928132,
+    "fixtureIdentity": "THUG and THAW final ATVI.PSS are byte-identical; one unique payload"
+  },
+  "builds": {
+    "initialConsumerWithReferences": {
+      "log": "TestOutput\\pss-native-playback-20261016\\nmt-build-v1.log",
+      "warnings": [
+        852,
+        509,
+        620
+      ],
+      "errors": [
+        0,
+        0,
+        0
+      ],
+      "elapsed": [
+        "00:02:29.28",
+        "00:03:21.93",
+        "00:01:17.80"
+      ]
+    },
+    "finalConsumerUsingRecordedProducers": {
+      "log": "TestOutput\\pss-native-playback-20261016\\nmt-build-v2.log",
+      "warnings": [
+        311,
+        288,
+        617
+      ],
+      "errors": [
+        0,
+        0,
+        0
+      ],
+      "elapsed": [
+        "00:01:44.08",
+        "00:02:45.83",
+        "00:01:13.87"
+      ]
+    },
+    "finalRestoredSharedTests": {
+      "log": "TestOutput\\pss-native-playback-20261016\\shared-media-build-v6-restored.log",
+      "warnings": [
+        268
+      ],
+      "errors": [
+        0
+      ],
+      "elapsed": [
+        "00:00:18.76"
+      ]
+    }
+  },
+  "tests": {
+    "distinctNmtPassed": 151,
+    "newNmtCases": 53,
+    "initialCohort": {
+      "report": "TestOutput/pss-native-playback-20261016/nmt-pss-v1.json",
+      "passed": 88,
+      "skipped": 0
+    },
+    "legacyCompatibility": {
+      "report": "TestOutput/pss-native-playback-20261016/nmt-legacy-v1.json",
+      "passed": 63
+    },
+    "finalChangedClasses": {
+      "report": "TestOutput/pss-native-playback-20261016/nmt-pss-final-v2.json",
+      "passed": 29,
+      "skipped": 0
+    },
+    "sharedComponentsNotAccepted": {
+      "uninstrumentedReport": "TestOutput/pss-native-playback-20261016/shared-components-real-exe-v3.json",
+      "passed": 7,
+      "failed": 4,
+      "diagnosticReport": "TestOutput/pss-native-playback-20261016/shared-components-live-owner-v5.json",
+      "diagnosticPassed": 8,
+      "diagnosticFailed": 3,
+      "diagnosis": "Immediate exclusive-open/deletion failures; standalone public-API probes pass and live Restart Manager reported zero owners. No cause established; no speculative runtime fix. Temporary instrumentation removed and normal source rebuilt."
+    }
+  },
+  "quality": {
+    "finalTouchedFileFindings": 0,
+    "narrowException": "S1854 suppressed only around PssMediaDecoderProvider.TryOpenAsync: exceptional cleanup observes each ownership checkpoint; removing assignments would lose owners on failure. Reviewed explicitly.",
+    "winuiReview": "After Windows build: no new XAML or control patterns; preparation stays off UI thread, native session retains source ownership, path context is basename-only, application codecs are injected through existing composition. No actionable scoped finding.",
+    "callableComplexityReviews": "Not completed for this slice; broader M6 remains open."
+  },
+  "sourceBindings": {
+    "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.pdb": {
+      "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media/Playback/FfmpegDecoderProvider.cs": {
+        "sha256": "f70690290527b280faccc213d7be38619666411739e8ed1c6cdb2b0885a38239",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Playback\\FfmpegDecoderProvider.cs"
+      }
+    },
+    "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.pdb": {
+      "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/PssAudioExtractor.cs": {
+        "sha256": "39822cf6f934f967795abbdd75fdd48cc587def5f2a16ea0fd9f7648dc3d1a5c",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PssAudioExtractor.cs"
+      },
+      "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/PssPlaybackAudioPreparation.cs": {
+        "sha256": "332a01ea96dcef61adacfa3eb5bdf53058dd58b6eb5127ba38c9e9f68299dfa8",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PssPlaybackAudioPreparation.cs"
+      },
+      "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/PssPlaybackPolicy.cs": {
+        "sha256": "f4bb1d93fbc0a0128cb4a46cee1c9475a859084ff1a1a3974a78e967621cf2b0",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PssPlaybackPolicy.cs"
+      },
+      "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/PssDecodedMediaDecoder.cs": {
+        "sha256": "df51c5c85674deb67923aca255909829a6142d3e91103281187586bf7e722673",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PssDecodedMediaDecoder.cs"
+      },
+      "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/PssMediaDecoderProvider.cs": {
+        "sha256": "5cf8ffc5de5d7578bdc198f7eee94d41d2fb1d5600bb9bb8e973bd551a6ee6c6",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PssMediaDecoderProvider.cs"
+      },
+      "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/PssPlaybackPacketFacts.cs": {
+        "sha256": "c4ec7f6cc24ac698c0df9e1420e8d348ae4928af1e067a8226b6bcf27f2ff781",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PssPlaybackPacketFacts.cs"
+      }
+    },
+    "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.pdb": {
+      "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/FfmpegDecoderProviderComponentTests.cs": {
+        "sha256": "868b939a5a0fe57cbcfb8d43f5eb29aed2ce34422b10535d6593f4bf44fa5536",
+        "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\FfmpegDecoderProviderComponentTests.cs"
+      }
+    },
+    "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.pdb": {
+      "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Media/Playback/FfmpegDecoderProvider.cs": {
+        "sha256": "f70690290527b280faccc213d7be38619666411739e8ed1c6cdb2b0885a38239",
+        "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Playback\\FfmpegDecoderProvider.cs"
+      }
+    },
+    "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.pdb": {
+      "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Audio/PssPlaybackTestData.cs": {
+        "sha256": "4a08243e0befc310d8dd9caf0285822c2d6ac68f0909593cc608dabcefbe0dbf",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PssPlaybackTestData.cs"
+      },
+      "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Audio/PssPlaybackInspectionTests.cs": {
+        "sha256": "5db85d30157933edde455a1d4a81ea897f40418ae03d6e2b19bc913d7da7ce53",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PssPlaybackInspectionTests.cs"
+      },
+      "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Audio/PssMediaDecoderProviderTests.cs": {
+        "sha256": "325efcd3072a2ccc2149cd9261ad8595ad660ef2c5afccaf627bbdb63e6ec5c4",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PssMediaDecoderProviderTests.cs"
+      },
+      "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Audio/PssPlaybackAudioPreparationTests.cs": {
+        "sha256": "1f16f906d3872ea6017a2a21e10ab8c1b10b80b5bcfbc9ed7621a4c7215517f9",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PssPlaybackAudioPreparationTests.cs"
+      },
+      "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Audio/PssPlaybackPolicyTests.cs": {
+        "sha256": "9c14dfc7f60514d245cb14d67dbcfb5ce31c57757d7b692a84fb167610d9f762",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PssPlaybackPolicyTests.cs"
+      },
+      "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Audio/PssPlaybackTestDecoder.cs": {
+        "sha256": "53c88938735bbac2020e0e6206c7c4fb22a712a84ea631fda76bd09a6430f156",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PssPlaybackTestDecoder.cs"
+      }
+    },
+    "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.pdb": {
+      "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/PssAudioExtractor.cs": {
+        "sha256": "39822cf6f934f967795abbdd75fdd48cc587def5f2a16ea0fd9f7648dc3d1a5c",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PssAudioExtractor.cs"
+      },
+      "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/PssPlaybackAudioPreparation.cs": {
+        "sha256": "332a01ea96dcef61adacfa3eb5bdf53058dd58b6eb5127ba38c9e9f68299dfa8",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PssPlaybackAudioPreparation.cs"
+      },
+      "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/PssPlaybackPolicy.cs": {
+        "sha256": "f4bb1d93fbc0a0128cb4a46cee1c9475a859084ff1a1a3974a78e967621cf2b0",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PssPlaybackPolicy.cs"
+      },
+      "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Tabs/VideoConverterTabPreviewController.cs": {
+        "sha256": "02539ee074bf959aca676cce591aeb57dbb937c386e1ca1f4cfac8e17f584251",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTabPreviewController.cs"
+      },
+      "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/PssDecodedMediaDecoder.cs": {
+        "sha256": "df51c5c85674deb67923aca255909829a6142d3e91103281187586bf7e722673",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PssDecodedMediaDecoder.cs"
+      },
+      "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/PssMediaDecoderProvider.cs": {
+        "sha256": "5cf8ffc5de5d7578bdc198f7eee94d41d2fb1d5600bb9bb8e973bd551a6ee6c6",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PssMediaDecoderProvider.cs"
+      },
+      "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/PssPlaybackPacketFacts.cs": {
+        "sha256": "c4ec7f6cc24ac698c0df9e1420e8d348ae4928af1e067a8226b6bcf27f2ff781",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PssPlaybackPacketFacts.cs"
+      },
+      "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/MainWindow.xaml.cs": {
+        "sha256": "3ce187569761d81a8a3605fde0013c51d7e47e714e36a7a0eb69733b6b1c4834",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\MainWindow.xaml.cs"
+      }
+    }
+  },
+  "authoredSources": {
+    "src/NeversoftMultitool/App/MainWindow.xaml.cs": {
+      "sha256": "3ce187569761d81a8a3605fde0013c51d7e47e714e36a7a0eb69733b6b1c4834",
+      "committedBlobSha256": "c8695338a7877a9d0da3b642c0ecac0e5297286bb5ee4869bd01b2275e5da4bc",
+      "matchesCommittedSourceIgnoringLineEndings": true
+    },
+    "src/NeversoftMultitool/App/Tabs/VideoConverterTabPreviewController.cs": {
+      "sha256": "02539ee074bf959aca676cce591aeb57dbb937c386e1ca1f4cfac8e17f584251",
+      "committedBlobSha256": "299c411533d68f556722225684751b2375fb19e39203bee774747320018484d7",
+      "matchesCommittedSourceIgnoringLineEndings": true
+    },
+    "src/NeversoftMultitool/Core/Formats/Audio/PssAudioExtractor.cs": {
+      "sha256": "39822cf6f934f967795abbdd75fdd48cc587def5f2a16ea0fd9f7648dc3d1a5c",
+      "committedBlobSha256": "85bc3a584f8b488728f1c2d873c05be1a650f4a07d24731699575388e8abf0a3",
+      "matchesCommittedSourceIgnoringLineEndings": true
+    },
+    "src/NeversoftMultitool/Core/Formats/Audio/PssDecodedMediaDecoder.cs": {
+      "sha256": "df51c5c85674deb67923aca255909829a6142d3e91103281187586bf7e722673",
+      "committedBlobSha256": "df51c5c85674deb67923aca255909829a6142d3e91103281187586bf7e722673",
+      "matchesCommittedSourceIgnoringLineEndings": true
+    },
+    "src/NeversoftMultitool/Core/Formats/Audio/PssMediaDecoderProvider.cs": {
+      "sha256": "5cf8ffc5de5d7578bdc198f7eee94d41d2fb1d5600bb9bb8e973bd551a6ee6c6",
+      "committedBlobSha256": "1e5976bf7c4fecacaa78a13434fb7bcee228d56efeeaf4835ade779c78a7261b",
+      "matchesCommittedSourceIgnoringLineEndings": true
+    },
+    "src/NeversoftMultitool/Core/Formats/Audio/PssPlaybackAudioInspection.cs": {
+      "sha256": "e7d43b58e75bc1b00a88b0ac33d282ad30eaeefe7dfeea8f83bc58c20ca48bd0",
+      "committedBlobSha256": "e7d43b58e75bc1b00a88b0ac33d282ad30eaeefe7dfeea8f83bc58c20ca48bd0",
+      "matchesCommittedSourceIgnoringLineEndings": true
+    },
+    "src/NeversoftMultitool/Core/Formats/Audio/PssPlaybackAudioPreparation.cs": {
+      "sha256": "332a01ea96dcef61adacfa3eb5bdf53058dd58b6eb5127ba38c9e9f68299dfa8",
+      "committedBlobSha256": "332a01ea96dcef61adacfa3eb5bdf53058dd58b6eb5127ba38c9e9f68299dfa8",
+      "matchesCommittedSourceIgnoringLineEndings": true
+    },
+    "src/NeversoftMultitool/Core/Formats/Audio/PssPlaybackPacketFacts.cs": {
+      "sha256": "c4ec7f6cc24ac698c0df9e1420e8d348ae4928af1e067a8226b6bcf27f2ff781",
+      "committedBlobSha256": "c4ec7f6cc24ac698c0df9e1420e8d348ae4928af1e067a8226b6bcf27f2ff781",
+      "matchesCommittedSourceIgnoringLineEndings": true
+    },
+    "src/NeversoftMultitool/Core/Formats/Audio/PssPlaybackPolicy.cs": {
+      "sha256": "f4bb1d93fbc0a0128cb4a46cee1c9475a859084ff1a1a3974a78e967621cf2b0",
+      "committedBlobSha256": "f4bb1d93fbc0a0128cb4a46cee1c9475a859084ff1a1a3974a78e967621cf2b0",
+      "matchesCommittedSourceIgnoringLineEndings": true
+    },
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PssMediaDecoderProviderTests.cs": {
+      "sha256": "325efcd3072a2ccc2149cd9261ad8595ad660ef2c5afccaf627bbdb63e6ec5c4",
+      "committedBlobSha256": "40b27e3593f6a3a37d0d9e7b1d9bf394cfbed7623f44ded0c348471b6248cf82",
+      "matchesCommittedSourceIgnoringLineEndings": true
+    },
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PssPlaybackAudioPreparationTests.cs": {
+      "sha256": "1f16f906d3872ea6017a2a21e10ab8c1b10b80b5bcfbc9ed7621a4c7215517f9",
+      "committedBlobSha256": "4d16b095e113541131fa967d8a7b5cdfe5f9b4bb110a5b708c9fd58412a62fab",
+      "matchesCommittedSourceIgnoringLineEndings": true
+    },
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PssPlaybackInspectionTests.cs": {
+      "sha256": "5db85d30157933edde455a1d4a81ea897f40418ae03d6e2b19bc913d7da7ce53",
+      "committedBlobSha256": "5db85d30157933edde455a1d4a81ea897f40418ae03d6e2b19bc913d7da7ce53",
+      "matchesCommittedSourceIgnoringLineEndings": true
+    },
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PssPlaybackPolicyTests.cs": {
+      "sha256": "9c14dfc7f60514d245cb14d67dbcfb5ce31c57757d7b692a84fb167610d9f762",
+      "committedBlobSha256": "9c14dfc7f60514d245cb14d67dbcfb5ce31c57757d7b692a84fb167610d9f762",
+      "matchesCommittedSourceIgnoringLineEndings": true
+    },
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PssPlaybackTestData.cs": {
+      "sha256": "4a08243e0befc310d8dd9caf0285822c2d6ac68f0909593cc608dabcefbe0dbf",
+      "committedBlobSha256": "4a08243e0befc310d8dd9caf0285822c2d6ac68f0909593cc608dabcefbe0dbf",
+      "matchesCommittedSourceIgnoringLineEndings": true
+    },
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PssPlaybackTestDecoder.cs": {
+      "sha256": "53c88938735bbac2020e0e6206c7c4fb22a712a84ea631fda76bd09a6430f156",
+      "committedBlobSha256": "53c88938735bbac2020e0e6206c7c4fb22a712a84ea631fda76bd09a6430f156",
+      "matchesCommittedSourceIgnoringLineEndings": true
+    }
+  },
+  "deployedProducerMatches": {
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll": {
+      "producer": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "1c608aaff79be719b7acbc9f8406614c3dcbc9fe4b1ed71ee56ed0a2983159d2"
+    },
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll": {
+      "producer": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "1c608aaff79be719b7acbc9f8406614c3dcbc9fe4b1ed71ee56ed0a2983159d2"
+    },
+    "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll": {
+      "producer": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "1c608aaff79be719b7acbc9f8406614c3dcbc9fe4b1ed71ee56ed0a2983159d2"
+    },
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll": {
+      "producer": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "e97d55d002b7beef418abdd0b6689c7a40d4a20a92a4df7570ebafa28d4a1c10"
+    },
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll": {
+      "producer": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "e97d55d002b7beef418abdd0b6689c7a40d4a20a92a4df7570ebafa28d4a1c10"
+    },
+    "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll": {
+      "producer": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "e97d55d002b7beef418abdd0b6689c7a40d4a20a92a4df7570ebafa28d4a1c10"
+    },
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll": {
+      "producer": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "5f3bdf07431c1fc31510f807debbc6d1d0e66ce4ec031fb7e6a43133c634811d"
+    },
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll": {
+      "producer": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "5f3bdf07431c1fc31510f807debbc6d1d0e66ce4ec031fb7e6a43133c634811d"
+    },
+    "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll": {
+      "producer": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "5f3bdf07431c1fc31510f807debbc6d1d0e66ce4ec031fb7e6a43133c634811d"
+    }
+  },
+  "cleanup": {
+    "diagnosticFilesRemoved": 43,
+    "diagnosticBytesRemoved": 16987229,
+    "failedSyntheticFixturesRemoved": 11,
+    "failedSyntheticFixtureBytesRemoved": 171941,
+    "note": "Only exact owned generated outputs; nonrecursive file-manifest retirement. No private corpus copies, WSL, backups, GUI launch or public operation."
+  },
+  "preserved": {
+    "stagedDeletions": 4,
+    "readmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "peer": "BMT source, pins and S0b map claims untouched"
+  },
+  "openGaps": [
+    "Native GUI playback, pause, seek, source replacement and installed-codec interaction remain untested after owner Escape stop.",
+    "Full-length A/V synchronization and other PSS game/revision profiles are unqualified.",
+    "Shared immediate-file-release cohort still fails intermittently; no causal diagnosis or acceptance.",
+    "PSMF/private ATRAC and other PSS ADS/ADPCM profiles retain conversion fallback.",
+    "All wider M1-M6/TB1-TB6, platform publishes, quality, licensing and release requirements remain active."
+  ]
+}

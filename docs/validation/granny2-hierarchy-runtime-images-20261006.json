@@ -1,0 +1,117 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "bb29de570e37ed6408cefde7fd85db8e9cf2754b",
+  "status": "full-build-and-332-focused-cases-pass",
+  "scope": "Carry matching completed runtime matrix images through destination motion hierarchy products using the existing image-aware arithmetic implementation.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2MotionComparison.cs",
+      "sha256": "a318c80b5fd1d2551e2bebbb83eb42f91d8ef93d977db82d012b9726f949f875"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyRuntimeContractionTests.cs",
+      "sha256": "c58155238cfeb326b075327316425fc5d318a92b526a2e8728c04420a0be6ba6"
+    }
+  ],
+  "implementation": [
+    "Preserve one phase-local runtime world image per node and the exact factor images, with the coordinate root applied once.",
+    "Reuse the existing image-aware FloatProduct, original finite admission, ideal values, derivatives and inherited errors. No new sampler, native schedule, output keys, tolerance or global cap.",
+    "Add three matrix-pass work units per actual three-phase product; root copies do not count as products.",
+    "Admit temporary storage of 32768 + N*(16*16+256+IntPtr.Size) bytes against the existing peak, without retaining image arrays in the skin owner."
+  ],
+  "build": {
+    "log": "TestOutput/near-zero-position-20261006/hierarchy-runtime-build1.log",
+    "errors": 0,
+    "changedFileDiagnostics": 0,
+    "isolated": true,
+    "sha256": "e1f8d44632efb90edcfab34753a8a0e4ccbc659c7470a4e27390820039f694c9",
+    "seconds": 95.84,
+    "profile": "Full Release",
+    "maxNodes": 1,
+    "warnings": 758
+  },
+  "tests": {
+    "passed": 332,
+    "filters": [
+      "*SceneHierarchyRuntimeContractionTests",
+      "*SceneTrsLocalMotionTests",
+      "*SceneMotionRuntimeErrorTests",
+      "*SceneGranny2RuntimePaletteImagesTests",
+      "*SceneGranny2CurveTaylorTests",
+      "*SceneGranny2SrtTaylorTests",
+      "*SceneSourcePoseTaylorTests",
+      "*SceneGranny2TransformTaylorTests",
+      "*SceneGranny2SkinTaylorTests",
+      "*SceneGranny2MotionComparisonTests",
+      "*SceneGranny2SkinMotionTests",
+      "*SceneMotionRuntimeErrorTests",
+      "*SceneGranny2RoundImageTests",
+      "*SceneGranny2CurveBoundsTests",
+      "*SceneGranny2QuaternionSamplerTests",
+      "*SceneHierarchyRuntimeImageTests"
+    ],
+    "seconds": 3.305,
+    "skipped": 0,
+    "sha256": "b49fc45c195fe6777be91c3f7cefc07a4b0ded890f2fdf1a0248a48e2d632004",
+    "result": "TestOutput/near-zero-position-20261006/hierarchy-runtime-tests1/tests.xml",
+    "runnerSeconds": 8.3251259,
+    "coverage": [
+      "Child-first compact node order, noncommuting scale/translation factors and optional nonuniform output root.",
+      "Same-time skin bound contains the native point and rejects incorrect transform order through a small bound.",
+      "Exact 55/58 preparation charges, one-item-short refusal and canceled precharge without partial publication.",
+      "Existing stored-image multi-edge/inverse-bind tests preserve Taylor field bits and actual containment; existing borrowed motion and deliberate displacement checks pass."
+    ],
+    "payload": [
+      {
+        "file": "Slfx77.Multitool.Core.dll",
+        "sha256": "08aeaf91e1c05d277fa99107cd3271bd0c366882d1d1ea52552c684e0ab71fc5"
+      },
+      {
+        "file": "Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "e1d6054eb3c280c11a0f7547ae525a2c8490dd38ecfda07a748880827410790e"
+      }
+    ],
+    "failed": 0,
+    "newCases": 4
+  },
+  "callableReview": [
+    {
+      "source": {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2MotionComparison.cs",
+        "sha256": "a318c80b5fd1d2551e2bebbb83eb42f91d8ef93d977db82d012b9726f949f875"
+      },
+      "methods": [
+        "TryCreate",
+        "Compose"
+      ],
+      "auxiliarySpace": "O(N) additional transient images in one phase; existing retained source/destination graphs unchanged",
+      "variables": "N destination nodes, F actual helper factors; fixed sixteen-lane matrices and bounded four-term dot schedules",
+      "externalCosts": "Existing caller accounting callback; no I/O or additional resource owner",
+      "time": "O(N+F) plus the existing source preparation; three fixed phases and constant-size affine products",
+      "status": "reviewed for current source hash"
+    },
+    {
+      "source": {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyRuntimeContractionTests.cs",
+        "sha256": "c58155238cfeb326b075327316425fc5d318a92b526a2e8728c04420a0be6ba6"
+      },
+      "methods": [
+        "ProductImagesRetainHelperOrderAndSingleOutputRoot",
+        "ProductImageWorkAndCancellationRemainAtomic",
+        "ProductFixture"
+      ],
+      "auxiliarySpace": "Fixed fixture arrays and callback state",
+      "externalCosts": "No files, native devices or processes",
+      "time": "Fixed small two-node fixtures; calls production preparation and skin bounds",
+      "status": "reviewed for current source hash"
+    }
+  ],
+  "acceptance": {
+    "actualConsumer": false,
+    "realAnimatedOutput": false,
+    "sharedImplementation": true,
+    "release": false
+  },
+  "next": "Build AWE with this exact local commit and repeat the bounded real Reporter window; run no unchanged complete conversion."
+}

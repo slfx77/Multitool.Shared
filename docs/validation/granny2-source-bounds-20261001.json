@@ -1,0 +1,123 @@
+{
+  "schema": "granny2-source-bounds-validation-v1",
+  "date": "2026-10-01",
+  "runtimeCommit": "81388284ca8383505f56d299f69ffe97cc77545d",
+  "testCorrectionCommit": "9c45afe1db425502777b62e26ffc0b0790ff47cf",
+  "scope": "Portable shared numeric, quaternion and finalized local-frame ranges; complete animated conversion remains open.",
+  "execution": {
+    "configuration": "Release",
+    "framework": "net10.0",
+    "analyzerProfile": "Full",
+    "isolatedCompiler": true,
+    "maxNodes": 1,
+    "minFreeGiB": 4,
+    "restore": false,
+    "assets": "Retained existing assets; no fresh recursive restore claimed.",
+    "buildProjectReferences": false,
+    "secondRun": "Test project only, verified retained runtime hash and unchanged Core source."
+  },
+  "runs": [
+    {
+      "name": "Granny2SourceBounds01",
+      "sourceCommit": "81388284ca8383505f56d299f69ffe97cc77545d",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Granny2SourceBounds01/result.json",
+        "sha256": "414ccd8db5a6567d65745fb787fabc6a4d26272661c23db2e59cf739d7fe1185"
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/Granny2SourceBounds01/stdout.txt",
+        "sha256": "3b25576f3a1b78eb17fe62ab61a0fff570b087a263c084b99e45446d7567e001"
+      },
+      "status": "completed",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "finishedUtc": "2026-10-01T17:25:16.7603166Z",
+      "warningsByBuild": [
+        197,
+        315
+      ],
+      "errorsByBuild": [
+        0,
+        0
+      ],
+      "tests": {
+        "passed": 357,
+        "failed": 0,
+        "skipped": 0
+      },
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "ACAB8DDBABAE0BC305E1DC731E249055BEBDB40E2886E6BF2CEADA0557EED9E8",
+          "version": "0.1.0-preview.20260910.1+81388284ca8383505f56d299f69ffe97cc77545d"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "5C1E012C564C2E83BF65491DA581D89E945C929844D72151121F16FB93B0F442",
+          "version": "0.1.0-preview.20260910.1+81388284ca8383505f56d299f69ffe97cc77545d"
+        }
+      ]
+    },
+    {
+      "name": "Granny2SourceBounds02",
+      "sourceCommit": "9c45afe1db425502777b62e26ffc0b0790ff47cf",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Granny2SourceBounds02/result.json",
+        "sha256": "6d59c098fe94fc388b6e847221f19a15543f3abdc89527be60329b324403c12e"
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/Granny2SourceBounds02/stdout.txt",
+        "sha256": "add555bc45bdc80191a40701da5a2ab2c762373b96d70b453af835cd9b001d7c"
+      },
+      "status": "completed",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "finishedUtc": "2026-10-01T17:28:35.7738237Z",
+      "warningsByBuild": [
+        313
+      ],
+      "errorsByBuild": [
+        0
+      ],
+      "tests": {
+        "passed": 357,
+        "failed": 0,
+        "skipped": 0
+      },
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "ACAB8DDBABAE0BC305E1DC731E249055BEBDB40E2886E6BF2CEADA0557EED9E8",
+          "version": "0.1.0-preview.20260910.1+81388284ca8383505f56d299f69ffe97cc77545d"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "F790D8BC10AC800D7FA4E6CF1DD994CA00631DA4BB0913904DCB3BD3E63F28A8",
+          "version": "0.1.0-preview.20260910.1+9c45afe1db425502777b62e26ffc0b0790ff47cf"
+        }
+      ]
+    }
+  ],
+  "warningResolution": "Run01 passed with two new CA1861 constant-array findings in tests. 9c45afe1 moves the same expectations into readonly arrays; Run02 retains runtime and returns the test build to 313 warnings with no changed-file findings. Core retains 197 warnings. These overlapping 357-case runs are not additive.",
+  "coverage": [
+    "Captured original numeric/quaternion/pose output bits in both qualified precisions",
+    "Exact native knot selection, duplicate knots, boundary sign handling and signed zero",
+    "Dense and exhaustive adjacent-Float32-time containment against source samplers",
+    "Raw quaternion amplitude, retained w, normalization thresholds, rest-relative signs and norm-store overflow",
+    "Partial/empty versus rest, component presence, independent domains and immutable ownership",
+    "Invalid domains/divisors, budgets, cancellation and atomic publication"
+  ],
+  "limits": [
+    "The ranges enclose successful finite source evaluations; they do not prove complete interior definedness. PC24 nonzero binary64-subnormal intermediates remain an explicit domain gap.",
+    "No derivative, complete source-clock, interpolation-error, world/palette, vertex/normal or destination certificate is supplied by this component.",
+    "Raw animated GLB and Blender admission remains unchanged and unsupported. No clip is dropped.",
+    "No fresh original-DLL execution, GPU capture, benchmark, Windows GUI build, application pin adoption or release acceptance."
+  ],
+  "consumer": {
+    "aweRuntime": "b3613aa134eb18889609e2aae1e212d2ef4a8168",
+    "aweDocumentation": "c63e7e7",
+    "sharedPin": "056372dfde9331b8a082e2590e456d100d93fb4a",
+    "changed": false
+  },
+  "review": "docs/complexity/granny2-source-bounds.json"
+}

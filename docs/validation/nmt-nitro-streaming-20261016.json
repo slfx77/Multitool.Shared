@@ -1,0 +1,616 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T17:46:31.723642+00:00",
+  "component": "NMT bounded Nitro SWAV/STRM conversion",
+  "programScope": "Existing M1-M6, original requirement IDs and TB1-TB6 remain active; scoped implementation/integration only.",
+  "source": "e5a7ccaa8b3d95deb3e7bae2e529407253071ccb",
+  "applicationHandoff": "b23a6a55554ad5648d3f6cfcdcf0f66fe4a10434",
+  "exactUnchangedShared": "5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429",
+  "packet": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-nitro-streaming-20261016",
+  "implementation": [
+    "Actual GUI/CLI operation routes unprepared canonical SWAV/STRM/HWAS through existing source ownership, Shared transactional output and WAV serialization. Positive Nitro whole-file compatibility buffering is removed.",
+    "Legacy and streaming paths reuse the same Nitro ADPCM and PCM kernels and header validation. Fixed windows preserve PCM8/PCM16/ADPCM, channel and block layout, reset state, clipping/zero fill, permissive metadata and one-byte-short final STRM policy.",
+    "Zero-frame STRM still validates later channel starts before the empty result. Loop flags remain metadata; export does not synthesize repetitions or add sampler loops.",
+    "SWAV decoder array payloads total52KiB; STRM uses28KiB mono or56KiB stereo. These exclude object headers/source/output buffers. Memory does not scale with authored block size or track length.",
+    "Forward-only inputs use the existing bounded-memory temporary-disk snapshot. Custom sources using default OpenRead/ReadBytes may still allocate the full input; public legacy array/file APIs and prepared payloads remain unchanged.",
+    "Content precedence STRM/SWAV/HWAS, prepared precedence, original interleaved PCM/output-size limits, error/results, relative output stem and source/cleanup ownership remain."
+  ],
+  "deliberateCompatibilityRepair": "Unprepared SWAV/STRM now share HWAS transactional publication and source-alias refusal. Existing destination survives failure/cancellation. Prepared-byte publication policy is unchanged.",
+  "narrowException": "CA1512/CA2208/S3928 are suppressed only around the invalid later-channel start throw to preserve the exact original parameterless AsSpan error. The actual operation regression pins that message.",
+  "finalTests": {
+    "tests": 143,
+    "passed": 137,
+    "failed": 0,
+    "pending": 6,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792172325881,
+    "stop": 1792172328316
+  },
+  "realCorpus": {
+    "tests": 35,
+    "passed": 3,
+    "failed": 0,
+    "pending": 32,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792172331248,
+    "stop": 1792172344834
+  },
+  "cohorts": {
+    "NeversoftMultitool.Tests.Core.Formats.Audio.AudioConversionOperationTests": {
+      "passed": 78
+    },
+    "NeversoftMultitool.Tests.Core.Formats.Nds.NdsAudioTests": {
+      "passed": 32,
+      "pending": 3
+    },
+    "NeversoftMultitool.Tests.Core.Formats.Nds.NitroWaveCursorTests": {
+      "passed": 16
+    },
+    "NeversoftMultitool.Tests.Core.Formats.Nds.HwasStreamTests": {
+      "passed": 11,
+      "pending": 3
+    }
+  },
+  "distinctPasses": 140,
+  "newOrdinaryCases": 70,
+  "realGameEvidence": {
+    "game": "Tony Hawk American Sk8land, Nintendo DS",
+    "swavFiles": 335,
+    "swavSamples": 8447968,
+    "strmTracks": 30,
+    "strmSamples": 79347626,
+    "criterion": "Both actual streamed writers match every legacy PCM sample; nested archive enumeration also passes. This is not audible/native GUI or independent engine-fidelity evidence."
+  },
+  "explicitCorpusNotRun": [
+    "NeversoftMultitool.Tests.Core.Formats.Nds.HwasStreamTests.RealCart_BlockBoundariesAreSmootherThanOrdinaryAudio",
+    "NeversoftMultitool.Tests.Core.Formats.Nds.HwasStreamTests.RealCart_EveryStreamsHeaderIdentitiesHold(build: \"Tony Hawk's Downhill Jam (2006-10-24, DS - Final)\", rom: \"Tony Hawk's Downhill Jam (USA).nds\", gobPath: \"vvobj/generated/gob/main.gob\", expectedFiles: 22, expectedBytes: 31076086)",
+    "NeversoftMultitool.Tests.Core.Formats.Nds.HwasStreamTests.RealCart_EveryStreamsHeaderIdentitiesHold(build: \"Tony Hawk's Proving Ground (2007-10-15, DS - Final\"\u00c2\u00b7\u00c2\u00b7\u00c2\u00b7, rom: \"Tony Hawk's Proving Ground (USA).nds\", gobPath: \"gob/mainUS.gob\", expectedFiles: 13, expectedBytes: 26015965)"
+  ],
+  "builds": [
+    {
+      "finishedUtc": "2026-10-16T17:29:15.0343951+00:00",
+      "exitCode": 0,
+      "phase": "portable",
+      "startedUtc": "2026-10-16T17:24:30.2832434+00:00",
+      "warnings": 948,
+      "errors": 0,
+      "log": "portable-build-v1.log.gz"
+    },
+    {
+      "finishedUtc": "2026-10-16T17:30:54.0286073+00:00",
+      "exitCode": 1,
+      "phase": "windows",
+      "startedUtc": "2026-10-16T17:29:26.3738180+00:00",
+      "warnings": null,
+      "errors": null,
+      "log": "windows-build-v1.log.gz",
+      "disposition": "Intentionally canceled own build tree before diagnostic-only source repair; not acceptance evidence."
+    },
+    {
+      "phase": "portable",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-16T17:38:39.5839969+00:00",
+      "startedUtc": "2026-10-16T17:32:41.8316148+00:00",
+      "warnings": 926,
+      "errors": 0,
+      "log": "portable-build-v2.log.gz"
+    },
+    {
+      "finishedUtc": "2026-10-16T17:44:09.3756530+00:00",
+      "phase": "windows",
+      "startedUtc": "2026-10-16T17:39:47.7053607+00:00",
+      "exitCode": 0,
+      "warnings": 290,
+      "errors": 0,
+      "log": "windows-build-v2.log.gz"
+    }
+  ],
+  "diagnostics": [
+    {
+      "log": "portable-build-v2.log",
+      "touched": [],
+      "introduced": []
+    },
+    {
+      "log": "windows-build-v2.log",
+      "touched": [],
+      "introduced": []
+    }
+  ],
+  "sourceAndDeployment": {
+    "sourceBindings": {
+      "actual-tests": {
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AudioConversionOperationTests.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AudioConversionOperationTests.cs",
+          "sha256": "84337ea7cac96e4893da116e8bfbca02203b891788e2a10f1d3a4ff1949be620"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Nds\\NdsAudioTests.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Nds\\NdsAudioTests.cs",
+          "sha256": "e58f5f79adee2477c3d814c72d96c4b3740985c169ca7fea254c71de74efc59e"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Nds\\NitroWaveCursorTests.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Nds\\NitroWaveCursorTests.cs",
+          "sha256": "f0031a018fe2585483f88cc340696f20b3139a0e78fe094c5e7685264b551b27"
+        }
+      },
+      "actual-native": {
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\NdsAudioDecoder.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\NdsAudioDecoder.cs",
+          "sha256": "374cbbad1f84111029606d2504978d5646ba12e6151bc4112dc4b87c6c7eb5d8"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\NitroWaveCursor.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\NitroWaveCursor.cs",
+          "sha256": "2f708e4a0c5d2c401a85b5f5fe8319729fbaef5c3dda2cda29abcfd94eee9e45"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\NitroAdpcm.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\NitroAdpcm.cs",
+          "sha256": "dd2c25f9e1bad30e8829ae6ab716f443706df0f090c46a441eda82d97e613f18"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\StrmFile.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\StrmFile.cs",
+          "sha256": "2af5bce067d481e4b6a714c2f56cc6a386b801ceeb41f90a29d48e5127abe515"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperation.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperation.cs",
+          "sha256": "2c233625dfabe4aa6a7061ec793b79f6d4158f079e1122f572e4a78458dbd156"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\SwavHeader.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\SwavHeader.cs",
+          "sha256": "eba5c1090388226d36ddb7c768d6579d8bbad3f324cab41e1a3198a92b983ab4"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\SwavFile.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\SwavFile.cs",
+          "sha256": "1eaf5c1d842584c293de4335e15cae53796914364916f8e26992b7b830e312d1"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\StrmHeader.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\StrmHeader.cs",
+          "sha256": "94e305df2c0a1ac4fccff927cff30413726a436db1ae4649e2f3b3a68044b32b"
+        }
+      },
+      "actual-portable": {
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\NdsAudioDecoder.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\NdsAudioDecoder.cs",
+          "sha256": "374cbbad1f84111029606d2504978d5646ba12e6151bc4112dc4b87c6c7eb5d8"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\NitroWaveCursor.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\NitroWaveCursor.cs",
+          "sha256": "2f708e4a0c5d2c401a85b5f5fe8319729fbaef5c3dda2cda29abcfd94eee9e45"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\NitroAdpcm.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\NitroAdpcm.cs",
+          "sha256": "dd2c25f9e1bad30e8829ae6ab716f443706df0f090c46a441eda82d97e613f18"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\StrmFile.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\StrmFile.cs",
+          "sha256": "2af5bce067d481e4b6a714c2f56cc6a386b801ceeb41f90a29d48e5127abe515"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperation.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperation.cs",
+          "sha256": "2c233625dfabe4aa6a7061ec793b79f6d4158f079e1122f572e4a78458dbd156"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\SwavHeader.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\SwavHeader.cs",
+          "sha256": "eba5c1090388226d36ddb7c768d6579d8bbad3f324cab41e1a3198a92b983ab4"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\SwavFile.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\SwavFile.cs",
+          "sha256": "1eaf5c1d842584c293de4335e15cae53796914364916f8e26992b7b830e312d1"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\StrmHeader.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Nds\\StrmHeader.cs",
+          "sha256": "94e305df2c0a1ac4fccff927cff30413726a436db1ae4649e2f3b3a68044b32b"
+        }
+      }
+    },
+    "deployments": [
+      {
+        "sha256": "9a0a28dc5395afb2ac29145933ef2416fb3b9ee74f01f819d1eba8acbfaf19f1",
+        "deployed": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.dll",
+        "producer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll"
+      },
+      {
+        "sha256": "80a1c30bd6fd64fab8dc1f7fdcffc8985f74f023697d7b833a4ca98c2dbdd53d",
+        "deployed": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.pdb",
+        "producer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.pdb"
+      }
+    ]
+  },
+  "sources": {
+    "src/NeversoftMultitool/Core/Formats/Nds/NitroAdpcm.cs": "dd2c25f9e1bad30e8829ae6ab716f443706df0f090c46a441eda82d97e613f18",
+    "src/NeversoftMultitool/Core/Formats/Nds/SwavFile.cs": "1eaf5c1d842584c293de4335e15cae53796914364916f8e26992b7b830e312d1",
+    "src/NeversoftMultitool/Core/Formats/Nds/SwavHeader.cs": "eba5c1090388226d36ddb7c768d6579d8bbad3f324cab41e1a3198a92b983ab4",
+    "src/NeversoftMultitool/Core/Formats/Nds/NitroWaveCursor.cs": "2f708e4a0c5d2c401a85b5f5fe8319729fbaef5c3dda2cda29abcfd94eee9e45",
+    "src/NeversoftMultitool/Core/Formats/Nds/StrmFile.cs": "2af5bce067d481e4b6a714c2f56cc6a386b801ceeb41f90a29d48e5127abe515",
+    "src/NeversoftMultitool/Core/Formats/Nds/StrmHeader.cs": "94e305df2c0a1ac4fccff927cff30413726a436db1ae4649e2f3b3a68044b32b",
+    "src/NeversoftMultitool/Core/Formats/Audio/NdsAudioDecoder.cs": "374cbbad1f84111029606d2504978d5646ba12e6151bc4112dc4b87c6c7eb5d8",
+    "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "2c233625dfabe4aa6a7061ec793b79f6d4158f079e1122f572e4a78458dbd156",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Nds/NitroWaveCursorTests.cs": "f0031a018fe2585483f88cc340696f20b3139a0e78fe094c5e7685264b551b27",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Nds/NdsAudioTests.cs": "e58f5f79adee2477c3d814c72d96c4b3740985c169ca7fea254c71de74efc59e",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioConversionOperationTests.cs": "84337ea7cac96e4893da116e8bfbca02203b891788e2a10f1d3a4ff1949be620"
+  },
+  "committedSourceCorrespondence": [
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Nds/NitroAdpcm.cs",
+      "actualBuiltSourceSha256": "dd2c25f9e1bad30e8829ae6ab716f443706df0f090c46a441eda82d97e613f18",
+      "committedBlobSha256": "147f79427771ecd39b1fc9e5b9205f6440f107acc674030ca4bc5a82f2fefa19",
+      "normalizedTextSha256": "147f79427771ecd39b1fc9e5b9205f6440f107acc674030ca4bc5a82f2fefa19",
+      "difference": "Git line-ending normalization only"
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Nds/SwavFile.cs",
+      "actualBuiltSourceSha256": "1eaf5c1d842584c293de4335e15cae53796914364916f8e26992b7b830e312d1",
+      "committedBlobSha256": "e2b9afd4df298c293cfa0362652fccb7fb00f2e6b8ba6ed1ac54cbda170e3369",
+      "normalizedTextSha256": "e2b9afd4df298c293cfa0362652fccb7fb00f2e6b8ba6ed1ac54cbda170e3369",
+      "difference": "Git line-ending normalization only"
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Nds/SwavHeader.cs",
+      "actualBuiltSourceSha256": "eba5c1090388226d36ddb7c768d6579d8bbad3f324cab41e1a3198a92b983ab4",
+      "committedBlobSha256": "eba5c1090388226d36ddb7c768d6579d8bbad3f324cab41e1a3198a92b983ab4",
+      "normalizedTextSha256": "eba5c1090388226d36ddb7c768d6579d8bbad3f324cab41e1a3198a92b983ab4",
+      "difference": "exact bytes"
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Nds/NitroWaveCursor.cs",
+      "actualBuiltSourceSha256": "2f708e4a0c5d2c401a85b5f5fe8319729fbaef5c3dda2cda29abcfd94eee9e45",
+      "committedBlobSha256": "2f708e4a0c5d2c401a85b5f5fe8319729fbaef5c3dda2cda29abcfd94eee9e45",
+      "normalizedTextSha256": "2f708e4a0c5d2c401a85b5f5fe8319729fbaef5c3dda2cda29abcfd94eee9e45",
+      "difference": "exact bytes"
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Nds/StrmFile.cs",
+      "actualBuiltSourceSha256": "2af5bce067d481e4b6a714c2f56cc6a386b801ceeb41f90a29d48e5127abe515",
+      "committedBlobSha256": "192b7de258c3f108652e797c510442c740a3d3435ae37e4ba717803ca792d4e6",
+      "normalizedTextSha256": "192b7de258c3f108652e797c510442c740a3d3435ae37e4ba717803ca792d4e6",
+      "difference": "Git line-ending normalization only"
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Nds/StrmHeader.cs",
+      "actualBuiltSourceSha256": "94e305df2c0a1ac4fccff927cff30413726a436db1ae4649e2f3b3a68044b32b",
+      "committedBlobSha256": "45a42ab2114889d93ceee4fface8477cb9760d4fd430b45c40f67f2b3a6e2eb1",
+      "normalizedTextSha256": "45a42ab2114889d93ceee4fface8477cb9760d4fd430b45c40f67f2b3a6e2eb1",
+      "difference": "Git line-ending normalization only"
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/NdsAudioDecoder.cs",
+      "actualBuiltSourceSha256": "374cbbad1f84111029606d2504978d5646ba12e6151bc4112dc4b87c6c7eb5d8",
+      "committedBlobSha256": "74646fef3bad0681b2ea083f619432406acf12c8434a7501025fbc7987ef23d1",
+      "normalizedTextSha256": "74646fef3bad0681b2ea083f619432406acf12c8434a7501025fbc7987ef23d1",
+      "difference": "Git line-ending normalization only"
+    },
+    {
+      "file": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+      "actualBuiltSourceSha256": "2c233625dfabe4aa6a7061ec793b79f6d4158f079e1122f572e4a78458dbd156",
+      "committedBlobSha256": "a0e1927be6397f814dba5e68d936fb8bc49b937c3e8950ba460dac753939a54a",
+      "normalizedTextSha256": "a0e1927be6397f814dba5e68d936fb8bc49b937c3e8950ba460dac753939a54a",
+      "difference": "Git line-ending normalization only"
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Nds/NitroWaveCursorTests.cs",
+      "actualBuiltSourceSha256": "f0031a018fe2585483f88cc340696f20b3139a0e78fe094c5e7685264b551b27",
+      "committedBlobSha256": "f0031a018fe2585483f88cc340696f20b3139a0e78fe094c5e7685264b551b27",
+      "normalizedTextSha256": "f0031a018fe2585483f88cc340696f20b3139a0e78fe094c5e7685264b551b27",
+      "difference": "exact bytes"
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Nds/NdsAudioTests.cs",
+      "actualBuiltSourceSha256": "e58f5f79adee2477c3d814c72d96c4b3740985c169ca7fea254c71de74efc59e",
+      "committedBlobSha256": "161220f0dafd1c6fbb9a4987bf4125f3ccd053a012da1c06e3fc01c697352070",
+      "normalizedTextSha256": "161220f0dafd1c6fbb9a4987bf4125f3ccd053a012da1c06e3fc01c697352070",
+      "difference": "Git line-ending normalization only"
+    },
+    {
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioConversionOperationTests.cs",
+      "actualBuiltSourceSha256": "84337ea7cac96e4893da116e8bfbca02203b891788e2a10f1d3a4ff1949be620",
+      "committedBlobSha256": "11102d065cdca9162312122154914c93da03f9aa086c48a14bde349b59319728",
+      "normalizedTextSha256": "11102d065cdca9162312122154914c93da03f9aa086c48a14bde349b59319728",
+      "difference": "Git line-ending normalization only"
+    }
+  ],
+  "preservation": {
+    "indexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "inheritedStatusEntries": 310,
+    "protectedFiles": {
+      ".gitmodules": "858ecb14050244464dc992106b541e9f08fe52a8e74aefba0a47c735e4d9af6a",
+      "Directory.Build.props": "1eb80d0d20a8531e84cf5a582e2ee8a12155f24441ce063640f7b14d96851471",
+      "Directory.Packages.props": "e848d0d6dc16d30de11141eb072ae18c6878a7b9bec67167086c5062e008c1ad",
+      "README.md": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+      "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+      "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+      "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+      "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+    },
+    "globalJsonAbsent": true
+  },
+  "recordingCorrections": {
+    "withdrawnReport": "added-line-findings-v1.json",
+    "reason": "Initial ad hoc checker normalized logged Windows paths but not the repository prefix, so it matched no files. Corrected checker uses root.as_posix and case-insensitive prefix matching. The actual first portable build introduced22 findings (IDE0011 braces, two test S3358 and narrow exception compatibility diagnostics); none are accepted as cleared by the original zero. Source checks/test results unaffected.",
+    "actualInitialFindings": "touched-file-findings-v1.json",
+    "windowsV1": "Intentionally stopped its own tracked four-process tree before source repairs; not a passed Windows build.",
+    "corpusSummaryCorrection": "--explicit only retains32 ordinary class cases as not-run in CTRF, so report total is35, not3. All three intended existing RealCart cases passed; the script summary assertion was corrected without repeating tests. Ordinary32 cases had already passed in the137case default cohort. Resume only the pending Windows build."
+  },
+  "callableReview": {
+    "scope": "Grouped review of this increment only; not repository-wide callable coverage. File hashes invalidate affected reviews after any change.",
+    "entries": [
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Nds/StrmFile.cs",
+        "sourceSha256": "2af5bce067d481e4b6a714c2f56cc6a386b801ceeb41f90a29d48e5127abe515",
+        "callables": "StrmFile constructor; Parse; ReadHeader; ReadHeaderBytes",
+        "inputVariables": [
+          "Fixed 64-byte metadata, four-byte HEAD marker"
+        ],
+        "time": "O(1)",
+        "auxiliarySpace": "O(1)",
+        "assumptionsAndExternalCosts": "Parse retains caller array without copying. Metadata seeks/read latency and cancellation are external. Same validation order and fixed absolute fields; existing Decode remains full-array compatibility.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Nds/StrmFile.cs",
+        "sourceSha256": "2af5bce067d481e4b6a714c2f56cc6a386b801ceeb41f90a29d48e5127abe515",
+        "callables": "WritePcm16; InterleaveWindow",
+        "inputVariables": [
+          "B declared blocks",
+          "P declared interleaved samples",
+          "D decoded encoded-window bytes actually consumed"
+        ],
+        "time": "O(B + P + D)",
+        "auxiliarySpace": "O(1): 28 KiB mono or 56 KiB stereo array payloads",
+        "assumptionsAndExternalCosts": "At most two channel cursors, 2048-frame output windows; caches may decode at most one fixed extra window when block output is clipped. Block reset validates even zero-frame ranges. Seek/read/write latency external; does not own streams.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Nds/StrmHeader.cs",
+        "sourceSha256": "94e305df2c0a1ac4fccff927cff30413726a436db1ae4649e2f3b3a68044b32b",
+        "callables": "Positional record construction/properties",
+        "inputVariables": [
+          "Fixed metadata fields"
+        ],
+        "time": "O(1)",
+        "auxiliarySpace": "O(1)",
+        "assumptionsAndExternalCosts": "Immutable format metadata; generated record members accounted as compiler-generated, not manually reviewed authored bodies.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Nds/SwavFile.cs",
+        "sourceSha256": "1eaf5c1d842584c293de4335e15cae53796914364916f8e26992b7b830e312d1",
+        "callables": "Parse; ReadHeader; ReadFileHeader; ReadDataHeader; ReadWaveInfo; ReadAt",
+        "inputVariables": [
+          "N retained SWAV payload bytes"
+        ],
+        "time": "Parse O(N); streaming metadata O(1)",
+        "auxiliarySpace": "Parse O(N); streaming metadata O(1)",
+        "assumptionsAndExternalCosts": "Legacy Parse deliberately copies its payload as before. Stream header reads fixed16/8/12-byte portions and seeks across header gaps. Existing permissive metadata rules retained.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Nds/SwavFile.cs",
+        "sourceSha256": "1eaf5c1d842584c293de4335e15cae53796914364916f8e26992b7b830e312d1",
+        "callables": "WritePcm16; DecodePcm; DecodeWave",
+        "inputVariables": [
+          "N encoded payload bytes",
+          "P decoded samples"
+        ],
+        "time": "O(N + P)",
+        "auxiliarySpace": "Writer O(1): 52 KiB array payloads; span kernel O(1); legacy DecodeWave O(P)",
+        "assumptionsAndExternalCosts": "One borrowed cursor and fixed sample/byte windows. Legacy array-returning API retains its prior allocation. External source/output I/O excluded; no sampler loop emitted.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Nds/SwavHeader.cs",
+        "sourceSha256": "eba5c1090388226d36ddb7c768d6579d8bbad3f324cab41e1a3198a92b983ab4",
+        "callables": "Positional record construction/properties; SampleCount",
+        "inputVariables": [
+          "Fixed metadata and payload length"
+        ],
+        "time": "O(1)",
+        "auxiliarySpace": "O(1)",
+        "assumptionsAndExternalCosts": "Arithmetic only; generated record members accounted separately.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Nds/NitroAdpcm.cs",
+        "sourceSha256": "dd2c25f9e1bad30e8829ae6ab716f443706df0f090c46a441eda82d97e613f18",
+        "callables": "Initialize; DecodePayload; legacy Decode delegation",
+        "inputVariables": [
+          "N encoded bytes",
+          "P emitted samples"
+        ],
+        "time": "O(min(N,P))",
+        "auxiliarySpace": "O(1)",
+        "assumptionsAndExternalCosts": "Single unchanged Step kernel; low-first, separately truncated shifts, clamps and odd limit retained. No storage owned by span methods.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Nds/NitroWaveCursor.cs",
+        "sourceSha256": "2f708e4a0c5d2c401a85b5f5fe8319729fbaef5c3dda2cda29abcfd94eee9e45",
+        "callables": "Constructor; Reset",
+        "inputVariables": [
+          "Fixed channel window; source extent"
+        ],
+        "time": "O(1)",
+        "auxiliarySpace": "O(1): 20 KiB array payloads",
+        "assumptionsAndExternalCosts": "Borrows seekable serialized input, no stream lifetime. Reset clears codec/cache without source read. Invalid late start intentionally keeps parameterless legacy error.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Nds/NitroWaveCursor.cs",
+        "sourceSha256": "2f708e4a0c5d2c401a85b5f5fe8319729fbaef5c3dda2cda29abcfd94eee9e45",
+        "callables": "Read; Refill; ReadEncoded",
+        "inputVariables": [
+          "N encoded bytes consumed",
+          "P samples requested",
+          "R partial source reads"
+        ],
+        "time": "O(N + P + R)",
+        "auxiliarySpace": "O(1)",
+        "assumptionsAndExternalCosts": "Fixed4096-byte encoded and8192-sample caches; explicit seek per refill permits channel alternation. Assumes positive progress or EOF from synchronous Stream.Read. External I/O and cancellation latency excluded.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/Nds/NdsAudioTests.cs",
+        "sourceSha256": "e58f5f79adee2477c3d814c72d96c4b3740985c169ca7fea254c71de74efc59e",
+        "callables": "Added writer cases, golden/fixture/assertion helpers and cancellation sink; extended corpus decode callbacks",
+        "inputVariables": [
+          "N fixture bytes",
+          "P oracle/output samples"
+        ],
+        "time": "Synthetic O(N+P); corpus sum over enumerated files",
+        "auxiliarySpace": "Synthetic O(N+P); sparse allocation probes O(1) actual storage",
+        "assumptionsAndExternalCosts": "Ordinary generated fixtures bounded per case. Allocation probes cancel after first output window. Legacy PCM oracle allocates intentionally; existing corpus tests remain explicit/unrun in this pass. Stream sink members constant-time.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/Nds/NitroWaveCursorTests.cs",
+        "sourceSha256": "f0031a018fe2585483f88cc340696f20b3139a0e78fe094c5e7685264b551b27",
+        "callables": "Added cursor tests, block helper and stream test doubles",
+        "inputVariables": [
+          "N bounded fixture bytes",
+          "P output samples"
+        ],
+        "time": "O(N+P)",
+        "auxiliarySpace": "O(N+P) fixtures; virtual-source cursor allocation O(1)",
+        "assumptionsAndExternalCosts": "Independent golden pins plus legacy parity; allocation/read bounds refer to actual cursor and sparse streams, not a duplicated decoder. Test stream accessors constant-time; no owned source disposal by cursor.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Audio/NdsAudioDecoder.cs",
+        "sourceSha256": "374cbbad1f84111029606d2504978d5646ba12e6151bc4112dc4b87c6c7eb5d8",
+        "callables": "ConvertNdsSourceToWav; input, transaction and output callbacks; three WritePcm producer delegates",
+        "inputVariables": [
+          "See assumptionsAndExternalCosts"
+        ],
+        "time": "Seekable O(E + F*C + B*C); forward-only adds O(L)",
+        "auxiliarySpace": "O(1) own memory plus fixed decoder buffers; O(L) forward-only snapshot disk and O(W) staged output disk",
+        "assumptionsAndExternalCosts": "L encoded bytes, E consumed encoded bytes, F output frames, C<=2 channels, B STRM blocks, W=44+2FC WAV bytes. Existing custom-source default OpenRead may still allocate O(L) through ReadBytes; no blanket constant-memory claim. Source and asset leases remain borrowed; callbacks never escape input scope. External source/output I/O and retained retirement are excluded.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Audio/NdsAudioDecoder.cs",
+        "sourceSha256": "374cbbad1f84111029606d2504978d5646ba12e6151bc4112dc4b87c6c7eb5d8",
+        "callables": "ReadNdsSource; ValidatePcm16SampleCount",
+        "inputVariables": [
+          "See assumptionsAndExternalCosts"
+        ],
+        "time": "Metadata O(1); zero-frame STRM additionally O(B*C)",
+        "auxiliarySpace": "O(1) metadata/delegates plus zero-frame writer fixed buffers",
+        "assumptionsAndExternalCosts": "Preserves STRM/SWAV/HWAS content order, signed STRM decoded limit then PCM byte cap. Actual zero-frame writer validates block starts before empty skip; sampler metadata stays metadata.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+        "sourceSha256": "2c233625dfabe4aa6a7061ec793b79f6d4158f079e1122f572e4a78458dbd156",
+        "callables": "Convert NDS dispatch branch",
+        "inputVariables": [
+          "See assumptionsAndExternalCosts"
+        ],
+        "time": "O(1) plus selected conversion",
+        "auxiliarySpace": "O(1) plus selected conversion",
+        "assumptionsAndExternalCosts": "Prepared payload precedence preserved; new source route only for unprepared canonical SWAV/STRM/HWAS.",
+        "status": "scoped-reviewed"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioConversionOperationTests.cs",
+        "sourceSha256": "84337ea7cac96e4893da116e8bfbca02203b891788e2a10f1d3a4ff1949be620",
+        "callables": "Added operation cases/callbacks; BuildSwavPayload; BuildStrmPayload",
+        "inputVariables": [
+          "See assumptionsAndExternalCosts"
+        ],
+        "time": "O(L + F*C + W)",
+        "auxiliarySpace": "O(L + F*C + W) fixture/oracle; virtual cap fixture O(1)",
+        "assumptionsAndExternalCosts": "Exact-output tests intentionally retain legacy PCM and expected/actual WAV arrays. Bounded sparse cap fixtures use512or513 backing bytes without decoding giant payloads. Cancellation/final-close cases exercise existing owners and cleanup-only retry; external disk/source access excluded.",
+        "status": "scoped-reviewed"
+      }
+    ],
+    "diagnosticOnlyRevision": "Final source hashes refreshed after braces, two fixture argument locals and the narrow legacy-message exception suppression. Costs/ownership unchanged and re-reviewed."
+  },
+  "postBuildReview": {
+    "status": "scoped post-build review complete; no unresolved actionable findings in changed scope",
+    "scope": "Only changed portable processing and actual operation wiring. No XAML/view changes.",
+    "findings": [
+      {
+        "severity": "resolved-before-final-build",
+        "issue": "Initial brace/nested-ternary style findings repaired without behavior changes."
+      },
+      {
+        "severity": "narrow-compatibility-exception",
+        "issue": "CA1512/CA2208/S3928 suppressed only around the original parameterless late-start error, preserving the exact malformed-input result."
+      }
+    ],
+    "review": [
+      "Portable code remains independent of UI and Shared Core does not import application types.",
+      "Actual GUI/CLI operation delegates to one adapter; prepared-byte route unchanged.",
+      "Existing source lease and input/transaction/output retirement stay owners; no new source/navigation owner.",
+      "Fixed windows, explicit cursor offsets, cancellation checks and per-block reset preserve source replacement behavior at job boundary.",
+      "No new playback timer or rendering fallback; current native GUI stop remains in effect.",
+      "Source/output aliases use existing owned transactional publication, successful outputs survive partial failures."
+    ],
+    "notEstablished": [
+      "Actual native GUI interaction",
+      "Published CLI/platform release checks",
+      "Repository-wide WinUI or diagnostic debt closure"
+    ]
+  },
+  "terminalLogs": [
+    {
+      "file": "portable-build-v1.log.gz",
+      "rawBytes": 757385,
+      "gzipBytes": 25630,
+      "rawSha256": "c0c7a1728c60fde1c5c4de6004fb6ac124b77ff9a8d8def474f5f4ec65000451",
+      "gzipSha256": "9c95e6a349606b729a5649d5aa1a738002de330e260cd65c473591e989e40b20"
+    },
+    {
+      "file": "windows-build-v1.log.gz",
+      "rawBytes": 434,
+      "gzipBytes": 301,
+      "rawSha256": "7f28f53eb85ecb333cd45997776efa4337e2ec93d5f7ed4b858d2df99a258a16",
+      "gzipSha256": "902c1b27ae93e3d3040432b2727ca5a44ecfba2b82c289b437d2b40c63a661b5"
+    },
+    {
+      "file": "nitro-tests-v1.log.gz",
+      "rawBytes": 1760,
+      "gzipBytes": 656,
+      "rawSha256": "54900f9cb6d6239e93fe255b06264e0b5dbfbd4cddacb362dd9f7c039a949977",
+      "gzipSha256": "1563947b556d9b5d77b53788bf830c63fa331b49593992ced61b76691274cb6b"
+    },
+    {
+      "file": "portable-build-v2.log.gz",
+      "rawBytes": 742061,
+      "gzipBytes": 24311,
+      "rawSha256": "04a9386a04c6f59fbaf56275d5bf6b891cc0fd9700796344455d5801ab3db7af",
+      "gzipSha256": "a50b76e96503867f884f52302d336a02cd3c3c4d0b22bf9701e82079eec3aba9"
+    },
+    {
+      "file": "windows-build-v2.log.gz",
+      "rawBytes": 215007,
+      "gzipBytes": 8139,
+      "rawSha256": "3f7bd81affe1b96e16588007dc3d519b55ec5c39a5040e18c21e97c25e6dbd92",
+      "gzipSha256": "248ed0e10e2c51582f565d0e9477fdcf115f0ecc07d35cabe55df55ad2eb9993"
+    },
+    {
+      "file": "nitro-tests-v2.log.gz",
+      "rawBytes": 1760,
+      "gzipBytes": 657,
+      "rawSha256": "708c926eb69066d50da7df8ae6fcece5a7bb405a8e15d2cefd3b5d23964d2880",
+      "gzipSha256": "83aeb61a7fe3f7bc54326173a6f890bf9198a8b78836fe846ba6e32de8982b4c"
+    },
+    {
+      "file": "nitro-corpus-v2.log.gz",
+      "rawBytes": 6279,
+      "gzipBytes": 833,
+      "rawSha256": "3cf1e909dceeac75af9a4a03c16cdbcf64499d25c981454110c4d205b5fcbdbc",
+      "gzipSha256": "884fb9451110c1600592571b7132da5bf9f9ed6122b87cefd535326c4740dd8f"
+    }
+  ],
+  "openAcceptance": [
+    "Actual native GUI interaction, source replacement and installed-codec behavior.",
+    "The three existing HWAS private-corpus cases were not run in this increment; their ordinary codec/operation regressions passed.",
+    "Published CLI smoke tests, Linux/macOS and final Windows publish/release checks.",
+    "Remaining consumer migration, custom ATRAC synchronization, rendering/export/dialogue fidelity, repository-wide quality and licensing."
+  ],
+  "nextIdentified": "ADX ConvertStreamToWav/DecodeFrames still retains per-channel lists and a complete interleaved PCM array. Not claimed or implemented here.",
+  "restrictions": "GUI remains stopped. No WSL, routine backups/clones/payload copies, dependency/pin changes, public push, package or release."
+}

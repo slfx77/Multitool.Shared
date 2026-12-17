@@ -1,0 +1,169 @@
+{
+  "schema": "managed-eight-bit-png-qualification-v2",
+  "status": "qualified-portable-managed-component-composed-R1-R2",
+  "runtimeCommit": "8ff08964ca3803db2b8aff764122e804557354af",
+  "scope": "Canonical portable Media raw RGB24/RGBA8 component; no consumer or whole-image qualification.",
+  "implementation": {
+    "internalEntries": [
+      "Raw8PngEncoder.EncodeAsync",
+      "Raw8PngEncoder.EncodeRgbAsync"
+    ],
+    "sourceFiles": {
+      "src/Slfx77.Multitool.Media/Images/Png/Rgba8PngEncoder.cs": null,
+      "src/Slfx77.Multitool.Media/Images/Png/Raw8PngEncoder.cs": "059db664cc732c7589049a243c6d4592139bd62fe7689100d405859f021b1e8b",
+      "src/Slfx77.Multitool.Media/Images/Png/PngExporter.cs": "1c281dd2433cb22f29d4b8d14373d38d35dee94f0902ae783f28aec2c7b00fba",
+      "src/Slfx77.Multitool.Media/Images/Png/NOTICE.md": "156e6247ae580f0f0dc83ce52144510bbf165c97a79ce22c1148645930410260",
+      "tests/Slfx77.Multitool.Media.Tests/PngBorrowedRgbExporterTests.cs": "b579af0e97aba3a4a1f5e410decbd45d01d03dee5ee81d0fdb709a4adb147e7d"
+    },
+    "policy": "RGB24 stride3/type2 and RGBA8 stride4/type6; Paeth,Optimal at all sizes,default pHYs3780x3780pixels/metre; no source expansion or color transform."
+  },
+  "currentAcceptance": {
+    "qualified": true,
+    "productionBuild": {
+      "epoch": "RGB-R1",
+      "warnings": 206,
+      "errors": 0,
+      "changedHunkDiagnostics": []
+    },
+    "testsBuild": {
+      "epoch": "RGB-R2",
+      "warnings": 291,
+      "errors": 0,
+      "changedHunkDiagnostics": []
+    },
+    "cases": 65,
+    "methods": 41,
+    "passed": 65,
+    "failed": 0,
+    "skipped": 0,
+    "normalDeploymentCounterparts": 16,
+    "bindingScope": "Retained R1 production binding plus fresh R2 repaired Tests binding; normal deployment composition is7 retained Media counterparts +9 fresh Tests counterparts=16.",
+    "normalReturn": {
+      "finishedUtc": "2026-10-23T19:39:21.2418605+00:00",
+      "controllerTerminal": true,
+      "readersDrained": true,
+      "testLeaseReturned": true,
+      "matchingHoldRemoved": true,
+      "timedOut": false,
+      "killedOwnedTree": false,
+      "cleanupFailures": []
+    },
+    "actualExecutions": 69,
+    "deliveryScope": "Tests used exact canonical working bytes later committed unchanged;61 R1 case results retained and4 affected cases rerun. No separate clean-checkout/full65-case rerun.",
+    "composition": {
+      "retainedR1Cases": 61,
+      "freshR2Cases": 4,
+      "distinctCases": 65,
+      "methods": 41,
+      "actualExecutions": 69
+    }
+  },
+  "rawR1History": {
+    "passed": false,
+    "consumerQualified": false,
+    "diagnosticReviewPending": true,
+    "safeToRelease": true,
+    "failure": null,
+    "builds": {
+      "media": {
+        "warnings": 206,
+        "errors": 0
+      },
+      "media-tests": {
+        "warnings": 292,
+        "errors": 0
+      }
+    },
+    "cases": 65,
+    "methods": 41,
+    "passedCases": 65,
+    "failed": 0,
+    "skipped": 0,
+    "newChangedHunkFinding": "One test-only CA1861 expected singleton array allocation; no production changed-hunk findings.",
+    "unaffectedWarning": "PngExporter S6966 remains outside changed lines.",
+    "normalReturnUtc": "2026-10-23T19:32:44.6806406+00:00",
+    "repair": "Only Assert.Equal(expected singleton array,sequence) becomes Assert.Single plus exact pHYs type equality; production and case identities unchanged.",
+    "rawFlagsPreserved": true
+  },
+  "initialRgba8Checkpoint": {
+    "runtimeCommit": "707bdc88af1400ece8e4876674f67840bd99ebb0",
+    "cases": 61,
+    "methods": 39,
+    "qualified": true,
+    "scope": "Initial raw-RGBA8 four-path checkpoint; its earlier R1 fourteen-finding history and R2 qualification remain historical, not this RGB run.",
+    "evidence": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgba8-encoder-20261023\\actual-r2\\qualification.json",
+      "sha256": "a8d13c07dfa489e11fcf2f86c3e0c0d076e2e9a6703f94d2b1fa7323685303ed"
+    }
+  },
+  "consumerAndDependencyState": {
+    "consumerQualified": false,
+    "consumerPinsChanged": false,
+    "windowsNativeGuiCorpusExecuted": false,
+    "ImageSharpVersion": "3.1.12",
+    "packageRemoved": false,
+    "advisoriesCleared": false,
+    "remainingRoutes": "RGBA16,complete ImageSharp image encoding,normalization and decoding retain existing implementations."
+  },
+  "limits": [
+    "Named synthetic component/overload scope only; no release acceptance.",
+    "No all-size compressed parity,throughput or total-process-memory qualification.",
+    "Unexpected compressor-cleanup double failure remains source-reviewed,not separately fault-injected.",
+    "No PNG payload copies or retained comparison media."
+  ],
+  "evidence": {
+    "RGB_R1": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgb8-encoder-20261023\\actual-r1\\qualification.json",
+      "sha256": "95345433cf9afc018f2a0b8465e1bae9fdc11ea46be18b8ba5b30394c4d821f8"
+    },
+    "RGB_R1IndependentReconciliation": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgb8-encoder-20261023\\actual-r1-independent-reconciliation.json",
+      "sha256": "6925e2ddaa1cf29d309bc0b1978fd95b1868d32cb02b2519c9570146bd45e802"
+    },
+    "testOnlyRepair": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgb8-encoder-20261023\\test-assertion-repair.json",
+      "sha256": "c28e1d010d230a8560110185ec71c474dcce7ca7b3c798e61269332f4b299fc0"
+    },
+    "RGB_R2": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgb8-encoder-20261023\\actual-r2\\qualification.json",
+      "sha256": "1789b34f38b130166a04432e3d105e4d8848d8945a567689dc3c84cf03aee3f9"
+    },
+    "RGB_R2ActivationReturn": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgb8-encoder-20261023\\activation-r2\\result.json",
+      "sha256": "36a424b601fa131c047fdedbc5dced315c1d1958843ad9578b6751bea366c009"
+    },
+    "RGB_R2SupervisorReturn": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgb8-encoder-20261023\\supervisor-r2\\result.json",
+      "sha256": "3c0d12f2564cef213534cab657594a6f239f291ea0f05c6cfe973bf48ce89e81"
+    },
+    "runtimeDelivery": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgb8-encoder-20261023\\runtime-delivery.json",
+      "sha256": "59371d24e28f45eb85942f6408fc1874fd69c211ec7c55758ef213271c820adf"
+    },
+    "RGB_R2Xml": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgb8-encoder-20261023\\actual-r2\\png-cases.xml",
+      "sha256": "30b15f6c391886626b28d59f69790be0c15265b9ee4fa36773f92f4331be97e0"
+    }
+  },
+  "currentBindings": {
+    "media": {
+      "epoch": "RGB-R1",
+      "assemblySha256": "c29a3d4068e7b3ea63518397caf8354acead5280547262e2136c29165d176ee2",
+      "pdbSha256": "e3e1cd0fbb65d1258bec53d8e642a59ccc48b10161290aac733772ad28b06f4f",
+      "verifiedSourceFiles": 428
+    },
+    "media-tests": {
+      "epoch": "RGB-R2",
+      "assemblySha256": "9ecbe1c7d4cd406733efd033b4c49ceecf32c682af9b39f2e23bed340a7b2e1d",
+      "pdbSha256": "5b0479a785320ddc1707821cc730f071f4e27a4cca69491145b5001fd9a9d751",
+      "verifiedSourceFiles": 422
+    }
+  },
+  "rawR2Flags": {
+    "passed": true,
+    "consumerQualified": false,
+    "diagnosticReviewPending": false,
+    "safeToRelease": true,
+    "failure": null
+  }
+}

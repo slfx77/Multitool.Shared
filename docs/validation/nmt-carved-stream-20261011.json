@@ -1,0 +1,182 @@
+{
+  "component": "NMT carved N64/GBA entry streaming",
+  "source": {
+    "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+    "branch": "migration/foundation-pin",
+    "commit": "858a32eb9f70aab4db891ea5e7ef15e8e4a029aa",
+    "sharedPin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+    "sharedRuntimeChanged": false,
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CarvedArchiveFileSystem.cs",
+        "sha256": "86f1211ec82560b5f173ea6dbeaba2f564482ae588222901ac764e1bd8676199"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/BufferArchiveFileSystem.cs",
+        "sha256": "31356e102738b10771df29f527244a9e851a0ae0ae6723ec8142bedf5ee2b57a"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/SnapshotArchiveEntryStream.cs",
+        "sha256": "de86a2f968a1b2747bac88b0f6be46157c700321ca1616c52c25175fd1ac7082"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/CarvedEntrySnapshotTests.cs",
+        "sha256": "0e2a68ae1383d0cb360d187af035bda9abc71495472769d8754f2efb86607fec"
+      }
+    ],
+    "builtInputsMatchCommittedSourceWithGitLineEndings": true,
+    "qualifiedReferenceCount": 18
+  },
+  "implementation": {
+    "reuse": "Move the existing raw snapshot factory from BufferArchiveFileSystem into existing SnapshotArchiveEntryStream; buffered and carved backends call one implementation. Shared BorrowedMemoryReadStream and SeekableInputSnapshot own bounded capture.",
+    "preserved": [
+      "ReadEntry returns a fresh independent array",
+      "Offset is an asset ordinal; original out-of-range diagnostic stays",
+      "Actual carved data length, not mutable size/compression metadata",
+      "Exact duplicate occurrence and existing first-wins fallback",
+      "Independent captured bytes and logical MemoryStream seek/EOF policy",
+      "Caller cancellation, per-read tokens and known failed-retirement markers",
+      "One Explore source owner and existing lease; cursor owns only private snapshot"
+    ],
+    "bounds": {
+      "N": "actual carved asset bytes",
+      "openingTime": "O(N), including copy/hash and external temporary-file creation/write/flush",
+      "managedWorkingSpace": "O(1): one rented 64 KiB buffer and fixed cursor/hash state; allocation observation is not peak memory",
+      "temporaryDisk": "O(N) private delete-on-close file per live cursor, plus filesystem overhead",
+      "arrayApi": "O(N) time and auxiliary array bytes, unchanged",
+      "retainedSource": "Initial full ROM materialization, decoding/carving and resident complete asset set remain",
+      "mutation": "Source bytes must remain unchanged during capture; concurrent source mutation is not atomic"
+    },
+    "authoredCallableReview": {
+      "CarvedArchiveFileSystem constructor": "O(1) retained references; original body unchanged",
+      "GetAssetData": "O(1) successful ordinal validation/index; failure formatting proportional to label length",
+      "ReadEntry": "O(N) clone time and auxiliary array bytes",
+      "OpenRead": "O(N) capture, O(1) fixed managed working space, O(N) temporary disk",
+      "CaptureRaw": "O(N) capture, O(1) fixed managed working space; existing factory moved unchanged",
+      "sourceHashes": "Input hashes above invalidate these scoped reviews when affected source changes"
+    }
+  },
+  "validation": {
+    "profile": "Release, Full analyzers, locked assets/no restore, maintained build coordinator; Windows App-only reuses unchanged qualified project references",
+    "builds": [
+      {
+        "phase": "portable",
+        "receipt": "TestOutput/nmt-carved-stream-20261011/portable.json",
+        "exitCode": 0,
+        "seconds": 200.43518139998196,
+        "warnings": 928,
+        "errors": 0,
+        "changedFileDiagnostics": [],
+        "inputsUnchanged": true,
+        "stagingPreserved": true,
+        "readmePreserved": true,
+        "referencesUnchanged": true,
+        "logSha256": "e902e6d11facdbaecc5f093ca65691ed41f279d5d654fe2e90d4143a39e88efd",
+        "classification": {
+          "phase": "portable",
+          "inherited": [],
+          "introduced": []
+        }
+      },
+      {
+        "phase": "windows-app",
+        "receipt": "TestOutput/nmt-carved-stream-20261011/windows-app.json",
+        "exitCode": 0,
+        "seconds": 197.43121560005238,
+        "warnings": 333,
+        "errors": 0,
+        "changedFileDiagnostics": [],
+        "inputsUnchanged": true,
+        "stagingPreserved": true,
+        "readmePreserved": true,
+        "referencesUnchanged": true,
+        "logSha256": "2a13627719a288ffaa02c5ce0e76d32dbf32b0e7cf697d9225e1b7aad783be11",
+        "classification": {
+          "phase": "windows-app",
+          "inherited": [],
+          "introduced": []
+        }
+      }
+    ],
+    "tests": {
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0,
+      "new": 27,
+      "classes": {
+        "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.BufferRawEntrySnapshotTests": 18,
+        "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.ArchiveFileStreamTests": 13,
+        "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.CarvedEntrySnapshotTests": 27
+      },
+      "receipt": "TestOutput/nmt-carved-stream-20261011/test-run.json",
+      "junit": "TestOutput/nmt-carved-stream-20261011/CarvedEntrySnapshot.xml",
+      "explicitlyNotRepeated": [
+        "Existing N64 carver corpus regression and broad N64/GBA sweeps; original carving/array implementation and original test are unchanged"
+      ]
+    },
+    "observations": {
+      "raw": {
+        "originalAllocatedBytes": 8388696,
+        "originalOpeningMilliseconds": 2.359,
+        "snapshotAllocatedBytes": 8568,
+        "snapshotOpeningMilliseconds": 11.92
+      },
+      "carved": {
+        "originalAllocatedBytes": 8388696,
+        "originalOpeningMilliseconds": 2.085,
+        "snapshotAllocatedBytes": 1240,
+        "snapshotOpeningMilliseconds": 11.942
+      }
+    },
+    "observationLimits": "One warmed Windows-host run; excludes resident payload allocation, fixed-buffer verification, disposal and formatting. No performance threshold or global-memory claim. All 8 MiB bytes verified for both cursors.",
+    "review": "Independent three-runtime-file review and new-test behavior/signature review found no actionable issue; no extra builds/tests. Constant expected arrays use documented readonly fields before first build. No gate rerun required."
+  },
+  "preservation": {
+    "inheritedNmtIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "nmtReadmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "sharedIndexSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sharedReadmeSha256": "5af9d9625765e8c8685c02688bd44fe75019b19d208aa8b741148634db1ef6e1",
+    "peerSuffixSha256": "6ee14ce0d1fdd14bcfaa57d7914adf474e73f5fd3c3e464eef2465e10d077c56",
+    "unchanged": true,
+    "sharedPinUnchanged": true
+  },
+  "storage": {
+    "closedLogs": [
+      {
+        "path": "TestOutput/nmt-carved-stream-20261011/portable.log.gz",
+        "originalBytes": 742768,
+        "compressedBytes": 24009,
+        "sourceSha256": "e902e6d11facdbaecc5f093ca65691ed41f279d5d654fe2e90d4143a39e88efd",
+        "compressedSha256": "0b7a8cdc5ede047799c7a14b9562f579a7560b650433678bbfb8bd85b6ce246e",
+        "roundTripVerified": true
+      },
+      {
+        "path": "TestOutput/nmt-carved-stream-20261011/tests.log.gz",
+        "originalBytes": 1102,
+        "compressedBytes": 485,
+        "sourceSha256": "0bfdff4cec92855e3095cdbd7e9da10ac874a2b59e62be2e16156e55e61cad7a",
+        "compressedSha256": "ac46577dd072daeb8ba0c8beb21710128e1807e02ab3c7251c816944bdbe9c0e",
+        "roundTripVerified": true
+      },
+      {
+        "path": "TestOutput/nmt-carved-stream-20261011/windows-app.log.gz",
+        "originalBytes": 241759,
+        "compressedBytes": 8829,
+        "sourceSha256": "2a13627719a288ffaa02c5ce0e76d32dbf32b0e7cf697d9225e1b7aad783be11",
+        "compressedSha256": "028bfc396ebba26116ba9799eb149e9584ac2b418c234ea7fc036e4ab69c0217",
+        "roundTripVerified": true
+      }
+    ],
+    "originalBytes": 985629,
+    "compressedBytes": 33323,
+    "payloadCopied": false,
+    "privateProcessingSnapshots": "Temporary per-cursor capture is necessary processing and deletes on close; no routine backup, clone, worktree or corpus evidence copy"
+  },
+  "remaining": [
+    "Native source replacement/retirement and loaded browsing acceptance",
+    "Storage-fault and broad corpus/platform validation",
+    "Initial ROM/carver and other legacy whole-payload paths",
+    "Full M1-M6/TB1-TB6, deferred AWE acceptance, fidelity, BMT handover, OTV, quality/licensing/publishes"
+  ],
+  "next": "JAR entry streaming must preserve its explicit length/CRC checks and original limits. Candidate identified only; not yet claimed/applied."
+}

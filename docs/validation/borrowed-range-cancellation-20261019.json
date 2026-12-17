@@ -1,0 +1,43 @@
+{
+  "recordedUtc": "2026-10-19T07:36:46.602377+00:00",
+  "parent": "7ca568dffd03c48624967f7b6f1ee6a48fafe1e5",
+  "change": "Restore a nested borrowed cursor during cleanup without treating its canceled lifetime as a restoration failure. Disposed cursors and genuine source restoration failures remain observable.",
+  "sources": {
+    "src/Slfx77.Multitool.Core/IO/BorrowedReadOnlyRangeStream.cs": "c06ad769e1102ad008dac2580699d798081d0c63cbfbe9dfd844244b8f5d7178",
+    "tests/Slfx77.Multitool.Core.Tests/IO/BorrowedReadOnlyRangeStreamTests.cs": "87fc96a413735d1decebfd5900af357e56791b77dad8a8c316b884d70e85fc66",
+    "tests/Slfx77.Multitool.Core.Tests/IO/BorrowedRangeTestStream.cs": "54cb279924ea692519efe8a448782d91c551db8fb5ed75d4784163d1efb806c8"
+  },
+  "build": {
+    "framework": "net10.0",
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "isolated": true,
+    "nodes": 1,
+    "locked": true,
+    "restore": false,
+    "warnings": 766,
+    "errors": 0,
+    "ownedFileDiagnostics": 0
+  },
+  "tests": {
+    "tests": 9,
+    "passed": 9,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792395352553,
+    "stop": 1792395352934
+  },
+  "newCases": 2,
+  "processAbsent": true,
+  "leaseReleased": true,
+  "reproduction": "AWE GrnOmtMaterialCatalogTests.CancellationRetainsBorrowedSourceAndOriginalToken failed unchanged through two range layers.",
+  "scope": "Serialized borrowing only; no concurrent source-access guarantee. Consumer adoption is separate.",
+  "evidence": {
+    "TestOutput/awe-eom-material-bridge-20261019/shared-range-fix/build.log": "5715492221d7ea0a0a25eace22bd30ddc68312859c13f8dd0d58de548b73e023",
+    "TestOutput/awe-eom-material-bridge-20261019/shared-range-fix/test-result.json": "387b6aa84c6e7a2c2c1b8e72ebe0329678c46a4447cad6e88e10801327f799b4",
+    "TestOutput/awe-eom-material-bridge-20261019/shared-range-fix/cases.json": "dbc1de52596aaa9073d7e279bdd9cdda3abe94da304cd24a48d42891c3b2f290"
+  }
+}

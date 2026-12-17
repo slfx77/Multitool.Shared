@@ -13,13 +13,20 @@ public sealed class SceneFramingTests
     public void BoundsUseSelectedIndexedPosedGeometryAndRemainOwned()
     {
         var token = TestContext.Current.CancellationToken;
-        var vertices = ScenePoseTestScenes.Vertices().Append(new SceneVertex(new Vector3(1000), Vector3.UnitZ, Vector4.One, Vector2.Zero));
-        var mesh = new SceneMesh("same", [new ScenePrimitive("same", vertices, [0, 1, 2],
-            morphTargets: [new SceneMorphTarget("same", [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ, Vector3.Zero])])]);
-        var source = new SceneDocument("test", "same", [new SceneDefinition("same", [0, 1]), new SceneDefinition("same", [2])],
-            [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
-             new SceneNode("same", Matrix4x4.CreateTranslation(5, 0, 0), meshIndex: 0),
-             new SceneNode("same", Matrix4x4.CreateTranslation(10000, 0, 0), meshIndex: 0)], [mesh],
+        var vertices = ScenePoseTestScenes.Vertices()
+            .Append(new SceneVertex(new Vector3(1000), Vector3.UnitZ, Vector4.One, Vector2.Zero));
+        var mesh = new SceneMesh("same", [
+            new ScenePrimitive("same", vertices, [0, 1, 2],
+                morphTargets:
+                [new SceneMorphTarget("same", [Vector3.UnitZ, Vector3.UnitZ, Vector3.UnitZ, Vector3.Zero])])
+        ]);
+        var source = new ModelDocument("test", "same",
+            [new SceneDefinition("same", [0, 1]), new SceneDefinition("same", [2])],
+            [
+                new SceneNode("same", Matrix4x4.Identity, meshIndex: 0),
+                new SceneNode("same", Matrix4x4.CreateTranslation(5, 0, 0), meshIndex: 0),
+                new SceneNode("same", Matrix4x4.CreateTranslation(10000, 0, 0), meshIndex: 0)
+            ], [mesh],
             animations: [new SceneAnimation("same", [new SceneMorphTrack(0, 1, [0, 1], [0, 4])])]);
         var evaluator = new ScenePoseEvaluator(source, token);
         var pose = evaluator.CreateWorkspace(0, token);
@@ -39,9 +46,11 @@ public sealed class SceneFramingTests
     {
         var token = TestContext.Current.CancellationToken;
         var mesh = ScenePoseTestScenes.Triangle(ScenePoseTestScenes.Influences([0], [1]));
-        var source = new SceneDocument("test", "same", [new SceneDefinition("same", [0, 1])],
-            [new SceneNode("same", Matrix4x4.CreateTranslation(100, 0, 0), meshIndex: 0, skinIndex: 0),
-             new SceneNode("same", Matrix4x4.CreateTranslation(3, 4, 5))], [mesh],
+        var source = new ModelDocument("test", "same", [new SceneDefinition("same", [0, 1])],
+            [
+                new SceneNode("same", Matrix4x4.CreateTranslation(100, 0, 0), meshIndex: 0, skinIndex: 0),
+                new SceneNode("same", Matrix4x4.CreateTranslation(3, 4, 5))
+            ], [mesh],
             skins: [new SceneSkin("same", [1], [Matrix4x4.Identity])]);
         var evaluator = new ScenePoseEvaluator(source, token);
         var pose = evaluator.CreateWorkspace(0, token);
@@ -56,7 +65,7 @@ public sealed class SceneFramingTests
     public void BoundsRejectUnpublishedOrCanceledWorkAndRepresentEmptyScenes()
     {
         var token = TestContext.Current.CancellationToken;
-        var source = new SceneDocument("test", "empty", [new SceneDefinition("empty", [])], [], []);
+        var source = new ModelDocument("test", "empty", [new SceneDefinition("empty", [])], [], []);
         var evaluator = new ScenePoseEvaluator(source, token);
         var pose = evaluator.CreateWorkspace(0, token);
         Assert.Throws<InvalidOperationException>(() => ScenePoseBounds.Measure(pose, token));
@@ -136,15 +145,22 @@ public sealed class SceneFramingTests
     public void InvalidOrUnrepresentableFramingIsRejected()
     {
         var unit = new Bounds3(-Vector3.One, Vector3.One);
-        Assert.Throws<ArgumentOutOfRangeException>(() => CameraFraming.Perspective(unit, Vector3.UnitZ, Vector3.UnitY, 0, 1, .1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => CameraFraming.Orthographic(unit, Vector3.UnitZ, Vector3.UnitY, 0, .1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => CameraFraming.Orthographic(unit, Vector3.UnitZ, Vector3.UnitY, 1, 0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => CameraFraming.Orthographic(unit, Vector3.UnitZ, Vector3.UnitY, 1, .1, 1));
-        Assert.Throws<ArgumentOutOfRangeException>(() => CameraFraming.Orthographic(unit, Vector3.UnitY, Vector3.UnitY, 1, .1));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            CameraFraming.Perspective(unit, Vector3.UnitZ, Vector3.UnitY, 0, 1, .1));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            CameraFraming.Orthographic(unit, Vector3.UnitZ, Vector3.UnitY, 0, .1));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            CameraFraming.Orthographic(unit, Vector3.UnitZ, Vector3.UnitY, 1, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            CameraFraming.Orthographic(unit, Vector3.UnitZ, Vector3.UnitY, 1, .1, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            CameraFraming.Orthographic(unit, Vector3.UnitY, Vector3.UnitY, 1, .1));
         var huge = new Bounds3(new Vector3(-float.MaxValue), new Vector3(float.MaxValue));
-        Assert.Throws<ArithmeticException>(() => CameraFraming.Perspective(huge, Vector3.UnitZ, Vector3.UnitY, 1, 1, .1));
+        Assert.Throws<ArithmeticException>(() =>
+            CameraFraming.Perspective(huge, Vector3.UnitZ, Vector3.UnitY, 1, 1, .1));
         var remote = new Bounds3(new Vector3(1e30f), new Vector3(1e30f));
-        Assert.Throws<ArithmeticException>(() => CameraFraming.Perspective(remote, Vector3.UnitZ, Vector3.UnitY, 1, 1, .1));
+        Assert.Throws<ArithmeticException>(() =>
+            CameraFraming.Perspective(remote, Vector3.UnitZ, Vector3.UnitY, 1, 1, .1));
     }
 
     /// <summary>Uses independent double dot products against the actual Float32 matrix to check clip containment.</summary>

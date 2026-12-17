@@ -1,0 +1,267 @@
+{
+  "schema": "scoped-qualification-v1",
+  "createdUtc": "2026-10-20T02:25:02.745277+00:00",
+  "freezeSha256": "2d37239e3cf98b72c0d03880c6e8a9ce0305d53880e3304be73c277184ee3d15",
+  "state": "PARTIAL QUALIFICATION; AWE successor unexecuted, Windows/native and analyzer follow-up open",
+  "shared": {
+    "sourceCommit": "a4f4a914d1a9d365b2b69ab29bb4f6e66c75bc32",
+    "buildWarnings": 759,
+    "buildErrors": 0,
+    "buildElapsed": "00:01:43.01",
+    "tests": 144,
+    "passed": 144,
+    "failed": 0,
+    "skipped": 0,
+    "methods": 100,
+    "pePdbPairs": 3,
+    "uniqueExecutableDocuments": 17,
+    "sourceOccurrences": 24,
+    "ownedTestProcess": {
+      "processId": 70588,
+      "processCreationUtcTicks": 639280594068268025,
+      "exitCode": 0,
+      "timedOut": false,
+      "processAbsent": true,
+      "leaseReleased": true,
+      "accepted": true
+    }
+  },
+  "awe": {
+    "sourceCommit": "98df9f88160a57c798837fd386e818fb127d6857",
+    "sharedPin": "3f35ea72f41c3da85a5e177b79feee786f32e930",
+    "portableWarnings": 557,
+    "portableErrors": 0,
+    "buildElapsed": "00:02:20.75",
+    "tests": 52,
+    "passed": 51,
+    "failed": 1,
+    "skipped": 0,
+    "failure": "Only new test final cleanup: File.Delete after successful cleanup removed its parent directory",
+    "successorCommit": "3fa18acc12a90e83691e6a74f4cb0ff2e047f3d2",
+    "successorState": "Test-only File.Exists guard; assertions/runtime/pin unchanged; unbuilt/unexecuted",
+    "ownedTestProcess": {
+      "processId": 28688,
+      "processCreationUtcTicks": 639280596279660109,
+      "exitCode": 2,
+      "timedOut": false,
+      "processAbsent": true,
+      "leaseReleased": true,
+      "accepted": false
+    }
+  },
+  "nmt": {
+    "sourceCommit": "dfbf76283de8f76f2081507ce34a3f22c957470c",
+    "sharedPin": "0a2093e6128c780b231929c943c49313ffd60e4c",
+    "state": "Windows-only qualification not run; no portable/test repeat"
+  },
+  "window": {
+    "returnedUtc": "2026-10-20T02:22:18+00:00",
+    "state": "Returned in mailbox; no Foundation workload or queue remains"
+  },
+  "receipts": {
+    "TestOutput/prepared-input-retirement-qualification-20261019/shared/portable-build.log.json": "670618a6af40bb7f3c348a4633877f8fadebc1c5ceafc14be66b9ff7ef68b2b4",
+    "TestOutput/prepared-input-retirement-qualification-20261019/shared/case-result.json": "6d7210bbbff19037cfde9678936c4415fb0634a6b99e2a484198518ac7699f9d",
+    "TestOutput/prepared-input-retirement-qualification-20261019/shared/cases.json": "0bf840695ebed40f145a6cf7e9e42fe815b71ec43b849d913100899b93da722a",
+    "TestOutput/prepared-input-retirement-qualification-20261019/shared/source-correspondence.json": "1bb7eb5323bdeeb86a4f71e39bdc4fef2217df088e4392614c9b7786c7f7c08f",
+    "TestOutput/prepared-input-retirement-qualification-20261019/awe/portable-build.log.json": "0aaa4b7b4cecaedcf0659eed16a4cc8d8c7c79dcae6831b501251a12ac1e1819",
+    "TestOutput/prepared-input-retirement-qualification-20261019/awe/case-result.json": "984045e45a763fd1e91dc0827217056f28a372d1c2b9b28dac575850da2b6d63",
+    "TestOutput/prepared-input-retirement-qualification-20261019/awe/cases.json": "2b90f8d486391b8a0f4939bea47bb74754fb792c016c6b5e573f7a0e9efc78c1"
+  },
+  "scopeLimits": [
+    "Not complete application parity or release readiness.",
+    "No Windows or GUI phase ran after the AWE test failure.",
+    "All original51 AWE cases passed; the corrected new case has not rerun.",
+    "Build warnings remain diagnostic debt; scoped findings are not silently waived.",
+    "Core144 are not repeated for a test-only AWE cleanup correction.",
+    "Historical source/test/payload receipts and R1 failure remain unchanged."
+  ],
+  "scopedDiagnosticOccurrences": {
+    "shared": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Lifetime\\RetainedAsyncDisposalTests.cs",
+        "line": "493",
+        "column": "22",
+        "code": "CA1861",
+        "message": "Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861)"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Lifetime\\RetainedAsyncDisposalTests.cs",
+        "line": "498",
+        "column": "22",
+        "code": "CA1861",
+        "message": "Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861)"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\StagedOutputTestStorage.cs",
+        "line": "68",
+        "column": "37",
+        "code": "CA2215",
+        "message": "Ensure that method 'ValueTask StagedOutputTestStorage.DisposeAsync()' calls 'base.DisposeAsync()' in all possible control flow paths (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2215)"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\StagedStreamExportTests.cs",
+        "line": "65",
+        "column": "9",
+        "code": "S6966",
+        "message": "Await WriteAllTextAsync instead."
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\StagedStreamExportTests.cs",
+        "line": "70",
+        "column": "30",
+        "code": "S6966",
+        "message": "Await ReadAllTextAsync instead."
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\StagedStreamExportTests.cs",
+        "line": "91",
+        "column": "59",
+        "code": "S3358",
+        "message": "Extract this nested ternary operation into an independent statement."
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\StagedStreamExportTests.cs",
+        "line": "88",
+        "column": "9",
+        "code": "S6966",
+        "message": "Await WriteAllTextAsync instead."
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\StagedStreamExportTests.cs",
+        "line": "103",
+        "column": "30",
+        "code": "S6966",
+        "message": "Await ReadAllTextAsync instead."
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\StagedStreamExportTests.cs",
+        "line": "116",
+        "column": "9",
+        "code": "S6966",
+        "message": "Await WriteAllTextAsync instead."
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\StagedStreamExportTests.cs",
+        "line": "121",
+        "column": "30",
+        "code": "S6966",
+        "message": "Await ReadAllTextAsync instead."
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\StagedStreamExportTests.cs",
+        "line": "128",
+        "column": "46",
+        "code": "S6966",
+        "message": "Await ReadAllBytesAsync instead."
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\StagedStreamExportTests.cs",
+        "line": "143",
+        "column": "9",
+        "code": "S6966",
+        "message": "Await WriteAllTextAsync instead."
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\StagedStreamExportTests.cs",
+        "line": "162",
+        "column": "30",
+        "code": "S6966",
+        "message": "Await ReadAllTextAsync instead."
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\PreparedMediaProducerTests.cs",
+        "line": "26",
+        "column": "13",
+        "code": "S6966",
+        "message": "Await WriteAsync instead."
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\PreparedMediaFileTests.cs",
+        "line": "71",
+        "column": "46",
+        "code": "S6966",
+        "message": "Await ReadAllBytesAsync instead."
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\PreparedMediaFileTests.cs",
+        "line": "94",
+        "column": "13",
+        "code": "S6966",
+        "message": "Await CancelAsync instead."
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\PreparedMediaFileTests.cs",
+        "line": "121",
+        "column": "9",
+        "code": "S6966",
+        "message": "Await CancelAsync instead."
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\PreparedMediaFileTests.cs",
+        "line": "189",
+        "column": "9",
+        "code": "S6966",
+        "message": "Await CancelAsync instead."
+      }
+    ],
+    "awe": [
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\CLI\\ArchiveBrowseCommand.cs",
+        "line": "58",
+        "column": "37",
+        "code": "CA1068",
+        "message": "Method 'AweMultitool.CLI.ArchiveBrowseCommand.ExecuteAsync(string, System.Collections.Generic.IReadOnlyList<string>, string?, System.IO.TextWriter, System.IO.TextWriter, System.Threading.CancellationToken, System.Func<string, System.Threading.CancellationToken, Slfx77.Multitool.Core.Assets.IAssetSource>)' should take CancellationToken as the last parameter (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1068)"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\CLI\\DiscArchiveBrowseCommandTests.cs",
+        "line": "218",
+        "column": "22",
+        "code": "CA1861",
+        "message": "Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861)"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\CLI\\DiscArchiveBrowseCommandTests.cs",
+        "line": "303",
+        "column": "22",
+        "code": "CA1861",
+        "message": "Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861)"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\CLI\\DiscArchiveBrowseCommandTests.cs",
+        "line": "258",
+        "column": "26",
+        "code": "CA1861",
+        "message": "Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861)"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\CLI\\DiscArchiveBrowseCommandTests.cs",
+        "line": "349",
+        "column": "22",
+        "code": "CA1861",
+        "message": "Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861)"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Operations\\OriginalExportRetirementSource.cs",
+        "line": "100",
+        "column": "41",
+        "code": "CA2215",
+        "message": "Ensure that method 'ValueTask RetirementCursor.DisposeAsync()' calls 'base.DisposeAsync()' in all possible control flow paths (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2215)"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Operations\\ArchivePreviewMaterializationTests.cs",
+        "line": "232",
+        "column": "22",
+        "code": "CA1861",
+        "message": "Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861)"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Operations\\ArchivePreviewMaterializationTests.cs",
+        "line": "244",
+        "column": "22",
+        "code": "CA1861",
+        "message": "Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861)"
+      }
+    ]
+  },
+  "diagnosticPolicy": "Occurrences in affected files are recorded, not all automatically new. Confirmed actionable new findings include Shared output test fixture CA2215 and AWE CLI factory seam CA1068; test findings need scoped remediation or justified narrow exceptions."
+}

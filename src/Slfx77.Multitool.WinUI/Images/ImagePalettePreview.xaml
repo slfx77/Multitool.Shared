@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<UserControl
+    x:Class="Slfx77.Multitool.WinUI.Images.ImagePalettePreview"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:images="using:Slfx77.Multitool.WinUI.Images">
+    <Grid RowSpacing="8" Padding="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TextBlock x:Name="SummaryText" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+        <TextBlock x:Name="ExplanationText" Grid.Row="1" TextWrapping="Wrap"
+                   Style="{StaticResource CaptionTextBlockStyle}"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        <GridView x:Name="Entries" Grid.Row="2" SelectionMode="Single" IsItemClickEnabled="False"
+                  SelectionChanged="OnEntrySelectionChanged"
+                  AutomationProperties.AutomationId="Image.PaletteEntries">
+            <GridView.ItemContainerStyle>
+                <Style TargetType="GridViewItem">
+                    <Setter Property="Margin" Value="1" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="MinWidth" Value="0" />
+                    <Setter Property="MinHeight" Value="0" />
+                </Style>
+            </GridView.ItemContainerStyle>
+            <GridView.ItemTemplate>
+                <DataTemplate x:DataType="images:ImagePaletteEntryPresentation">
+                    <Border Width="28" Height="28" Background="{x:Bind Swatch}"
+                            BorderThickness="1" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}"
+                            CornerRadius="2" />
+                </DataTemplate>
+            </GridView.ItemTemplate>
+        </GridView>
+    </Grid>
+</UserControl>

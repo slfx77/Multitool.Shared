@@ -1,0 +1,73 @@
+{
+  "sharedCommit": "9d68e1ba008c659a05fd5711440399f8f34ffb21",
+  "nmtBase": "14a782a1f297f66686667b68ba51d8d3000f608f",
+  "sourceAndLocksUnchanged": true,
+  "inheritedIndexUnchanged": true,
+  "phases": {
+    "shared-build": {
+      "exitCode": 0,
+      "warnings": 693,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T05:24:13.8450494+00:00",
+      "finishedUtc": "2026-10-14T05:26:00.5299132+00:00"
+    },
+    "shared-tests": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T05:26:02.4992518+00:00",
+      "finishedUtc": "2026-10-14T05:26:07.4690366+00:00"
+    },
+    "portable": {
+      "exitCode": 0,
+      "warnings": 1456,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T05:33:52.6796492+00:00",
+      "finishedUtc": "2026-10-14T06:10:27.8200190+00:00",
+      "introducedWarningIdentities": []
+    },
+    "tests": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T06:10:33.7216549+00:00",
+      "finishedUtc": "2026-10-14T06:10:51.3823593+00:00"
+    },
+    "windows": {
+      "exitCode": 0,
+      "warnings": 522,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T06:11:20.5330403+00:00",
+      "finishedUtc": "2026-10-14T06:34:52.4505047+00:00",
+      "introducedWarningIdentities": []
+    }
+  },
+  "tests": {
+    "shared-tests": {
+      "passed": 23
+    },
+    "tests": {
+      "passed": 163,
+      "pending": 2
+    },
+    "newConsumerCases": 18
+  },
+  "source": {
+    "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwDffFile.cs": "6eb7234b48cabddcde64d3fc4f8ad0c39a45b88d59ec4bf48df555b4f64cd128",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/RenderWare/RwSharedFrameCompatibilityTests.cs": "2dd292f41e62963b08e5a5d49ab04a8fac7a28d908ce002609c9b8f63306085d"
+  },
+  "limits": [
+    "Working consumers include inherited changes; no clean-checkout, publish or GUI/GPU acceptance.",
+    "Physical-prefix salvage, hierarchy admission, extensions and diagnostics remain NMT policy.",
+    "No BMT adapter adoption, expanded native geometry, animation fidelity or whole-corpus claim.",
+    "Borrowed Shared list views require stable caller-owned bytes; frame values do not retain storage.",
+    "Existing analyzer and dependency-advisory debt remains open; ImageSharp version unchanged."
+  ],
+  "nmtAdoption": "347684aef43bf01043a3e159240e7d10d8208f64",
+  "evidence": "TestOutput/renderware-frames-20261014"
+}

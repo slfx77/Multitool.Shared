@@ -1,0 +1,245 @@
+{
+  "schemaVersion": 1,
+  "baseline": "e825b450b004f19c17859783e30be8144a6f8da1",
+  "donorCommit": "8e0aadc8d4690b6257564651eedeb07504abeeb1",
+  "scope": "Owned catalog-load extraction plus canceled stale-request guard. Nine cases including the eight retained donor cases; canceled same-snapshot cleanup joining strengthened. Caller serializes admission with current source publication.",
+  "variables": {
+    "K": "Catalog entries",
+    "P": "Path characters",
+    "E": "Diagnostic characters",
+    "A": "Outstanding load attempts",
+    "J": "Joined continuations"
+  },
+  "hashDefinition": "Physical source, LF-normalized source and declaration-span SHA256. Anonymous callbacks belong to containing methods; XML docs are covered by source hashes.",
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Browsing/BrowserSourceLoad.cs",
+      "physicalSha256": "af8bce5387ed5c3ae6d3fb1257d77f0de73e03f2e73219bc0291cd8a6a988252",
+      "lfSha256": "40e486f855273f1438dbab23483c45b50cc5af6c955a3fbab5386b85de67bc8f",
+      "parserRootHasError": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTests.cs",
+      "physicalSha256": "e9aa3d1b0091af2149319b49aeade883394c1f32076406b58e20c6bfa4c9b3e2",
+      "lfSha256": "3dd9727d5e66195683b83870d03d3f973e4f0ec93e4acb353bcb43ba65ba591a",
+      "parserRootHasError": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTestSource.cs",
+      "physicalSha256": "285ee58b1c77d51bb5bc216a2813c03282d285f6097b25545ba537bced2cd308",
+      "lfSha256": "5f278b8f7424bfc2db358aaded1d94068139e894ad8f50ed754bc2ad96e38879",
+      "parserRootHasError": false
+    }
+  ],
+  "callables": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Browsing/BrowserSourceLoad.cs",
+      "name": "EnsureAsync",
+      "kind": "method_declaration",
+      "line": 23,
+      "lfCallableSha256": "bc495139b89031debc21f831a200abb8f2043eeecce0faa6b34b63566e4c7937",
+      "time": "O(1) local state and identity checks plus callback/session/lease/task costs",
+      "auxiliarySpace": "O(1) per attempt; A outstanding attempts and J joiners retain O(A + J) combined task/continuation state",
+      "assumptionsAndExternalCosts": "Published promise precedes callbacks; exact snapshot identity, one owned lease, completion after cleanup. Failure resets only its own attempt. Independent cancellation exceptions are faulted; only matching canceled source token cancels the task.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Browsing/BrowserSourceLoad.cs",
+      "name": "CompleteAsync",
+      "kind": "method_declaration",
+      "line": 56,
+      "lfCallableSha256": "2cf3928373fd261ca4c30698e06754ae3e8d34a32196519a0919ccd74c473fd0",
+      "time": "O(1) local state and identity checks plus callback/session/lease/task costs",
+      "auxiliarySpace": "O(1) per attempt; A outstanding attempts and J joiners retain O(A + J) combined task/continuation state",
+      "assumptionsAndExternalCosts": "Published promise precedes callbacks; exact snapshot identity, one owned lease, completion after cleanup. Failure resets only its own attempt. Independent cancellation exceptions are faulted; only matching canceled source token cancels the task.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "time": "O(1) fixture operations plus explicit task and source cleanup waits",
+      "auxiliarySpace": "O(1) fixed snapshots, promises and assertions",
+      "assumptionsAndExternalCosts": "Uses real BrowserSession and leases. Two gated loads, one canceled stale request, no sleeps or payload parsing; framework scheduling and disposal are external costs.",
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTests.cs",
+      "name": "RetiredRequestCannotDisplaceCurrentAttempt",
+      "kind": "method_declaration",
+      "line": 14,
+      "lfCallableSha256": "1b53238b0dea77e9a03b49594850485f640624b8ab174539a702accb23a47787",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTests.cs",
+      "name": "ReentrantAndExplicitCallersJoinOneCatalogLoad",
+      "kind": "method_declaration",
+      "line": 43,
+      "lfCallableSha256": "fa5d5c2bbaf166d439451db88f1a2cdcc2592d4f33c52bc45930215e32149ce1",
+      "time": "O(1) bounded attempt/source count plus gates, assertions and task scheduling",
+      "auxiliarySpace": "O(1) fixture/task state",
+      "assumptionsAndExternalCosts": "Actual BrowserSession/BrowserLease, deterministic gates, exact task/error identity assertions; cancellation tests assert faulted versus canceled state.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTests.cs",
+      "name": "SnapshotIdentitySeparatesEqualGenerationNumbers",
+      "kind": "method_declaration",
+      "line": 80,
+      "lfCallableSha256": "f7801cff4223a5bdafb37a92607971bde58b8dc305305187a788861cdae92d8a",
+      "time": "O(1) bounded attempt/source count plus gates, assertions and task scheduling",
+      "auxiliarySpace": "O(1) fixture/task state",
+      "assumptionsAndExternalCosts": "Actual BrowserSession/BrowserLease, deterministic gates, exact task/error identity assertions; cancellation tests assert faulted versus canceled state.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTests.cs",
+      "name": "JoinedCompletionIncludesDelayedLeaseCleanup",
+      "kind": "method_declaration",
+      "line": 98,
+      "lfCallableSha256": "d4da9031f6287082336731483bb2f85ec5624bea60774be47e1ddb128eea35ae",
+      "time": "O(1) bounded attempt/source count plus gates, assertions and task scheduling",
+      "auxiliarySpace": "O(1) fixture/task state",
+      "assumptionsAndExternalCosts": "Actual BrowserSession/BrowserLease, deterministic gates, exact task/error identity assertions; cancellation tests assert faulted versus canceled state.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTests.cs",
+      "name": "FailedLoadAllowsRetryForTheSameSnapshot",
+      "kind": "method_declaration",
+      "line": 129,
+      "lfCallableSha256": "f2606939cd444a9a83669235b21d8f3b12e18a1e633c5ca65eca40adebd219a5",
+      "time": "O(1) bounded attempt/source count plus gates, assertions and task scheduling",
+      "auxiliarySpace": "O(1) fixture/task state",
+      "assumptionsAndExternalCosts": "Actual BrowserSession/BrowserLease, deterministic gates, exact task/error identity assertions; cancellation tests assert faulted versus canceled state.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTests.cs",
+      "name": "OldFailureCannotEraseReplacementLoad",
+      "kind": "method_declaration",
+      "line": 145,
+      "lfCallableSha256": "1f0c03bc2d1ba480bdbe71ef1b6b8e455a7d0c583c874108d3a58ab6703987dc",
+      "time": "O(1) bounded attempt/source count plus gates, assertions and task scheduling",
+      "auxiliarySpace": "O(1) fixture/task state",
+      "assumptionsAndExternalCosts": "Actual BrowserSession/BrowserLease, deterministic gates, exact task/error identity assertions; cancellation tests assert faulted versus canceled state.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTests.cs",
+      "name": "IndependentCancellationRemainsObservable",
+      "kind": "method_declaration",
+      "line": 171,
+      "lfCallableSha256": "af0f0cf969da3b5127772d2d5ab435e2f9eef729034d5249c58540a83a80b419",
+      "time": "O(1) bounded attempt/source count plus gates, assertions and task scheduling",
+      "auxiliarySpace": "O(1) fixture/task state",
+      "assumptionsAndExternalCosts": "Actual BrowserSession/BrowserLease, deterministic gates, exact task/error identity assertions; cancellation tests assert faulted versus canceled state.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTests.cs",
+      "name": "CleanupFailureDoesNotReplaceLoadFailure",
+      "kind": "method_declaration",
+      "line": 192,
+      "lfCallableSha256": "ce849e1c9211330f36cd3758a55fa26acca16a8cfa896dbc956b234963efa351",
+      "time": "O(1) bounded attempt/source count plus gates, assertions and task scheduling",
+      "auxiliarySpace": "O(1) fixture/task state",
+      "assumptionsAndExternalCosts": "Actual BrowserSession/BrowserLease, deterministic gates, exact task/error identity assertions; cancellation tests assert faulted versus canceled state.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTestSource.cs",
+      "name": "BrowserSourceLoadTestSource",
+      "kind": "constructor_declaration",
+      "line": 15,
+      "lfCallableSha256": "82c6ac350c9e8b0bbbee37a48c419dc2bcaa70803be2beec2ef786519bcbe23e",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTestSource.cs",
+      "name": "DisplayName",
+      "kind": "property_declaration",
+      "line": 23,
+      "lfCallableSha256": "4f654e1302e3e3795e4dfe35f902835cc3d319695850b81eaa59489eb1ed4bdd",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTestSource.cs",
+      "name": "PathComparer",
+      "kind": "property_declaration",
+      "line": 25,
+      "lfCallableSha256": "6df8d90d8eb22d58484aac6d54602e92576caa2dea83d6faee54042cf0758062",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTestSource.cs",
+      "name": "DisposalCalls",
+      "kind": "property_declaration",
+      "line": 27,
+      "lfCallableSha256": "42c061347eb9a1e8614220c476f490465b0e8c74c5ee5f2b0e700406d627feff",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTestSource.cs",
+      "name": "EnumerateAsync",
+      "kind": "method_declaration",
+      "line": 35,
+      "lfCallableSha256": "9e47dedf4bfd2c2334add37ea75b4b20ef7ebb399b3890c77ad630102b10a958",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTestSource.cs",
+      "name": "OpenReadAsync",
+      "kind": "method_declaration",
+      "line": 42,
+      "lfCallableSha256": "a58cfe222d42b22dff513461b9cbb43cce55a2fcbf4e8e5eae490c1b82c2ab01",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTestSource.cs",
+      "name": "DisposeAsync",
+      "kind": "method_declaration",
+      "line": 47,
+      "lfCallableSha256": "977ae9324972a4b8b078716c62f95c21956b6d1dcd86dc4b4959aa452fe34b12",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTestSource.cs",
+      "name": "ReleaseDisposal",
+      "kind": "method_declaration",
+      "line": 55,
+      "lfCallableSha256": "8e2414211b367e8e032ba8fcace88e22381b6e6c37f15e43c68fe37c113e46ea",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/BrowserSourceLoadTestSource.cs",
+      "name": "FailDisposal",
+      "kind": "method_declaration",
+      "line": 59,
+      "lfCallableSha256": "5c635d7550a8e5a532270bb813bc7175d0039b91412fa8af80a79a3a42d98fbe",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source reviewed. Adds canceled nonmatching admission guard after exact-snapshot join; preserves cleanup-inclusive join and bounded latest-slot contract. Current execution pending."
+    }
+  ]
+}

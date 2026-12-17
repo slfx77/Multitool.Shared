@@ -1,0 +1,1039 @@
+{
+  "schemaVersion": 1,
+  "title": "NMT bounded thumbnail companions: scoped callable cost review",
+  "status": "Scoped source review and actual consumer builds pass;78affected cases pass,1Linux-only case unrun",
+  "sourceManifests": [
+    "order-fix/source.json",
+    "../baselines.json",
+    "../tests-source.json"
+  ],
+  "productionPatchSHA256": "612091c3d7326f177d92f64701bba4c6ebe13e7ad99c2ec341f09e79b044d4c9",
+  "testPatchSHA256": "2990d940f2d8eae214913e4df8c49df05e265b10d7b2840766ca2a41595b0ad7",
+  "scope": "Changed/new authored methods, accessors and primary constructors in exactly eight candidate paths. Existing unchanged methods and shared/fixture implementations are references, not new reviews.",
+  "hashDefinition": "Physical SHA256 covers candidate bytes. All other hashes use UTF8 LF-normalized source. Ordinary spans start at indented declaration through closing brace/expression semicolon, excluding trailing newline; declaration/body split at outer brace or arrow. Primary constructor hash covers exact class header (no authored body); explicit initializer separately bound. Auto-accessor callable/declaration hashes cover the exact property line, body hash covers get; or private set; token. Accessor expression spans cover their individual indented get/set declaration. Enclosed callbacks are included and charged to their container. Any relevant source change invalidates these notes.",
+  "variables": {
+    "L": "Complete admitted companion extent; thumbnail individual ceiling128MiB and total observed-input ceiling192MiB remain.",
+    "r": "Bytes returned by one underlying sequential read, bounded by requested buffer and remaining captured extent.",
+    "p": "Request/name/path metadata characters and UTF8 encoding length, under existing64KiB identity-field limit.",
+    "B": "Existing bounded copy/cache buffers; full DDX snapshot uses64KiB working copy buffer.",
+    "U": "Unique stored payload bytes retained by unchanged ordinary loose TOC-order capture; all duplicate/overlapping original slot reads may total more than U.",
+    "N": "Small complete synthetic DDX fixture size, about1KiB, including17 gap and19 tail bytes.",
+    "P": "Small independently built real DDM primary fixture size.",
+    "C_byteSource": "Existing custom byte-only companion API including potentially complete encoded/decoded allocation before bound check.",
+    "C_fileResolve": "Existing exact basename/case/ambiguity lookup, potentially directory enumeration and path normalization.",
+    "C_archiveResolve": "Existing archive name lookup plus same-directory/unique-candidate scan and normalized path comparisons.",
+    "C_backendOpen": "Existing archive OpenRead/decode/capture; it may allocate a complete individual member or temporary snapshot.",
+    "C_sourceOpen": "Selected source companion opener; custom byte fallback remains allocation-dependent.",
+    "C_openCallback": "Existing resolver or deterministic test open seam and its arbitrary external costs.",
+    "C_capture": "Existing DDX catalog/capture/hash preparation and its private-file IO; full observed route is O(L), ordinary loose route retains original table/order/gap policy.",
+    "C_operation": "Existing game material preparation, requested arrays/decoded images and independently retained result.",
+    "C_retire": "Original cursor/snapshot/owner/source release and explicit failed-cleanup retries; filesystem/OS/callback latency has no fixed algorithmic wall-time bound.",
+    "C_prepare": "Production one-triangle DDM parse, bounded full-companion preparation, one referenced DDS decode and independent document output in these tests.",
+    "C_fixturePrimary": "Unchanged independently authored small DDM fixture builder.",
+    "C_png": "Existing PNG decode/validation, fixed1px in these tests.",
+    "C_read": "Original source read, including adapter decode/IO/backpressure.",
+    "C_close": "Original exact stream close and any existing backend prerequisite cleanup.",
+    "C_length": "Original known extent property/OS metadata query.",
+    "C_seek": "Existing source reset to zero when seekable.",
+    "C_canRead": "Original read capability getter, ordinarily constant but custom implementation is external.",
+    "C_open": "OS file opening and one existing handle construction; no payload read implied.",
+    "C_resolve": "Existing explicit-path/source companion resolution; selected physical/archive policies stay application-owned."
+  },
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/AssetSource.cs",
+      "physicalSHA256": "82cbb6883484544a17b4071f587b5b96518bc6fb3b219e200690d7e563540ee8",
+      "lfSourceSHA256": "4e049d8edce7b9d4e44199cc2ab0e5d675700a32f01b903a92a265e39884cc3f",
+      "bytes": 5511
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/FileSystemAssetSource.cs",
+      "physicalSHA256": "d5e19d7966c5dbf5ef002fb05418c7d315b52a381f207056deed1e47810c7c90",
+      "lfSourceSHA256": "02f8845038f2ae103303eaa2c6dce034d7b88bab5b0d7dbb33cf348a6c53ff7a",
+      "bytes": 7408
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveAssetSource.cs",
+      "physicalSHA256": "cb39a807ed03a6f1beac16f509b24ebfb8044f08c9e0db076fc81d6e80020356",
+      "lfSourceSHA256": "5731048d5727e6e060dc261d075ec5b14a0be6d16a4bad04726d73166161f9ab",
+      "bytes": 7883
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshCompanionResolver.cs",
+      "physicalSHA256": "979a65741c30ad5106fe5b9a9fb6f9b8a4e8c0023f7f686e349aeff60a53ab79",
+      "lfSourceSHA256": "d4439f460e42a6a8375be0570199403576d82d5a62639786aa0cd730520f6199",
+      "bytes": 66976
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs",
+      "physicalSHA256": "f04b7666ff3bd6fce0fef8923130e70bd6b5a9369ce7a23e7f15a5e2ace4d43d",
+      "lfSourceSHA256": "f04b7666ff3bd6fce0fef8923130e70bd6b5a9369ce7a23e7f15a5e2ace4d43d",
+      "bytes": 20512
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs",
+      "physicalSHA256": "3f89e73889911f6445dd02ab446c7e860df753916e7f1cc6ecda8cb56edad0ab",
+      "lfSourceSHA256": "3f89e73889911f6445dd02ab446c7e860df753916e7f1cc6ecda8cb56edad0ab",
+      "bytes": 4524
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStreamTests.cs",
+      "physicalSHA256": "e0d87a56b459c04e9947bf775e8071d7abbbc70296822f489a14986486e9ac9a",
+      "lfSourceSHA256": "e0d87a56b459c04e9947bf775e8071d7abbbc70296822f489a14986486e9ac9a",
+      "bytes": 18114
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionFixtureSource.cs",
+      "physicalSHA256": "34231af1b1d531b32565182c957ab0b6034bf142bd77ff8b851daf94693dad65",
+      "lfSourceSHA256": "34231af1b1d531b32565182c957ab0b6034bf142bd77ff8b851daf94693dad65",
+      "bytes": 3438
+    }
+  ],
+  "callables": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/AssetSource.cs",
+      "declaration": "public virtual Stream? TryOpenCompanion(",
+      "kind": "method",
+      "startLine": 66,
+      "bodyStartLine": 68,
+      "endLine": 82,
+      "declarationLFsha256": "521f611d48fb51f0eb78e9fe4eae995feb360c0c73951ca3ea9b7e7eefe3bbe5",
+      "bodyLFsha256": "7226b6161ca669eac89c5cfd336f056e201e7bb244fe968ca19ca382cb407348",
+      "callableLFsha256": "05fc564cac0c18e85e343f9dca9935b51a56b35938f29f561ebfd7834f5908f7",
+      "parameters": [
+        "nameWithExtension",
+        "maximumBytes",
+        "cancellationToken"
+      ],
+      "time": "C_byteSource + O(1)",
+      "auxiliarySpace": "O(1) local; existing complete byte-source result L remains retained by MemoryStream",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Compatibility path calls the existing array API before checking L; it cannot prevent that legacy allocation. No second array copy. Cancellation is checked around that synchronous API; resolver/decoder latency remains external."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/FileSystemAssetSource.cs",
+      "declaration": "public override Stream? TryOpenCompanion(",
+      "kind": "method",
+      "startLine": 63,
+      "bodyStartLine": 65,
+      "endLine": 90,
+      "declarationLFsha256": "be6954bdb010495d527b0125284cece315a294cd9d56295ac66b952cda7d2ef0",
+      "bodyLFsha256": "3d23af5a62b0d4c2a4aa9ea34cbf370d8dcd3060b1ca6cad91f05c6afa9186f0",
+      "callableLFsha256": "6d3c6ff055d3e82cf153bf9ec3e9c1bbd73180b87d6aecbfeb5c01f5a2f58e41",
+      "parameters": [
+        "nameWithExtension",
+        "maximumBytes",
+        "cancellationToken"
+      ],
+      "time": "C_fileResolve + C_open + C_length; failed admission adds C_retire",
+      "auxiliarySpace": "O(p) resolver paths + O(1) adapter/handle; no L-sized payload array",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Uses unchanged resolver/case/ambiguity rules. Actual opened Length is checked before payload capture. File opening/metadata and existing marked rejection cleanup are external; no whole-file read here."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveAssetSource.cs",
+      "declaration": "public override Stream? TryOpenCompanion(",
+      "kind": "method",
+      "startLine": 76,
+      "bodyStartLine": 78,
+      "endLine": 98,
+      "declarationLFsha256": "be6954bdb010495d527b0125284cece315a294cd9d56295ac66b952cda7d2ef0",
+      "bodyLFsha256": "57a1b215dee3cf7bee204fde797f225c55f5bcf7b8257058502f3dd0d139a9d8",
+      "callableLFsha256": "8234e0c257dbc59441f82503f30d6b89234803b2b3284d296dc75ca411026e29",
+      "parameters": [
+        "nameWithExtension",
+        "maximumBytes",
+        "cancellationToken"
+      ],
+      "time": "C_archiveResolve + C_backendOpen",
+      "auxiliarySpace": "O(p) resolver name normalization + O(1) local; backend decoder may retain O(L) bytes/workspace",
+      "temporaryDisk": "Backend-specific",
+      "externalCostsAndAssumptions": "Exact original resolver occurrence; existing int-size plus smaller known decoded-size ceiling precede backend opening. Backend OpenRead can allocate individual members even within the ceiling; no claim all archive codecs stream."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshCompanionResolver.cs",
+      "declaration": "internal static TResult WithDdxCompanion<TResult>(",
+      "kind": "method",
+      "startLine": 827,
+      "bodyStartLine": 830,
+      "endLine": 854,
+      "declarationLFsha256": "2658972cff609deb4ea2983274226870f818d13c2bbb3d5c4d8ede87a121cc93",
+      "bodyLFsha256": "e786d0e5f36e214dab51bd66ab1abb7922bc17a84c8c7647a3908fa23ee98dcb",
+      "callableLFsha256": "3fd1e9cbceb3f7ab545231ff6f168c48ac46f1a57b11606ae170c645f0baba8f",
+      "parameters": [
+        "source",
+        "stem",
+        "operation",
+        "explicitPath",
+        "cancellationToken"
+      ],
+      "time": "C_resolve + C_capture + C_operation + C_retire",
+      "auxiliarySpace": "O(p) local; capture buffers/catalog and operation result storage external",
+      "temporaryDisk": "Observed/archive full capture O(L); ordinary loose capture O(U)",
+      "externalCostsAndAssumptions": "Observed stream route captures/hash-observes every byte. Ordinary loose TOC order and ignored tails remain unchanged. Callback must return independently owned material/document storage, not the scoped dictionary. Missing input invokes operation without a snapshot; failed cursor/snapshot ownership stays in existing markers."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs",
+      "declaration": "public override Stream? TryOpenCompanion(",
+      "kind": "method",
+      "startLine": 121,
+      "bodyStartLine": 123,
+      "endLine": 162,
+      "declarationLFsha256": "be6954bdb010495d527b0125284cece315a294cd9d56295ac66b952cda7d2ef0",
+      "bodyLFsha256": "4253aaf63365c02694c03285b5174cfb5ccef5792ac9b5a5323db67d4c88abae",
+      "callableLFsha256": "0474c4c08c998dd7f6ef1abd691e87d50e51d27934f3b346a00d3a8c5a02e271",
+      "parameters": [
+        "nameWithExtension",
+        "maximumBytes",
+        "cancellationToken"
+      ],
+      "time": "C_sourceOpen + C_length + optional C_seek + O(p)",
+      "auxiliarySpace": "O(p) framed header + O(1) observer/cursor state; no new L-sized payload array",
+      "temporaryDisk": "0 local; subsequent DDX capture owns O(L)",
+      "externalCostsAndAssumptions": "Opens after combining caller,128MiB individual and192MiB remaining budgets. Known physical/archive implementations check before full payload allocation. Header records complete Int32 length; full raw-byte hashing is charged to Read/ObserveCompanionBytes, not this opener. Construction/admission failure retires exact opened cursor with existing helper."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs",
+      "declaration": "internal void ObserveCompanionBytes(",
+      "kind": "method",
+      "startLine": 166,
+      "bodyStartLine": 167,
+      "endLine": 175,
+      "declarationLFsha256": "320ae99b6fa3a31c6fc293a34c0bdefdca9340ff403270fdc10ccc241c0689a1",
+      "bodyLFsha256": "c69790462c49df102a784bf0ff93f06595af6970266ed9f35b8cd771354b3128",
+      "callableLFsha256": "9f001ef94b7a586332e1f39cbefa4654668bcf6369423a6113ab83df31980349",
+      "parameters": [
+        "bytes"
+      ],
+      "time": "O(r)",
+      "auxiliarySpace": "O(1) incremental hash state; caller span borrowed",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "SHA256 consumes exactly r supplied bytes synchronously; it retains no chunk. Original generation cancellation and transcript state checked before append. No source read/seek/disposal in this method."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs",
+      "declaration": "internal void FailCompanionRead()",
+      "kind": "method",
+      "startLine": 178,
+      "bodyStartLine": 178,
+      "endLine": 178,
+      "declarationLFsha256": "31d991078c934dc35f9d63a6b014eddbbca28c35618838e61bb23b398c28cbcd",
+      "bodyLFsha256": "707d72a0ba03e3283ab67b23084ed9d36779a469a0972b94d8e480e7ee8c8a7b",
+      "callableLFsha256": "ea9639e820a80ce7fc28f0de7325abc22d3a1aacc5fbdb550ddf30cd3f9fc649",
+      "parameters": [
+        "none"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Boolean failure observation only; deliberately safe after hash Dispose. Does not hash or retire any source."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs",
+      "declaration": "internal void RetireCompanionRead(",
+      "kind": "method",
+      "startLine": 182,
+      "bodyStartLine": 183,
+      "endLine": 189,
+      "declarationLFsha256": "2c173d86b56166140902e54b88a30d54648f978a7544217195cebe89962a47a7",
+      "bodyLFsha256": "827d586a940f212a1826e4160f89829f64d457d081f6d7a0fb7d3a749c09321a",
+      "callableLFsha256": "c77a047e30d5eebdb231ef5374fbd88f4f259aba0c10eb0e8522b6d763a25997",
+      "parameters": [
+        "complete"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Updates active/failure flags only after exact original cursor successfully closed; no hash access, resource disposal, payload copy or retry work."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs",
+      "declaration": "private void Record(",
+      "kind": "method",
+      "startLine": 379,
+      "bodyStartLine": 380,
+      "endLine": 392,
+      "declarationLFsha256": "60adda0099829251527544c134513faedfb37f95505553688566826e0c8613b9",
+      "bodyLFsha256": "adcf0dbf8fdeb1b1ceb22023f1490d51215d4fc299f9a27c83bfcee82301c310",
+      "callableLFsha256": "e931d8045f64e76b7619523e88e455927a5f2c183fa18c55923a2bf76989f5aa",
+      "parameters": [
+        "kind",
+        "name",
+        "bytes"
+      ],
+      "time": "O(p + L)",
+      "auxiliarySpace": "O(p) framed header + O(1) hashing state; original bytes borrowed",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Missing input has length-1 and costs O(p); present-empty has0. Accepted arrays use unchanged64KiB hashing fragments. Existing source may already have allocated the array; this method does not copy it."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs",
+      "declaration": "private void BeginRecord(",
+      "kind": "method",
+      "startLine": 397,
+      "bodyStartLine": 398,
+      "endLine": 417,
+      "declarationLFsha256": "8d558b326260e198299b930e56548c31dc2ad7c76d540f165c4c2cc9407de210",
+      "bodyLFsha256": "ffe12adb3bba2cbf6ae84aa524e09bfe66531bac055860ff199213768fc14fd5",
+      "callableLFsha256": "90ee301eb73667cbfa6abb7c959c3057b70ed9b1b6f88916e3574a8d86750557",
+      "parameters": [
+        "kind",
+        "name",
+        "length"
+      ],
+      "time": "O(p)",
+      "auxiliarySpace": "O(p) bounded UTF8 header, no payload allocation",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Checks count/name budgets then appends unchanged BinaryWriter framing. Header limited by existing64KiB identity name limit plus fixed framing. Full-input budget reservation is scalar; no O(L) work occurs here."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs",
+      "declaration": "private void EnsureReading()",
+      "kind": "method",
+      "startLine": 420,
+      "bodyStartLine": 421,
+      "endLine": 436,
+      "declarationLFsha256": "9cc1b84c019a8f2d7d34fda716e6a5fc349e5decc03fdc1be01d6aead947fce1",
+      "bodyLFsha256": "95aac0d3538097b9bfbc10f769b42f51c909cd32bf73daebee89231cfa2eacb1",
+      "callableLFsha256": "889aeba89e57c6544504c9ed68d8f89053c32df114ccfb9b0eea1243882dce1e",
+      "parameters": [
+        "none"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Fixed state/token checks; refuses an active companion before another record or key finalization. No IO, scanning, waits, payload work or resource retirement."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs",
+      "declaration": "internal sealed class MeshThumbnailCompanionStream(",
+      "kind": "primary-constructor",
+      "startLine": 10,
+      "bodyStartLine": 11,
+      "endLine": 11,
+      "declarationLFsha256": "ad46e4ac3859399b615fd68b8322ae7183320c8f6cfac8cd7411f4f737d310f9",
+      "bodyLFsha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "callableLFsha256": "ad46e4ac3859399b615fd68b8322ae7183320c8f6cfac8cd7411f4f737d310f9",
+      "parameters": [
+        "input",
+        "observer",
+        "length",
+        "cancellationToken"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) captured references/counters/flags",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Primary constructor transfers one existing cursor, borrows observer, and adds neither a lease nor snapshot; validated length/zero origin supplied by caller."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs",
+      "declaration": "public override bool CanRead",
+      "kind": "expression-accessor",
+      "startLine": 18,
+      "bodyStartLine": 18,
+      "endLine": 18,
+      "declarationLFsha256": "57eac48c8ca5eb9a9856cdd0fdfc575cfef3fd46496df3bc9191eda69e273100",
+      "bodyLFsha256": "b03d4302fa1a4449d9c05ca7e2bd8f6a55f50056e980e8d2c582df4dbcb4af7c",
+      "callableLFsha256": "cc09cf6d25351b61e56d34037e509b63633ef089c188780de624d944922be791",
+      "parameters": [
+        "none"
+      ],
+      "time": "C_canRead + O(1)",
+      "auxiliarySpace": "O(1)",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Fixed closing check and delegated original CanRead; arbitrary custom property implementation is external."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs",
+      "declaration": "public override bool CanSeek",
+      "kind": "expression-accessor",
+      "startLine": 20,
+      "bodyStartLine": 20,
+      "endLine": 20,
+      "declarationLFsha256": "0abde99cf5d3d84657175c2267b20194c6e5baacd0733e07e44d54a9e494e00f",
+      "bodyLFsha256": "eb9395a87117bb0aa73cc71874c4b47f585728e644fd6c15a751fce228240e30",
+      "callableLFsha256": "cde459923253413a72fa971cc98ea7c77aebe55abd68a4dcd1b11f66705d5158",
+      "parameters": [
+        "none"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Returns constant false; no source inspection or IO."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs",
+      "declaration": "public override bool CanWrite",
+      "kind": "expression-accessor",
+      "startLine": 22,
+      "bodyStartLine": 22,
+      "endLine": 22,
+      "declarationLFsha256": "702b86624f205e7476768023f3e2e5f6d14f63dffe438189f39e26e415309633",
+      "bodyLFsha256": "eb9395a87117bb0aa73cc71874c4b47f585728e644fd6c15a751fce228240e30",
+      "callableLFsha256": "14342c42c6fd757cb410067a8dd0c6381b4a274f081387a86258776f93e78afa",
+      "parameters": [
+        "none"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Returns constant false; no source inspection or IO."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs",
+      "declaration": "public override long Length",
+      "kind": "expression-accessor",
+      "startLine": 24,
+      "bodyStartLine": 24,
+      "endLine": 24,
+      "declarationLFsha256": "173d56958b422cb2203e7e7a895f35137a30ffc2a32b7868e935fc0995f7a177",
+      "bodyLFsha256": "18458a2b3f758e41eea64380f4fe1d3e2afa1c7df5ad607a1bf5e248d1370ad2",
+      "callableLFsha256": "e5c87a5dd5373f9b1450acf423c4624b965d8722e6f4327c21c1f42dd3009f21",
+      "parameters": [
+        "none"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Returns captured extent; no source inspection or IO."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs",
+      "declaration": "        get => _position;",
+      "kind": "accessor",
+      "startLine": 28,
+      "bodyStartLine": 28,
+      "endLine": 28,
+      "declarationLFsha256": "b4005c70d8e2693d76e32d2f12ed51bdb7923de41fe1231f3b91496c202a6810",
+      "bodyLFsha256": "5ccb71765971bf1c081626f65b549f38601b94559d988b0f60aa6ef786b0de08",
+      "callableLFsha256": "294c2730ee2042e66a537748063f13daa58463e13635698a348c66566457cab0",
+      "parameters": [
+        "none"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Returns local consumed-byte count; no source cursor query."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs",
+      "declaration": "        set => throw new NotSupportedException(",
+      "kind": "accessor",
+      "startLine": 29,
+      "bodyStartLine": 29,
+      "endLine": 29,
+      "declarationLFsha256": "899276db66d024d2643a4690a5b387eaa7c9a1558eb916a57fdb19cc0c1d4a66",
+      "bodyLFsha256": "2974dbef23f453dc29305c34423ecddd9287ad602958f28f01efa0f6509a4672",
+      "callableLFsha256": "91fadfba66d27ca2cb764369f4c83444ff404376fd43e27ada57322a0bc955e3",
+      "parameters": [
+        "value"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) fixed exception",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Always refuses seeking without touching source position."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs",
+      "declaration": "public override int Read(Span<byte> buffer)",
+      "kind": "method",
+      "startLine": 35,
+      "bodyStartLine": 36,
+      "endLine": 61,
+      "declarationLFsha256": "f753cedbc65c8c9b26fc3e40da8530f104e4ad99e919b7b3f403a7ca9e4bcaf1",
+      "bodyLFsha256": "714d45071f914ba17edd82165527b8d57b65fb67ed99641c76657359a2d134db",
+      "callableLFsha256": "a31bc6461152275295d463ba40de93b6c76efd75a723ca10f5333e5d3354cecf",
+      "parameters": [
+        "buffer"
+      ],
+      "time": "C_read(r) + O(r)",
+      "auxiliarySpace": "O(1) local/hash state; destination is borrowed",
+      "temporaryDisk": "0 local; caller snapshot writing external",
+      "externalCostsAndAssumptions": "One sequential original read, then synchronous hash of exactly its accepted bytes; r<=min(buffer.Length,remaining L). Fixed token/state checks. Zero-size/end returns0. Early EOF and original errors prevent identity publication; caller serializes reads and finishes them before disposal."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs",
+      "declaration": "public override int Read(byte[] buffer, int offset, int count)",
+      "kind": "method",
+      "startLine": 66,
+      "bodyStartLine": 66,
+      "endLine": 66,
+      "declarationLFsha256": "a5aa6f90433d7cc55e7af91716fa9a3229c66e2f301f8245ef17fd973f95f33a",
+      "bodyLFsha256": "3bf372768f77039e26baeff4979d7e218ee4ee05776c6cf5c712e045bc33d603",
+      "callableLFsha256": "dedb83aa43ab45a27b7fb089f0126f21948f0783c4eff763e3a911eda91fecb6",
+      "parameters": [
+        "buffer",
+        "offset",
+        "count"
+      ],
+      "time": "O(1) range setup + Read(span) cost",
+      "auxiliarySpace": "O(1); no array copy",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Delegates same observed read; caller array already exists. Invalid range throws before source read."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs",
+      "declaration": "protected override void Dispose(bool disposing)",
+      "kind": "method",
+      "startLine": 70,
+      "bodyStartLine": 71,
+      "endLine": 88,
+      "declarationLFsha256": "c0632b2b846400cacac116fa379da7fb6728c5c54105e747788854ebb5a61a93",
+      "bodyLFsha256": "1e190e9f99b13f18db0680da54b5d61a9847dcd3333ae6acf8ccafbd7c51e375",
+      "callableLFsha256": "00499d3abd2cfdde7ab4555192e30c5fe0b5077e9eb0e4f2a349eb08ee21d973",
+      "parameters": [
+        "disposing"
+      ],
+      "time": "C_close + O(1)",
+      "auxiliarySpace": "O(1)",
+      "temporaryDisk": "Source/backend-owned storage external",
+      "externalCostsAndAssumptions": "Retires only exact original cursor; success records flags before returning. Failed close remains retryable on this wrapper through existing DDX owner. Observer updates never access hash state, permitting explicit retry after hash disposal. Does not dispose source lease."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs",
+      "declaration": "public override void Flush()",
+      "kind": "method",
+      "startLine": 91,
+      "bodyStartLine": 92,
+      "endLine": 94,
+      "declarationLFsha256": "a0e820b9c73cbc0f611493889962542f766483e622f0c79cae3880a81149b5c8",
+      "bodyLFsha256": "0c3f4391e1006d796e165bc40b947eb6de41089c785d857134eafa2a19c5a022",
+      "callableLFsha256": "462e5fce92fe4d13a4f0f0c067091405417bb14d962f3296acfdbb3467441567",
+      "parameters": [
+        "none"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "No writable buffer or IO; documented no-op."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs",
+      "declaration": "public override long Seek(",
+      "kind": "method",
+      "startLine": 96,
+      "bodyStartLine": 96,
+      "endLine": 96,
+      "declarationLFsha256": "d18d28e65188a331ee2a7fd2262e628f925b07c0a3c6b877dd9f2b2897d5cba5",
+      "bodyLFsha256": "2974dbef23f453dc29305c34423ecddd9287ad602958f28f01efa0f6509a4672",
+      "callableLFsha256": "9763fa3b0336925ea9bef8b98dd0ca6a2bac8d6c378b16f03de977ddf297dc31",
+      "parameters": [
+        "offset",
+        "origin"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) fixed exception",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Always throws without reading/writing/seeking or allocating payload storage."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs",
+      "declaration": "public override void SetLength(",
+      "kind": "method",
+      "startLine": 98,
+      "bodyStartLine": 98,
+      "endLine": 98,
+      "declarationLFsha256": "a8969f5df05d16199e327f9405f93b69b9df4502bfdf4edd06822a7268971763",
+      "bodyLFsha256": "00a7151b1b8c92befe638b31ab1f8f96b689cea6f3ac828fdf5dc79464287098",
+      "callableLFsha256": "c075b4c82ca376b7e1f2ef4848bcc5dc950f34df9f7c3bf31c02bb3f9186fab8",
+      "parameters": [
+        "value"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) fixed exception",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Always throws without reading/writing/seeking or allocating payload storage."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs",
+      "declaration": "public override void Write(",
+      "kind": "method",
+      "startLine": 100,
+      "bodyStartLine": 100,
+      "endLine": 100,
+      "declarationLFsha256": "0f16f8f7ed79691c206075d8be437a6efe1741b6b5b43883eb0402357b94b4f2",
+      "bodyLFsha256": "00a7151b1b8c92befe638b31ab1f8f96b689cea6f3ac828fdf5dc79464287098",
+      "callableLFsha256": "34c0bbd2c2ddb7c45c1a3062d2ed273d796cda4d2b298c31cbe5509795afed45",
+      "parameters": [
+        "buffer",
+        "offset",
+        "count"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) fixed exception",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Always throws without reading/writing/seeking or allocating payload storage."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStreamTests.cs",
+      "declaration": "public async Task CompleteCompanionMatchesArrayIdentityIncludingOpaqueBytes(",
+      "kind": "method",
+      "startLine": 33,
+      "bodyStartLine": 34,
+      "endLine": 87,
+      "declarationLFsha256": "0d0541368b200afdb9a75e9c13ab18eb05dabdaa97b7bc0b9509d95961e4ee97",
+      "bodyLFsha256": "f5f254607c49215e3680474a28cfdbb33f84f443bfc74a02cd9f7c8672539ae9",
+      "callableLFsha256": "bc0bf7841167e05e13628268c8312c39b16dc3ea335e583ab32681ba09fe4c3f",
+      "parameters": [
+        "archive",
+        "changed"
+      ],
+      "time": "O(N+P) fixture/hash/write work + 2*C_prepare + existing1px PNG checks",
+      "auxiliarySpace": "O(N+P) fixture arrays/results; fixed E=3 and one decoded pixel",
+      "temporaryDisk": "O(N+P) small physical files and per-iteration full companion snapshot",
+      "externalCostsAndAssumptions": "Six cases; two payload variants per case. Real FileSystemAssetSource or ArchiveAssetSource resolver over unchanged OpenRead-only parent;17-byte fragmentation. Opaque unused/gap/tail mutations must change key while constant pixel remains unchanged. One parent lambda and resolver method-group callback charged.",
+      "callbacksCharged": 2
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStreamTests.cs",
+      "declaration": "public void OversizedArchiveCompanionIsRejectedBeforeBackendDecode(",
+      "kind": "method",
+      "startLine": 94,
+      "bodyStartLine": 95,
+      "endLine": 120,
+      "declarationLFsha256": "bc830234a988a351b85697203f48e636b29bb73c771bebd31f8388bd4d17cd3d",
+      "bodyLFsha256": "213f1e522d9a05cf39dfd703230822c2461b8dd7512e5c056e44db8842720b19",
+      "callableLFsha256": "64aafe7229cdc7ad8890cee6fee6ab022be1ee680e8cf84e61344be7713fcf9b",
+      "parameters": [
+        "thumbnailCeiling"
+      ],
+      "time": "C_archiveResolve + O(P)",
+      "auxiliarySpace": "O(P)+O(1) descriptors; no declared-L allocation",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Two cases: limit7/declared8 and real128MiB ceiling/declared128MiB+1. Huge value is metadata only; parent backend callback must not run. Four lexical callback bindings include rejection/Complete assertions.",
+      "callbacksCharged": 4
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStreamTests.cs",
+      "declaration": "public async Task PhysicalExtentRejectionClosesTheOriginalHandle()",
+      "kind": "method",
+      "startLine": 125,
+      "bodyStartLine": 126,
+      "endLine": 143,
+      "declarationLFsha256": "1763e3acee21fe6c8e93462286697b76f376837e349843cb420e25892e54fb8f",
+      "bodyLFsha256": "71e7999bf95a0c28c58feffcc19bd3aba9bd6aee50943cf4038898e7bf2f69e9",
+      "callableLFsha256": "5af49dffa7e23b9d0998c2d12e70e6aa8fc9816b1cb1f2b1c106a18aec998471",
+      "parameters": [
+        "none"
+      ],
+      "time": "O(N+P) synthetic writes + C_fileResolve + C_open/close",
+      "auxiliarySpace": "O(N+P) existing small fixture arrays",
+      "temporaryDisk": "O(N+P) tiny files; no snapshot admitted",
+      "externalCostsAndAssumptions": "Actual small file rejected by smaller caller bound. Exclusive reopening checks handle retirement. No huge/sparse file, decoder or payload array created by admission. Two assertion callbacks charged.",
+      "callbacksCharged": 2
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStreamTests.cs",
+      "declaration": "public async Task CancellationNeverPublishesPartialCompanionIdentity(",
+      "kind": "method",
+      "startLine": 151,
+      "bodyStartLine": 152,
+      "endLine": 187,
+      "declarationLFsha256": "b08b2d2eac36ec8a9e8aa87bfa72053d8a44c7f22633dc2b41a71d11221ea239",
+      "bodyLFsha256": "68fe76b8b0fce182b98cf55ac63ceb90057a12557c34bc03549a9ae2fc5ab8b4",
+      "callableLFsha256": "c0670e2946e01a3bbd6cb50bcdbd81caaa930c4c44f9654146bdfe90f6125916",
+      "parameters": [
+        "duringRead"
+      ],
+      "time": "Precancel O(P); midread O(P+r) with r<=17 + C_retire",
+      "auxiliarySpace": "O(N+P) small existing fixture; O(B) capture workspace",
+      "temporaryDisk": "0 before admission; O(r) partial snapshot during capture",
+      "externalCostsAndAssumptions": "Two cases reuse exact original token. Synchronous Cancel method-group is required by deterministic read callback; explicit precancel uses CancelAsync. Six lexical callbacks charged, including alternate assertions; arbitrary runtime/FS cancellation/retirement latency remains external.",
+      "callbacksCharged": 6
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStreamTests.cs",
+      "declaration": "public async Task FailedCloseRetainsExactCursorAndCannotPublishAfterObserverDisposal()",
+      "kind": "method",
+      "startLine": 192,
+      "bodyStartLine": 193,
+      "endLine": 239,
+      "declarationLFsha256": "156d4ec6abd06c3aac187906079f03c98951ac8dc3a6cd45d89c70dff0c7a704",
+      "bodyLFsha256": "a1a24dbc62b7da886f1f68c96c722383329540348700e496e676f31ea38b33f4",
+      "callableLFsha256": "789f8756e33bc2ded64874e460f095e24d49a0de63e40438b39f90daf0d52b9c",
+      "parameters": [
+        "none"
+      ],
+      "time": "O(N+P) full capture/hash + three source-close attempts + C_retire",
+      "auxiliarySpace": "O(N+P+B) tiny fixture/capture state and constant ownership chain",
+      "temporaryDisk": "O(N) private capture until failed-admission cleanup",
+      "externalCostsAndAssumptions": "Exactly two configured original close failures; hash disposed before retries. Existing ordered owner retains original cursor before actual parent/source; no reread/reopen or hash reuse. Six callback bindings charged; owner/FS latency external.",
+      "callbacksCharged": 6
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStreamTests.cs",
+      "declaration": "public void ActiveOrIncompleteCursorCannotPublishIdentity(",
+      "kind": "method",
+      "startLine": 246,
+      "bodyStartLine": 247,
+      "endLine": 272,
+      "declarationLFsha256": "e77b57b05369f85f300e37ae75f2bc9f27edf18b1623662717cf2bf8a722b4d4",
+      "bodyLFsha256": "72c90fc013757a4f1ebce2838e1fe39db73ce234caaf95d4ddf6b35e1e013374",
+      "callableLFsha256": "d5f3a0dfbbef8621bf40253d84208695dd4893893bf02cb18620977caa28190f",
+      "parameters": [
+        "complete"
+      ],
+      "time": "Incomplete O(P+1); complete O(P+N)",
+      "auxiliarySpace": "O(N+P) small fixture/oracle and inherited CopyTo buffer",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Two cases with L=3. Premature Complete must not poison an otherwise fully consumed cursor; partial close remains invalid. Full close equals the array key. Three lexical callback bindings charged.",
+      "callbacksCharged": 3
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStreamTests.cs",
+      "declaration": "private static ThumbnailCacheKey PrepareKey(",
+      "kind": "method",
+      "startLine": 276,
+      "bodyStartLine": 277,
+      "endLine": 289,
+      "declarationLFsha256": "1d46d565ed16c6aabb4d3c0b83018045ba16a0d2689853869f1def6827f4a7c2",
+      "bodyLFsha256": "581c18d0d8d035e38f33ecb82c84e2e1eb7dbbffda42aa5a93b0cca8f82eeb48",
+      "callableLFsha256": "b021bc1ba57c7efc62a7710f3e597006f383412e0ee75928b09dd2c800eb165a",
+      "parameters": [
+        "source"
+      ],
+      "time": "C_prepare + O(P+N) full observed hashing + C_png(1px)",
+      "auxiliarySpace": "Production document/textures/capture workspace external; local O(1)",
+      "temporaryDisk": "O(N) full companion snapshot",
+      "externalCostsAndAssumptions": "Actual ordinary DDM parser with fixed one triangle/one DDS pixel, and independent literal RGBA64/128/192/255 assertion. Does not scan corpus, run GPU or invoke external processes. Key finalization opens nothing."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStreamTests.cs",
+      "declaration": "private static ThumbnailCacheKey ArrayKey(",
+      "kind": "method",
+      "startLine": 294,
+      "bodyStartLine": 295,
+      "endLine": 305,
+      "declarationLFsha256": "10aa72109ee73df3db3a2528275429314169dd545f80a42cd362da01eb59dafc",
+      "bodyLFsha256": "c8717a5564748d9f8c8cd75d76a011b9ad8c2e8e9a792eef92605bb08b8788dd",
+      "callableLFsha256": "ca2b611d86bb969e24a007b6763fefa65aa7a637983f0e450d25df76668f784c",
+      "parameters": [
+        "bytes",
+        "includeLighting"
+      ],
+      "time": "O(P+N+p)",
+      "auxiliarySpace": "O(P+p) new primary/header/key state; supplied companion array borrowed",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Independent array read shape invokes existing fixture source and Record, optional missing-LIT record. No DDX capture, parser, physical resolver or payload copy."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStreamTests.cs",
+      "declaration": "private static (byte[] Bytes, int Unused, int Gap, int Tail) DictionaryWithOpaqueBytes()",
+      "kind": "method",
+      "startLine": 309,
+      "bodyStartLine": 310,
+      "endLine": 322,
+      "declarationLFsha256": "30f3cc5dd9071fb7b75a9114d212ee486f014372210ab7fbc137292ea974ef43",
+      "bodyLFsha256": "c9f2a803071cee53bb2163575c48306ba8068345eb0f2b115dad4528570ff04b",
+      "callableLFsha256": "d588e711d21e5298b3ecfd02c5dd8e383f8415146748e5fcba2da5cb257c7e56",
+      "parameters": [
+        "none"
+      ],
+      "time": "O(N)",
+      "auxiliarySpace": "O(N) original+new result arrays; fixed17-byte gap/19-byte tail",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Uses unchanged independent fixture builder, moves original payload block and updates dataStart; does not parse/decode production DDX. Returned offsets identify unrelated opaque bytes."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStreamTests.cs",
+      "declaration": "private static async Task RetireAsync(",
+      "kind": "method",
+      "startLine": 326,
+      "bodyStartLine": 326,
+      "endLine": 326,
+      "declarationLFsha256": "f332e51a0dd88baef4ccbee94a8af8062233a01ee0ad4b5d8c5524511627f93a",
+      "bodyLFsha256": "114ab342a7e5fde9a6708f45b9f8f25765f5d357d4ca379a03b98483bda18b14",
+      "callableLFsha256": "115bb36f5511f2298a0d3c659ffa952b472b7eafbb6ba2e97e397bbe18a6aba3",
+      "parameters": [
+        "owner"
+      ],
+      "time": "C_retire + O(1)",
+      "auxiliarySpace": "O(1) async local state; retained resources already owned",
+      "temporaryDisk": "Existing owner storage external",
+      "externalCostsAndAssumptions": "Awaits exactly one fresh ValueTask; no extra cleanup policy, cache, owner, source or IO loop."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionFixtureSource.cs",
+      "declaration": "internal sealed class MeshThumbnailCompanionFixtureSource(",
+      "kind": "primary-constructor",
+      "startLine": 7,
+      "bodyStartLine": 8,
+      "endLine": 8,
+      "declarationLFsha256": "ced1bbd826bedc77110f1a538407ffbdf86a35b366cd23c56270ce0afae24166",
+      "bodyLFsha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "callableLFsha256": "ced1bbd826bedc77110f1a538407ffbdf86a35b366cd23c56270ce0afae24166",
+      "parameters": [
+        "open"
+      ],
+      "time": "C_fixturePrimary(P) + O(1)",
+      "auxiliarySpace": "O(P) real synthetic primary + O(1) callback/counters",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Primary constructor stores supplied existing resolver and initializes the unchanged DDM fixture. It opens no companion/source and owns no new filesystem/lease. Primary initializer separately source-bound.",
+      "constructorInitializerBindings": [
+        {
+          "startLine": 11,
+          "sourceLFsha256": "c7d8b8bdd49defcfbef1408bd50ccb328ec110522b4d524595858021ccf2441b",
+          "source": "    internal byte[] Primary { get; } = DdxOrdinaryCompanionFixture.CreateDdm();"
+        }
+      ]
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionFixtureSource.cs",
+      "declaration": "internal byte[] Primary { get; } [auto-getter]",
+      "kind": "auto-getter",
+      "startLine": 11,
+      "bodyStartLine": 11,
+      "endLine": 11,
+      "declarationLFsha256": "c7d8b8bdd49defcfbef1408bd50ccb328ec110522b4d524595858021ccf2441b",
+      "bodyLFsha256": "97c4504b9f7580bbdf7a2a8a3a4a68807c766ddf5b3b47087f77f48ee720be86",
+      "callableLFsha256": "c7d8b8bdd49defcfbef1408bd50ccb328ec110522b4d524595858021ccf2441b",
+      "parameters": [
+        "none"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1); returns previously initialized P-byte array",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Generated getter only; DDM array construction belongs to primary constructor, not each get."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionFixtureSource.cs",
+      "declaration": "internal int OpenCalls { get; private set; } [auto-get]",
+      "kind": "auto-get",
+      "startLine": 13,
+      "bodyStartLine": 13,
+      "endLine": 13,
+      "declarationLFsha256": "2a6ab4b693e0a534e2b47a694d92ea35eef6ff8932714b1f9633f0f445bbb814",
+      "bodyLFsha256": "97c4504b9f7580bbdf7a2a8a3a4a68807c766ddf5b3b47087f77f48ee720be86",
+      "callableLFsha256": "2a6ab4b693e0a534e2b47a694d92ea35eef6ff8932714b1f9633f0f445bbb814",
+      "parameters": [
+        "none"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Generated scalar accessor; no resolver/copy/IO/ownership work."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionFixtureSource.cs",
+      "declaration": "internal int OpenCalls { get; private set; } [auto-set]",
+      "kind": "auto-set",
+      "startLine": 13,
+      "bodyStartLine": 13,
+      "endLine": 13,
+      "declarationLFsha256": "2a6ab4b693e0a534e2b47a694d92ea35eef6ff8932714b1f9633f0f445bbb814",
+      "bodyLFsha256": "a5d0335002ef0f5c577c13b71d90fc3055f07bd631f831792440ea6b8225ec2d",
+      "callableLFsha256": "2a6ab4b693e0a534e2b47a694d92ea35eef6ff8932714b1f9633f0f445bbb814",
+      "parameters": [
+        "set value"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Generated scalar accessor; no resolver/copy/IO/ownership work."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionFixtureSource.cs",
+      "declaration": "internal long LastMaximumBytes { get; private set; } [auto-get]",
+      "kind": "auto-get",
+      "startLine": 15,
+      "bodyStartLine": 15,
+      "endLine": 15,
+      "declarationLFsha256": "38dde6cae161406c117930d53237b06ae53a8cd7bef9da8fc825f16215eb5c93",
+      "bodyLFsha256": "97c4504b9f7580bbdf7a2a8a3a4a68807c766ddf5b3b47087f77f48ee720be86",
+      "callableLFsha256": "38dde6cae161406c117930d53237b06ae53a8cd7bef9da8fc825f16215eb5c93",
+      "parameters": [
+        "none"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Generated scalar accessor; no resolver/copy/IO/ownership work."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionFixtureSource.cs",
+      "declaration": "internal long LastMaximumBytes { get; private set; } [auto-set]",
+      "kind": "auto-set",
+      "startLine": 15,
+      "bodyStartLine": 15,
+      "endLine": 15,
+      "declarationLFsha256": "38dde6cae161406c117930d53237b06ae53a8cd7bef9da8fc825f16215eb5c93",
+      "bodyLFsha256": "a5d0335002ef0f5c577c13b71d90fc3055f07bd631f831792440ea6b8225ec2d",
+      "callableLFsha256": "38dde6cae161406c117930d53237b06ae53a8cd7bef9da8fc825f16215eb5c93",
+      "parameters": [
+        "set value"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Generated scalar accessor; no resolver/copy/IO/ownership work."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionFixtureSource.cs",
+      "declaration": "public override string DisplayName",
+      "kind": "expression-accessor",
+      "startLine": 17,
+      "bodyStartLine": 17,
+      "endLine": 17,
+      "declarationLFsha256": "3ef3ab6b5e0f9121a9f7ef522df3fc0a6d27c616bfd78221223dbcb87c96f842",
+      "bodyLFsha256": "10b714fd515928bf4660b350024e4d9937b732d21cdaaab5d21d5f93ac7b0404",
+      "callableLFsha256": "ca1d4b124f7604fbc6d9c4dc65e0022da99ccf0dc847bc1dd0a7d301d73b794d",
+      "parameters": [
+        "none"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) interned constant reference",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Returns fixed sample.ddm identity; no path discovery."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionFixtureSource.cs",
+      "declaration": "public override string EntryName",
+      "kind": "expression-accessor",
+      "startLine": 19,
+      "bodyStartLine": 19,
+      "endLine": 19,
+      "declarationLFsha256": "cac257215b7b1ac871fa4ba23c97afd2ca12074748d56d4382216cea9fd922b0",
+      "bodyLFsha256": "10b714fd515928bf4660b350024e4d9937b732d21cdaaab5d21d5f93ac7b0404",
+      "callableLFsha256": "3ebffbf945722a222bcf5ebec9c511b89078f4dff91223ef9ff9c1d2509b9cde",
+      "parameters": [
+        "none"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) interned constant reference",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Returns fixed sample.ddm identity; no path discovery."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionFixtureSource.cs",
+      "declaration": "public override byte[] ReadBytes()",
+      "kind": "method",
+      "startLine": 22,
+      "bodyStartLine": 22,
+      "endLine": 22,
+      "declarationLFsha256": "6f41b6c58a358a143189a412f2e15598f34038bd1ca269bdc3dbc047a9fe22ae",
+      "bodyLFsha256": "ba7911d889a93fb9113ba5f86ad3b21eb0d7438b142bad1f87458b6bee644bf4",
+      "callableLFsha256": "562fa12a71d674be5ae9c84dd06470a019a2921f8bfac85dd477cc8a21f4258e",
+      "parameters": [
+        "none"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) returned reference",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Returns existing primary array without cloning or opening."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionFixtureSource.cs",
+      "declaration": "public override Stream? TryOpenCompanion(",
+      "kind": "method",
+      "startLine": 29,
+      "bodyStartLine": 31,
+      "endLine": 35,
+      "declarationLFsha256": "be6954bdb010495d527b0125284cece315a294cd9d56295ac66b952cda7d2ef0",
+      "bodyLFsha256": "195188564aa89ced177be87e21a8beb8261b5f0b39ab2398c8fd66ded3c48887",
+      "callableLFsha256": "f0ca6806a429c5e5c6d8087539e01aa95b3a5f1ad7dee2a590807f5702642e7d",
+      "parameters": [
+        "nameWithExtension",
+        "maximumBytes",
+        "cancellationToken"
+      ],
+      "time": "C_openCallback + O(1)",
+      "auxiliarySpace": "O(1) local/counters; callback costs external",
+      "temporaryDisk": "Callback/backend-dependent",
+      "externalCostsAndAssumptions": "Records exactly one admission and ceiling, invokes original resolver/fixture seam once. It does not resolve names, create a snapshot or release any resource."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionFixtureSource.cs",
+      "declaration": "public override byte[]? TryReadCompanion(string nameWithExtension)",
+      "kind": "method",
+      "startLine": 40,
+      "bodyStartLine": 40,
+      "endLine": 41,
+      "declarationLFsha256": "5926878b32d2118225a74a20975c71825f031fcc884b1e5148a4a7455d44b5e7",
+      "bodyLFsha256": "67287cb41c5f33525c5c81f605aa4e2ae20094dc203b2bc023f3c7ef0104284f",
+      "callableLFsha256": "09616daab6f9e56207d882e1c41258fc4c432bfaf48b9e555fb73916869fcaa1",
+      "parameters": [
+        "nameWithExtension"
+      ],
+      "time": "O(min(name length,10))",
+      "auxiliarySpace": "O(1) null result or fixed exception",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Allows absent sample.lit only; forbidden complete-DDX array route fails immediately. Does not read or allocate payloads."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionFixtureSource.cs",
+      "declaration": "public override byte[]? TryReadCompanion(string stem,",
+      "kind": "method",
+      "startLine": 46,
+      "bodyStartLine": 47,
+      "endLine": 47,
+      "declarationLFsha256": "01f4b7f491dfd9f77572e2b35567cfd8753e05c98f81c0c5b458df2dc35d878b",
+      "bodyLFsha256": "f8b6c7534120d3d8c2bb2b12e0520d73432c4e29b0e6ff3e33e547a159e8ed8f",
+      "callableLFsha256": "5f49c59089ca31de15ddc9c09729911c142ba39bbc3815522c7c38f0d850973b",
+      "parameters": [
+        "stem",
+        "extensions",
+        "subdirs"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) fixed exception",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Always rejects without enumerating suffix/directory collections or discovering files."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionFixtureSource.cs",
+      "declaration": "public override bool CompanionExists(",
+      "kind": "method",
+      "startLine": 51,
+      "bodyStartLine": 51,
+      "endLine": 51,
+      "declarationLFsha256": "923098ca99ea9ee5dc4a9182153147a40ce4e1851125340e0421c8c7e10c6bd7",
+      "bodyLFsha256": "f8b6c7534120d3d8c2bb2b12e0520d73432c4e29b0e6ff3e33e547a159e8ed8f",
+      "callableLFsha256": "68ad9def1acd6de1cb20a9947bb044f0f1390dad6871a103b6296f6b1288d6f4",
+      "parameters": [
+        "nameWithExtension"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) fixed exception",
+      "temporaryDisk": "0",
+      "externalCostsAndAssumptions": "Always rejects; no existence/source inspection occurs."
+    }
+  ],
+  "counts": {
+    "candidatePaths": 8,
+    "callableEntries": 48,
+    "testCasesAuthored": 14,
+    "testMethods": 6,
+    "callbacksCharged": 23
+  },
+  "assumptionsAndLimits": [
+    "Exactly one existing bounded preparation worker serializes this observer and its cursor; no concurrent stream or transcript guarantee is added.",
+    "Known physical/archive guards precede complete companion capture/backend decoding. Custom byte-only fallback may still allocate L bytes before observation, and allowed archive backends may allocate individual members/decoder workspace.",
+    "Known exact length/zero origin permits unchanged v1 Int32-length/raw-byte framing. Hashing includes full DDX catalog, duplicate/unused data, gaps and tails; chunk boundaries do not change the transcript.",
+    "Cursor close must succeed before identity publication. Failed read/close/incomplete consumption prevents a key; later explicit close retries after hash disposal only update flags and reuse the same underlying cursor.",
+    "No new source lease, snapshot framework, renderer or Shared runtime API is introduced; existing DDX/Shared owners retain failure ordering.",
+    "Local bounds exclude OS file cache, encoder/decoder native resources, arbitrary custom callbacks and resources already retained by external source owners.",
+    "Tests are authored only: no compiler/analyzer/test/GUI/native/real-corpus or platform pass claim. Full192MiB processing is not executed by this compact cohort; descriptor-only oversize test allocates no large payload.",
+    "Existing unchanged class members, old tests/fixtures, game parsers, source resolvers and Shared runtime are outside this changed-callable review; global M6/callable coverage remains open."
+  ],
+  "orderingAttestation": {
+    "cause": "Three introduced S4136 overload-ordering findings reported by the root portable build; source bodies already qualified separately remain frozen while this successor is unapplied.",
+    "changes": "Moves new TryOpenCompanion XML/declaration/body after adjacent TryReadCompanion overload group in three files. Observer helper block moves with that opener to leave both TryRead overloads adjacent.",
+    "priorCallableReviewSHA256": "1898d0857d3740359768ff82798e2509b6e15d0cd7910b4203b5dbde51840c6f",
+    "all48DeclarationBodyCallableHashesUnchanged": true,
+    "costsUnchanged": true,
+    "noPrimaryEdits": true
+  },
+  "source": {
+    "src/NeversoftMultitool/Core/Formats/AssetSource.cs": "82cbb6883484544a17b4071f587b5b96518bc6fb3b219e200690d7e563540ee8",
+    "src/NeversoftMultitool/Core/Formats/FileSystemAssetSource.cs": "d5e19d7966c5dbf5ef002fb05418c7d315b52a381f207056deed1e47810c7c90",
+    "src/NeversoftMultitool/Core/Formats/ArchiveAssetSource.cs": "cb39a807ed03a6f1beac16f509b24ebfb8044f08c9e0db076fc81d6e80020356",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshCompanionResolver.cs": "979a65741c30ad5106fe5b9a9fb6f9b8a4e8c0023f7f686e349aeff60a53ab79",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs": "f04b7666ff3bd6fce0fef8923130e70bd6b5a9369ce7a23e7f15a5e2ace4d43d",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStream.cs": "3f89e73889911f6445dd02ab446c7e860df753916e7f1cc6ecda8cb56edad0ab",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionStreamTests.cs": "e0d87a56b459c04e9947bf775e8071d7abbbc70296822f489a14986486e9ac9a",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshThumbnailCompanionFixtureSource.cs": "34231af1b1d531b32565182c957ab0b6034bf142bd77ff8b851daf94693dad65"
+  },
+  "recordedBeforeExecution": true,
+  "sourceCommit": "e06a3ac31914ad71eddfebad92baeca84b61939d",
+  "sharedPin": "d83bc64371760b9411c123eb77233412745c1b8c"
+}

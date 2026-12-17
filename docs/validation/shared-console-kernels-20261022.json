@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-22",
+  "status": "PASSED_FOCUSED_PORTABLE_KERNEL_SCOPE",
+  "headAtExecution": "37fc4476579c3498da3db0e82e5922261e4bf5ce",
+  "scope": "Shared Xbox IMA ADPCM and Xenos layout APIs; strict ordinary WAVE regression coverage.",
+  "sources": {
+    "src/Slfx77.Multitool.Media/Images/XenosTextureLayout.cs": "6fe0df2296da8e80bc4c35e52ef9ba89d5bb82ff98f1e747b0215a22405d0f3b",
+    "tests/Slfx77.Multitool.Media.Tests/XenosTextureLayoutTests.cs": "da88085d13ef5e5b541d2afaa46de7be8b2d5011110c5f8ffa6b2faadf02f859",
+    "src/Slfx77.Multitool.Media/Audio/WaveContainerInfo.cs": "3498787d3ba6b12188d94260a7b6b8b21c8630b02a14d5492bfa0f553f69d74c",
+    "src/Slfx77.Multitool.Media/Audio/WaveContainerReader.cs": "ad11a6b1bf3cbf38f9eda8b870a6e92572510777827024904b6a52bb0280c054",
+    "src/Slfx77.Multitool.Media/Audio/XboxImaAdpcm.cs": "3f953633fae26bc157f1b46d3d8173c8222ec8369f999e4666b8a363be7209bd",
+    "src/Slfx77.Multitool.Media/Audio/XboxImaAdpcmAudioSource.cs": "d8a0744e7a2b1bef5fffef751e52debd67df2c397774ca635074892147e3d672",
+    "src/Slfx77.Multitool.Media/Audio/XboxImaAdpcmMediaDecoderProvider.cs": "f7f1a0ae1e875f9d1d4aebe2f192339ba927daa6c591acfb32d3c5ce75572141",
+    "tests/Slfx77.Multitool.Media.Tests/Audio/XboxImaAdpcmFixtures.cs": "f96b5bc470eaa238adb9f54279b6ab1982f3142d6c4c0017e9cea54cf473a476",
+    "tests/Slfx77.Multitool.Media.Tests/Audio/XboxImaAdpcmMediaDecoderTests.cs": "02bdd7b37e721b9f14ec7317d3fea219fb2a4a242d9484b2826b9363caf7b453",
+    "tests/Slfx77.Multitool.Media.Tests/Audio/XboxImaAdpcmTests.cs": "499740387c49cd4c65a938f85e65e1a52f0af917dedcd182bda8edfebe7ac7b0",
+    "tests/Slfx77.Multitool.Media.Tests/WaveContainerReaderTests.cs": "27b7f26bd744b7ec8adebcc38df2487b07a759de8729465fddd4b43253e84016",
+    "tests/Slfx77.Multitool.Media.Tests/WavePassthroughExporterTests.cs": "84c4314dc77f6e2369b218e8843c5709405ec3ce7f5de413c866bbcb494195d6"
+  },
+  "builds": {
+    "media": {
+      "retainedFrom": "R2",
+      "warnings": 206,
+      "errors": 0,
+      "elapsed": "00:01:10.94",
+      "changedSourceDiagnostics": 0
+    },
+    "tests": {
+      "freshFrom": "R3",
+      "warnings": 291,
+      "errors": 0,
+      "elapsed": "00:01:49.19",
+      "changedSourceDiagnostics": 0
+    }
+  },
+  "tests": {
+    "passed": 122,
+    "failed": 0,
+    "skipped": 0,
+    "methods": 55,
+    "classes": [
+      {
+        "name": "Slfx77.Multitool.Media.Tests.XenosTextureLayoutTests",
+        "expectedCases": 26,
+        "expectedMethods": 7
+      },
+      {
+        "name": "Slfx77.Multitool.Media.Tests.XboxImaAdpcmTests",
+        "expectedCases": 7,
+        "expectedMethods": 5
+      },
+      {
+        "name": "Slfx77.Multitool.Media.Tests.XboxImaAdpcmMediaDecoderTests",
+        "expectedCases": 21,
+        "expectedMethods": 14
+      },
+      {
+        "name": "Slfx77.Multitool.Media.Tests.WaveContainerReaderTests",
+        "expectedCases": 38,
+        "expectedMethods": 16
+      },
+      {
+        "name": "Slfx77.Multitool.Media.Tests.WavePassthroughExporterTests",
+        "expectedCases": 30,
+        "expectedMethods": 13
+      }
+    ],
+    "newCases": 54,
+    "existingWaveRegressionCases": 68
+  },
+  "products": {
+    "BCnEncoder.dll": "d02ac0cff808c4af99235e14bc48388e4a7990e51f8ad939b4a7541bd7fcf86f",
+    "CommunityToolkit.HighPerformance.dll": "f8e5787b02ec9fe8a27b9dea5f4317dd2cdce3e32680e3e8a26673c534549dbc",
+    "Microsoft.ApplicationInsights.dll": "bf9a4b88c7f94267e1cc7ed0700c575d3eb3266ff25bcb76e4f40f1b0fba022d",
+    "Microsoft.Bcl.AsyncInterfaces.dll": "5705d245072d3eb78400547b32147dbb6e2c8b02ba8bda76729798f5efdeaecb",
+    "Microsoft.Testing.Extensions.MSBuild.dll": "f6ef5ef03b5c22f7900fb67fe741847e75cf3ce26f652106a27d8cfcc834bb7f",
+    "Microsoft.Testing.Extensions.Telemetry.dll": "548751ae749bca1e823f1bc3698ac751a0dc0ca47c396a9d32b432bd828848df",
+    "Microsoft.Testing.Extensions.TrxReport.Abstractions.dll": "acae6c525ead26f77ceab1b1d640fe7e8c07fec2acdfc78bf753b220a49ef3e6",
+    "Microsoft.Testing.Platform.dll": "519744d3b6321320e366495fbed0d8c37f9b0e11207667eb89eb5c0c425a7462",
+    "SharpGLTF.Core.dll": "7de768b92b80594f41b1bf9dcb166a141b05bc6988765c3836e8bf5485caad03",
+    "SharpGLTF.Core.pdb": "c3eefd7e74e423956418c7673747bb15a1418ea3274199b18bbfaf3df549a522",
+    "SharpGLTF.Runtime.dll": "a57c195ae8fff50f5cc2dfb375ff4747adfb24ff04e310f38f3f0921a649eb45",
+    "SharpGLTF.Toolkit.dll": "a2bbf44eaac478a3d7bf751dd6e8d3895b997a2567c812d924711149832a86dc",
+    "SixLabors.ImageSharp.dll": "609a57965d0a7b5ccfb79d919ea7384e7ec86c03266b0390a19bd5f2104bc353",
+    "Slfx77.Multitool.Core.dll": "0554e084f79bc4270a548e83a873ecca7f78c6b4752b09891f76290545448da4",
+    "Slfx77.Multitool.Core.pdb": "8e0a97e9c0ce63c1ea8d847ea11b66898f6aa62b57f86fdd9833b37bd64af325",
+    "Slfx77.Multitool.Media.dll": "76962412a2906b3a16be45c72612f3e17a43c1d0a82671e22d1ae86767e8d684",
+    "Slfx77.Multitool.Media.pdb": "0b791d63b432d0876b58c01418eace5a3c7d2394a62cd848362bac6a2c16c84b",
+    "Slfx77.Multitool.Media.Processing.dll": "074e51b6cf2f00086099ec06359b76066b7f123d29884906651dac953de90999",
+    "Slfx77.Multitool.Media.Processing.pdb": "71e8e14ebddd41b25881e2318e315b6fa1136ee057b805a0492631ed1b3e3942",
+    "Slfx77.Multitool.Media.Tests.dll": "861c170a057659a4873d18368ddb5cb403ee8717f456194e7d9e10e81efd20ef",
+    "Slfx77.Multitool.Media.Tests.exe": "3feb5385835afdb7c63f620755891fc58846666907fb260f8128ed01208296c9",
+    "Slfx77.Multitool.Media.Tests.pdb": "319a0261d163a0b34e020aa3ee972b87a53b148db9d7e250a0031c021a007509",
+    "xunit.abstractions.dll": "3166dc70323fb30ccf1cedb0fe86f2ad122c46d254542342d90386efc4c9285c",
+    "xunit.v3.assert.dll": "483aec8a5b7faea0a92d0ae4f11a3479045f8f5e3f551dfc4dac6bedeaafa9ce",
+    "xunit.v3.common.dll": "e4175bc165d01b9828acdc996776370adf4f8d0a5865e75ec9ded17fb70258a9",
+    "xunit.v3.core.dll": "b3641e9e80cd8175e2d9995d6fa9750b8fb31740c87ba121e56cfe515f7f06cc",
+    "xunit.v3.mtp-v1.dll": "69903f4e48e5794350154d97bc911909974469780cd1931e23da3af419a1f2e7",
+    "xunit.v3.runner.common.dll": "8d9b157ebd8d9240d292ed922f5f26ba4011de5fd07812ceaac7baccfc5e6bc4",
+    "xunit.v3.runner.inproc.console.dll": "360ef1613c7d4148a715b8495d9f7ad95e4126f75ed86dda6cf81139c28b1431",
+    "xunit.v3.runner.utility.netcore.dll": "abce062185b0d72b665aae07d76c681aff1cd794525a34cfa1b3b0137af76aff"
+  },
+  "producerDeployment": {
+    "mediaDll": "76962412a2906b3a16be45c72612f3e17a43c1d0a82671e22d1ae86767e8d684",
+    "mediaPdb": "0b791d63b432d0876b58c01418eace5a3c7d2394a62cd848362bac6a2c16c84b",
+    "exactProducerDeploymentMatch": true
+  },
+  "retirement": {
+    "passed": true,
+    "normalExit": 0,
+    "elapsedSeconds": 123.92412049998529,
+    "finishedUtc": "2026-10-22T10:30:21.411558+00:00",
+    "timedOut": false,
+    "cleanupFailure": null,
+    "outputClosed": true,
+    "testLeaseReleased": true
+  },
+  "historicalAttempts": [
+    "R1 Media compiled207/0, stopped on one new S1854 assignment warning before test build.",
+    "R2 Media compiled206/0, Tests302/0 stopped on11newtest cancellation/ValueTask diagnostics before cases.",
+    "R3 changes only two test files; retains exact R2 production source/evidence/DLL/PDB and builds only tests."
+  ],
+  "evidence": {
+    "TestOutput/shared-console-kernels-20261022/r2/plan.json": {
+      "sha256": "6120af7c9c8693270fe9916722c0aa04d442b795b594102bc1a46e757509bafe"
+    },
+    "TestOutput/shared-console-kernels-20261022/r2/media-build-result.json": {
+      "sha256": "27242fae9f8e3045611665eee6adc620d8bc6c445bc16ae83c4e0020f9751e4a"
+    },
+    "TestOutput/shared-console-kernels-20261022/r2/media-build.log": {
+      "sha256": "44b6927863e892e1f7365c310a725b100d7e23ecec9643e7a5956c7be3a29405"
+    },
+    "TestOutput/shared-console-kernels-20261022/r3/plan.json": {
+      "sha256": "dbe41c687a3f5b246eae9ad54e24fcf5ec4a502595a933def2a661d13ebf0b99"
+    },
+    "TestOutput/shared-console-kernels-20261022/r3/whole-batch-result.json": {
+      "sha256": "d1dda122de502296867277f50988527a2932957dbe465f077c2ebd7f9e97fb14"
+    },
+    "TestOutput/shared-console-kernels-20261022/r3/tests-build-result.json": {
+      "sha256": "df1901b94e85a8574ca40104d63dae130a1302985424695d40e32e362d16c5fd"
+    },
+    "TestOutput/shared-console-kernels-20261022/r3/tests-build.log": {
+      "sha256": "3579f85ac418088c4ce78de3808ab658eba76aed332e7db616b5fabd07e78391"
+    },
+    "TestOutput/shared-console-kernels-20261022/r3/tests-result.json": {
+      "sha256": "fbb17060f1f455b3a90f30ecba67313ec6c5536e84002f57288dca163e63319f"
+    },
+    "TestOutput/shared-console-kernels-20261022/r3/tests.log": {
+      "sha256": "d84dab46abf38c40639752b73f650c6b1dbadd58b1287b07adf479e79b9fa99d"
+    },
+    "TestOutput/shared-console-kernels-20261022/r3/test-admission-result.json": {
+      "sha256": "fb9527e81a6cf4161dcd199cddec92b29f2be89071230b297ee77b5f401b3825"
+    },
+    "TestOutput/shared-console-kernels-20261022/r3/cases.json": {
+      "sha256": "cf3a6f3fa6c4c6e46982c337f26ec8b742f59606a8c4eeac02e3ea84ba0fde3a"
+    },
+    "TestOutput/shared-console-kernels-20261022/r3/qualification.json": {
+      "sha256": "949986ce6878aebebab65b9ef3197d33feb19be83e32017c5171fafa89a7b3e0"
+    }
+  },
+  "limits": [
+    "NMT delegates/fixture corrections are staged, not yet adopted or qualified.",
+    "BMT adapters remain peer-staged until deliberate pin adoption.",
+    "No fresh real-game audio oracle/listening, native playback, renderer, GUI or platform/release qualification.",
+    "Existing diagnostic/dependency debt remains; no ImageSharp upgrade or dependency change.",
+    "Other inherited dirty Shared sources remain outside this source checkpoint and its acceptance claims."
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "scope": "Current committed AWE consumer and Shared runtime; one original Reporter window, no complete conversion or fidelity acceptance",
+  "applicationCommit": "09fe81880270fcaf3e89bcb8650774ee23187e0b",
+  "sharedCommit": "8ca4cda810833e69aeb63a541ca95ca92c9605e4",
+  "diagnosticCompleted": true,
+  "windowVerdict": "declined",
+  "windowAdmitted": false,
+  "windowBits": [
+    "00000000",
+    "345A740F"
+  ],
+  "requestedKeyCount": 116,
+  "positionBound": 0.0005493007181828437,
+  "requiredMaximumPositionBound": 0.0005,
+  "normalDegrees": 0.0017031809850144555,
+  "rawNormalLengthChange": 0.00021293592602755765,
+  "node": 42,
+  "primitive": 0,
+  "vertex": 137,
+  "isolatesLatestRuntimeChange": false,
+  "historicalReceiptAppliesToCurrentPayload": false,
+  "elapsedSeconds": 3.1595423,
+  "peakWorkingSetBytes": 94879744,
+  "run": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\native-local-point-8ca4-successor-4\\run.json",
+    "bytes": 3497,
+    "sha256": "acffae43975877dc7152399d79be0b4c1dd5b14f814c24581c1482ba3ceb409d"
+  },
+  "result": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\native-local-point-8ca4-successor-4\\probe.json",
+    "bytes": 25176,
+    "sha256": "a93a2871b86f6494f6583754551e80f552e5466c3731791b37480d30170f0c07"
+  },
+  "payload": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\native-local-point-8ca4-successor-4\\candidate-payload.json",
+    "bytes": 274300,
+    "sha256": "cf5514ea38cb3a94917e234d14b0063166cd28a558a391e3eb3a5b6948aead4c"
+  },
+  "harnessRepairs": [
+    "Accept Git-equivalent checkout EOLs while freezing actual raw bytes independently",
+    "Allow gitlink/docs adoption commit after identical source was built, recording exact build ancestor and source tree",
+    "Use current Nodes/Animations lowering signatures; prior helper retained unchanged",
+    "Remove duplicate Compile inclusion for the new local diagnostic helper"
+  ],
+  "earlierAttempts": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\native-local-point-8ca4-successor-1\\run.json",
+      "bytes": 511,
+      "sha256": "49316e8563367aa48417a33628b9b9aefc54035299031002f878bca2cc81a7da"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\native-local-point-8ca4-successor-2\\run.json",
+      "bytes": 3520,
+      "sha256": "ae41041ffaf5d5148fc9b7fb0a463470c5b99a6e3ae8ac4b53d151e0e49c05e7"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\native-local-point-8ca4-successor-3\\run.json",
+      "bytes": 2887,
+      "sha256": "7ceeeb3b7b822147e98522608709e31b2e95b697b4b7fd6e98f1ed82509152fb"
+    }
+  ],
+  "remaining": "Reporter animated conversion remains unqualified. No full conversion retried and no tolerance or work limit changed. Next investigate the retained local/world error contributions from this current payload."
+}

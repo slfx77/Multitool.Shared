@@ -1,0 +1,76 @@
+{
+  "scope": "Two-path image workspace demand/diagnostic correction only",
+  "status": "SCOPED_REVIEW_AND_18_FOCUSED_CASES_PASSED_ACTUAL_EXPORT_PENDING",
+  "reviewedUtc": "2026-11-13T10:08:09.727914+00:00",
+  "manifestSha256": "f5e918916778b054834851a6d987d4bddac14bf03c03abe82436e5c93bb64381",
+  "baseHead": "ba2b346c351f467ae0bce81b7da115813f3e5053",
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfImageWorkspace.cs",
+      "baseSha256": "c48bf0f59beb81d2dc03654c0de648c713798aa342f40003880f3428a668b6cc",
+      "stagedSha256": "07400d493c90c27e602a8d8d90a5e11568599a79a2a6533f6f3276663bd28959"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfImageWorkspaceTests.cs",
+      "baseSha256": "2b729791de9c7efbab52a9bca20d2e871e073da9f1df9d1e8abe31ec75bc1215",
+      "stagedSha256": "5f38261dbe730ec4e36ec4074167280377ef23e86506ede1261386d67d5c37cf"
+    }
+  ],
+  "callables": [
+    {
+      "symbols": [
+        "ModelGltfImageWorkspace.PixelDemand"
+      ],
+      "behavior": "Skips only sRGB base-image demand from primitives whose exact coordinated material predicate WritesUnitVertexColor causes Lowering.Shading to return before GetPixels. Prior material blend/normal/scalar demands and other primitive demands remain ORed per original image.",
+      "cost": "Same O(selected materials + selected primitives) traversal and one bool per source image; one O(1) validated material lookup per qualifying sRGB primitive. Eliminates only a decoded pixel retention of width*height*4 or *8 when there are no real consumers. No added cache, source copy, image conversion or decoded allocation.",
+      "contracts": "Token checks, exact original image identity/map, output-image preparation, source ownership, fidelity rows, shader equations and cleanup lifetime unchanged."
+    },
+    {
+      "symbols": [
+        "ModelGltfImageWorkspace.Available"
+      ],
+      "behavior": "Uses exactly the prior checked ReservedWorkingBytes+required > maximum comparison and same checked remaining-byte return. On rejection the existing InvalidDataException additionally identifies operation, source image, dimensions, recipe, each retained/active charge, total and ceiling.",
+      "cost": "Same O(1) successful path and no diagnostic string allocation until failure. Rejected path one O(1) ImagePlan check and bounded invariant diagnostic string (operation/recipe are internal fixed values; no source filename or content added).",
+      "contracts": "536870912-byte default ceiling and all helper/encoded/pixel accounting unchanged. Checked-overflow remains prior behavior. No process/global allocation promise. Constructor and Append/CachePixels RequireTotal branches unchanged."
+    },
+    {
+      "symbols": [
+        "PrepareImages",
+        "GetPixels",
+        "GetPixels16",
+        "AddPreparedNormal",
+        "AddPreparedNormal16",
+        "AddPreparedScalar",
+        "AddBlendImage",
+        "AddBrightnessAlphaImage"
+      ],
+      "behavior": "Pass already-known original image identity and constant operation label to the existing active-helper gate. No preparation order, selected recipe, byte reservation, return value or cache lifetime changes.",
+      "cost": "Constant argument passing only. Source/image validation still precedes admission; no new I/O or image scanning."
+    },
+    {
+      "symbols": [
+        "IgnoredVertexColorsRetainOnlyIndependentlyDemandedBasePixels",
+        "BudgetFailureReportsImageAndChargedComponents",
+        "test Plan fixture"
+      ],
+      "behavior": "Two actual encoded-DDS cases cover sole ignored consumer and another ordinary sRGB consumer of the same image. Separate actual one-output-accepted/second-output-rejected PNG case checks useful error fields and unchanged gate. Existing ordinary demand and pixel lifetime cases retained.",
+      "cost": "Small in-memory4x4 DDS and1x1 PNG fixtures; no retail dependencies or runtime native workload.",
+      "validation": "All7workspace cases and11related ignored-color cases passed after one corrected namespace selection; no product test changes after build."
+    }
+  ],
+  "findings": [],
+  "limits": [
+    "Exact Church rejected image/stage is absent from the original generic exception; next changed qualified attempt must establish it.",
+    "Unit/source qualification passes; integrated application, actual asset and visual acceptance remain separate.",
+    "No normal-image deduplication or helper reserve reduction is included."
+  ],
+  "qualification": {
+    "build": "Fast Release locked no-restore Shared Media.Tests: 6 dependency warnings, 0 errors,31.01s",
+    "tests": "Initial selection passed11ignored-color cases but omitted workspace due incorrect namespace. Corrected namespace selected only7missing cases using same build;all18pass0fail0skip. No repeated compilation.",
+    "logs": [
+      "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\image-workspace-budget\\qualification-shared-r1",
+      "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\re-wave-20261029-newgen\\FO4-DEFAULT-DIFFUSE\\package\\image-workspace-budget\\qualification-workspace-r2"
+    ],
+    "consumerAndActualExport": "Pending changed BMT portable build and original Church attempt; other consumer adoption pending."
+  }
+}

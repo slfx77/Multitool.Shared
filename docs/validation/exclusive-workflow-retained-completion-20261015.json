@@ -1,0 +1,94 @@
+{
+  "date": "2026-10-15",
+  "status": "Shared implementation committed; NMT adoption qualification is separate",
+  "states": {
+    "implementation": "Existing exclusive workflow admission and pending task set now support explicitly retaining newly-admitted complete-action results. No new source, cancellation, task registry or scheduling framework.",
+    "consumerIntegration": "No consumer claim from this library receipt; NMT is qualifying the exact new pin separately.",
+    "acceptance": "64/64affectedworkflowcases,8new,none skipped; Full changedCore187/test331warnings0errors/no scoped findings. Native/release/program gates stay open."
+  },
+  "commit": "a25fe2d7b376c5acd10383848690e9cbe118a9a8",
+  "parent": "101d930566b578d5046a1a2b6bce6260fc93de09",
+  "source": {
+    "src/Slfx77.Multitool.Core/Workflows/ExclusiveWorkflowOperation.cs": "3a6d587a7fdff1886ff8a2590f208210fa979dbb2393f43a45761716103714f9",
+    "tests/Slfx77.Multitool.Core.Tests/ExclusiveWorkflowRetainedCompletionTests.cs": "58b2c3ca24bd6309c0046ddaaa6d2791af16efbda949c0f7fd8dda95add35b18",
+    "docs/retained-workflow-operation.md": "bf22bb30ae94be142064be2ba3822ee6aa646451a9e51034bce053df707568b3"
+  },
+  "locks": {
+    "src/Slfx77.Multitool.Core/packages.lock.json": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e",
+    "src/Slfx77.Multitool.Media/packages.lock.json": "725d91da97e6b3ff65c09aa657351f60bbef3af69661838f5386a3f890627177",
+    "tests/Slfx77.Multitool.Core.Tests/packages.lock.json": "eaac4c9f2c117a74baa2f5da5248035043ba61477849713cd330cc122540da58",
+    "third_party/SharpGLTF/packages.lock.json": "a29c6aa8cfb81874ff8bb78dc369d7416f28c9b8cc47e99592bfc019b20c41eb"
+  },
+  "inheritedIndexSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "rootReadmeExcluded": true,
+  "qualification": {
+    "core-build": {
+      "startedUtc": "2026-10-15T14:28:17.9418937+00:00",
+      "exitCode": 0,
+      "name": "core-build",
+      "finishedUtc": "2026-10-15T14:28:54.3638849+00:00",
+      "emittedWarnings": 187,
+      "errors": 0,
+      "scopedFindings": []
+    },
+    "tests-build": {
+      "startedUtc": "2026-10-15T14:28:55.1785238+00:00",
+      "exitCode": 0,
+      "name": "tests-build",
+      "finishedUtc": "2026-10-15T14:29:54.6247153+00:00",
+      "emittedWarnings": 331,
+      "errors": 0,
+      "scopedFindings": []
+    },
+    "tests": {
+      "startedUtc": "2026-10-15T14:29:57.1100807+00:00",
+      "exitCode": 0,
+      "name": "tests",
+      "finishedUtc": "2026-10-15T14:30:03.8361412+00:00"
+    }
+  },
+  "tests": {
+    "tests": 64,
+    "passed": 64,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792074600218,
+    "stop": 1792074600732
+  },
+  "groups": {
+    "RetainedWorkflowAggregateOwnershipTests": 4,
+    "ExclusiveWorkflowRetainedCompletionTests": 8,
+    "RetainedWorkflowRetryFailureIdentityTests": 2,
+    "ExclusiveWorkflowOperationTests": 9,
+    "ExclusiveWorkflowOperationTrackedTests": 13,
+    "RetainedWorkflowInputRetryTests": 4,
+    "RetainedWorkflowOperationTests": 9,
+    "RetainedWorkflowOperationTrackedTests": 15
+  },
+  "newCases": 8,
+  "sourceReview": "TestOutput/exclusive-workflow-retained-completion-20261015/review.json",
+  "sourceReviewSha256": "3ebac03d24dd2d74d9cca3b68bc46de4573bbca5ff3c0a0816ef06bca6294254",
+  "testReceipt": {
+    "path": "TestOutput/exclusive-workflow-retained-completion-20261015/tests.json",
+    "sha256": "05a0c35a03aa75c261466070b258cb1099676296ecbfb2b2911b1cf11bdb480d"
+  },
+  "corePayloadSha256": "6f238beadf2efd88e0113c7457a61af4fc687944a8502979d13a52c3750001da",
+  "reuse": "Full changed Core/Core.Tests builds only, no restore/projectref rebuild. Existing Media/Processing/SharpGLTF outputs and locked restore assets reused; no clean recursive build claim.",
+  "changes": [
+    "RunTrackedUntilRetiredAsync keeps newly-admitted completed tasks in the existing pending set; busy joins preserve original admission policy.",
+    "Ordinary RunAsync/RunTrackedAsync behavior stays unchanged. Existing permanent disposal still drains callbacks and caches its result.",
+    "Opt-in retained history is intentionally observable on each reusable drain. Retention costs O(A) tasks/diagnostic references for owner lifetime, including cached retirement; Bitmap uses one action/source.",
+    "Normal failure identities remain inside retirement aggregates. Sole unhandled cancellation preserves token/canceled status but may surface TaskCanceledException instead of its original exception object.",
+    "Pre-canceled worker scheduling still enters the action and its original cancellation catch; no new cancellation gate/owner."
+  ],
+  "complexity": "docs/complexity/exclusive-workflow-retained-completion-20261015.json",
+  "limits": [
+    "Changed source and named existing tests/locks/assets/references are frozen; inherited broader dirty compilation inputs are not wholly captured.",
+    "Three previously qualified unchanged Media/Processing/SharpGLTF assemblies and prior locked assets reused; not a fresh locked recursive build or platform/publish check.",
+    "Existing analyzer/advisory debt and complete callable/graph/licensing quality gates remain. No GUI/native or full program completion claim."
+  ],
+  "evidencePacket": "TestOutput/exclusive-workflow-retained-completion-20261015"
+}

@@ -1,0 +1,199 @@
+{
+  "date": "2026-10-12",
+  "scope": "NMT native original-byte Scripts Contents through existing Shared AssetContentView and exact opener",
+  "implementation": {
+    "state": "committed",
+    "commit": "ae69731ea64d410577019c422e689a43973ba360",
+    "files": {
+      "src/NeversoftMultitool/Core/Formats/Script/ScriptScanAsset.cs": "09d71f9170dc29f11356c75dfb14c2c7d1f2d02fcc1dc92a57f7323702984839",
+      "src/NeversoftMultitool/Core/Formats/Script/ScriptSourceScanner.cs": "414b4ea931f2efdbba9bd3e22017307468ce565e480c958d4b100aeddc2f9da6",
+      "src/NeversoftMultitool/Core/Formats/Script/ScriptContentReaderFactory.cs": "75cfa15b4fd2fed26093c744586e5d9fa86b3851c10a8c55259b9a9e978e26ec",
+      "src/NeversoftMultitool/Core/Formats/Script/ScriptContentInput.cs": "780c0bc0ae06998f35d49867d14efb7d18bb33ce935a3916fe8bd3abce537474",
+      "src/NeversoftMultitool/App/Tabs/Models/ScriptFileEntry.cs": "664138b6e52de8247dbd5f5256e9c68c601172333ed36d464415326003dfd3f6",
+      "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml": "4f2b6e81a56ac16dec9443f70ae44bd78f41b43c19fcb2f3ffccb6eb8388f885",
+      "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml.cs": "a05f1630c82ec1e283078e8a06957dfbd76ad4bb3cc1c9beb12d55a963c99b5c",
+      "src/NeversoftMultitool/Resources/Explore.en-US.json": "9b283dd0cc6979ef0de97271baf1f24be77b29f751f3a185a20d9d5d563c7256",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptSourceScannerTests.cs": "762e5c6a036990520c7670f5f7367633793eb968e83f054d8b6bff14dadcc1ac",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptContentReaderTests.cs": "79ce1d15772c1e8b8b85804abe2dc895d7d1e36f6808cac04e92c06f406c32b6"
+    },
+    "gitBlobs": {
+      "src/NeversoftMultitool/Core/Formats/Script/ScriptScanAsset.cs": "f4f62c5819f3a9cf2f7d339c910a1cd329821954",
+      "src/NeversoftMultitool/Core/Formats/Script/ScriptSourceScanner.cs": "f8ab3fbf9d88e107fd9a750a0e334291b68e93ab",
+      "src/NeversoftMultitool/Core/Formats/Script/ScriptContentReaderFactory.cs": "08180703dbc130f9c315c9fb2c0b49c231f5dca7",
+      "src/NeversoftMultitool/Core/Formats/Script/ScriptContentInput.cs": "c53461c69fe278b912bb2541321a807283a63368",
+      "src/NeversoftMultitool/App/Tabs/Models/ScriptFileEntry.cs": "7f785a401ac2a88ce0391a8cd85fbbbeb34283f3",
+      "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml": "ffd3a74cd34269b8724cd396e35b9750042aa17e",
+      "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml.cs": "dc009ce8bb0398246f7a09f89fdb1c0b339292b2",
+      "src/NeversoftMultitool/Resources/Explore.en-US.json": "c6371f73d887cc52e1b31d3667bd20d717ab2b99",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptSourceScannerTests.cs": "f0ff67d00fe11929c780832618d6fd2a12c4c28a",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptContentReaderTests.cs": "44443408c674b6d1355da45b1d3ab1de736b88c6"
+    },
+    "behavior": [
+      "Native Details/Contents selector; Details default; no custom text/hex duplicate",
+      "Capture cheap nullable original length and exact nested/archive occurrence",
+      "Retain existing source lease and ordered failed-opening/reader retirement",
+      "Keep same-file node page/search and live localization; cancel obsolete file/source work"
+    ]
+  },
+  "consumerIntegration": {
+    "state": "actual portable and Windows application builds, recorded exact clean pin",
+    "baseline": "2f87e4c2cd4b9286eb3554335e150c8a80855dba",
+    "sharedPin": "1fdede085d354beaf3769c5a8d7d92c0c9209a71",
+    "canonicalSharedAtClaim": "799ea467feac3a7873ff4a1b8713906bc68d3f9f",
+    "guiInteraction": false,
+    "locksChanged": false,
+    "referencesRebuilt": true
+  },
+  "acceptance": {
+    "focused": {
+      "tests": 76,
+      "passed": 76,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791799442021,
+      "stop": 1791799446207
+    },
+    "newCases": 10,
+    "compatibility": {
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791799789400,
+      "stop": 1791799792451
+    },
+    "cliCases": 6,
+    "operationDescriptors": 63,
+    "winuiReview": {
+      "state": "post-Windows changed-hunk review; no scoped finding",
+      "files": [
+        "src/NeversoftMultitool/App/Tabs/Models/ScriptFileEntry.cs",
+        "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml",
+        "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml.cs",
+        "src/NeversoftMultitool/Resources/Explore.en-US.json"
+      ],
+      "pending": "Actual keyboard/screen-reader, narrow/DPI/high-contrast layout, live-language/selection retention and native source replacement"
+    },
+    "pending": [
+      "Native Scripts interaction, keyboard/screen-reader/DPI/themes and language retention",
+      "Native source replacement and shutdown while reading/searching",
+      "Broader corpus/platform, animated fidelity, global quality/licensing and release readiness"
+    ]
+  },
+  "gates": {
+    "portable-app": {
+      "exitCode": 0,
+      "warnings": 846,
+      "errors": 0,
+      "seconds": 236.33784770000057,
+      "inputsUnchanged": true,
+      "scopedDiagnostics": [],
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      },
+      "originalReceipt": "TestOutput/nmt-script-contents-20261012/portable-app.json"
+    },
+    "portable-tests-final": {
+      "exitCode": 0,
+      "warnings": 613,
+      "errors": 0,
+      "seconds": 150.38196699999753,
+      "inputsUnchanged": true,
+      "scopedDiagnostics": [],
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      },
+      "originalReceipt": "TestOutput/nmt-script-contents-20261012/portable-tests-final.json"
+    },
+    "tests": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null,
+      "seconds": 11.855658100001165,
+      "inputsUnchanged": true,
+      "scopedDiagnostics": [],
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      },
+      "originalReceipt": "TestOutput/nmt-script-contents-20261012/tests.json"
+    },
+    "windows": {
+      "exitCode": 0,
+      "warnings": 1057,
+      "errors": 0,
+      "seconds": 332.794872399998,
+      "inputsUnchanged": true,
+      "scopedDiagnostics": [],
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      },
+      "originalReceipt": "TestOutput/nmt-script-contents-20261012/windows.json"
+    }
+  },
+  "cliPayloads": [
+    {
+      "platform": "portable",
+      "artifact": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "artifactSha256": "4bc44715a63e373733f60c517d2993ff8a42c61c72c9ad6a605573ebce3aaf72"
+    },
+    {
+      "platform": "windows",
+      "artifact": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "artifactSha256": "ecd6101e91263c352eddee8bd8ac92591ec1e74cffc0fd98240de60193c99df1"
+    }
+  ],
+  "preservedFailure": {
+    "phase": "portable-tests",
+    "errors": 2,
+    "successor": "portable-tests-final",
+    "fix": "Only test namespace, synchronous void assertion and existing test-token forwarding; runtime unchanged",
+    "receipt": "TestOutput/nmt-script-contents-20261012/portable-tests.json"
+  },
+  "qualifiers": [
+    "Warning totals include rebuilt Shared/imported references and existing debt; zero affected-file findings does not clear it",
+    "Locked restore passed; vulnerability service unavailable (NU1900), not an audit-clear result",
+    "Three NMT compatibility cases qualify its graph/encoder and unchanged worldzone behavior, not ModelGlbWriter carrier coverage",
+    "Shared pin includes peer GLB summary grouping; peer-specific qualification remains its own evidence",
+    "No GUI launch, WSL, dependency upgrade, publication, clone/worktree or routine backup"
+  ],
+  "preservation": {
+    "inheritedStaging": true,
+    "readmes": true,
+    "locks": true,
+    "peer": true
+  },
+  "scratch": "TestOutput/nmt-script-contents-20261012",
+  "logs": {
+    "originalBytes": 2363063,
+    "gzipBytes": 96399,
+    "losslessVerified": true,
+    "manifest": "log-compression.json"
+  },
+  "wholeProgram": "M1-M6 and TB1-TB6 remain active; component acceptance is not whole-program completion"
+}

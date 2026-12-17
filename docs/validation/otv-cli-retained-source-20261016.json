@@ -1,0 +1,465 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-16",
+  "application": "OregonTrailViewer",
+  "sourceCommit": "f47284797938968a3173d29245c435a68c354a77",
+  "previousSourceCommit": "e6de70a8cf24be749cc716b1ce17b3992392057d",
+  "sharedPin": "5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429",
+  "status": {
+    "implementation": "committed",
+    "consumerIntegration": "portable/Windows build and actual CLI/source/operation tests passed",
+    "nativeAcceptance": "pending where applicable; no GUI interaction",
+    "releaseReadiness": "open"
+  },
+  "changes": [
+    "Every source-bearing CLI command uses existing OregonAssetSource captures through selection, registered operations, result serialization and retirement.",
+    "Both catalog and converter discovery retain the original output-subtree exclusion; extraction gets retained source and conversion gets captured ScanNodes.",
+    "Existing MediaInputOwner retires marked prerequisites before source. Independent cleanup failure preserves original markers and publishes the same ordered retry owner on a new aggregate.",
+    "Pre-cancellation still precedes source existence checks; public APIs, CLI fields and0/1/2/130 policies remain."
+  ],
+  "validation": {
+    "portableApplication": {
+      "warnings": 5,
+      "errors": 0
+    },
+    "portableTests": {
+      "warnings": 6,
+      "errors": 0
+    },
+    "windowsApplication": {
+      "warnings": 20,
+      "errors": 0
+    },
+    "affectedSummary": {
+      "tests": 61,
+      "passed": 61,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792150855597,
+      "stop": 1792150856991
+    },
+    "newCases": 11,
+    "distinctCases": 61,
+    "cohort": {
+      "PortableCliTests": 4,
+      "PortableCliRetainedSourceTests": 5,
+      "PortableCliSourceRetirementTests": 6,
+      "ExploreWorkspaceTests": 3,
+      "OregonResourceSnapshotTests": 8,
+      "AssetExtractionOperationTests": 6,
+      "AssetExtractionBatchTests": 6,
+      "AssetExtractionStagingTests": 5,
+      "BatchConversionOperationTests": 7,
+      "BatchConversionRetainedResultsTests": 6,
+      "BatchConversionStagingTests": 5
+    },
+    "changedFileFindings": 0,
+    "sourceBindings": 8,
+    "actualDeployedFiles": 2,
+    "dependencyEvidence": "Unchanged exact5ee33b3c producers retain previous own-pinned qualification; final builds useBuildProjectReferences=false without restore or lock/dependency changes.",
+    "review": "Independent six-file source/error/API review clear after pre-cancel corner fixed before first build; no failing or withdrawn test run."
+  },
+  "sourceFiles": {
+    "src/OregonTrailViewer/CLI/ViewerCli.cs": "04296d017e2debdf4ae703e57b8e05d0a494e3f2e9795cabe4101385a3107aa1",
+    "src/OregonTrailViewer/Core/Browsing/OregonAssetSource.cs": "0158ad77d5c3ccbfa31094a94a48f50c453da4bfa7965f6f11d3b6915d3db0d1",
+    "tests/OregonTrailViewer.Tests/Core/PortableCliRetainedSourceTests.cs": "430691ab45d43a881ad81c948fd5f5357ab853d10f1ed4138786f34f2265c105",
+    "tests/OregonTrailViewer.Tests/Core/PortableCliSourceRetirementTests.cs": "31398cb4f8b696d65f53c0a41ce1a8d880376c62fc36fedc146ed50f8b53953f",
+    "tests/OregonTrailViewer.Tests/Core/CliSourceFailureWriter.cs": "b2d9c4073e03451a098b6177505f902766234a121313d2c5310e99e9015f07c3",
+    "tests/OregonTrailViewer.Tests/Core/CliSourceRetirementProbe.cs": "b4cd4d9b105d5ff9a05445ac179712a0e7b8b0559d5e1e0cc445a6e2b12fb674",
+    "Directory.Build.props": "eec47bf466575a5c594fcc9d629eafd675d7c6b514703c13e701dc624e244e8c",
+    "Directory.Packages.props": "65feb009e9cd40c5cdfed5d914463e101b92609e9a43c2d84844f209dc166de4",
+    "README.md": "731ea8156cc6081cd20f7c73ad6861652b03dcb1db97ba8b67a3d913621d7fb4",
+    "src/OregonTrailViewer/OregonTrailViewer.csproj": "6481d470422464f94d66748bc22bab49c47bc6dc5c4a1d1f95f4ef1bc3b6e5ea",
+    "tests/OregonTrailViewer.Tests/OregonTrailViewer.Tests.csproj": "13734883f4be20119e8753bc86bbc32e7c07ac015a2b1c50fd6b1677ce5e8c83",
+    "src/OregonTrailViewer/packages.lock.json": "977a395cd9eb34510659c0ad6ac8ae68a01b13ce3cae3ffa60fc7db3131b9566",
+    "tests/OregonTrailViewer.Tests/packages.lock.json": "bf15ef22a3ac77ba06c02f40a2f3240fbeb4554b0aabe5e51c9e02ecda829ca3"
+  },
+  "sourceCorrespondence": {
+    "deployments": [
+      {
+        "sha256": "efcaf65261b7399dcb60d5a29baa76071ba013718142d447f1f5e3b9c237d039",
+        "deployed": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.dll",
+        "producer": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll"
+      },
+      {
+        "sha256": "85eae43b7c85c2246fb9dc4d416a783545ef0c79a0e1d7e9f1d8d75c1c58a9d0",
+        "deployed": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.pdb",
+        "producer": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.pdb"
+      }
+    ],
+    "sourceBindings": {
+      "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.pdb": {
+        "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/CLI/ViewerCli.cs": {
+          "sha256": "04296d017e2debdf4ae703e57b8e05d0a494e3f2e9795cabe4101385a3107aa1",
+          "pdbDocument": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\CLI\\ViewerCli.cs"
+        },
+        "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/Core/Browsing/OregonAssetSource.cs": {
+          "sha256": "0158ad77d5c3ccbfa31094a94a48f50c453da4bfa7965f6f11d3b6915d3db0d1",
+          "pdbDocument": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\Core\\Browsing\\OregonAssetSource.cs"
+        }
+      },
+      "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.pdb": {
+        "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/Core/PortableCliSourceRetirementTests.cs": {
+          "sha256": "31398cb4f8b696d65f53c0a41ce1a8d880376c62fc36fedc146ed50f8b53953f",
+          "pdbDocument": "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\PortableCliSourceRetirementTests.cs"
+        },
+        "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/Core/PortableCliRetainedSourceTests.cs": {
+          "sha256": "430691ab45d43a881ad81c948fd5f5357ab853d10f1ed4138786f34f2265c105",
+          "pdbDocument": "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\PortableCliRetainedSourceTests.cs"
+        },
+        "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/Core/CliSourceRetirementProbe.cs": {
+          "sha256": "b4cd4d9b105d5ff9a05445ac179712a0e7b8b0559d5e1e0cc445a6e2b12fb674",
+          "pdbDocument": "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\CliSourceRetirementProbe.cs"
+        },
+        "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/Core/CliSourceFailureWriter.cs": {
+          "sha256": "b2d9c4073e03451a098b6177505f902766234a121313d2c5310e99e9015f07c3",
+          "pdbDocument": "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\CliSourceFailureWriter.cs"
+        }
+      },
+      "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.pdb": {
+        "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/CLI/ViewerCli.cs": {
+          "sha256": "04296d017e2debdf4ae703e57b8e05d0a494e3f2e9795cabe4101385a3107aa1",
+          "pdbDocument": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\CLI\\ViewerCli.cs"
+        },
+        "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/Core/Browsing/OregonAssetSource.cs": {
+          "sha256": "0158ad77d5c3ccbfa31094a94a48f50c453da4bfa7965f6f11d3b6915d3db0d1",
+          "pdbDocument": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\Core\\Browsing\\OregonAssetSource.cs"
+        }
+      }
+    }
+  },
+  "callableReviews": [
+    {
+      "path": "src/OregonTrailViewer/CLI/ViewerCli.cs",
+      "callable": "RunAsync(public)",
+      "sourceUnitSha256": "04296d017e2debdf4ae703e57b8e05d0a494e3f2e9795cabe4101385a3107aa1",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "src/OregonTrailViewer/CLI/ViewerCli.cs",
+      "callable": "RunAsync(internal factory)",
+      "sourceUnitSha256": "04296d017e2debdf4ae703e57b8e05d0a494e3f2e9795cabe4101385a3107aa1",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "src/OregonTrailViewer/CLI/ViewerCli.cs",
+      "callable": "RunSourceCommandAsync",
+      "sourceUnitSha256": "04296d017e2debdf4ae703e57b8e05d0a494e3f2e9795cabe4101385a3107aa1",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "src/OregonTrailViewer/CLI/ViewerCli.cs",
+      "callable": "ExecuteSourceCommandAsync",
+      "sourceUnitSha256": "04296d017e2debdf4ae703e57b8e05d0a494e3f2e9795cabe4101385a3107aa1",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "src/OregonTrailViewer/CLI/ViewerCli.cs",
+      "callable": "RetireCommandSourceAsync",
+      "sourceUnitSha256": "04296d017e2debdf4ae703e57b8e05d0a494e3f2e9795cabe4101385a3107aa1",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Browsing/OregonAssetSource.cs",
+      "callable": "OregonAssetSource(public constructor)",
+      "sourceUnitSha256": "0158ad77d5c3ccbfa31094a94a48f50c453da4bfa7965f6f11d3b6915d3db0d1",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Browsing/OregonAssetSource.cs",
+      "callable": "OregonAssetSource(internal constructor)",
+      "sourceUnitSha256": "0158ad77d5c3ccbfa31094a94a48f50c453da4bfa7965f6f11d3b6915d3db0d1",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Browsing/OregonAssetSource.cs",
+      "callable": "ScanContent",
+      "sourceUnitSha256": "0158ad77d5c3ccbfa31094a94a48f50c453da4bfa7965f6f11d3b6915d3db0d1",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/PortableCliRetainedSourceTests.cs",
+      "callable": "PortableCliRetainedSourceTests(constructor)",
+      "sourceUnitSha256": "430691ab45d43a881ad81c948fd5f5357ab853d10f1ed4138786f34f2265c105",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/PortableCliRetainedSourceTests.cs",
+      "callable": "ModuleReplacementKeepsCapturedResourceLanguages",
+      "sourceUnitSha256": "430691ab45d43a881ad81c948fd5f5357ab853d10f1ed4138786f34f2265c105",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/PortableCliRetainedSourceTests.cs",
+      "callable": "RemovedLoosePathKeepsOriginalBytesAndNamingRoot",
+      "sourceUnitSha256": "430691ab45d43a881ad81c948fd5f5357ab853d10f1ed4138786f34f2265c105",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/PortableCliRetainedSourceTests.cs",
+      "callable": "ConversionExcludesExistingOutputSubtree",
+      "sourceUnitSha256": "430691ab45d43a881ad81c948fd5f5357ab853d10f1ed4138786f34f2265c105",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/PortableCliRetainedSourceTests.cs",
+      "callable": "AssertSourceRetired",
+      "sourceUnitSha256": "430691ab45d43a881ad81c948fd5f5357ab853d10f1ed4138786f34f2265c105",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/PortableCliRetainedSourceTests.cs",
+      "callable": "Dispose",
+      "sourceUnitSha256": "430691ab45d43a881ad81c948fd5f5357ab853d10f1ed4138786f34f2265c105",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/PortableCliSourceRetirementTests.cs",
+      "callable": "PortableCliSourceRetirementTests(constructor)",
+      "sourceUnitSha256": "31398cb4f8b696d65f53c0a41ce1a8d880376c62fc36fedc146ed50f8b53953f",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/PortableCliSourceRetirementTests.cs",
+      "callable": "Dispose",
+      "sourceUnitSha256": "31398cb4f8b696d65f53c0a41ce1a8d880376c62fc36fedc146ed50f8b53953f",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/PortableCliSourceRetirementTests.cs",
+      "callable": "PreCanceledMissingInputKeepsCancellationExitCode",
+      "sourceUnitSha256": "31398cb4f8b696d65f53c0a41ce1a8d880376c62fc36fedc146ed50f8b53953f",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/PortableCliSourceRetirementTests.cs",
+      "callable": "UnknownIdentityRetiresAdmittedSource",
+      "sourceUnitSha256": "31398cb4f8b696d65f53c0a41ce1a8d880376c62fc36fedc146ed50f8b53953f",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/PortableCliSourceRetirementTests.cs",
+      "callable": "PublicationFailureClosesSourceAndKeepsExitCode",
+      "sourceUnitSha256": "31398cb4f8b696d65f53c0a41ce1a8d880376c62fc36fedc146ed50f8b53953f",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/PortableCliSourceRetirementTests.cs",
+      "callable": "PendingInputRetiresBeforeSourceAndKeepsOriginalMarkers",
+      "sourceUnitSha256": "31398cb4f8b696d65f53c0a41ce1a8d880376c62fc36fedc146ed50f8b53953f",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/CliSourceFailureWriter.cs",
+      "callable": "CliSourceFailureWriter(primary constructor)",
+      "sourceUnitSha256": "b2d9c4073e03451a098b6177505f902766234a121313d2c5310e99e9015f07c3",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/CliSourceFailureWriter.cs",
+      "callable": "WriteLineAsync",
+      "sourceUnitSha256": "b2d9c4073e03451a098b6177505f902766234a121313d2c5310e99e9015f07c3",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/CliSourceRetirementProbe.cs",
+      "callable": "CliSourceRetirementProbe(primary constructor)",
+      "sourceUnitSha256": "b4cd4d9b105d5ff9a05445ac179712a0e7b8b0559d5e1e0cc445a6e2b12fb674",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/CliSourceRetirementProbe.cs",
+      "callable": "DisposeAsync",
+      "sourceUnitSha256": "b4cd4d9b105d5ff9a05445ac179712a0e7b8b0559d5e1e0cc445a6e2b12fb674",
+      "reviewedSourceUnit": "complete file; any file change invalidates this scoped review",
+      "inputVariables": "N catalog entries; F files; R resources; I selected identifiers; L serialized/result bytes; P pending input owners",
+      "time": "Existing discovery/sorting/parser/selected-operation costs plus O(N+I+L) CLI selection/publication and O(P) ordered retirement; test fixtures and probes have fixed small payloads",
+      "auxiliarySpace": "Existing captured source budget, catalog/results O(N+I); O(P) retirement references; external codec/parser allocations unchanged",
+      "assumptions": "Source inputs remain retained by existing owner; loose handles do not freeze external Unix in-place writes. Original resource-capture and operation costs remain external.",
+      "status": "reviewed; scoped callable evidence only, repository-wide callable inventory remains open"
+    }
+  ],
+  "preservation": {
+    "inheritedFiles": {
+      "README.md": "731ea8156cc6081cd20f7c73ad6861652b03dcb1db97ba8b67a3d913621d7fb4",
+      "CLAUDE.md": "811f20502ae5094e57c8ac20af1c480de5f0c8be8236cc7c736dbc6893121a83",
+      "LICENSE": "be49396d6aa01e9a75b67c2b994c937ce2821dda6395f36da1fd53725c593a87",
+      "docs/compact-navigation.md": "de7035fc10758cb77989754ed81e4a5a856c0415716998773aee5faa31151e92",
+      "docs/modernization.md": "59f131d85fe0971b1e1e823901afc8ae5ec94893dba9f03e06f61ab5b0ca0b81",
+      "tools/scripts/test-explore-smoke.ps1": "721af373a788ac3c0c944680bbe05060caafde7c9238fd453fdabd14b9074b24"
+    },
+    "locks": {
+      "tools/otnedump/packages.lock.json": "16f2f995e252174e6f82c88d65211798460fd8127361971b098f268b4f0de3db",
+      "tests/OregonTrailViewer.Tests/packages.lock.json": "bf15ef22a3ac77ba06c02f40a2f3240fbeb4554b0aabe5e51c9e02ecda829ca3",
+      "src/OregonTrailViewer/packages.lock.json": "977a395cd9eb34510659c0ad6ac8ae68a01b13ce3cae3ffa60fc7db3131b9566"
+    },
+    "initialIndex": "empty and unchanged before explicit six-file stage",
+    "committedSources": "all six normalized committed blobs match tested physical source"
+  },
+  "evidenceDirectory": "TestOutput/otv-cli-retained-source-20261016",
+  "terminalLogCompression": {
+    "files": [
+      {
+        "original": "portable-app-v1.log",
+        "sha256": "ffdc6e62121521808b56ae30013504ca0a9d600ab9adfade4b8e8fed53a9ccb0",
+        "originalBytes": 3154,
+        "compressed": "portable-app-v1.log.gz",
+        "compressedBytes": 589
+      },
+      {
+        "original": "portable-tests-v1.log",
+        "sha256": "c803cd16f2e838e626ded20e0dcce7ad0c0a773c6490155d7d4aeb2ddd0fed67",
+        "originalBytes": 3998,
+        "compressed": "portable-tests-v1.log.gz",
+        "compressedBytes": 750
+      },
+      {
+        "original": "tests-help-v1.log",
+        "sha256": "9ab6b185bd39f310ee0d646415f74ac29a1bbb4e194fabe67625be86a0fceaa7",
+        "originalBytes": 13742,
+        "compressed": "tests-help-v1.log.gz",
+        "compressedBytes": 3442
+      },
+      {
+        "original": "tests-v1.log",
+        "sha256": "78c8dd53094fe15ecb2eedb0897dff43f0602e7362b4673de6a7807da84e1583",
+        "originalBytes": 460,
+        "compressed": "tests-v1.log.gz",
+        "compressedBytes": 322
+      },
+      {
+        "original": "windows-app-v1.log",
+        "sha256": "576ca3f05ea34e308f926d2e15281035cc186f42ee4a015148c33d5344563ed2",
+        "originalBytes": 10871,
+        "compressed": "windows-app-v1.log.gz",
+        "compressedBytes": 713
+      }
+    ],
+    "originalBytes": 32225,
+    "compressedBytes": 5816
+  },
+  "limits": [
+    "Source retention does not freeze same-length external Unix writes to retained loose handles.",
+    "No native GUI, private corpus, allocation/timing benchmark, clean recursive checkout, publish or Linux/macOS run claimed.",
+    "Existing ImageSharp3.1.12 and inherited diagnostics remain; no dependency upgrade.",
+    "All M1-M6/TB1-TB6, advanced fidelity, complete quality/licensing and release gates remain active."
+  ]
+}

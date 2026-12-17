@@ -1,0 +1,582 @@
+{
+  "schemaVersion": 1,
+  "scope": "Affected authored callables in the four frozen NMT paths only: 33 managed callables and 5 separately listed embedded HLSL functions; not repository-wide review coverage.",
+  "sourceCommit": "11397c9bb5cc2a18ee2282c6702b490c9786b71b",
+  "sourceRepository": "C:/dev/Multitool/NeversoftMultitool",
+  "sourceBaseCommit": "2e5f076850bc8450014c6106f44e3379620871db",
+  "retainedSharedPin": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+  "sourceFreeze": "TestOutput/nmt-psx-v6-static-native-20261017/source-r3.json",
+  "sourceFreezeSha256": "ea1184cda3267fa5cddcf3ea6d5789f759a095e8b6ea61cf74cb3640579b0a0c",
+  "reviewMethod": "Manual bounded source review and actual SHA256 comparison to source-r3.json. No build, test, native probe or runtime execution was performed for this complexity record. Asymptotic bounds state assumptions and dependency costs rather than measured performance.",
+  "managedCallableCounts": {
+    "core": 6,
+    "route": 8,
+    "previewAndFactory": 2,
+    "testsAndHelpers": 17,
+    "total": 33
+  },
+  "gpuCallableCount": 5,
+  "dependencyTerms": {
+    "C_structuralAdapter/S_structuralAdapter": "Time/allocation of existing PsxV6SceneAdapter.TryAdapt, including copying and its validation; not recensused in this record.",
+    "C_poseRetaining/S_poseRetaining": "Time/allocation of Shared ScenePoseEvaluator.CreateRetainingSourceGeometry and its called structural validation; not recensused.",
+    "C_adapter/S_adapter": "Complete PsxV6StaticSceneAdapter.TryAdaptForNativePreview cost described by that reviewed row; may short-circuit on refusal.",
+    "C_ValidateScene/S_ValidateScene": "Complete reviewed static-profile ValidateScene cost, including its JSON and pose-retaining dependencies.",
+    "C_RouteCtor/S_RouteCtor": "Complete reviewed PsxV6StaticSceneRoute constructor cost, including revalidation and primitive declaration ownership.",
+    "C_Record/S_Record": "Reviewed route Record CPU command work and explicit host binding dependencies; GPU work is listed separately.",
+    "C_Fixture/S_Fixture, C_Adapt/S_Adapt, C_AssertRejected/S_AssertRejected, C_Lighting/S_Lighting, C_Rebuild/S_Rebuild": "Costs of the separately reviewed test helper rows; fixture bounds do not silently replace caller-array input variables.",
+    "C_modelDocument/S_modelDocument": "Existing Shared owned-document/metadata construction cost for supplied retained/replacement domains; not recensused.",
+    "Other C_/S_ terms": "Named parser, source identity, exporter, compiler, driver, pipeline-owner and host costs are external dependencies specified in the row; no unreviewed asymptotic bound is inferred."
+  },
+  "excluded": [
+    "All unrelated NMT and Shared methods, compiler-generated accessors/state machines and repository-wide complexity completeness.",
+    "Private TestOutput probe/binding/qualification scripts and synthetic capture harnesses are evidence tooling, not maintained authored code in these four paths.",
+    "Original-game PC/DC lighting, raster/interpolation/rounding parity, corpus coverage, GUI acceptance and release support claims.",
+    "Runtime/compiler/driver timing measurements and proof of graphics initialization or native-probe success."
+  ],
+  "reviewedCallables": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "callable": "TryAdaptForNativePreview",
+      "fileSha256": "e55aac2482ec1a80c3e171f7c0a607a47a181f6e48e5b3d029727b866e8c458b",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "D complete emitted/native source domains",
+        "L caller identity length retained by the structural adapter"
+      ],
+      "time": "C_UnsupportedReason(D) + C_structuralAdapter(D,L) + C_ValidateScene(copied D)",
+      "auxiliarySpace": "O(1) local references plus S_structuralAdapter(D,L) and S_ValidateScene(copied D)",
+      "assumptions": "Exact finite static, opaque, untextured, rigid PSX v6 profile; immutable source during traversal; cancellation may stop a prefix. No tolerance-based admission or source pruning.",
+      "externalCosts": "PsxV6SceneAdapter.TryAdapt owns structural copying/validation and candidate allocation. ValidateScene invokes Shared pose-retaining validation. Those dependency costs are explicit and were not recensused here; refusal can return earlier."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "callable": "ValidateScene",
+      "fileSha256": "e55aac2482ec1a80c3e171f7c0a607a47a181f6e48e5b3d029727b866e8c458b",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "J classification JSON bytes",
+        "M retained materials",
+        "N nodes",
+        "G meshes",
+        "P primitives",
+        "V total retained corners"
+      ],
+      "time": "O(J + M + N + G + P + V) local traversal plus C_poseRetaining(scene)",
+      "auxiliarySpace": "O(J) temporary JSON representation plus S_poseRetaining(scene); O(1) local traversal state",
+      "assumptions": "Exact finite static, opaque, untextured, rigid PSX v6 profile; immutable source during traversal; cancellation may stop a prefix. No tolerance-based admission or source pruning. Auxiliary source lighting is a one-byte, one-component vertex stream; tuple reads are bounded spans.",
+      "externalCosts": "HasV6Classification parses JSON. ScenePoseEvaluator.CreateRetainingSourceGeometry performs structural validation and constructs its own evaluator; its time/allocations remain dependency terms. It is not a native rendering or game-parity check."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "callable": "UnsupportedReason",
+      "fileSha256": "e55aac2482ec1a80c3e171f7c0a607a47a181f6e48e5b3d029727b866e8c458b",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "G native and emitted mesh occurrences",
+        "R native vertices",
+        "F native visible plus invisible faces",
+        "M all emitted materials",
+        "P emitted primitives",
+        "V emitted corners"
+      ],
+      "time": "O(G + R + F + M + P + V) for a complete admitted traversal",
+      "auxiliarySpace": "O(1) traversal state; bounded-depth iterator objects",
+      "assumptions": "Exact finite static, opaque, untextured, rigid PSX v6 profile; immutable source during traversal; cancellation may stop a prefix. No tolerance-based admission or source pruning. Collection Count and indexed corner access are constant-time for the existing owned lists/arrays.",
+      "externalCosts": "Calls fixed-shape material/color predicates and exact vertex-type helpers. Concat enumerates the two face collections without materializing a combined face array. No source reads, image resolution, geometry copy, native allocation or shader work."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "callable": "HasV6Classification",
+      "fileSha256": "e55aac2482ec1a80c3e171f7c0a607a47a181f6e48e5b3d029727b866e8c458b",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "J ExtrasJson bytes and properties"
+      ],
+      "time": "O(J) for JSON parsing and the fixed set of object-property lookups",
+      "auxiliarySpace": "O(J) temporary JsonDocument storage",
+      "assumptions": "SourceFormat comparison has a fixed expected token; ExtrasJson is immutable and object-shaped under the Shared document contract. Early mismatches may return sooner.",
+      "externalCosts": "System.Text.Json parsing and fixed-key lookup implement the JSON cost; malformed input may throw. Classification is a typed adapter marker, not cryptographic provenance or render qualification."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "callable": "IsPlainMaterial",
+      "fileSha256": "e55aac2482ec1a80c3e171f7c0a607a47a181f6e48e5b3d029727b866e8c458b",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptions": "SceneMaterial exposes fixed-size factors and eleven fixed texture roles. Exact float constant patterns and exact vector defaults establish admission.",
+      "externalCosts": "HasLightingMaps and HasClearcoat examine the existing fixed material-role declarations; no layer/source traversal occurs because Source must be null."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs",
+      "callable": "IsOpaqueColor",
+      "fileSha256": "e55aac2482ec1a80c3e171f7c0a607a47a181f6e48e5b3d029727b866e8c458b",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptions": "Four fixed float channels; RGB must be finite in [0,1] and alpha must equal the exact 1f admission constant.",
+      "externalCosts": "Fixed float predicates and comparisons only; no clamping, transfer conversion or allocation."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "callable": ".ctor(document)",
+      "fileSha256": "332c426c3cb6e62dad8a64fc8628e7e1664f79f2b089028bfd8d0b2d7fb48175",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "J metadata bytes",
+        "M materials",
+        "N nodes",
+        "G meshes",
+        "P source primitives",
+        "V corners"
+      ],
+      "time": "C_ValidateScene(document) + O(G + P)",
+      "auxiliarySpace": "O(P) retained draw declarations plus S_ValidateScene(document)",
+      "assumptions": "Exact immutable admitted scene; one empty-attribute draw declaration per source primitive. Auto-property accessors and compiler-generated closure methods are not separate authored managed callables.",
+      "externalCosts": "Revalidates through PsxV6StaticSceneAdapter.ValidateScene, including Shared pose-evaluator dependency costs. List growth is amortized linear; the factory acquires no GPU resources or original-source ownership."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "callable": "Initialize",
+      "fileSha256": "332c426c3cb6e62dad8a64fc8628e7e1664f79f2b089028bfd8d0b2d7fb48175",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "H embedded shader text bytes, fixed for this source hash",
+        "B aggregate compiled bytecode bytes",
+        "K pipeline variants, fixed at 16"
+      ],
+      "time": "O(K) local setup plus 3 compiler invocations and K native PSO creations",
+      "auxiliarySpace": "O(B + K) bytecode/description/owner storage plus compiler and native allocation terms",
+      "assumptions": "One-shot graphics-thread initialization; eight color variants and eight single-sample inspection variants; one fixed 20-word root declaration. H and K are bounded constants in this exact file.",
+      "externalCosts": "C_compile(H,entry) and its temporary memory are implementation-dependent external costs. Root serialization, device/root creation and C_PSO(bytecode,device) remain external; this review does not infer driver/compiler complexity or recensus ShaderPipelineResources."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "callable": "RecordColor",
+      "fileSha256": "332c426c3cb6e62dad8a64fc8628e7e1664f79f2b089028bfd8d0b2d7fb48175",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "Vinv GPU vertex-shader invocations",
+        "T submitted triangles",
+        "F rasterized fragment/sample invocations"
+      ],
+      "time": "O(1) pass check plus C_Record(context,false)",
+      "auxiliarySpace": "O(1) local state plus S_Record(context,false)",
+      "assumptions": "Active callback must be the ordinary Color pass; this opaque profile does not support soft/opaque split-blend passes.",
+      "externalCosts": "Record owns the fixed CPU command sequence; GPU execution and host binding costs are reported in its separate row."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "callable": "RecordInspection",
+      "fileSha256": "332c426c3cb6e62dad8a64fc8628e7e1664f79f2b089028bfd8d0b2d7fb48175",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "Vinv GPU vertex-shader invocations",
+        "T submitted triangles",
+        "F rasterized fragment/sample invocations"
+      ],
+      "time": "O(1) pass check plus C_Record(context,true)",
+      "auxiliarySpace": "O(1) local state plus S_Record(context,true)",
+      "assumptions": "Active callback must target single-sample integer inspection; original triangle order and posed positions are preserved.",
+      "externalCosts": "Record owns fixed CPU command recording. Inspection rasterization and integer target writes remain GPU costs, not callback loop work."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "callable": "Dispose",
+      "fileSha256": "332c426c3cb6e62dad8a64fc8628e7e1664f79f2b089028bfd8d0b2d7fb48175",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "K retained pipeline slots, fixed at 16"
+      ],
+      "time": "O(1) local state changes plus C_pipelineDispose(K)",
+      "auxiliarySpace": "O(1) local state plus native release bookkeeping owned by ShaderPipelineResources",
+      "assumptions": "Enclosing renderer has proved GPU retirement; initialization thread is preserved. Failed releases leave the pipeline owner retained for retry.",
+      "externalCosts": "Native root/PSO COM release and RetiredResourceDisposal behavior are dependencies not recensused here. This method does not submit, wait for, or independently prove GPU retirement."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "callable": "Pipeline",
+      "fileSha256": "332c426c3cb6e62dad8a64fc8628e7e1664f79f2b089028bfd8d0b2d7fb48175",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "Bv vertex shader bytecode bytes",
+        "Bp selected pixel shader bytecode bytes",
+        "variant and samples scalar values"
+      ],
+      "time": "O(1) managed description construction",
+      "auxiliarySpace": "O(1) fixed descriptor graph; existing Bv/Bp arrays are referenced rather than copied by this authored method",
+      "assumptions": "Prepared pipeline owner supplies its exact root; input layout has two fields; one render-target format; explicit blending disabled for both target families.",
+      "externalCosts": "No PSO creation or submission happens in this method. Vortice description constructors/root access are fixed-shape dependencies; actual bytecode validation and driver work occur in CreateGraphics."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "callable": "Record",
+      "fileSha256": "332c426c3cb6e62dad8a64fc8628e7e1664f79f2b089028bfd8d0b2d7fb48175",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "Vinv executed vertex invocations, cache/device dependent",
+        "T indexed triangles",
+        "F executed fragment/sample invocations"
+      ],
+      "time": "O(1) authored CPU recording: fixed validation, 16 matrix-word writes, four identity/padding writes and one indexed draw; plus C_hostBind(context)",
+      "auxiliarySpace": "O(1) authored stack/local storage, including 16 floats; no per-draw graphics allocation",
+      "assumptions": "Exact document identity, prepared color/depth/sample formats and callback thread; all route source-attribute binding lists are empty. Context supplies compensated winding, wireframe policy and current posed geometry.",
+      "externalCosts": "Shared BindGeometry/access guards and native command-list recording are explicit host costs. GPU work is O(Vinv + T + F) at fixed shader operation counts plus raster/memory/device costs; no bound on Vinv from unique vertex count or covered F is inferred."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "callable": "VerifyThread",
+      "fileSha256": "332c426c3cb6e62dad8a64fc8628e7e1664f79f2b089028bfd8d0b2d7fb48175",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptions": "One stored optional thread ID and the current managed thread ID; null before initialization permits resource-free cleanup.",
+      "externalCosts": "Environment.CurrentManagedThreadId and exception construction on failure; no source or GPU work."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs",
+      "callable": "PreparePreview",
+      "fileSha256": "a602db59965386b2ce11b8eb0fdad77e7fe312e9a5b7bd6c521cb2e0add0c1f5",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "B source and companion bytes processed by parser",
+        "D emitted/adapted document domains",
+        "G visibility groups copied",
+        "P primitive occurrences in an admitted DDM/DFF result",
+        "L source identity/path length",
+        "E optional encoded compatibility bytes"
+      ],
+      "time": "O(G + P + L) local upper bound plus C_parse(B,D), selected C_admission(D), and optional C_export(D,E)",
+      "auxiliarySpace": "O(G + L) local arrays/identity/result storage plus parser/admission/export dependency allocations and retained outputs",
+      "assumptions": "One parser result per request; Windows-only PSX branch additionally requires preferNative, non-level content and exact loose/archive identity. At most the branch selected by source kind performs its family admission; refusal preserves compatibility behavior.",
+      "externalCosts": "Parser.Parse/CreateImportRequest/coordinate policy, exact source identity resolution, existing DDM/DFF adapters, PSX static adapter and ModelExportService.BuildGlbBytes are dependency terms, not constant-time claims. Source I/O, image resolution and encoding costs are not recensused. Native success retains the original document and immutable scene without compiling shaders."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs",
+      "callable": "DrawRouteFactory lambda: () => new Rendering.PsxV6StaticSceneRoute(psxScene)",
+      "fileSha256": "a602db59965386b2ce11b8eb0fdad77e7fe312e9a5b7bd6c521cb2e0add0c1f5",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "D retained immutable admitted scene domains"
+      ],
+      "time": "C_RouteCtor(D)",
+      "auxiliarySpace": "O(1) captured scene reference plus S_RouteCtor(D) per invocation",
+      "assumptions": "Factory captures the exact psxScene and creates a fresh route owner for each native preparation. Delegate creation at PreparePreview is O(1); invocation is accounted here.",
+      "externalCosts": "Route constructor performs complete source-profile validation and O(P) declaration allocation. No parser re-entry, source acquisition, source mutation, shader compilation or GPU allocation occurs in the lambda itself."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs",
+      "callable": "ExplicitUnlitStaticGeometryRetainsIdentityOrderAndOwnership",
+      "fileSha256": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "F fixed six-corner fixture"
+      ],
+      "time": "O(1) bounded fixture setup, copies and assertions plus C_Adapt(F) + C_ValidateScene(F)",
+      "auxiliarySpace": "O(1) bounded test-owned arrays plus S_Adapt(F) + S_ValidateScene(F)",
+      "assumptions": "Declared fixture bounds: six corners, six indices/two triangles, one emitted mesh/primitive/material/node/scene, plus at most the single deliberately added capability. Theory strings are the finite declared InlineData values; no corpus/files/graphics are read. Mutations occur only after adaptation to verify owned snapshots.",
+      "externalCosts": "Shared constructors, adapter/evaluator validation and xUnit sequence assertions retain their dependency costs; fixed fixture size does not establish arbitrary-scene performance."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs",
+      "callable": "SourceLightingMustBeExplicitlyFalseForEveryCorner",
+      "fileSha256": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "mode finite theory token",
+        "F fixed fixture"
+      ],
+      "time": "O(1) bounded edits plus C_AssertRejected(F)",
+      "auxiliarySpace": "O(1) fixture allocation plus S_AssertRejected(F)",
+      "assumptions": "Declared fixture bounds: six corners, six indices/two triangles, one emitted mesh/primitive/material/node/scene, plus at most the single deliberately added capability. Theory strings are the finite declared InlineData values; no corpus/files/graphics are read. At most six source attribution values are changed; dynamic/partial cases change one.",
+      "externalCosts": "Fixture and refusal helper perform their separately listed work; xUnit assertion/failure reporting is external."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs",
+      "callable": "OtherSourceDeclarationsRetainCompatibility",
+      "fileSha256": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "mode finite theory token",
+        "F fixed fixture"
+      ],
+      "time": "O(1) argument selection plus C_Fixture(mode) + C_AssertRejected(F)",
+      "auxiliarySpace": "O(1) local state plus fixture/refusal dependency storage",
+      "assumptions": "Declared fixture bounds: six corners, six indices/two triangles, one emitted mesh/primitive/material/node/scene, plus at most the single deliberately added capability. Theory strings are the finite declared InlineData values; no corpus/files/graphics are read. Checks generic, v4 and missing-source declarations independently of labels.",
+      "externalCosts": "No source parsing or alternate revision corpus scan; helper/admission and xUnit costs remain explicit."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs",
+      "callable": "UnsupportedEmittedDomainsKeepTheOriginalDocument",
+      "fileSha256": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "domain finite theory token",
+        "F fixed fixture"
+      ],
+      "time": "O(1) bounded domain mutation plus C_AssertRejected(F)",
+      "auxiliarySpace": "O(1) bounded fixture/effect storage plus S_AssertRejected(F)",
+      "assumptions": "Declared fixture bounds: six corners, six indices/two triangles, one emitted mesh/primitive/material/node/scene, plus at most the single deliberately added capability. Theory strings are the finite declared InlineData values; no corpus/files/graphics are read. Switch arms add at most one bounded skin/morph/material/image/visibility/effect declaration.",
+      "externalCosts": "Optional morph buffer is exactly six Vector3 entries; constructor/refusal/xUnit costs are dependencies. No arbitrary texture decode is attempted."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs",
+      "callable": "NativeSourceEffectsRemainOnCompatibility",
+      "fileSha256": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "effect finite theory token",
+        "F fixed fixture"
+      ],
+      "time": "C_Fixture(effect) + C_AssertRejected(F)",
+      "auxiliarySpace": "S_Fixture(effect) + S_AssertRejected(F)",
+      "assumptions": "Declared fixture bounds: six corners, six indices/two triangles, one emitted mesh/primitive/material/node/scene, plus at most the single deliberately added capability. Theory strings are the finite declared InlineData values; no corpus/files/graphics are read. Each case adds one explicit native effect to otherwise bounded synthetic source declarations.",
+      "externalCosts": "No native binary parse or game execution. Helpers and xUnit reporting remain external costs."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs",
+      "callable": "SourceColorsNeedFiniteNormalizedRgbAndExactlyOpaqueAlpha",
+      "fileSha256": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "one float value and one alpha selector",
+        "F fixed fixture"
+      ],
+      "time": "O(1) corner edit plus C_AssertRejected(F)",
+      "auxiliarySpace": "O(1) fixture storage plus S_AssertRejected(F)",
+      "assumptions": "Declared fixture bounds: six corners, six indices/two triangles, one emitted mesh/primitive/material/node/scene, plus at most the single deliberately added capability. Theory strings are the finite declared InlineData values; no corpus/files/graphics are read. Changes exactly one channel without normalizing or clamping test input.",
+      "externalCosts": "Refusal helper/admission and xUnit comparison costs are separate; NaN/infinity cases do not change collection sizes."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs",
+      "callable": "MalformedGeometryStillFailsValidation",
+      "fileSha256": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "defect finite theory token",
+        "F fixed fixture"
+      ],
+      "time": "O(1) bounded defect injection plus C_adapter(F) up to the expected exception",
+      "auxiliarySpace": "O(1) bounded replacement storage plus S_adapter(F) reached before failure",
+      "assumptions": "Declared fixture bounds: six corners, six indices/two triangles, one emitted mesh/primitive/material/node/scene, plus at most the single deliberately added capability. Theory strings are the finite declared InlineData values; no corpus/files/graphics are read. Exactly one index/count/normal/position/transform/cutoff defect; expected failure may short-circuit validation.",
+      "externalCosts": "xUnit exception capture and Shared structural/pose validation are external terms; the test does not execute malformed data on a GPU."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs",
+      "callable": "SharedLightingDescriptorsCannotBroadenAdmission",
+      "fileSha256": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "mode finite theory token",
+        "F fixed fixture",
+        "one or two bounded source attribute references"
+      ],
+      "time": "C_Adapt(F) + C_Lighting(mode) + C_Rebuild(F) + C_ValidateScene(rebuilt F) + O(1)",
+      "auxiliarySpace": "Bounded local arrays plus S_Adapt(F) + S_Lighting(mode) + S_Rebuild(F) + S_ValidateScene(rebuilt F)",
+      "assumptions": "Declared fixture bounds: six corners, six indices/two triangles, one emitted mesh/primitive/material/node/scene, plus at most the single deliberately added capability. Theory strings are the finite declared InlineData values; no corpus/files/graphics are read. Missing/duplicate/type/stride/count/value/color-space cases retain the same bounded vertex domain.",
+      "externalCosts": "Owned descriptor constructors and exception assertions retain their actual helper/dependency costs; no generated arbitrary attribute census."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs",
+      "callable": "SharedProvenanceMustMatchTheStructuralAdapter",
+      "fileSha256": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "J supplied metadata bytes, bounded by declared theory data",
+        "F fixed fixture"
+      ],
+      "time": "C_Adapt(F) + 2 C_Rebuild(F,J) + 2 C_ValidateScene(rebuilt F,J) + O(1)",
+      "auxiliarySpace": "S_Adapt(F) plus rebuilt descriptor and validation allocations, including O(J) parsed metadata",
+      "assumptions": "Declared fixture bounds: six corners, six indices/two triangles, one emitted mesh/primitive/material/node/scene, plus at most the single deliberately added capability. Theory strings are the finite declared InlineData values; no corpus/files/graphics are read. Two independent classification checks per theory invocation: metadata and source-family token.",
+      "externalCosts": "JSON parsing/Shared model construction and xUnit exception checks are dependencies; if metadata parameters are enlarged beyond these theory rows, J must scale accordingly."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs",
+      "callable": "SharedDescriptorsCannotBypassTheStaticProfile",
+      "fileSha256": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "domain finite theory token",
+        "F fixed fixture"
+      ],
+      "time": "C_Adapt(F) + C_Rebuild(F) + C_ValidateScene(rebuilt F) + O(1) bounded edits/copies",
+      "auxiliarySpace": "Bounded copied six-corner/six-index arrays plus descriptor/admission dependency storage",
+      "assumptions": "Declared fixture bounds: six corners, six indices/two triangles, one emitted mesh/primitive/material/node/scene, plus at most the single deliberately added capability. Theory strings are the finite declared InlineData values; no corpus/files/graphics are read. At most one additional retained shared capability or malformed domain is supplied.",
+      "externalCosts": "Shared scene/material/attribute constructors and xUnit exception assertions are external costs. Supplied image bytes are refused as retained state rather than decoded."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs",
+      "callable": "CancellationPublishesNothingAndLeavesSourceUntouched",
+      "fileSha256": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "F fixed fixture"
+      ],
+      "time": "C_Adapt(F) + O(1) pre-canceled calls, token checks and bounded assertions",
+      "auxiliarySpace": "S_Adapt(F) + O(1) fixture/token/copy storage",
+      "assumptions": "Declared fixture bounds: six corners, six indices/two triangles, one emitted mesh/primitive/material/node/scene, plus at most the single deliberately added capability. Theory strings are the finite declared InlineData values; no corpus/files/graphics are read. Both reviewed entry points check the already-canceled token before traversal; exact token identity is asserted.",
+      "externalCosts": "CancellationTokenSource disposal, exception construction and xUnit checks are external; no timing or concurrent cancellation guarantee is inferred."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs",
+      "callable": "Fixture",
+      "fileSha256": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "effect string length S; finite declared test tokens",
+        "six emitted vertices and six indices fixed by helper"
+      ],
+      "time": "O(S + 1) local string selection and bounded fixture construction",
+      "auxiliarySpace": "O(1) bounded fixture arrays/objects; existing effect/name strings are referenced",
+      "assumptions": "Creates one minimal native mesh with one vertex/face, optional one pulse/effect, and independent emitted two-triangle geometry. Optional morph/skin effects are added by callers, not this helper.",
+      "externalCosts": "ModelDocument/ModelMesh/List constructors and exact-source declarations are bounded here. The native texture resolver is a deliberately throwing delegate and is never invoked by this helper."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs",
+      "callable": "Primitive",
+      "fileSha256": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "V caller-owned vertex-array length",
+        "I caller-owned index-array length",
+        "optional caller-owned skin and morph-list references"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) new ModelPrimitive object",
+      "assumptions": "Initializer retains the supplied arrays/skin/morph list without enumerating, cloning or validating them; their sizes do not affect this helper's own work.",
+      "externalCosts": "Later adapter/Shared construction and validation pay their own traversal/copy costs. This helper alone does not provide independent ownership."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs",
+      "callable": "AssertRejected",
+      "fileSha256": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "V first primitive vertex count",
+        "I first primitive index count",
+        "M source material count",
+        "D complete supplied source domains"
+      ],
+      "time": "O(V + I + M) snapshots/comparisons plus C_adapter(D)",
+      "auxiliarySpace": "O(V + I + M) test snapshots plus S_adapter(D) reached before refusal",
+      "assumptions": "Unlike fixed test callers, helper complexity is expressed for its supplied arbitrary arrays/domain. Reads the first primitive; expects a capability refusal with no published scene.",
+      "externalCosts": "LINQ material projection, array copies and xUnit sequence assertions traverse the stated domains. Adapter may reject early or traverse larger native/emitted source state; no constant bound is assigned to that dependency."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs",
+      "callable": "Adapt",
+      "fileSha256": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "D complete supplied source domains",
+        "L fixed Identity token"
+      ],
+      "time": "C_adapter(D) plus O(1) success/result assertions",
+      "auxiliarySpace": "S_adapter(D) plus O(1) helper state; returned scene ownership is retained by caller",
+      "assumptions": "General helper takes a caller-provided document; fixed fixture bounds belong to callers rather than this signature.",
+      "externalCosts": "Delegates to TryAdaptForNativePreview and xUnit checks. Structural adapter, JSON and pose-evaluator dependency costs are preserved."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs",
+      "callable": "Lighting",
+      "fileSha256": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "mode string length S; finite declared test tokens",
+        "C tuple count 5 or 6",
+        "stride 1 or 2 bytes; components 1 or 2"
+      ],
+      "time": "O(S + C * stride), with C and stride fixed small bounds in this helper",
+      "auxiliarySpace": "O(C * stride) byte buffer and owned SceneAttributeStream copy; bounded by twelve payload bytes here",
+      "assumptions": "Only explicitly selected malformed descriptor shapes/values are manufactured; semantic strings are fixed tokens.",
+      "externalCosts": "SceneAttributeStream constructor validation/copy and string comparison are dependencies at these bounds. Does not traverse caller scene arrays or infer source lighting."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapterTests.cs",
+      "callable": "Rebuild",
+      "fileSha256": "2effbb600291a8033d1605c5aa555fdab5c08224557c5e064fc9b0ba803aa8cc",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "D retained/replacement top-level scene enumerables",
+        "J replacement/current JSON metadata bytes",
+        "optional one replacement primitive"
+      ],
+      "time": "O(1) authored reference/branch selection plus C_modelDocument(D,J)",
+      "auxiliarySpace": "O(1) authored temporary references plus S_modelDocument(D,J)",
+      "assumptions": "Existing immutable nested objects may be shared; selected top-level domains are passed through without pruning or enumeration in this authored expression. Supplied enumerables are finite.",
+      "externalCosts": "Shared ModelDocument and optional singleton SceneMesh constructors own their collection-copy/metadata-validation behavior. Their costs are explicit dependency terms, not claimed constant or recensused; caller-provided arrays are distinct from fixed fixture sizes."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "callable": "HLSL ToDisplay",
+      "fileSha256": "332c426c3cb6e62dad8a64fc8628e7e1664f79f2b089028bfd8d0b2d7fb48175",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "one admitted finite linear channel"
+      ],
+      "time": "O(1) shader operations per call",
+      "auxiliarySpace": "O(1) shader registers",
+      "assumptions": "Embedded HLSL in the Windows-only route; fixed shader operation count per invocation. GPU raster/interpolation/device costs are separate; perspective-correct color interpolation is selected by the shader default and original engine raster parity remains unverified.",
+      "externalCosts": "Piecewise transfer uses one pow on its nonlinear branch; actual transcendental latency/precision is hardware/compiler dependent."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "callable": "HLSL ToLinear",
+      "fileSha256": "332c426c3cb6e62dad8a64fc8628e7e1664f79f2b089028bfd8d0b2d7fb48175",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "one saturated display channel"
+      ],
+      "time": "O(1) shader operations per call",
+      "auxiliarySpace": "O(1) shader registers",
+      "assumptions": "Embedded HLSL in the Windows-only route; fixed shader operation count per invocation. GPU raster/interpolation/device costs are separate; perspective-correct color interpolation is selected by the shader default and original engine raster parity remains unverified.",
+      "externalCosts": "Piecewise transfer uses one pow on its nonlinear branch. Shared's sRGB target performs the subsequent output encoding; no game-output precision claim."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "callable": "HLSL VSMain",
+      "fileSha256": "332c426c3cb6e62dad8a64fc8628e7e1664f79f2b089028bfd8d0b2d7fb48175",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "one vertex invocation",
+        "Vinv total actual vertex invocations"
+      ],
+      "time": "O(1) per invocation; O(Vinv) shader operation count over the draw",
+      "auxiliarySpace": "O(1) registers/varyings per invocation",
+      "assumptions": "Embedded HLSL in the Windows-only route; fixed shader operation count per invocation. GPU raster/interpolation/device costs are separate; perspective-correct color interpolation is selected by the shader default and original engine raster parity remains unverified.",
+      "externalCosts": "One fixed 4x4 transform and three ToDisplay calls recover display RGB before interpolation. Vinv depends on indexed post-transform caching and device execution, not merely unique source vertex count."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "callable": "HLSL PSColor",
+      "fileSha256": "332c426c3cb6e62dad8a64fc8628e7e1664f79f2b089028bfd8d0b2d7fb48175",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "one fragment/sample invocation",
+        "F total actual fragment/sample invocations"
+      ],
+      "time": "O(1) per invocation; O(F) shader operation count over the draw",
+      "auxiliarySpace": "O(1) registers per invocation",
+      "assumptions": "Embedded HLSL in the Windows-only route; fixed shader operation count per invocation. GPU raster/interpolation/device costs are separate; perspective-correct color interpolation is selected by the shader default and original engine raster parity remains unverified.",
+      "externalCosts": "Three ToLinear calls follow saturated interpolated display RGB; target encoding, overdraw, multisampling, depth rejection, blending-disabled writes and memory bandwidth remain external GPU costs."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs",
+      "callable": "HLSL PSInspection",
+      "fileSha256": "332c426c3cb6e62dad8a64fc8628e7e1664f79f2b089028bfd8d0b2d7fb48175",
+      "reviewStatus": "reviewed for this source",
+      "inputVariables": [
+        "one fragment invocation",
+        "F total actual inspection fragments"
+      ],
+      "time": "O(1) per invocation; O(F) shader operation count over the draw",
+      "auxiliarySpace": "O(1) registers per invocation",
+      "assumptions": "Embedded HLSL in the Windows-only route; fixed shader operation count per invocation. GPU raster/interpolation/device costs are separate; perspective-correct color interpolation is selected by the shader default and original engine raster parity remains unverified.",
+      "externalCosts": "Fixed facing filter, depth bitcast and uint4 identity output. Rasterized primitiveId comes from unchanged indexed triangle order; GPU scheduling/depth/target traffic remains external."
+    }
+  ],
+  "invalidation": "Any listed source file SHA256 change invalidates its rows; a source-r3.json change invalidates this freeze association. sourceCommit remains null until an actual NMT commit is recorded. External dependency changes require reconsidering dependent terms; this record does not close unrelated quality debt."
+}

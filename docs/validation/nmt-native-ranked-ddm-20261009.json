@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "component": "nmt-native-ranked-ddm",
+  "runtimeCommit": "0a81e6d7b807836ed2333406ac1bfed4810e8848",
+  "sharedPin": "09f6610ca10afb936c926e3ad578a0fbe92de201",
+  "sourceHashes": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmNeutralSceneAdapter.cs",
+      "checkoutSha256": "db750624a27e23193ed475205056ec446bf6b8407d15807f0ae6bffe8b430daf",
+      "committedBlobSha256": "c8993c58d1b973a703ca84191e13d3c3f7904873067386e50dbbdc14287d059b",
+      "gitBlob": "2d2031de0859ff548d7f039e237fba98ba4b63c4"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmWorldDocumentSource.cs",
+      "checkoutSha256": "ba19b859a948c4f32b37b3fe71422f7e372abc01e21a140b67672b3540ac789d",
+      "committedBlobSha256": "ba19b859a948c4f32b37b3fe71422f7e372abc01e21a140b67672b3540ac789d",
+      "gitBlob": "d6e177a474ee83924b8e0d1986dac0c343727ebc"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdmPlacedNativePreviewTests.cs",
+      "checkoutSha256": "5fad47d6b648dd39caf2ebe724784872cd8e21ba2816d752c0d741b1e3a426fb",
+      "committedBlobSha256": "5fad47d6b648dd39caf2ebe724784872cd8e21ba2816d752c0d741b1e3a426fb",
+      "gitBlob": "eb36b9e093206781c9583ea1ddd44cd04ee66658"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdmRankedWorldAdapterTests.cs",
+      "checkoutSha256": "3f7bff57736ccd2a7b5e170f79616990a041d2c63218151662283d01a4761c9c",
+      "committedBlobSha256": "3f7bff57736ccd2a7b5e170f79616990a041d2c63218151662283d01a4761c9c",
+      "gitBlob": "95e5dcbbfe611070c3aafd1f680101dffef578d0"
+    }
+  ],
+  "windowsPayloadHashes": [
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "sha256": "9b9c68a6b47e08efcf5e3b9fbce035fbc8486f13235763d5ed78699e36f5ba3d",
+      "bytes": 33175552
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+      "sha256": "dcb831da8ecdb4b0bb1bfd78b6335b319e96621911ee109af69c428b439a1f36",
+      "bytes": 2640896
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "3d5ce129c4e94a11761026546f6e99174798f1e29faeb09cdee6a987ffbef89e",
+      "bytes": 592896
+    }
+  ],
+  "originalFixtureHashes": [
+    {
+      "path": "Sample/Builds/Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)/frontend/earth.DDM",
+      "sha256": "6a1b6889692df614278dbc5005b72a72a51b4a5e801b6df88c666d25caf9e9d8",
+      "bytes": 14122
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)/frontend/earth.DDX",
+      "sha256": "28690224bd78dcfbb125bc07d85fcf7120dfc81a46eeab608623aa1bef28751c",
+      "bytes": 266368
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)/frontend/earth.psx",
+      "sha256": "6fcad8439f7bce80145c0edf6df98c87bad89b6d902925d903bb7b3247922cf7",
+      "bytes": 16036
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)/frontend/xbcontrl.DDM",
+      "sha256": "a83951cc7e5fdc400889766ea368b8588a53d743fbe25c99909ca8bcd8703227",
+      "bytes": 73138
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)/frontend/xbcontrl.DDX",
+      "sha256": "92664fc5e84fdb5fbc3867ed4b53e9d4154ccd1b45ddca2ea1648f8641eb4851",
+      "bytes": 266616
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's Pro Skater 2X (2001-11-3, Xbox - Final)/frontend/xbcontrl.PSX",
+      "sha256": "af4a3dad18bb472087768c15bb0ddb614e8a08636eae876dcd57cffee2da7b3e",
+      "bytes": 74092
+    }
+  ],
+  "builds": {
+    "initialPortable": {
+      "warnings": 1366,
+      "errors": 0
+    },
+    "finalPortable": {
+      "warnings": 314,
+      "errors": 0
+    },
+    "windows": {
+      "warnings": 988,
+      "errors": 0
+    },
+    "introducedFinalComponentDiagnostics": 0
+  },
+  "focusedTests": {
+    "passed": 74,
+    "failed": 0,
+    "explicitCorpusCaseUnrun": 1,
+    "rankedCasesIncluded": 15
+  },
+  "actualGui": {
+    "cases": [
+      {
+        "status": "PASS",
+        "name": "Actual Levels opens original ranked controller through Shared native viewport"
+      },
+      {
+        "status": "PASS",
+        "name": "Perspective projection preserves ranked native preview"
+      },
+      {
+        "status": "PASS",
+        "name": "Orthographic projection preserves ranked native preview"
+      },
+      {
+        "status": "PASS",
+        "name": "Settings round trip retains native scene and collapsed file list"
+      },
+      {
+        "status": "PASS",
+        "name": "Source search and independent export check survive navigation"
+      },
+      {
+        "status": "PASS",
+        "name": "Switching to original ordinary Earth retires ranked preview and keeps native route"
+      }
+    ],
+    "namedViews": [
+      "Front",
+      "Right",
+      "Back"
+    ],
+    "normalShutdown": {
+      "exitCode": null,
+      "processId": 25780,
+      "completedUtc": "2026-10-09T06:09:39.8093294Z",
+      "normalCloseRequested": true
+    },
+    "stderrBytes": 0,
+    "pointerInspection": "foreground_not_target refusal; remains open",
+    "captures": "native controller perspective/orthographic/three named views and Earth replacement"
+  },
+  "preservedCompatibility": [
+    "ordinary model/export admission",
+    "blend,sky,deformation and unknown native-extension fallback",
+    "existing CLI options/output conventions",
+    "four original staged deletions and unrelated source dirt"
+  ],
+  "qualificationBoundary": "Matches the established compatibility viewer rank/normal-offset/affine-view-depth policy; native forward D32 is not bit-identical to browser logarithmic depth. No Xbox-engine fidelity claim.",
+  "evidence": [
+    {
+      "path": "TestOutput/ranked-native-world-20261009/focused-final-tests.log",
+      "bytes": 417,
+      "sha256": "ac40cfb5fba28e1a31a10363ec4bc0f95d9d532131ab8e772f3817dc549c8d83"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/focused-initial-tests.log",
+      "bytes": 417,
+      "sha256": "5af48146ceb17f41a47cf20859d38df9160c2029a33fe9cbcaddf3515948a3da"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/gui-checks.ps1",
+      "bytes": 3603,
+      "sha256": "5a17022846df8bafad8acedbe84b86061d1dc4a6ec815a2a9cbfd555bbaaeb3b"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/gui-exit.json",
+      "bytes": 133,
+      "sha256": "96c58eaef49fcabc91c281efa0c1a10da4822bc73dde25c3118aebde75f78ff1"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/gui-process.json",
+      "bytes": 362,
+      "sha256": "13d367b110a627e84d353cb13f64eade0361a02761f7b6dfe69f5cb3d16bf4da"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/gui-results.json",
+      "bytes": 698,
+      "sha256": "4ba0434b913132183647051d1d38d215e26708988e84d263ea657ca86f60fe07"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/gui-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/gui-stdout.txt",
+      "bytes": 265,
+      "sha256": "212b2cbf2eb8a71e2b5bf4191acc81f6ee120e0e93e4ec2b913be6413113ebd5"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/named-view-results.json",
+      "bytes": 101,
+      "sha256": "c13d0e44aa10b660c9510c1b32c1f570c92f60e992fb7072e57c0af8c124b14e"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/nmt-controller-buttons.png",
+      "bytes": 149108,
+      "sha256": "8f080686b7dd19bc2c7f7ef6e74d974d7854de1b6e336f9ea1af855e04dab7de"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/nmt-controller-front.png",
+      "bytes": 161627,
+      "sha256": "48d5a5b2837cdcff9fad745c3bfd2e93a7dd7efcd9dce69bd2146e359d2bb7f2"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/nmt-controller-orthographic.png",
+      "bytes": 148428,
+      "sha256": "c3fe0b95bc0f8dfd2b3ab5d960fd9445cec3d6112281c7c2ae1f318144c84dab"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/nmt-controller-perspective.png",
+      "bytes": 89010,
+      "sha256": "77d00b9ae36f7006da9173364120b3c56d0fe2f5d594bfb1f7d619517008265a"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/nmt-controller-right.png",
+      "bytes": 76255,
+      "sha256": "4229a913a8a47b0f4e0850b9d7e9a1640065449a8206f3350d9b9e33f3a4712b"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/nmt-earth-replacement.png",
+      "bytes": 88326,
+      "sha256": "4b403bfc4c68ec9f035df431c41135f5d57bbec49b4422a871192416181a4d33"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/pointer-attempt.json",
+      "bytes": 82,
+      "sha256": "ab9c41da24270cc050b53281767cbb14aa5f190c52a1859af2ba008f6538f1a5"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/portable-build.log",
+      "bytes": 1039056,
+      "sha256": "33d16bc18daea326a30e6e1ba295955cfea264b9a7a5172b86fde4441dcfdb32"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/portable-final-build.log",
+      "bytes": 247123,
+      "sha256": "d95a501a8c63cb708b4cc1e74e9c06a58b7d03c9dfb93aead67e6bd50ca630b5"
+    },
+    {
+      "path": "TestOutput/ranked-native-world-20261009/windows-build.log",
+      "bytes": 697497,
+      "sha256": "d6d5f0fab00c2abcb6b9a2391c3321e769242d69db098e1b703e25e62f020d7b"
+    }
+  ],
+  "evidenceBytes": 2702508,
+  "open": [
+    "actual pointer inspection/source reveal/repeated clicks/drag suppression",
+    "broader ranked game/variant visual parity",
+    "existing empty Visibility guidance despite selected DDM",
+    "complete material/animation fidelity and renderer merge adoption",
+    "licensing,diagnostics,platform publish and release readiness"
+  ]
+}

@@ -1,0 +1,385 @@
+{
+  "recordedUtc": "2026-10-17T22:39:26.973457+00:00",
+  "inputVariables": {
+    "n": "encoded source bytes; admitted mobile input<=64MiB after seekable preparation",
+    "f": "MPEG frame count",
+    "k": "candidate start offsets inside the first declared frame; fixed MPEG header domain",
+    "p": "trailing zero-padding bytes<=4096",
+    "D(n)": "existing external decoder runtime/memory and120-second mobile deadline",
+    "w": "decoded PCM WAVE bytes"
+  },
+  "scope": "Scoped changed production callable groups and every new test/helper/local decoder; not a complete repository census. Source hash changes invalidate affected rows.",
+  "rows": [
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Audio/MobileMp3StreamProbe.cs",
+      "sourceSha256": "33e245cd9ce6f3380e456451dca20033461bdff16e508409416ff31dd70f6f0a",
+      "callable": "Read",
+      "time": "O(1) + ReadCore",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Borrows a seekable cursor; no source ownership.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Audio/MobileMp3StreamProbe.cs",
+      "sourceSha256": "33e245cd9ce6f3380e456451dca20033461bdff16e508409416ff31dd70f6f0a",
+      "callable": "ReadCore",
+      "time": "O(f) + ReadRecovery",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Strict header walk; checks declared final byte.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Audio/MobileMp3StreamProbe.cs",
+      "sourceSha256": "33e245cd9ce6f3380e456451dca20033461bdff16e508409416ff31dd70f6f0a",
+      "callable": "ReadRecovery",
+      "time": "O(k*f + k*p)",
+      "auxiliarySpace": "O(p)",
+      "assumptionsAndExternalCosts": "k is inside first declared frame; p<=4096; strict final recheck retained.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Audio/MobileMp3StreamProbe.cs",
+      "sourceSha256": "33e245cd9ce6f3380e456451dca20033461bdff16e508409416ff31dd70f6f0a",
+      "callable": "FindFrameEnd",
+      "time": "O(f)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Four-byte frame headers only; unread interiors are not codec validation.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Audio/MobileMp3StreamProbe.cs",
+      "sourceSha256": "33e245cd9ce6f3380e456451dca20033461bdff16e508409416ff31dd70f6f0a",
+      "callable": "CreateInfo",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Copies fixed metadata; no new content arrays.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Audio/LatePlatformAudio.cs",
+      "sourceSha256": "3e4405ec712282c155ccba1a97a869b53ebebefcb4818df01d73853c5c46e7dc",
+      "callable": "ProbeMpegLayer3(Stream,long,int,CancellationToken)",
+      "time": "O(f)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Calls unchanged strict parser; caller owns and serializes cursor.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "sourceSha256": "b382b98056d375940f6af753196a2886737b1b9f4fbc765f8912d7e4cb882a59",
+      "callable": "ReadContentProbeData opt-in overloads",
+      "time": "O(n+k*f)",
+      "auxiliarySpace": "O(1) memory; O(n) temporary disk for forward MP3",
+      "assumptionsAndExternalCosts": "One original cursor for AMR/MP3; seekable MP3 borrows its range, forward MP3 replays prefix into existing Shared snapshot. Non-MP3 compatibility payloads retain O(n) heap.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "sourceSha256": "b382b98056d375940f6af753196a2886737b1b9f4fbc765f8912d7e4cb882a59",
+      "callable": "StreamedContentFormat",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Signature hint only, not successful codec or metadata admission.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "sourceSha256": "b382b98056d375940f6af753196a2886737b1b9f4fbc765f8912d7e4cb882a59",
+      "callable": "MpegFrameLength",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Existing body unchanged; visibility extended for stream framing.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "sourceSha256": "b382b98056d375940f6af753196a2886737b1b9f4fbc765f8912d7e4cb882a59",
+      "callable": "ConvertMp3SourceToWav overloads",
+      "time": "O(n+k*f+D(n))",
+      "auxiliarySpace": "O(1) memory + O(n) temporary disk + decoder costs",
+      "assumptionsAndExternalCosts": "Stages exact strict/recovered subrange; original source closure precedes decoder.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "sourceSha256": "b382b98056d375940f6af753196a2886737b1b9f4fbc765f8912d7e4cb882a59",
+      "callable": "ConvertCompressedToWav + source callback",
+      "time": "O(n+k*f+D(n)+w)",
+      "auxiliarySpace": "O(1) encoded memory + O(n+w) disk + decoder costs",
+      "assumptionsAndExternalCosts": "Existing AMR and prepared-byte behavior, output publication and ordered retirement retained; w is PCM WAVE output size.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+      "sourceSha256": "a60ad9f25c78e6598962bb8f295826ec12dcc7d4624fd212360602cfa52ba4c3",
+      "callable": "Convert",
+      "time": "O(n+k*f+D(n)+w) for MP3",
+      "auxiliarySpace": "Same as existing source owner",
+      "assumptionsAndExternalCosts": "Prepared payload remains first priority.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "sourceSha256": "ab5bf19011dafd2fd14a42741c998679b9b62de76a5c4aac02a55d8aab050a45",
+      "callable": "DetectFormat",
+      "time": "O(n+k*f) for loose MP3",
+      "auxiliarySpace": "Bounded MP3 input memory; compatibility costs retained",
+      "assumptionsAndExternalCosts": "Known streamed metadata wins; malformed signatures retain filename fallbacks.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "sourceSha256": "ab5bf19011dafd2fd14a42741c998679b9b62de76a5c4aac02a55d8aab050a45",
+      "callable": "ConvertFile",
+      "time": "Delegated operation cost",
+      "auxiliarySpace": "Delegated operation space",
+      "assumptionsAndExternalCosts": "MP3 routes through original executable operation without ReadBytes.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "sourceSha256": "ab5bf19011dafd2fd14a42741c998679b9b62de76a5c4aac02a55d8aab050a45",
+      "callable": "PreparePlayback",
+      "time": "Delegated operation cost",
+      "auxiliarySpace": "Delegated operation space",
+      "assumptionsAndExternalCosts": "Converted preview no longer preloads MP3; existing native-first admission remains.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/CLI/AudioCommand.cs",
+      "sourceSha256": "f91ce9acd9d3f45177cdcaf76910a9dbfd6b3b22e8741515bb62dfc13e5fba42",
+      "callable": "ConvertFile",
+      "time": "Delegated MP3 source cost",
+      "auxiliarySpace": "Delegated MP3 source space",
+      "assumptionsAndExternalCosts": "Complete-payload flag gates byte payload dispatch; existing filenames/errors/exits retained.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "sourceSha256": "058468557fd5762a27564ff65374c04c33daa506cdc77511ef2a86116c1a3a45",
+      "callable": "Archive discovery and scan-row preparation",
+      "time": "Sum of original source admission costs",
+      "auxiliarySpace": "O(rows) retained metadata plus existing source caches",
+      "assumptionsAndExternalCosts": "Only validated MP3 metadata selects MP3; AMR retains magic-only fallback. Background workers and dispatcher generations unchanged.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "sourceSha256": "058468557fd5762a27564ff65374c04c33daa506cdc77511ef2a86116c1a3a45",
+      "callable": "StartAudioMetadataProbe",
+      "time": "Delegated source metadata cost",
+      "auxiliarySpace": "Existing background probe state",
+      "assumptionsAndExternalCosts": "Retains duration when already inspected; alternate MP3 probe uses source owner.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "sourceSha256": "b382b98056d375940f6af753196a2886737b1b9f4fbc765f8912d7e4cb882a59",
+      "callable": "ProbeMp3AfterPrefix",
+      "time": "O(n+k*f)",
+      "auxiliarySpace": "O(1) memory; O(n) disk on forward input",
+      "assumptionsAndExternalCosts": "Retains exact original cursor, primary exception and snapshot retirement; no source reopen.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "sourceSha256": "b382b98056d375940f6af753196a2886737b1b9f4fbc765f8912d7e4cb882a59",
+      "callable": "ProbeMp3AfterPrefix generated-output callback",
+      "time": "O(n)",
+      "auxiliarySpace": "O(1) memory + O(n) disk",
+      "assumptionsAndExternalCosts": "Fully joins asynchronous prefix/remainder copy before snapshot publication.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "sourceSha256": "b382b98056d375940f6af753196a2886737b1b9f4fbc765f8912d7e4cb882a59",
+      "callable": "CopyMp3ProbeInputAsync",
+      "time": "O(n)",
+      "auxiliarySpace": "O(65536) buffer",
+      "assumptionsAndExternalCosts": "Borrowed inputs; both awaits avoid context capture and share original cancellation.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "StreamProbeRetainsOriginalStrictMetadata",
+      "line": 25,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "StreamProbeRejectsInvalidDeclaredExtent",
+      "line": 57,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "SourceStagesOnlyAdmittedBytesBeforeDecoder",
+      "line": 83,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "Decode",
+      "line": 108,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "DiscoverySeparatesDiscriminatorFromCompleteMetadata",
+      "line": 159,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "MalformedCarrierNeverReachesDecoder",
+      "line": 207,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "Decode",
+      "line": 227,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "CancellationPreservesOriginalTokenAndOutput",
+      "line": 255,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "Decode",
+      "line": 286,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "OriginalReadFailureRetainsItsIdentity",
+      "line": 312,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "Decode",
+      "line": 331,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "OriginalCloseFailureRetainsItsRetryableCursor",
+      "line": 355,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "Decode",
+      "line": 377,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "DiscoveryReadFailureRetainsItsIdentity",
+      "line": 408,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "PreparedPayloadKeepsPrecedenceInActualOperation",
+      "line": 428,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "MalformedSyncRetainsCliFilenameRouting",
+      "line": 460,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "Malformed",
+      "line": 485,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    },
+    {
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs",
+      "sourceSha256": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c",
+      "callable": "PcmWave",
+      "line": 509,
+      "time": "O(n+w) fixture bytes and production operation costs, including bounded frame walks/temporary I/O; header-only extent refusal O(1)",
+      "auxiliarySpace": "O(n+w) synthetic fixture/output arrays; production owner costs as above",
+      "assumptionsAndExternalCosts": "Fixed synthetic cohort; local decoder substitutes only external decoding. No codec, corpus or UI acceptance. Test methods/helpers have XML docs; five local functions use structured ordinary comments because C# rejects XML docs with CS1587.",
+      "status": "source-reviewed;101 focused cases qualify across retained99 and fresh2; GUI/real codec not tested"
+    }
+  ],
+  "sourceCommit": "d8bbff4d2fb09fcbfc20de45234733b280dccef2",
+  "languageException": "C# CS1587 rejects XML documentation on local functions. Five local test decoder callbacks use structured ordinary documentation; new methods and helper types retain XML documentation."
+}

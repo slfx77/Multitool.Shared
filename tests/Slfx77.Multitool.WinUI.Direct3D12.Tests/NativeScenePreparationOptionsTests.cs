@@ -1,5 +1,6 @@
 using Slfx77.Multitool.Media.Models;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+using Slfx77.Multitool.WinUI.Direct3D12.Worlds;
 using Xunit;
 
 namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
@@ -15,10 +16,39 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// </remarks>
 public sealed class NativeScenePreparationOptionsTests
 {
-    private static NativeScenePreparationOptions Options(
-        long sampleBytes = 1024, int encodedImageBytes = 512, long pixelBytes = 2048) =>
-        new(sampleBytes, encodedImageBytes, pixelBytes);
+    /// <summary>Existing generic callers retain Declared; the world presenter explicitly chooses its own default.</summary>
+    [Fact]
+    public void DisplayPolicyIsOptInForGenericPreparationAndOnForWorldPresenter()
+    {
+        Assert.Same(NativeSceneDisplayFiltering.Declared, Options().DisplayFiltering);
+        Assert.False(Options().DisplayFiltering.FiltersDistance);
+        var world = new NativeWorldScenePresenterOptions();
+        Assert.True(world.FilterDistantTextures);
+        Assert.False(world.PointSampledTextures);
+        var filtered = new NativeScenePreparationOptions(11, 22, 33)
+            { DisplayFiltering = NativeSceneDisplayFiltering.Recommended };
+        Assert.Equal(1, filtered.DisplayFiltering.MaximumAnisotropy);
+        Assert.Equal(11, filtered.MaximumSampleBytes);
+        Assert.Equal(22, filtered.MaximumEncodedImageBytes);
+        Assert.Equal(33, filtered.MaximumPixelBytes);
+        Assert.Throws<ArgumentNullException>(() => new NativeScenePreparationOptions(1, 1, 1)
+            { DisplayFiltering = null! });
+    }
 
+    /// <summary>
+    ///     Creates preparation options with independently selectable byte budgets and the shared default normal
+    ///     threshold.
+    /// </summary>
+    /// <param name="sampleBytes">Maximum sample storage bytes.</param>
+    /// <param name="encodedImageBytes">Maximum bytes for one encoded image.</param>
+    /// <param name="pixelBytes">Maximum decoded pixel storage bytes.</param>
+    private static NativeScenePreparationOptions Options(
+        long sampleBytes = 1024, int encodedImageBytes = 512, long pixelBytes = 2048)
+    {
+        return new NativeScenePreparationOptions(sampleBytes, encodedImageBytes, pixelBytes);
+    }
+
+    /// <summary>Distinct byte budgets and the normal threshold reach their corresponding preparation properties.</summary>
     [Fact]
     public void EachBudgetReachesItsOwnProperty()
     {
@@ -31,31 +61,37 @@ public sealed class NativeScenePreparationOptionsTests
         Assert.Equal(0.25, options.MinimumReciprocalCondition);
     }
 
+    /// <summary>Sample and pixel budgets accept zero while the encoded-image budget rejects it.</summary>
     [Fact]
     public void TheSampleAndPixelBudgetsAdmitZeroButThePerImageBudgetDoesNot()
     {
         // The asymmetry is the point of this case. Zero sample or pixel bytes says "retain nothing",
         // which is a policy; zero per-image bytes says "no PNG is ever small enough", which is not.
-        Assert.Equal(0L, Options(sampleBytes: 0).MaximumSampleBytes);
+        Assert.Equal(0L, Options(0).MaximumSampleBytes);
         Assert.Equal(0L, Options(pixelBytes: 0).MaximumPixelBytes);
         Assert.Throws<ArgumentOutOfRangeException>(() => Options(encodedImageBytes: 0));
     }
 
+    /// <summary>Either aggregate byte budget rejects the supplied negative value.</summary>
+    /// <param name="bytes">A negative sample or pixel budget.</param>
     [Theory]
     [InlineData(-1L)]
     [InlineData(long.MinValue)]
     public void ANegativeSampleOrPixelBudgetIsRefused(long bytes)
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => Options(sampleBytes: bytes));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Options(bytes));
         Assert.Throws<ArgumentOutOfRangeException>(() => Options(pixelBytes: bytes));
     }
 
+    /// <summary>The per-image encoded-byte budget rejects a negative value.</summary>
     [Fact]
     public void ANegativePerImageBudgetIsRefused()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => Options(encodedImageBytes: -1));
     }
 
+    /// <summary>Normal-admission thresholds below zero, at or above one, or nonfinite are rejected.</summary>
+    /// <param name="condition">The invalid minimum reciprocal condition threshold.</param>
     [Theory]
     [InlineData(1.0)]
     [InlineData(1.5)]
@@ -69,12 +105,14 @@ public sealed class NativeScenePreparationOptionsTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new NativeScenePreparationOptions(1, 1, 1, condition));
     }
 
+    /// <summary>Zero is accepted and retained as the minimum reciprocal condition threshold.</summary>
     [Fact]
     public void ZeroIsAdmittedAsAThresholdThatRefusesNothing()
     {
         Assert.Equal(0.0, new NativeScenePreparationOptions(1, 1, 1, 0.0).MinimumReciprocalCondition);
     }
 
+    /// <summary>Default preparation uses the normal evaluator's published reciprocal-condition threshold.</summary>
     [Fact]
     public void TheDefaultThresholdIsTheExistingSharedPolicyRatherThanALocalConstant()
     {
@@ -84,6 +122,7 @@ public sealed class NativeScenePreparationOptionsTests
             Options().MinimumReciprocalCondition);
     }
 
+    /// <summary>Large sample, pixel and encoded-image budgets retain their full declared integer ranges.</summary>
     [Fact]
     public void TheFullLongRangeSurvivesWithoutNarrowing()
     {

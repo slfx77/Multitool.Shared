@@ -1,0 +1,122 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Component-view sampler delta only: CreateComponentView, NeedsDeclaredComponentSampler, InitializeComponentSampler, the five-method sampler test cohort, Gallery CheckSamplerDescriptions and three descriptor-count assertions. Existing preparation, resource sharing, uploads, lifecycle, capture itinerary and admission algorithms are not re-reviewed. This is not whole-D1 or repository-wide M6 completion.",
+  "hashDefinition": "SHA-256 of exact current complete source-file bytes. Any edit invalidates every entry for that path. Earlier reviews retain their older hashes as history and do not qualify the affected files' current bytes; this increment reviews only the stated callable delta.",
+  "status": "The stated delta is source-reviewed at all four sealed source hashes. Gallery's two declared-budget assertions are corrected to 38. This author executed no build, test or native workload. Parent owns execution receipts.",
+  "sourceFiles": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+      "sourceSha256": "f462deff867f233a1466fb8f773de8ef1250fd1aae2237b8d279d47e537a8a3b"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "sourceSha256": "b3736aed701c8699962018d0a583c94d780566469ebf454eecc96fe04e64b7a1"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplaySamplerTests.cs",
+      "sourceSha256": "5d728d42e116331378779621a7f28830aa186e0f2866e4ffcb04ffbe3281b140"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "3c9822085378c04faf752ab926b342667f740be8c7cc3652874547f33d7a9af3",
+      "status": "SOURCE_REVIEWED_DELTA",
+      "confirmedChanges": "Float sampler count is 26; both declared-budget sampler counts are 38. The cap2048/2049 assertions and original nonmip sampling witnesses remain unchanged."
+    }
+  ],
+  "inputsAndExternalCosts": {
+    "production": "One validated SceneSampler and one immutable effective filtering policy; fixed-size SamplerDescription value. Complete native description equality compares fixed fields. Existing hash-map operations are expected amortized O(1); no new source/image/pixel traversal is introduced by these callables.",
+    "tests": "T is the authored case count: 12 ordinary declared, 3 trilinear, 4 invalid-anisotropy, 9 component-description and 10 descriptor-separation cases, totaling 38 cases in 5 methods. Per-case managed work is fixed-size descriptor construction/comparison plus external xUnit assertion/exception reporting. Test-framework scheduling/diagnostics are not bounded by the algorithmic O(T) statement.",
+    "Gallery": "L is trace identifier and diagnostic character count. New managed descriptor/count work is O(1) per helper call or assertion, plus O(L) trace-label/diagnostic handling. H_trace/S_trace are inherited trace serialization and retained report storage; no new trace count or capture is added.",
+    "native": "H_driver/S_driver are existing descriptor-heap operations and ID3D12Device.CreateSampler driver/runtime duration/storage. A separate component descriptor is created only when preflight counted one. Driver calls and GPU/capture dependencies have no inner finite elapsed-time guarantee here; no new deadline, capture runner or cancellation mechanism is introduced."
+  },
+  "constraints": [
+    "CreateComponentView copies the complete declared native description and changes only MaxLOD to float.MaxValue. Min/mag/mip filter bits, wraps, bias, comparison and remaining fields stay intact.",
+    "The description is valid only for the existing component SRV with MostDetailedMip=0 and MipLevels=1. It must not replace an ordinary declared sampler on a multi-level view. The one-level SRV remains mandatory when borrowing a resource containing authored/generated lower levels.",
+    "Component preflight and actual creation both use CreateComponentView. Default -1 and selected base-color sampler identities are counted separately; an occlusion-only sampler does not enter componentSamplerIdentities.",
+    "Ordinary CreateDeclared remains unchanged, including nonmip MaxLOD=0. Its mixed-min/mag behavior remains explicitly open. Component qualification does not establish ordinary declared-policy parity.",
+    "Original nonmip UVs and point255/linear225/stock188 pixel expectations, tolerances and budget thresholds remain unchanged. CPU descriptor tests do not prove native sampling; the preserved native witness is a separate acceptance gate. Load(..., mip0) does not consult the changed sampler."
+  ],
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+      "sourceSha256": "f462deff867f233a1466fb8f773de8ef1250fd1aae2237b8d279d47e537a8a3b",
+      "callable": "CreateComponentView(SceneSampler)",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Calls the existing fixed enum/wrap mapping, copies its value result and changes only MaxLOD. Invalid source filters/wraps retain existing argument exceptions. No image access, GPU call, allocation search or ownership transfer; the caller must provide the required one-level component SRV.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+      "sourceSha256": "f462deff867f233a1466fb8f773de8ef1250fd1aae2237b8d279d47e537a8a3b",
+      "callable": "NeedsDeclaredComponentSampler(SceneSampler, NativeSceneDisplayFiltering)",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Compares the complete effective display description with the actual component description, including MaxLOD. Nonmip ordinary Declared now needs a distinct component descriptor even when filter bits agree. Mipmapped descriptions share only when all native fields agree. The existing preflight loop/count formula is unchanged and this predicate allocates no descriptor.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "sourceSha256": "b3736aed701c8699962018d0a583c94d780566469ebf454eecc96fe04e64b7a1",
+      "callable": "InitializeComponentSampler(int, SceneSampler, ShaderDescriptorRange, bool)",
+      "time": "Expected O(1) managed work + H_driver when separate",
+      "auxiliarySpace": "O(1) local state and one retained map entry per referenced identity + S_driver when separate",
+      "assumptionsAndExternalCosts": "Only the created description changes to CreateComponentView, matching preflight exactly. Reuses the existing display descriptor when descriptions match, otherwise consumes precisely one already-admitted slot. Does nothing without component-view preparation. Existing heap/dictionary ownership and retirement remain unchanged; native CreateSampler has no local timeout.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplaySamplerTests.cs",
+      "sourceSha256": "5d728d42e116331378779621a7f28830aa186e0f2866e4ffcb04ffbe3281b140",
+      "callable": "DeclaredKeepsIndependentFilters(...)",
+      "time": "O(1) per case; O(12) fixed cohort plus assertion costs",
+      "auxiliarySpace": "O(1) per case plus test-framework storage",
+      "assumptionsAndExternalCosts": "Adds both nonmip mixed min/mag encodings to the existing native-description matrix. Keeps ordinary Declared's MaxLOD0 expectation, demonstrating the scoped repair did not alter that mapping. This is description preservation, not proof of ordinary mixed-filter GPU behavior.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplaySamplerTests.cs",
+      "sourceSha256": "5d728d42e116331378779621a7f28830aa186e0f2866e4ffcb04ffbe3281b140",
+      "callable": "TrilinearRetainsMagnificationAndWrap(...) and OnlyImplementedTrilinearPolicyIsAdmitted(int)",
+      "time": "O(1) per case; fixed 3 + 4 cases plus assertion/exception costs",
+      "auxiliarySpace": "O(1) per case plus test-framework/exception storage",
+      "assumptionsAndExternalCosts": "Unchanged companion bodies in the requested five-method cohort: retain filtered-distance magnification/wrap descriptions and rejection of unimplemented anisotropy. No new behavior or broader native qualification is attributed to these unchanged cases.",
+      "status": "reviewed as unchanged cohort dependencies"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplaySamplerTests.cs",
+      "sourceSha256": "5d728d42e116331378779621a7f28830aa186e0f2866e4ffcb04ffbe3281b140",
+      "callable": "ComponentViewRetainsSourceFiltersWithoutSamplerLodClamp(...)",
+      "time": "O(1) per case; O(9) fixed cohort plus assertion costs",
+      "auxiliarySpace": "O(1) per case plus test-framework storage",
+      "assumptionsAndExternalCosts": "Nine explicit expectations cover all eight native min/mag/mip filter encodings and Automatic defaults. Constructs an independent complete expected descriptor with source wraps and unbounded MaxLOD, then compares every field. Includes the actual failed nonmip Nearest/Linear declaration and its reversed mixed-filter counterpart; no device or sampling approximation is used.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplaySamplerTests.cs",
+      "sourceSha256": "5d728d42e116331378779621a7f28830aa186e0f2866e4ffcb04ffbe3281b140",
+      "callable": "ComponentSamplerSharesOnlyCompleteDeclaredDescription(...)",
+      "time": "O(1) per case; O(10) fixed cohort plus assertion costs",
+      "auxiliarySpace": "O(1) per case plus test-framework storage",
+      "assumptionsAndExternalCosts": "Ten explicit rows check the zero/one-extra-descriptor predicate independently under Declared and filtered policies. Nonmip Declared differs by MaxLOD; mipmapped Declared can share; a filtered descriptor shares only for complete matching trilinear descriptions. Retains ordinary description/wrap checks. Actual resource heap totals and descriptor creation remain separate native integration evidence.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "3c9822085378c04faf752ab926b342667f740be8c7cc3652874547f33d7a9af3",
+      "callable": "CheckSamplerDescriptions(...): component-description comparison delta",
+      "time": "O(1) descriptor work + O(L) labels + H_trace",
+      "auxiliarySpace": "O(1) descriptors + O(L) labels + S_trace",
+      "assumptionsAndExternalCosts": "Keeps the existing ordinary-declared and effective-display expected descriptions. Derives the component expectation by copying declared fields and changing only MaxLOD, then compares the admission predicate against complete component/display equality. No capture, pixel oracle, preparation, token, deadline or source mutation is added.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "3c9822085378c04faf752ab926b342667f740be8c7cc3652874547f33d7a9af3",
+      "callable": "CheckLiteralAndFloatAsync, CheckBudgetAsync and CheckBackgroundBudgetAsync: three CheckCounts argument updates only",
+      "time": "O(1) changed count assertion work + H_trace; enclosing existing captures are not re-reviewed",
+      "auxiliarySpace": "O(1) changed assertion state + S_trace; no new capture/resource payload",
+      "assumptionsAndExternalCosts": "Exact sampler totals are 26 for float-bits and 38 for each declared budget capture. Float: source1+default1+extra2+tables2*11=26. Sharing.Separate: source2+default1+extra2+tables3*11=38; sampler1 is occlusion-only, so it is not a third component extra. The previously suggested 39 totals were incorrect; the sealed current source uses 38. Filtered38, sharing37/38 and cap2048/2049 remain unchanged; cap totals use source157+default1+extra152/153+tables158*11. Texture/view counts, UVs, pixels, tolerances, work limits, measured budget thresholds and capture itinerary remain unchanged.",
+      "status": "reviewed"
+    }
+  ]
+}

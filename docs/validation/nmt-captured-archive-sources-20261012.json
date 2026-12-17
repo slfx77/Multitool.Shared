@@ -1,0 +1,93 @@
+{
+  "component": "Seven captured archive source adapters",
+  "sourceCommit": "388e15b2b12a327d6a2c3eaa7a50a6f9ac5ffb33",
+  "previousCommit": "a1c67e031186f45396d58ff363fc0ce6b96de462",
+  "sharedPin": "d16f3e877dac595ae1ad47bdb86cb174aa04b916",
+  "adoptedReaders": [
+    "PRE",
+    "CompressedPRE",
+    "PKR",
+    "DDX",
+    "BON",
+    "ZIP",
+    "CUT"
+  ],
+  "retainedReader": "NDS",
+  "sourceHashes": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystem.cs": "45e02018eeffc9cebc301ba37b6ffa43769f966e4e4c8d376529f5e5374a55a6",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/CapturedArchiveSourceTests.cs": "9e8557146a9eaa1a41d68b5ff728c86f5b4fd0d9343c62af79fc2caaa40a6953",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Archives/QZipArchiveTests.cs": "4ee76211d1f7c28a8d1f29957c3f7a35d2f7bc205f267203ddb5fa9de71535d1",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Archives/CutStreamingInputTests.cs": "0ccc26585229975f0ba6676450eb695ee990dedd4bba09278e586da74bfadd81"
+  },
+  "gates": {
+    "test-build": {
+      "exitCode": 0,
+      "seconds": 257.89660570000706,
+      "warnings": 921,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "focused": {
+      "exitCode": 0,
+      "seconds": 39.71281260000251,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "windows": {
+      "exitCode": 0,
+      "seconds": 244.82005280000158,
+      "warnings": 308,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    }
+  },
+  "tests": {
+    "tests": 154,
+    "passed": 139,
+    "failed": 0,
+    "pending": 15,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791848953001,
+    "stop": 1791848985379
+  },
+  "newCases": 8,
+  "portableEvidence": "Full test build rebuilt portable application and references",
+  "payloads": {
+    "test-build": {
+      "tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll": "96e4d12a7f19ebe1972778f9e1cae9b73ec29288be54c286104db42019f95b9b",
+      "src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "68ead420194082d65a6436dfb05e5137bed8d67601ad56aa35f29599b8df92fb"
+    },
+    "focused": {
+      "tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll": "96e4d12a7f19ebe1972778f9e1cae9b73ec29288be54c286104db42019f95b9b",
+      "src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "68ead420194082d65a6436dfb05e5137bed8d67601ad56aa35f29599b8df92fb"
+    },
+    "windows": {
+      "tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll": "96e4d12a7f19ebe1972778f9e1cae9b73ec29288be54c286104db42019f95b9b",
+      "src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "68ead420194082d65a6436dfb05e5137bed8d67601ad56aa35f29599b8df92fb",
+      "src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll": "fb82fad48049a06efbf1484935afff577ba47d653771110364f71971b7d63b78",
+      "src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll": "4dc0e9771fa133980ffd4d19ac8483ad1501c64706d4811febfdcfd6031fe295"
+    }
+  },
+  "preservation": {
+    "indexes": true,
+    "readmes": true,
+    "locks": true,
+    "peer": true,
+    "pin": true,
+    "recordedPin": true,
+    "submoduleClean": true
+  },
+  "review": "Actual factory, metadata, both member APIs, source ownership and PRE rejection reviewed",
+  "fixtureDelta": "Two existing builders changed visibility; ZIP terminal newline normalized; assertions unchanged",
+  "limits": [
+    "Local checkout gates, not clean-recursive release qualification",
+    "15 explicit corpus cases unrun; reader grammars unchanged",
+    "Native interaction and broader migration/fidelity/quality/licensing/platform/release checks remain open"
+  ]
+}

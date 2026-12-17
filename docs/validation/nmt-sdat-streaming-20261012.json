@@ -1,0 +1,105 @@
+{
+  "component": "SDAT bounded listing, extraction and captured browsing",
+  "sourceCommit": "993566a12057f4f7b0162155d83803706e83985d",
+  "previousCommit": "2c045137e322279ea3d9014008b259c9f718442f",
+  "sharedPin": "2f7d09ae71113daf61503137d9f6fb747c2c5b64",
+  "sourceHashes": {
+    "src/NeversoftMultitool/Core/Formats/Nds/SdatArchive.cs": "e4b59132cfa5ee879c057b924ef2650debba9d4fe41537ea37cb8488a5fe202c",
+    "src/NeversoftMultitool/Core/Formats/Archives/ArchiveSnapshotPreparation.cs": "f5a026a6a1e8ce8db5d2e39a66acbf4e3ba12eff1ccf2559a426b9a119e1df6d",
+    "src/NeversoftMultitool/Core/Formats/Nds/NdsRomArchive.cs": "7503e06a384e2a742fc07ccec14c564b0639920c287c9ddc9379aa08cfeb8d0d",
+    "src/NeversoftMultitool/Core/Formats/Archives/CutArchive.cs": "e344101196d0e3f84d06d744b4d07240370eb111183b839cc4666bcb924bf940",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystem.cs": "6a0483ef8e475277294a6fc3c57db07b51f66abf7db3021d83efd216c403c2b6",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Nds/SdatStreamingInputTests.cs": "d9d200f18a1bdfff662ac303a32546d1526f042cc618f0c57c36be10cdd8fcef",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Nds/SdatStreamingExtractionTests.cs": "cb03bda71b4eb20f3af2e42e8e6a7c83cccacf7ae2d9de10effe423b3041a5ab",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Nds/SdatRetainedFixture.cs": "e831d88c444893953a9ad2b9ae6654df577ac947007ad5850dbac56c214e46c2",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Nds/SdatObservedStream.cs": "840320e6856e855d5c17e37ac215b9c2803d110a1c8f01a8fdeb9793227beea0",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Nds/SdatSparseStream.cs": "be13aa1134ddc41fb3f152a3a86cba4d21024853fe166854a2f6b3b1e4516b09",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/SdatCapturedArchiveSourceTests.cs": "8841a9cd1a7340bc548802bd7d9a4f4ea9581bdeb1f2e024feee004f6fd24147"
+  },
+  "gates": {
+    "portable-app": {
+      "exitCode": 0,
+      "seconds": 225.03300189999572,
+      "warnings": 311,
+      "errors": 0,
+      "inputsUnchanged": true
+    },
+    "test-build-async": {
+      "exitCode": 0,
+      "seconds": 153.34543430000485,
+      "warnings": 614,
+      "errors": 0,
+      "inputsUnchanged": true
+    },
+    "focused": {
+      "exitCode": 0,
+      "seconds": 14.211287900005118,
+      "warnings": null,
+      "errors": null,
+      "inputsUnchanged": true
+    },
+    "fixture": {
+      "exitCode": 0,
+      "seconds": 6.197336400000495,
+      "warnings": null,
+      "errors": null,
+      "inputsUnchanged": true
+    },
+    "windows": {
+      "exitCode": 0,
+      "seconds": 265.31815699998697,
+      "warnings": 308,
+      "errors": 0,
+      "inputsUnchanged": true
+    }
+  },
+  "tests": {
+    "focused": {
+      "tests": 132,
+      "passed": 131,
+      "failed": 0,
+      "pending": 1,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791852630484,
+      "stop": 1791852635495
+    },
+    "fixture": {
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791852674223,
+      "stop": 1791852675007
+    }
+  },
+  "newPassingCases": 34,
+  "totalPassingCases": 132,
+  "diagnostics": {
+    "introduced": 0,
+    "existingCutTrimming": 2,
+    "baseline": "TestOutput\\nmt-captured-archive-sources-20261012\\test-build.log.gz"
+  },
+  "initialAttempts": [
+    "test-build.json"
+  ],
+  "review": "Independent static review and root grammar/source/ownership review found no blockers",
+  "preservation": {
+    "indexes": true,
+    "readmes": true,
+    "locks": true,
+    "peer": true,
+    "pin": true,
+    "recordedPin": true,
+    "submoduleClean": true
+  },
+  "limits": [
+    "Native GUI interaction remains pending",
+    "Local builds do not establish clean-recursive or platform publication",
+    "Remaining codecs, rendering fidelity, quality/licensing and full M1-M6/TB1-TB6 remain open"
+  ]
+}

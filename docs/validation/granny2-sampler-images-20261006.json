@@ -1,0 +1,189 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "d8dc27235dbc7d55bc426d094a7f8d11ecb2533b",
+  "scope": "Complete PC24 sampler normalization images after original finite-domain admission; retained source arithmetic, values and output formats are unchanged.",
+  "status": "focused-tests-pass-consumer-build-pass-retail-animation-incomplete",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneGranny2QuaternionSampler.cs",
+      "sha256": "089d5971fdb79ec5b7583115abb0247c1c78a735b736e9403b5d203e51805d27"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2CurveBounds.cs",
+      "sha256": "d6a7714ec63a63fec9950c5ee244f149ef88fd20c58e9e8152e587ad0ed5d745"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SamplerImages.cs",
+      "sha256": "e7da076e6293516b86fb40a24bb89d397036bc3367edae1aa10b12e673ba3bcf"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2SamplerImageTests.cs",
+      "sha256": "482763a1552be1a36ce17ffb8535394facb82878a70102e92f7689c31ee92e5e"
+    }
+  ],
+  "invariants": [
+    "Original blend, stores and normalization run before optional contraction.",
+    "Only complete domains of at most 256 tuples qualify; PC53 and nonzero subnormal, zero-crossing or out-of-Float32 retained W decline.",
+    "No substituted source store: normal-range PC24 W is exactly representable and is passed to the existing kernel as a double. XYZ are already stored by the original kernel.",
+    "Output grids and tied endpoint encodings remain; cancellation and unavailable or disjoint images cannot publish partial results.",
+    "No accuracy, clip, source-work, key, memory, decoder or output-format allowance changed. Per-cell fixed enumeration follows the existing pose-image accounting convention."
+  ],
+  "build": {
+    "profile": "Full",
+    "log": "TestOutput/near-zero-position-20261006/sampler-image-core-build2.log",
+    "warnings": 314,
+    "errors": 0,
+    "changedFileDiagnostics": []
+  },
+  "tests": {
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 11,
+    "runnerSeconds": 4.7275334,
+    "filters": [
+      "*SceneGranny2SamplerImageTests"
+    ],
+    "run": "TestOutput/near-zero-position-20261006/sampler-image-tests2"
+  },
+  "payload": [
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "13b8433b308b766dd4c1f89c6d2853770ec7cac54f2f0dcbe27466845c01fa34"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "3afc2548098468795900a0690d0def4dba469aa1fb489d760cf79ce4a374e800"
+    }
+  ],
+  "diagnosis": {
+    "path": "TestOutput/near-zero-position-20261006/source-quaternion-probe/source-hand-4/probe.json",
+    "seconds": 2.373194,
+    "historicalInputTuples": 4,
+    "historicalSamplerW": "0.3409635126590729",
+    "historicalSamplerAndFinalPoseTighter": true,
+    "currentHandWindowTighter": false,
+    "qualification": "The probe is source-only and the historical window is not claimed to be the current failed vertex. The earlier same-store-cell proposal gave no useful tightening and was not implemented."
+  },
+  "callableReviews": [
+    {
+      "source": {
+        "path": "src/Slfx77.Multitool.Core/Models/SceneGranny2QuaternionSampler.cs",
+        "sha256": "089d5971fdb79ec5b7583115abb0247c1c78a735b736e9403b5d203e51805d27"
+      },
+      "callables": [
+        "Normalize"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1), stack",
+      "assumptions": "Only accessibility changed; original native store, norm, correction and final store order remain."
+    },
+    {
+      "source": {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2CurveBounds.cs",
+        "sha256": "d6a7714ec63a63fec9950c5ee244f149ef88fd20c58e9e8152e587ad0ed5d745"
+      },
+      "callables": [
+        "EncloseQuaternionDefined",
+        "Compute"
+      ],
+      "time": "O(log N + K), source controls N and complete tuples K <= 256",
+      "auxiliarySpace": "O(1), stack",
+      "assumptions": "Original validation and arithmetic precede optional contraction; held and singleton windows unchanged."
+    },
+    {
+      "source": {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SamplerImages.cs",
+        "sha256": "e7da076e6293516b86fb40a24bb89d397036bc3367edae1aa10b12e673ba3bcf"
+      },
+      "callables": [
+        "TryContract",
+        "HasStoredRegisterDomain",
+        "Include"
+      ],
+      "time": "TryContract O(K), other methods O(1)",
+      "auxiliarySpace": "O(1), fixed stack buffers",
+      "assumptions": "Input ranges enclose the completed qualified original source graph. Runtime calls are the existing native Normalize kernel. Work cap is preflighted; no array retention or IO."
+    },
+    {
+      "source": {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2SamplerImageTests.cs",
+        "sha256": "482763a1552be1a36ce17ffb8535394facb82878a70102e92f7689c31ee92e5e"
+      },
+      "callables": [
+        "DefinedHandCurveRetainsSamplesAndStrictlyNarrowsW",
+        "CompleteHandRegisterImageContainsEveryNativeTuple",
+        "UnsupportedImagePreservesOriginal",
+        "ExactZeroWIsAdmittedAndPreservesTiedEndpointSigns",
+        "EmptyIntersectionLeavesAllLanesUnchanged",
+        "CanceledImageAndCurveLeaveDestinationsUnchanged",
+        "UnsafeOriginalNormalizationStillRejectsAtomically",
+        "HandCurve",
+        "HandRegisters",
+        "HandOriginal",
+        "BroadOriginal",
+        "AssertContained",
+        "assertion lambdas"
+      ],
+      "time": "O(S log N + K), S=129 samples, N=3 fixture controls, K<=256; other cases constant",
+      "auxiliarySpace": "O(1), bounded fixture arrays and four-element set",
+      "assumptions": "Fixed fixtures and loops; existing test framework assertion costs are external. Source file hashes invalidate every listed callable review."
+    }
+  ],
+  "acceptance": "Numerical component only. No completed real Reporter conversion, consumer pin adoption, Blender animation, GUI or release acceptance is established by these checks.",
+  "priorFocusedRun": {
+    "passed": 268,
+    "failed": 0,
+    "skipped": 0,
+    "path": "TestOutput/near-zero-position-20261006/sampler-image-tests1",
+    "buildWarnings": 759,
+    "buildErrors": 0,
+    "correctedDiagnostic": "S3973 nested foreach braces in the new test only; unchanged runtime. Final build314/0 and affected11/11 pass."
+  },
+  "consumer": {
+    "application": "AweMultitool",
+    "candidate": "5337f5ba9898cc564d9d2e76d3a159dee83fb8c6",
+    "receipt": "../AweMultitool/docs/validation/granny2-sampler-image-adoption-20261006.json",
+    "buildWarnings": 563,
+    "buildErrors": 0,
+    "buildSeconds": 145.26,
+    "newChangedFileDiagnostics": 0,
+    "publicationSucceeded": false,
+    "fidelityVerified": false,
+    "elapsedSeconds": 114.1351218,
+    "peakWorkingSetBytes": 103841792,
+    "sourceWork": 1048571,
+    "sourceWorkLimit": 1048576,
+    "visitedVertices": 542267,
+    "acceptedWindows": 69,
+    "lastAcceptedStopSeconds": 1.7384766E-10,
+    "failure": "Source pose bounds exceed the aggregate work budget.",
+    "acceptedPinChanged": false
+  },
+  "windowReplay": {
+    "status": "diagnostic-assertion-failed-replay-returned-complete-window",
+    "runs": [
+      "TestOutput/near-zero-position-20261006/point-image-consumer-5337",
+      "TestOutput/near-zero-position-20261006/point-image-consumer-5337-bits"
+    ],
+    "firstRunSeconds": 32.5850004,
+    "secondRunSeconds": 37.92,
+    "outputTimes": [
+      1.7384766E-10,
+      1.7384841E-10
+    ],
+    "outputTimeBits": [
+      "2F3F25C4",
+      "2F3F25FA"
+    ],
+    "completeStoredTimeCount": 55,
+    "actualDeclinedBits": "3F40F8BD4F31A8A6",
+    "expectedDeclinedBits": "3F40F8BD4F31A8A6",
+    "admissionIsNull": false,
+    "currentNode": 42,
+    "currentVertex": 1394,
+    "meaning": "The exact frozen payload and inputs, original116 requested keys and two repair batches were checked. The complete-window result was nonnull. Progress retained a first-pass declined bound while the second motion pass completed. End-of-traversal vertex1394 is not an identified failed vertex. Do not relax the replay assertion or use this as full-clip acceptance.",
+    "next": "Separate current and first-pass geometry outcomes and capture an actual over-limit wider window before additional contraction work or unchanged full-clip runs."
+  }
+}

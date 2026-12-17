@@ -1,0 +1,280 @@
+{
+  "schemaVersion": 1,
+  "scope": "Only the new NativeSceneMapAdapter methods, modified RunPreviewAsync integration and new NativeSceneMapAdapterTests callables; no whole-file or repository-wide coverage claim.",
+  "reviewMethod": "Manual bounded source review and exact SHA256 freeze comparison only; no build, tests, GUI, native execution or performance measurement for this receipt.",
+  "dependencyTerms": {
+    "C_Create/S_Create": "Reviewed NativeSceneMapAdapter.Create work, including MapCoordinateSpace's identifier and fixed-vector validation.",
+    "C_prepare/S_prepare": "Existing parsing/import/adapters and PrepareRequest source ownership; not recensused.",
+    "C_native/S_native": "Existing material/geometry admission, native presentation adoption, map coordinator, renderer/GPU preparation and disposal; not recensused.",
+    "C_compat/S_compat": "Existing compatibility encoding/loading and browser viewer dependencies when selected or falling back; not recensused.",
+    "C_lifecycle/S_lifecycle": "Existing source lease, previous request invalidation/retirement, dispatcher, job queue, status and event-handler work; waits have no established wall-clock bound here.",
+    "C_fixture/S_fixture": "Reviewed fixed synthetic Document/Domain/Camera helpers; framework constructor/validation and assertion costs remain external."
+  },
+  "excluded": [
+    "Other NMT/Shared source, generated async/closure implementation details and any claim of whole-repository callable coverage.",
+    "Actual writer/native-consumer coordinate qualification, rendered UI behavior, fresh test/native acceptance, corpus coverage and geographic/raster registration.",
+    "Source basis normalization, pose sampling, geometry/material rewriting, unit conversion, native capability admission or new source ownership by the frame helper."
+  ],
+  "invalidation": "Re-review when frozen source/pin changes or admitted reader frames, material/animation/native presentation, source identity, basis policy, map-domain, focus or lifetime contracts change.",
+  "sourceRepository": "C:/dev/Multitool/NeversoftMultitool",
+  "sourceBaseCommit": "011d0ede24d1ed4103b3dc5b6078d42727a74414",
+  "retainedSharedPin": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+  "sourceFreeze": "TestOutput/nmt-native-model-map-20261017/source-r2.json",
+  "sourceFreezeSha256": "c93bb509515ebec567917f947760caa5509fdfb26773df263bcab5eed8766486",
+  "callableScope": {
+    "helperMethods": 2,
+    "modifiedAppMethods": 1,
+    "newTestMethods": 7,
+    "newFixtureHelpers": 3,
+    "newTestCallbacks": 4,
+    "totalRows": 17,
+    "note": "Existing nested App callbacks are covered within the modified RunPreviewAsync row, not claimed as a complete callback census."
+  },
+  "authoredTestCases": 26,
+  "authoredCaseCountLimitation": "InlineData/fact source count only; no discovery or execution was performed for this receipt.",
+  "reviewedCallables": [
+    {
+      "path": "src/NeversoftMultitool/Core/Rendering/NativeSceneMapAdapter.cs",
+      "callable": "Create",
+      "fileSha256": "e978817cbd495c87f7c7173122545151c84702f8642745ffeb9a1110a36011d7",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "I source-identity characters scanned for whitespace",
+        "d decimal scene-index digits (at most 10 for an Int32 ordinal)"
+      ],
+      "time": "O(I + d) for local checks, invariant cell-label formatting and the current MapCoordinateSpace identifier/fixed-plane validation; no scene/mesh/vertex traversal.",
+      "auxiliarySpace": "O(d) new cell-label storage and O(1) frame/local references; the source identity is retained by reference rather than copied.",
+      "assumptions": "Already admitted immutable ordinary native scene; constant-time scene Count and indexed metadata. A present basis must explicitly be +Y up, +Z forward, right-handed and optionally +X right. The reader-normalization flag never overrides declared axes.",
+      "externalCosts": "MapCoordinateSpace validates nonblank identifiers and three fixed vectors. Geometry, units metadata, materials, poses, skins, animations, source ownership and native admission are untouched."
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Rendering/NativeSceneMapAdapter.cs",
+      "callable": "HasKnownPreviewFrame",
+      "fileSha256": "e978817cbd495c87f7c7173122545151c84702f8642745ffeb9a1110a36011d7",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "One source-kind enum",
+        "One family declaration and optional fixed-size source basis"
+      ],
+      "time": "O(1): fixed vector/handedness checks and four fixed-length exact family alternatives.",
+      "auxiliarySpace": "O(1).",
+      "assumptions": "The existing known writer/adapter pairs establish the numeric preview plane; this predicate does not derive a frame from names, sample geometry or establish geographic/raster registration.",
+      "externalCosts": "Only owned descriptor property access and exact constant comparisons. Physical-unit validation and native capability admission remain existing consumer responsibilities."
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs",
+      "callable": "RunPreviewAsync",
+      "fileSha256": "a224f6d3eb67d5d7311d436e754d4133d013138a92f93c1f9550132df5745d1b",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "I identity length and d scene-index digits for the new frame",
+        "D prepared scene/metadata size; G compatibility output bytes",
+        "R existing source/request retirement work and caller/event-handler work"
+      ],
+      "time": "O(1) local request/branch work plus C_Create(I,d), C_prepare, C_native or C_compat, and C_lifecycle. Queue, UI, graphics, source-retirement and event-handler waits are external; no constant total preview-time claim.",
+      "auxiliarySpace": "O(1) local request/callback references plus S_Create and external S_prepare/S_native/S_compat/S_lifecycle. The existing scene/result/source graphs remain retained through presentation; the new initializer does not clone them.",
+      "assumptions": "Existing serialization, cancellation/generation authority and source retirement remain intact. The changed presentation callback supplies the same scene/default ordinal, result identity, Frame callback and DrawRouteFactory; only MapCoordinates is added. Unsupported metadata yields null map mode without new render admission.",
+      "externalCosts": "Parsing, structural/material validation, optional placed-world path, compatibility fallback, native GPU preparation, scene adoption, map projection/copying on mode activation, animation playback and disposal remain dependencies. The layered Shared presenter binds its existing map coordinator only after adoption; this change creates no independent viewport/source/camera owner."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Rendering/NativeSceneMapAdapterTests.cs",
+      "callable": "KnownFamiliesProjectTheUnscaledPreviewPlane",
+      "fileSha256": "148b2ed28d0107c6b7b4df5d709da21cd55ef15face7de9c06ed0b6aaf41bbd1",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "One of 4 fixed family cases",
+        "I identity length; 3 copied fixture vertices"
+      ],
+      "time": "O(I) identity/frame checks plus two C_fixture and two C_Create calls; fixed-size vertex equality work.",
+      "auxiliarySpace": "O(1) bounded fixture/frame storage and a 3-vertex snapshot plus external S_fixture.",
+      "assumptions": "Four literal family cases; checks unscaled X/Z projection, unchanged units/basis references and a nonzero root transform without applying it again. Fixed synthetic fixture: 3 vertices/indices, 2 nodes, 2 repeated-name scenes, 1 material, optional 1-joint skin and 1 two-key clip. The authored theory population is bounded; no corpus, parser, GPU or UI is invoked by these test bodies.",
+      "externalCosts": "Shared immutable-document/metadata constructors, map/focus/camera APIs and xUnit assertions are dependency costs. These tests check synthetic values and ownership; they do not qualify actual writer/native-consumer coordinates or UI behavior."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Rendering/NativeSceneMapAdapterTests.cs",
+      "callable": "RepeatedNamesKeepIndependentSourceSceneAndRasterFrames",
+      "fileSha256": "148b2ed28d0107c6b7b4df5d709da21cd55ef15face7de9c06ed0b6aaf41bbd1",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "3 alternative frames: scene ordinal, source occurrence and independent raster coordinates",
+        "I fixed identity/label lengths"
+      ],
+      "time": "O(I) comparisons across a fixed 3-alternative loop plus fixture, Level2D map, camera and focus dependencies.",
+      "auxiliarySpace": "O(1) bounded documents, frames, alternatives and helper results.",
+      "assumptions": "Repeated display names must not establish shared source/scene identity or pixel registration. Fixed synthetic fixture: 3 vertices/indices, 2 nodes, 2 repeated-name scenes, 1 material, optional 1-joint skin and 1 two-key clip. The authored theory population is bounded; no corpus, parser, GPU or UI is invoked by these test bodies.",
+      "externalCosts": "Shared immutable-document/metadata constructors, map/focus/camera APIs and xUnit assertions are dependency costs. These tests check synthetic values and ownership; they do not qualify actual writer/native-consumer coordinates or UI behavior."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Rendering/NativeSceneMapAdapterTests.cs",
+      "callable": "FocusRoundTripRetainsOccurrenceAndCameraState",
+      "fileSha256": "148b2ed28d0107c6b7b4df5d709da21cd55ef15face7de9c06ed0b6aaf41bbd1",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "One of 2 lens cases",
+        "I fixed frame identity lengths"
+      ],
+      "time": "O(I) frame checks plus a fixed number of map/focus and camera transformations/assertions.",
+      "auxiliarySpace": "O(1) bounded fixture, focus and camera states.",
+      "assumptions": "Known expected X/Z translations preserve eye/pivot heights, roll/basis, distance, lens/limits and exact selected target. Fixed synthetic fixture: 3 vertices/indices, 2 nodes, 2 repeated-name scenes, 1 material, optional 1-joint skin and 1 two-key clip. The authored theory population is bounded; no corpus, parser, GPU or UI is invoked by these test bodies.",
+      "externalCosts": "Shared immutable-document/metadata constructors, map/focus/camera APIs and xUnit assertions are dependency costs. These tests check synthetic values and ownership; they do not qualify actual writer/native-consumer coordinates or UI behavior."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Rendering/NativeSceneMapAdapterTests.cs",
+      "callable": "ExactDomainReferenceRejectsReboundFocusAndSelection",
+      "fileSha256": "148b2ed28d0107c6b7b4df5d709da21cd55ef15face7de9c06ed0b6aaf41bbd1",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "4 replacement inspection domains",
+        "I fixed frame identity lengths"
+      ],
+      "time": "O(I) fixed frame comparisons and 4 bounded rejection iterations plus helper/API dependencies.",
+      "auxiliarySpace": "O(1) four replacement domains and bounded focus/camera/frame objects.",
+      "assumptions": "Reference identity, generation, catalog and source replacement must reject stale focus; a separately created equal frame remains compatible only with the same domain. Fixed synthetic fixture: 3 vertices/indices, 2 nodes, 2 repeated-name scenes, 1 material, optional 1-joint skin and 1 two-key clip. The authored theory population is bounded; no corpus, parser, GPU or UI is invoked by these test bodies.",
+      "externalCosts": "Shared immutable-document/metadata constructors, map/focus/camera APIs and xUnit assertions are dependency costs. These tests check synthetic values and ownership; they do not qualify actual writer/native-consumer coordinates or UI behavior."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Rendering/NativeSceneMapAdapterTests.cs",
+      "callable": "MetadataDoesNotScaleGeometryOrImposeAStaticGate",
+      "fileSha256": "148b2ed28d0107c6b7b4df5d709da21cd55ef15face7de9c06ed0b6aaf41bbd1",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "One of 2 metadata cases",
+        "Optional 1-joint skin and 1 two-key clip"
+      ],
+      "time": "O(1) bounded fixture/reference/scalar assertions plus C_fixture and C_Create for the fixed identity.",
+      "auxiliarySpace": "O(1) bounded metadata/fixture/frame objects plus external S_fixture.",
+      "assumptions": "Both normalization-provenance values retain canonical declared axes. This checks helper metadata preservation, not native admission of arbitrary physical-unit factors. Fixed synthetic fixture: 3 vertices/indices, 2 nodes, 2 repeated-name scenes, 1 material, optional 1-joint skin and 1 two-key clip. The authored theory population is bounded; no corpus, parser, GPU or UI is invoked by these test bodies.",
+      "externalCosts": "Shared immutable-document/metadata constructors, map/focus/camera APIs and xUnit assertions are dependency costs. These tests check synthetic values and ownership; they do not qualify actual writer/native-consumer coordinates or UI behavior."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Rendering/NativeSceneMapAdapterTests.cs",
+      "callable": "UnsupportedDeclarationsRemainUnmapped",
+      "fileSha256": "148b2ed28d0107c6b7b4df5d709da21cd55ef15face7de9c06ed0b6aaf41bbd1",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "One of 15 literal refusal cases",
+        "I optional identity characters"
+      ],
+      "time": "O(I) whitespace checks plus one bounded basis construction, C_fixture and C_Create; refusal may stop earlier.",
+      "auxiliarySpace": "O(1) bounded fixture/basis objects plus external S_fixture.",
+      "assumptions": "Includes normalized Z-up, wrong forward/right, unknown/left handedness, unknown basis, mismatched family/kind and absent identity. No tolerance or normalization-flag shortcut is asserted. Fixed synthetic fixture: 3 vertices/indices, 2 nodes, 2 repeated-name scenes, 1 material, optional 1-joint skin and 1 two-key clip. The authored theory population is bounded; no corpus, parser, GPU or UI is invoked by these test bodies.",
+      "externalCosts": "Shared immutable-document/metadata constructors, map/focus/camera APIs and xUnit assertions are dependency costs. These tests check synthetic values and ownership; they do not qualify actual writer/native-consumer coordinates or UI behavior."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Rendering/NativeSceneMapAdapterTests.cs",
+      "callable": "InvalidArgumentsFailBeforeAFrameCanBePublished",
+      "fileSha256": "148b2ed28d0107c6b7b4df5d709da21cd55ef15face7de9c06ed0b6aaf41bbd1",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "4 invalid-argument callbacks",
+        "One bounded normal fixture and one empty document"
+      ],
+      "time": "O(1) fixed argument/scene-index failures plus bounded fixture/constructor and xUnit exception assertion costs.",
+      "auxiliarySpace": "O(1) bounded documents, callbacks and exception state plus framework allocations.",
+      "assumptions": "Four independently specified failures: null document, negative ordinal, ordinal equal to scene count and empty scene domain. Fixed synthetic fixture: 3 vertices/indices, 2 nodes, 2 repeated-name scenes, 1 material, optional 1-joint skin and 1 two-key clip. The authored theory population is bounded; no corpus, parser, GPU or UI is invoked by these test bodies.",
+      "externalCosts": "Shared immutable-document/metadata constructors, map/focus/camera APIs and xUnit assertions are dependency costs. These tests check synthetic values and ownership; they do not qualify actual writer/native-consumer coordinates or UI behavior."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Rendering/NativeSceneMapAdapterTests.cs",
+      "callable": "Document",
+      "fileSha256": "148b2ed28d0107c6b7b4df5d709da21cd55ef15face7de9c06ed0b6aaf41bbd1",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "Format/identity references, optional unit/basis references",
+        "Two Boolean flags selecting fixed optional skin and clip"
+      ],
+      "time": "O(1) locally authored array/object construction plus Shared constructor/validation costs for the fixed domain and supplied strings/metadata.",
+      "auxiliarySpace": "O(1) bounded fixture arrays/objects plus external immutable-document construction storage; caller strings/metadata are retained according to existing constructors.",
+      "assumptions": "Always 3 corners/indices, 2 nodes/scenes and 1 material; optional domains have fixed cardinality, independent of caller model sizes.",
+      "externalCosts": "Shared ModelDocument/Scene* construction and validation remain dependencies; no pose sampling, source read or native resource allocation."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Rendering/NativeSceneMapAdapterTests.cs",
+      "callable": "Domain",
+      "fileSha256": "148b2ed28d0107c6b7b4df5d709da21cd55ef15face7de9c06ed0b6aaf41bbd1",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "One borrowed immutable document reference"
+      ],
+      "time": "O(1) local object construction plus InspectionDomain constructor cost.",
+      "auxiliarySpace": "O(1).",
+      "assumptions": "Fixed generation 7 and 2 target occurrences; fresh identity objects distinguish exact binding ownership.",
+      "externalCosts": "InspectionDomain validates its fixed scalar/reference arguments; no document traversal or source lease acquisition."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Rendering/NativeSceneMapAdapterTests.cs",
+      "callable": "Camera",
+      "fileSha256": "148b2ed28d0107c6b7b4df5d709da21cd55ef15face7de9c06ed0b6aaf41bbd1",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "One perspective/orthographic Boolean"
+      ],
+      "time": "O(1) fixed vector/lens/limit construction plus existing camera constructors/validation.",
+      "auxiliarySpace": "O(1).",
+      "assumptions": "Fixed finite eye/pivot/up vectors and one retained lens/limit object per returned state.",
+      "externalCosts": "CameraLens, CameraNavigationLimits and CameraNavigationState normalization/validation are existing fixed-shape dependencies."
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Rendering/NativeSceneMapAdapterTests.cs",
+      "callable": "InvalidArgumentsFailBeforeAFrameCanBePublished callback: null document",
+      "fileSha256": "148b2ed28d0107c6b7b4df5d709da21cd55ef15face7de9c06ed0b6aaf41bbd1",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "Fixed invalid argument and bounded fixture reference where applicable"
+      ],
+      "time": "O(1) local invocation and the applicable pre-frame Create guard; exception construction/assertion cost is external.",
+      "auxiliarySpace": "O(1) delegate/captured reference and exception state plus framework allocations.",
+      "assumptions": "The callback only invokes Create; it cannot allocate a coordinate frame after its specified guard fails.",
+      "externalCosts": "Shared/xUnit exception mechanics and stack capture remain framework costs.",
+      "line": 268
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Rendering/NativeSceneMapAdapterTests.cs",
+      "callable": "InvalidArgumentsFailBeforeAFrameCanBePublished callback: negative scene index",
+      "fileSha256": "148b2ed28d0107c6b7b4df5d709da21cd55ef15face7de9c06ed0b6aaf41bbd1",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "Fixed invalid argument and bounded fixture reference where applicable"
+      ],
+      "time": "O(1) local invocation and the applicable pre-frame Create guard; exception construction/assertion cost is external.",
+      "auxiliarySpace": "O(1) delegate/captured reference and exception state plus framework allocations.",
+      "assumptions": "The callback only invokes Create; it cannot allocate a coordinate frame after its specified guard fails.",
+      "externalCosts": "Shared/xUnit exception mechanics and stack capture remain framework costs.",
+      "line": 269
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Rendering/NativeSceneMapAdapterTests.cs",
+      "callable": "InvalidArgumentsFailBeforeAFrameCanBePublished callback: scene index equal to Count",
+      "fileSha256": "148b2ed28d0107c6b7b4df5d709da21cd55ef15face7de9c06ed0b6aaf41bbd1",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "Fixed invalid argument and bounded fixture reference where applicable"
+      ],
+      "time": "O(1) local invocation and the applicable pre-frame Create guard; exception construction/assertion cost is external.",
+      "auxiliarySpace": "O(1) delegate/captured reference and exception state plus framework allocations.",
+      "assumptions": "The callback only invokes Create; it cannot allocate a coordinate frame after its specified guard fails.",
+      "externalCosts": "Shared/xUnit exception mechanics and stack capture remain framework costs.",
+      "line": 270
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Rendering/NativeSceneMapAdapterTests.cs",
+      "callable": "InvalidArgumentsFailBeforeAFrameCanBePublished callback: empty scene domain",
+      "fileSha256": "148b2ed28d0107c6b7b4df5d709da21cd55ef15face7de9c06ed0b6aaf41bbd1",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "Fixed invalid argument and bounded fixture reference where applicable"
+      ],
+      "time": "O(1) local invocation and the applicable pre-frame Create guard; exception construction/assertion cost is external.",
+      "auxiliarySpace": "O(1) delegate/captured reference and exception state plus framework allocations.",
+      "assumptions": "The callback only invokes Create; it cannot allocate a coordinate frame after its specified guard fails.",
+      "externalCosts": "Shared/xUnit exception mechanics and stack capture remain framework costs.",
+      "line": 272
+    }
+  ],
+  "sourceReview": {
+    "blockingFindings": [],
+    "resolvedFinding": "R1 incorrectly treated NormalizedByReader as permission to override declared axes. R2 now checks every required basis field independently of that provenance flag, and five additional refusal cases discriminate the repair.",
+    "preservation": "No helper traversal or mutation of geometry, materials, units, animations or skins. Source/scene frame identity is exact and invariant; focus exchange retains Shared's exact inspection domain. The App change stays in the existing layered presentation path.",
+    "limits": "Synthetic tests and source correspondence do not establish actual native UI, parser/writer frame qualification, test success or engine/render fidelity. Root owns build/test and final post-build WinUI acceptance."
+  }
+}

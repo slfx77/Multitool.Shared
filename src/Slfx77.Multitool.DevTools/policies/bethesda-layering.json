@@ -10,7 +10,9 @@
     {
       "name": "contract",
       "paths": [
+        "src/BethesdaMultitool/Core/Formats/Archives/ArchiveEntry.cs",
         "src/BethesdaMultitool/Core/Formats/Archives/IArchiveBackend.cs",
+        "src/BethesdaMultitool/Core/Formats/Archives/IBoundedArchiveBackend.cs",
         "src/BethesdaMultitool/Core/Formats/BatchConversionResult.cs",
         "src/BethesdaMultitool/Core/Formats/ConversionResult.cs",
         "src/BethesdaMultitool/Core/Formats/DiscImage/IDiscSectorSource.cs",
@@ -89,6 +91,7 @@
       "name": "dispatch",
       "paths": [
         "src/BethesdaMultitool/Core/Formats/Archives/",
+        "src/BethesdaMultitool/Core/Formats/Bsa/Index/ArchiveReader.cs",
         "src/BethesdaMultitool/Core/Formats/Classic/",
         "src/BethesdaMultitool/Core/Formats/DiscImage/DiscImageBackend.cs",
         "src/BethesdaMultitool/Core/Formats/FormatRegistry.cs",
@@ -116,31 +119,6 @@
       "from": "src/BethesdaMultitool/Core/Imaging/IndexedBitmap.cs",
       "to": "src/BethesdaMultitool/Core/Formats/Dds/DecodedTexture.cs",
       "reason": "M2.3 residue, pending-move: an image media-category primitive converts itself into a type owned by the DDS format directory. Either DecodedTexture belongs in the media category or the conversion belongs beside DDS; the owner question is which, so it is recorded rather than guessed."
-    },
-    {
-      "from": "src/BethesdaMultitool/Core/Media/Audio/Dialogue/DialoguePluginIdentity.cs",
-      "to": "src/BethesdaMultitool/Core/Formats/Esm/Parsing/EsmParser.cs",
-      "reason": "M2.3 residue, pending-inversion: a dialogue media service parses an ESM file header to resolve a plugin owner. The header read is a format concern the media category should receive, not perform."
-    },
-    {
-      "from": "src/BethesdaMultitool/Core/Formats/Archives/IArchiveBackend.cs",
-      "to": "src/BethesdaMultitool/Core/Formats/Bsa/Index/ArchiveReader.cs",
-      "reason": "M2.3 residue, pending-move, newly visible after the resolver fix: the archive contract aliases ArchiveReader.ArchiveEntry on its very first line, so the bottom tier cannot be compiled without a type nested inside the format tier. The entry record is the shared vocabulary of every backend and belongs beside the contract, not inside one reader."
-    },
-    {
-      "from": "src/BethesdaMultitool/Core/Formats/Bsa/Index/ArchiveReader.cs",
-      "to": "src/BethesdaMultitool/Core/Formats/Archives/Ba2Backend.cs",
-      "reason": "M2.3 residue, pending-inversion, newly visible after the resolver fix: the reader facade type-tests its own backend with `Backend is Ba2Backend` to expose a format-specific extractor. Each such test is a dispatch decision the facade should be handed."
-    },
-    {
-      "from": "src/BethesdaMultitool/Core/Formats/Bsa/Index/ArchiveReader.cs",
-      "to": "src/BethesdaMultitool/Core/Formats/Archives/BsaBackend.cs",
-      "reason": "M2.3 residue, pending-inversion, newly visible after the resolver fix: the same pattern as Ba2Backend, through `Backend as BsaBackend` and a BsaFileRecord type test."
-    },
-    {
-      "from": "src/BethesdaMultitool/Core/Media/Audio/Dialogue/DialoguePluginIdentity.cs",
-      "to": "src/BethesdaMultitool/Core/Formats/Esm/Parsing/EsmFileHeader.cs",
-      "reason": "M2.3 residue, pending-inversion, newly visible after the resolver fix: the same crossing already recorded against EsmParser, reaching its returned header type as well. The name appears nowhere in the source - it arrives through inference on the parser's return value - which is exactly why it stayed invisible while type resolution was degraded."
     }
   ]
 }

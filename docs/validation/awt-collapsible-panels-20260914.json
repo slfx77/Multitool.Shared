@@ -1,0 +1,2097 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-09-14",
+  "programScope": "Existing Shared Multitool Foundation completion program; bounded native collapsible side panels, AWT Audio adoption and partial story/animation option-localization increment. No whole milestone or application migration completion.",
+  "status": "SCOPED ACCEPTANCE COMPLETE: shared native panel probe, final AWT Audio visual/interaction/physical/restart checks, and Granny1 option-caption retention passed. Historical failed attempts and remaining program gaps are retained; no whole-milestone completion.",
+  "source": {
+    "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+    "awtCommit": "76ea00b6af31f40b4618d2bcf81d4853cec2a534",
+    "sharedCheckout": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1",
+    "awtCheckout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+    "awtGitlinkVerified": true
+  },
+  "evidencePolicy": "Paths beginning TestOutput/ or .worktrees/ are relative to Multitool.Shared main; other paths are explicit local paths. Detailed payload/PDB rows remain in hashed receipts, not duplicated. Ignored evidence and private fixtures are not public release artifacts. No copies/backups/builds/GUI were made by aggregation. All reviewed source hashes and direct runtime-receipt helper/fixture hashes were checked while aggregating; detailed native observations are retained in the referenced per-attempt receipts.",
+  "builds": [
+    {
+      "id": "AudioPanelsGuiBuild1",
+      "sourceCommit": "c894959ed5d8a41c58d276708345237546f6f22d",
+      "sharedCommit": "f1b69c58ace386c253c659b522055b7348572934",
+      "mode": "BuildGui",
+      "exitCode": 0,
+      "launcherFailure": null,
+      "cleanBeforeAndAfter": true,
+      "startedUtc": "2026-09-14T09:59:15.9897983Z",
+      "finishedUtc": "2026-09-14T10:00:30.6359061Z",
+      "result": "AudioPanelsGuiBuild1.result",
+      "log": "AudioPanelsGuiBuild1.log",
+      "reportedWarnings": 53,
+      "reportedErrors": 0,
+      "sdkElapsed": "00:01:12.28"
+    },
+    {
+      "id": "CollapsiblePanelGalleryBuild1",
+      "sourceCommit": "c07479d0f239c5ecfe02626d72d22d1b83f2b639",
+      "sharedCommit": "c07479d0f239c5ecfe02626d72d22d1b83f2b639",
+      "mode": "BuildGallery",
+      "exitCode": 1,
+      "launcherFailure": null,
+      "cleanBeforeAndAfter": true,
+      "startedUtc": "2026-09-14T10:01:42.3130322Z",
+      "finishedUtc": "2026-09-14T10:02:16.5126169Z",
+      "result": "CollapsiblePanelGalleryBuild1.result",
+      "log": "CollapsiblePanelGalleryBuild1.log",
+      "reportedWarnings": 26,
+      "reportedErrors": 1,
+      "sdkElapsed": "00:00:32.14"
+    },
+    {
+      "id": "CollapsiblePanelGalleryBuild2",
+      "sourceCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "mode": "BuildGallery",
+      "exitCode": 0,
+      "launcherFailure": null,
+      "cleanBeforeAndAfter": true,
+      "startedUtc": "2026-09-14T10:06:48.5117886Z",
+      "finishedUtc": "2026-09-14T10:07:37.9095974Z",
+      "result": "CollapsiblePanelGalleryBuild2.result",
+      "log": "CollapsiblePanelGalleryBuild2.log",
+      "reportedWarnings": 30,
+      "reportedErrors": 0,
+      "sdkElapsed": "00:00:47.33",
+      "payload": {
+        "receipt": "CollapsiblePanelGalleryBuild2.payload",
+        "fileCount": 605,
+        "bytes": 240579607,
+        "pdbReceipts": [
+          {
+            "assembly": "Slfx77.Multitool.ControlGallery",
+            "physicalSourceDocuments": 72,
+            "virtualGeneratedDocuments": 10,
+            "receipt": "CollapsiblePanelGalleryBuild2.pdb.Slfx77.Multitool.ControlGallery"
+          },
+          {
+            "assembly": "SharpGLTF.Core",
+            "physicalSourceDocuments": 118,
+            "virtualGeneratedDocuments": 0,
+            "receipt": "CollapsiblePanelGalleryBuild2.pdb.SharpGLTF.Core"
+          },
+          {
+            "assembly": "Slfx77.Multitool.Core",
+            "physicalSourceDocuments": 144,
+            "virtualGeneratedDocuments": 17,
+            "receipt": "CollapsiblePanelGalleryBuild2.pdb.Slfx77.Multitool.Core"
+          },
+          {
+            "assembly": "Slfx77.Multitool.Media",
+            "physicalSourceDocuments": 47,
+            "virtualGeneratedDocuments": 0,
+            "receipt": "CollapsiblePanelGalleryBuild2.pdb.Slfx77.Multitool.Media"
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI",
+            "physicalSourceDocuments": 84,
+            "virtualGeneratedDocuments": 26,
+            "receipt": "CollapsiblePanelGalleryBuild2.pdb.Slfx77.Multitool.WinUI"
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI.Direct3D12",
+            "physicalSourceDocuments": 53,
+            "virtualGeneratedDocuments": 2,
+            "receipt": "CollapsiblePanelGalleryBuild2.pdb.Slfx77.Multitool.WinUI.Direct3D12"
+          }
+        ],
+        "excludedMutableDirectories": []
+      }
+    },
+    {
+      "id": "AudioPanelsGuiBuild2",
+      "sourceCommit": "e70428ae1be623bf3b70f13998b452ad0549fdd2",
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "mode": "BuildGui",
+      "exitCode": 0,
+      "launcherFailure": null,
+      "cleanBeforeAndAfter": true,
+      "startedUtc": "2026-09-14T10:08:22.3002783Z",
+      "finishedUtc": "2026-09-14T10:09:26.4385179Z",
+      "result": "AudioPanelsGuiBuild2.result",
+      "log": "AudioPanelsGuiBuild2.log",
+      "reportedWarnings": 48,
+      "reportedErrors": 0,
+      "sdkElapsed": "00:01:02.04",
+      "payload": {
+        "receipt": "AudioPanelsGuiBuild2.payload",
+        "fileCount": 641,
+        "bytes": 248915715,
+        "pdbReceipts": [
+          {
+            "assembly": "AweMultitool",
+            "physicalSourceDocuments": 332,
+            "virtualGeneratedDocuments": 52,
+            "receipt": "AudioPanelsGuiBuild2.pdb.AweMultitool"
+          },
+          {
+            "assembly": "SharpGLTF.Core",
+            "physicalSourceDocuments": 118,
+            "virtualGeneratedDocuments": 0,
+            "receipt": "AudioPanelsGuiBuild2.pdb.SharpGLTF.Core"
+          },
+          {
+            "assembly": "Slfx77.Multitool.Core",
+            "physicalSourceDocuments": 144,
+            "virtualGeneratedDocuments": 17,
+            "receipt": "AudioPanelsGuiBuild2.pdb.Slfx77.Multitool.Core"
+          },
+          {
+            "assembly": "Slfx77.Multitool.Media",
+            "physicalSourceDocuments": 47,
+            "virtualGeneratedDocuments": 0,
+            "receipt": "AudioPanelsGuiBuild2.pdb.Slfx77.Multitool.Media"
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI",
+            "physicalSourceDocuments": 84,
+            "virtualGeneratedDocuments": 26,
+            "receipt": "AudioPanelsGuiBuild2.pdb.Slfx77.Multitool.WinUI"
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI.Direct3D12",
+            "physicalSourceDocuments": 53,
+            "virtualGeneratedDocuments": 2,
+            "receipt": "AudioPanelsGuiBuild2.pdb.Slfx77.Multitool.WinUI.Direct3D12"
+          }
+        ],
+        "excludedMutableDirectories": [
+          {
+            "reason": "Runtime WebView2 user data, preserved in place. Not compiled code or distributed viewer assets.",
+            "bytesAtInventory": 11569210,
+            "filesAtInventory": 169,
+            "path": "AweMultitool.exe.WebView2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "AudioPanelsAwtBuild1",
+      "sourceCommit": "e70428ae1be623bf3b70f13998b452ad0549fdd2",
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "mode": "BuildAwt",
+      "exitCode": 0,
+      "launcherFailure": null,
+      "cleanBeforeAndAfter": true,
+      "startedUtc": "2026-09-14T10:12:21.6173143Z",
+      "finishedUtc": "2026-09-14T10:12:42.3257118Z",
+      "result": "AudioPanelsAwtBuild1.result",
+      "log": "AudioPanelsAwtBuild1.log",
+      "reportedWarnings": 25,
+      "reportedErrors": 0,
+      "sdkElapsed": "00:00:18.59"
+    },
+    {
+      "id": "AudioPanelsAwtTests1",
+      "sourceCommit": "e70428ae1be623bf3b70f13998b452ad0549fdd2",
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "mode": "TestAwt",
+      "exitCode": 0,
+      "launcherFailure": null,
+      "cleanBeforeAndAfter": true,
+      "startedUtc": "2026-09-14T10:13:38.1580210Z",
+      "finishedUtc": "2026-09-14T10:13:50.8385122Z",
+      "result": "AudioPanelsAwtTests1.result",
+      "log": "AudioPanelsAwtTests1.log",
+      "tests": {
+        "total": 796,
+        "failed": 0,
+        "succeeded": 605,
+        "skipped": 191,
+        "duration": "9s 969ms",
+        "scope": "Fresh portable default filtered suite at the recorded source/pin. 191 unexecuted corpus tests remain gaps; GUI files are excluded from this target.",
+        "portablePdbCorrespondence": "No separate portable PDB receipt provided for this run; GUI/Gallery correspondence is recorded separately."
+      }
+    },
+    {
+      "id": "ModelsToolbarGuiBuild1",
+      "sourceCommit": "76ea00b6af31f40b4618d2bcf81d4853cec2a534",
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "mode": "BuildGui",
+      "exitCode": 0,
+      "launcherFailure": null,
+      "cleanBeforeAndAfter": true,
+      "startedUtc": "2026-09-14T10:28:33.0292323Z",
+      "finishedUtc": "2026-09-14T10:29:21.0249803Z",
+      "result": "ModelsToolbarGuiBuild1.result",
+      "log": "ModelsToolbarGuiBuild1.log",
+      "reportedWarnings": 23,
+      "reportedErrors": 0,
+      "sdkElapsed": "00:00:45.84",
+      "payload": {
+        "receipt": "ModelsToolbarGuiBuild1.payload",
+        "fileCount": 641,
+        "bytes": 248915856,
+        "pdbReceipts": [
+          {
+            "assembly": "AweMultitool",
+            "physicalSourceDocuments": 332,
+            "virtualGeneratedDocuments": 52,
+            "receipt": "ModelsToolbarGuiBuild1.pdb.AweMultitool"
+          },
+          {
+            "assembly": "SharpGLTF.Core",
+            "physicalSourceDocuments": 118,
+            "virtualGeneratedDocuments": 0,
+            "receipt": "ModelsToolbarGuiBuild1.pdb.SharpGLTF.Core"
+          },
+          {
+            "assembly": "Slfx77.Multitool.Core",
+            "physicalSourceDocuments": 144,
+            "virtualGeneratedDocuments": 17,
+            "receipt": "ModelsToolbarGuiBuild1.pdb.Slfx77.Multitool.Core"
+          },
+          {
+            "assembly": "Slfx77.Multitool.Media",
+            "physicalSourceDocuments": 47,
+            "virtualGeneratedDocuments": 0,
+            "receipt": "ModelsToolbarGuiBuild1.pdb.Slfx77.Multitool.Media"
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI",
+            "physicalSourceDocuments": 84,
+            "virtualGeneratedDocuments": 26,
+            "receipt": "ModelsToolbarGuiBuild1.pdb.Slfx77.Multitool.WinUI"
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI.Direct3D12",
+            "physicalSourceDocuments": 53,
+            "virtualGeneratedDocuments": 2,
+            "receipt": "ModelsToolbarGuiBuild1.pdb.Slfx77.Multitool.WinUI.Direct3D12"
+          }
+        ],
+        "excludedMutableDirectories": [
+          {
+            "bytesAtInventory": 14130206,
+            "filesAtInventory": 195,
+            "path": "AweMultitool.exe.WebView2",
+            "reason": "Runtime WebView2 user data, preserved in place. Not compiled code or distributed viewer assets."
+          }
+        ]
+      },
+      "warningScope": "Incremental build emits 23 existing AWT warnings; Shared was not recompiled/reemitted. This is not remediation of the prior 25 Shared/upstream warnings."
+    }
+  ],
+  "runtimeAttempts": [
+    {
+      "id": "CollapsiblePanelProbe1",
+      "acceptance": "CollapsiblePanelProbe1.acceptance",
+      "sourceCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "startedUtc": "2026-09-14T10:08:13.9829804Z",
+      "finishedUtc": "2026-09-14T10:08:15.0589530Z",
+      "pid": 11544,
+      "failure": null,
+      "forcedCleanup": false,
+      "exitCode": 0,
+      "statusAfter": [],
+      "payloadReceipt": "CollapsiblePanelGalleryBuild2.payload",
+      "runtimeVerifiedFiles": 605,
+      "limitations": [
+        "Native automation invocation is not a physical pointer/keyboard-input test.",
+        "No assets, media playback, preferences, cross-window behavior or consumer parity are exercised.",
+        "Source and binary correspondence require the launcher's separate commit/PDB/hash receipt."
+      ],
+      "probeReport": "CollapsiblePanelProbe1.probe",
+      "cases": [
+        {
+          "name": "mounted-slots",
+          "passed": true,
+          "assertions": 9
+        },
+        {
+          "name": "pixel-native-buttons",
+          "passed": true,
+          "assertions": 8
+        },
+        {
+          "name": "star-auto-native-buttons",
+          "passed": true,
+          "assertions": 7
+        },
+        {
+          "name": "optional-splitter",
+          "passed": true,
+          "assertions": 5
+        },
+        {
+          "name": "original-splitter-visibility",
+          "passed": true,
+          "assertions": 4
+        },
+        {
+          "name": "focus-restoration",
+          "passed": true,
+          "assertions": 6
+        },
+        {
+          "name": "focus-fallback",
+          "passed": true,
+          "assertions": 5
+        },
+        {
+          "name": "center-focus-not-stolen",
+          "passed": true,
+          "assertions": 4
+        },
+        {
+          "name": "language-retains-collapsed-content",
+          "passed": true,
+          "assertions": 6
+        },
+        {
+          "name": "clamp-disposal",
+          "passed": true,
+          "assertions": 3
+        },
+        {
+          "name": "panel-disposal",
+          "passed": true,
+          "assertions": 5
+        }
+      ],
+      "assertions": 62,
+      "probeLifetime": {
+        "uiThread": true,
+        "completed": true,
+        "released": true,
+        "closed": true,
+        "passed": true
+      },
+      "harness": "CollapsiblePanelProbe1.harness",
+      "acceptanceScope": "PASS: actual native panel/probe properties, automation invocation and focus/lifetime checks; not physical input, media or consumer visual parity."
+    },
+    {
+      "id": "AudioPanelsGui1",
+      "acceptance": "AudioPanelsGui1.acceptance",
+      "sourceCommit": "e70428ae1be623bf3b70f13998b452ad0549fdd2",
+      "startedUtc": "2026-09-14T10:10:13.1717048Z",
+      "finishedUtc": "2026-09-14T10:10:27.5710716Z",
+      "pid": 37016,
+      "failure": "Timed out: exact Browser Expand caption",
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "close": {
+        "processId": 37016,
+        "hwnd": 30019282,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "cleanupFailures": [],
+      "sourceStatusAfter": [],
+      "payloadUnchanged": true,
+      "harness": "AudioPanelsGui1.harness",
+      "commonHelper": "AudioPanelsGui1.commonHelper",
+      "fixture": "AudioPanelsGui1.fixture",
+      "payloadReceipt": "AudioPanelsGuiBuild2.payload",
+      "runtimeVerifiedFiles": 641,
+      "captionObservations": [
+        {
+          "pseudo": false,
+          "actual": "Collapse Sounds",
+          "expected": "Collapse Sounds",
+          "panel": "Browser",
+          "action": "Collapse"
+        },
+        {
+          "pseudo": false,
+          "actual": "Collapse Details",
+          "expected": "Collapse Details",
+          "panel": "Inspector",
+          "action": "Collapse"
+        }
+      ],
+      "settingsPlayback": [],
+      "captureGroups": [
+        {
+          "sha256": "92fb50b49170207e750026a3092622fee5c5a452cfe84acda5e023fa7c3cc433",
+          "bytes": 4616,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AudioPanelsGui1/audio-both-collapsed-playing.png",
+            "TestOutput/awt-post-gui-20260914/AudioPanelsGui1/audio-expanded-playing.png",
+            "TestOutput/awt-post-gui-20260914/AudioPanelsGui1/audio-restored-playing.png",
+            "TestOutput/awt-post-gui-20260914/AudioPanelsGui1/failure.png"
+          ]
+        }
+      ],
+      "visualAcceptance": "FAILED: recorded client captures are black; no successful layout/renderer visual evidence in this attempt.",
+      "failure-peers.json": "AudioPanelsGui1.failure-peers.json",
+      "acceptanceScope": "FAILED: six panel transitions and advancing clock observed, then wrong harness pseudo-caption oracle timed out. Failed visual captures are not accepted.",
+      "failureDiagnosis": "Harness expanded the format before inserting the translated title. Shared StringCatalog.Format expands after insertion; actual [Expand [Sounds~~~~]~~~~~~] is consistent with the shipped formatter. Harness-only correction in v2; no production change for this failure.",
+      "panelBehavior": {
+        "transitions": 6,
+        "allReportedFocusRestored": true,
+        "focusTargets": [
+          "Audio.BrowserPanel.Expand",
+          "Audio.InspectorPanel.Expand",
+          "Browser.Search",
+          "ExportSelectedButton"
+        ],
+        "expandedPixelWidths": [
+          358,
+          314
+        ],
+        "clockAdvancedTransitions": 6,
+        "details": "Exact states, clocks and retained native identities remain in the acceptance receipt."
+      }
+    },
+    {
+      "id": "AudioPanelsGui2",
+      "acceptance": "AudioPanelsGui2.acceptance",
+      "sourceCommit": "e70428ae1be623bf3b70f13998b452ad0549fdd2",
+      "startedUtc": "2026-09-14T10:14:23.2933797Z",
+      "finishedUtc": "2026-09-14T10:14:32.5517540Z",
+      "pid": 5592,
+      "failure": null,
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "close": {
+        "processId": 5592,
+        "hwnd": 10487830,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "cleanupFailures": [],
+      "sourceStatusAfter": [],
+      "payloadUnchanged": true,
+      "harness": "AudioPanelsGui2.harness",
+      "commonHelper": "AudioPanelsGui1.commonHelper",
+      "captureHelper": "AudioPanelsGui2.captureHelper",
+      "fixture": "AudioPanelsGui1.fixture",
+      "payloadReceipt": "AudioPanelsGuiBuild2.payload",
+      "runtimeVerifiedFiles": 641,
+      "captionObservations": [
+        {
+          "pseudo": false,
+          "actual": "Collapse Sounds",
+          "expected": "Collapse Sounds",
+          "panel": "Browser",
+          "action": "Collapse"
+        },
+        {
+          "pseudo": false,
+          "actual": "Collapse Details",
+          "expected": "Collapse Details",
+          "panel": "Inspector",
+          "action": "Collapse"
+        },
+        {
+          "pseudo": true,
+          "actual": "[Expand [Sounds~~~~]~~~~~~]",
+          "expected": "[Expand [Sounds~~~~]~~~~~~]",
+          "panel": "Browser",
+          "action": "Expand"
+        },
+        {
+          "pseudo": true,
+          "actual": "[Expand [Details~~~~]~~~~~~]",
+          "expected": "[Expand [Details~~~~]~~~~~~]",
+          "panel": "Inspector",
+          "action": "Expand"
+        },
+        {
+          "pseudo": true,
+          "actual": "[Collapse [Sounds~~~~]~~~~~~~]",
+          "expected": "[Collapse [Sounds~~~~]~~~~~~~]",
+          "panel": "Browser",
+          "action": "Collapse"
+        },
+        {
+          "pseudo": true,
+          "actual": "[Collapse [Details~~~~]~~~~~~~]",
+          "expected": "[Collapse [Details~~~~]~~~~~~~]",
+          "panel": "Inspector",
+          "action": "Collapse"
+        }
+      ],
+      "settingsPlayback": [
+        {
+          "retainedCollapsedCommands": true,
+          "caption": "0:00 / 1:00",
+          "playName": "Play",
+          "position": 0
+        }
+      ],
+      "captureGroups": [
+        {
+          "sha256": "92fb50b49170207e750026a3092622fee5c5a452cfe84acda5e023fa7c3cc433",
+          "bytes": 4616,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AudioPanelsGui2/audio-both-collapsed-playing.png",
+            "TestOutput/awt-post-gui-20260914/AudioPanelsGui2/audio-collapsed-pseudo-stopped.png",
+            "TestOutput/awt-post-gui-20260914/AudioPanelsGui2/audio-expanded-playing.png",
+            "TestOutput/awt-post-gui-20260914/AudioPanelsGui2/audio-expanded-pseudo-stopped.png",
+            "TestOutput/awt-post-gui-20260914/AudioPanelsGui2/audio-restored-playing.png"
+          ]
+        }
+      ],
+      "visualAcceptance": "FAILED: recorded client captures are black; no successful layout/renderer visual evidence in this attempt.",
+      "acceptanceScope": "UIA/lifecycle PASS only: eight panel transitions, retained source/query/native peers, focus and pixel widths, advancing playback before Settings and stop/reset after departure; exact pseudo captions passed. Visual acceptance remains outstanding. Later AudioPanelsGui3 supplies successful visual evidence; this attempt's captures remain unusable.",
+      "panelBehavior": {
+        "transitions": 8,
+        "allReportedFocusRestored": true,
+        "focusTargets": [
+          "Audio.BrowserPanel.Expand",
+          "Audio.InspectorPanel.Expand",
+          "Browser.Search",
+          "ExportSelectedButton"
+        ],
+        "expandedPixelWidths": [
+          358,
+          314
+        ],
+        "clockAdvancedTransitions": 6,
+        "details": "Exact states, clocks and retained native identities remain in the acceptance receipt."
+      }
+    },
+    {
+      "id": "AnimationCaptionsGui1",
+      "acceptance": "AnimationCaptionsGui1.acceptance",
+      "sourceCommit": "e70428ae1be623bf3b70f13998b452ad0549fdd2",
+      "startedUtc": "2026-09-14T10:18:13.7889745Z",
+      "finishedUtc": "2026-09-14T10:18:29.3784220Z",
+      "pid": 46292,
+      "failure": "Timed out: visible owned peer AnimationCombo",
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "close": {
+        "processId": 46292,
+        "hwnd": 11667412,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "cleanupFailures": [],
+      "sourceStatusAfter": [],
+      "payloadUnchanged": true,
+      "harness": "AnimationCaptionsGui1.harness",
+      "commonHelper": "AudioPanelsGui1.commonHelper",
+      "captureHelper": "AudioPanelsGui2.captureHelper",
+      "fixture": "AnimationCaptionsGui1.fixture",
+      "catalog": "AnimationCaptionsGui1.catalog",
+      "payloadReceipt": "AudioPanelsGuiBuild2.payload",
+      "runtimeVerifiedFiles": 641,
+      "visualAcceptance": "FAILED: recorded client captures are black; no successful layout/renderer visual evidence in this attempt.",
+      "failure-peers.json": "AnimationCaptionsGui1.failure-peers.json",
+      "trace.jsonl": "AnimationCaptionsGui1.trace.jsonl",
+      "acceptanceScope": "FAILED before animation-caption assertions: direct Granny1 input was selected, but AnimationCombo never became a visible owned peer within the bound. No caption/Granny fidelity acceptance.",
+      "captureSummary": {
+        "count": 3,
+        "hashesVerifiedInAggregation": true,
+        "details": "Capture paths and hashes remain in the hashed runtime acceptance receipt; these failed attempts do not establish visual/caption acceptance."
+      },
+      "privateFixtureReference": "AnimationCaptionsGui5"
+    },
+    {
+      "sourceCommit": "e70428ae1be623bf3b70f13998b452ad0549fdd2",
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "pid": 9012,
+      "startedUtc": "2026-09-14T10:21:59.5987519Z",
+      "finishedUtc": "2026-09-14T10:22:05.6316181Z",
+      "failure": null,
+      "close": {
+        "processId": 9012,
+        "hwnd": 9242046,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "cleanupFailures": [],
+      "sourceStatusAfter": [],
+      "payloadUnchanged": true,
+      "preferencesRestored": true,
+      "id": "AudioVisualDiagnostic1",
+      "acceptance": "AudioVisualDiagnostic1.acceptance",
+      "acceptanceScope": "Diagnostic only: captures stayed black before playback, in Settings before/after resize, and in light theme and Audio light. No visual pass or rendering/capture root-cause attribution.",
+      "harness": "AudioVisualDiagnostic1.harness",
+      "commonHelper": "AudioPanelsGui1.commonHelper",
+      "captureHelper": "AudioPanelsGui2.captureHelper",
+      "payloadReceipt": "AudioPanelsGuiBuild2.payload",
+      "fixture": "AudioPanelsGui1.fixture",
+      "runtimeVerifiedFiles": 641,
+      "visualAcceptance": "FAILED",
+      "captures": [
+        {
+          "path": "TestOutput/awt-post-gui-20260914/AudioVisualDiagnostic1/audio-before-play.png",
+          "sha256": "92fb50b49170207e750026a3092622fee5c5a452cfe84acda5e023fa7c3cc433",
+          "size": [
+            1484,
+            932
+          ]
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/AudioVisualDiagnostic1/settings-before-resize.png",
+          "sha256": "92fb50b49170207e750026a3092622fee5c5a452cfe84acda5e023fa7c3cc433",
+          "size": [
+            1484,
+            932
+          ]
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/AudioVisualDiagnostic1/settings-after-resize.png",
+          "sha256": "9b2d8cc4ae0ba5f1d3221f4cf0ef3952d11279b6c61e19ba18607eff081583a7",
+          "size": [
+            1284,
+            842
+          ]
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/AudioVisualDiagnostic1/settings-light-theme.png",
+          "sha256": "254d0e283175c4fa7fbb85669e2ca2868a53748f2134c322e1f191685c2003c2",
+          "size": [
+            1284,
+            842
+          ]
+        },
+        {
+          "path": "TestOutput/awt-post-gui-20260914/AudioVisualDiagnostic1/audio-before-play-light.png",
+          "sha256": "254d0e283175c4fa7fbb85669e2ca2868a53748f2134c322e1f191685c2003c2",
+          "size": [
+            1284,
+            842
+          ]
+        }
+      ]
+    },
+    {
+      "sourceCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "pid": 54816,
+      "startedUtc": "2026-09-14T10:31:47.0674180Z",
+      "finishedUtc": "2026-09-14T10:31:56.0932654Z",
+      "failure": null,
+      "close": {
+        "processId": 54816,
+        "hwnd": 10749974,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "cleanupFailures": [],
+      "sourceStatusAfter": [],
+      "payloadUnchanged": true,
+      "forcedCleanup": false,
+      "pointerRestoration": "skipped: foreground, cursor or input tick changed",
+      "gallerySessionId": 1,
+      "id": "GalleryVisualDiagnostic1",
+      "acceptance": "GalleryVisualDiagnostic1.acceptance",
+      "preferencesRestored": true,
+      "acceptanceScope": "Diagnostic correlation only: same source, built payload and HWND changed from a black client to visible native gallery UI after one guarded synthetic pointer move reset session idle time. Does not establish the precise monitor/compositor/capture cause or a production repair.",
+      "harness": "GalleryVisualDiagnostic1.harness",
+      "commonHelper": "AudioPanelsGui1.commonHelper",
+      "captureHelper": "AudioPanelsGui2.captureHelper",
+      "payloadReceipt": "CollapsiblePanelGalleryBuild2.payload",
+      "runtimeVerifiedFiles": 605,
+      "visualReview": "Root and independent aggregation reviewer inspected before-pointer.png (black client) and after-pointer.png (visible navigation, native player, image/checkerboard and controls).",
+      "captures": [
+        {
+          "stage": "before-pointer",
+          "receipt": "GalleryVisualDiagnostic1.before-pointer"
+        },
+        {
+          "stage": "after-pointer",
+          "receipt": "GalleryVisualDiagnostic1.after-pointer"
+        }
+      ],
+      "inputObservation": {
+        "idleMillisecondsBeforePointer": 3332890,
+        "idleMillisecondsAfterPointer": 562,
+        "sessionId": 1,
+        "remoteSession": false,
+        "powerOrDriverChanges": "None performed by this diagnostic."
+      },
+      "limitations": [
+        "Normal no-args gallery includes its existing WindowChrome/backdrop and generated native media; no playback is requested.",
+        "A guarded synthetic pointer move tests presentation/input correlation, not its cause or a repair.",
+        "GetLastInputInfo describes this interactive session; ticks wrap at 32 bits and are not system-wide user activity.",
+        "No source/native-media fidelity, panel acceptance, power policy, driver change or cross-session claim.",
+        "Pointer restoration requires unchanged destination, input tick and foreground; a concurrent user action suppresses restoration.",
+        "Normal gallery has its existing Closed-based cleanup. A zero exit is recorded separately from visible-pixel review."
+      ]
+    },
+    {
+      "id": "AudioPanelsGui3",
+      "acceptance": "AudioPanelsGui3.acceptance",
+      "sourceCommit": "76ea00b6af31f40b4618d2bcf81d4853cec2a534",
+      "startedUtc": "2026-09-14T10:32:26.0584525Z",
+      "finishedUtc": "2026-09-14T10:32:37.3436301Z",
+      "pid": 52092,
+      "failure": null,
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "close": {
+        "processId": 52092,
+        "hwnd": 14027452,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "cleanupFailures": [],
+      "sourceStatusAfter": [],
+      "payloadUnchanged": true,
+      "harness": "AudioPanelsGui2.harness",
+      "commonHelper": "AudioPanelsGui1.commonHelper",
+      "captureHelper": "AudioPanelsGui2.captureHelper",
+      "fixture": "AudioPanelsGui1.fixture",
+      "payloadReceipt": "ModelsToolbarGuiBuild1.payload",
+      "runtimeVerifiedFiles": 641,
+      "captionObservations": [
+        {
+          "pseudo": false,
+          "actual": "Collapse Sounds",
+          "expected": "Collapse Sounds",
+          "panel": "Browser",
+          "action": "Collapse"
+        },
+        {
+          "pseudo": false,
+          "actual": "Collapse Details",
+          "expected": "Collapse Details",
+          "panel": "Inspector",
+          "action": "Collapse"
+        },
+        {
+          "pseudo": true,
+          "actual": "[Expand [Sounds~~~~]~~~~~~]",
+          "expected": "[Expand [Sounds~~~~]~~~~~~]",
+          "panel": "Browser",
+          "action": "Expand"
+        },
+        {
+          "pseudo": true,
+          "actual": "[Expand [Details~~~~]~~~~~~]",
+          "expected": "[Expand [Details~~~~]~~~~~~]",
+          "panel": "Inspector",
+          "action": "Expand"
+        },
+        {
+          "pseudo": true,
+          "actual": "[Collapse [Sounds~~~~]~~~~~~~]",
+          "expected": "[Collapse [Sounds~~~~]~~~~~~~]",
+          "panel": "Browser",
+          "action": "Collapse"
+        },
+        {
+          "pseudo": true,
+          "actual": "[Collapse [Details~~~~]~~~~~~~]",
+          "expected": "[Collapse [Details~~~~]~~~~~~~]",
+          "panel": "Inspector",
+          "action": "Collapse"
+        }
+      ],
+      "settingsPlayback": [
+        {
+          "retainedCollapsedCommands": true,
+          "playName": "Play",
+          "caption": "0:00 / 1:00",
+          "position": 0
+        }
+      ],
+      "captureGroups": [
+        {
+          "sha256": "8f37118797884b651b13fdca7ca938e30cc4799a96d8a952ae15a3c1676ad25b",
+          "bytes": 98780,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AudioPanelsGui3/audio-both-collapsed-playing.png"
+          ]
+        },
+        {
+          "sha256": "0264c6643b8ab1e8cd1cc7af2d0d27ee6f96dfd6961b981f0a26989c4c85db95",
+          "bytes": 104182,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AudioPanelsGui3/audio-collapsed-pseudo-stopped.png"
+          ]
+        },
+        {
+          "sha256": "1a63ab920f0c3cb959b4d60c3a5f9b3921fdcfc752b56dc13efdcdea7151eecb",
+          "bytes": 121048,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AudioPanelsGui3/audio-expanded-playing.png"
+          ]
+        },
+        {
+          "sha256": "9daf4a901926c7139887a450cf891bc6b10daac53a190f9b3c3bfbbe9a8cea61",
+          "bytes": 131714,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AudioPanelsGui3/audio-expanded-pseudo-stopped.png"
+          ]
+        },
+        {
+          "sha256": "027b394ab6517313600c8ea0eae8dd074966b2ea3399ec108ffd891baf17b9fc",
+          "bytes": 121074,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AudioPanelsGui3/audio-restored-playing.png"
+          ]
+        }
+      ],
+      "visualAcceptance": "PASS: root and independent aggregation reviewer inspected expanded, both-collapsed and pseudo-expanded captures; five actual captures show native application UI at the recorded final source/payload.",
+      "panelBehavior": {
+        "transitions": 8,
+        "allReportedFocusRestored": true,
+        "focusTargets": [
+          "Audio.BrowserPanel.Expand",
+          "Audio.InspectorPanel.Expand",
+          "Browser.Search",
+          "ExportSelectedButton"
+        ],
+        "expandedPixelWidths": [
+          358,
+          314
+        ],
+        "clockAdvancedTransitions": 6,
+        "details": "Exact states, clocks and retained native identities remain in the acceptance receipt."
+      },
+      "acceptanceScope": "PASS scoped AWT Audio native panels: eight transitions, focus/restored widths, retained native controls/source/query and available toggles, advancing playback before Settings, stopped/reset playback after departure, and exact pseudo captions."
+    },
+    {
+      "id": "AnimationCaptionsGui2",
+      "acceptance": "AnimationCaptionsGui2.acceptance",
+      "sourceCommit": "76ea00b6af31f40b4618d2bcf81d4853cec2a534",
+      "startedUtc": "2026-09-14T10:32:59.6386013Z",
+      "finishedUtc": "2026-09-14T10:33:16.3896758Z",
+      "pid": 51968,
+      "failure": "Timed out: visible owned peer DetailsPanelItem",
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "close": {
+        "processId": 51968,
+        "hwnd": 7017470,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "cleanupFailures": [],
+      "sourceStatusAfter": [],
+      "payloadUnchanged": true,
+      "harness": "AnimationCaptionsGui2.harness",
+      "commonHelper": "AudioPanelsGui1.commonHelper",
+      "captureHelper": "AudioPanelsGui2.captureHelper",
+      "fixture": "AnimationCaptionsGui1.fixture",
+      "catalog": "AnimationCaptionsGui1.catalog",
+      "payloadReceipt": "ModelsToolbarGuiBuild1.payload",
+      "runtimeVerifiedFiles": 641,
+      "visualAcceptance": "Layout visible: root inspected normal native application visuals; toolbar within pane and inspector visible. Does not establish caption behavior or renderer fidelity.",
+      "failure-peers.json": "AnimationCaptionsGui2.failure-peers.json",
+      "trace.jsonl": "AnimationCaptionsGui2.trace.jsonl",
+      "acceptanceScope": "FAILED: inspector geometry observed in bounds, but native DetailsPanelItem automation lookup failed after the WebView loaded. No animation-caption pass or proven production failure inferred.",
+      "captureSummary": {
+        "count": 3,
+        "hashesVerifiedInAggregation": true,
+        "details": "Capture paths and hashes remain in the hashed runtime acceptance receipt; these failed attempts do not establish visual/caption acceptance."
+      },
+      "privateFixtureReference": "AnimationCaptionsGui5"
+    },
+    {
+      "id": "AnimationCaptionsGui3",
+      "acceptance": "AnimationCaptionsGui3.acceptance",
+      "sourceCommit": "76ea00b6af31f40b4618d2bcf81d4853cec2a534",
+      "startedUtc": "2026-09-14T10:35:46.2964471Z",
+      "finishedUtc": "2026-09-14T10:35:52.7735478Z",
+      "pid": 39204,
+      "failure": "Exception calling \"SetFocus\" with \"0\" argument(s): \"Target element cannot receive focus.\"",
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "close": {
+        "processId": 39204,
+        "hwnd": 13440084,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "cleanupFailures": [],
+      "sourceStatusAfter": [],
+      "payloadUnchanged": true,
+      "harness": "AnimationCaptionsGui3.harness",
+      "commonHelper": "AudioPanelsGui1.commonHelper",
+      "captureHelper": "AudioPanelsGui2.captureHelper",
+      "fixture": "AnimationCaptionsGui1.fixture",
+      "catalog": "AnimationCaptionsGui1.catalog",
+      "payloadReceipt": "ModelsToolbarGuiBuild1.payload",
+      "runtimeVerifiedFiles": 641,
+      "visualAcceptance": "Diagnostic captures only; no additional visual-caption acceptance.",
+      "failure-peers.json": "AnimationCaptionsGui3.failure-peers.json",
+      "trace.jsonl": "AnimationCaptionsGui3.trace.jsonl",
+      "acceptanceScope": "FAILED: harness requested focus on a nonfocusable ModelList; no caption assertions passed.",
+      "captureSummary": {
+        "count": 3,
+        "hashesVerifiedInAggregation": true,
+        "details": "Capture paths and hashes remain in the hashed runtime acceptance receipt; these failed attempts do not establish visual/caption acceptance."
+      },
+      "privateFixtureReference": "AnimationCaptionsGui5"
+    },
+    {
+      "id": "AnimationCaptionsGui4",
+      "acceptance": "AnimationCaptionsGui4.acceptance",
+      "sourceCommit": "76ea00b6af31f40b4618d2bcf81d4853cec2a534",
+      "startedUtc": "2026-09-14T10:36:28.8251878Z",
+      "finishedUtc": "2026-09-14T10:36:45.5312970Z",
+      "pid": 57184,
+      "failure": "Timed out: visible owned peer DetailsPanelItem",
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "close": {
+        "processId": 57184,
+        "hwnd": 19073766,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "cleanupFailures": [],
+      "sourceStatusAfter": [],
+      "payloadUnchanged": true,
+      "harness": "AnimationCaptionsGui4.harness",
+      "commonHelper": "AudioPanelsGui1.commonHelper",
+      "captureHelper": "AudioPanelsGui2.captureHelper",
+      "fixture": "AnimationCaptionsGui1.fixture",
+      "catalog": "AnimationCaptionsGui1.catalog",
+      "payloadReceipt": "ModelsToolbarGuiBuild1.payload",
+      "runtimeVerifiedFiles": 641,
+      "visualAcceptance": "Diagnostic captures only; no additional visual-caption acceptance.",
+      "failure-peers.json": "AnimationCaptionsGui4.failure-peers.json",
+      "trace.jsonl": "AnimationCaptionsGui4.trace.jsonl",
+      "acceptanceScope": "FAILED: focusing the native FilterBox succeeded, but fresh window automation enumeration still did not find DetailsPanelItem. No caption assertions passed.",
+      "captureSummary": {
+        "count": 3,
+        "hashesVerifiedInAggregation": true,
+        "details": "Capture paths and hashes remain in the hashed runtime acceptance receipt; these failed attempts do not establish visual/caption acceptance."
+      },
+      "privateFixtureReference": "AnimationCaptionsGui5"
+    },
+    {
+      "id": "AnimationCaptionsGui5",
+      "acceptance": "AnimationCaptionsGui5.acceptance",
+      "sourceCommit": "76ea00b6af31f40b4618d2bcf81d4853cec2a534",
+      "startedUtc": "2026-09-14T10:41:07.7255207Z",
+      "finishedUtc": "2026-09-14T10:41:20.6815829Z",
+      "pid": 33264,
+      "failure": null,
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "close": {
+        "processId": 33264,
+        "hwnd": 9311082,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "cleanupFailures": [],
+      "sourceStatusAfter": [],
+      "payloadUnchanged": true,
+      "harness": "AnimationCaptionsGui5.harness",
+      "commonHelper": "AudioPanelsGui1.commonHelper",
+      "captureHelper": "AudioPanelsGui2.captureHelper",
+      "fixture": "AnimationCaptionsGui1.fixture",
+      "catalog": "AnimationCaptionsGui1.catalog",
+      "payloadReceipt": "ModelsToolbarGuiBuild1.payload",
+      "runtimeVerifiedFiles": 641,
+      "privateFixture": {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\The Adventures of Jimmy Neutron vs Jimmy Negatron (2002-8-28, PC - Final)\\DATA1\\grn\\jimmyscratch.grn",
+        "bytes": 128956,
+        "sha256": "B94F2F5B0E01179449548B028117DEB7FF7E2277D40F79BA57C94C193C5570F3",
+        "copied": false
+      },
+      "captureGroups": [
+        {
+          "sha256": "4f604056708ecbe933cd0e06dde4bd4f79e12bea66d9ae80c94add1fbcd953b7",
+          "bytes": 204933,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui5/animation-options-English.png"
+          ]
+        },
+        {
+          "sha256": "f1c681fe4672c6e39f37779c13d87019d82eef95dbf52db0543628f971d0c180",
+          "bytes": 219301,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui5/animation-options-pseudo.png"
+          ]
+        },
+        {
+          "sha256": "313cdf85458accb1581f89bff2809503a2e9c9be2bacee5e8f9678c76e019826",
+          "bytes": 192983,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui5/bind-pose-first-load-closed.png"
+          ]
+        },
+        {
+          "sha256": "b912545fa38accb5b4526be2203586ee31a66876a2f5b8c79a94db6ba81b4d59",
+          "bytes": 116552,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui5/direct-model.png"
+          ]
+        },
+        {
+          "sha256": "f0ec8f04a577a05effbc1a4bc31b9131920c27c725ca5ea8eaef2c9d1b7c5560",
+          "bytes": 194029,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui5/own-animation-English-closed.png"
+          ]
+        },
+        {
+          "sha256": "df061fd252c02ef435c00c9b57922d04eff6b353e41bacefa32a6cc7d148f5a6",
+          "bytes": 204968,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui5/own-animation-pseudo-closed.png"
+          ]
+        },
+        {
+          "sha256": "cccbe9b3270b94b44030571ee8732e1e92c3cf08e8ddb507a7765e8b0bec9ac2",
+          "bytes": 104831,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui5/startup.png"
+          ]
+        }
+      ],
+      "visualAcceptance": "PASS for native option captions: root and independent aggregation reviewer inspected pseudo closed/open captures; Bind pose and Own animation are visible and selected state is retained. Legacy camera toolbar clips under expanded pseudo text, an outstanding layout gap.",
+      "trace.jsonl": "AnimationCaptionsGui5.trace.jsonl",
+      "captionChecks": [
+        {
+          "stage": "bind-pose-before-first-open",
+          "index": 0,
+          "id": "Models.Animation.Option.0",
+          "name": "Bind pose",
+          "expected": "Bind pose",
+          "pseudo": false,
+          "menuState": "Collapsed"
+        },
+        {
+          "stage": "own-selected-English-closed",
+          "index": 1,
+          "id": "Models.Animation.Option.1",
+          "name": "Own animation",
+          "expected": "Own animation",
+          "pseudo": false,
+          "menuState": "Collapsed"
+        },
+        {
+          "stage": "own-selected-pseudo-before-menu-open",
+          "index": 1,
+          "id": "Models.Animation.Option.1",
+          "name": "[Own animation~~~~]",
+          "expected": "[Own animation~~~~]",
+          "pseudo": true,
+          "menuState": "Collapsed"
+        },
+        {
+          "stage": "pseudo-menu-closed",
+          "index": 1,
+          "id": "Models.Animation.Option.1",
+          "name": "[Own animation~~~~]",
+          "expected": "[Own animation~~~~]",
+          "pseudo": true,
+          "menuState": "Collapsed"
+        }
+      ],
+      "retentionChecks": {
+        "sameComboAcrossFourChecks": true,
+        "retainedModelSelectionObservations": 3,
+        "sameModelRow": true,
+        "selectedAnimationIndexes": [
+          1,
+          1,
+          1
+        ],
+        "retainedOptionBeforePseudoMenuObservations": 2
+      },
+      "nativeRetrieval": {
+        "rawSearchCount": 19,
+        "allCompleteUniqueMatches": true,
+        "maximumVisitedNodes": 103,
+        "maximumElapsedMilliseconds": 206,
+        "ordinaryFindAllRetrievals": 41,
+        "scope": "Bounded exact-ID RawViewWalker search excludes WebView and foreign-process branches while retaining native sibling links. Incomplete or ambiguous search is not accepted."
+      },
+      "acceptanceScope": "PASS scoped Granny1 native captions: first-open bind pose, own-animation selection, closed/open English and pseudo captions, retained combo/options/model selection. Existing specialized WebView preview retained; no Granny geometry/animation/material or native-renderer parity claim."
+    },
+    {
+      "id": "AudioPanelsPhysical1",
+      "acceptance": "AudioPanelsPhysical1.acceptance",
+      "sourceCommit": "76ea00b6af31f40b4618d2bcf81d4853cec2a534",
+      "startedUtc": "2026-09-14T10:42:31.2547890Z",
+      "finishedUtc": "2026-09-14T10:42:37.0993965Z",
+      "pid": 57656,
+      "failure": "Exact native splitter is not the hit-tested pointer target.",
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "close": {
+        "processId": 57656,
+        "hwnd": 1905572,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "cleanupFailures": [],
+      "sourceStatusAfter": [],
+      "payloadUnchanged": true,
+      "harness": "AudioPanelsPhysical1.harness",
+      "commonHelper": "AudioPanelsGui1.commonHelper",
+      "captureHelper": "AudioPanelsGui2.captureHelper",
+      "fixture": "AudioPanelsGui1.fixture",
+      "payloadReceipt": "ModelsToolbarGuiBuild1.payload",
+      "runtimeVerifiedFiles": 641,
+      "visualAcceptance": "Diagnostic captures only; this failed attempt does not complete physical/restart acceptance.",
+      "failure-peers.json": "AudioPanelsPhysical1.failure-peers.json",
+      "acceptanceScope": "FAILED: harness required the splitter itself to equal the hit-tested native automation peer; the template child/ancestor relationship was not allowed.",
+      "captureSummary": {
+        "count": 2,
+        "hashesVerifiedInAggregation": true,
+        "details": "Capture paths and hashes remain in the hashed runtime acceptance receipt; these failed attempts do not establish visual/caption acceptance."
+      }
+    },
+    {
+      "id": "AudioPanelsPhysical2",
+      "acceptance": "AudioPanelsPhysical2.acceptance",
+      "sourceCommit": "76ea00b6af31f40b4618d2bcf81d4853cec2a534",
+      "startedUtc": "2026-09-14T10:43:55.3785017Z",
+      "finishedUtc": "2026-09-14T10:44:01.8744512Z",
+      "pid": 48448,
+      "failure": "Timed out: owned pointer arrives at exact splitter",
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "close": {
+        "processId": 48448,
+        "hwnd": 12978132,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "cleanupFailures": [],
+      "sourceStatusAfter": [],
+      "payloadUnchanged": true,
+      "harness": "AudioPanelsPhysical2.harness",
+      "commonHelper": "AudioPanelsGui1.commonHelper",
+      "captureHelper": "AudioPanelsGui2.captureHelper",
+      "fixture": "AudioPanelsGui1.fixture",
+      "payloadReceipt": "ModelsToolbarGuiBuild1.payload",
+      "runtimeVerifiedFiles": 641,
+      "visualAcceptance": "Diagnostic captures only; this failed attempt does not complete physical/restart acceptance.",
+      "failure-peers.json": "AudioPanelsPhysical2.failure-peers.json",
+      "acceptanceScope": "FAILED before button-down: helper DPI/pointer coordinate mismatch prevented arrival at the owned splitter.",
+      "captureSummary": {
+        "count": 2,
+        "hashesVerifiedInAggregation": true,
+        "details": "Capture paths and hashes remain in the hashed runtime acceptance receipt; these failed attempts do not establish visual/caption acceptance."
+      }
+    },
+    {
+      "id": "AudioPanelsPhysical3",
+      "acceptance": "AudioPanelsPhysical3.acceptance",
+      "sourceCommit": "76ea00b6af31f40b4618d2bcf81d4853cec2a534",
+      "startedUtc": "2026-09-14T10:44:59.2685943Z",
+      "finishedUtc": "2026-09-14T10:45:06.5320891Z",
+      "pid": 48804,
+      "failure": "Timed out: native splitter width follows actual drag",
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "close": {
+        "processId": 48804,
+        "hwnd": 31918484,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "cleanupFailures": [],
+      "sourceStatusAfter": [],
+      "payloadUnchanged": true,
+      "harness": "AudioPanelsPhysical3.harness",
+      "commonHelper": "AudioPanelsGui1.commonHelper",
+      "captureHelper": "AudioPanelsGui2.captureHelper",
+      "fixture": "AudioPanelsGui1.fixture",
+      "payloadReceipt": "ModelsToolbarGuiBuild1.payload",
+      "runtimeVerifiedFiles": 641,
+      "visualAcceptance": "Diagnostic captures only; this failed attempt does not complete physical/restart acceptance.",
+      "failure-peers.json": "AudioPanelsPhysical3.failure-peers.json",
+      "acceptanceScope": "FAILED: first-step exact-delta assertion waited before the native drag threshold could complete.",
+      "captureSummary": {
+        "count": 2,
+        "hashesVerifiedInAggregation": true,
+        "details": "Capture paths and hashes remain in the hashed runtime acceptance receipt; these failed attempts do not establish visual/caption acceptance."
+      }
+    },
+    {
+      "id": "AudioPanelsPhysical4",
+      "acceptance": "AudioPanelsPhysical4.acceptance",
+      "sourceCommit": "76ea00b6af31f40b4618d2bcf81d4853cec2a534",
+      "startedUtc": "2026-09-14T10:47:24.1470085Z",
+      "finishedUtc": "2026-09-14T10:47:33.0217144Z",
+      "pid": 37500,
+      "failure": "Timed out: final native splitter width matches physical drag",
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "close": {
+        "processId": 37500,
+        "hwnd": 13240276,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "cleanupFailures": [],
+      "sourceStatusAfter": [],
+      "payloadUnchanged": true,
+      "harness": "AudioPanelsPhysical4.harness",
+      "commonHelper": "AudioPanelsGui1.commonHelper",
+      "captureHelper": "AudioPanelsGui2.captureHelper",
+      "fixture": "AudioPanelsGui1.fixture",
+      "payloadReceipt": "ModelsToolbarGuiBuild1.payload",
+      "runtimeVerifiedFiles": 641,
+      "visualAcceptance": "Diagnostic captures only; this failed attempt does not complete physical/restart acceptance.",
+      "failure-peers.json": "AudioPanelsPhysical4.failure-peers.json",
+      "acceptanceScope": "FAILED: actual 36-pixel resize after a 40-pixel pointer move fell outside the harness's fixed 40 ± 3 expectation.",
+      "captureSummary": {
+        "count": 2,
+        "hashesVerifiedInAggregation": true,
+        "details": "Capture paths and hashes remain in the hashed runtime acceptance receipt; these failed attempts do not establish visual/caption acceptance."
+      }
+    },
+    {
+      "id": "AudioPanelsPhysical5",
+      "acceptance": "AudioPanelsPhysical5.acceptance",
+      "sourceCommit": "76ea00b6af31f40b4618d2bcf81d4853cec2a534",
+      "startedUtc": "2026-09-14T10:48:54.8998835Z",
+      "finishedUtc": "2026-09-14T10:49:07.4900330Z",
+      "pid": 43220,
+      "failure": null,
+      "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+      "close": {
+        "processId": 43220,
+        "hwnd": 30146708,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "cleanupFailures": [],
+      "sourceStatusAfter": [],
+      "payloadUnchanged": true,
+      "harness": "AudioPanelsPhysical5.harness",
+      "commonHelper": "AudioPanelsGui1.commonHelper",
+      "captureHelper": "AudioPanelsGui2.captureHelper",
+      "fixture": "AudioPanelsGui1.fixture",
+      "payloadReceipt": "ModelsToolbarGuiBuild1.payload",
+      "runtimeVerifiedFiles": 641,
+      "captureGroups": [
+        {
+          "sha256": "068d65d750b5d297b0b607f0a04d6273097b7493d34fcceda89991ebce0d0cb9",
+          "bytes": 121048,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AudioPanelsPhysical5/first-default-playing.png"
+          ]
+        },
+        {
+          "sha256": "0e28a36e130b2593218800b01afce7d7a958fbd28f45b4c8a1202fd52d7f2c6f",
+          "bytes": 99295,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AudioPanelsPhysical5/first-resized-both-collapsed-playing.png"
+          ]
+        },
+        {
+          "sha256": "add8fbaf5a4a19d6efe420806b6cc636c0ace91a233d3106ab1b0e58ed53b605",
+          "bytes": 98984,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AudioPanelsPhysical5/first-resized-collapsed-stopped.png"
+          ]
+        },
+        {
+          "sha256": "09545a361747989384cbbfcbe7fa785648af319d0309ad9778d2266b47f562f2",
+          "bytes": 121250,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AudioPanelsPhysical5/first-resized-playing.png"
+          ]
+        },
+        {
+          "sha256": "8ecd6dc93ba35d79220bdaf8619403d8ced309eec8d3009fe109cbfe648c6d56",
+          "bytes": 121566,
+          "paths": [
+            "TestOutput/awt-post-gui-20260914/AudioPanelsPhysical5/restart-default-expanded-playing.png"
+          ]
+        }
+      ],
+      "visualAcceptance": "PASS: root inspected resized and restart captures; all five captures show normal native application UI.",
+      "firstClose": {
+        "processId": 6784,
+        "hwnd": 13964352,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "physicalRestartChecksCompleted": true,
+      "physicalChecks": {
+        "browserWidthBefore": 358,
+        "browserWidthAfter": 322,
+        "requestedPointerPixels": -40,
+        "dpi": 96,
+        "measuredSystemDragThresholdPixels": 4,
+        "allowedInitialThresholdPixels": 6,
+        "stepWidths": [
+          352,
+          342,
+          332,
+          322
+        ],
+        "postFirstStepDeltaPixels": 10,
+        "minimumRequiredWidthChangeDip": 20,
+        "SpaceTransitions": 6,
+        "allTransitionFocusChecksPassed": true,
+        "nativeClockAdvanceChecks": 9,
+        "restartWidths": {
+          "browser": 358,
+          "inspector": 314
+        },
+        "restartWindowAndDpiUnchanged": true,
+        "bothRestartPanelsExpanded": true,
+        "preferencesComparisonStages": 4,
+        "preferencesUnchangedAfterLanguageSetupAcrossCloseAndRestart": true,
+        "preferencesRestoredBetweenLaunches": false,
+        "originalPreferencesRestoredAtFinalCleanup": true,
+        "initialGestureInterpretation": "The harness used observed SM_CXDRAG=4 plus 2 pixels as a bounded first-gesture allowance and checked each of the final three increments exactly. Toolkit Sizers 8.2.251219 deducts an initial gesture threshold; equivalence to SM_CXDRAG is not established. The observed 36-pixel resize is accepted within this run's explicit bound, not as a universal formula."
+      },
+      "acceptanceScope": "PASS: measured system drag threshold informs first-step tolerance; subsequent steps each move 10 pixels, final browser resize is 358 → 322, six Space transitions preserve focus/playback, and a second untouched-preference launch restores default expanded widths 358/314."
+    }
+  ],
+  "quality": {
+    "audioGuiWarningBaseline": {
+      "previousBuild": "WindowLocalizationGuiBuild1",
+      "previousWarnings": 48,
+      "firstBuildWarnings": 53,
+      "finalBuildWarnings": 48,
+      "firstDelta": [
+        "Four CS1587 emissions for new CollapsiblePanel.xaml.cs(133,9) local-function XML documentation; emitted twice in each of two WinUI compilation passes.",
+        "One extra emission of existing ThumbnailLoader.cs(47,9) CA2012 during the second WinUI pass. Same source Git blob 397a1cebd6d2552514d07dc741744510e5361c53 at Shared448d822 and f1b69c5."
+      ],
+      "correction": "The formatter became an equivalent Func<IStringCatalog,string> lambda with a normal implementation comment; no behavior change. Final 48-warning multiset matches baseline exactly, ignoring source-line shifts.",
+      "finalOwners": {
+        "ownedAwt": 23,
+        "ownedShared": 8,
+        "upstreamSharpGltf": 17
+      }
+    },
+    "galleryBuildFailure": {
+      "commit": "c07479d0f239c5ecfe02626d72d22d1b83f2b639",
+      "diagnostic": "CS0103: GridResizeDirection does not exist in the current context at CollapsiblePanelProbeWindow.cs(35,84).",
+      "reportedWarnings": 26,
+      "reportedErrors": 1,
+      "correction": "Probe uses the actual toolkit enum and native Group-peer checks were added; final native runtime is bound separately."
+    },
+    "galleryFinalWarningBaseline": {
+      "previousBuild": "DeferredLocalizationGalleryBuild2",
+      "reportedWarnings": 30,
+      "sameWarningMultiset": true,
+      "owners": {
+        "ownedGallery": 5,
+        "ownedShared": 8,
+        "upstreamSharpGltf": 17
+      }
+    },
+    "portableWarningBaseline": {
+      "previousBuild": "WindowLocalizationAwtBuild1",
+      "reportedWarnings": 25,
+      "sameWarningMultiset": true
+    },
+    "qualityGate": "Existing actionable owned warnings remain open. Only the exact documented 17 imported SharpGLTF warnings retain their scoped upstream exception; no zero-diagnostic or complete callable-census claim.",
+    "toolbarWarningScope": "Incremental build emits 23 existing AWT warnings; Shared was not recompiled/reemitted. This is not remediation of the prior 25 Shared/upstream warnings."
+  },
+  "reviewArtifacts": [
+    {
+      "id": "review.collapsible-panel-controller-review-20260914.json",
+      "receipt": "review.collapsible-panel-controller-review-20260914.json",
+      "scope": "Only existing Shared PanelCollapseController and PanelWidthClamp implementation/lifetime extension. Root owns CollapsiblePanel control, consumer adoption and native probe. No SDK, GUI, test or build execution performed for this source review.",
+      "accounting": {
+        "files": 2,
+        "namedMethodsAndConstructors": 20,
+        "explicitExpressionBodiedGetters": 1,
+        "reviewedExecutableBodies": 21,
+        "anonymousCallbacks": 0,
+        "localFunctions": 0,
+        "eventAccessors": "CollapsedChanged compiler-generated add/remove operations are not separately authored bodies."
+      },
+      "verifiedSourceFileCount": 2
+    },
+    {
+      "id": "review.collapsible-panel-composition-review-20260914.json",
+      "receipt": "review.collapsible-panel-composition-review-20260914.json",
+      "scope": "Concrete shared native side-panel composition, slots and live commands. Controller/clamp changes have their separate scoped review. No complete milestone, SDK or GUI acceptance inferred. The native Group automation peer exposes the shared panel identity and preserves stock child peers.",
+      "accounting": {
+        "namedAuthoredBodies": 16,
+        "generatedXamlMethods": "Excluded; XAML bound by full file hash.",
+        "autoEventAccessors": "Compiler generated; no authored event bodies.",
+        "anonymousCallbacks": 1
+      },
+      "verifiedSourceFileCount": 4
+    },
+    {
+      "id": "review.collapsible-panel-probe-review-20260914.json",
+      "receipt": "review.collapsible-panel-probe-review-20260914.json",
+      "scope": "Source-derived opt-in CollapsiblePanel native probe review only. 35 new named callable bodies plus the existing App.OnLaunched route body with one new branch. This revision corrects the first actual build error and adds native Group-peer assertions; no successful build, native UI acceptance or repository-wide quality claim.",
+      "accounting": {
+        "probeAuthoredCallables": 35,
+        "changedExistingRouteBodies": 1,
+        "autoGetters": 0,
+        "localFunctions": 0,
+        "anonymousCallbacksIncludedInEnclosingCosts": 8,
+        "fixtureRows": 80,
+        "expectedNativeCases": 11
+      },
+      "verifiedSourceFileCount": 9
+    },
+    {
+      "id": "review.audio-panel-composition-review-20260914.json",
+      "receipt": "review.audio-panel-composition-review-20260914.json",
+      "scope": "AWE Audio adoption of actual shared CollapsiblePanel chrome and deterministic PanelWidthClamp disposal; three changed methods only. Existing audio decode, source ownership, list checks, native playback and export behavior are retained.",
+      "accounting": {
+        "reviewedNamedCallables": 3
+      },
+      "verifiedSourceFileCount": 2
+    },
+    {
+      "id": "review.workflow-option-localization-review-20260914.json",
+      "receipt": "review.workflow-option-localization-review-20260914.json",
+      "scope": "Native story/Granny-animation option localization only; shared LocalizationController reused without new event handlers or rebuilding lists on language change.",
+      "accounting": {
+        "reviewedNamedCallables": 5
+      },
+      "verifiedSourceFileCount": 3
+    },
+    {
+      "id": "review.models-toolbar-layout-review-20260914.json",
+      "receipt": "review.models-toolbar-layout-review-20260914.json",
+      "scope": "One declarative Models toolbar layout correction. No application methods, handlers, localization bindings, preview/source/export lifetimes or Shared APIs changed.",
+      "accounting": {
+        "authoredCallablesChanged": 0
+      },
+      "verifiedSourceFileCount": 1
+    }
+  ],
+  "reviewedSourceFiles": [
+    {
+      "path": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1/src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "physicalSha256": "7bd667baceae27927e39bc26b9a41e94efb5059ca267aa8f8f34c8811b28584c",
+      "lfSha256": "7bd667baceae27927e39bc26b9a41e94efb5059ca267aa8f8f34c8811b28584c",
+      "bytes": 12015
+    },
+    {
+      "path": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1/src/Slfx77.Multitool.WinUI/Layout/PanelWidthClamp.cs",
+      "physicalSha256": "b412f27900682f90703f544024e2d9f86da5cc8a918aa8262a70732c3e0fdfd2",
+      "lfSha256": "b412f27900682f90703f544024e2d9f86da5cc8a918aa8262a70732c3e0fdfd2",
+      "bytes": 8868
+    },
+    {
+      "path": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1/src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml",
+      "physicalSha256": "b394ab968912e157677f4d748c76bce4470ae0e2002656c1475d3c0fba150377",
+      "lfSha256": "b394ab968912e157677f4d748c76bce4470ae0e2002656c1475d3c0fba150377",
+      "bytes": 2329
+    },
+    {
+      "path": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1/src/Slfx77.Multitool.Core/Resources/en-US.json",
+      "physicalSha256": "6a315f477e33f16babab681fe0a08e8f5792465ca9901867244637db173be135",
+      "lfSha256": "6a315f477e33f16babab681fe0a08e8f5792465ca9901867244637db173be135",
+      "bytes": 3154
+    },
+    {
+      "path": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1/src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanel.xaml.cs",
+      "physicalSha256": "61a638f0ce2d711cbc30cf1d6996240b05c4e995ecb2b882c1477ed9a68b47a8",
+      "lfSha256": "61a638f0ce2d711cbc30cf1d6996240b05c4e995ecb2b882c1477ed9a68b47a8",
+      "bytes": 9057
+    },
+    {
+      "path": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1/src/Slfx77.Multitool.WinUI/Layout/CollapsiblePanelAutomationPeer.cs",
+      "physicalSha256": "ca0a0b9e267d9338dd2907d6442eac596e5cd3e027cd93d59f694392a56cbb9f",
+      "lfSha256": "ca0a0b9e267d9338dd2907d6442eac596e5cd3e027cd93d59f694392a56cbb9f",
+      "bytes": 1098
+    },
+    {
+      "path": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1/tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "physicalSha256": "049df8d5dd5e349ac7d1f7acd258016301fa6c05bf8cbd567b02645d1a05dc61",
+      "lfSha256": "049df8d5dd5e349ac7d1f7acd258016301fa6c05bf8cbd567b02645d1a05dc61",
+      "bytes": 32179
+    },
+    {
+      "path": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1/tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "physicalSha256": "898b3471066885407716e63a76bc09c4612e84343707dfd34e04a7f85f360405",
+      "lfSha256": "898b3471066885407716e63a76bc09c4612e84343707dfd34e04a7f85f360405",
+      "bytes": 6733
+    },
+    {
+      "path": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1/tools/Slfx77.Multitool.ControlGallery/README.md",
+      "physicalSha256": "a7bf6aff9d69ec50ef5b08e54ae5b3a4f80b8c1cf0615ce9bc0c7e9884d6e88c",
+      "lfSha256": "a7bf6aff9d69ec50ef5b08e54ae5b3a4f80b8c1cf0615ce9bc0c7e9884d6e88c",
+      "bytes": 4597
+    },
+    {
+      "path": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1/src/Slfx77.Multitool.WinUI/Shell/WindowLifetime.cs",
+      "physicalSha256": "afc71b694706a323f61e6b8dda99629ce961397dd55252137d21fa5d27dbe17c",
+      "lfSha256": "afc71b694706a323f61e6b8dda99629ce961397dd55252137d21fa5d27dbe17c",
+      "bytes": 10167
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/src/AweMultitool/App/Tabs/AudioTab.xaml.cs",
+      "physicalSha256": "cc5c80b194045c39ab0d84a45a9e51d98d7735f17a0a35a442c372ca5f759312",
+      "lfSha256": "104b796dbcdb816b2680679d77317a7a50dd8cdf3f980df82d2c4673f842156d",
+      "bytes": 37685
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/src/AweMultitool/App/Tabs/AudioTab.xaml",
+      "physicalSha256": "9b81544809a58e6c9dc8bf4a66a0bb0a2526250d913f77a359b4be0a24912ddc",
+      "lfSha256": "23737ed9da71a6773f6bed8f667123491fbfe1ae0b4ce1d45a3edde4b7835511",
+      "bytes": 11352
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/src/AweMultitool/App/Tabs/ModelsTab.xaml.cs",
+      "physicalSha256": "9f035266cb7572af151bcd5cb5d07658d2a55eeedfe98328a66340f498429edf",
+      "lfSha256": "181c6110bc2cf58031e1601a35c4becf62511fc7085a72064ef0836f3b161e5a",
+      "bytes": 76957
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/src/AweMultitool/App/Tabs/LevelsTab.xaml.cs",
+      "physicalSha256": "d73e151acf7138613261b8392f155f6537bfd073351ceb469fd278efc6aa02e2",
+      "lfSha256": "fa3c51aa85b6f33054cd3e2f033fcbcd41275154f0ce62d551fa59fc1b9491ac",
+      "bytes": 22335
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/src/AweMultitool/Resources/en-US.json",
+      "physicalSha256": "6c7b2b049972f0914ba9a2d73f62048319bf146628d9827e53ba0ba868d0771c",
+      "lfSha256": "a5a38503b2b8ec0444b10f0dbcde6f5cd319ba374ff967e2d85365d4837375de",
+      "bytes": 20792
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/src/AweMultitool/App/Tabs/ModelsTab.xaml",
+      "physicalSha256": "f1f46d3c9396c5117ce5287c955e6bd66233423d2870b1a463dcd122fc973eec",
+      "lfSha256": "c575e60410bcc7c34abacd7e1fc1384d14d2825fef8079ee483718fdb45583b6",
+      "bytes": 12314
+    }
+  ],
+  "correspondenceAudit": {
+    "reviewSourceFileCount": 16,
+    "reviewPhysicalOrNormalizedHashesMatched": true,
+    "detailedPdbReceiptCount": 18,
+    "pdbSummaryAndManifestDllPdbHashesAgree": true,
+    "changedCompiledSourceDocumentHashesChecked": 9,
+    "changedCompiledSourceDocumentHashesMatched": true,
+    "method": "Read existing receipts, compared PDB summary/details and manifest assembly/PDB hashes, and compared nine changed source files directly with their recorded PDB document SHA256. Did not rerun PE/PDB algorithms or independently rehash all payload files. Runtime launchers separately verified recorded manifest files.",
+    "scopeCutoff": "Ends at AWT 76ea00b6af31f40b4618d2bcf81d4853cec2a534 / Shared c66326b54a0dbda81417d4245fa8f2f02a200c01; subsequent Gen4 changes and their acceptance are excluded."
+  },
+  "limitations": [
+    "Both capture helpers use PIL ImageGrab desktop capture. Earlier PrintWindow attribution was incorrect and is retracted. GalleryVisualDiagnostic1 demonstrated black-to-visible presentation following guarded input after approximately 55.5 minutes idle, without a source/payload change; precise monitor/compositor/capture cause remains unproven.",
+    "Gallery native focus tests cover visual UIElement controls, not nonvisual Hyperlink focus, physical keyboard/pointer delivery, garbage-collection stress or cross-window focus.",
+    "Physical Audio browser-splitter movement and Space-key commands are covered only by AudioPanelsPhysical5 at 96 DPI and one window size. Restart defaults are verified without preference restoration between launches. Source replacement, export writes, volume-popup behavior, multi-monitor/mixed-DPI input and language switching during continuing media playback remain outside this increment.",
+    "List checked-export selection is unavailable in current AudioEntryRow; only existing query, selected item and recovered/loop controls are covered.",
+    "Levels story numeric-gate and Granny2 explicit-clip runtime caption acceptance remain open. Granny1 native caption checks passed only in AnimationCaptionsGui5; prior failed attempts remain recorded. Existing Granny animation notes and bind/own property detail text remain authored English.",
+    "No game-codec, waveform/geometry/animation/material fidelity, large-cache/memory/cancellation race, release/publish, Linux/macOS or broader application-migration acceptance is claimed. Private fixtures were read in place and not copied.",
+    "The fresh portable suite is bound to e70428a/c66326b; final 76ea00b changes Models XAML and its scoped review only. No separate portable rebuild was performed after that declarative GUI-only change.",
+    "Legacy model-viewer camera toolbar still clips Animate/Wireframe controls under pseudo-localized text; the Models path toolbar width repair does not complete camera-toolbar layout acceptance."
+  ],
+  "toolbarCorrection": {
+    "sourceCommit": "76ea00b6af31f40b4618d2bcf81d4853cec2a534",
+    "description": "Replaces a horizontal StackPanel, which measures child text with unbounded horizontal space, with a Grid using Auto/Auto/Star columns; FolderText receives the remaining toolbar width so existing CharacterEllipsis can trim the path.",
+    "scope": "Declarative Models path-toolbar repair passed final GUI build and bounded native geometry/visual checks; subsequent Granny1 caption checks passed in AnimationCaptionsGui5. Legacy camera-toolbar pseudo clipping remains outstanding."
+  },
+  "references": {
+    "AudioPanelsGuiBuild1.result": {
+      "path": "TestOutput/archive-waveform-20260914/AudioPanelsGuiBuild1/result.json",
+      "bytes": 596,
+      "sha256": "6e749231ef98522358e29b64be22ee1395cddc292d2f4b5fac565a8ef45134db"
+    },
+    "AudioPanelsGuiBuild1.log": {
+      "path": "TestOutput/archive-waveform-20260914/AudioPanelsGuiBuild1/stdout.txt",
+      "bytes": 51985,
+      "sha256": "cf66ae64defc7fb10adb3981f6464e12f9cc8da20a235bea69fc253e4c578e55"
+    },
+    "CollapsiblePanelGalleryBuild1.result": {
+      "path": "TestOutput/archive-waveform-20260914/CollapsiblePanelGalleryBuild1/result.json",
+      "bytes": 600,
+      "sha256": "860b7b65d945a5eb860495ed06e05af130bec06b8945906522435673adf63013"
+    },
+    "CollapsiblePanelGalleryBuild1.log": {
+      "path": "TestOutput/archive-waveform-20260914/CollapsiblePanelGalleryBuild1/stdout.txt",
+      "bytes": 24230,
+      "sha256": "af9589d3ce3d37842768aaaa7b24375fe3f4320da10071cb2a6f065b5afc5f6e"
+    },
+    "CollapsiblePanelGalleryBuild2.result": {
+      "path": "TestOutput/archive-waveform-20260914/CollapsiblePanelGalleryBuild2/result.json",
+      "bytes": 600,
+      "sha256": "7b4dff5035f17cb867c68908f7d119b0d8ccae5ec8048e40c219f93adcecef09"
+    },
+    "CollapsiblePanelGalleryBuild2.log": {
+      "path": "TestOutput/archive-waveform-20260914/CollapsiblePanelGalleryBuild2/stdout.txt",
+      "bytes": 29428,
+      "sha256": "472f6242eeaebd73ab53b57ca0271fc3cc4c4e5e294db455ad1285061e7e01bc"
+    },
+    "CollapsiblePanelGalleryBuild2.pdb.Slfx77.Multitool.ControlGallery": {
+      "path": "TestOutput/archive-waveform-20260914/CollapsiblePanelGalleryBuild2/pdb-Slfx77.Multitool.ControlGallery.json",
+      "bytes": 28986,
+      "sha256": "41b7fc57e5544d384238f8a9d90c6646c77c44f8e83b0daf1eb6da34a665e938"
+    },
+    "CollapsiblePanelGalleryBuild2.pdb.SharpGLTF.Core": {
+      "path": "TestOutput/archive-waveform-20260914/CollapsiblePanelGalleryBuild2/pdb-SharpGLTF.Core.json",
+      "bytes": 40597,
+      "sha256": "7cafdd56ba5cfa3e27f360e72e440cbd067be0f1e72bac4ca024b64cdacda794"
+    },
+    "CollapsiblePanelGalleryBuild2.pdb.Slfx77.Multitool.Core": {
+      "path": "TestOutput/archive-waveform-20260914/CollapsiblePanelGalleryBuild2/pdb-Slfx77.Multitool.Core.json",
+      "bytes": 52860,
+      "sha256": "5d85ab4c6e11a4e06bc6e7254a4c76098ada5d4744b563f2cf681abd87e53612"
+    },
+    "CollapsiblePanelGalleryBuild2.pdb.Slfx77.Multitool.Media": {
+      "path": "TestOutput/archive-waveform-20260914/CollapsiblePanelGalleryBuild2/pdb-Slfx77.Multitool.Media.json",
+      "bytes": 15287,
+      "sha256": "bec2bd590c99080dfd47b921cb5f72d09e1f136caa48807662ebe680bec1f108"
+    },
+    "CollapsiblePanelGalleryBuild2.pdb.Slfx77.Multitool.WinUI": {
+      "path": "TestOutput/archive-waveform-20260914/CollapsiblePanelGalleryBuild2/pdb-Slfx77.Multitool.WinUI.json",
+      "bytes": 39758,
+      "sha256": "7258142dd5f7d465ec67b4f402328532db8d4b7689b120387325e387e768cd29"
+    },
+    "CollapsiblePanelGalleryBuild2.pdb.Slfx77.Multitool.WinUI.Direct3D12": {
+      "path": "TestOutput/archive-waveform-20260914/CollapsiblePanelGalleryBuild2/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "bytes": 18776,
+      "sha256": "85e33a0617c72166bac8cded6b44e14b1d99d76cd5ed59d778e1909e6106e626"
+    },
+    "CollapsiblePanelGalleryBuild2.payload": {
+      "path": "TestOutput/archive-waveform-20260914/CollapsiblePanelGalleryBuild2/payload-correspondence.json",
+      "bytes": 108543,
+      "sha256": "03d50edfcfd640acdc4968af758ed889ff1baa774fa27cfbb4e34eda473f3c58"
+    },
+    "AudioPanelsGuiBuild2.result": {
+      "path": "TestOutput/archive-waveform-20260914/AudioPanelsGuiBuild2/result.json",
+      "bytes": 596,
+      "sha256": "20e91ba0b341b5c0cc71323dbefa22e3ffaf694d95a7a0f5e062b3a27d95b14d"
+    },
+    "AudioPanelsGuiBuild2.log": {
+      "path": "TestOutput/archive-waveform-20260914/AudioPanelsGuiBuild2/stdout.txt",
+      "bytes": 47474,
+      "sha256": "69a8c179f9db6ba2e08f4b1e26cc2d0662677e3fd0ae29438099c44247124c9d"
+    },
+    "AudioPanelsGuiBuild2.pdb.AweMultitool": {
+      "path": "TestOutput/archive-waveform-20260914/AudioPanelsGuiBuild2/pdb-AweMultitool.json",
+      "bytes": 127432,
+      "sha256": "3118d99617d197f1fa962d21d7aedd70456586a61a2fda6d161b7d9759d4a702"
+    },
+    "AudioPanelsGuiBuild2.pdb.SharpGLTF.Core": {
+      "path": "TestOutput/archive-waveform-20260914/AudioPanelsGuiBuild2/pdb-SharpGLTF.Core.json",
+      "bytes": 43525,
+      "sha256": "3bbbc0a43b4145cc504af3c26af30981223358ee44f9a6dd3b643971d6abaf3a"
+    },
+    "AudioPanelsGuiBuild2.pdb.Slfx77.Multitool.Core": {
+      "path": "TestOutput/archive-waveform-20260914/AudioPanelsGuiBuild2/pdb-Slfx77.Multitool.Core.json",
+      "bytes": 56863,
+      "sha256": "1f3bd491a2e9270d01e56cb2f8fb0c6494d3fe93c0c79f569692f78439482c19"
+    },
+    "AudioPanelsGuiBuild2.pdb.Slfx77.Multitool.Media": {
+      "path": "TestOutput/archive-waveform-20260914/AudioPanelsGuiBuild2/pdb-Slfx77.Multitool.Media.json",
+      "bytes": 16440,
+      "sha256": "1da862526ba4d6ee1d8927c0b5286e5b49f681c939c455f81a41685068476e8f"
+    },
+    "AudioPanelsGuiBuild2.pdb.Slfx77.Multitool.WinUI": {
+      "path": "TestOutput/archive-waveform-20260914/AudioPanelsGuiBuild2/pdb-Slfx77.Multitool.WinUI.json",
+      "bytes": 42486,
+      "sha256": "6000debb92a599daa10651238afb2cd87115cd72de74606b289bf2b89ee3b97f"
+    },
+    "AudioPanelsGuiBuild2.pdb.Slfx77.Multitool.WinUI.Direct3D12": {
+      "path": "TestOutput/archive-waveform-20260914/AudioPanelsGuiBuild2/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "bytes": 20129,
+      "sha256": "210927074fe48e147a6b2018598d1b86aeac71269206a221b8a6bae49127d431"
+    },
+    "AudioPanelsGuiBuild2.payload": {
+      "path": "TestOutput/archive-waveform-20260914/AudioPanelsGuiBuild2/payload-runtime-correspondence.json",
+      "bytes": 114664,
+      "sha256": "3d37bde95b23d285990550ea02d12ca0507abc551e70f3bdc52646114825e626"
+    },
+    "AudioPanelsAwtBuild1.result": {
+      "path": "TestOutput/archive-waveform-20260914/AudioPanelsAwtBuild1/result.json",
+      "bytes": 596,
+      "sha256": "e96c7f6e23ef9afb0e6d58bab5bfee41549588e0f7643030aa6c0b4bd8389373"
+    },
+    "AudioPanelsAwtBuild1.log": {
+      "path": "TestOutput/archive-waveform-20260914/AudioPanelsAwtBuild1/stdout.txt",
+      "bytes": 22024,
+      "sha256": "efbe6b35cd528ad9e46171120261763d766107993f34974cdc9404b136a2f801"
+    },
+    "AudioPanelsAwtTests1.result": {
+      "path": "TestOutput/archive-waveform-20260914/AudioPanelsAwtTests1/result.json",
+      "bytes": 595,
+      "sha256": "f679d796317b756873f59af0454e84278aa4bbdabe4f73bc2703e8e2df65ff95"
+    },
+    "AudioPanelsAwtTests1.log": {
+      "path": "TestOutput/archive-waveform-20260914/AudioPanelsAwtTests1/stdout.txt",
+      "bytes": 36580,
+      "sha256": "40704b6925e37ccac50ddd64e28ee2baa4d2838b6abe7b1f197467c470fc605e"
+    },
+    "review.collapsible-panel-controller-review-20260914.json": {
+      "path": ".worktrees/media-process-v1/docs/validation/collapsible-panel-controller-review-20260914.json",
+      "bytes": 26878,
+      "sha256": "d35683fdea07455cfef91f923e7413ed9a91cd6fbc7663a9a70b52ed04bdbe8e"
+    },
+    "review.collapsible-panel-composition-review-20260914.json": {
+      "path": ".worktrees/media-process-v1/docs/validation/collapsible-panel-composition-review-20260914.json",
+      "bytes": 15456,
+      "sha256": "6ed7dc5adf1854104183d63e4a8a5ba6144e50e709fa61e5fa730bdee9f34faf"
+    },
+    "review.collapsible-panel-probe-review-20260914.json": {
+      "path": ".worktrees/media-process-v1/docs/validation/collapsible-panel-probe-review-20260914.json",
+      "bytes": 34893,
+      "sha256": "aa1a780399e29b1c8fd995a57da9dd998c121f56f8e055e5971c261e6a176c5e"
+    },
+    "review.audio-panel-composition-review-20260914.json": {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/audio-panel-composition-review-20260914.json",
+      "bytes": 3949,
+      "sha256": "4bd96a8b93c3e202f29919e32d2a3a4f8d4caab2fb9ebaac9b7f0aa75f2316c8"
+    },
+    "review.workflow-option-localization-review-20260914.json": {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/workflow-option-localization-review-20260914.json",
+      "bytes": 16280,
+      "sha256": "9af231182b280c044e4fa08743b7cfd2fcc2a6d9463af861db8afebe52f10afc"
+    },
+    "CollapsiblePanelProbe1.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/CollapsiblePanelProbe1/acceptance.json",
+      "bytes": 2652,
+      "sha256": "b157b627c0cb77f30696a47a6ec918bac6349866e60a4afce6e47cbc285fedc0"
+    },
+    "CollapsiblePanelProbe1.probe": {
+      "path": "TestOutput/awt-post-gui-20260914/CollapsiblePanelProbe1/probe.json",
+      "bytes": 1846,
+      "sha256": "a68f87dbd01eacd6313fc009d826339af09f5dd06e8c1e43c68ba80a65c29740"
+    },
+    "CollapsiblePanelProbe1.harness": {
+      "path": "TestOutput/awt-post-gui-20260914/run-collapsible-panel-v1.ps1",
+      "bytes": 4280,
+      "sha256": "bf4518496a9a40c08d5424e5adf8d8544b92d97b8e4904ccd4923911148c0fd5"
+    },
+    "AudioPanelsGui1.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/AudioPanelsGui1/acceptance.json",
+      "bytes": 17188,
+      "sha256": "eec11f65b8634208e45af2644063fed6042af0d439f24ed649d9c7284c6e240d"
+    },
+    "AudioPanelsGui1.harness": {
+      "path": "TestOutput/awt-post-gui-20260914/audio-collapse-v1.ps1",
+      "bytes": 36875,
+      "sha256": "4c3a3c00632498cff21cb9edac2a6591bf8bce8b324d8f4debfb7f5e20c61475"
+    },
+    "AudioPanelsGui1.commonHelper": {
+      "path": "TestOutput/pending-native-viewer/native-camera-gallery-native-v1/camera-native-common-v3.ps1",
+      "bytes": 15282,
+      "sha256": "88cb20ebcecff879425c0b5241c9832452cf159a0557c7f3386851815cc57f70"
+    },
+    "AudioPanelsGui1.fixture": {
+      "path": "TestOutput/pending-image-extraction/audio-navigation-fixture/navigation-silence.wav",
+      "bytes": 960044,
+      "sha256": "3f257e52584f47ddc010e44d9602511a4900e970d4046cd92f171f03f597cf1b"
+    },
+    "AudioPanelsGui1.failure-peers.json": {
+      "path": "TestOutput/awt-post-gui-20260914/AudioPanelsGui1/failure-peers.json",
+      "bytes": 20196,
+      "sha256": "e2729f8329e9e8097df438a8abb115655f31505e62675c8534dd489f64b97039"
+    },
+    "AudioPanelsGui2.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/AudioPanelsGui2/acceptance.json",
+      "bytes": 24661,
+      "sha256": "c26e8da14f1a01a4cc341c89ffebb3cba872bf53cb679f326d4b7ee1bfac3e37"
+    },
+    "AudioPanelsGui2.harness": {
+      "path": "TestOutput/awt-post-gui-20260914/audio-collapse-v2.ps1",
+      "bytes": 38392,
+      "sha256": "6e308e01d2cb90a1133cbdfb896a7b2d33f73a7c27703670fd49204ec7310cae"
+    },
+    "AudioPanelsGui2.captureHelper": {
+      "path": "TestOutput/archive-browser-acceptance-20260914/capture-passive.py",
+      "bytes": 2972,
+      "sha256": "caa1bf9236592e2c922d3cbd9e8c9bdb23afc2b050a22da35404c11d94bed931"
+    },
+    "AnimationCaptionsGui1.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui1/acceptance.json",
+      "bytes": 10934,
+      "sha256": "3571775678fd5778fac7ed9dd5b93ec651b9905dedc095beef2d736d8d08d8b0"
+    },
+    "AnimationCaptionsGui1.harness": {
+      "path": "TestOutput/awt-post-gui-20260914/animation-caption-v2.ps1",
+      "bytes": 43191,
+      "sha256": "543312e57c34da3ef80e6a561b68960ee36b921bb42021375fee3daa48a7add9"
+    },
+    "AnimationCaptionsGui1.fixture": {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/tests/AweMultitool.Tests/Fixtures/native-unlit-placements.ase",
+      "bytes": 984,
+      "sha256": "35a4b4ef301730a1afc0a3e6aa43ead16a64453405f5f60ec6db5052992485d1"
+    },
+    "AnimationCaptionsGui1.catalog": {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/src/AweMultitool/Resources/en-US.json",
+      "bytes": 20792,
+      "sha256": "6c7b2b049972f0914ba9a2d73f62048319bf146628d9827e53ba0ba868d0771c"
+    },
+    "AnimationCaptionsGui1.failure-peers.json": {
+      "path": "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui1/failure-peers.json",
+      "bytes": 18621,
+      "sha256": "750a13513059e3347fb503b599130f7498e06a7067d1d553eb6442a15c1fa084"
+    },
+    "AnimationCaptionsGui1.trace.jsonl": {
+      "path": "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui1/trace.jsonl",
+      "bytes": 32929,
+      "sha256": "6be9b940b7435b33dedb1f2cd746fa1cc3fa2a0129d7c0d7851a651ad47f6c79"
+    },
+    "baseline.audioGui.log": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationGuiBuild1/stdout.txt",
+      "bytes": 47474,
+      "sha256": "e66e86f3c6ab5402034fc11c5517756b48a0d386f55d28b0387e217eab9d5e4a"
+    },
+    "baseline.gallery.log": {
+      "path": "TestOutput/archive-waveform-20260914/DeferredLocalizationGalleryBuild2/stdout.txt",
+      "bytes": 29429,
+      "sha256": "afc20bd3d004184bb53605c41ba863bcfc77e8d840f167bcacd715c6c9dd53fe"
+    },
+    "baseline.portable.log": {
+      "path": "TestOutput/archive-waveform-20260914/WindowLocalizationAwtBuild1/stdout.txt",
+      "bytes": 22024,
+      "sha256": "5a69005328ff44a7b86897219aa0e6163422055257abf8f13cccfb33534595fe"
+    },
+    "helper.run-check.ps1": {
+      "path": "TestOutput/archive-waveform-20260914/run-check.ps1",
+      "bytes": 3968,
+      "sha256": "8392576f978991a4661d5addf9ff9d253cd86a5df01639ff1fe1a9ee2ca373cf"
+    },
+    "helper.verify-gallery-payload.ps1": {
+      "path": "TestOutput/archive-waveform-20260914/verify-gallery-payload.ps1",
+      "bytes": 2400,
+      "sha256": "47496e1ec1fe3ef2bf2e34002fa10fbbeade497ab9dfd556e7938110b76cb0e0"
+    },
+    "helper.verify-awt-runtime-payload.ps1": {
+      "path": "TestOutput/archive-waveform-20260914/verify-awt-runtime-payload.ps1",
+      "bytes": 3270,
+      "sha256": "8d3f6563e324c2cf26c9f21b0054ae62c3b6b9e31de88a17867400215dc36b3b"
+    },
+    "helper.verify-build-pdb": {
+      "path": "tools/validation/verify-build-pdb.ps1",
+      "bytes": 3702,
+      "sha256": "5c9e4d38852083dafc9eb8ceffaf6d242b54e362982960adebd181e2022ab2df"
+    },
+    "AudioVisualDiagnostic1.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/AudioVisualDiagnostic1/acceptance.json",
+      "bytes": 8539,
+      "sha256": "4e9307364bc199f33585d8177b64864b8cc7d16d9980e4e5b9501b95be0eea75"
+    },
+    "AudioVisualDiagnostic1.harness": {
+      "path": "TestOutput/awt-post-gui-20260914/audio-visual-diagnostic-v1.ps1",
+      "bytes": 35728,
+      "sha256": "c5132038dcede4f92f4cc40a0ddc6a64e2228eec9a2b70cde0a1d1f2e109d34e"
+    },
+    "review.models-toolbar-layout-review-20260914.json": {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/models-toolbar-layout-review-20260914.json",
+      "bytes": 3736,
+      "sha256": "f4fffd7088f787c640e7c75c92fbea372cdc168334b25bbd7d9715e6de51dc85"
+    },
+    "ModelsToolbarGuiBuild1.result": {
+      "path": "TestOutput/archive-waveform-20260914/ModelsToolbarGuiBuild1/result.json",
+      "bytes": 596,
+      "sha256": "e5485796381ca6b1069c62f7d7fdc3371b98bc3df0ab379aac4688b43ba91808"
+    },
+    "ModelsToolbarGuiBuild1.log": {
+      "path": "TestOutput/archive-waveform-20260914/ModelsToolbarGuiBuild1/stdout.txt",
+      "bytes": 23918,
+      "sha256": "e20f07298a8df0600c197c8bc41a344bdf7d3a5f162929a5d73769aebc008855"
+    },
+    "ModelsToolbarGuiBuild1.pdb.AweMultitool": {
+      "path": "TestOutput/archive-waveform-20260914/ModelsToolbarGuiBuild1/pdb-AweMultitool.json",
+      "bytes": 127432,
+      "sha256": "b742f17d31f5af28c54d1ddca6ff6fa8ce4c57f9fe465ecd56777be85d76afa7"
+    },
+    "ModelsToolbarGuiBuild1.pdb.SharpGLTF.Core": {
+      "path": "TestOutput/archive-waveform-20260914/ModelsToolbarGuiBuild1/pdb-SharpGLTF.Core.json",
+      "bytes": 43525,
+      "sha256": "ed8ce19df9969b631b06f2e0c871e68352742bd4b9b504f4c5a17191b5955442"
+    },
+    "ModelsToolbarGuiBuild1.pdb.Slfx77.Multitool.Core": {
+      "path": "TestOutput/archive-waveform-20260914/ModelsToolbarGuiBuild1/pdb-Slfx77.Multitool.Core.json",
+      "bytes": 56863,
+      "sha256": "dbf1263cd9cb3d1dce74a7a996df105f62f9f283edea0277ec6b336ebd8dca90"
+    },
+    "ModelsToolbarGuiBuild1.pdb.Slfx77.Multitool.Media": {
+      "path": "TestOutput/archive-waveform-20260914/ModelsToolbarGuiBuild1/pdb-Slfx77.Multitool.Media.json",
+      "bytes": 16440,
+      "sha256": "482eb298ca1a76884da0a13210dd8569f06a661198297677421da935dc90f865"
+    },
+    "ModelsToolbarGuiBuild1.pdb.Slfx77.Multitool.WinUI": {
+      "path": "TestOutput/archive-waveform-20260914/ModelsToolbarGuiBuild1/pdb-Slfx77.Multitool.WinUI.json",
+      "bytes": 42486,
+      "sha256": "55b562c9cc00ce163f166fe055d397a05b1555f2c2cb3f9b3f0431df67161bf9"
+    },
+    "ModelsToolbarGuiBuild1.pdb.Slfx77.Multitool.WinUI.Direct3D12": {
+      "path": "TestOutput/archive-waveform-20260914/ModelsToolbarGuiBuild1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "bytes": 20129,
+      "sha256": "eb5285700982b93c49c9b9b28fb24c2217ce1724fd32279c389fdf500cadece6"
+    },
+    "ModelsToolbarGuiBuild1.payload": {
+      "path": "TestOutput/archive-waveform-20260914/ModelsToolbarGuiBuild1/payload-runtime-correspondence.json",
+      "bytes": 114664,
+      "sha256": "b824b9647aa5247f99cc42c77a22fbb5cb14b2851617e0f63d88e6cbf4316ef3"
+    },
+    "GalleryVisualDiagnostic1.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/GalleryVisualDiagnostic1/acceptance.json",
+      "bytes": 6550,
+      "sha256": "20c76291609ddee1009c1e50f445f26842506814b610f028b6409788c4e15a3c"
+    },
+    "GalleryVisualDiagnostic1.harness": {
+      "path": "TestOutput/awt-post-gui-20260914/gallery-visual-diagnostic-v1.ps1",
+      "bytes": 16047,
+      "sha256": "b4fee6efdb335cbfb132afcd1d98f7b74fcaea0ec8b8cd78dfcf3036b2603815"
+    },
+    "GalleryVisualDiagnostic1.before-pointer": {
+      "path": "TestOutput/awt-post-gui-20260914/GalleryVisualDiagnostic1/before-pointer.png",
+      "bytes": 3226,
+      "sha256": "12295e1f41fef5cc3aa99bc0d0499d8aada6c8f36971c05dcf6e955c770d27af"
+    },
+    "GalleryVisualDiagnostic1.after-pointer": {
+      "path": "TestOutput/awt-post-gui-20260914/GalleryVisualDiagnostic1/after-pointer.png",
+      "bytes": 115272,
+      "sha256": "eae26d8cbb12721c4a3edfd531e9503ac56fcdf04801ce951263079d60d43922"
+    },
+    "AudioPanelsGui3.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/AudioPanelsGui3/acceptance.json",
+      "bytes": 24449,
+      "sha256": "435ce622e08988a74a3266253e0d2c624dd0ec3b908f7aa04e04c35a2a3bec18"
+    },
+    "AnimationCaptionsGui2.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui2/acceptance.json",
+      "bytes": 44473,
+      "sha256": "e40831cb3eb122d9c40fbd49dbe7a95cdd9035d854825a06e50b3bdf029b2e1a"
+    },
+    "AnimationCaptionsGui2.harness": {
+      "path": "TestOutput/awt-post-gui-20260914/animation-caption-v3.ps1",
+      "bytes": 45971,
+      "sha256": "f1ad7f02a3c86e2e0c88a8a5b23f12aff586b5f79bf7cc19da31e51ea5ee2bdf"
+    },
+    "AnimationCaptionsGui2.failure-peers.json": {
+      "path": "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui2/failure-peers.json",
+      "bytes": 24031,
+      "sha256": "3fb4ec13f7d95f53d0e0c3a2a568764e9d1bc0c6b81f62357eaa84e635709b40"
+    },
+    "AnimationCaptionsGui2.trace.jsonl": {
+      "path": "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui2/trace.jsonl",
+      "bytes": 32929,
+      "sha256": "6be9b940b7435b33dedb1f2cd746fa1cc3fa2a0129d7c0d7851a651ad47f6c79"
+    },
+    "AnimationCaptionsGui3.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui3/acceptance.json",
+      "bytes": 44154,
+      "sha256": "8b7032c231a353ba045774c3f1604fa64fbba757d947198a8a7cd7400efc0ab5"
+    },
+    "AnimationCaptionsGui3.harness": {
+      "path": "TestOutput/awt-post-gui-20260914/animation-caption-v4.ps1",
+      "bytes": 47231,
+      "sha256": "9dd31562a6c4f1032d5c354a41549d23c3ccf1f80acff45bc02e52bd07939271"
+    },
+    "AnimationCaptionsGui3.failure-peers.json": {
+      "path": "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui3/failure-peers.json",
+      "bytes": 24036,
+      "sha256": "779e180fed439c3d762103a3270826d355f11b7beaaa3dc1298aea30ec68dea0"
+    },
+    "AnimationCaptionsGui3.trace.jsonl": {
+      "path": "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui3/trace.jsonl",
+      "bytes": 32929,
+      "sha256": "6be9b940b7435b33dedb1f2cd746fa1cc3fa2a0129d7c0d7851a651ad47f6c79"
+    },
+    "AnimationCaptionsGui4.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui4/acceptance.json",
+      "bytes": 49578,
+      "sha256": "03304f86d12165ad02b027e8fe778577b17ee9eae728b0f4db7b98d8a069a235"
+    },
+    "AnimationCaptionsGui4.harness": {
+      "path": "TestOutput/awt-post-gui-20260914/animation-caption-v5.ps1",
+      "bytes": 47380,
+      "sha256": "e03fa45954f8de6f1e227512841e0f9d671ea1e9ededb6c6daa234976305cf94"
+    },
+    "AnimationCaptionsGui4.failure-peers.json": {
+      "path": "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui4/failure-peers.json",
+      "bytes": 23994,
+      "sha256": "e264c8215b4d416e39e6e58af9717cd2a96118a921b121a66382d925b12ce149"
+    },
+    "AnimationCaptionsGui4.trace.jsonl": {
+      "path": "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui4/trace.jsonl",
+      "bytes": 32929,
+      "sha256": "6be9b940b7435b33dedb1f2cd746fa1cc3fa2a0129d7c0d7851a651ad47f6c79"
+    },
+    "AnimationCaptionsGui5.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui5/acceptance.json",
+      "bytes": 195833,
+      "sha256": "5ef20d657592c4f73d257d83260d7bc6beccffbf8b17dc4d07d0a00dfba57c22"
+    },
+    "AnimationCaptionsGui5.harness": {
+      "path": "TestOutput/awt-post-gui-20260914/animation-caption-v7.ps1",
+      "bytes": 55609,
+      "sha256": "788b6ca2b29c2f361daf12dee936cfe7107faafab8d7c5729417522b96c0fb49"
+    },
+    "AnimationCaptionsGui5.trace.jsonl": {
+      "path": "TestOutput/awt-post-gui-20260914/AnimationCaptionsGui5/trace.jsonl",
+      "bytes": 35511,
+      "sha256": "8331839ddb332662dfbb5b0cfdde9a2e6f529fc18a0db0479bbf3da08c1a7ed5"
+    },
+    "AudioPanelsPhysical1.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/AudioPanelsPhysical1/acceptance.json",
+      "bytes": 9784,
+      "sha256": "c6eb8e4167df9cdc244720d683cc709db70184c47cb8230ef16b300dd46f9669"
+    },
+    "AudioPanelsPhysical1.harness": {
+      "path": "TestOutput/awt-post-gui-20260914/audio-panel-restart-v1.ps1",
+      "bytes": 48043,
+      "sha256": "f36bff797d7fd2fd8c51f2742fec471d791b52839a1e2a4a8c554bcfd83aaaae"
+    },
+    "AudioPanelsPhysical1.failure-peers.json": {
+      "path": "TestOutput/awt-post-gui-20260914/AudioPanelsPhysical1/failure-peers.json",
+      "bytes": 31587,
+      "sha256": "30f52f151287a998c60047ba08c9338d328921a75bfceffe7992429b6c7f7e6e"
+    },
+    "AudioPanelsPhysical2.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/AudioPanelsPhysical2/acceptance.json",
+      "bytes": 10534,
+      "sha256": "02145cd382a367825d87e011579b8224080d52904caddf86db3da8dce75d48da"
+    },
+    "AudioPanelsPhysical2.harness": {
+      "path": "TestOutput/awt-post-gui-20260914/audio-panel-restart-v2.ps1",
+      "bytes": 49734,
+      "sha256": "fa59259acd374aa91d956aba9fe3719a5c59340fddc915fe1e066863f14add5d"
+    },
+    "AudioPanelsPhysical2.failure-peers.json": {
+      "path": "TestOutput/awt-post-gui-20260914/AudioPanelsPhysical2/failure-peers.json",
+      "bytes": 31588,
+      "sha256": "61582888e701634deecf294da15d879278ff975f9d0d84274992600f28a6506d"
+    },
+    "AudioPanelsPhysical3.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/AudioPanelsPhysical3/acceptance.json",
+      "bytes": 11180,
+      "sha256": "36e18b7265f42ddaf8c68b29d819b43af8d02b7e07b3071c4680b4c59fe41f75"
+    },
+    "AudioPanelsPhysical3.harness": {
+      "path": "TestOutput/awt-post-gui-20260914/audio-panel-restart-v3.ps1",
+      "bytes": 50161,
+      "sha256": "317b4a7b18dea356f8458c2c2e4faddd560e6ddd68b0812970377bc7338cc6a2"
+    },
+    "AudioPanelsPhysical3.failure-peers.json": {
+      "path": "TestOutput/awt-post-gui-20260914/AudioPanelsPhysical3/failure-peers.json",
+      "bytes": 31662,
+      "sha256": "e03def199037cd94b122583a5f51ab5a06315d20d45f1af573215152912d422a"
+    },
+    "AudioPanelsPhysical4.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/AudioPanelsPhysical4/acceptance.json",
+      "bytes": 12365,
+      "sha256": "f2daaf499c0b236addda71be037847a6a11235eb94bf78fe21e05ebf700fc0ba"
+    },
+    "AudioPanelsPhysical4.harness": {
+      "path": "TestOutput/awt-post-gui-20260914/audio-panel-restart-v4.ps1",
+      "bytes": 50537,
+      "sha256": "018d1786503760d09cedf916912ccd4fabe76c368a9544f4a00ca961d19763cb"
+    },
+    "AudioPanelsPhysical4.failure-peers.json": {
+      "path": "TestOutput/awt-post-gui-20260914/AudioPanelsPhysical4/failure-peers.json",
+      "bytes": 31587,
+      "sha256": "b63f4d9722bf1c92e86e8c5222f051f1e5bcedd19baf122ec8dfbac0a7089490"
+    },
+    "AudioPanelsPhysical5.acceptance": {
+      "path": "TestOutput/awt-post-gui-20260914/AudioPanelsPhysical5/acceptance.json",
+      "bytes": 33423,
+      "sha256": "9d1077dbddea119501d7c46ccbf1d8b6396dbe609874d9b46929a0e15cc8719a"
+    },
+    "AudioPanelsPhysical5.harness": {
+      "path": "TestOutput/awt-post-gui-20260914/audio-panel-restart-v5.ps1",
+      "bytes": 51256,
+      "sha256": "387dca044e7d49d98eb50334f37b2c4053a4400a927434b6cb43b2953371e9bf"
+    }
+  },
+  "acceptanceSummary": {
+    "sharedNativePanelProbe": "11/11 cases, 62 assertions, normal closure",
+    "awtAudio": "Final 76ea00b/c66326b visual, native UIA, physical browser splitter/Space and restart checks passed within stated scope.",
+    "granny1Captions": "Final 76ea00b/c66326b English/pseudo closed/open captions and native selection identity passed; existing WebView rendering retained.",
+    "portableTests": "605 passed, 191 skipped, 0 failed at e70428a/c66326b; later change was Models XAML plus its review only.",
+    "outstanding": [
+      "Levels story and Granny2 explicit-clip runtime captions",
+      "Legacy camera-toolbar clipping under pseudo text",
+      "Existing English animation notes/property values",
+      "Broader migration, recovery, media/fidelity, licensing, quality and release gates"
+    ]
+  },
+  "referenceHashBasis": "References contain current observed file hashes. When a runtime receipt records a helper, fixture or payload-receipt hash, aggregation verifies that recorded value against current bytes. Build/PDB helper hashes are current-observed provenance only unless captured by their execution receipt; exact execution-time helper identity is not inferred."
+}

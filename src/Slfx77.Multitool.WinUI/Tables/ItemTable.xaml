@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- SPDX-License-Identifier: 0BSD -->
+<!-- Owned BMT adaptation; see NOTICE.md in this folder for source provenance. -->
+<UserControl
+    x:Class="Slfx77.Multitool.WinUI.Tables.ItemTable"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:browsing="using:Slfx77.Multitool.WinUI.Browsing">
+    <!-- Details, records and file lists share row heights, typography and divider contrast.
+          Rows are flush: 33 high with their divider, a 12 DIP inset, and a 3 DIP accent bar on the selected one. -->
+    <UserControl.Resources>
+        <Thickness x:Key="GridViewItemSelectedBorderThickness">0</Thickness>
+        <StaticResource x:Key="GridViewItemBackgroundSelected" ResourceKey="ExploreButtonBrush" />
+        <Style x:Key="ItemTableHeaderGridStyle" TargetType="Grid"
+               BasedOn="{StaticResource MultitoolColumnHeaderGridStyle}">
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="Background" Value="{ThemeResource ExploreBarBrush}" />
+        </Style>
+        <Style x:Key="ItemTableSortButtonStyle" TargetType="Button">
+            <Setter Property="Margin" Value="0,0,4,0" />
+            <Setter Property="Padding" Value="0,4" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style x:Key="ItemTableCaptionTextStyle" TargetType="TextBlock"
+               BasedOn="{StaticResource MultitoolColumnHeaderTextStyle}">
+            <Setter Property="Foreground" Value="{ThemeResource ExploreMutedBrush}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <!--  A caption that does not sort: BMT's plain header text (AssetBrowserTab.xaml:492-497), inset by a sort
+              button's padding and margin so it lines up with the sortable captions beside it.  -->
+        <Style x:Key="ItemTablePlainCaptionTextStyle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,4,8,4" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Foreground" Value="{ThemeResource ExploreMutedBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style x:Key="ItemTableSortGlyphStyle" TargetType="FontIcon">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Visibility" Value="Collapsed" />
+        </Style>
+        <Style x:Key="ItemTableNameCellTextStyle" TargetType="TextBlock" BasedOn="{StaticResource MultitoolTableCellTextStyle}">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style x:Key="ItemTableCellTextStyle" TargetType="TextBlock"
+               BasedOn="{StaticResource ItemTableNameCellTextStyle}" />
+        <Style x:Key="ItemTableMinorCellTextStyle" TargetType="TextBlock"
+               BasedOn="{StaticResource ItemTableNameCellTextStyle}">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{ThemeResource ExploreMutedBrush}" />
+        </Style>
+        <Style x:Key="ItemTableCustomCellStyle" TargetType="ContentPresenter">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+        </Style>
+        <Style x:Key="ItemTableCheckBoxStyle" TargetType="CheckBox" BasedOn="{StaticResource DefaultCheckBoxStyle}">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <!--  NMT's monospace cells (Hash Reviewer candidates) use Consolas.  -->
+        <FontFamily x:Key="ItemTableMonospaceFontFamily">Consolas</FontFamily>
+        <!--  An icon cell: BMT's 20-DIP picture in the Details name cell, with the 14-DIP placeholder glyph in the
+              tertiary colour behind it until the picture arrives (AssetBrowserTab.xaml:347-351).  -->
+        <Style x:Key="ItemTableIconCellStyle" TargetType="Grid">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="ItemTableIconGlyphStyle" TargetType="FontIcon">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorTertiaryBrush}" />
+        </Style>
+        <Style x:Key="ItemTableIconImageStyle" TargetType="Image">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+            <Setter Property="Stretch" Value="Uniform" />
+        </Style>
+        <!--  A tree row's chevron: the 12-DIP glyph the Shared rows draw (BrowserRowView, the gallery's group header) in
+              a transparent button left of the name, with the 6-DIP gap BrowserRowView leaves; the row, not the
+              chevron, keeps the keyboard focus, as in a TreeView. Each level indents by WinUI TreeView's 16-DIP step,
+              which BMT's asset tree shows.  -->
+        <Style x:Key="ItemTableExpanderButtonStyle" TargetType="Button">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="IsTabStop" Value="False" />
+        </Style>
+        <Style x:Key="ItemTableChevronGlyphStyle" TargetType="FontIcon">
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <x:Double x:Key="ItemTableIndentWidth">16</x:Double>
+        <!--  A section header row in a list in sections: the Shared gallery's group header
+              (ThumbnailGallery.xaml GroupHeaderTemplate), a transparent button across the row holding the chevron and
+              the section's title, after the section's check box.  -->
+        <Style x:Key="ItemTableGroupHeaderButtonStyle" TargetType="Button">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="0,6" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+        </Style>
+        <Style x:Key="ItemTableGroupTitleTextStyle" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <!--  One row. Its cells and column widths come from the table's columns (ItemTableRowFactory), so a table
+              never repeats its column list. The row is left-aligned because the table gives it the header's finite
+              width, as the gallery's other tables do.  -->
+        <Style x:Key="ItemTableRowContainerStyle" TargetType="GridViewItem" BasedOn="{StaticResource WorkspaceRowContainerStyle}" />
+        <DataTemplate x:Key="ItemTableRowTemplate">
+            <Grid Style="{StaticResource MultitoolListItemRowGridStyle}" Padding="12,0" HorizontalAlignment="Left"
+                  DataContextChanged="OnRowDataContextChanged" Loaded="OnRowLoaded" Unloaded="OnRowUnloaded" />
+        </DataTemplate>
+        <!--  One row in Thumbnail mode: the row's tile drawn with the gallery's own tile template (its look, hover
+              check and badge unchanged; the owner's mock-ups restyle it). ItemTableGallery fills it.  -->
+        <DataTemplate x:Key="ItemTableTileTemplate">
+            <ContentPresenter HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                              DataContextChanged="OnTileDataContextChanged" />
+        </DataTemplate>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <!--  The gallery is the presenter in both modes: its virtualized GridView (ItemsStackPanel or ItemsWrapGrid,
+              CacheLength 2.0), its per-mode scroll offsets and its List-header geometry, which scrolls a wide table
+              sideways with its header.  -->
+        <browsing:ThumbnailGallery x:Name="Presenter" />
+        <!--  Pages: NMT's Hash Reviewer pager (HashReviewerTab.xaml:149-169), shown only for a paged table.  -->
+        <Grid x:Name="PagerPanel" Grid.Row="1" Margin="0,8,0,0" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button x:Name="PreviousPageButton" IsEnabled="False" />
+            <TextBlock x:Name="PageText" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <Button x:Name="NextPageButton" Grid.Column="2" IsEnabled="False" />
+        </Grid>
+    </Grid>
+</UserControl>

@@ -24,7 +24,10 @@ public sealed class CameraNavigationTests
         Assert.Same(limits, state.Limits);
     }
 
-    /// <summary>Identity commands validate their inputs but preserve the complete immutable state without accumulating rounding.</summary>
+    /// <summary>
+    ///     Identity commands validate their inputs but preserve the complete immutable state without accumulating
+    ///     rounding.
+    /// </summary>
     [Fact]
     public void NoOpCommandsRetainExactState()
     {
@@ -90,7 +93,8 @@ public sealed class CameraNavigationTests
         Assert.Equal(transported.Pose.Position, fixedUp.Pose.Position);
         Assert.Equal(Vector3.UnitZ, transported.Pose.Up);
         Assert.Equal(Vector3.UnitY, fixedUp.Pose.Up);
-        Assert.Throws<ArgumentOutOfRangeException>(() => CameraNavigation.OrbitWithUpHint(state, rotation, Vector3.UnitX));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            CameraNavigation.OrbitWithUpHint(state, rotation, Vector3.UnitX));
         Assert.Equal(new Vector3(0, 0, 8), state.Pose.Position);
     }
 
@@ -103,7 +107,7 @@ public sealed class CameraNavigationTests
         var rotation = new Quaternion(1, 2, 3, 4);
         var result = CameraNavigation.Orbit(CameraNavigation.Orbit(state, rotation), Quaternion.Conjugate(rotation));
         AssertVector(state.Pose.Position, result.Pose.Position, .000003f);
-        AssertVector(state.Pose.Up, result.Pose.Up, .000001f);
+        AssertVector(state.Pose.Up, result.Pose.Up);
         Assert.Equal(state.Pivot, result.Pivot);
         Assert.InRange(Math.Abs(state.Distance - result.Distance), 0, .000003);
     }
@@ -122,7 +126,10 @@ public sealed class CameraNavigationTests
         }
     }
 
-    /// <summary>Real rounded projection scales map pan to the requested screen displacement for rolled cameras and both lens families.</summary>
+    /// <summary>
+    ///     Real rounded projection scales map pan to the requested screen displacement for rolled cameras and both lens
+    ///     families.
+    /// </summary>
     /// <param name="perspective">Whether the supplied lens uses perspective depth.</param>
     /// <param name="width">Actual viewport width, covering portrait, square and wide allocations.</param>
     [Theory]
@@ -144,7 +151,7 @@ public sealed class CameraNavigationTests
         var after = Project(moved.CreateFrame(width, height), point, width, height);
         Assert.InRange(Math.Abs(after.X - before.X - delta.X), 0, .0002f);
         Assert.InRange(Math.Abs(after.Y - before.Y - delta.Y), 0, .0002f);
-        AssertVector(moved.Pose.Position - state.Pose.Position, moved.Pivot - state.Pivot, .000001f);
+        AssertVector(moved.Pose.Position - state.Pose.Position, moved.Pivot - state.Pivot);
         AssertVector(state.Pose.Forward, moved.Pose.Forward);
         AssertVector(state.Pose.Up, moved.Pose.Up);
         Assert.Equal(state.Distance, moved.Distance);
@@ -225,7 +232,10 @@ public sealed class CameraNavigationTests
         Assert.Equal(state.Lens.VerticalExtent, CameraNavigation.Dolly(zoomed, 4).Lens.VerticalExtent);
     }
 
-    /// <summary>Ordinary translated diagonal zoom remains usable when nearest Float32 rounding crosses either exact clamp bound.</summary>
+    /// <summary>
+    ///     Ordinary translated diagonal zoom remains usable when nearest Float32 rounding crosses either exact clamp
+    ///     bound.
+    /// </summary>
     [Fact]
     public void DollySelectsAnAdmissibleImmediateNeighborAtBothDistanceBounds()
     {
@@ -251,7 +261,10 @@ public sealed class CameraNavigationTests
         Assert.Same(state.Lens, far.Lens);
     }
 
-    /// <summary>Rounded squared-error ties must not introduce an unnecessary subnormal axis that invalidates the rendered frame.</summary>
+    /// <summary>
+    ///     Rounded squared-error ties must not introduce an unnecessary subnormal axis that invalidates the rendered
+    ///     frame.
+    /// </summary>
     [Fact]
     public void DiagonalMinimumClampPreservesZeroAxisAndProducesAValidFrame()
     {
@@ -277,7 +290,9 @@ public sealed class CameraNavigationTests
         Assert.Equal(Separation(expected, Vector3.Zero), Separation(symmetric, Vector3.Zero));
         Assert.True(expected.X < symmetric.X);
         for (var index = 0; index < 8; index++)
+        {
             Assert.Equal(expected, CameraNavigation.Dolly(state, .01).Pose.Position);
+        }
     }
 
     /// <summary>Repeated non-axis rotations at a distance boundary keep a translated camera inside the exact bounds.</summary>
@@ -331,7 +346,10 @@ public sealed class CameraNavigationTests
         Assert.Equal(Vector3.UnitZ, state.Pose.Position);
     }
 
-    /// <summary>Arbitrary navigation preserves explicit clipping rather than claiming that originally framed bounds stay visible.</summary>
+    /// <summary>
+    ///     Arbitrary navigation preserves explicit clipping rather than claiming that originally framed bounds stay
+    ///     visible.
+    /// </summary>
     [Fact]
     public void FramingResultCanBeNavigatedWithoutImplicitClippingExpansion()
     {
@@ -379,16 +397,24 @@ public sealed class CameraNavigationTests
     public void InitialOutOfBoundsAndUndefinedStatesAreRejected()
     {
         var lens = Lens(true);
-        Assert.Throws<ArgumentOutOfRangeException>(() => new CameraNavigationState(Vector3.Zero, Vector3.Zero, Vector3.UnitY, lens, Limits()));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new CameraNavigationState(new Vector3(0, 0, .25f), Vector3.Zero, Vector3.UnitY, lens, Limits()));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new CameraNavigationState(new Vector3(0, 0, 256), Vector3.Zero, Vector3.UnitY, lens, Limits()));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new CameraNavigationState(new Vector3(0, 0, 8), Vector3.Zero, Vector3.UnitZ, lens, Limits()));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new CameraNavigationState(new Vector3(0, 0, 8), Vector3.Zero, Vector3.UnitY,
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new CameraNavigationState(Vector3.Zero, Vector3.Zero, Vector3.UnitY, lens, Limits()));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new CameraNavigationState(new Vector3(0, 0, .25f), Vector3.Zero, Vector3.UnitY, lens, Limits()));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new CameraNavigationState(new Vector3(0, 0, 256), Vector3.Zero, Vector3.UnitY, lens, Limits()));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new CameraNavigationState(new Vector3(0, 0, 8), Vector3.Zero, Vector3.UnitZ, lens, Limits()));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CameraNavigationState(new Vector3(0, 0, 8), Vector3.Zero,
+            Vector3.UnitY,
             CameraLens.Orthographic(.25f, 1, 100), Limits()));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new CameraNavigationState(new Vector3(0, 0, 8), Vector3.Zero, Vector3.UnitY,
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CameraNavigationState(new Vector3(0, 0, 8), Vector3.Zero,
+            Vector3.UnitY,
             CameraLens.Orthographic(256, 1, 100), Limits()));
-        Assert.Throws<ArgumentNullException>(() => new CameraNavigationState(Vector3.UnitZ, Vector3.Zero, Vector3.UnitY, null!, Limits()));
-        Assert.Throws<ArgumentNullException>(() => new CameraNavigationState(Vector3.UnitZ, Vector3.Zero, Vector3.UnitY, lens, null!));
+        Assert.Throws<ArgumentNullException>(() =>
+            new CameraNavigationState(Vector3.UnitZ, Vector3.Zero, Vector3.UnitY, null!, Limits()));
+        Assert.Throws<ArgumentNullException>(() =>
+            new CameraNavigationState(Vector3.UnitZ, Vector3.Zero, Vector3.UnitY, lens, null!));
     }
 
     /// <summary>Zero, reversed and non-finite bounds fail at construction rather than reaching a navigation command.</summary>
@@ -418,13 +444,17 @@ public sealed class CameraNavigationTests
         Assert.Throws<ArgumentOutOfRangeException>(() => CameraNavigation.Dolly(state, -1));
         foreach (var value in new[] { float.NaN, float.PositiveInfinity, float.NegativeInfinity })
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => CameraNavigation.Orbit(state, new Quaternion(value, 0, 0, 1)));
-            Assert.Throws<ArgumentOutOfRangeException>(() => CameraNavigation.Pan(state, new Vector2(value, 0), 400, 400));
-            Assert.Throws<ArgumentOutOfRangeException>(() => CameraNavigation.Pan(state, new Vector2(0, value), 400, 400));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                CameraNavigation.Orbit(state, new Quaternion(value, 0, 0, 1)));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                CameraNavigation.Pan(state, new Vector2(value, 0), 400, 400));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                CameraNavigation.Pan(state, new Vector2(0, value), 400, 400));
             Assert.Throws<ArgumentOutOfRangeException>(() => CameraNavigation.Dolly(state, value));
             Assert.Throws<ArgumentOutOfRangeException>(() => state.CreateFrame(value, 400));
             Assert.Throws<ArgumentOutOfRangeException>(() => state.CreateFrame(400, value));
         }
+
         Assert.Throws<ArgumentNullException>(() => CameraNavigation.Orbit(null!, Quaternion.Identity));
         Assert.Throws<ArgumentNullException>(() => CameraNavigation.Pan(null!, Vector2.Zero, 400, 400));
         Assert.Throws<ArgumentNullException>(() => CameraNavigation.Dolly(null!, 1));
@@ -435,19 +465,29 @@ public sealed class CameraNavigationTests
 
     /// <summary>Provides deliberate finite document-unit bounds without a production default.</summary>
     /// <returns>Distance and orthographic-height intervals containing the authored test fixtures.</returns>
-    private static CameraNavigationLimits Limits() => new(1, 128, 1, 128);
+    private static CameraNavigationLimits Limits()
+    {
+        return new CameraNavigationLimits(1, 128, 1, 128);
+    }
 
     /// <summary>Creates one independently specified lens with stable clipping for both projection families.</summary>
     /// <param name="perspective">Whether to use a perspective field of view.</param>
     /// <returns>The requested explicit lens.</returns>
-    private static CameraLens Lens(bool perspective) => perspective
-        ? CameraLens.Perspective(MathF.PI / 2, .5f, 50) : CameraLens.Orthographic(8, .5f, 50);
+    private static CameraLens Lens(bool perspective)
+    {
+        return perspective
+            ? CameraLens.Perspective(MathF.PI / 2, .5f, 50)
+            : CameraLens.Orthographic(8, .5f, 50);
+    }
 
     /// <summary>Builds the canonical eight-unit Y-up camera used by analytic axis fixtures.</summary>
     /// <param name="perspective">Whether the lens is perspective or orthographic.</param>
     /// <returns>A new independent immutable state.</returns>
-    private static CameraNavigationState State(bool perspective = true) =>
-        new(new Vector3(0, 0, 8), Vector3.Zero, Vector3.UnitY, Lens(perspective), Limits());
+    private static CameraNavigationState State(bool perspective = true)
+    {
+        return new CameraNavigationState(new Vector3(0, 0, 8), Vector3.Zero, Vector3.UnitY, Lens(perspective),
+            Limits());
+    }
 
     /// <summary>Projects an independently selected world point to actual viewport coordinates.</summary>
     /// <param name="frame">Complete camera under test.</param>

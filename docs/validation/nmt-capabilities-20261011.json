@@ -1,0 +1,312 @@
+{
+  "component": "NMT executable capabilities CLI",
+  "date": "2026-10-11",
+  "requirements": [
+    "M3",
+    "GUI/CLI executable operations",
+    "invariant serialized identifiers"
+  ],
+  "source": {
+    "commit": "d7e0f923528942fcfb50efc9f4046aac58636da6",
+    "sharedPin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/Program.cs",
+        "sha256": "357610c75c4357195b2e5a462a98187597ebe60f26916184b2f4af168a3c71fe"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/CapabilitiesCommand.cs",
+        "sha256": "77edbec909927bdbfdfbc80d8df3764b8b57a13f6592e8237284937336ba5410"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/ProgramCommandRegistryTests.cs",
+        "sha256": "6a4e429f9bd77a7d018b2e8b8ff234f7b2d0d7e2f07f6e9dd630fee3dfdb4270"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/CapabilitiesCommandTests.cs",
+        "sha256": "5c5c15f922b36e86e3d26f000fb09082e737955c1244f780c24002c0b48402cf"
+      }
+    ],
+    "builtInputsMatchCommittedContent": true,
+    "consumerArtifacts": [
+      {
+        "phase": "portable",
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "bytes": 32128512,
+        "sha256": "b0e1ae18c9bb77a2cb2d8c37c0406510b71b04eee0ab69fc9a30b8441f749c5c"
+      },
+      {
+        "phase": "tests",
+        "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "bytes": 10591744,
+        "sha256": "3cd805a3c0e46bf7472a3fb500474c57d273a7a4e5e10ba71420efe003a3e041"
+      },
+      {
+        "phase": "windows",
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33545728,
+        "sha256": "dae7def32f9e68986b667d9c7ba6c33c5dd838472b95259846ea2024b0cedde9"
+      }
+    ],
+    "qualifiedReferences": [
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+        "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "0e7fb7829315d8789b45fcd26e46346738ee97ff06c1cd7a6f66ca347c77a960"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+        "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "c5556c5ca759ab7c07e734656d2d8464a93bb417d3509ce6be62aac3ac1d0a2f"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "sha256": "7ec9cbbae11b7fa94b08268caa4d759239e045d7ea8d13dd01292576f5e21e99"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "0e7fb7829315d8789b45fcd26e46346738ee97ff06c1cd7a6f66ca347c77a960"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "sha256": "7ec9cbbae11b7fa94b08268caa4d759239e045d7ea8d13dd01292576f5e21e99"
+      }
+    ]
+  },
+  "implementation": "New capabilities route uses the pinned Shared CapabilityReportWriter and actual VideoConversionOperations registry. Existing routes retain their banner; capability JSON has none. Output remains borrowed and the original action token is forwarded.",
+  "inheritedChangesCaptured": "Registry test corrections for six existing factories and the previous count of 98 were retained; the new route raises the total to 99.",
+  "builds": {
+    "portable": {
+      "exitCode": 0,
+      "seconds": 230.39153379999334,
+      "warnings": 929,
+      "errors": 0,
+      "changedFileDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\CLI\\CapabilitiesCommandTests.cs(28,28): warning S6966: Await ParseAsync instead. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+      ],
+      "inputsUnchanged": true,
+      "stagingPreserved": true,
+      "readmePreserved": true,
+      "referencesUnchanged": true,
+      "logSha256": "32305629aaa38690bd4fdde8d5f752f6708e4113690945b732fc1aff39aa29a5"
+    },
+    "tests-final": {
+      "exitCode": 0,
+      "seconds": 101.60821380000561,
+      "warnings": 620,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "inputsUnchanged": true,
+      "stagingPreserved": true,
+      "readmePreserved": true,
+      "referencesUnchanged": true,
+      "logSha256": "fc44ef1094520817d9bb3e69dfc21e1936048e7f6c38d8fe7420a474585bc6a7"
+    },
+    "windows-app": {
+      "exitCode": 0,
+      "seconds": 199.97055269998964,
+      "warnings": 333,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "inputsUnchanged": true,
+      "stagingPreserved": true,
+      "readmePreserved": true,
+      "referencesUnchanged": true,
+      "logSha256": "bd870025bbfd57e512282d4a03c64b80b7d3a7df4fa24b04974ac885d7a343a4"
+    }
+  },
+  "tests": {
+    "passed": 6,
+    "failed": 0,
+    "excluded": 0,
+    "newCases": 4,
+    "seconds": 4.9294962999993,
+    "xmlSha256": "57c433947466fb59615b93080d183427c9ea5c8618e9218063cb12d6435416f1",
+    "initialFindingRepair": "S6966 in new test corrected to asynchronous JSON parsing; production unchanged, only tests rebuilt."
+  },
+  "cliSmoke": {
+    "portable": {
+      "phase": "portable",
+      "artifact": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "artifactSha256": "b0e1ae18c9bb77a2cb2d8c37c0406510b71b04eee0ab69fc9a30b8441f749c5c",
+      "seconds": 1.8365351000102237,
+      "cases": [
+        {
+          "arguments": [
+            "capabilities"
+          ],
+          "exitCode": 0,
+          "stdoutBytes": 193,
+          "stdoutSha256": "3801949f10b4413e1ee965c161e35115ddb87a2b05301b620f9079d0fa78755b",
+          "stderrBytes": 0
+        },
+        {
+          "arguments": [
+            "--no-gui",
+            "capabilities"
+          ],
+          "exitCode": 0,
+          "stdoutBytes": 193,
+          "stdoutSha256": "3801949f10b4413e1ee965c161e35115ddb87a2b05301b620f9079d0fa78755b",
+          "stderrBytes": 0
+        },
+        {
+          "arguments": [
+            "--help"
+          ],
+          "exitCode": 0,
+          "stdoutBytes": 12484,
+          "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+          "stderrBytes": 0
+        }
+      ],
+      "desktopInteraction": false,
+      "publication": false
+    },
+    "windows": {
+      "phase": "windows",
+      "artifact": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "artifactSha256": "dae7def32f9e68986b667d9c7ba6c33c5dd838472b95259846ea2024b0cedde9",
+      "seconds": 1.0552980999927968,
+      "cases": [
+        {
+          "arguments": [
+            "capabilities"
+          ],
+          "exitCode": 0,
+          "stdoutBytes": 193,
+          "stdoutSha256": "3801949f10b4413e1ee965c161e35115ddb87a2b05301b620f9079d0fa78755b",
+          "stderrBytes": 0
+        },
+        {
+          "arguments": [
+            "--no-gui",
+            "capabilities"
+          ],
+          "exitCode": 0,
+          "stdoutBytes": 193,
+          "stdoutSha256": "3801949f10b4413e1ee965c161e35115ddb87a2b05301b620f9079d0fa78755b",
+          "stderrBytes": 0
+        },
+        {
+          "arguments": [
+            "--no-gui",
+            "--help"
+          ],
+          "exitCode": 0,
+          "stdoutBytes": 12484,
+          "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+          "stderrBytes": 0
+        }
+      ],
+      "desktopInteraction": false,
+      "publication": false
+    }
+  },
+  "smokeHarnessRepair": "Initial Windows smoke incorrectly used bare root --help, reaching the existing GUI-entry policy and returning 1. The final check uses --no-gui --help; no source change or graphical acceptance is claimed.",
+  "preservation": {
+    "nmtIndex": true,
+    "nmtReadme": true,
+    "sharedIndex": true,
+    "sharedReadme": true,
+    "peerSuffix": true,
+    "pin": true
+  },
+  "storage": {
+    "closedLogs": [
+      {
+        "path": "TestOutput/nmt-capabilities-20261011/portable.log.gz",
+        "originalBytes": 743269,
+        "gzipBytes": 25252,
+        "sha256": "32305629aaa38690bd4fdde8d5f752f6708e4113690945b732fc1aff39aa29a5"
+      },
+      {
+        "path": "TestOutput/nmt-capabilities-20261011/tests-final-run.log.gz",
+        "originalBytes": 380,
+        "gzipBytes": 248,
+        "sha256": "0fc663485576c54e64f860cdb7132867ee37dd472e059b6f6be8242eadafc3a0"
+      },
+      {
+        "path": "TestOutput/nmt-capabilities-20261011/tests-final.log.gz",
+        "originalBytes": 499703,
+        "gzipBytes": 15041,
+        "sha256": "fc44ef1094520817d9bb3e69dfc21e1936048e7f6c38d8fe7420a474585bc6a7"
+      },
+      {
+        "path": "TestOutput/nmt-capabilities-20261011/tests.log.gz",
+        "originalBytes": 374,
+        "gzipBytes": 244,
+        "sha256": "19766df42a0c53df5adff0ce45f44c2e903efdf3a80250a67f9cae03bbb90049"
+      },
+      {
+        "path": "TestOutput/nmt-capabilities-20261011/windows-app.log.gz",
+        "originalBytes": 241759,
+        "gzipBytes": 8543,
+        "sha256": "bd870025bbfd57e512282d4a03c64b80b7d3a7df4fa24b04974ac885d7a343a4"
+      }
+    ],
+    "originalBytes": 1485485,
+    "gzipBytes": 49328,
+    "payloadCopies": 0
+  },
+  "acceptance": {
+    "implementationAndBuiltConsumer": "passed for this slice",
+    "open": [
+      "full executable operation coverage",
+      "codec catalog and installed codec availability",
+      "native GUI interaction",
+      "clean recursive builds and published binary/platform checks",
+      "full M1-M6/TB1-TB6/fidelity/quality/licensing/release"
+    ]
+  }
+}

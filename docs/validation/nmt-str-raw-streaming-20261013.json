@@ -1,0 +1,161 @@
+{
+  "scope": "Bounded NMT malformed STR scratch preparation; separate inherited GBC fixture-path checkpoint",
+  "runtimeCommit": "e7b0ce6253f223f56ea74169af20cf5f816ede40",
+  "applicationCommit": "fbebabf7747ac4deef6222e6db2a87655a4cb4fe",
+  "sharedCommit": "8e7fe705633ae390a5d8cc657ba3fdddcb800bf8",
+  "unrelatedIndexPreserved": true,
+  "baseCommit": "88c2d65539842f13d2361e82ca076b7b7c634461",
+  "source": {
+    "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs": "f375a6836f3196b3633854aef0efd35e3ebd8bbef430c95ca6c7e3ce9d0ce682",
+    "src/NeversoftMultitool/Core/Formats/Video/StrRawAudioFallback.cs": "5ce3a80b08e1852316e6936573915645a33bfa10d3a6d39e557312b764c05da6",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrRawAudioFallbackTests.cs": "d218fe90a3adbd07b4bc986af016fcdff0d2565d731c66b3b35bc760005ff04b",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps12AudioNativeDrainTests.cs": "966c4a9eb5a54c1696cd18da8c976d93564e0ed5a2d460ed0b49cae8be88c1b3",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Gbc/GbcThps12AudioSourceSequenceTests.cs": "26ccf7239580b43440f238be7050ce333bfc5afd078ca2ab6904022b5fb26e66"
+  },
+  "builds": [
+    {
+      "kind": "initial Full portable/test",
+      "warnings": 922,
+      "errors": 0,
+      "elapsed": "00:04:26.69",
+      "introducedFinding": "CA1068 private cancellation parameter order; corrected before final build"
+    },
+    {
+      "kind": "final Full locked portable/test",
+      "warnings": 921,
+      "errors": 0,
+      "elapsed": "00:04:16.90",
+      "changedFileFindings": 0
+    },
+    {
+      "kind": "final Full locked Windows",
+      "warnings": 311,
+      "errors": 0,
+      "elapsed": "00:03:57.92",
+      "changedFileFindings": 0
+    }
+  ],
+  "initialTests": {
+    "tests": 39,
+    "passed": 39,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791921155225,
+    "stop": 1791921156301
+  },
+  "finalTests": {
+    "tests": 39,
+    "passed": 39,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791921637762,
+    "stop": 1791921638556
+  },
+  "newCases": 9,
+  "unchangedGbcCases": 4,
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\str-raw-streaming-20261013\\source.json",
+      "bytes": 979,
+      "sha256": "05c6296b457999afd71bf4017484c70bb881dedf527022aa6a4ff5e85dd0054b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\str-raw-streaming-20261013\\source-final.json",
+      "bytes": 979,
+      "sha256": "eee6c08b9f2fc35c4b1f94d3472dae14daa2a164259a61231c697f114cb04fd9"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\str-raw-streaming-20261013\\tests-initial.json",
+      "bytes": 39958,
+      "sha256": "451b39c558e4dceb72ac8c2c8ad0e39284a4e04f5f9c11082f184c0033a14b19"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\str-raw-streaming-20261013\\tests-final.json",
+      "bytes": 39955,
+      "sha256": "bb91231e60c407678507c7b56d8f282547a0f769706f316ae67a80ee3ce94da2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\str-raw-streaming-20261013\\commit.json",
+      "bytes": 236,
+      "sha256": "a73a98275817943cf08ad6b54ce0361e0843a2627a012d6582e8f4c94ea22be8"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "bytes": 32279040,
+      "sha256": "226b7ef22d4193bb5b43379b4157d29d947ef07a3e457e01e19c394fb376097a"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "bytes": 33723904,
+      "sha256": "45accc1dbb2c8c73a849c9ce8b1aa5f41b6da43fa8d3b243fc7f6caf4e5ea339"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+      "bytes": 11428864,
+      "sha256": "ad9f59e14b229c1e1e825828581cc4f783e93fd5ef0a0cc0afbeb3e309d9af56"
+    }
+  ],
+  "logs": [
+    {
+      "originalName": "portable-build.log",
+      "originalBytes": 741709,
+      "originalSha256": "784802a6e0f46125da0b933a42cc761f54a56aadccea88b5ca5b9e27351a0090",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\str-raw-streaming-20261013\\portable-build.log.gz",
+      "bytes": 24333,
+      "sha256": "3e64760ae9192c3ee308380b82db03a2a95b0b7235b9a46a3cc5273773cc4013"
+    },
+    {
+      "originalName": "portable-final-build.log",
+      "originalBytes": 740504,
+      "originalSha256": "7769bb73d8b22cba2941f8581c015a33a97229096b12ee2a7aedc410c09a8359",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\str-raw-streaming-20261013\\portable-final-build.log.gz",
+      "bytes": 24132,
+      "sha256": "440ac690ec0fdbf0f046029c6b1e6e21b296105bd84d8fd6a3c82397fa592728"
+    },
+    {
+      "originalName": "tests-final.log",
+      "originalBytes": 377,
+      "originalSha256": "dd114e93b9aabe772bb4fc809a377e4bb5ab0604035595eeea8f196bb5eab4cb",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\str-raw-streaming-20261013\\tests-final.log.gz",
+      "bytes": 250,
+      "sha256": "135602f78324d2b2e56f6231f3a7d0e60c90f952b170ab7ba6cba23638092ce8"
+    },
+    {
+      "originalName": "tests-initial.log",
+      "originalBytes": 379,
+      "originalSha256": "bd7edadf17f60f7a7b50201f7b046f3791504948f830385fc9059060667bbee9",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\str-raw-streaming-20261013\\tests-initial.log.gz",
+      "bytes": 251,
+      "sha256": "09180673e8d0f73a6e4a242ec5347b1d7f33f0ffa07cd358d8d461eff90eba33"
+    },
+    {
+      "originalName": "windows-build.log",
+      "originalBytes": 236678,
+      "originalSha256": "9a1edcc9a6456fb1f7ba5a0fb7e30efff190022c76fdcdf1792b83b2540ddea3",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\str-raw-streaming-20261013\\windows-build.log.gz",
+      "bytes": 9949,
+      "sha256": "1d20d9558116a937b7ff109f89736c37ffa576394570adb71bfb77bdd39575c0"
+    }
+  ],
+  "implementation": "Fixed carried 128-byte groups over complete normalized sectors; synchronous staged output, complete bounded preflight preserving source-error precedence, unchanged null mux selection. No whole encoded or PCM buffer. Valid XA path unchanged.",
+  "complexity": {
+    "input": "n normalized audio sectors",
+    "time": "O(n); aligned malformed input is read twice",
+    "auxiliarySpace": "O(1), excluding existing reader/header census and caller-owned source; fixed sector/group/PCM/predictor scratch",
+    "externalCosts": "Input seeks/reads, staged filesystem writes/publication and best-effort scratch deletion"
+  },
+  "remaining": [
+    "Native interaction and actual-corpus codec acceptance are not claimed.",
+    "Existing warning and platform/release gates remain.",
+    "The surrounding STR scratch cleanup remains best effort; no broader asynchronous retirement redesign.",
+    "Other inherited dirty/staged/deleted files remain untouched."
+  ]
+}

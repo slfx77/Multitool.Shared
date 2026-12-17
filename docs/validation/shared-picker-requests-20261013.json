@@ -1,0 +1,132 @@
+{
+  "component": "Shared native picker requests",
+  "state": "implementation compiled; consumer adoption and native interaction pending",
+  "baseCommit": "61a49be6216b060266134c2aa8bba1434815e064",
+  "paths": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/IWindowWorkflowServices.cs",
+      "sha256": "826348ab788dae2fac611f3677a9d353ac543c759ea5d2ddc9d35b9d79c6b7b7"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/WindowWorkflowServices.cs",
+      "sha256": "b68db9d6e670e3467cdad0fa77ffad632951d27b449a82b41efd705482d1bd13"
+    }
+  ],
+  "build": {
+    "exitCode": 0,
+    "warnings": 537,
+    "errors": 0,
+    "elapsed": "00:02:02.90",
+    "analyzerProfile": "Full",
+    "configuration": "Release",
+    "platform": "x64",
+    "framework": "net10.0-windows10.0.19041.0",
+    "isolated": true,
+    "maxNodes": 1,
+    "payloadPath": "src/Slfx77.Multitool.WinUI/bin/x64/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll",
+    "payloadSha256": "790cca58803677f67e46d2f9539115af78227ccbb5b983e78de59d21d0f81c98",
+    "payloadBytes": 1091584
+  },
+  "diagnostics": {
+    "findings": [
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Workflows/WindowWorkflowServices.cs",
+        "line": 248,
+        "code": "S3236",
+        "message": "Remove this argument from the method call; it hides the caller information.",
+        "originalLine": 210,
+        "lineUnchanged": true
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Workflows/WindowWorkflowServices.cs",
+        "line": 339,
+        "code": "S3236",
+        "message": "Remove this argument from the method call; it hides the caller information.",
+        "originalLine": null,
+        "lineUnchanged": false,
+        "movedFromOriginalLine": 178,
+        "review": "Same original single-file filter assertion moved into the shared picker setup helper; original parameter name retained."
+      }
+    ],
+    "analyzerCrashes": false,
+    "introducedFindings": 0
+  },
+  "behavior": [
+    "Existing constructor defaults and existing no-override picker methods preserved",
+    "Per-request start locations do not mutate the constructor default",
+    "Stock multiple-file picker retains native returned order; dismissal yields an empty path list",
+    "Native HWND/dispatcher captured once; setup shared across selection modes",
+    "Older interface implementations explicitly report unsupported capabilities; no fallback",
+    "Filter collection errors precede thread checks; individual filters/native syntax retain original precedence"
+  ],
+  "limits": [
+    "No native dialog interaction or application picker adoption in this receipt",
+    "Original window/source closure and late-result policy remains with caller",
+    "Two existing S3236 diagnostics remain; no global quality clearance",
+    "No consumer pin moved; Bethesda owner performs deliberate adoption"
+  ],
+  "callableReview": {
+    "sourceHashScope": "Both complete file hashes above; any source change invalidates review",
+    "variables": {
+      "F": "filter count",
+      "L": "total filter text length",
+      "K": "selected file count",
+      "P": "total returned path length"
+    },
+    "boundaries": [
+      {
+        "members": [
+          "SupportsMultipleFilePicker",
+          "SupportsPickerStartLocation",
+          "default interface overloads"
+        ],
+        "time": "O(1)",
+        "auxiliarySpace": "O(1)",
+        "externalCosts": "Unsupported default bodies throw before invoking native services."
+      },
+      {
+        "members": [
+          "PickFolderAsync overloads",
+          "CreateFolderPicker",
+          "VerifyPickerStartLocation"
+        ],
+        "time": "O(1) managed setup and result projection",
+        "auxiliarySpace": "O(1) managed state",
+        "externalCosts": "Native construction, HWND association, dialog/user interaction and folder resolution are external; user interaction is unbounded."
+      },
+      {
+        "members": [
+          "PickFileAsync overloads",
+          "CreateFilePicker"
+        ],
+        "time": "O(F + L) filter forwarding plus returned path access",
+        "auxiliarySpace": "O(1) managed setup state; native picker retains O(F + L) filters",
+        "externalCosts": "Assumes constant-time Count/index/enumeration operations. Native validation, construction, selection and path resolution are external."
+      },
+      {
+        "members": [
+          "PickMultipleFilesAsync overloads",
+          "PickMultipleFilesCoreAsync"
+        ],
+        "time": "O(F + L + K + P) managed filter/path projection",
+        "auxiliarySpace": "O(K + P) returned paths plus native retained filters",
+        "externalCosts": "Same native/user costs as single selection. No sorting/deduplication or file-content read; explicit sample/cursor/job ownership is not added."
+      }
+    ],
+    "status": "scoped source review; not repository-wide census or measured native benchmark"
+  },
+  "logs": [
+    {
+      "path": "windows-driver.log.gz",
+      "originalBytes": 576,
+      "compressedBytes": 393,
+      "sha256": "938e5da91a59f4a9ef9758dd0fef8861a7b6997eb6a8c9d68a4b8dd271419e51"
+    },
+    {
+      "path": "windows-warnings.log.gz",
+      "originalBytes": 154469,
+      "compressedBytes": 10044,
+      "sha256": "9565a9ba7784790eb52ef3f3eac3997921761be8ef581bf5bb63f00fcc51ab70"
+    }
+  ]
+}

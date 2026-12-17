@@ -1,0 +1,147 @@
+{
+  "scope": "Optional signed native hierarchy-defect contraction in canonical Core; no consumer pin adoption",
+  "runtimeCommit": "af51f8d6241dc066c89645387cc69762baa675cb",
+  "source": {
+    "canonicalBase": "d2dd8d3da30678e8668276c7726e8d6216457369",
+    "files": [
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+        "bytes": 68507,
+        "sha256": "4adb07cdfae27941187b3588fb6c4b99b08e016931a4dc81996e58e5d3d4393d"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointBoundKind.cs",
+        "bytes": 1304,
+        "sha256": "67029eb1cb6e9e1b1f4b90841331ce611e4e03f48dfa88d76a04ce19648376bc"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointAxisAttribution.cs",
+        "bytes": 2976,
+        "sha256": "fe1ac04c63f8488d0e37c150ff0fa40997a57cbdfbf17549f8a68da7b8eddbe3"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2LocalDefectComparisonTests.cs",
+        "bytes": 27757,
+        "sha256": "bf3dc257d54803459552d6728c1f92c8185a481adb8d08db84071c82ffb8a414"
+      }
+    ],
+    "note": "Final source after moving the cancellation parameter to the last position to resolve introduced CA1068."
+  },
+  "proof": "Accumulate complete signed local defects only after mapping into final comparison axes. Combine strict-descendant defects with a qualified signed ancestor cut before magnitude; independently executed source/destination WORLD rounding and output-root losses remain separate and unchanged. Existing unsigned candidates, ownership guards, prepaid depth/work limits and atomic publication remain.",
+  "complexity": {
+    "time": "O(D) in existing bounded ancestor depth D, constant extra arithmetic per axis/edge",
+    "additionalAuxiliarySpace": "O(1): three Bound intervals and three doubles on the stack (72 bytes); no retained owner/cache allocation",
+    "sourceChangeInvalidates": "File hashes in source identify the reviewed callables; full repository callable-review completion remains open."
+  },
+  "buildPolicy": {
+    "configuration": "Release",
+    "framework": "net10.0",
+    "analyzerProfile": "Full",
+    "restoreLockedMode": true,
+    "isolated": true,
+    "maxNodes": 1
+  },
+  "initialBuild": {
+    "warnings": 765,
+    "errors": 0,
+    "seconds": 77.29,
+    "introducedFinding": "CA1068 on private parameter ordering; fixed by moving CancellationToken last.",
+    "log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-signed-prefix-20261013\\build.log",
+      "bytes": 451276,
+      "sha256": "dc00109d9c7629b70501fadb62c4170ff74a872c2fb0182a8d6c52d0993ad582",
+      "archive": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-signed-prefix-20261013\\build.log.gz",
+        "bytes": 28021,
+        "sha256": "ed644723dc56750dae836ca5a1149551e393cf8425dda88e1bbbcfd73a4bfb13"
+      }
+    }
+  },
+  "finalBuild": {
+    "warnings": 198,
+    "errors": 0,
+    "seconds": 22.1,
+    "changedFileDiagnostics": 0,
+    "log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-signed-prefix-20261013\\final-build.log",
+      "bytes": 118779,
+      "sha256": "88b5317a31b16cae85b7ab25c67eb5b13b4f3d7a694069410035c067acf2d432",
+      "archive": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-signed-prefix-20261013\\final-build.log.gz",
+        "bytes": 8116,
+        "sha256": "cc639dd69f80bc82be117770ec6054d112ef45546dccc17cef8e6614be4de2be"
+      }
+    }
+  },
+  "tests": {
+    "summary": {
+      "tests": 68,
+      "passed": 68,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791914104864,
+      "stop": 1791914106760
+    },
+    "newCases": [
+      {
+        "name": "Slfx77.Multitool.Core.Tests.Models.Export.SceneGranny2LocalDefectComparisonTests.OpposingNativeDefectsRetainWorldRounding(stopAtRoot: False)",
+        "status": "passed"
+      },
+      {
+        "name": "Slfx77.Multitool.Core.Tests.Models.Export.SceneGranny2LocalDefectComparisonTests.OpposingNativeDefectsRetainWorldRounding(stopAtRoot: True)",
+        "status": "passed"
+      }
+    ],
+    "report": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-signed-prefix-20261013\\tests.json",
+      "bytes": 44163,
+      "sha256": "c669c5f889e7e470eeadb389bb4f6368817be4aed26629d60603940d1a10c950"
+    },
+    "log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-signed-prefix-20261013\\tests.log",
+      "bytes": 471,
+      "sha256": "f351b64c225c4fd67f8bcec47609b27bf6fcc625910b6dc6871d3dad947cb396",
+      "archive": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-signed-prefix-20261013\\tests.log.gz",
+        "bytes": 312,
+        "sha256": "02696e4f3af4a0babc3e46ffcdcefd0a1f8b6fb274ce72ed07e72e55358b3bad"
+      }
+    },
+    "initialInvocation": {
+      "reason": "Shared uses older test-runner report option names; rejected before test execution, corrected without package change.",
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-signed-prefix-20261013\\test-invocation-error.log",
+        "bytes": 13846,
+        "sha256": "91e32e869a5e827eff5319d144d0c394979c712fbae917771c702c71ea6c255a",
+        "archive": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-signed-prefix-20261013\\test-invocation-error.log.gz",
+          "bytes": 3471,
+          "sha256": "7a4836435396c816665a38f6b9229239ca0a276ba5010ed7af0058b48dbe6900"
+        }
+      }
+    }
+  },
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "bytes": 2697216,
+      "sha256": "5adaf2a1a8e8bc882e8c2df5a3b0c4cc220f95a68e67567f2331f0aaa363137c"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+      "bytes": 5112320,
+      "sha256": "72661128f2139ce96fb71cf12b2d947de9f7c3382cc48f6bb6894fa7b01691fc"
+    }
+  ],
+  "review": "Independent scoped review found no actionable issue in final-axis basis, cut/rounding separation, fallback, provenance or atomic publication.",
+  "limits": [
+    "Synthetic proof cases do not establish improved Reporter bounds or complete animated export acceptance.",
+    "Current AWE remains09fe818 /8ca4cda8; its original-window bound0.0005493007181828437 still declines at0.0005.",
+    "Fresh actual-consumer pin adoption/build/reduced-window check is next; no full conversion retry.",
+    "No desktop, BMT source/pin, dependency upgrade or publication action.",
+    "Existing diagnostics, full quality and platform release gates remain open."
+  ]
+}

@@ -1,0 +1,214 @@
+{
+  "schema": "granny2-native-placement-binding-v1",
+  "implementationCommit": "029b4167fbd336a29ae16227f5a20d94e81a0b77",
+  "testAndCommentCorrectionCommit": "f503d4a90891346f9c4d8a1745b9ed57ca5b53a2",
+  "sharedPin": "0478fea312891424ab24362e3c696b82168b9e46",
+  "scope": "AWE native ordinary control binding; canonical Shared runtime is unchanged. Original LCP PC Final 2005-09-16 Granny 2.4.0.10 only.",
+  "native": {
+    "status": "completed",
+    "receipt": "TestOutput/archive-waveform-20260914/LcpNativePlacement02/result.json",
+    "receiptSha256": "83d04cae688e32f85eb9ece7df9416d816f88e093c41936695d803577b10fa9f",
+    "samplesSha256": "34dedec5eaf2eca8e6e2f9ad84929c018426dfe5d24419cd3c27c09de6909c82",
+    "comparison": "TestOutput/archive-waveform-20260914/LcpNativePlacement02/comparison.json",
+    "comparisonSha256": "eb62acda8418ce5ff03904fc7e7af7b6b6ec1be8bc5a938f6bda21c298bbf3af",
+    "sourceInputs": [
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\granny2.dll",
+        "sha256": "bf8352a753a7b769faa3fdd4b10ed1b95bf5de2b5432ff5c097a7d87bfb6fb33"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_model.GR2",
+        "sha256": "5075c22256bb07187ac2fdbb7b12f9bd950a12b2bd79dfd029b06f034288aa28"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_idle1.GR2",
+        "sha256": "e4fa9174e0b83e9537cc04a4e9466e49d9dbb586c9e8187e59ce7acf59bde08d"
+      }
+    ],
+    "cases": 6,
+    "bonesPerCase": 42,
+    "precisions": [
+      "PC24",
+      "PC53"
+    ],
+    "timesSeconds": [
+      0,
+      0.5
+    ],
+    "originalAccumulationFlags": 2,
+    "actorRoot": "Explicit identity; independent of decoded model/group placements.",
+    "independentProcesses": true,
+    "originalInputHashesRetained": true,
+    "decodedHeadersRestored": true,
+    "comparisonPairs": [
+      {
+        "name": "all-tracks original vs model-only",
+        "allBitsEqual": true,
+        "localLanes": 2856,
+        "worldLanes": 2688,
+        "compositeLanes": 2688
+      },
+      {
+        "name": "all-tracks original vs group-only",
+        "allBitsEqual": true,
+        "localLanes": 2856,
+        "worldLanes": 2688,
+        "compositeLanes": 2688
+      },
+      {
+        "name": "all-tracks original vs model-and-group",
+        "allBitsEqual": true,
+        "localLanes": 2856,
+        "worldLanes": 2688,
+        "compositeLanes": 2688
+      },
+      {
+        "name": "child-only original vs child-only-model-and-group",
+        "allBitsEqual": true,
+        "localLanes": 2856,
+        "worldLanes": 2688,
+        "compositeLanes": 2688
+      },
+      {
+        "name": "Placement01 case0 vs Placement02 case0",
+        "allBitsEqual": true,
+        "localLanes": 2856,
+        "worldLanes": 2688,
+        "compositeLanes": 2688
+      }
+    ],
+    "limits": [
+      "Four placement variation comparisons; previous-run baseline agreement is separate.",
+      "All-track capture animates fourteen bones; child-only Pelvis curve is constant at the two captured clocks.",
+      "Flags zero are qualified by the same mode-zero branch in static analysis, not a separate native flags-zero capture.",
+      "Does not establish other revisions, accumulation/retargeting modes, cyclic behavior, external actor placement, rigid GPU deformation or pixel parity."
+    ]
+  },
+  "static": {
+    "evidence": "TestOutput/archive-waveform-20260914/LcpPlacementStatic01/evidence.md",
+    "evidenceSha256": "048327af451defadb77ea5727af2e02c0f8e3fb8b7c54b85b9c78bda7168cf14",
+    "receiptSha256": "e2e0f8571057ab45260fe7b290ecb02057b2e55c399ca7b12d90c29f9392fc52",
+    "rigidFollowUp": "TestOutput/archive-waveform-20260914/LcpRigidBindingStatic01/evidence.md",
+    "rigidStatus": "Original game submits selected skin-composite matrix for rigid attachments; production adapter correction remains open."
+  },
+  "application": {
+    "status": "completed-focused-portable-checks",
+    "attempt": "AweGranny2Placement01",
+    "portableBuild": "Full isolated Release/net10.0, locked graph restores, zero warnings and errors.",
+    "initialFailure": "New integration test used double literals for a float timestamp parameter (two CS1503 diagnostics); fixed at f503d4a. No tests ran in that attempt.",
+    "runtime": "Built from029b4167; later production source changes only one comment, verified exactly. Updated tests and fixtures compiled at f02e3d2.",
+    "gui": "No Windows rebuild, GUI interaction, new render or release acceptance is claimed by this increment.",
+    "receipt": "TestOutput/archive-waveform-20260914/AweGranny2PlacementTests03/result.json",
+    "receiptSha256": "054918733ef6264e1eaacab770aeef1f653dfa2b115292d30e1c2a2023c0d228",
+    "stdoutSha256": "2d8866c2dd6e9d5a6f63b8e6a8d4ad7ccc3b7ee28604540358ae2a98e6f228dd",
+    "sourceCommit": "f02e3d2e280654ec0c44455b296909f2eaf7093e",
+    "runtimeSourceCommit": "029b4167fbd336a29ae16227f5a20d94e81a0b77",
+    "sourceUnchanged": true,
+    "runtimeArtifacts": [
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0\\AweMultitool.dll",
+        "relativePath": "src/AweMultitool/bin/Release/net10.0/AweMultitool.dll",
+        "sha256": "F1040E555862B8400FF8D667DBD3675BF8A6479A08B87E75A9C5F184BE75BBBC",
+        "productVersion": "0.1.0+029b4167fbd336a29ae16227f5a20d94e81a0b77"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "sha256": "EDEFC2D2B030AD7E5F751FB08A0259C47A836069F42ECD1F99E156027E29B7CD",
+        "productVersion": "0.1.0-preview.20260910.1+0478fea312891424ab24362e3c696b82168b9e46"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "7301ECEC353B72E5CFE3886FB93CFF18B85096A794323C4730BD6CB3EFF53329",
+        "productVersion": "0.1.0-preview.20260910.1+0478fea312891424ab24362e3c696b82168b9e46"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "sha256": "9179EDD5E5EC4526DE27EDE9E50901350FD3E67C896CC55D46D28B6250A64D83",
+        "productVersion": "0.1.0-preview.20260910.1+0478fea312891424ab24362e3c696b82168b9e46"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+        "relativePath": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+        "sha256": "4DB70FECF3F1E584DF4C38BF15FBBB83383B0ED8D0666DE7AEEDACEC0B2125B0",
+        "productVersion": "0.1.0-preview.20260910.1+0478fea312891424ab24362e3c696b82168b9e46"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\third_party\\SharpGLTF\\bin\\Release\\net10.0\\SharpGLTF.Core.dll",
+        "relativePath": "shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.dll",
+        "sha256": "5DBC83B7EE55F4FE2D07A593D37C6FB606D79EA9CDE9D796BD56CFA1DB1F2F89",
+        "productVersion": "1.0.6+multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1.upstream.5153478a209ca2e276d8092f7166ff9d7ae4974f"
+      }
+    ],
+    "testArtifacts": [
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.dll",
+        "sha256": "59AEC0128CF3B65FEA4D3188096BD14BB33C60737D2D5DFBA513C97E4CBC3FDC",
+        "productVersion": "1.0.0+f02e3d2e280654ec0c44455b296909f2eaf7093e"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.exe",
+        "sha256": "1A11E7BD8EECF876F1E2B2EA95FABA58408EA75FB8ABB77C1461872D6C13F797",
+        "productVersion": "1.0.0+f02e3d2e280654ec0c44455b296909f2eaf7093e"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.pdb",
+        "sha256": "94FB553CCFDA017732A9FA03507F02CF36AC7CB42F60D1B0E9FB8F66305DEE13",
+        "productVersion": null
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.deps.json",
+        "sha256": "CA947E695F379F9A29B234308AE748613B80E06D4F21063669505B3873B3FBA2",
+        "productVersion": null
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.Tests.runtimeconfig.json",
+        "sha256": "FC8762CF9424C33FD5CD4D58F4110509075C26DAAB2798FA9FDED26FAF18C7B1",
+        "productVersion": null
+      }
+    ],
+    "passed": 153,
+    "failed": 0,
+    "skipped": 0,
+    "testBuildWarnings": 16,
+    "testBuildErrors": 0,
+    "historicalTests02": "Full test compilation succeeds with sixteen existing warnings; four old placement-refusal expectations fail while 36 pass. Remaining 110 raw, one corpus and one weights checks pass separately. f02e3d2 preserves the four fallback/strict cases using encoded unsupported controller flags and adds differing-placement native acceptance."
+  },
+  "history": [
+    "Placement01 native baseline completed but wrapper misread Process.ExitCode; Placement02 records actual native exit codes and matches baseline bits."
+  ],
+  "next": [
+    "Explicit native rigid palette composition and source binding map/buffer capture.",
+    "Complete raw Granny 2 GLB and Blender conversion independently; do not drop clips.",
+    "Remaining AWE GUI, corpus, platform and M1-M6/TB1-TB6 acceptance."
+  ],
+  "currentCodeCommit": "f02e3d2e280654ec0c44455b296909f2eaf7093e",
+  "rigidFollowUp": {
+    "status": "native-buffer-and-map-inputs-captured; production-integration-open",
+    "receipt": "TestOutput/archive-waveform-20260914/LcpNativeRigid01/result.json",
+    "receiptSha256": "08f2627138d33c611555d278ebee3356a99b81eb154509e2ba45a539ffe09ed8",
+    "samplesSha256": "65743473d027b38e3b67642303537aeeb64aead974e78624dd01965081331f66",
+    "meshCount": 8,
+    "vertices": 192,
+    "copiedFloat32Lanes": 1536,
+    "allCopiedSourceBitsEqual": true,
+    "mappedOriginalBones": [
+      6,
+      7,
+      9,
+      8,
+      10,
+      13,
+      11,
+      12
+    ],
+    "scope": "Captured selected matrix/buffer inputs only; no GPU arithmetic or pixel parity.",
+    "comparison": "TestOutput/archive-waveform-20260914/LcpNativeRigid01/comparison.json",
+    "comparisonSha256": "cbda22483fd755dfde67487e68d3ed39ac964084c744d94b98d01e1a233d5c01",
+    "evidenceSha256": "c3371ec2a3754bc49cc25393a3aac3b2fb3da795f7dfabe513a94b762a57e710",
+    "joinedComposites": 48,
+    "historicalGenericProductDifference": "Retained HierarchyNative02 row6 at runtime49444333: controlled0 PC24 Box09 bone6. Its bone world and native composite match Vertex03 exactly; ordinary inverse-times-world differs in M12/M21/M43. This identifies the next matrix-input repair, not current GPU behavior."
+  }
+}

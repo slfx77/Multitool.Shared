@@ -1,0 +1,269 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "4510b4d84261723d3b8c2ef3d2a87a1dd5c0807d",
+  "scope": "Once-validated immutable generated normal tracks. Reviews changed runtime callables and all authored callables/delegates in the new focused tests; no whole-writer completion or wall-clock benchmark claim.",
+  "sourceHashDefinition": "SHA256 of complete exact working-tree source bytes; edits invalidate the affected rows.",
+  "behavior": [
+    "Standalone validation order and complete distant-data rejection remain unchanged.",
+    "Owned queries call the identical core arithmetic and return bit-identical interval endpoints.",
+    "SceneMorphTrack owns immutable copied inputs, so retaining its exact object validates all subsequent queries without duplicating buffers.",
+    "Production creates a fresh owner for each replacement track and retains actual emitted-channel identity checks.",
+    "Cancellation remains active before every query, at segment boundaries and before publication."
+  ],
+  "complexityChange": "For Q windows on one immutable track, full key/value validation changes from O(Q*K) to one O(K) scan; queries retain O(log K + S). No measured runtime or exported-model fidelity improvement is claimed by this structural result.",
+  "callableCount": 28,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfNormalCorrectionBasis.cs",
+      "callable": "EncloseWeights",
+      "sourceSha256": "b6f6d13493dcabc9b4c65d653083c0c57f3bb16b8f80de949c9fa5130a3b093d",
+      "time": "O(K + log K + S)",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfNormalCorrectionBasis.cs",
+      "callable": "EncloseOwnedWeights",
+      "sourceSha256": "b6f6d13493dcabc9b4c65d653083c0c57f3bb16b8f80de949c9fa5130a3b093d",
+      "time": "O(log K + S)",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfNormalCorrectionBasis.cs",
+      "callable": "ValidateWindow",
+      "sourceSha256": "b6f6d13493dcabc9b4c65d653083c0c57f3bb16b8f80de949c9fa5130a3b093d",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfNormalCorrectionBasis.cs",
+      "callable": "EncloseWeightsCore",
+      "sourceSha256": "b6f6d13493dcabc9b4c65d653083c0c57f3bb16b8f80de949c9fa5130a3b093d",
+      "time": "O(log K + S)",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfNormalCorrectionBasis.cs",
+      "callable": "ValidateTrack",
+      "sourceSha256": "b6f6d13493dcabc9b4c65d653083c0c57f3bb16b8f80de949c9fa5130a3b093d",
+      "time": "O(K)",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2NormalCorrection.cs",
+      "callable": "WithClip",
+      "sourceSha256": "6ffb2cc5642eb804b58f57b64fb1a2713fc0af97f00c756de548980296564f1e",
+      "time": "O(V log K + N*K + K*P + A); existing source sampling/evaluator costs are additional; validation adds one O(K) scan per new node track, not per queried window",
+      "auxiliarySpace": "O(N*K + K + P + A), including immutable channel copies and existing workspaces; no new proportional owner buffer",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2NormalCorrection.cs",
+      "callable": "CanRefine",
+      "sourceSha256": "6ffb2cc5642eb804b58f57b64fb1a2713fc0af97f00c756de548980296564f1e",
+      "time": "O(log K)",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2NormalCorrection.cs",
+      "callable": "Enclose",
+      "sourceSha256": "6ffb2cc5642eb804b58f57b64fb1a2713fc0af97f00c756de548980296564f1e",
+      "time": "O(A + log K + S) for an uncached node/window; O(A) plus fixed normal arithmetic for cached weights",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfNormalCorrectionTrack.cs",
+      "callable": "ModelGltfNormalCorrectionTrack constructor",
+      "sourceSha256": "4185ecf18c64452c890d51a499cd1ad441bb87b7b540db6533cfa26fa9c9a672",
+      "time": "O(K)",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfNormalCorrectionTrack.cs",
+      "callable": "Track getter",
+      "sourceSha256": "4185ecf18c64452c890d51a499cd1ad441bb87b7b540db6533cfa26fa9c9a672",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfNormalCorrectionTrack.cs",
+      "callable": "Enclose",
+      "sourceSha256": "4185ecf18c64452c890d51a499cd1ad441bb87b7b540db6533cfa26fa9c9a672",
+      "time": "O(log K + S)",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "callable": "OwnedWindowsMatchStandaloneImages",
+      "sourceSha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "callable": "AdjacentKeysKeepIdenticalStoredImages",
+      "sourceSha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "callable": "MalformedDistantDataPreventsOwnership",
+      "sourceSha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "callable": "UnsupportedPolicyPreventsOwnership",
+      "sourceSha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "callable": "OwnedQueriesRejectInvalidWindows",
+      "sourceSha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "callable": "OwnedQueriesNeverBypassCancellation",
+      "sourceSha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "callable": "MutatingConstructorInputsCannotInvalidateOwnership",
+      "sourceSha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "callable": "EqualBits",
+      "sourceSha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "callable": "MalformedDistantDataPreventsOwnership: rejected owner delegate",
+      "sourceSha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "callable": "MalformedDistantDataPreventsOwnership: standalone invalid domain delegate",
+      "sourceSha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "callable": "MalformedDistantDataPreventsOwnership: standalone validation precedence delegate",
+      "sourceSha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "callable": "UnsupportedPolicyPreventsOwnership: rejected owner delegate",
+      "sourceSha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "callable": "UnsupportedPolicyPreventsOwnership: standalone policy delegate",
+      "sourceSha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "callable": "OwnedQueriesRejectInvalidWindows: standalone query delegate",
+      "sourceSha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "callable": "OwnedQueriesRejectInvalidWindows: owned query delegate",
+      "sourceSha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "callable": "OwnedQueriesNeverBypassCancellation: cached query delegate",
+      "sourceSha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfNormalCorrectionTrackTests.cs",
+      "callable": "OwnedQueriesNeverBypassCancellation: canceled constructor delegate",
+      "sourceSha256": "a32417c864dd6adbd655d9e9d7a39ff3edd96557a0074f8c594a988715b2805f",
+      "time": "O(1) for fixed regression dimensions or accessors; delegated owned/standalone queries retain the costs listed above",
+      "auxiliarySpace": "O(1) excluding existing scene or test fixture data and delegated conversion workspace",
+      "assumptionsAndExternalCosts": "K immutable keys, S intersected segments, N corrected nodes, V visited input knots, P existing source/destination pose size and A clip channel count. Track indexing is O(1). Fixed nine-lane interval arithmetic, cancellation, callbacks, allocation/GC, source evaluators and assertions keep their independent costs. Existing work/tolerance limits and arithmetic schedules remain unchanged; each owner reserves 64 additional bytes under the existing correction budget.",
+      "reviewStatus": "static-reviewed; parent build and runtime tests pending"
+    }
+  ]
+}

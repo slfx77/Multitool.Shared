@@ -1,0 +1,440 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-09-14",
+  "status": "accepted scoped AWE Explore route integration and normal shutdown; workflow status ownership and broader migration remain open",
+  "sourceCommit": "2a6e81e3894457350ed16ce4bd41595fdeb05c06",
+  "sharedPin": "4a50477cf84aa1ea19525591adcfec8f1bccbb10",
+  "implementation": "AWE registers its seven folder routes and one persistent Archive pane through Shared Explore registration while retaining existing window/source/preview owners. MainWindow and exact submodule pin are committed; application capabilities and source policy remain adapters.",
+  "sourceCorrespondence": {
+    "commit": "2a6e81e3894457350ed16ce4bd41595fdeb05c06",
+    "path": "src/AweMultitool/App/MainWindow.xaml.cs",
+    "bytes": 28991,
+    "physicalSha256": "1d128cadfcbdde727ecb51fbd401e584526b9666a03c91328acac812d5f56237",
+    "gitBlobLfSha256": "b13d03bcf1e2e47e4bc3392ed6e33f5ed53cdcf46c1d0d5baa05650d6d250a25",
+    "physicalMatchesCurrentPdbAndFocusedReview": true,
+    "review": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/explore-registration-adoption-review-20260914.json",
+    "reviewAccounting": {
+      "changedNamedCallables": 7,
+      "addedNamedCallables": 5,
+      "removedNamedCallables": 4,
+      "addedAnonymousCallbacks": 9,
+      "reviewedChangedOrAddedSpans": 21,
+      "newLocalFunctions": 0,
+      "newExplicitAccessors": 0,
+      "newConstructors": 0,
+      "retainedPaneFactories": 8,
+      "registeredRoutes": 7,
+      "nativeChildItems": 6,
+      "unchangedNamedSpans": 18
+    },
+    "newWarningRepair": "Only ApplySourceAvailability and one readonly route-policy array field change after 244a6cb; the new CA1861 is resolved. Other named reviewed spans are retained."
+  },
+  "builds": [
+    {
+      "name": "ExploreRegistrationAwtGuiBuild1",
+      "sourceCommit": "244a6cbe3ceb1ac0e2a3deef325a8e0a594d5780",
+      "sharedCommit": "4a50477cf84aa1ea19525591adcfec8f1bccbb10",
+      "exitCode": 0,
+      "emittedWarnings": 49,
+      "emittedApplicationWarnings": 24,
+      "emittedDependencyWarnings": 25,
+      "errors": 0,
+      "sdkSeconds": 92.25,
+      "wallSeconds": 96.105,
+      "sourceCleanBeforeAndAfter": true,
+      "payloadFiles": 641,
+      "payloadBytes": 249011647,
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild1/result.json",
+        "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild1/stdout.txt",
+        "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild1/stderr.txt",
+        "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild1/payload-runtime-correspondence.json"
+      ]
+    },
+    {
+      "name": "ExploreRegistrationAwtGuiBuild2",
+      "sourceCommit": "2a6e81e3894457350ed16ce4bd41595fdeb05c06",
+      "sharedCommit": "4a50477cf84aa1ea19525591adcfec8f1bccbb10",
+      "exitCode": 0,
+      "emittedWarnings": 23,
+      "emittedApplicationWarnings": 23,
+      "emittedDependencyWarnings": 0,
+      "errors": 0,
+      "sdkSeconds": 50.02,
+      "wallSeconds": 52.397,
+      "sourceCleanBeforeAndAfter": true,
+      "payloadFiles": 641,
+      "payloadBytes": 249011631,
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/result.json",
+        "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/stdout.txt",
+        "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/stderr.txt",
+        "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/payload-runtime-correspondence.json"
+      ]
+    }
+  ],
+  "warningInterpretation": {
+    "build1": {
+      "total": 49,
+      "application": 24,
+      "dependencies": 25
+    },
+    "build2": {
+      "emittedTotal": 23,
+      "emittedApplication": 23,
+      "emittedDependency": 0
+    },
+    "conclusion": "Only the new application CA1861 is repaired. Build 2 does not recompile unchanged dependency projects, so their 25 prior warnings are not re-emitted. The 49-to-23 log difference is not 26 resolved diagnostics. The exact 17 upstream SharpGLTF warning exception remains; other authored-code findings stay actionable."
+  },
+  "latestPayload": {
+    "target": "net10.0-windows10.0.26100.0/win-x64",
+    "files": 641,
+    "bytes": 249011631,
+    "assemblyPdbPairs": [
+      {
+        "name": "AweMultitool",
+        "receipt": "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/pdb-AweMultitool.json",
+        "verifiedSourceFiles": 332,
+        "virtualGeneratedDocuments": 52,
+        "assemblyAndPdbMatchPayload": true
+      },
+      {
+        "name": "SharpGLTF.Core",
+        "receipt": "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/pdb-SharpGLTF.Core.json",
+        "verifiedSourceFiles": 118,
+        "virtualGeneratedDocuments": 0,
+        "assemblyAndPdbMatchPayload": true
+      },
+      {
+        "name": "Slfx77.Multitool.Core",
+        "receipt": "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/pdb-Slfx77.Multitool.Core.json",
+        "verifiedSourceFiles": 144,
+        "virtualGeneratedDocuments": 17,
+        "assemblyAndPdbMatchPayload": true
+      },
+      {
+        "name": "Slfx77.Multitool.Media",
+        "receipt": "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/pdb-Slfx77.Multitool.Media.json",
+        "verifiedSourceFiles": 47,
+        "virtualGeneratedDocuments": 0,
+        "assemblyAndPdbMatchPayload": true
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI",
+        "receipt": "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/pdb-Slfx77.Multitool.WinUI.json",
+        "verifiedSourceFiles": 93,
+        "virtualGeneratedDocuments": 28,
+        "assemblyAndPdbMatchPayload": true
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI.Direct3D12",
+        "receipt": "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+        "verifiedSourceFiles": 53,
+        "virtualGeneratedDocuments": 2,
+        "assemblyAndPdbMatchPayload": true
+      }
+    ],
+    "excludedMutableDirectories": [
+      {
+        "bytesAtInventory": 14174164.0,
+        "reason": "Runtime WebView2 user data, preserved in place. Not compiled code or distributed viewer assets.",
+        "path": "AweMultitool.exe.WebView2",
+        "filesAtInventory": 204
+      }
+    ],
+    "note": "No payload copy was made for this report; recorded manifests retain historical identity when output directories are reused."
+  },
+  "nativeAcceptance": {
+    "name": "ExploreRegistrationAwtGui1",
+    "pid": 56292,
+    "hwnd": 1512486,
+    "startedUtc": "2026-09-14T18:45:06.5221982Z",
+    "finishedUtc": "2026-09-14T18:45:34.4661593Z",
+    "close": {
+      "processId": 56292,
+      "hwnd": 1512486,
+      "exitCode": 0,
+      "hwndGone": true
+    },
+    "failure": null,
+    "cleanupFailures": [],
+    "sourceStatusAfter": [],
+    "observations": 702,
+    "observationKinds": {
+      "native-id-retrieval": 554,
+      "activation": 1,
+      "capture-startup": 1,
+      "language": 6,
+      "routing-anchor": 38,
+      "navigation-expanded": 42,
+      "native-raw-id-search": 12,
+      "retained-route-caption": 12,
+      "capture-all-seven-pseudo": 1,
+      "folder-routing-completed": 1,
+      "capture-folder-routing-restored": 1,
+      "native-picker": 3,
+      "source-opened": 3,
+      "native-clock-advanced": 5,
+      "routing-audio-retained": 6,
+      "routing-audio-stopped": 3,
+      "capture-audio-manual-replay": 1,
+      "capture-audio-pseudo-replay": 1,
+      "routing-archive-retained": 5,
+      "capture-archive-assets-before": 1,
+      "capture-archive-assets-restored": 1,
+      "capture-folder-after-archive": 1,
+      "preferences-restored": 2,
+      "native-source-retirement": 1
+    },
+    "folderRoutesCompleted": true,
+    "audioReplayCompleted": true,
+    "archiveRoundtripCompleted": true,
+    "sourceAndPayloadUnchanged": true,
+    "preferencesRestored": true,
+    "fixturesVerifiedUnchanged": true,
+    "rawReceipt": "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/acceptance.json",
+    "rawVisualReviewFlag": false,
+    "visualReviewFlagMeaning": "The launcher leaves rendered-image review for a separate reviewer. This original false flag is preserved; it is not silently rewritten as true.",
+    "separateRootVisualReview": "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/visual-review.json",
+    "separateRootVisualReviewCompleted": true
+  },
+  "acceptedBehavior": [
+    "Seven folder routes retain recorded native pane/navigation identities through parent selection, Settings and English/pseudo language changes. One initial ASE adoption remains one across routing; reopening the remembered Models route retains its viewport and selected model.",
+    "Active Audio parent/child re-selection retains the native clock. Leaving for another workflow or Settings stops and resets it; returning retains source/query/selection and does not auto-restart. Explicit manual replay advances the native clock. The fixture is silent 60-second PCM.",
+    "One retained Archive browser keeps seven records, selected and checked duplicate occurrence records/00000001, and its green 48-by-32 original image through Data/Assets and Settings roundtrips. Returning to a folder creates a new source generation: the remembered Models route returns with an unselected catalog, not the old preview.",
+    "Normal window close returns exit 0 and removes the HWND; source, exact payload and fixture hashes remain unchanged, preferences are restored, and stderr is empty."
+  ],
+  "captures": [
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/all-seven-pseudo.png",
+      "sha256": "100604fd88ab1ab65eafe395ce37a8cf70fd6ed491da0c525b32240f47babff2",
+      "bytes": 111681,
+      "rootVisualReview": "Expanded folder destinations show pseudo labels; Audio has an empty catalog and disabled native transport."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/archive-assets-before.png",
+      "sha256": "bba8564a318118b9c9c5a13fa4beb1209b9cc799eb94eb0bc3bd198d6084fd94",
+      "bytes": 152522,
+      "rootVisualReview": "All seven records and checked duplicate occurrence 1 remain visible; its green 48-by-32 image renders over the checkerboard."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/archive-assets-restored.png",
+      "sha256": "9bc615a9f3e833ac5e2c12c9eca8518f5508f6f8b30c297445155c6c76217186",
+      "bytes": 152620,
+      "rootVisualReview": "The same checked occurrence and green image remain after the Data/Assets and Settings roundtrip."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/audio-manual-replay.png",
+      "sha256": "7aa20e4d68df7a1dd47dea3c848f4f507b94be74eb730d623c4a519ed6d70b6d",
+      "bytes": 127484,
+      "rootVisualReview": "Selected silent PCM, waveform and playing stock transport with 1:00 total remain visible."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/audio-pseudo-replay.png",
+      "sha256": "44224291283e8c0520573d10b2fcf3ab155902978eace0530e4477c5af6b1cea",
+      "bytes": 139305,
+      "rootVisualReview": "The same selected PCM and stock transport render with pseudo presentation labels; full metadata localization is not established."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/folder-after-archive.png",
+      "sha256": "1a2457f655af4b8c6f60bee9703613bb95a9b1cf37ef7d2c1239fe27f6919134",
+      "bytes": 98840,
+      "rootVisualReview": "The Models destination returns with its catalog and no selected preview after actual source replacement."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/folder-routing-restored.png",
+      "sha256": "821dff4efdcafe93a2e97d740aa981123222478e9c763dd2dc1c838c6e30cde6",
+      "bytes": 108139,
+      "rootVisualReview": "The remembered Models route restores the same selected ASE and two native triangles."
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/startup.png",
+      "sha256": "9f076c46b82836ce08f346d716cc2af051ac984b603bf3cdc9b800a93b8c1e2c",
+      "bytes": 105275,
+      "rootVisualReview": "Two peach native triangles render with the selected ASE and original inspector."
+    }
+  ],
+  "outstanding": [
+    {
+      "area": "Workflow status ownership",
+      "finding": "The global status can show an inactive pane result, including Found 0 images while Audio or Archive is active.",
+      "nextStep": "Route status through the active workflow/context while preserving background results for their owning panes; no completed status-ownership claim."
+    },
+    {
+      "area": "Fidelity and localization",
+      "finding": "Pseudo navigation/presentation labels are visible and fit in the reviewed captures. Complete metadata localization, rich scene/animation/material behavior, audible media and custom codecs are not established."
+    }
+  ],
+  "limitations": [
+    "One tiny ASE leaves six initial catalogs empty; seven actual workflow anchors do not establish format/preview parity.",
+    "Retained UIA identity covers recorded anchors/navigation/media controls, not every managed renderer or decoded source owner.",
+    "The exact reviewed 60-second silent PCM WAVE validates the native clock, stop/reset and manual replay; no audible-content, custom-codec or waveform fidelity claim.",
+    "Language is changed through Settings after playback deactivation; no in-place language switch while audio continues is claimed.",
+    "Archive fixture-a exercises one retained browser, checks and image preview across source policy; no export write, archive audio or nested archive claim.",
+    "No source-policy publication while Settings owns the hidden toolbar is induced; the separate Shared native registration probe covers this reentrant policy case.",
+    "No physical splitter drag, keyboard traversal, DPI/theme, active scan shutdown race, direct-model catalog loading, rich scene fidelity or release gate is covered.",
+    "All descendants lookups retain exact HWND/PID/identity safeguards and bounded native raw fallback. Native UIA provider calls still require the external launcher timeout."
+  ],
+  "historicalEvidence": {
+    "modelsShutdown": "docs/awt-direct-model-catalog-race-20260914.md at AWE b646235 / Shared fe610d3; preserve prior access violation and successful rerun.",
+    "portableSuite": "615 passed / 191 explicitly filtered at 1eccd0a / bc7a71e; no repeated portable result at this Windows-only source is claimed.",
+    "sharedRouting": "docs/explore-registration-native-20260914.md; final Gallery 10/69 at 4a50477, initial 27ac416 and intermediate 3d87026 retained.",
+    "sharedSplitterLifecycle": "docs/splitter-lifecycle-native-20260914.md; final two 15/164 passes at 4a50477 with every earlier failed attempt preserved.",
+    "migration": "No six-milestone, original requirement, TB, cross-platform, publish or release completion is inferred."
+  },
+  "verification": {
+    "allRawReceiptAndImageHashesVerified": true,
+    "rawAcceptanceUnmodified": true,
+    "allEightRootReviewHashesMatchRawCaptures": true,
+    "allFiveFixtureHashesVerifiedWithoutCopy": true,
+    "latestSixPdbPairsMatchManifest": true,
+    "sourceReviewAndPdbMatchActualMainWindow": true,
+    "receiptCount": 36
+  },
+  "receiptManifest": {
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/acceptance.json": {
+      "bytes": 364343,
+      "sha256": "0c0e3cdd1b4cc618782df16eae15601a03dbf4b91d43a202c855af339d16a11e"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/visual-review.json": {
+      "bytes": 2918,
+      "sha256": "f5f2fb52b92fb5873f51152997a15a9ce2cf78fd65934e4169734e8375fc21f7"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/stdout.txt": {
+      "bytes": 40,
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/trace.jsonl": {
+      "bytes": 91571,
+      "sha256": "a0da9541095ce5a57294bf83f1ea3431ab1431070b24d43acca8a60ae3a9ffa5"
+    },
+    "TestOutput/awt-post-gui-20260914/routing-adoption-v1.ps1": {
+      "bytes": 60907,
+      "sha256": "060a1dc0103fe830494fe1c92c88520e86aa617e1d6215db409d273600a323f6"
+    },
+    "TestOutput/pending-native-viewer/native-camera-gallery-native-v1/camera-native-common-v3.ps1": {
+      "bytes": 15282,
+      "sha256": "88cb20ebcecff879425c0b5241c9832452cf159a0557c7f3386851815cc57f70"
+    },
+    "TestOutput/archive-browser-acceptance-20260914/capture-passive.py": {
+      "bytes": 2972,
+      "sha256": "caa1bf9236592e2c922d3cbd9e8c9bdb23afc2b050a22da35404c11d94bed931"
+    },
+    "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/payload-runtime-correspondence.json": {
+      "bytes": 114664,
+      "sha256": "a305d8b5e7828a29077a5152162b6a19461710dad7065b4213372c8e0a25dee8"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/all-seven-pseudo.png": {
+      "bytes": 111681,
+      "sha256": "100604fd88ab1ab65eafe395ce37a8cf70fd6ed491da0c525b32240f47babff2"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/archive-assets-before.png": {
+      "bytes": 152522,
+      "sha256": "bba8564a318118b9c9c5a13fa4beb1209b9cc799eb94eb0bc3bd198d6084fd94"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/archive-assets-restored.png": {
+      "bytes": 152620,
+      "sha256": "9bc615a9f3e833ac5e2c12c9eca8518f5508f6f8b30c297445155c6c76217186"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/audio-manual-replay.png": {
+      "bytes": 127484,
+      "sha256": "7aa20e4d68df7a1dd47dea3c848f4f507b94be74eb730d623c4a519ed6d70b6d"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/audio-pseudo-replay.png": {
+      "bytes": 139305,
+      "sha256": "44224291283e8c0520573d10b2fcf3ab155902978eace0530e4477c5af6b1cea"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/folder-after-archive.png": {
+      "bytes": 98840,
+      "sha256": "1a2457f655af4b8c6f60bee9703613bb95a9b1cf37ef7d2c1239fe27f6919134"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/folder-routing-restored.png": {
+      "bytes": 108139,
+      "sha256": "821dff4efdcafe93a2e97d740aa981123222478e9c763dd2dc1c838c6e30cde6"
+    },
+    "TestOutput/awt-post-gui-20260914/ExploreRegistrationAwtGui1/startup.png": {
+      "bytes": 105275,
+      "sha256": "9f076c46b82836ce08f346d716cc2af051ac984b603bf3cdc9b800a93b8c1e2c"
+    },
+    "C:/dev/Multitool-validation/20260912-integration/AweMultitool/tests/AweMultitool.Tests/Fixtures/native-unlit-placements.ase": {
+      "bytes": 984,
+      "sha256": "35a4b4ef301730a1afc0a3e6aa43ead16a64453405f5f60ec6db5052992485d1"
+    },
+    "TestOutput/pending-image-extraction/audio-navigation-fixture/navigation-silence.wav": {
+      "bytes": 960044,
+      "sha256": "3f257e52584f47ddc010e44d9602511a4900e970d4046cd92f171f03f597cf1b"
+    },
+    "TestOutput/archive-browser-acceptance-20260914/fixture-a/data1.hdr": {
+      "bytes": 603,
+      "sha256": "363580551fc00678950d531ac6bdf7920a1749a022389c2038156b64e5f47d9c"
+    },
+    "TestOutput/archive-browser-acceptance-20260914/fixture-a/data1.cab": {
+      "bytes": 64591,
+      "sha256": "34712c14f7f144bd09b3525be6ca12cd7f0959211541e6a19ac6ec32d9f78d35"
+    },
+    "TestOutput/archive-browser-acceptance-20260914/fixture-a/expected.json": {
+      "bytes": 3291,
+      "sha256": "a50fe3362d9c8ba52cee70c7f8781faf5453b47a525581d53e89466d81e78944"
+    },
+    "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild1/result.json": {
+      "bytes": 596,
+      "sha256": "f5bf47c48a70216f6c156f4872496bd0cb35b9eabbd3a3b62c4c2c85d7174034"
+    },
+    "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild1/stdout.txt": {
+      "bytes": 48474,
+      "sha256": "832a00369666b05737d75fe28ad868257a311be79e0b15f817cfe96d347c1047"
+    },
+    "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild1/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild1/payload-runtime-correspondence.json": {
+      "bytes": 114664,
+      "sha256": "ac9991d659e38c094223ecb89ebb7f3292fc6deb9c8b52cd08c932791dfb1cb3"
+    },
+    "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/result.json": {
+      "bytes": 596,
+      "sha256": "c76f4fb9c3793e2dbac077fdb997a810439fa8ea7e893807ce6a24be9555e865"
+    },
+    "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/stdout.txt": {
+      "bytes": 23918,
+      "sha256": "0ba00c112791612afeae876e879d1e80a28432f7b417844dd0b0926fda70764d"
+    },
+    "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/stderr.txt": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/pdb-AweMultitool.json": {
+      "bytes": 127433,
+      "sha256": "48653ad5366891dab2cadd38bbe3977273705fe80f854f352a72ac13ba344ad4"
+    },
+    "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/pdb-SharpGLTF.Core.json": {
+      "bytes": 43525,
+      "sha256": "891c599681a78a10c941572feeebf5e78e2bf5a51ad24cbf6e1ebb87260340d2"
+    },
+    "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/pdb-Slfx77.Multitool.Core.json": {
+      "bytes": 56863,
+      "sha256": "26ee925ddfc8cde0a4d81e4c2fe092cb666dcf35e3c31dfba0c5064df9776a0e"
+    },
+    "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/pdb-Slfx77.Multitool.Media.json": {
+      "bytes": 16440,
+      "sha256": "4b8d94f7c6eb42bd246f94f20abd562d688258b2c89ff3fd92d4697cf52bd326"
+    },
+    "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/pdb-Slfx77.Multitool.WinUI.json": {
+      "bytes": 46520,
+      "sha256": "acf429d5ece560a976a86bc722e72ef6174c52ec65325e3a3551dfb4c4089222"
+    },
+    "TestOutput/archive-waveform-20260914/ExploreRegistrationAwtGuiBuild2/pdb-Slfx77.Multitool.WinUI.Direct3D12.json": {
+      "bytes": 20129,
+      "sha256": "87299d136ae7f6905b06add31ddc7b2fc7c4360b8e686efe48a98c483fed3d0c"
+    },
+    "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/explore-registration-adoption-review-20260914.json": {
+      "bytes": 57320,
+      "sha256": "c6f94025994a77a95af0418cbe21b9f995a29ed5242500052fdf59708ed751e6"
+    }
+  }
+}

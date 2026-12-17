@@ -4,9 +4,11 @@ using System.Text.Json.Nodes;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Slfx77.Multitool.Core.Lifetime;
+using Slfx77.Multitool.Core.Models;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.WinUI.Direct3D12;
 using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
+using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 using Slfx77.Multitool.WinUI.Rendering;
 
 namespace Slfx77.Multitool.ControlGallery.Rendering;
@@ -39,13 +41,16 @@ internal sealed class SceneViewProbe : IAsyncDisposable
     private int _observedExpected;
     private int _stateNotifications;
 
+    /// <summary>Whether every native prerequisite and source retirement check has completed.</summary>
+    internal bool IsDisposed => _disposed;
+
     /// <summary>Publishes the shared native owner before allocating any device or scene.</summary>
     /// <param name="trace">Window-owned trace retained through cleanup.</param>
     /// <param name="output">Fresh evidence directory.</param>
-    /// <param name="mode">Presentation, ownership, callbacks or preparation; each mode runs in a distinct process.</param>
+    /// <param name="mode">Presentation, ownership, callbacks, preparation or adoption; each mode runs in a distinct process.</param>
     internal SceneViewProbe(NativeViewportProbeTrace trace, string output, string mode)
     {
-        if (mode is not ("presentation" or "ownership" or "callbacks" or "preparation")) throw new ArgumentException("Unknown scene-view probe mode.", nameof(mode));
+        if (mode is not ("presentation" or "ownership" or "callbacks" or "preparation" or "adoption")) throw new ArgumentException("Unknown scene-view probe mode.", nameof(mode));
         _trace = trace; _output = output; _mode = mode;
         _graphics = new Direct3D12Graphics(new Direct3D12Trace(trace.Write));
         _native.Add(_graphics, "window native graphics", 3);
@@ -59,6 +64,8 @@ internal sealed class SceneViewProbe : IAsyncDisposable
     internal long NativeDeviceIdentity => _graphics.Device?.Identity ?? 0;
     /// <summary>Gets actual retained shared-device lease count.</summary>
     internal int NativeLeaseCount => _graphics.LeaseCount;
+    /// <summary>Gets the window device's pipeline-library counts, or zeros before the device exists.</summary>
+    internal ShaderPipelineLibraryStatistics PipelineLibraryStatistics => _graphics.Device?.PipelineLibrary?.Statistics ?? default;
     /// <summary>Gets all scene sessions observed at native mounting, including subsequently retired ones.</summary>
     internal int NativeSessionCount => _sessions.Count;
     /// <summary>Retains an already started actual source/control operation for the final drain.</summary>
@@ -122,9 +129,14 @@ internal sealed class SceneViewProbe : IAsyncDisposable
             await SizeAsync(_main, 256);
             await PresentedAsync(_main, source);
             Capture(_main, "initial", "small-a");
-            if (_mode == "presentation") await new SceneViewProbePresentation(this).RunAsync(main, source);
+            if (_mode == "presentation")
+            {
+                await new SceneViewProbePresentation(this).RunAsync(main, source);
+                await new SceneViewProbeTimeline(this).RunAsync(secondary);
+            }
             else if (_mode == "ownership") await new SceneViewProbeOwnership(this).RunAsync(secondary);
             else if (_mode == "callbacks") await new SceneViewProbeCallbacks(this).RunAsync(secondary);
+            else if (_mode == "adoption") await new SceneViewProbeAdoption(this).RunAsync(secondary);
             else
             {
                 _preparation = new SceneViewProbePreparation(this);
@@ -173,11 +185,13 @@ internal sealed class SceneViewProbe : IAsyncDisposable
     /// <param name="holdAcquisition">Whether acquisition waits for an explicit release.</param>
     /// <param name="holdRelease">Whether source cleanup waits for an explicit release.</param>
     /// <param name="failure">Exact expected cleanup failure.</param>
+    /// <param name="documentFactory">Optional fresh document producer for a separately bounded source fixture.</param>
     /// <returns>The tracked source owner.</returns>
-    internal SceneViewProbeSource NewSource(string name, bool holdAcquisition = false, bool holdRelease = false, Exception? failure = null)
+    internal SceneViewProbeSource NewSource(string name, bool holdAcquisition = false, bool holdRelease = false,
+        Exception? failure = null, Func<ModelDocument>? documentFactory = null)
     {
         _lifetime.Token.ThrowIfCancellationRequested();
-        var source = new SceneViewProbeSource(name, holdAcquisition, holdRelease, failure);
+        var source = new SceneViewProbeSource(name, holdAcquisition, holdRelease, failure, documentFactory);
         _sources.Add(source);
         return source;
     }

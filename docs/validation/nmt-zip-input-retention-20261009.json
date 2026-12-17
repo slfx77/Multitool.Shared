@@ -1,0 +1,645 @@
+{
+  "schemaVersion": 1,
+  "component": "nmt-zip-input-retention",
+  "runtimeCommit": "16c729695a2a1439d6bce6b8fd46d1fbe7cd57ef",
+  "sharedPin": "09f6610ca10afb936c926e3ad578a0fbe92de201",
+  "sourceHashes": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/ArchiveExtractionRequest.cs",
+      "checkoutSha256": "3cca7c2fb505b8f242be072f56a47bbecce6f351cc9abb2d02994614d1e131c4",
+      "committedBlobSha256": "3cca7c2fb505b8f242be072f56a47bbecce6f351cc9abb2d02994614d1e131c4",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/ArchiveExtractionOperation.cs",
+      "checkoutSha256": "53461ad092f151722e6396753f2845a529da5f1723d9d1567997615d4ea94f9d",
+      "committedBlobSha256": "53461ad092f151722e6396753f2845a529da5f1723d9d1567997615d4ea94f9d",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/QZipArchive.cs",
+      "checkoutSha256": "ed0e32c1dc45626f1d385bd7fc63344c89f48148c06a5dea72388ea7bf23b186",
+      "committedBlobSha256": "e11e68ddc426358560806a24242bfee67132ac2193b595496ae96c4a8eefa732",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/RetainedZipInput.cs",
+      "checkoutSha256": "5199e5a872081ae99c981c9d3573ff3e579897520c1041ca354a21af5361e0bc",
+      "committedBlobSha256": "5199e5a872081ae99c981c9d3573ff3e579897520c1041ca354a21af5361e0bc",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/RetainedZipExtractionLease.cs",
+      "checkoutSha256": "7a6802f23d33d7fdae8749a6d885a6c261a6df23512cf79bd627eb6a7dfc1df8",
+      "committedBlobSha256": "7a6802f23d33d7fdae8749a6d885a6c261a6df23512cf79bd627eb6a7dfc1df8",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs",
+      "checkoutSha256": "12ddb0012e35ff6097d1a5c47277d3d4cd1c6ad2611e7382a5d038cbdc5c9f17",
+      "committedBlobSha256": "12ddb0012e35ff6097d1a5c47277d3d4cd1c6ad2611e7382a5d038cbdc5c9f17",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/ArchiveCommand.cs",
+      "checkoutSha256": "29773fe7641a1ede175dd719130501cee2c42d23e16ea52ee4e2cde1dc31419c",
+      "committedBlobSha256": "29773fe7641a1ede175dd719130501cee2c42d23e16ea52ee4e2cde1dc31419c",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/RetainedZipInputTests.cs",
+      "checkoutSha256": "208b9785fd0ce0e6c66deb480047eea568aa0f6b618fd63698e4e09f30c81374",
+      "committedBlobSha256": "18f83c831dbe82215dd96dbd3c0665d324cd03010bd312643975ad091a02faa4",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/RetainedZipRetirementStream.cs",
+      "checkoutSha256": "61088f12f78e8ab0a6bf0c0188525deba8bc5ccd9b3e58dd872dda6d0e11e9f1",
+      "committedBlobSha256": "46bc86cf2a9cb4a3699f10d2c52bb406d8a1a108e6bda2575141cadd75af2b08",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/RetainedZipCommandTests.cs",
+      "checkoutSha256": "280607a642013a6c0159eb2512f592ca2d7ba095e13c8b64175a005625697821",
+      "committedBlobSha256": "280607a642013a6c0159eb2512f592ca2d7ba095e13c8b64175a005625697821",
+      "matchesCommittedContent": true
+    }
+  ],
+  "supportingTestSourceHashes": [
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/QZipArchiveTests.cs",
+      "checkoutSha256": "d13e0c5464d4afb871d0a9778339123b3d8394b48e85986d576ffd361c7ce571",
+      "committedBlobSha256": "43745ab2751a66a61d33e392be80ec2970feae2c2d945a021d6cc6e94812f2cf",
+      "matchesCommittedContent": false
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/QZipStreamingExtractionTests.cs",
+      "checkoutSha256": "e7bfab4acbcc878b629b342b6958e5cba021e5457a65792745d053da49cd75ad",
+      "committedBlobSha256": "0b1b388229775df2fe77ae798689c746bbd3542a2ecfa58d775a3424ff555220",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/QZipExtractionReadProbe.cs",
+      "checkoutSha256": "1e33b6163d13d76de220df57b545de424299031fff0625fd40fe5a1684f75e02",
+      "committedBlobSha256": "6fd9af1684e0440a60bcdc1ba832c8829fb731bc052ce0e4b01306f807203723",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/ArchiveExtractionOperationTests.cs",
+      "checkoutSha256": "32f537f6c8864370b46dc3b0c2bc1894b96edf8a799329ff04d61430a95a231e",
+      "committedBlobSha256": "32f537f6c8864370b46dc3b0c2bc1894b96edf8a799329ff04d61430a95a231e",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/CLI/ArchiveCommandTests.cs",
+      "checkoutSha256": "cebd42b115fe885d6d978ebff829fedf3db76a96477c910eeb7835a8a3a70f4f",
+      "committedBlobSha256": "6240890946aea2951dadd14ff6c2e5015341fccc6350d3457a5a008f9073d866",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Helpers/TestPaths.cs",
+      "checkoutSha256": "a4f89ef5ea30a1393cbbf1c12e02d65c9679826100e04f57335e8eb16a89c4e3",
+      "committedBlobSha256": "9e8a515cbe822ab2529ade0913992a13981a92593f32b2633d6fe7862b40c9c3",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "tools/common/CorpusBuildAliases.cs",
+      "checkoutSha256": "a166bdcefaaa772f2d2dc99c293fb357080a0cbdcbb21647b37051b7fc4c9e95",
+      "committedBlobSha256": "a166bdcefaaa772f2d2dc99c293fb357080a0cbdcbb21647b37051b7fc4c9e95",
+      "matchesCommittedContent": true
+    }
+  ],
+  "payloadHashes": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 31959040,
+      "sha256": "d3fa84ab0a00eac5b429f2accca248d96aa006ebc89ce66b4d68ff031ae29169"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "bytes": 9300480,
+      "sha256": "d46eb11c63fc48dac8753236d684e766d1672164e744b2bc33f250913af63225"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33198080,
+      "sha256": "66db3244fba11883b6257a54f7ae11d13f26d00f467d8c9aa13f201bf7fc6004"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+      "bytes": 2640896,
+      "sha256": "dcb831da8ecdb4b0bb1bfd78b6335b319e96621911ee109af69c428b439a1f36"
+    }
+  ],
+  "originalFixtureHashes": [
+    {
+      "path": "Sample/Builds/Tony Hawk's American Wasteland (2006-3-1, PC - Final)/Installed/program files/Aspyr Media, Inc/THAW/Game/data/models/Animals/Anl_PitBull2/anl_pitbull2.tex.zip.wpc",
+      "bytes": 90113,
+      "sha256": "a1e3f536e9ec7bc61d64febd233b49760151590d4735440ea0c4f8201914755b"
+    },
+    {
+      "path": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/models/Animals/Anl_PitBull2/anl_pitbull2.tex.zip.ngc",
+      "bytes": 9895,
+      "sha256": "e7c6a60e7e6afaafbe2db8948ecca3d3bd8761532bbbf89b43232bc3be78634b"
+    }
+  ],
+  "gates": {
+    "portable": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 58.488,
+      "evidence": [
+        {
+          "path": "TestOutput/zip-input-retention-20261009/portable-result.json",
+          "bytes": 412,
+          "sha256": "841f935fb5f6a3661d70b2544760d4a5cac39561928d77acd00f6d49cbd324e8"
+        },
+        {
+          "path": "TestOutput/zip-input-retention-20261009/portable.log",
+          "bytes": 500037,
+          "sha256": "2668ea5541ff8e8abf305e8a69e18ca32d3a08038291ed8c1bf0928790e67e9e"
+        }
+      ],
+      "warnings": 622,
+      "errors": 0,
+      "buildElapsed": "00:00:53.83",
+      "componentDiagnostics": [],
+      "sourceStage": "Final component source after the braces-only repair."
+    },
+    "tests": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.RetainedZipInputTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.QZipStreamingExtractionTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.QZipArchiveTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.ArchiveCommandTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.RetainedZipCommandTests"
+      ],
+      "exitCode": 0,
+      "seconds": 17.255,
+      "evidence": [
+        {
+          "path": "TestOutput/zip-input-retention-20261009/tests-result.json",
+          "bytes": 775,
+          "sha256": "e04ae38b379482ccd8f214b204152a87f8be8c1b8825403a1952f6aca91840f4"
+        },
+        {
+          "path": "TestOutput/zip-input-retention-20261009/tests.log",
+          "bytes": 941,
+          "sha256": "c6c8cf6b71069a7dfb6e85cf3ebb9c3a714885360876b862386d43d7fc517541"
+        }
+      ],
+      "passed": 44,
+      "failed": 0,
+      "skipped": 1,
+      "total": 45,
+      "testDuration": "15s 675ms",
+      "explicitCorpusSweepRun": false
+    },
+    "windows": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 207.724,
+      "evidence": [
+        {
+          "path": "TestOutput/zip-input-retention-20261009/windows-result.json",
+          "bytes": 458,
+          "sha256": "705695e75ea5c2898b50c556813ae327f4e7056afbe5a29653f8c65feae6bd17"
+        },
+        {
+          "path": "TestOutput/zip-input-retention-20261009/windows.log",
+          "bytes": 252591,
+          "sha256": "6ffcffcaa1b1795bb52fff9ed9ea5e34383f40b86974c7a635c8996f8177c9e1"
+        }
+      ],
+      "warnings": 344,
+      "errors": 0,
+      "buildElapsed": "00:03:24.27",
+      "componentDiagnostics": [],
+      "sourceStage": "Final component source after the braces-only repair."
+    }
+  },
+  "priorGates": {
+    "windowsBeforeBracesRepair": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 268.224,
+      "evidence": [
+        {
+          "path": "TestOutput/zip-input-retention-20261009/windows-first-result.json",
+          "bytes": 458,
+          "sha256": "ffea81948f12d033199528f840b58cb09071e05bea25f29ec888e3c294fa81de"
+        },
+        {
+          "path": "TestOutput/zip-input-retention-20261009/windows-first.log",
+          "bytes": 260701,
+          "sha256": "0a5a652cfc4c5d853e0ec76002542d0aba74337a4933e4d6d1914064864d33f6"
+        }
+      ],
+      "warnings": 355,
+      "errors": 0,
+      "buildElapsed": "00:04:22.98",
+      "componentDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\CLI\\ArchiveCommand.cs(414,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\CLI\\ArchiveCommand.cs(420,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\CLI\\ArchiveCommand.cs(426,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\CLI\\ArchiveCommand.cs(448,17): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\ArchiveExtractionOperation.cs(36,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\ArchiveExtractionOperation.cs(58,17): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\ArchiveExtractionOperation.cs(59,17): warning IDE0011: Add braces to 'else' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\RetainedZipInput.cs(26,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\RetainedZipInput.cs(50,13): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\RetainedZipInput.cs(51,13): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\RetainedZipInput.cs(77,9): warning IDE0011: Add braces to 'lock' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+      ],
+      "sourceStage": "Before eleven braces-only repairs in three production files; retained historical gate."
+    },
+    "portableBeforeTestAsyncRepair": {
+      "result": {
+        "command": [
+          "pwsh",
+          "-NoProfile",
+          "-File",
+          "tools/scripts/build.ps1",
+          "-Project",
+          "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+          "-Framework",
+          "net10.0",
+          "-Configuration",
+          "Release",
+          "-AnalyzerProfile",
+          "Full",
+          "-MaxNodes",
+          "1",
+          "-BuildArgs",
+          "--no-restore"
+        ],
+        "exitCode": 0,
+        "seconds": 183.51
+      },
+      "evidence": [
+        {
+          "path": "TestOutput/zip-input-retention-20261009/portable-first-result.json",
+          "bytes": 412,
+          "sha256": "dd2f65ab7c6f335537023a7a375a01eb00982434dd35cdba50b1137fb371371c"
+        },
+        {
+          "path": "TestOutput/zip-input-retention-20261009/portable-first.log",
+          "bytes": 745023,
+          "sha256": "eea31968e9d25e2c2d1b8f4b6bcd990655bec3f2bc650ee88e7b5d83898473dd"
+        }
+      ],
+      "warnings": 935,
+      "errors": 0,
+      "sourceStage": "Before four async test-fixture repairs; production source unchanged."
+    },
+    "testsBeforeTestAsyncRepair": {
+      "result": {
+        "command": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+          "--filter-class",
+          "NeversoftMultitool.Tests.Core.Formats.Archives.RetainedZipInputTests",
+          "--filter-class",
+          "NeversoftMultitool.Tests.Core.Formats.Archives.QZipStreamingExtractionTests",
+          "--filter-class",
+          "NeversoftMultitool.Tests.Core.Formats.Archives.QZipArchiveTests",
+          "--filter-class",
+          "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests",
+          "--filter-class",
+          "NeversoftMultitool.Tests.CLI.ArchiveCommandTests",
+          "--filter-class",
+          "NeversoftMultitool.Tests.CLI.RetainedZipCommandTests"
+        ],
+        "exitCode": 0,
+        "seconds": 19.968
+      },
+      "evidence": [
+        {
+          "path": "TestOutput/zip-input-retention-20261009/tests-first-result.json",
+          "bytes": 775,
+          "sha256": "0bd8b34b30ab8e48e7f3f16474ccb9c6ee48180bc7594c32598243e7c4eea28f"
+        },
+        {
+          "path": "TestOutput/zip-input-retention-20261009/tests-first.log",
+          "bytes": 941,
+          "sha256": "47f824031224ad107262278218bdca2b7df54fa72045e1b4981a3a331cdea376"
+        }
+      ],
+      "passed": 44,
+      "failed": 0,
+      "skipped": 1,
+      "sourceStage": "Before async test-fixture repairs; superseded by final focused run."
+    }
+  },
+  "scope": "ZIP-only original-stream listing/extraction, serialized callbacks, pre-queue Shared child leases, stale GUI candidate retirement and reachable retryable GUI/CLI cleanup; public QZip wrappers retained.",
+  "gui": {
+    "passed": 9,
+    "failed": 0,
+    "results": [
+      {
+        "name": "Original fixtures and fresh bounded destinations",
+        "status": "PASS"
+      },
+      {
+        "name": "Navigate to the independent Archive Extractor",
+        "status": "PASS"
+      },
+      {
+        "name": "PC original archive lists on the retained source",
+        "status": "PASS"
+      },
+      {
+        "name": "PC TestOutput destination is explicit before extraction",
+        "status": "PASS"
+      },
+      {
+        "name": "PC extraction completes with exact original bytes",
+        "status": "PASS"
+      },
+      {
+        "name": "GC original archive lists on the retained source",
+        "status": "PASS"
+      },
+      {
+        "name": "GC TestOutput destination is explicit before extraction",
+        "status": "PASS"
+      },
+      {
+        "name": "GC extraction completes with exact original bytes",
+        "status": "PASS"
+      },
+      {
+        "name": "Both original archives remain byte-identical after replacement and extraction",
+        "status": "PASS"
+      }
+    ],
+    "command": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "TestOutput/zip-input-retention-20261009/gui-checks.ps1",
+      "-AppPid",
+      "44380",
+      "-ResumePcExported"
+    ],
+    "exit": {
+      "stderrBytes": 0,
+      "exited": "2026-10-09T03:38:19.3310329-05:00",
+      "pid": 44380,
+      "exitCode": 0
+    },
+    "screenshotsReviewed": [
+      "archive-pc-extracted.png",
+      "archive-gc-extracted.png"
+    ],
+    "exports": [
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-output/gc/anl_pitbull2.tex.zip/Anl_MBF_PitBull.tif",
+        "bytes": 8702,
+        "sha256": "44d6c22d786f21c506c7fd02a3994af61670d415eb227062831e74f312042460"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-output/gc/anl_pitbull2.tex.zip/Anl_MBF_PitBull_Chain.tif",
+        "bytes": 370,
+        "sha256": "dbfaa93ace8f9571b87158bbfb9d484ce3c87681d182f084862376255e84b207"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-output/gc/anl_pitbull2.tex.zip/debug.log",
+        "bytes": 202,
+        "sha256": "c4c49190ca82e9cf55a1c67cd7c9194f924a3a04adacefea24261c3cec43aab8"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-output/pc/anl_pitbull2.tex.zip/Anl_MBF_PitBull.tif",
+        "bytes": 87974,
+        "sha256": "9dd9a4e24f4cc1180875bee8d5193f2363486ea0331068029428c4b8a6e7a707"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-output/pc/anl_pitbull2.tex.zip/Anl_MBF_PitBull_Chain.tif",
+        "bytes": 1232,
+        "sha256": "3b856652678a95af1f4d6881ac848d00841580a2efe83e7461f6d0d56937095f"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-output/pc/anl_pitbull2.tex.zip/debug.log",
+        "bytes": 244,
+        "sha256": "d84909b2e6b41debf6ea1f5b9b90605c837dac580023b60171a3f8b8b4bca61c"
+      }
+    ],
+    "method": "Actual PC then GC original ZIP inputs; exact-owned PickerHost dialogs; explicit TestOutput destinations; independent bounded STORE local-header SHA256 oracle; previous-source exclusive-open.",
+    "harnessCorrections": "Five earlier attempts retained: separate picker process, native Edit ID, dropdown children, folder Edit ID, and unreadable UIA ProgressBar. Final run resumed the already completed PC extraction, verified its bytes and terminal status, then executed GC.",
+    "evidence": [
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-process.json",
+        "bytes": 238,
+        "sha256": "fd7230a543ceada4946a02a2a19f4cf8bf42b589761a894fa41a1048df5c648f"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-results.json",
+        "bytes": 929,
+        "sha256": "05ccfa6b3929d1060e324e2af579d0abf105473b3678f3ac4771d3c099b1a49c"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-exit.json",
+        "bytes": 111,
+        "sha256": "5bac8c470b3aeb0b83ec8df6bf502455690800a04fa08e43e42ee7e946df7d3e"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-checks.ps1",
+        "bytes": 13508,
+        "sha256": "3a8f952d7f9a27ac5e9a7e0c6693f51de1fe325fbd2b0c827587b9fb49093fbf"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-checks.log",
+        "bytes": 1080,
+        "sha256": "91c5764930082fe09e7353673d65c3b115ff8ee8df67aa9405da6708beffa28b"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/launch-and-wait.ps1",
+        "bytes": 1098,
+        "sha256": "bef11110dc6e070e1f8e4e24c4692914bd54553b66f26eadac0a6282623c2023"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-output-manifest.json",
+        "bytes": 1339,
+        "sha256": "400e26be7bea664e7b844ac234c3518060ee14c59680261c14360d8120fab398"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/archive-pc-extracted.png",
+        "bytes": 136206,
+        "sha256": "f9e270b7ec2d561405e11ff9b2cfe6bba76cf23ef74b3bcb90a287301abb3bcd"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/archive-gc-extracted.png",
+        "bytes": 135828,
+        "sha256": "ae4cad9a0b46db558fdc08d4aa671c702a2bd82a8a2a57efd258609a76e575b3"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-fifth-results.json",
+        "bytes": 590,
+        "sha256": "025b3bf19259827761fd1ec234932e72e841585085cf5460c8fa7af370765e74"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-first-results.json",
+        "bytes": 387,
+        "sha256": "f55ba8068095fec5e76a6911a43cacefc30d155cfb3fc67f548876580eb194c5"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-fourth-results.json",
+        "bytes": 468,
+        "sha256": "7a420f4433be56d853315e31ce30aad69ed4b879732a859955c64806d3bc7403"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-second-results.json",
+        "bytes": 472,
+        "sha256": "9223854de3f0da60fbde238e7e6b7c0de46150dbd90a51a9073f0c0717447700"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-third-results.json",
+        "bytes": 369,
+        "sha256": "56c076b784c8a01a264be5f91044975d8d7b2a0ac88e1e44bf7a8af1d745ea70"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-fifth-checks.log",
+        "bytes": 241,
+        "sha256": "d36afd824e2c2ec058608d9f21c66322f0d9f8c20d017ff7ed47e25f4621ed71"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-first-checks.log",
+        "bytes": 252,
+        "sha256": "8e0eef9533d908a3d362de513a5fdbecbfea75a458207a997c3ec3163e888b49"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-fourth-checks.log",
+        "bytes": 228,
+        "sha256": "10f64a4c89a9a0a233e4df02ccd100f470e6b048fad07d436652a6428fa69d58"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-second-checks.log",
+        "bytes": 329,
+        "sha256": "c8a091eee3bddab2a8225ce13091cea0b481e70c4ce02aecf820e33257a92dd9"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-third-checks.log",
+        "bytes": 234,
+        "sha256": "f54c65a650aae21e886eaf047f223a2953906396e7ca0d34205c44511258be09"
+      },
+      {
+        "path": "TestOutput/zip-input-retention-20261009/gui-final-retirement.json",
+        "bytes": 420,
+        "sha256": "baaf3b914a8792eb92450a4555b618b16424b3b19b78abd0f3765cebadea15c0"
+      }
+    ],
+    "finalOriginalSourceRetirement": [
+      {
+        "exclusiveReadOpen": true,
+        "path": "Sample/Builds/Tony Hawk's American Wasteland (2006-3-1, PC - Final)/Installed/program files/Aspyr Media, Inc/THAW/Game/data/models/Animals/Anl_PitBull2/anl_pitbull2.tex.zip.wpc"
+      },
+      {
+        "exclusiveReadOpen": true,
+        "path": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/models/Animals/Anl_PitBull2/anl_pitbull2.tex.zip.ngc"
+      }
+    ]
+  },
+  "remaining": [
+    "Other archive formats retain their existing path-based listing/extraction behavior",
+    "Explicit all-QTex corpus sweep remains skipped",
+    "Original-stream ownership is not an immutable-byte snapshot",
+    "Complete corpus/platform/quality/licensing/release acceptance"
+  ],
+  "evidenceDirectory": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\zip-input-retention-20261009",
+  "recorderEvidence": [
+    {
+      "path": "TestOutput/zip-input-retention-20261009/record-receipt.py",
+      "bytes": 8491,
+      "sha256": "1e9949e46b881e2fbeb5258982466d88d3b45b81955dc8c7b8e316637d0fa430"
+    },
+    {
+      "path": "TestOutput/zip-input-retention-20261009/run-validation.py",
+      "bytes": 1866,
+      "sha256": "c1cff3df985ce8ce5489de3542b58a8d44f1e6250eda803000fb12b207c5657b"
+    },
+    {
+      "path": "TestOutput/qzip-streaming-20261009/original-fixtures.json",
+      "bytes": 563,
+      "sha256": "036980699d12ee82645a5bf7c1fb11083a0ad19f133ceccf3dc1fb62c550c56c"
+    },
+    {
+      "path": "TestOutput/zip-input-retention-20261009/finish-receipt.py",
+      "bytes": 3316,
+      "sha256": "83dc60b4840f7ca55b4db8f228a4a1eda930600b9dff7edb44f089e22163ddc0"
+    }
+  ],
+  "preserved": "Recorder does not modify source, index, fixtures, payloads or Shared pin; inherited peer dirt remains.",
+  "disposableExports": {
+    "bytes": 98724,
+    "retireAfterRecording": true,
+    "manifestRetained": true,
+    "retired": true
+  },
+  "storage": {
+    "remainingExportFiles": 0,
+    "evidenceBytes": 2147887.0,
+    "retiredExportBytes": 98724
+  }
+}

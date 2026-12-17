@@ -1,0 +1,676 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-23T08:36:33.234813+00:00",
+  "status": "CURRENT_D1_COMPONENT_QUALIFIED_PRESENTER_AND_CONSUMER_OPEN",
+  "canonicalSourceHeadAtBuild": "29ecb87f6f8fed2f0ad5ac79fd3050a9a9baf01e",
+  "scope": "Coherent D1 display filtering, original component views, mixed ordinary mip bindings and descriptor-aware optional-chain admission. All36original delivery paths plus3native coexistence repairs are present; the local checkpoint does not declare whole-D1/consumer/GUI/platform/release completion.",
+  "sourceScope": [
+    {
+      "path": "docs/native-scene-textures.md",
+      "bytes": 11292,
+      "sha256": "b152f7a131cd0483e24dcc110838b614c58ba557fb2baea913e37d40f02a71c8"
+    },
+    {
+      "path": "docs/world-viewer.md",
+      "bytes": 79441,
+      "sha256": "ab4bd4002f64aebdd01f5b174a27331dbb5fbd9ba557271c7683b9a5324d883c"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Resources/en-US.json",
+      "bytes": 36636,
+      "sha256": "74bd35a94d1b8f23aaf21a55ad69692f59f9cf5a73e5bbbf8b5e3df30c821dbe"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Images/RgbaDisplayMipChain.cs",
+      "bytes": 43159,
+      "sha256": "ec20b1aa6a4df1aa99520621f0c6c6b2b71c8e7d6cb34c1181ee378514279487"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCapture.cs",
+      "bytes": 17754,
+      "sha256": "7c3873f750b8ed7d44de2038869b88d429b999d22b7c82180ee0862498a7df67"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCaptureResult.cs",
+      "bytes": 690,
+      "sha256": "23104e942fd19633fb798423eaf1477639a2d336cc0f33072db430efff9d402c"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneController.cs",
+      "bytes": 101593,
+      "sha256": "78365fc0eae81a03d1081366d33fe3cdd0865f90ece4f5c9dfc6948f5dbe43fe"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDisplayFiltering.cs",
+      "bytes": 4327,
+      "sha256": "8c25fae60d62d39b7428245291c39e3d22330fab253e2201ab47371d764cde73"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDisplayFilteringReport.cs",
+      "bytes": 6088,
+      "sha256": "afde273f6826590f194aeb8929758a12fa3b50c50c19cbb381f38d1ab2b41d84"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs",
+      "bytes": 17446,
+      "sha256": "3da7e5dff962b4a3242ed06530515e334dbabe4d4a2bb0f46a0ad7ea36d8b7de"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePreparationOptions.cs",
+      "bytes": 4118,
+      "sha256": "e80a5400035a605d3d17563362478eb060c45f9c1ffa516c9dbd7d210e18578c"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneViewSnapshot.cs",
+      "bytes": 4288,
+      "sha256": "352c7b6ffb21e4e7eb141549a5a091dd06109ed6f9885075c7382c3d0775520e"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/PreparedScene.cs",
+      "bytes": 13188,
+      "sha256": "c1f3560e610400497b4676cb7ae4a8eaf56a5b2da3b123f78d28c6f8b5895bf9"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplayMipAdmission.cs",
+      "bytes": 5917,
+      "sha256": "a66bfe15c6619513f42e2c46e732bee9f5d7add219e2cf6081ee792263ebbe6a"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+      "bytes": 23632,
+      "sha256": "6b90b479dfcdaf0a246aca0e0c8574187f332d2bfed081d36bb0e0d0fdc50e20"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexelWindows.cs",
+      "bytes": 14382,
+      "sha256": "103e1048fe25a0abf2d8337dcba8e5d3bedc5c8761379d0751eb0b39f92ade7b"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureMipUsage.cs",
+      "bytes": 1063,
+      "sha256": "afd6164b14968896a245d8da3f5e935ba8ea23cce47623b4ba03e7caf9be35d2"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexturePixels.cs",
+      "bytes": 61453,
+      "sha256": "8d71591ccecf27e05ffd1a57fb176a6bc299aaa7743d69713f486014ef7cae43"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexturePlan.cs",
+      "bytes": 3566,
+      "sha256": "1ebd270aac1c24da5e001ab339c8f168f201b006ef672750600ceed8e6c9f5a7"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "bytes": 64996,
+      "sha256": "b29a9fe7eba7bceb0680cb80966da5ac2446c137f095d0e5deee05d821bc8a22"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/NativeWorldScenePresenter.cs",
+      "bytes": 68901,
+      "sha256": "efc5ccdf07626ef9fa8d1587de17b522b9bf3dccb2b842b684675fbe2e620a8a"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/NativeWorldScenePresenterOptions.cs",
+      "bytes": 6134,
+      "sha256": "fc3f6aa72ab2a1355b057d9bf9cf67f5ee239cb8891561815ae9383edf10379f"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneCompositionOwner.cs",
+      "bytes": 8300,
+      "sha256": "3a87cca7757661422e3b4fd74bae47a5b2f55a925f5cb3f1e423662876929388"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/RgbaDisplayMipChainTests.cs",
+      "bytes": 17876,
+      "sha256": "fd19912f5f2895fd0eb2034f7dd80f99b83ef6dc83df0b1f1d6c92a247dbc689"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeScenePreparationOptionsTests.cs",
+      "bytes": 5272,
+      "sha256": "4b44839044dc30f82d324eeb1f80481e9fd309a1ad5cd4ad6a19832ca5f76c2b"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplayFilteringGpuTests.cs",
+      "bytes": 10541,
+      "sha256": "97d2bfadc356fcca28758f15a2e983e99706a72348f077d253b52467d7de26fc"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplayMipAdmissionTests.cs",
+      "bytes": 7292,
+      "sha256": "27ef4151f5a35eac0b313f9281f3179d56ba108a1a09700bd45423109b411f1f"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplaySamplerTests.cs",
+      "bytes": 9664,
+      "sha256": "3c10e5ed94f213b1fc5ec9082e68914badf10d3c599906f1cad212d6a0882e13"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneTexelWindowsTests.cs",
+      "bytes": 14734,
+      "sha256": "5d023ff2aa28fef80a68b013f47d7c82a3b7f7c3431ac7431ec983c4d53f0050"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneTextureComponentPlanTests.cs",
+      "bytes": 7726,
+      "sha256": "fd317695fd08b9c0597ad2996e142f06241e94a8f9bf261c0f0b4c063742cd42"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Slfx77.Multitool.WinUI.Direct3D12.Tests.csproj",
+      "bytes": 11974,
+      "sha256": "3e990a1a373b7b16b618c46bc861985f15f9df3e51aec380084cd1b614853963"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Worlds/WorldSceneCompositionOwnerTests.cs",
+      "bytes": 21674,
+      "sha256": "bd1eb03f553e9b5c0c4ac7410ef084496f76a2cef9ad985a091cecbca596c0bf"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/README.md",
+      "bytes": 19183,
+      "sha256": "8fb1a4a154942b9df539f29f20b36542a50292da79106aed26b1de6378f7c9f3"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "bytes": 71499,
+      "sha256": "040ee0479e31ff2d3462037483eeb556a9925c01c4593d26d0440f902dcb3ae7"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneSampling.cs",
+      "bytes": 38858,
+      "sha256": "761cd227de0d0e200c13ded8e67e4a6284c12430d419d85e8aa44736ecf890c2"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeWindow.cs",
+      "bytes": 72822,
+      "sha256": "c66788a34c9cd21b59bc46b7f8b88dad3d6ea65db4c44243b24c65b32b3e8ad9"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneOpaqueSnapshot.cs",
+      "bytes": 19537,
+      "sha256": "fcc1cd3ea9d09e0cd408c07f3afa57c339896f06cc1c3e51e2bcd367cf555970"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "bytes": 63880,
+      "sha256": "a9020985e210932740857e121c28bc279a3f3931f8fe94ec75add5e14b3d928b"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneScreenBackgroundPass.cs",
+      "bytes": 19680,
+      "sha256": "8970d58d000f3695a1a9ef5d5cf7402b384a8f6eda71101bf5e92b3580c565ff"
+    }
+  ],
+  "sourceScopeReceipt": {
+    "path": "TestOutput/d1-windows-native-20261023/coherent-source-scope.json",
+    "bytes": 11342,
+    "sha256": "fee2f19004f46c5f59f21c3b02bc17878f3363b4c70f6dc5f4e626dcbf0a7815"
+  },
+  "protectedUnrelatedFiles": [
+    {
+      "path": "docs/bethesda-session-handoff.md",
+      "bytes": 15826,
+      "sha256": "b8b1bbd948346bc12fedcf48495324e7b6d77e562be5044e1aa840c263fa5099",
+      "status": " M"
+    },
+    {
+      "path": "docs/signed-cut-operands-20261021.md",
+      "bytes": 4963,
+      "sha256": "f2bea5b89f329854047b10d0d7c836e79e06e3adae032acaf2b3f657b0f774a2",
+      "status": " M"
+    },
+    {
+      "path": "docs/validation/nmt-spu-source-streaming-20261018.json",
+      "bytes": 10562,
+      "sha256": "03cda80f2492f214861333c84bdd15c14e52554967748694adbb3cbcfbe6c9bd",
+      "status": " M"
+    },
+    {
+      "path": "docs/validation/signed-cut-operands-20261021.json",
+      "bytes": 10455,
+      "sha256": "96056a78393e6ba63cbdd71dd3a4620100b4565a5fa913f2302b317520b0b2e5",
+      "status": " M"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json",
+      "bytes": 16644,
+      "sha256": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2",
+      "status": " M"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/packages.lock.json",
+      "bytes": 13327,
+      "sha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348",
+      "status": " M"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json",
+      "bytes": 17257,
+      "sha256": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c",
+      "status": " M"
+    }
+  ],
+  "corePortable": {
+    "path": "docs/validation/d1-core-portable-qualification-20261023.json",
+    "bytes": 17781,
+    "sha256": "0e6feaa929c46fbf64f6abb926a224fb9543c0e33d8e533f233ffeb247a364b2"
+  },
+  "builds": {
+    "core": {
+      "warnings": 187,
+      "errors": 0,
+      "retainedQualified": true,
+      "physicalDocuments": 928,
+      "generatedDocuments": 365
+    },
+    "portableTests": {
+      "warnings": 57,
+      "errors": 0,
+      "retainedQualified": true,
+      "physicalDocuments": 152,
+      "generatedDocuments": 0
+    },
+    "renderer": {
+      "warnings": 107,
+      "errors": 0,
+      "newBuild": "qualification-r1",
+      "physicalDocuments": 148,
+      "generatedDocuments": 3
+    },
+    "gallery": {
+      "warnings": 288,
+      "errors": 0,
+      "newBuild": "qualification-r2 after the fixture lighting correction",
+      "physicalDocuments": 166,
+      "generatedDocuments": 12
+    }
+  },
+  "bindings": {
+    "core-resource-full": {
+      "verifiedSourceFiles": 928,
+      "virtualGeneratedDocuments": 365,
+      "embeddedCatalogSha256": "74BD35A94D1B8F23AAF21A55AD69692F59F9CF5A73E5BBBF8B5E3DF30C821DBE",
+      "assembly": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "requiredSources": [],
+      "pdbSha256": "2A46E92D312A80247969276D88969254A163EC7418EFA7D89ABC3F0888B5AD35",
+      "assemblySha256": "48865018F86004F8A06B6A9FD4AD64D59532EF3D392C866E57F634E3D410546C"
+    },
+    "renderer-full": {
+      "assemblySha256": "8AA1F8C7629433F0FD0EAF62AEE7E4A7BD306C9E1660B74A8E5C0A244CF7536C",
+      "embeddedCatalogSha256": null,
+      "verifiedSourceFiles": 148,
+      "requiredSources": [
+        {
+          "sha256": "6B90B479DFCDAF0A246ACA0E0C8574187F332D2BFED081D36BB0E0D0FDC50E20",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneDisplaySampler.cs"
+        },
+        {
+          "sha256": "B29A9FE7EBA7BCEB0680CB80966DA5AC2446C137F095D0E5DEEE05D821BC8A22",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneTextureResources.cs"
+        },
+        {
+          "sha256": "3DA7E5DFF962B4A3242ED06530515E334DBABE4D4A2BB0F46A0AD7EA36D8B7DE",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneDrawContext.cs"
+        },
+        {
+          "sha256": "A66BFE15C6619513F42E2C46E732BEE9F5D7ADD219E2CF6081EE792263EBBE6A",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneDisplayMipAdmission.cs"
+        },
+        {
+          "sha256": "1EBD270AAC1C24DA5E001AB339C8F168F201B006EF672750600CEED8E6C9F5A7",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneTexturePlan.cs"
+        },
+        {
+          "sha256": "AFDE273F6826590F194AEB8929758A12FA3B50C50C19CBB381F38D1AB2B41D84",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneDisplayFilteringReport.cs"
+        }
+      ],
+      "virtualGeneratedDocuments": 3,
+      "pdbSha256": "1FC6E35C4B2DCA90DF375704839ADDA0FABD67951130EE951E1FA30D6894A69E",
+      "assembly": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll"
+    },
+    "portable-tests-full": {
+      "embeddedCatalogSha256": null,
+      "virtualGeneratedDocuments": 0,
+      "assemblySha256": "89CDC4A9DABB0A0390A54617DA7E170BA2C0971EC4ECC6E74F6B5CA445C2388F",
+      "verifiedSourceFiles": 152,
+      "assembly": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.WinUI.Direct3D12.Tests.dll",
+      "requiredSources": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\Scenes\\SceneDisplaySamplerTests.cs",
+          "sha256": "3C10E5ED94F213B1FC5EC9082E68914BADF10D3C599906F1CAD212D6A0882E13"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\Scenes\\SceneTextureComponentPlanTests.cs",
+          "sha256": "FD317695FD08B9C0597AD2996E142F06241E94A8F9BF261C0F0B4C063742CD42"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\Scenes\\SceneDisplayFilteringGpuTests.cs",
+          "sha256": "97D2BFADC356FCCA28758F15A2E983E99706A72348F077D253B52467D7DE26FC"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\Scenes\\SceneDisplayMipAdmissionTests.cs",
+          "sha256": "27EF4151F5A35EAC0B313F9281F3179D56BA108A1A09700BD45423109B411F1F"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneDisplaySampler.cs",
+          "sha256": "6B90B479DFCDAF0A246ACA0E0C8574187F332D2BFED081D36BB0E0D0FDC50E20"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneDisplayMipAdmission.cs",
+          "sha256": "A66BFE15C6619513F42E2C46E732BEE9F5D7ADD219E2CF6081EE792263EBBE6A"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneTexturePlan.cs",
+          "sha256": "1EBD270AAC1C24DA5E001AB339C8F168F201B006EF672750600CEED8E6C9F5A7"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneDisplayFilteringReport.cs",
+          "sha256": "AFDE273F6826590F194AEB8929758A12FA3B50C50C19CBB381F38D1AB2B41D84"
+        }
+      ],
+      "pdbSha256": "79020A2A1CE4C4CDD18B29F24F389059932DBA40624749866623874826698D72"
+    },
+    "gallery-full": {
+      "virtualGeneratedDocuments": 12,
+      "verifiedSourceFiles": 166,
+      "assemblySha256": "4CF921E9246F19BCCC1FEDEA78FCF1F5BBFFB7B7BD9D1198414E21837B82F462",
+      "assembly": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.ControlGallery.dll",
+      "requiredSources": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\Worlds\\WorldViewerProbeSceneComponents.cs",
+          "sha256": "040EE0479E31FF2D3462037483EEB556A9925C01C4593D26D0440F902DCB3AE7"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\Worlds\\WorldViewerProbeSceneSampling.cs",
+          "sha256": "761CD227DE0D0E200C13DED8E67E4A6284C12430D419D85E8AA44736ECF890C2"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\Worlds\\WorldViewerProbeWindow.cs",
+          "sha256": "C66788A34C9CD21B59BC46B7F8B88DAD3D6EA65DB4C44243B24C65B32B3E8AD9"
+        }
+      ],
+      "embeddedCatalogSha256": null,
+      "pdbSha256": "3C719CB374B3B07E88C54FD84A32C8A8C52983A67396AD404CC0BC65C9436F90"
+    }
+  },
+  "windowsR1": {
+    "path": "TestOutput/d1-windows-native-20261023/qualification-r1/qualification.json",
+    "bytes": 6425,
+    "sha256": "e91bd6a73ed576a1ef8d21066bcf4431007158be7da3370d01cebd6da2b474e2"
+  },
+  "windowsR1DiagnosticDisposition": {
+    "path": "TestOutput/d1-windows-native-20261023/windows-builds-accepted-r1.json",
+    "bytes": 9157,
+    "sha256": "4502a1d6107634e43eeddf389d387e7eea62990aa7e7298fc57dc854d5691b43"
+  },
+  "windowsR2": {
+    "path": "TestOutput/d1-windows-native-20261023/qualification-r2/qualification.json",
+    "bytes": 4944,
+    "sha256": "065dbd230f68437032b8a17f4efe01eacf9e1053f9c7de72a8add9979980d7f3"
+  },
+  "diagnostics": {
+    "reviewScope": "Current11focused source/test/catalog paths and the native fixture repair; not repository-wide or whole-file debt clearance.",
+    "actionableFindingsInReviewedDelta": 0,
+    "intentionalExceptions": [
+      "S1244 exact unit alpha is required to certify coverage; an epsilon changes the contract.",
+      "S3877 test-only synchronous first Dispose failure preserves the retained-owner/retry branch."
+    ],
+    "rawWarningsRemainEnabled": true,
+    "noSuppressionOrToleranceRelaxation": true,
+    "historicalD1CleanupAndOtherInheritedDebtRemainRecorded": true
+  },
+  "tests": {
+    "currentFreshCases": 91,
+    "currentFreshMethods": 37,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 13,
+    "newMethods": 6,
+    "retainedHistorical140CaseRunNotRepeatedOrAddedToCurrentCount": true,
+    "retainedHistoricalSourceMatches": [
+      {
+        "path": "src/Slfx77.Multitool.Media/Images/RgbaDisplayMipChain.cs",
+        "matchesHistoricalRawSource": true,
+        "historicalSha256": "ec20b1aa6a4df1aa99520621f0c6c6b2b71c8e7d6cb34c1181ee378514279487"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/RgbaDisplayMipChainTests.cs",
+        "matchesHistoricalRawSource": true,
+        "historicalSha256": "fd19912f5f2895fd0eb2034f7dd80f99b83ef6dc83df0b1f1d6c92a247dbc689"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexelWindows.cs",
+        "matchesHistoricalRawSource": true,
+        "historicalSha256": "103e1048fe25a0abf2d8337dcba8e5d3bedc5c8761379d0751eb0b39f92ade7b"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Worlds/WorldSceneCompositionOwnerTests.cs",
+        "matchesHistoricalRawSource": true,
+        "historicalSha256": "bd1eb03f553e9b5c0c4ac7410ef084496f76a2cef9ad985a091cecbca596c0bf"
+      }
+    ]
+  },
+  "native": {
+    "workerPassed": true,
+    "independentReconciliationAccepted": true,
+    "outerAccepted": false,
+    "supervisorAccepted": false,
+    "reconciliation": {
+      "path": "TestOutput/d1-windows-native-20261023/native-r8-reconciled.json",
+      "bytes": 3953,
+      "sha256": "47e2fe3a227a079ee217379f1f794c90606d08d6aea1435d10da12aa9067ed89"
+    },
+    "checks": 1173,
+    "failedChecks": 0,
+    "traceRows": 1176,
+    "originalHelperInvocations": 1,
+    "separateDeclaredMipWitnessInvocations": 1,
+    "expectedCaptureItinerary": 53,
+    "pngs": 35,
+    "pngBytes": 7813,
+    "independentRgbaReadbacks": [
+      {
+        "panel": 0,
+        "xy": [
+          4,
+          28
+        ],
+        "rgba": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      {
+        "panel": 1,
+        "xy": [
+          12,
+          28
+        ],
+        "rgba": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      {
+        "panel": 2,
+        "xy": [
+          20,
+          28
+        ],
+        "rgba": [
+          0,
+          0,
+          255,
+          255
+        ]
+      },
+      {
+        "panel": 3,
+        "xy": [
+          28,
+          28
+        ],
+        "rgba": [
+          0,
+          0,
+          255,
+          255
+        ]
+      },
+      {
+        "panel": 4,
+        "xy": [
+          36,
+          28
+        ],
+        "rgba": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      {
+        "panel": 5,
+        "xy": [
+          44,
+          28
+        ],
+        "rgba": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      {
+        "panel": 6,
+        "xy": [
+          52,
+          28
+        ],
+        "rgba": [
+          255,
+          0,
+          0,
+          255
+        ]
+      },
+      {
+        "panel": 7,
+        "xy": [
+          60,
+          28
+        ],
+        "rgba": [
+          255,
+          0,
+          0,
+          255
+        ]
+      },
+      {
+        "name": "sampling.component-min-point.png",
+        "xy": [
+          12,
+          28
+        ],
+        "rgba": [
+          255,
+          255,
+          255,
+          255
+        ]
+      },
+      {
+        "name": "sampling.component-min-point.png",
+        "xy": [
+          44,
+          28
+        ],
+        "rgba": [
+          188,
+          188,
+          188,
+          255
+        ]
+      },
+      {
+        "name": "sampling.component-min-linear-control.png",
+        "xy": [
+          12,
+          28
+        ],
+        "rgba": [
+          225,
+          225,
+          225,
+          255
+        ]
+      }
+    ],
+    "literalPanelColorsUnchanged": true,
+    "ordinaryUnauthoredImageSamplerCrossPairCovered": true,
+    "materialAndOrdinaryColorDataMipViewsCovered": true,
+    "skips": [
+      "component-million-texture-scene",
+      "scene-distance-anisotropy-acceptance"
+    ],
+    "actualWorkerNativeAndTraceRetirement": true,
+    "actualOuterProcessLogAndLeaseRetirement": true,
+    "noKill": true,
+    "outerReporterDefect": "Outer retained child.pngs.Count!=34 and rejected the planned35. Successful worker/bytes/retirement were independently rechecked; raw rejected wrappers are unchanged. No rerender for reporting."
+  },
+  "attempts": [
+    {
+      "attempt": "R7 launcher",
+      "result": "Unsupported extra parameter rejected before startup, no worker or output; corrected invocation unchanged."
+    },
+    {
+      "attempt": "R7 worker",
+      "result": "FAILED before first PNG: unlit source carried an occlusion map. New witness owner disposed, trace/process/logs/lease closed; original helper invocations0. Corrected only the Gallery fixture to declare Lambert and validate that profile; production admission unchanged."
+    },
+    {
+      "attempt": "R8 worker",
+      "result": "PASSED all1173checks/35PNGs/normal native retirement. Outer/supervisor reporter rejection retained and independently reconciled; no native rerun."
+    }
+  ],
+  "sourceReview": {
+    "skill": "winui-code-review",
+    "nativeLayoutChanged": false,
+    "newXamlBindingChanged": false,
+    "localization": "Exactly four approved catalog edits, compiled embedded bytes match current source74bd35a9. Live GUI language refresh is not claimed.",
+    "controls": "No new source controls or material-admission bypass. Display settings preserve generic Declared default, independently controlled magnification and world-presenter policy.",
+    "lifetime": "Capture owners are not reused after terminal disposal. New witness uses a separate live owner and retires it before the unchanged full helper. Driver work remains externally bounded.",
+    "domain": "No game parsing/shader semantics moved into portable Core."
+  },
+  "callableReview": {
+    "path": "docs/complexity/d1-current-native-view-20261023.json",
+    "bytes": 6151,
+    "sha256": "346f929d55482ece0fa4448f361afa27bbc9f537df0d9d722159d844728fbfe1"
+  },
+  "returned": {
+    "path": "TestOutput/d1-windows-native-20261023/returned-windows-native-r2.json",
+    "bytes": 1071,
+    "sha256": "93928b76e9dc7f7382f622e1c79daafd58df2373aa33c7bf7c541f07448d3a95"
+  },
+  "consumerPinsChanged": false,
+  "guiExecuted": false,
+  "presenterAcceptance": false,
+  "noPayloadCopies": true,
+  "nativeOutputBudgetBytes": 1048576,
+  "releaseReady": false,
+  "programM6Complete": false,
+  "remaining": [
+    "Original presenter/host/Gallery UI interaction and contextual/language/accessibility acceptance.",
+    "Remaining constrained-growth/fault/multisample coverage beyond the sampled helper itinerary.",
+    "Consumer adoption at exact new Shared commits with consumer builds/tests/native and original-game parity.",
+    "Advanced animation/export fidelity, including the Reporter bound, remains independent and open.",
+    "Quality debt, callable/dependency/evaluated graphs, duplication retirement, licensing, platform publishes and release readiness."
+  ]
+}

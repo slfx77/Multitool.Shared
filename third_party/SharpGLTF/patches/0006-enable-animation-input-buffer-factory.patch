@@ -1,0 +1,61 @@
+diff --git a/src/SharpGLTF.Core/Schema2/AnimationSampler.cs b/src/SharpGLTF.Core/Schema2/AnimationSampler.cs
+index f8bd78d1..2e946ffc 100644
+--- a/src/SharpGLTF.Core/Schema2/AnimationSampler.cs
++++ b/src/SharpGLTF.Core/Schema2/AnimationSampler.cs
+@@ -99,12 +99,28 @@ internal sealed partial class AnimationSampler :
+ 
+         var root = LogicalParent.LogicalParent;
+ 
+-        var buffer = root.CreateBufferView(input.Count * 4);
++        var factory = root.AnimationInputBufferFactory;
++        BufferView buffer;
++        if (factory is null)
++        {
++            buffer = root.CreateBufferView(input.Count * 4);
++        }
++        else
++        {
++            var byteLength = checked(input.Count * 4);
++            buffer = factory(input);
++            Guard.MustShareLogicalParent(root, nameof(root), buffer, nameof(ModelRoot.AnimationInputBufferFactory));
++            Guard.IsTrue(buffer.Content.Count == byteLength, nameof(ModelRoot.AnimationInputBufferFactory),
++                "Animation input storage must contain exactly four bytes per key.");
++            Guard.IsTrue(buffer.ByteStride == 0 && buffer.IsDataBuffer,
++                nameof(ModelRoot.AnimationInputBufferFactory),
++                "Animation input storage must have zero stride and no target.");
++        }
+         var accessor = root.CreateAccessor("Animation.Input");
+ 
+         accessor.SetData(buffer, 0, input.Count, AttributeFormat.Float1);
+ 
+-        input._CopyTo(accessor.AsScalarArray());
++        if (factory is null) input._CopyTo(accessor.AsScalarArray());
+ 
+         accessor.UpdateBounds();
+ 
+diff --git a/src/SharpGLTF.Core/Schema2/ModelRoot.cs b/src/SharpGLTF.Core/Schema2/ModelRoot.cs
+index 053f5b54..6486d1a0 100644
+--- a/src/SharpGLTF.Core/Schema2/ModelRoot.cs
++++ b/src/SharpGLTF.Core/Schema2/ModelRoot.cs
+@@ -1,7 +1,20 @@
+-﻿namespace SharpGLTF.Schema2;
++﻿using System;
++using System.Collections.Generic;
++
++namespace SharpGLTF.Schema2;
+ 
+ public partial class ModelRoot
+ {
++    /// <summary>Gets or sets an optional factory for already populated standard animation input storage.</summary>
++    /// <remarks>
++    ///     Null preserves independent upstream allocation. A factory must return a view owned by this model,
++    ///     with exactly four bytes per input, zero byte stride and no target. Its bytes must preserve the supplied
++    ///     Float32 values exactly. The factory owns copying and cancellation; it must not retain caller-owned input
++    ///     storage or mutate a view after returning it. Each sampler still receives a distinct accessor.
++    ///     Scope this callback to exclusive graph construction and clear it afterwards. It is not serialized or cloned.
++    /// </remarks>
++    public Func<IReadOnlyList<float>, BufferView> AnimationInputBufferFactory { get; set; }
++
+     /// <summary>
+     ///     Creates a new <see cref="Accessor" /> instance
+     ///     and adds it to <see cref="ModelRoot.LogicalAccessors" />.

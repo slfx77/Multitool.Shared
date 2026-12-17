@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-15",
+  "component": "OTV Data retained preparation and retryable-reader shutdown cleanup",
+  "status": "committed consumer integration; native acceptance open",
+  "repository": "C:\\dev\\Multitool\\OTWINRe",
+  "sourceCommit": "ff53320f7ab882dff77f809db9ec0fe4cd9c6801",
+  "handoffCommit": "b6be62ceff884ba949ee194ad1ac81995088df89",
+  "baseCommit": "66f1663aa5a1db15ffc67f8e309ac4c6fbf22da2",
+  "recordedSharedPin": "d83bc64371760b9411c123eb77233412745c1b8c",
+  "qualifiedSource": {
+    "src/OregonTrailViewer/App/MainWindow.Data.cs": "81222f46bfa358281d572ea8b6d6367786d617a7fefce786f2fc638fb4db8dd8",
+    "src/OregonTrailViewer/App/MainWindow.xaml.cs": "9cf25f321b824b1b9bcac72a6a72550bd74a6f0e6293075fec5967ad238002f6"
+  },
+  "builds": [
+    {
+      "finishedUtc": "2026-10-15T20:16:39.4634127+00:00",
+      "exitCode": 0,
+      "startedUtc": "2026-10-15T20:15:54.6268437+00:00",
+      "name": "windows-app",
+      "warnings": 21,
+      "errors": 0,
+      "command": {
+        "workingDirectory": "C:/dev/Multitool/OTWINRe",
+        "arguments": [
+          "-NoProfile",
+          "-Command",
+          "& './tools/scripts/build.ps1' -Project 'src/OregonTrailViewer/OregonTrailViewer.csproj' -Framework 'net10.0-windows10.0.19041.0' -AnalyzerProfile Full -Isolated -MaxNodes 1 -Property @('RestoreLockedMode=true','BuildProjectReferences=false') -BuildArgs @('--no-restore'); exit $LASTEXITCODE"
+        ],
+        "executable": "pwsh"
+      }
+    },
+    {
+      "startedUtc": "2026-10-15T20:17:25.4575504+00:00",
+      "finishedUtc": "2026-10-15T20:18:21.9317587+00:00",
+      "name": "windows-style",
+      "exitCode": 0,
+      "warnings": 20,
+      "errors": 0,
+      "command": {
+        "workingDirectory": "C:/dev/Multitool/OTWINRe",
+        "executable": "pwsh",
+        "arguments": [
+          "-NoProfile",
+          "-Command",
+          "& './tools/scripts/build.ps1' -Project 'src/OregonTrailViewer/OregonTrailViewer.csproj' -Framework 'net10.0-windows10.0.19041.0' -AnalyzerProfile Full -Isolated -MaxNodes 1 -Property @('RestoreLockedMode=true','BuildProjectReferences=false') -BuildArgs @('--no-restore'); exit $LASTEXITCODE"
+        ]
+      }
+    }
+  ],
+  "postBuildReview": {
+    "status": "clear",
+    "findings": [],
+    "unresolvedFindings": [],
+    "reviewKind": "Focused post-build WinUI/source lifetime review",
+    "skill": "C:/Users/mmc99/.codex/skills/winui-code-review/SKILL.md",
+    "scope": [
+      "src/OregonTrailViewer/App/MainWindow.Data.cs",
+      "src/OregonTrailViewer/App/MainWindow.xaml.cs"
+    ],
+    "source": {
+      "src/OregonTrailViewer/App/MainWindow.Data.cs": "81222f46bfa358281d572ea8b6d6367786d617a7fefce786f2fc638fb4db8dd8",
+      "src/OregonTrailViewer/App/MainWindow.xaml.cs": "9cf25f321b824b1b9bcac72a6a72550bd74a6f0e6293075fec5967ad238002f6"
+    },
+    "sourceManifest": {
+      "sha256": "2689189f82b85765f8ad8dd5edda191971302f2bf3f8c945759472f3cbb6444b",
+      "path": "consumer-source-style.json"
+    },
+    "checkpoint": {
+      "baseCommit": "66f1663aa5a1db15ffc67f8e309ac4c6fbf22da2",
+      "recordedSharedPin": "d83bc64371760b9411c123eb77233412745c1b8c",
+      "workingSharedPin": "d83bc64371760b9411c123eb77233412745c1b8c"
+    },
+    "build": {
+      "warnings": 20,
+      "log": "windows-style.log",
+      "exitCode": 0,
+      "assemblySha256": "e5d9c5ca4a8bad22d671f3c3fe77d3fba2fb0578b7d5f171042c4c70b537ee78",
+      "elapsed": "00:00:53.94",
+      "errors": 0,
+      "assembly": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll",
+      "finishedUtc": "2026-10-15T20:18:21.9317587+00:00",
+      "receipt": "windows-style-step.json"
+    },
+    "checks": [
+      "Final two source hashes match the frozen manifest and the successfully built consumer target. Only the S1854 dead catch-only assignment changed after the initial build; nine callable bodies are unchanged and one has that assignment removed.",
+      "Exact preparation source lease is captured and registered before cancellation, ClearAsync, control callbacks or the first yield. The independent lazy-reader lease retains its original resource-language/revision identity and snapshot token.",
+      "The retained job remains the sole preparation scheduler; cancellation/current-generation guards prevent obsolete publication. Started actions and rejected admission remove or retain the existing unsubmitted owner as appropriate; original admission and reader cleanup markers are captured before stale/cancellation normalization.",
+      "UI control continuations remain on the captured context. No blocking wait, new background UI mutation, XAML/binding change, new user text, file execution or deletion policy was added.",
+      "Awaited LatestOnlyJob shutdown drains accepted work, cancellation callbacks, token retirement and any captured input-retry pass before reporting historical errors. The actual Data action registers no resource-owning custom selection-token callback; successful explicit retained-input retry therefore settles preparation ownership without reconstructing exception identities.",
+      "AssetContentView and unsubmitted owners retain their real cleanup retries. Non-input setup/catalog/extraction/metadata/layout failures remain explicitly unmapped and prevent closure. Historical scheduler failure is retained diagnostically, rather than being misclassified as perpetual live input debt.",
+      "Window cleanup retries Data inputs, extraction inputs, page inputs and BrowserSession roots in source-last order. Historical Dispose failure is preserved; retry does not rerun Data preparation or silently reopen source admission.",
+      "No RetainedDataSourceInput helper or exception-tree/identity heuristic exists in primary source."
+    ],
+    "costs": {
+      "reviewedCallables": 10,
+      "sha256": "a336ab82a9406d6a24efd902ab0c73aa7c7ba958e8fcfa2fa9b984c6c72d87ec",
+      "note": "Final-primary source costs; the pending-build status in this earlier source record is superseded only by the successful build receipt in this review.",
+      "path": "callable-complexity.json"
+    },
+    "verificationLimits": [
+      "Review is source/build correspondence, not GUI acceptance. No builds, tests or GUI were run by this reviewer.",
+      "The unchanged portable app/test inputs and prior 95-case compatibility receipt are reused through qualifier freeze guards; no test input changed and no producer inventory was repeated.",
+      "Actual rapid tree/tile selection, resource-language text/hex presentation, native stale-publication behavior and injected final source-close retry remain GUI acceptance work.",
+      "Unmapped non-input Data failures and unrelated native shutdown debt remain close-deferred; this review does not declare application or release completion."
+    ]
+  },
+  "reviewedCallableCount": 10,
+  "complexityReview": "docs/complexity/otv-retained-data-20261015.json",
+  "reusedPortableEvidence": {
+    "receipt": "docs/validation/otv-retained-preview-20261015.json",
+    "passed": 95,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 0,
+    "reason": "Only two WindowsApp partials changed; project excludes App from portable builds. All12test source files, actual portable app/tests outputs and pinned producers remain exactly unchanged. No repeated portable compile/test execution."
+  },
+  "frozenUnchangedInputs": {
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": "2106e333fb6649d6a410bdb00714ccc818c7bd4f10bd57daed65cffb5e946c6f",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.Thumbnails.cs": "c66108bbd6c153f496057b3e5e45037bed4948d0dd21bece5e9662c9dd1938b2",
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": "00db4fa265e8feb72e8d29f409bc40db4a1430b250a578c31f6583b2b4822c19",
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": "3b20117056207d0f5e662219d03273fad5671324155c146ac76d0a0fa96f62d9",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll": "074b1bf1f40d9a39e342dbc5a935ba7a8d50fa6cf62246738fe3fb63a49e7b25",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.pdb": "cef42cbf2df1a5086ca9d328b3eb73e9b7275542714d45e3a52084a9f12909e0",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll": "2e308e87807ac5b714bffe954d74784f8398f6533714ead361fe9b091f495e2f",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.pdb": "dfcfa0d6e708de92837c82b52d76eb87f62bd7f1597fbd349d236833be6f4315",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll": "66e92a34fab201d9fe81b09d7f21312ddb51eb444ba5896db16c7c3580f74e83",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.pdb": "aed82a813408df0607eeff487cd3bbec4c542b2979b61edd1698f89788f135da",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll": "f1a883317192cc7506f798de4a580f4c837b5da6df434fa95a57a9bf5d9683dd",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.pdb": "68c7907a4770712c4e9c27e6f769deb33c22bacc7977816816bda28ee19dc5a5",
+    "shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.dll": "12d07110fe368e194b136c21af54aca6d3a229d2d6af0194876a4cf61129c47c",
+    "shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.pdb": "ca771d20c7770608d7107092cae059b484a40b49f6b6b4fc3e2088c897352f6f"
+  },
+  "deployedDependencyMatches": {
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll": "074b1bf1f40d9a39e342dbc5a935ba7a8d50fa6cf62246738fe3fb63a49e7b25",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.pdb": "cef42cbf2df1a5086ca9d328b3eb73e9b7275542714d45e3a52084a9f12909e0",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll": "2e308e87807ac5b714bffe954d74784f8398f6533714ead361fe9b091f495e2f",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.pdb": "dfcfa0d6e708de92837c82b52d76eb87f62bd7f1597fbd349d236833be6f4315",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Processing.dll": "66e92a34fab201d9fe81b09d7f21312ddb51eb444ba5896db16c7c3580f74e83",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Processing.pdb": "aed82a813408df0607eeff487cd3bbec4c542b2979b61edd1698f89788f135da",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll": "f1a883317192cc7506f798de4a580f4c837b5da6df434fa95a57a9bf5d9683dd",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.pdb": "68c7907a4770712c4e9c27e6f769deb33c22bacc7977816816bda28ee19dc5a5",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/SharpGLTF.Core.dll": "12d07110fe368e194b136c21af54aca6d3a229d2d6af0194876a4cf61129c47c",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/SharpGLTF.Core.pdb": "ca771d20c7770608d7107092cae059b484a40b49f6b6b4fc3e2088c897352f6f"
+  },
+  "preservation": {
+    "locks": {
+      "src/OregonTrailViewer/packages.lock.json": "977a395cd9eb34510659c0ad6ac8ae68a01b13ce3cae3ffa60fc7db3131b9566",
+      "tests/OregonTrailViewer.Tests/packages.lock.json": "bf15ef22a3ac77ba06c02f40a2f3240fbeb4554b0aabe5e51c9e02ecda829ca3",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media/packages.lock.json": "0819e94cae857d29bf428e4001ff58eace2739ae6fcd958aef3f82fcdd61152c",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/packages.lock.json": "0d54c8bab2e303ce31e287352d001600111190bb59339c42288ce01000629c36",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/packages.lock.json": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+    },
+    "rootReadmeSha256": "731ea8156cc6081cd20f7c73ad6861652b03dcb1db97ba8b67a3d913621d7fb4",
+    "inheritedIndexSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "preservedUntracked": {
+      "CLAUDE.md": "811f20502ae5094e57c8ac20af1c480de5f0c8be8236cc7c736dbc6893121a83",
+      "LICENSE": "be49396d6aa01e9a75b67c2b994c937ce2821dda6395f36da1fd53725c593a87",
+      "docs/compact-navigation.md": "de7035fc10758cb77989754ed81e4a5a856c0415716998773aee5faa31151e92",
+      "docs/modernization.md": "59f131d85fe0971b1e1e823901afc8ae5ec94893dba9f03e06f61ab5b0ca0b81",
+      "tools/scripts/test-explore-smoke.ps1": "721af373a788ac3c0c944680bbe05060caafde7c9238fd453fdabd14b9074b24"
+    },
+    "pinUnchanged": true,
+    "sourceMatchesQualifiedPayload": true,
+    "noThirdHelperInPrimary": true
+  },
+  "remainingLimits": [
+    "Actual native selection/replacement/cancel/race/fault/close acceptance remains unrun.",
+    "Native media shutdown cleanup API is being extended separately; this d83 consumer does not yet adopt it.",
+    "Non-input Data teardown failures remain unmapped and defer closure. Source decoder allocations, non-atomic discovery, replay MIDI seek and full platform/quality/licensing/release gates remain open."
+  ],
+  "programScope": "AllM1-M6/TB1-TB6 remains active. No application completion or release claim."
+}

@@ -1,0 +1,40 @@
+{
+  "scope": "Actual committed AWE signed-prefix successor; original Reporter reduced window only",
+  "applicationCommit": "60da120c37aabc4e1b657e809068afe482e74303",
+  "sharedCommit": "af51f8d6241dc066c89645387cc69762baa675cb",
+  "diagnosticCompleted": true,
+  "windowVerdict": "declined",
+  "windowAdmitted": false,
+  "windowBits": [
+    "00000000",
+    "345A740F"
+  ],
+  "requestedKeyCount": 116,
+  "positionBound": 0.0005443616238551727,
+  "requiredMaximumPositionBound": 0.0005,
+  "previousObservedBound": 0.0005493007181828437,
+  "previousReceipt": "reporter-current-window-20261013.json",
+  "normalDegrees": 0.0017031809850144555,
+  "rawNormalLengthChange": 0.00021293592602755765,
+  "node": 42,
+  "primitive": 0,
+  "vertex": 137,
+  "elapsedSeconds": 4.3275715,
+  "peakWorkingSetBytes": 97423360,
+  "run": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\signed-prefix-successor-1\\run.json",
+    "bytes": 3478,
+    "sha256": "8a26cc31c44f790238fb35965afcf1939e1137126836f39680d841782d068f18"
+  },
+  "result": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\signed-prefix-successor-1\\probe.json",
+    "bytes": 25187,
+    "sha256": "ad368dbb90d37064e7df7a9de8d8a3a798cb3477d7692c7e1d14d96e0f95246f"
+  },
+  "payload": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\signed-prefix-successor-1\\candidate-payload.json",
+    "bytes": 277124,
+    "sha256": "81c6e0983f104e6bda8a1c5aed05060bffabfca02e749d79305f43f5268a0427"
+  },
+  "remaining": "Reporter remains declined. No full conversion, changed tolerance, native GUI or complete animated export acceptance. Signed prefix reduces X/Z hierarchy terms but does not close the remaining bound."
+}

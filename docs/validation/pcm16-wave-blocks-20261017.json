@@ -1,0 +1,73 @@
+{
+  "recordedUtc": "2026-10-17T02:00:00.822461+00:00",
+  "sourceCommit": "10a768a0f41df9dbbcfa921a6012a9b0adb0acd1",
+  "implementation": "Committed",
+  "consumerIntegration": "Shared portable API qualified; GAX consumer adoption pending",
+  "acceptance": "Focused source-bound qualification; full program and release readiness remain open",
+  "packet": "TestOutput/pcm16-wave-blocks-20261017",
+  "builds": {
+    "media": {
+      "finishedUtc": "2026-10-17T00:42:20.7127358+00:00",
+      "startedUtc": "2026-10-17T00:40:56.1709533+00:00",
+      "phase": "media",
+      "exitCode": 0,
+      "warnings": 206,
+      "errors": 0,
+      "changedFileDiagnostics": 0
+    },
+    "tests": {
+      "finishedUtc": "2026-10-17T00:43:33.5251887+00:00",
+      "startedUtc": "2026-10-17T00:42:20.8245860+00:00",
+      "phase": "tests",
+      "exitCode": 0,
+      "warnings": 331,
+      "errors": 0,
+      "changedFileDiagnostics": 0
+    }
+  },
+  "tests": {
+    "tests": 23,
+    "passed": 23,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792202218212,
+    "stop": 1792202218591
+  },
+  "sourceBindings": 5,
+  "deployments": 4,
+  "frozenSources": {
+    "src/Slfx77.Multitool.Media/Audio/WaveExporter.cs": "c86e04010fb101482f08f65256643f7ad5feac196c133044830e7f0cd0d6b4c7",
+    "tests/Slfx77.Multitool.Core.Tests/Pcm16BlockWaveExporterTests.cs": "b0e68a627fe8bac7c238c46df874062ff0b7dbabfcbd456952becdbdd8ca40f3"
+  },
+  "committedSourceProof": "TestOutput/pcm16-wave-blocks-20261017/committed-source.json",
+  "retention": {
+    "logs": 6,
+    "originalBytes": 580622,
+    "retainedBytes": 39496,
+    "verifiedLossless": true
+  },
+  "noPublicOperation": true,
+  "newCases": 16,
+  "existingExactPcmCases": 7,
+  "maximumPayloadWriteBytes": 65536,
+  "wholePcmBuffer": false,
+  "requantization": false,
+  "borrowedOutput": "Writable seekable stream at current origin; left open, header patched and payload-end position restored",
+  "enumeratorOwnership": "Disposed on every admitted exit; first failure retained if cleanup also fails",
+  "corrections": [
+    "S4136 repaired by moving unchanged new method after adjacent old overloads; LF-to-CRLF working-file normalization recorded",
+    "First test-build queue stopped before compiler start to apply ordering repair",
+    "Installed xUnit3.2.2 rejected newer runner flags before executing tests; runner-only flags corrected",
+    "Existing ModelReportTestStream helper location corrected in correspondence checker; no product/test rerun"
+  ],
+  "open": [
+    "Actual NMT GAX adapter/pin adoption and independent engine PCM evidence",
+    "Big-endian runtime and multi-gigabyte RIFF boundary execution",
+    "Simultaneous cleanup-fault injection; code reviewed but not separately executed",
+    "Full platform/GUI/quality/licensing/release acceptance"
+  ],
+  "relocationProof": "TestOutput/pcm16-wave-blocks-20261017/relocation-proof.json"
+}

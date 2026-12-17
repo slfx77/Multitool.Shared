@@ -1,0 +1,99 @@
+{
+  "schema": "managed-eight-bit-png-complexity-v2",
+  "status": "actual-composed-R1-production-R2-tests-observations",
+  "runtimeCommit": "8ff08964ca3803db2b8aff764122e804557354af",
+  "variables": {
+    "W": "positive width",
+    "H": "positive height",
+    "P": "W*H",
+    "B": "3 for RGB24 or4 for RGBA8",
+    "R": "B*W",
+    "C": "clamp(B*P,1024,1048576)",
+    "N": "actual zlib bytes",
+    "K": "ceil(N/C)"
+  },
+  "callableDelta": "WritePngRgb retains original validation,prefix,Task.Run and staged overwrite publication; it delegates directly to EncodeRgbAsync. RGBA8 EncodeAsync delegates to the same fixed-layout EncodeCoreAsync; PrepareRow uses B-byte Paeth stride. Predictor,CRC,IDAT and cleanup suffix is unchanged.",
+  "retainedScratch": "2R+1+C byte-array payload plus framing,objects/async overhead,shared CRC table and external BCL zlib workspace. Caller retains B*P borrowed bytes. RGB24=6W+1+C; RGBA8=8W+1+C. No RGBA expansion or full encoded buffer in streaming/file kernel.",
+  "memoryReturningApi": "Encode retains existing MemoryStream capacity plus ToArray output copy; no reduction or new bound claimed there.",
+  "work": "O(B*P) scalar Paeth and row copy plus O(N+K) CRC/framing and external data-dependent Optimal compression/writes; PNG extent N+66+12K.",
+  "ownership": "Borrowed pixels/output remain caller-owned. One Task.Run isolates synchronous RGB file API from caller context; existing staged writer publishes only completed PNG with overwrite Move. Catch aborts IDAT/footer before cleanup; bare rethrow preserves primary and double failure aggregates both.",
+  "comparisonScope": {
+    "currentR2Rows": [
+      {
+        "pattern": "wide",
+        "width": 5463,
+        "height": 4,
+        "oldBytes": 571,
+        "newBytes": 619,
+        "oldMilliseconds": 81.855,
+        "newMilliseconds": 9.018
+      },
+      {
+        "pattern": "noise",
+        "width": 701,
+        "height": 509,
+        "oldBytes": 1071542,
+        "newBytes": 1071362,
+        "oldMilliseconds": 57.582,
+        "newMilliseconds": 62.684
+      },
+      {
+        "pattern": "gradient",
+        "width": 257,
+        "height": 129,
+        "oldBytes": 1366,
+        "newBytes": 1171,
+        "oldMilliseconds": 2.808,
+        "newMilliseconds": 1.74
+      }
+    ],
+    "expectedRGBRows": 3,
+    "storedPngFiles": 0,
+    "timingThreshold": null,
+    "limits": "One old-wrapper encode followed by one new encode per bounded synthetic pattern; clocks exclude ToArray/readback but include wrapper construction/disposal. JIT/cache/order effects remain; no speedup or general size acceptance.",
+    "historicalR1RowsRetainedInEvidence": true,
+    "sizesReproduceR1": true,
+    "largerOutputs": 1,
+    "smallerOutputs": 2
+  },
+  "initialRgba8Cost": {
+    "gitCommit": "ac6018748d6e25154b9b4e22b8e3183f0e2021ef",
+    "path": "docs/complexity/rgba8-png-encoder-20261023.json",
+    "sha256": "48ff487ed9e6f6efc416b1ec5b0f4d6949eb1c2449d33632b8d436497bb4c553"
+  },
+  "qualityHistory": "RGB-R1 all65 passed with Media206/Tests292 warnings,0errors; sole new test CA1861 leaves rawpassed=false. R2 Tests Full291/0,0changed-hunk findings and4/2pass; current65distinct/41methods=61retained+4fresh,69actualexecutions. All raw records remain unchanged.",
+  "normalReturn": {
+    "finishedUtc": "2026-10-23T19:39:21.2418605+00:00",
+    "controllerTerminal": true,
+    "readersDrained": true,
+    "testLeaseReturned": true,
+    "matchingHoldRemoved": true,
+    "timedOut": false,
+    "killedOwnedTree": false,
+    "cleanupFailures": []
+  },
+  "evidence": {
+    "RGB_R1": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgb8-encoder-20261023\\actual-r1\\qualification.json",
+      "sha256": "95345433cf9afc018f2a0b8465e1bae9fdc11ea46be18b8ba5b30394c4d821f8"
+    },
+    "RGB_R1IndependentReconciliation": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgb8-encoder-20261023\\actual-r1-independent-reconciliation.json",
+      "sha256": "6925e2ddaa1cf29d309bc0b1978fd95b1868d32cb02b2519c9570146bd45e802"
+    },
+    "RGB_R2": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgb8-encoder-20261023\\actual-r2\\qualification.json",
+      "sha256": "1789b34f38b130166a04432e3d105e4d8848d8945a567689dc3c84cf03aee3f9"
+    },
+    "runtimeDelivery": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\imagesharp-rgb8-encoder-20261023\\runtime-delivery.json",
+      "sha256": "59371d24e28f45eb85942f6408fc1874fd69c211ec7c55758ef213271c820adf"
+    }
+  },
+  "limits": [
+    "No changed budget/admission maximum; strict MaximumPngBytes checks remain.",
+    "No measured process peaks,concurrent retention bound or full-image precision/frame/metadata migration.",
+    "ImageSharp3.1.12/packages/consumer pins remain; no advisory clearance."
+  ],
+  "operationalScope": "R1 production build retained; R2 rebuilt only Tests and reran the four affected cases. No repeated production/dependency build or full65-case rerun."
+}

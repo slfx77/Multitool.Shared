@@ -1,0 +1,263 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "40c6ff2a17e1523e9a904731538275141390d6d9",
+  "status": "shared-focused-validation-passed-consumer-adoption-pending",
+  "scope": "Model admission, external process admission/watchdog, Windows native capacity observation and additive report/Blender writer evidence.",
+  "policy": {
+    "windows": "Current commit headroom must meet existing capacity estimate/reserve and physical availability must remain at least 1 GiB.",
+    "otherHosts": "Existing physical-only capacity policy retained.",
+    "unknownCounters": "Refused; no physical-only fallback for Windows measurement failure.",
+    "unchanged": [
+      "Model and process capacity estimates",
+      "Per-process and Windows job memory ceilings",
+      "Deadlines and cancellation/drain ownership",
+      "Existing physical report counters",
+      "No pagefile/system settings or WSL changes"
+    ]
+  },
+  "sourceFiles": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Concurrency/SystemMemoryCapacity.cs",
+      "bytes": 4549,
+      "sha256": "e6ec52a8ef9f65fc68464d9d11d1183e7cbf110439ccd7dd7238b9e95e3de934"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/ModelConvertReportWriter.cs",
+      "bytes": 18609,
+      "sha256": "6fa1a70b24374e4abe79a2e903dd9eda0dcab9e91d121c5c56c7c962d4437079"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/ModelMemoryEstimate.cs",
+      "bytes": 2557,
+      "sha256": "1816b16c6688a9b4261499b108ece6aff75a8b65bd3c8ed12dec6119680fbc48"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/ModelMemoryGate.cs",
+      "bytes": 10745,
+      "sha256": "e5c846fe48c4732182e1750c50cef42f9750c0ce3361118fe3c68e951bba0c04"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/ModelMemoryRunState.cs",
+      "bytes": 3130,
+      "sha256": "a666ae779cfc83930f41492743a4364937165cb2885fa4accfcb8d98e6aadfbf"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/ModelMemorySample.cs",
+      "bytes": 2797,
+      "sha256": "1cb08e98008d1dbc4f47f9b279824b5e74f8d3291e11bbefeadf3792081a248b"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/ModelMemoryUsage.cs",
+      "bytes": 5466,
+      "sha256": "9812388105d36210d644a650de29ab2543d9889bc6e4981d664eccc5186167dc"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/ModelWriterMemoryUsage.cs",
+      "bytes": 4682,
+      "sha256": "ab127e68eede53ef180f3c1193301502fb58c2fd210cef8763d0a9e9ec6f4c43"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/ModelBlendWriter.cs",
+      "bytes": 22141,
+      "sha256": "e1cbbc900a514b3ba0daea6f5526cd40a9f19d84486bdab98be0f95e7f78d83a"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Models/ModelProcessMemoryObserver.cs",
+      "bytes": 1549,
+      "sha256": "e561f734bf948b94c6af34c62a51c3debbe1b17dbb30f36c147a98eaf21b5c59"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessExecution.cs",
+      "bytes": 7567,
+      "sha256": "bbf692f3fbdaf1993f2dbba04200221ab31a5a4e23364788755da99032032fb5"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessExecutionLimits.cs",
+      "bytes": 4371,
+      "sha256": "d687f14b2cacba0d1a842b451725feb21a7d88f44426e6aaca11eed9bbf78db4"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessMemoryUsage.cs",
+      "bytes": 3208,
+      "sha256": "b6dd612fe76594dce1fdc997e42de326dac6108aba2d854da00e26af10cdd31d"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/ProcessMemorySnapshot.cs",
+      "bytes": 3889,
+      "sha256": "0a7295005b418787a44bc5d6182940ececb82a3943a82a3bd8d2ea1f75fff067"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/ProcessMemoryWatchdog.cs",
+      "bytes": 9491,
+      "sha256": "b2e768aa6e667e60db7c57f60e16e5bf204c9e27b4ff6e2b96c327889d39b56f"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/SystemAvailableMemory.cs",
+      "bytes": 12505,
+      "sha256": "64bf793db82fa8bc6655f6e9ec80077626958785e0fd2ead37419499d90c757e"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/WindowsPerformanceInformation.cs",
+      "bytes": 768,
+      "sha256": "2db8bf932e121980b0896c2a9dbf26ca3f473856379aa9fe5642b05a909bffdf"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Concurrency/SystemMemoryCapacityTests.cs",
+      "bytes": 5551,
+      "sha256": "a312e8e7b371d276756663a3491d0513a806aef0682d8cef8da5203e7d74a817"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/ModelConvertReportWriterTests.cs",
+      "bytes": 20449,
+      "sha256": "e56f0bff7fe2533b125661efe11d0a236233cb5f9f740ca2fb8f991cc4aef487"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/ModelMemoryGateTests.cs",
+      "bytes": 30395,
+      "sha256": "0d8d256a6c492cd55afa90af30a2d5bc720839162b83f304b28688cbc9da8f85"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/ModelProcessMemoryObserverTests.cs",
+      "bytes": 2001,
+      "sha256": "8c1ad89348f57651af7d3a33b20b617dfd436f4a36a1a1b8263caa3a9027ae20"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/ModelWriterMemoryUsageTests.cs",
+      "bytes": 4157,
+      "sha256": "b372c78f07433aa6b0d279b4aba026fbf3ae576c686658313ca26c5415af3b31"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/ModelBlendWriterTests.cs",
+      "bytes": 17213,
+      "sha256": "2f3b0aa5e2e339785d9a07bab0071d8ada505d7b00d0907a752c24d78511bdd9"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessExecutionTests.cs",
+      "bytes": 17768,
+      "sha256": "f8c2a341ce17489d5ea8ccda335ea3fe190fb2acf710cf33fb5299d639971833"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/ProcessMemorySnapshotTests.cs",
+      "bytes": 8606,
+      "sha256": "7dee7f9730fb42b0c8a1f00505d3c8b9b57c36a4dbac537531aa68b72e1f644d"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/ProcessMemoryWatchdogTests.cs",
+      "bytes": 14224,
+      "sha256": "34ef9bf292126ab5c4454770908c4b893ab112c0e62425e8a8a9a3ceab538640"
+    }
+  ],
+  "builds": [
+    {
+      "path": "TestOutput/processing-commit-memory-20261006/core-build1.log",
+      "bytes": 666884,
+      "sha256": "86ef0e691caf0a7bf38afe5a9e6cceaf2e76df2676c760b09e1b95c1badcb073",
+      "warnings": 760,
+      "errors": 0,
+      "elapsed": "00:01:28.56"
+    },
+    {
+      "path": "TestOutput/processing-commit-memory-20261006/core-build2.log",
+      "bytes": 244321,
+      "sha256": "a7eb2d572a4f8ed51fead9f02676c0d815ca2e3872f5d7cfcb416d1a534f2740",
+      "warnings": 314,
+      "errors": 0,
+      "elapsed": "00:00:33.76"
+    },
+    {
+      "path": "TestOutput/processing-commit-memory-20261006/media-build1.log",
+      "bytes": 228969,
+      "sha256": "c43ece6136a12b69cfd205bbe4b1c3c2c05d61fb526d1e90ec9dc6c7154e9b26",
+      "warnings": 254,
+      "errors": 0,
+      "elapsed": "00:00:29.13"
+    },
+    {
+      "path": "TestOutput/processing-commit-memory-20261006/blender-build1.log",
+      "bytes": 219426,
+      "sha256": "35e047764f20e21dd4a0171931bdbe9c8d969eb70f2193238417da6b71f82f6d",
+      "warnings": 215,
+      "errors": 0,
+      "elapsed": "00:00:28.50"
+    }
+  ],
+  "tests": [
+    {
+      "path": "TestOutput/processing-commit-memory-20261006/core-tests1/tests.xml",
+      "bytes": 13606,
+      "sha256": "abde2b517a7a4292f5d05e71b75ff1390f185a0998d47e081e695c9341637175",
+      "total": 58,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "run": {
+        "path": "TestOutput/processing-commit-memory-20261006/core-tests1/run.json",
+        "bytes": 1176,
+        "sha256": "0d8e9e5a71e0b31c8571490bc952e89681ff8055bd0c73850909f7439c44e259"
+      }
+    },
+    {
+      "path": "TestOutput/processing-commit-memory-20261006/core-tests2/tests.xml",
+      "bytes": 13601,
+      "sha256": "acdbd3b12e10ab7226f7ab53dfcb5898b5feee7d40389875bf47559ee87ceceb",
+      "total": 58,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "run": {
+        "path": "TestOutput/processing-commit-memory-20261006/core-tests2/run.json",
+        "bytes": 1176,
+        "sha256": "d29e9d11f0c1766099d283e6205db41586c683cc364c16bc451370d088ee87a8"
+      }
+    },
+    {
+      "path": "TestOutput/processing-commit-memory-20261006/media-tests1/tests.xml",
+      "bytes": 17292,
+      "sha256": "724d5b23c799f74cc6b9699d8f9214aa19e41c48df4aff8b026ef30773fa992a",
+      "total": 67,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "run": {
+        "path": "TestOutput/processing-commit-memory-20261006/media-tests1/run.json",
+        "bytes": 1075,
+        "sha256": "c15d5dde4b878de4ef6cee93f804dcf4fef8299e8a7df1c90dcef6f45b92e2aa"
+      }
+    },
+    {
+      "path": "TestOutput/processing-commit-memory-20261006/blender-tests1/tests.xml",
+      "bytes": 3826,
+      "sha256": "61655834b811ae92d5109a40d6ae18fc31458a06251de22d155063e2d79902ea",
+      "total": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "run": {
+        "path": "TestOutput/processing-commit-memory-20261006/blender-tests1/run.json",
+        "bytes": 968,
+        "sha256": "d5cc71f55f28eb773b9ac0c1d5f0d987b996cf993fc73a57a33d5e6dac8577bf"
+      }
+    }
+  ],
+  "finalCases": 142,
+  "diagnostics": "Initial Core test build introduced two S3358 nested-conditional findings in the new policy-switch test. Extracted test inputs; final focused 58 cases pass with existing 314 test-build warnings. Other changed-file findings are on unchanged statements; no new runtime diagnostics.",
+  "coverage": [
+    "Exact threshold and one-byte shortage",
+    "Physical-only and Windows policy distinction",
+    "Page conversion, zero/exhaustion, invalid and overflowing counters",
+    "Actual Windows native observations",
+    "Admission and execution pressure",
+    "Policy-switch rejection before accepted evidence mutation",
+    "Cancellation, deadlines, process-tree cleanup and reports",
+    "Blender writer forwards actual admission and sampled capacity evidence"
+  ],
+  "complexity": "New capacity constructors/checks/conversion and sample aggregation use O(1) time and auxiliary space. Gates/watchdogs retain their existing bounded observation intervals and external process costs. Report additions write a fixed number of fields. Full callable census remains part of M6.",
+  "acceptance": {
+    "sharedFocusedChecks": true,
+    "aweBuiltWithChange": false,
+    "realBlenderExport": false,
+    "linuxOrMacRun": false,
+    "programComplete": false
+  }
+}

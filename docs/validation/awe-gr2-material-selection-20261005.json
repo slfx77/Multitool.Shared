@@ -1,0 +1,228 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "scope": "AWE Granny 2 material texture identity: qualified LCP type-2 lookup, bounded generic-compatible selection, shared preview/inspection/conversion integration and source provenance.",
+  "aweCommit": "3a049ca013662fb611da974b6f625e46f90ea0e5",
+  "sharedPin": "c11b7268841c1f742a0035033cb37399ff5e0d0f",
+  "sourceCorrespondence": "Builds/tests/captures used parent dbdb12a plus the exact 14 recorded source files, committed unchanged. No informational-identity-only rebuild. Canonical Shared runtime and other application pins are unchanged.",
+  "implementation": [
+    "Automatically qualify only the exact nearest sb_lcp.exe/granny2.dll pair in the existing physical or retained source context. Missing, ambiguous or different revisions preserve generic selection; unsupported discovery bounds fail explicitly.",
+    "LCP ignores direct root Texture, searches each child before testing top-level usage, accepts ASCII-folded color/Diffuse Color/BaseColor, and selects the first textured descendant irrespective of nested usage. Cycles have no qualified outcome and are refused.",
+    "Generic selection preserves original direct-first, per-level diffuse aliases and cross-root positive cache behavior. Iterative traversal, source-work budgets and shared path slices avoid recursive stack growth and quadratic path copies.",
+    "Preview, inspection and conversion use one selected policy and retain material/texture addresses, map occurrences and qualification evidence. Appearance recipe v7 invalidates earlier thumbnail interpretation. No feature flag, second scene owner, or alpha/culling/lighting reinterpretation."
+  ],
+  "retainedEngineEvidence": {
+    "repository": "Multitool.Shared",
+    "path": "docs/validation/awe-granny-material-engine-20261005.json",
+    "sha256": "639e992bb99a65cd95a5b97c298eac214bafafbc3207b9b9926fa7a23bd81036"
+  },
+  "sources": [
+    {
+      "path": "src/AweMultitool/Core/Formats/Granny/Gr2MaterialInspection.cs",
+      "sha256": "278c1f679ae43ae7d5ca3fd7b93331d5dc4cf5071b203302142f75208e9842fc"
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Granny/Gr2ModelBuilder.cs",
+      "sha256": "414b7d221625704004307d52cd641937f24aff31f9e37fcd846a875872393e0d"
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Granny/GrannyModelLoader.cs",
+      "sha256": "74ff57c480a09ce531743f05acdd55cc057c3fdf935155d6a3e659fe021bcca6"
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Mesh/Sources/Gr2ModelAppearanceBuilder.cs",
+      "sha256": "d1778dce6c2fee77d9b032d73c77523d2fa68fd5cc4c82b3a837372e902b0f28"
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Mesh/Sources/Gr2ModelSourceReader.cs",
+      "sha256": "f182e0576ca907e2ea3b849812cec1a2a54804c772056222ac4f56be7199d405"
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Granny/Gr2MaterialTextureCache.cs",
+      "sha256": "4d61f8074c3c5c576d5bdec27f047cfe8a018e3f02c6b92e87e549b7f057156b"
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Granny/Gr2MaterialTextureMetadata.cs",
+      "sha256": "3c081c822e593ac1a1a3754da2c3dd79c0888a12903c1cd8f431937f0f0dedfd"
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Granny/Gr2MaterialTextureProfile.cs",
+      "sha256": "94325584df515d72a3bb0030f64390f374142a34a95405772094039fbb3bf491"
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Granny/Gr2MaterialTextureSelection.cs",
+      "sha256": "681368bbcb3dc0da7787e595c6cb62c1ce3b9de50e60a54b9748dae99382084e"
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Formats/Granny/Gr2MaterialProfileBudgetSource.cs",
+      "sha256": "3d94ed526e28f9f0b9be9c024272a61abbe8c1571005be8df364f1e5a594254a"
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Formats/Granny/Gr2MaterialTextureFixture.cs",
+      "sha256": "dbb6b799b8641e2b02fd2301989bf79138de3ab8fe77d9ca1f4552d156b75b9d"
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Formats/Granny/Gr2MaterialTextureIntegrationTests.cs",
+      "sha256": "9f6f3b1e2d59019e9ef36dd1790c2ab5c79c70ba94750dbbc0ffb5a8e889ed90"
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Formats/Granny/Gr2MaterialTextureProfileTests.cs",
+      "sha256": "b1e347bbc6ac96d2dcc9d7a12498dd944bcf32758cd5958c704ef435cae2b919"
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Formats/Granny/Gr2MaterialTextureSelectionTests.cs",
+      "sha256": "9517e21dc56dac510e8fbe745ed1cb3f244bb2515a05316e5cd645062ebc7c9f"
+    }
+  ],
+  "callableReviews": [
+    {
+      "repository": "AweMultitool",
+      "path": "docs/complexity/gr2-material-texture-selection.json",
+      "sha256": "e3c4c8445e7fd14ff03baf37788ad89deea0b1015fec56da5b0196d6645f13d6"
+    },
+    {
+      "repository": "AweMultitool",
+      "path": "docs/complexity/gr2-material-texture-profile.json",
+      "sha256": "a405e92561c4d7aa896c41c5acee5e072790135295ce1fd5f07f534a4f2adf78"
+    },
+    {
+      "repository": "AweMultitool",
+      "path": "docs/complexity/gr2-material-texture-integration.json",
+      "sha256": "970d38ac6456b18a8360a1cd91b67a94642f11d89c941fcfb5b4c32369825423"
+    }
+  ],
+  "builds": [
+    {
+      "framework": "net10.0",
+      "project": "tests/AweMultitool.Tests/AweMultitool.Tests.csproj",
+      "analyzerProfile": "Full",
+      "incremental": true,
+      "restore": false,
+      "warnings": 0,
+      "errors": 0,
+      "elapsed": "00:00:32.68",
+      "log": {
+        "repository": "AweMultitool",
+        "path": "TestOutput/gr2-material-selection-20261005/build5.log",
+        "sha256": "97609bfc4e2a9092d774e22981ef18358215fe490df3c321e19cb1b39a377b3b"
+      },
+      "note": "Final incremental graph only. Earlier build4 had 16 existing test warnings; this is not repository-wide diagnostic clearance."
+    },
+    {
+      "framework": "net10.0-windows10.0.26100.0",
+      "project": "src/AweMultitool/AweMultitool.csproj",
+      "analyzerProfile": "Full",
+      "incremental": true,
+      "restore": false,
+      "warnings": 3,
+      "errors": 0,
+      "elapsed": "00:01:51.75",
+      "log": {
+        "repository": "AweMultitool",
+        "path": "TestOutput/gr2-material-selection-20261005/windows.log",
+        "sha256": "6e985130ba3f45b29887641d150137d2d44c6fcabeec75268632494b165cdc0e"
+      },
+      "note": "Three existing WIN2D0001 AnyCPU diagnostics. Not clean recursive restore, publish, Linux or macOS evidence."
+    }
+  ],
+  "tests": {
+    "passed": 49,
+    "failed": 0,
+    "skipped": 0,
+    "runnerElapsedSeconds": 1.902,
+    "cases": "27 selector/cache + 20 qualification/ownership + 2 production integration",
+    "junit": {
+      "repository": "AweMultitool",
+      "path": "TestOutput/gr2-material-selection-20261005/new-tests.xml",
+      "sha256": "e42ecfe561e7c6eff05e524f938df3b0802ea9de22901726d90d30420d67c4b7"
+    },
+    "log": {
+      "repository": "AweMultitool",
+      "path": "TestOutput/gr2-material-selection-20261005/new-tests.log",
+      "sha256": "8262b2a85ea34c8ebb7d7411d543f1c12cc627c05d8b4d14956adb1de6d5146d"
+    }
+  },
+  "broaderFailure": {
+    "total": 110,
+    "passed": 98,
+    "failed": 9,
+    "explicitFiltered": 3,
+    "junit": {
+      "repository": "AweMultitool",
+      "path": "TestOutput/gr2-material-selection-20261005/tests2.xml",
+      "sha256": "d073078b7b54d119bd8cf782843fc620ab33a047f55d89ef055c754dfc2873c7"
+    },
+    "log": {
+      "repository": "AweMultitool",
+      "path": "TestOutput/gr2-material-selection-20261005/tests2.log",
+      "sha256": "82a0a2fdb082735283143dc7456b54dc32939cda3ec0c78a4013cdeee5b7dd81"
+    },
+    "repaired": "One new metadata case failed because JsonArray.Add(int) used a reflection-disabled serializer. JsonValue.Create fixes this and the final focused run passes it.",
+    "remainingUnchangedCases": [
+      "AweMultitool.Tests.Core.Formats.Mesh.Gr2ModelAppearanceBuilderTests.MultipleRigPlacementsSurvivePreparationAndExport(skinned: False)",
+      "AweMultitool.Tests.Core.Formats.Mesh.Gr2ModelAppearanceBuilderTests.MultipleRigPlacementsSurvivePreparationAndExport(skinned: True)",
+      "AweMultitool.Tests.Core.Formats.Mesh.Gr2ModelAppearanceBuilderTests.TexturePrecedencePixelsAndUnsupportedDiagnosticsRemainOwned(encoding: 1, subFormat: 2, external: False, proprietary: False)",
+      "AweMultitool.Tests.Core.Formats.Mesh.Gr2ModelAppearanceBuilderTests.TexturePrecedencePixelsAndUnsupportedDiagnosticsRemainOwned(encoding: 3, subFormat: 8, external: False, proprietary: True)",
+      "AweMultitool.Tests.Core.Formats.Mesh.Gr2ModelAppearanceBuilderTests.TexturePrecedencePixelsAndUnsupportedDiagnosticsRemainOwned(encoding: 1, subFormat: 2, external: True, proprietary: True)",
+      "AweMultitool.Tests.Core.Formats.Mesh.Gr2ModelAppearanceBuilderTests.TexturePrecedencePixelsAndUnsupportedDiagnosticsRemainOwned(encoding: 3, subFormat: 8, external: False, proprietary: False)",
+      "AweMultitool.Tests.Core.Formats.Mesh.Gr2ModelAppearanceBuilderTests.NativeAnimationPreservesExactTransformsAndSeekReplay(quadratic: True)",
+      "AweMultitool.Tests.Core.Formats.Mesh.Gr2ModelAppearanceBuilderTests.NativeAnimationPreservesExactTransformsAndSeekReplay(quadratic: False)"
+    ],
+    "explanation": "Six older cases apply the legacy scene validator to retained native rig/skin bindings; one expects seven compatibility nodes instead of five retained nodes. The quadratic fixture lacks RawInitialPlacement and ends at time 2 while declaring duration 3. Source history identifies these older expectations; no separate baseline run was performed.",
+    "next": "Repair with independent retained-native hierarchy, skinning and clock oracles, retaining separate legacy export/replay coverage. Do not merely relax assertions or accept fallback."
+  },
+  "payload": {
+    "repository": "AweMultitool",
+    "path": "src/AweMultitool/bin/Release/net10.0-windows10.0.26100.0/win-x64/AweMultitool.dll",
+    "sha256": "9e83143f807acb07c701ff5114aa17259251f9c760d3b4dceef242135dad4ebc"
+  },
+  "captureRun": {
+    "repository": "Multitool.Shared",
+    "path": "TestOutput/staged-preparation-20261005/material-selection/run.json",
+    "sha256": "b246469ab55907bd87ac51ecd44f2441f73584b66c036ea18f1aa090b1716445"
+  },
+  "images": [
+    {
+      "repository": "Multitool.Shared",
+      "path": "TestOutput/staged-preparation-20261005/material-selection/barrel-source.png",
+      "sha256": "9292ab7f58c4f10f2817a2bb102370cbfb73a6d9d382554bbb1a05258318f5dc"
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "TestOutput/staged-preparation-20261005/material-selection/barrel-export.png",
+      "sha256": "9292ab7f58c4f10f2817a2bb102370cbfb73a6d9d382554bbb1a05258318f5dc"
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "TestOutput/staged-preparation-20261005/material-selection/reporter-0.png",
+      "sha256": "caf76edd9fc8a63b6b97e68b7654acc0a9b990f524bda92ea102360f876d11ed"
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "TestOutput/staged-preparation-20261005/material-selection/reporter-half.png",
+      "sha256": "a64ba21056d127cd7af4d01f0ac10d6415eadbd8abfc8392f48d390053ad8981"
+    }
+  ],
+  "observations": [
+    "All four native commands exit zero. Every PNG is byte-identical to the prior corrected capture, including original and saved-GLB barrel and original Reporter idle at 0 and 0.5 seconds.",
+    "Fresh barrel and Reporter images visually inspected. Front barrel planks remain solid; Reporter retains clothing and headset textures. Unchanged fixtures are regression evidence, not a new original-game shading oracle or complete animated conversion.",
+    "No original engine execution or new disassembly. Qualification reads/hashes existing source evidence files only."
+  ],
+  "guiDiagnosis": {
+    "status": "open",
+    "noModelStartup": {
+      "repository": "Multitool.Shared",
+      "path": "TestOutput/staged-preparation-20261005/ordinary-startup/run.json",
+      "sha256": "fbb46048fd5273e88ff235df32c4cee6976b45c3f2a10ca2499a2f72757f131b"
+    },
+    "referenceStartup": {
+      "repository": "Multitool.Shared",
+      "path": "TestOutput/staged-preparation-20261005/reference-startup/run.json",
+      "sha256": "b46633660408109107ad47e7eaa31b3880cf28ab857bd8e34582a6b7f724ec6c"
+    },
+    "finding": "Ordinary AWE no-model startup/Settings and unchanged NMT Settings also produce black window captures while responding to UI Automation. AWE display affinity and DWM cloaking are zero; desktop is Default and the session is active/unlocked. No confirmed cause, driver/system change or GUI visual acceptance."
+  },
+  "historicalAttempts": "Retained build1 parameter rejection and first invalid-wildcard test run executed no compilation/tests respectively. Builds2-4 and tests2 retain earlier warnings/failures; fixes were checked on final build5/new-tests. No deletion or replacement of earlier receipts.",
+  "open": "Eight older appearance tests, whole-client GUI visual evidence, original-game shading and R1/R2 animation conversion remain open, along with M1-M6/TB1-TB6 and platform/release gates.",
+  "storage": "Four small 640x480 PNGs linked in place; no new payload copy, backup or checkout. All owned checks are terminal; no publication."
+}

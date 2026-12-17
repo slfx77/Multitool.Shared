@@ -82,9 +82,13 @@ export the previous bitmap under the newly selected source name. Its depth,
 size, and transparency filters retain their controls and values inside a native
 flyout beside the name filter.
 
-The extracted implementations retain scoped MIT terms. Each implementation
-directory contains a source-hash mapping in `NOTICE.md` and the original
-applicable license text. The root 0BSD license does not replace those notices.
+The reviewed owned `Media/Images/PixelBuffers.cs` adaptation and the seven
+native image/thumbnail adaptations listed in `WinUI/Images/NOTICE.md` use the
+root 0BSD license. Their source-hash mappings remain as development provenance;
+see the [ownership record](owned-source-licensing.md). The separately reviewed
+`ThumbnailGallery.xaml`/`.xaml.cs` and `AwtTheme.xaml` adaptations also use 0BSD.
+Other layout scopes retain their current terms pending their own reviews.
+Third-party licenses retain their own terms.
 
 ## OTV image adapter
 

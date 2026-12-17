@@ -1,6 +1,6 @@
 # Direct neutral scene pose evaluation
 
-`ScenePoseEvaluator` consumes an owned `SceneDocument` directly. It validates the complete document,
+`ScenePoseEvaluator` consumes an owned `ModelDocument` directly. It validates the complete document,
 prepares an iterative hierarchy traversal and reuses `SceneMatrixCurve` for full-matrix channels.
 It does not serialize GLB or use a SharpGLTF runtime sampler. This component evaluates transforms,
 morph weights and complete deformed **positions**. It does not choose lighting, normal transforms,
@@ -65,8 +65,29 @@ evaluator evaluates the complete transform graph and skin palettes before publis
 
 For row vectors, world composition is `local * parentWorld`. Matrix-only nodes retain their exact
 rest matrix, including shear, zero or negative scales, without decomposition. Component tracks start
-from explicit authored `SceneTrs`; components absent from the clip remain at rest. Switching clips or
-returning to rest starts from the original source again and cannot accumulate prior deformation.
+from explicit authored `SceneTrs` or from linear-slot components (`SceneNode.LocalLinearTrs`), which
+keep a source's stored translation, 3x3 rotation slot and scale exactly; components absent from the
+clip remain at rest. A linear-slot node rests at its stored composite: each upper element is the
+Float32 product of its row's scale and the stored slot element, and the stored translation row is
+copied, signed zeros included. A clip that drives the node's rotation, through keyed or constant
+quaternion values or any Euler track, replaces the whole slot with the normalized sample's rotation
+and composes exactly like an authored TRS node, so a non-unit source quaternion whose unnormalized
+rotation formula equals the slot still departs from it. Translation-only and scale-only clips keep
+the stored slot, even when it is not orthonormal, and a transform basis multiplies after either
+form. The choice is made per clip, so track order does not matter, and the slot is never
+decomposed, normalized or orthonormalized. Switching clips or returning to rest starts from the
+original source again and cannot accumulate prior deformation. That is Shared policy; a Gamebryo
+engine restores nothing between sequences. Its transform controller also writes the absolute value of
+a sampled scale, which is not modeled: a negative scale sample keeps its sign here.
+
+`EvaluateLayers` mixes a linear-slot node per property. Translation and scale blend with their stored
+values when their total weight is below one. A total rotation weight of at least one replaces the
+slot with the mixed rotation; a smaller positive total blends the slot's nine elements toward that
+rotation's matrix in double precision, rounded once; no rotation weight keeps the slot. A fading
+rotation therefore returns continuously to the exact rest. A node that a transform basis marks in any
+positive layer keeps the complete-affine route, and each such layer keeps the stored slot unless it
+samples the rotation itself. Gamebryo's own sequence blend (normalized weights and a normalized
+quaternion sum) is not modeled.
 
 ## Absolute channel sampling
 
@@ -84,7 +105,11 @@ and magnitudes remain untouched; the sampled quaternion is normalized afterward.
 sampled rotation is an arithmetic error, not an implicit identity rotation.
 
 Matrix channels use the existing exact policies: PreviousKey, strictly later NextKey, LinearClamped
-and LinearExtrapolatedEnd. The latter may sample past both its final key and the authored clip duration.
+and LinearExtrapolatedEnd, plus QuadraticGranny2. The extrapolated linear and quadratic policies may
+sample past both their final key and the authored clip duration. QuadraticGranny2 retains the source
+controls and separate CurveDurationSeconds terminal interval; zero uses the final knot. It uses a
+strict next-knot search without cycling control indices, including repeated/negative source knots.
+The shared sampler preserves all affine components and does not accumulate earlier poses.
 Extrapolation that is not finitely representable fails without publishing. No component channels are
 silently substituted for a matrix channel.
 

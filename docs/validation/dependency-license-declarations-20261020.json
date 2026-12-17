@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "scope": "Working-checkout locked package declarations only; not source ownership, license interpretation or publish distribution clearance",
+  "observedUtc": "2026-10-21T02:29:09.346445+00:00",
+  "tool": {
+    "path": "tools/validation/dependency-license-inventory.py",
+    "sha256": "3cf44d82762030d6d9bfe9fc3a4e0a20aacbd54abf94bc145467f2d1d5d6bfc0"
+  },
+  "roots": {
+    "Multitool.Shared": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared",
+      "head": "9a8db5194816cf4888450a91479493ea794b8b26"
+    },
+    "AweMultitool": {
+      "path": "C:\\dev\\Multitool\\AweMultitool",
+      "head": "bf9246a9aaa4c314e6ed00d5842f4843363ed1b1"
+    },
+    "NeversoftMultitool": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "head": "0d1cacca734c30d79552a78a528f0f0d8267dfa1"
+    },
+    "BethesdaMultitool": {
+      "path": "C:\\dev\\Multitool\\BethesdaMultitool",
+      "head": "b7aeb500a5b5edb34314679f9ce3c57fac0f6f4b"
+    },
+    "OTWINRe": {
+      "path": "C:\\dev\\Multitool\\OTWINRe",
+      "head": "1df9473048e2743876295f23a91f68ee115d5e61"
+    }
+  },
+  "inventory": {
+    "path": "TestOutput\\dependency-license-declarations-20261020\\inventory.json",
+    "bytes": 414385,
+    "sha256": "c9269a20d5eedac805811e44dea1bd443aee7a065925b1c62f9fd80595bfb590"
+  },
+  "reviewQueue": {
+    "path": "TestOutput\\dependency-license-declarations-20261020\\review-queue.json",
+    "sha256": "d27936fcc54abd17f9f7521c1eccbcc4cc15b49ce35922a5080b46306ce47fc8",
+    "count": 25
+  },
+  "lockfiles": 49,
+  "legacyDeclarationReview": {
+    "path": "TestOutput/dependency-license-declarations-20261020/declaration-review.json",
+    "sha256": "acbe1ef872929259f9d9ecd72402baf3eafdea68e103fee2d8d96ba438b2bdd4",
+    "reviewed": 4,
+    "resolved": 0,
+    "unresolved": 4,
+    "scope": "Existing local nuspec and package archive contents only; no exact license expression or distribution terms established"
+  },
+  "lockfilesByRoot": {
+    "Multitool.Shared": 21,
+    "AweMultitool": 3,
+    "NeversoftMultitool": 4,
+    "BethesdaMultitool": 17,
+    "OTWINRe": 4
+  },
+  "postCaptureLockHashesMatch": true,
+  "packageVersions": 104,
+  "statuses": {
+    "declared": 100,
+    "legacyUrlOnly": 4
+  },
+  "expressionDeclarations": 79,
+  "fileDeclarationsWithRecordedHash": 21,
+  "legacyUrlOnly": [
+    "Microsoft.Graphics.Win2D/1.4.0",
+    "Microsoft.Windows.SDK.BuildTools/10.0.26100.4654",
+    "Microsoft.Windows.SDK.BuildTools/10.0.28000.2705",
+    "Pfim/0.11.2"
+  ],
+  "limitations": [
+    "Actual working lock bytes are captured, including uncommitted Shared lock changes; no claim they equal committed source or every pinned consumer Shared tree.",
+    "Package kinds/framework references do not establish distributed runtime payloads; platform-specific native components and external tools require separate artifact review.",
+    "No license interpretation, owned-source relicensing or imported obligation clearance is performed. Existing 0BSD and imported terms remain unchanged."
+  ],
+  "sdkRun": false,
+  "guiRun": false,
+  "networkAccessed": false,
+  "sourcesOrPinsChanged": false
+}

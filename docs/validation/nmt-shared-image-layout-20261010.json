@@ -1,0 +1,105 @@
+{
+  "date": "2026-10-10",
+  "component": "Neversoft shared Bitmap/Texture workspace",
+  "sourceCommit": "b0ee2a90a11f4112f44757b2d131aca946b048ba",
+  "exactSharedPin": "8719c12c711335a918504a75862d664400697902",
+  "implementation": "Committed",
+  "consumerIntegration": "Compiled in canonical NMT",
+  "acceptance": "Native interaction remains open",
+  "windowsReleaseFull": {
+    "warnings": 335,
+    "errors": 0,
+    "seconds": 215.8602244,
+    "buildReceipt": "TestOutput/nmt-shared-image-layout-20261010/WindowsFull.json",
+    "inputsUnchanged": true,
+    "referencesUnchanged": true,
+    "payload": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "sha256": "a30d73a05683b13b05ba03c8a5c90ed8bb116c65bae907a40c09efca885e0096"
+    }
+  },
+  "fixedInputs": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml",
+      "sha256": "6c28d4c05032e70459596d6a9f20440742b69149428186cfab9e1bd683caf05f",
+      "committedBlobSha256": "0f8f5bcee1bb75319abd2e48ee0804b4b71fcce5e1fd1c4ba17396d1c48d811b"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs",
+      "sha256": "63fad280be9eb6797411156f6ec232ee56760530442664b2d2cdac4d68cffc44",
+      "committedBlobSha256": "a69841abf7ef8990871441387e49a1a4ca441a52609b51447690c257e828016b"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml",
+      "sha256": "f88c765d7d9af671ae81cb783853ebdbdd31da589c99565ee273f8ac4e8da0ba",
+      "committedBlobSha256": "ee10c65f58eca7f0fa8484967a4848cd48951b14b2de58f1f2905003f5028c77"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+      "sha256": "35ebe46bc0363c59df4107580d3f9bfe41aab84dd053e72bf3fc0a208c38d9e7",
+      "committedBlobSha256": "0c785c93ecf501157457aeaf8a5a6c43e1657b1bffc6eb653beb6236059557ab"
+    }
+  ],
+  "qualifiedReferences": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "sha256": "32258c61d56a7a9a9da7bd28814c3e75a52a80cbeb5f6e2eb8399459b13aeb33"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "sha256": "eb4d826a7b0a0cbd474a85ceb48796e9d3d4b2960ebe83109a549e754e28c658"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "8c297698ee8779bf08754cd583614b170a92d9b46251af0e68a5933415421d07"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "971cc0b32006ad48ab616e00c3e67ac1ecd4a1a2ec46347ff0e2ce2b627c927f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "1748439c674ef39752c584dd4e19b17fcddb2f590b7b6765d84a323084a7bbbb"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "97493baefab7c2cbc779d37eaef320ba4da44189e426478f8066396473379936"
+    }
+  ],
+  "scopedWarnings": [],
+  "introducedWarningSignatures": [],
+  "warningBaseline": "nmt-shared-media-layout-20261010/WindowsFull.log.gz",
+  "review": "No introduced blocker; original 19 Bitmap and 21 Texture named controls/body content, OneWay header binding, virtualized galleries, borrowed localization and independent cleanup retained. Native interaction remains open.",
+  "retainedLayout": {
+    "Bitmap": {
+      "namedControls": 19,
+      "browserWidth": "1*",
+      "previewWidth": "2*",
+      "browserMinimum": 200,
+      "previewMinimum": 220,
+      "splitterId": "BitmapConverterTab.PaneSplitter1"
+    },
+    "Texture": {
+      "namedControls": 21,
+      "browserWidth": "1*",
+      "previewWidth": "1*",
+      "browserMinimum": 200,
+      "previewMinimum": 220,
+      "splitterId": "TextureTab.PaneSplitter1"
+    },
+    "hasInspector": false,
+    "hasCollapsiblePreview": false
+  },
+  "preserved": "Original gallery/empty/scanning content, image frame/mip/channel/filter/zoom presentation, manual-width options and source/check/focus/export owners; only file lists collapse.",
+  "open": [
+    "Native collapse, resize, keyboard, screen-reader, focus and session-only layout restoration.",
+    "Source replacement, selection, image frame/mip/channel/zoom and live language continuity in actual consumer.",
+    "Deferred AWE acceptance and full M1-M6/TB1-TB6 fidelity, quality, platform and release gates."
+  ],
+  "notRun": [
+    "GUI launch/input/capture",
+    "Unchanged portable processing tests",
+    "WSL"
+  ],
+  "preservation": "Inherited index, README, source and exact Shared pin unchanged; no publication."
+}

@@ -5,17 +5,29 @@ using Xunit;
 namespace Slfx77.Multitool.WinUI.Tests;
 
 /// <summary>Covers the exact determinant-sign test used to choose native triangle winding.</summary>
-/// <remarks>Every case uses integer-valued Float32 entries below 2^24, so each entry is exact and the
-/// expected sign follows from BigInteger arithmetic on the same integers. That oracle shares no code
-/// with the implementation's Double error filter or its scaled dyadic fallback.</remarks>
+/// <remarks>
+///     Every case uses integer-valued Float32 entries below 2^24, so each entry is exact and the
+///     expected sign follows from BigInteger arithmetic on the same integers. That oracle shares no code
+///     with the implementation's Double error filter or its scaled dyadic fallback.
+/// </remarks>
 public sealed class SceneRigidOrientationTests
 {
+    /// <summary>Sixteen Double unit roundoffs, matching the implementation's conservative filter.</summary>
+    private const double ErrorFactor = 16d / 9007199254740992d;
+
     /// <summary>Computes the exact 3x3 determinant sign of an integer matrix independently.</summary>
     /// <param name="values">Row-major integer rows.</param>
     /// <returns>The mathematically exact sign.</returns>
     private static int ExactSign(long[][] values)
     {
-        BigInteger Value(int row, int column) => new(values[row][column]);
+        // <summary>Converts one captured integer matrix entry to an exact arbitrary-precision integer.</summary>
+        // <param name="row">Zero-based row in the captured matrix.</param>
+        // <param name="column">Zero-based column in that row.</param>
+        BigInteger Value(int row, int column)
+        {
+            return new BigInteger(values[row][column]);
+        }
+
         var determinant =
             Value(0, 0) * (Value(1, 1) * Value(2, 2) - Value(1, 2) * Value(2, 1)) -
             Value(0, 1) * (Value(1, 0) * Value(2, 2) - Value(1, 2) * Value(2, 0)) +
@@ -29,8 +41,11 @@ public sealed class SceneRigidOrientationTests
     private static Matrix4x4 Linear(long[][] values)
     {
         foreach (var row in values)
-            foreach (var value in row)
-                Assert.True(Math.Abs(value) < 1 << 24, "Entries must stay exactly representable in Float32.");
+        foreach (var value in row)
+        {
+            Assert.True(Math.Abs(value) < 1 << 24, "Entries must stay exactly representable in Float32.");
+        }
+
         return new Matrix4x4(
             values[0][0], values[0][1], values[0][2], 0,
             values[1][0], values[1][1], values[1][2], 0,
@@ -43,20 +58,22 @@ public sealed class SceneRigidOrientationTests
     {
         var result = new[] { new long[3], new long[3], new long[3] };
         for (var row = 0; row < 3; row++)
-            for (var column = 0; column < 3; column++)
-                for (var inner = 0; inner < 3; inner++)
-                    result[row][column] += left[row][inner] * right[inner][column];
+        for (var column = 0; column < 3; column++)
+        for (var inner = 0; inner < 3; inner++)
+        {
+            result[row][column] += left[row][inner] * right[inner][column];
+        }
+
         return result;
     }
-
-    /// <summary>Sixteen Double unit roundoffs, matching the implementation's conservative filter.</summary>
-    private const double ErrorFactor = 16d / 9007199254740992d;
 
     /// <summary>Reports whether the Double error filter alone cannot decide this matrix's sign.</summary>
     /// <param name="values">Row-major integer rows.</param>
     /// <returns>True when the implementation must fall back to exact dyadic arithmetic.</returns>
-    /// <remarks>This mirrors only the filter's own summation so a case can assert that it genuinely
-    /// reaches the exact path. Without it, growing entries could silently stop exercising the fallback.</remarks>
+    /// <remarks>
+    ///     This mirrors only the filter's own summation so a case can assert that it genuinely
+    ///     reaches the exact path. Without it, growing entries could silently stop exercising the fallback.
+    /// </remarks>
     private static bool DoubleFilterIsInconclusive(long[][] values)
     {
         var a = (double)values[0][0] * values[1][1] * values[2][2];
@@ -71,24 +88,44 @@ public sealed class SceneRigidOrientationTests
     }
 
     /// <summary>Returns a determinant-one integer matrix the Double filter provably cannot decide.</summary>
-    /// <remarks>Found by composing integer shears, each of determinant one, until the six triple products
-    /// summed to roughly 8.2 * 10^15 while every entry stayed below 2^24 and therefore exact in Float32.
-    /// The resulting filter threshold is about 14.6 against a true determinant of one, so only the exact
-    /// dyadic path can resolve the sign. Callers assert that precondition rather than assuming it.</remarks>
-    private static long[][] LargeUnimodular() =>
-    [
-        [192680, -173705, -2959419],
-        [44326, -39932, -680323],
-        [-11573, 10422, 177560],
-    ];
+    /// <remarks>
+    ///     Found by composing integer shears, each of determinant one, until the six triple products
+    ///     summed to roughly 8.2 * 10^15 while every entry stayed below 2^24 and therefore exact in Float32.
+    ///     The resulting filter threshold is about 14.6 against a true determinant of one, so only the exact
+    ///     dyadic path can resolve the sign. Callers assert that precondition rather than assuming it.
+    /// </remarks>
+    private static long[][] LargeUnimodular()
+    {
+        return
+        [
+            [192680, -173705, -2959419],
+            [44326, -39932, -680323],
+            [-11573, 10422, 177560]
+        ];
+    }
 
+    /// <summary>The identity transform has positive determinant sign.</summary>
     [Fact]
-    public void IdentityIsPositivelyOriented() => Assert.Equal(1, SceneRigidOrientation.GetSign(Matrix4x4.Identity));
+    public void IdentityIsPositivelyOriented()
+    {
+        Assert.Equal(1, SceneRigidOrientation.GetSign(Matrix4x4.Identity));
+    }
 
+    /// <summary>An all-zero linear transform is classified as exactly singular.</summary>
     [Fact]
-    public void AZeroLinearBlockIsExactlySingular() =>
+    public void AZeroLinearBlockIsExactlySingular()
+    {
         Assert.Equal(0, SceneRigidOrientation.GetSign(Linear([[0, 0, 0], [0, 0, 0], [0, 0, 0]])));
+    }
 
+    /// <summary>
+    ///     Diagonal scaling agrees with the independent integer determinant sign for preserved orientation and
+    ///     reflections.
+    /// </summary>
+    /// <param name="x">Scale along X.</param>
+    /// <param name="y">Scale along Y.</param>
+    /// <param name="z">Scale along Z.</param>
+    /// <param name="expected">Expected determinant sign.</param>
     [Theory]
     // A single mirrored axis reflects; two mirrored axes restore orientation.
     [InlineData(-1, 1, 1, -1)]
@@ -104,6 +141,7 @@ public sealed class SceneRigidOrientationTests
         Assert.Equal(expected, SceneRigidOrientation.GetSign(Linear(values)));
     }
 
+    /// <summary>A transform with duplicated rows has zero sign in both the exact oracle and the implementation.</summary>
     [Fact]
     public void ADuplicatedRowIsExactlySingular()
     {
@@ -112,6 +150,7 @@ public sealed class SceneRigidOrientationTests
         Assert.Equal(0, SceneRigidOrientation.GetSign(Linear(values)));
     }
 
+    /// <summary>A row that equals the sum of two others makes the transform exactly singular.</summary>
     [Fact]
     public void ALinearlyDependentRowIsExactlySingular()
     {
@@ -120,6 +159,7 @@ public sealed class SceneRigidOrientationTests
         Assert.Equal(0, SceneRigidOrientation.GetSign(Linear(values)));
     }
 
+    /// <summary>A determinant-one integer fixture reaches the inconclusive Double filter and is resolved with positive sign.</summary>
     [Fact]
     public void ResolvesAUnimodularTransformTheDoubleFilterCannotDecide()
     {
@@ -129,6 +169,7 @@ public sealed class SceneRigidOrientationTests
         Assert.Equal(1, SceneRigidOrientation.GetSign(Linear(values)));
     }
 
+    /// <summary>Swapping two rows of the difficult determinant-one fixture retains the fallback case and reverses its sign.</summary>
     [Fact]
     public void ResolvesTheReflectionOfThatTransform()
     {
@@ -139,6 +180,10 @@ public sealed class SceneRigidOrientationTests
         Assert.Equal(-1, SceneRigidOrientation.GetSign(Linear(values)));
     }
 
+    /// <summary>
+    ///     Four hundred seeded integer transforms agree with an independent BigInteger oracle and cover both
+    ///     orientations.
+    /// </summary>
     [Fact]
     public void AgreesWithExactArithmeticAcrossManyLargeIntegerTransforms()
     {
@@ -148,17 +193,22 @@ public sealed class SceneRigidOrientationTests
         {
             var values = new[] { new long[3], new long[3], new long[3] };
             for (var row = 0; row < 3; row++)
-                for (var column = 0; column < 3; column++)
-                    values[row][column] = random.Next(-(1 << 20), 1 << 20);
+            for (var column = 0; column < 3; column++)
+            {
+                values[row][column] = random.Next(-(1 << 20), 1 << 20);
+            }
+
             var expected = ExactSign(values);
             checkedSigns.Add(expected);
             Assert.Equal(expected, SceneRigidOrientation.GetSign(Linear(values)));
         }
+
         // The sweep is only meaningful if it produced both orientations.
         Assert.Contains(1, checkedSigns);
         Assert.Contains(-1, checkedSigns);
     }
 
+    /// <summary>Adding translation to an identity linear block leaves its positive orientation unchanged.</summary>
     [Fact]
     public void TranslationDoesNotChangeOrientation()
     {

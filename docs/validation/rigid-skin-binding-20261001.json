@@ -1,0 +1,665 @@
+{
+  "schema": "rigid-skin-binding-validation-v1",
+  "recordedDate": "2026-10-01",
+  "status": "focused Core, Media, Blender admission and portable AWE validation completed; complete animated conversion and GPU qualification remain open",
+  "scope": "Compact receipt digest of existing executions. No build, test, native process, GPU capture or GUI action was performed while assembling this record. Source manifests and private/log payloads remain at the referenced paths.",
+  "sourceState": {
+    "sharedCoreCommit": "ab58e8785a72336b14442d69352e7ec0b1403509",
+    "sharedMediaAndBlenderCommit": "056372dfde9331b8a082e2590e456d100d93fb4a",
+    "aweBuiltSourceCommit": "b3613aa134eb18889609e2aae1e212d2ef4a8168",
+    "aweSharedPin": "056372dfde9331b8a082e2590e456d100d93fb4a"
+  },
+  "evidence": [
+    {
+      "run": "RigidSkinCore03",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/RigidSkinCore03/result.json",
+        "sha256": "81911bcd1dbd235f1e97b13a28689c2e862e026b42492e7d70cf9edd7044f0d4",
+        "bytes": 4995
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/RigidSkinCore03/stdout.txt",
+        "sha256": "7bd3b450df99cdba0e77419bd64209ce383e79a010cb4a89862d898669dd1882",
+        "bytes": 301425
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/RigidSkinCore03/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "sourceCommit": "ab58e8785a72336b14442d69352e7ec0b1403509",
+      "status": "completed",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "finishedUtc": "2026-10-01T16:52:15.8550170Z",
+      "analyzerProfile": "Full",
+      "minimumFreeGiB": 4,
+      "build": {
+        "warningCountsByBuild": [
+          197,
+          313
+        ],
+        "warningTotal": 510,
+        "errorCountsByBuild": [
+          0,
+          0
+        ],
+        "errorTotal": 0
+      },
+      "tests": {
+        "batches": [
+          {
+            "total": 85,
+            "failed": 0,
+            "succeeded": 85,
+            "skipped": 0
+          }
+        ],
+        "executed": 85,
+        "passed": 85,
+        "failed": 0,
+        "skipped": 0
+      },
+      "stages": [
+        {
+          "name": "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj",
+          "status": "completed",
+          "exitCode": 0
+        },
+        {
+          "name": "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj",
+          "status": "completed",
+          "exitCode": 0
+        },
+        {
+          "name": "tests",
+          "status": "completed",
+          "exitCode": 0
+        }
+      ],
+      "isolated": true,
+      "buildProjectReferences": false,
+      "restore": false,
+      "sourceHashes": {
+        "receiptJsonPointer": "/sourceHashes",
+        "fileCount": 13
+      },
+      "payload": [
+        {
+          "path": "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "sha256": "9995ec0238af1d14433c6b951fabe05c07934ea6ba9e3bb04d133cda27d9c79d",
+          "version": "0.1.0-preview.20260910.1+ab58e8785a72336b14442d69352e7ec0b1403509"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "ed08fcb1cce895fc653196e0719e3c71752cb4e57ae4de43f898b346548f1772",
+          "version": "0.1.0-preview.20260910.1+ab58e8785a72336b14442d69352e7ec0b1403509"
+        }
+      ]
+    },
+    {
+      "run": "RigidSkinMedia01",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/RigidSkinMedia01/result.json",
+        "sha256": "0b024996d412613edfba0c3633d65c3c97717f7be2135cd223c86c808ace16a6",
+        "bytes": 167395
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/RigidSkinMedia01/stdout.txt",
+        "sha256": "8ce75832df8f03052f570fa4b34b78857255f1f3f09f82729c5331ec248c8a2b",
+        "bytes": 291631
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/RigidSkinMedia01/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "sourceCommit": "056372dfde9331b8a082e2590e456d100d93fb4a",
+      "status": "completed",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "finishedUtc": "2026-10-01T16:57:26.3935852Z",
+      "analyzerProfile": "Full",
+      "minimumFreeGiB": 4,
+      "build": {
+        "warningCountsByBuild": [
+          201,
+          254
+        ],
+        "warningTotal": 455,
+        "errorCountsByBuild": [
+          0,
+          0
+        ],
+        "errorTotal": 0
+      },
+      "tests": {
+        "batches": [
+          {
+            "total": 67,
+            "failed": 0,
+            "succeeded": 67,
+            "skipped": 0
+          }
+        ],
+        "executed": 67,
+        "passed": 67,
+        "failed": 0,
+        "skipped": 0
+      },
+      "stages": [
+        {
+          "name": "src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj",
+          "status": "completed",
+          "exitCode": 0
+        },
+        {
+          "name": "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+          "status": "completed",
+          "exitCode": 0
+        },
+        {
+          "name": "tests",
+          "status": "completed",
+          "exitCode": 0
+        }
+      ],
+      "isolated": true,
+      "buildProjectReferences": false,
+      "restore": false,
+      "sourceHashes": {
+        "receiptJsonPointer": "/sourceHashes",
+        "fileCount": 660
+      },
+      "payload": [
+        {
+          "path": "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+          "sha256": "381d602e8dd48c46f489274f57a0fdd578820c77773fa432f510cbcf37f274be",
+          "version": "0.1.0-preview.20260910.1+056372dfde9331b8a082e2590e456d100d93fb4a"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "a86c89b1f97b3412f7e5c2689137b6458133122dfa6ba77f2554f41d8978d33c",
+          "version": "0.1.0-preview.20260910.1+056372dfde9331b8a082e2590e456d100d93fb4a"
+        }
+      ],
+      "retainedCore": {
+        "sourceCommit": "ab58e8785a72336b14442d69352e7ec0b1403509",
+        "sha256": "9995EC0238AF1D14433C6B951FABE05C07934EA6BA9E3BB04D133CDA27D9C79D",
+        "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\RigidSkinCore03\\result.json",
+        "receiptSha256": "81911BCD1DBD235F1E97B13A28689C2E862E026B42492E7D70CF9EDD7044F0D4"
+      }
+    },
+    {
+      "run": "RigidSkinBlender01",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/RigidSkinBlender01/result.json",
+        "sha256": "0c1bef14ac363d412ee8d9a73646fcc8350ead90f099206c9903784bf94bd20e",
+        "bytes": 3118
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/RigidSkinBlender01/stdout.txt",
+        "sha256": "63099ccf879b355070b2c38435ee8865a1daafefef66593d55ad7eb5dacf0919",
+        "bytes": 143809
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/RigidSkinBlender01/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "sourceCommit": "056372dfde9331b8a082e2590e456d100d93fb4a",
+      "status": "completed",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "finishedUtc": "2026-10-01T17:00:39.8916063Z",
+      "analyzerProfile": "Full",
+      "minimumFreeGiB": 4,
+      "build": {
+        "warningCountsByBuild": [
+          109,
+          112
+        ],
+        "warningTotal": 221,
+        "errorCountsByBuild": [
+          0,
+          0
+        ],
+        "errorTotal": 0
+      },
+      "tests": {
+        "batches": [
+          {
+            "total": 55,
+            "failed": 0,
+            "succeeded": 55,
+            "skipped": 0
+          }
+        ],
+        "executed": 55,
+        "passed": 55,
+        "failed": 0,
+        "skipped": 0
+      },
+      "stages": [
+        {
+          "name": "src/Slfx77.Multitool.Media.Blender/Slfx77.Multitool.Media.Blender.csproj",
+          "status": "completed",
+          "exitCode": 0
+        },
+        {
+          "name": "tests/Slfx77.Multitool.Media.Blender.Tests/Slfx77.Multitool.Media.Blender.Tests.csproj",
+          "status": "completed",
+          "exitCode": 0
+        },
+        {
+          "name": "tests",
+          "status": "completed",
+          "exitCode": 0
+        }
+      ],
+      "isolated": true,
+      "buildProjectReferences": false,
+      "restore": false,
+      "sourceHashes": {
+        "receiptJsonPointer": "/sourceHashes",
+        "fileCount": 5
+      },
+      "payload": [
+        {
+          "path": "src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "38c2dcfa94d5da5b948b2303fd7df05e6d5cccd79724640343b99fecbf86d1bd",
+          "version": "0.1.0-preview.20260910.1+056372dfde9331b8a082e2590e456d100d93fb4a"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Blender.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.Tests.dll",
+          "sha256": "df51b6b79594036713f64acc68604d793d921f5164706564d71961b5eb86d4b0",
+          "version": "0.1.0-preview.20260910.1+056372dfde9331b8a082e2590e456d100d93fb4a"
+        }
+      ]
+    },
+    {
+      "run": "AweRigidSkin01",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/AweRigidSkin01/result.json",
+        "sha256": "546386d5055f51fd8e7f6e9b0140ff5f74fb99ab3d201de3ee9762be295c9056",
+        "bytes": 12746
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/AweRigidSkin01/stdout.txt",
+        "sha256": "08ce42b73dc286fa77d23bf3eabf1ac10c008fd0a529d48f1490dc7e8e57985e",
+        "bytes": 378843
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/AweRigidSkin01/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "sourceCommit": "b3613aa134eb18889609e2aae1e212d2ef4a8168",
+      "status": "completed",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "finishedUtc": "2026-10-01T17:02:27.7912786Z",
+      "analyzerProfile": "Full",
+      "minimumFreeGiB": 4,
+      "build": {
+        "warningCountsByBuild": [
+          552,
+          16
+        ],
+        "warningTotal": 568,
+        "errorCountsByBuild": [
+          0,
+          0
+        ],
+        "errorTotal": 0
+      },
+      "tests": {
+        "batches": [
+          {
+            "total": 41,
+            "failed": 0,
+            "succeeded": 41,
+            "skipped": 0,
+            "selection": "animation-selection-and-reader-tests",
+            "explicitMode": "off",
+            "filters": [
+              "--filter-class",
+              "*Gr2SourceAnimationSelectionTests",
+              "*GrannyModelSourceReaderTests",
+              "*GrannyConversionSelectionTests",
+              "*Gr2ModelPreparationFallbackTests"
+            ]
+          },
+          {
+            "total": 1,
+            "failed": 0,
+            "succeeded": 1,
+            "skipped": 0,
+            "selection": "original-static-corpus-writer",
+            "explicitMode": "on",
+            "filters": [
+              "--filter-class",
+              "*Granny2StaticCorpusWriterTests"
+            ]
+          },
+          {
+            "total": 111,
+            "failed": 0,
+            "succeeded": 111,
+            "skipped": 0,
+            "selection": "raw-and-prior-source-tests",
+            "explicitMode": "off",
+            "filters": [
+              "--filter-class",
+              "*Gr2RawSkinInfluenceTests",
+              "*Gr2RetainedRigTests",
+              "*Gr2NativeSrtRigTests",
+              "*Gr2NativePlacementBindingTests",
+              "*Gr2ModelBuilderTests",
+              "*Gr2AnimationReaderTests",
+              "*Gr2InspectionPreparationTests",
+              "*Gr2JointNameMetadataTests",
+              "*Gr2ModelIdleBindingTests"
+            ]
+          },
+          {
+            "total": 1,
+            "failed": 0,
+            "succeeded": 1,
+            "skipped": 0,
+            "selection": "updated-four-lane-appearance-test",
+            "explicitMode": "off",
+            "filters": [
+              "--filter-method",
+              "*Gr2ModelAppearanceBuilderTests.FourStoredWeightLanesRetainPaletteAndDuplicateJointBehavior"
+            ]
+          }
+        ],
+        "executed": 154,
+        "passed": 154,
+        "failed": 0,
+        "skipped": 0
+      },
+      "stages": [
+        {
+          "name": "restore-portable-declared-graph",
+          "status": "completed",
+          "exitCode": 0
+        },
+        {
+          "name": "build-portable",
+          "status": "completed",
+          "exitCode": 0
+        },
+        {
+          "name": "restore-tests-declared-graph",
+          "status": "completed",
+          "exitCode": 0
+        },
+        {
+          "name": "build-tests-reusing-completed-runtime",
+          "status": "completed",
+          "exitCode": 0
+        },
+        {
+          "name": "animation-selection-and-reader-tests",
+          "status": "completed",
+          "exitCode": 0
+        },
+        {
+          "name": "original-static-corpus-writer",
+          "status": "completed",
+          "exitCode": 0
+        },
+        {
+          "name": "raw-and-prior-source-tests",
+          "status": "completed",
+          "exitCode": 0
+        },
+        {
+          "name": "updated-four-lane-appearance-test",
+          "status": "completed",
+          "exitCode": 0
+        }
+      ],
+      "sharedPin": "056372dfde9331b8a082e2590e456d100d93fb4a",
+      "framework": "net10.0",
+      "lockedRestore": true,
+      "guiCompilation": false,
+      "sourceHashManifest": {
+        "path": "TestOutput/archive-waveform-20260914/AweRigidSkin01/source-hashes.json",
+        "sha256": "4be950a74463c69c194a80b5825aa0957740b97c1860893b58be7206e2940bd4",
+        "bytes": 1081193
+      },
+      "sourceFileCount": 3215,
+      "runner": {
+        "path": "TestOutput/archive-waveform-20260914/AweRigidSkin01/executed-script.ps1",
+        "sha256": "09bba5202d48b95d35475c2f499a241c54388cf41d79ebb8faad5b3c7c07a431",
+        "bytes": 19757
+      },
+      "runtimeArtifacts": [
+        {
+          "path": "src/AweMultitool/bin/Release/net10.0/AweMultitool.dll",
+          "sha256": "131469d737c850a0ac17628dbd10ab4690748f73322d4f4741b6dc4aa2ddd9ad",
+          "version": "0.1.0+b3613aa134eb18889609e2aae1e212d2ef4a8168"
+        },
+        {
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "sha256": "a08debcb0e7506ac13d023caff2a91e10c042eed54a0e7c03fe8bc83bbc155a8",
+          "version": "0.1.0-preview.20260910.1+056372dfde9331b8a082e2590e456d100d93fb4a"
+        },
+        {
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "f4ebe6919a08281731c492e70a143d99404a6cd4494bba7aa075b087de82ba1e",
+          "version": "0.1.0-preview.20260910.1+056372dfde9331b8a082e2590e456d100d93fb4a"
+        },
+        {
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+          "sha256": "313426e0da70f50a817d9a8b4fb973cae47a8c9f0e0afe33f6197d9aa1879247",
+          "version": "0.1.0-preview.20260910.1+056372dfde9331b8a082e2590e456d100d93fb4a"
+        },
+        {
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "3d33a704adb90c3154ee77cea35d917efe318211406a6b7e4ce4855a9d442b12",
+          "version": "0.1.0-preview.20260910.1+056372dfde9331b8a082e2590e456d100d93fb4a"
+        },
+        {
+          "path": "shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.dll",
+          "sha256": "83b2c74f668a8e9842c06051737221a5476bcfd58c220eb219b6b7e9439db724",
+          "version": "1.0.6+multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1.upstream.5153478a209ca2e276d8092f7166ff9d7ae4974f"
+        }
+      ],
+      "testArtifacts": [
+        {
+          "path": "tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.dll",
+          "sha256": "069b2b2b3cafc4be15d19a9f5417447fbd58948746991be736fb3af37e8f0212",
+          "version": "1.0.0+b3613aa134eb18889609e2aae1e212d2ef4a8168"
+        },
+        {
+          "path": "tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.exe",
+          "sha256": "f3dda0b2de8762f81e580e49c51dc94ab72a02c6e6c9cc0ed8995cd1d2b7f6aa",
+          "version": "1.0.0+b3613aa134eb18889609e2aae1e212d2ef4a8168"
+        },
+        {
+          "path": "tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.pdb",
+          "sha256": "2cd79e3561637c2b91137b3368b57eb0ee385328c2cf8ad49594e3c1ebf14937"
+        },
+        {
+          "path": "tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.deps.json",
+          "sha256": "ca947e695f379f9a29b234308ae748613b80e06d4f21063669505b3873b3fba2"
+        },
+        {
+          "path": "tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.runtimeconfig.json",
+          "sha256": "fc8762cf9424c33fd5cd4d58f4110509075c26daab2798fa9fded26faf18c7b1"
+        }
+      ]
+    }
+  ],
+  "diagnostics": {
+    "scope": "All four complete stdout logs and empty stderr files were inspected. Build totals count reported warnings once per build, not repeated diagnostic lines. These focused selections are not a full-suite or unique-cross-run coverage claim.",
+    "buildErrors": 0,
+    "analyzerCrashAD0001": false,
+    "msbuildOrNugetDiagnostics": false,
+    "unhandledExceptionOrTestRunFailure": false,
+    "baselineComparison": "No prior diagnostic baseline was compared by this digest; warning totals alone do not establish that every warning is pre-existing."
+  },
+  "earlierAttempts": [
+    {
+      "run": "RigidSkinCore01",
+      "status": "harness failure before build; no result directory",
+      "summary": {
+        "path": "TestOutput/archive-waveform-20260914/rigid-skin-core01-summary.txt",
+        "sha256": "b82f20350aed3154eebb4c4b5976eccbf63cd49f03b4ecaf68ef0e4788486d12",
+        "bytes": 387
+      },
+      "observedError": "check-rigid-skin-core.ps1: Program 'git.exe' failed to run: StandardOutputEncoding is only supported when standard output is redirected.At C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\check-rigid-skin-core.ps1:9 char:6",
+      "buildOrTestSuccessClaimed": false,
+      "cause": "Undetermined from this preserved harness error."
+    },
+    {
+      "run": "RigidSkinCore02",
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/RigidSkinCore02/result.json",
+        "sha256": "6ee0bce00af24530efcb9dcdbd5f324b524022d64870c6ed415b4b16bf72dcc8",
+        "bytes": 3920
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/RigidSkinCore02/stdout.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/RigidSkinCore02/stderr.txt",
+        "sha256": "43fc0b0e2d8dbe8d7d449f7df6266c3bfa3de2ffbb7717c5760bace9c82443a6",
+        "bytes": 51
+      },
+      "status": "failed",
+      "exitCode": 1,
+      "sourceCommit": "ab58e8785a72336b14442d69352e7ec0b1403509",
+      "sourceUnchanged": true,
+      "minimumFreeGiB": 4,
+      "error": "System.Management.Automation.RuntimeException: Timed out waiting for build admission.",
+      "interpretation": "Timed out waiting for the normal 4 GiB admission threshold; no completed build or test. Receipt retains its pending stage as running under terminal failed status."
+    }
+  ],
+  "retainedNativeEvidence": {
+    "edition": "SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)",
+    "dllVersion": "2.4.0.10",
+    "originalInputsRehashed": [
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\sb_lcp.exe",
+        "sha256": "c2c0d2c87ac55971c60a2741f83cabd7336c3737b512f651377d2a9aaa4d6742",
+        "bytes": 860160
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\granny2.dll",
+        "sha256": "bf8352a753a7b769faa3fdd4b10ed1b95bf5de2b5432ff5c097a7d87bfb6fb33",
+        "bytes": 369719
+      },
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_model.GR2",
+        "sha256": "5075c22256bb07187ac2fdbb7b12f9bd950a12b2bd79dfd029b06f034288aa28",
+        "bytes": 83352
+      }
+    ],
+    "artifacts": [
+      {
+        "path": "TestOutput/archive-waveform-20260914/LcpNativeRigid01/result.json",
+        "sha256": "08f2627138d33c611555d278ebee3356a99b81eb154509e2ba45a539ffe09ed8",
+        "bytes": 1001
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/LcpNativeRigid01/samples.json",
+        "sha256": "65743473d027b38e3b67642303537aeeb64aead974e78624dd01965081331f66",
+        "bytes": 283363
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/LcpNativeRigid01/comparison.json",
+        "sha256": "cbda22483fd755dfde67487e68d3ed39ac964084c744d94b98d01e1a233d5c01",
+        "bytes": 14414
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/LcpNativeRigid01/evidence.md",
+        "sha256": "c3371ec2a3754bc49cc25393a3aac3b2fb3da795f7dfabe513a94b762a57e710",
+        "bytes": 2825
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/LcpOriginalRuntimeStatic01/result.json",
+        "sha256": "3f7527e588c782f69c8dc8d7d6f76df5136bad3946d2e812fab988e752fc0ef3",
+        "bytes": 9414
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/LcpOriginalRuntimeStatic01/instructions.txt",
+        "sha256": "830b8e97c5ad1305e1fa06f4410a2aa848a206d94f8fcf4b6eda5c763701b227",
+        "bytes": 58165
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/LcpNativeVertex03/result.json",
+        "sha256": "f947a398c9bcdebb95819907e35eac8209f7a4a6e3488d028cc9e1c09efb96b3",
+        "bytes": 1094
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/LcpNativeVertex03/samples.json",
+        "sha256": "54c36f90a6e8e39f7928429e25aca7f3a3aadf95762f5e259bb844dcd31e82ad",
+        "bytes": 8901395
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/Granny2HierarchyNative02/result.json",
+        "sha256": "5429d9129c72cabd20849a47854762f51644ee5a4de1d9fbb7c519855afd2e0b",
+        "bytes": 4164961
+      }
+    ],
+    "reuse": "Existing Rigid01 copied-vertex/map capture and Vertex03 pose captures are reused. No fresh native or GPU run is claimed.",
+    "rigidSourceJointOrder": [
+      6,
+      7,
+      9,
+      8,
+      10,
+      13,
+      11,
+      12
+    ],
+    "copiedInputVertices": {
+      "meshCount": 8,
+      "vertexCount": 192,
+      "float32LaneCount": 1536,
+      "differentLaneCount": 0,
+      "sourceBytesAndOutputCanariesUnchanged": true,
+      "fpuPolicyRetainedAndRestored": true
+    },
+    "retainedMatrixJoin": {
+      "poseCount": 6,
+      "matrixCount": 48,
+      "float32LaneCount": 768,
+      "allFinite": true,
+      "actorRoot": "identity only in Vertex03",
+      "aggregateCompositeSha256": "a3a8029ce49fc0533aee7fbe1a9f78282a20da2ecf6eece99a5df9cd3e299873",
+      "compositesDifferentFromBareBoneWorld": 48
+    },
+    "historicalRoundingDiscriminator": {
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2HierarchyNative02/result.json",
+      "receiptSha256": "5429d9129c72cabd20849a47854762f51644ee5a4de1d9fbb7c519855afd2e0b",
+      "historicalRuntimeCommit": "49444333e54b2e69f160b0dcffc6498525bc3fea",
+      "sourceJointIndex": 6,
+      "meshName": "Box09",
+      "precision": "PC24",
+      "mode": "controlled at time 0; identity root",
+      "differentCompositeElements": [
+        "M12",
+        "M21",
+        "M43"
+      ],
+      "interpretation": "Retained historical generic inverseBind * world differs from captured native composite despite identical world bits. Not a fresh current-JIT or GPU measurement."
+    },
+    "boundary": "192 copied vertices and 48 retained composite matrices are rigid input evidence. They add no GPU-transformed/deformed vertex samples to the separate prior 8370 nonrigid CPU sample count."
+  },
+  "capabilityBoundaries": [
+    "SceneRigidSkinBinding retains a palette index and joint ordinal. Original reader adapters preserve native rigid palette semantics without fabricated four-weight vertex influences.",
+    "Static writer acceptance preserves the original palette and bind bits in source-metadata v2. The passed original static corpus writer is one explicit test, not an animated conversion result.",
+    "Animated complete Granny2 conversion remains open; source clips are retained and unsupported conversion is explicitly refused.",
+    "Blender complete Granny2 conversion remains open. The Blender results cover admission/refusal behavior, not successful complete conversion.",
+    "Original D3D8 GPU position/normal arithmetic, actor/root placement, lighting and rendered-pixel parity remain unqualified.",
+    "AWE validation is portable net10.0 only. No new Windows compilation or interactive GUI acceptance is claimed."
+  ]
+}

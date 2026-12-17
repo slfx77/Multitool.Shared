@@ -10,6 +10,9 @@ public readonly record struct SceneTrs(Vector3 Translation, Quaternion Rotation,
 {
     /// <summary>Composes the authored components using the scene's row-vector convention.</summary>
     /// <returns>Scale times rotation times translation, without decomposition or normalization.</returns>
-    public Matrix4x4 ToMatrix() => Matrix4x4.CreateScale(Scale) *
-        Matrix4x4.CreateFromQuaternion(Rotation) * Matrix4x4.CreateTranslation(Translation);
+    public Matrix4x4 ToMatrix()
+    {
+        return Matrix4x4.CreateScale(Scale) *
+               Matrix4x4.CreateFromQuaternion(Rotation) * Matrix4x4.CreateTranslation(Translation);
+    }
 }

@@ -1,0 +1,156 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "8eea115782e98a36eab4efb551a741fd33b19296",
+  "status": "shared191-core-46-media-consumer-build-passed-same-retail-refusal",
+  "scope": "Fixed-size hierarchy winner attribution without changed proof arithmetic",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "sha256": "d1d425049f8b9562942f9ab2650d09bc80eba6b4058c54659fad89d8db725e24"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointAttribution.cs",
+      "sha256": "08ed20f7fc98e40ffac55ec7660ac7219a6dc5ce0fa7e4d2f37bcbb5731bcb0b"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointAxisAttribution.cs",
+      "sha256": "1b30b75c833e29d555450d177b987ddec70d662c61553623ed715f341a392428"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointBoundKind.cs",
+      "sha256": "68e4d4c7b3d878e5587803f51030b5a8bbf974782c8de8c3d3c3eb67c8636bfc"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinBindError.cs",
+      "sha256": "68857cd6e6e8e90e96f3ea1895ecf431eeaa0cce8b864e5413d2df5d303fa7a2"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinDestinationAttribution.cs",
+      "sha256": "ec50ee595771f5701e705e28dca0ab41d77aaba1a1646b6578841369d1311dc4"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionRefinement.cs",
+      "sha256": "52602a6c32c284587a4b96df07c1a2275be1ff6f75d6714aed3091f0e1c414c1"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "sha256": "4fe2e668c297028c8ff32090f57c6ecd9f9ba83002d5a3905adb67cd5840edb3"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyDestinationPathTests.cs",
+      "sha256": "f07426786fa4269e3ddb64e8c57ce3dc87445d375b15a8280375a7ce4c0cc9a1"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "sha256": "d63b06356198bb755826ca0a5cc1d738b0c1b675d85596fea34dd602bab2db85"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchySignedDestinationCutTests.cs",
+      "sha256": "9e9daa4ecf34ad7480100a2e2eec4792ac26914826a97c216b78db9c0bea45c4"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs",
+      "sha256": "76a8fdd015444a7098bb0705483def9a132095b74070d55593482b6ea41a89ac"
+    }
+  ],
+  "builds": {
+    "core1": "Full759 warnings/0errors,00:01:37.01",
+    "media1": "Full254 warnings/0errors,00:00:32.17",
+    "remaining": "Core2 Full197 warnings/0errors in00:00:40.65; no PointComparison diagnostics."
+  },
+  "tests": {
+    "corePassed": 191,
+    "mediaPassed": 46,
+    "scope": "191 unique Core cases pass twice (not382 unique cases), final5.594seconds;46 disjoint Media cases pass in7.680seconds. Style-only extraction does not change arithmetic, types or API."
+  },
+  "diagnostics": "One new S3358 in Publish was addressed by the fullKind local extraction. Two S1244 unit-weight comparisons in SceneSkinPositionRefinement are inherited from destination-path-build1, not introduced here; coordinating agent verified the prior diagnostics.",
+  "newTestCases": 1,
+  "failed": 0,
+  "skipped": 0,
+  "evidence": [
+    {
+      "path": "TestOutput/native-motion-images-20261005/hierarchy-attribution-core-build1.log",
+      "sha256": "3148fd4d372482eaea6374752cbd5b042477ec88ec447d19ed59ae7fb9766e25"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/hierarchy-attribution-core-build2.log",
+      "sha256": "f7139244ee34d82ee2b07eb9b89112b18ce9517b1954706a500fa0e21d16cf05"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/hierarchy-attribution-media-build1.log",
+      "sha256": "6d1cabe6c480c558d28ad0bde6959e0223e7a5cc83f3c0120f1a202a00b19eaa"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/hierarchy-attribution-core-tests1/tests.xml",
+      "sha256": "662827c7e96df8f088bb23cc0b77b74baeb6eea2fee4b9e11c21bc06b47ade8a"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/hierarchy-attribution-core-tests2/tests.xml",
+      "sha256": "f3393ae735c36ef20c850e4cf335c6c3853f56ac304dd762057c00d826d5e4fa"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/hierarchy-attribution-core-tests2/run.json",
+      "sha256": "6870d97db0ff3ed85ad55b5f60453ca83fa8f9faf6af9d0de261d3c43eceda20"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/hierarchy-attribution-media-tests1/tests.xml",
+      "sha256": "b7e5e2ebdc517a2bf1630bd7376e10ab600bd8784fa272048b2dd33d6ad2d713"
+    }
+  ],
+  "finalCorePayload": [
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "f63f5df1fe7f95a9f4bef6da2812069af576f21d97586a4b83f82b8120dccedc"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.dll",
+      "sha256": "178922544887642591d28b2c1dd559c645baad92448dfe9defdbd8ca795cad5f"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "9f4d11ce22ce0699b46e8d449c5da820a729343453f6db7cf973323ecca60700"
+    }
+  ],
+  "consumer": {
+    "sharedPin": "b3e8343a19e6d31f35f7bc46d499e0a9dde36ff2",
+    "application": "1a9ffc7d3b74c3131926ee73be07b52f7a466d25",
+    "status": "diagnostics-recorded-same-retail-refusal-not-adopted",
+    "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30",
+    "build": {
+      "profile": "Full", "warnings": 563, "errors": 0, "elapsed": "00:03:21.48",
+      "newScopedDiagnostics": 0, "inheritedScopedWarnings": 2,
+      "diagnosticScope": "Eight component production files, matching filename(line,column): warning/error only. The two SceneSkinPositionRefinement S1244 warnings at87,71 and87,106 are present in build19 at86,71 and86,106; all other scoped files have no diagnostics."
+    },
+    "retail": {
+      "elapsedSeconds": 21.0161787, "peakWorkingSetBytes": 124928000,
+      "sourceWork": 262507, "attempts": 70, "requestedKeys": 64, "refinementPasses": 1,
+      "clip": 0, "window": [0.00020833335, 0.00020833335], "node": 42, "vertex": 161,
+      "positionBound": 0.0005059094854534485, "positionLimit": 0.0005,
+      "exitCode": 1, "publicationSucceeded": false, "fidelityVerified": false,
+      "cancellationRequested": false, "watchdogKilled": false, "actualDisplacementMeasured": false,
+      "comparison": "The bound, sample time, node/vertex, source work, attempts, requested keys and refinement passes match the8fd52929 receipt exactly. Elapsed time differs; this diagnostic run establishes no arithmetic or performance improvement.",
+      "singleUnitHierarchyAttribution": [
+        { "kind": "DestinationPath", "cutDepth": 10, "prefix": 0.00009634274031545546, "tail": 0.00008720734093969897, "descendantRoundoff": 0.00009634274031545546, "hasSignedDifference": true, "signedDifference": [-0.0000007162742008404167, 0.00008720734093969897], "largestLocalRoundoff": 0.00001048049836337548, "largestLocalRoundoffDepth": 5 },
+        { "kind": "DestinationPath", "cutDepth": 7, "prefix": 0.00020393020572248463, "tail": 0.00012146677741498026, "descendantRoundoff": 0.00020393020572248463, "hasSignedDifference": true, "signedDifference": [-0.00012146677741498026, 0.00001068057244424381], "largestLocalRoundoff": 0.00002384185798121056, "largestLocalRoundoffDepth": 4 },
+        { "kind": "DestinationPath", "cutDepth": 7, "prefix": 0.00004170873727229756, "tail": 0.00008536849550289106, "descendantRoundoff": 0.00004170873727229756, "hasSignedDifference": true, "signedDifference": [-0.000009199290505357284, 0.00008536849550289106], "largestLocalRoundoff": 0.00000678579052653702, "largestLocalRoundoffDepth": 5 }
+      ],
+      "finding": "At the refused point, Y's selected DestinationPath has separately charged descendant-rounding prefix0.00020393020572248463, exceeding its signed tail magnitude0.00012146677741498026. Its largest local row-rounding charge is0.00002384185798121056 at depth4. These describe existing conservative bounds, not measured displacement."
+    },
+    "payload": [
+      { "file": "AweMultitool.dll", "bytes": 2235392, "sha256": "58e30e67ad6e98fe6580cddeb00f9789b269bdb2c1f5eb427ffccdbb17e11d06" },
+      { "file": "Slfx77.Multitool.Core.dll", "bytes": 2390016, "sha256": "bfdd7d042516e4b87af63efc1f72989b079ba2df0231e01ed2dfbe3c48463b8c" },
+      { "file": "Slfx77.Multitool.Media.dll", "bytes": 1450496, "sha256": "419503d8e8d55f17fc2d89d4e3f3a5e496fe3227f7c36873e24babee658e8fe8" },
+      { "file": "Slfx77.Multitool.Media.Processing.dll", "bytes": 100352, "sha256": "9f0ebb3758006be6352998d86ec10b4adf01ae7126701f6615727f6122e6852c" }
+    ],
+    "payloadVerification": "All four live AWE tests/AweMultitool.Tests/bin/Release/net10.0 runtime DLL hashes and lengths match progress.json.",
+    "evidence": [
+      { "path": "../AweMultitool/TestOutput/native-normal-adoption-20261005/build20.log", "sha256": "8d606a53b6aba9e25879e9630bcec3b94f4e09a8eb385d5609daa24192e19d4e" },
+      { "path": "../AweMultitool/TestOutput/native-export-integration-20261005/retail-native-b3e8343a/progress.json", "sha256": "7da9cb331cbb4be01f59dcbcc6e360e0cbc151a4341afadfd43ba5c496182b3d" },
+      { "path": "../AweMultitool/TestOutput/native-export-integration-20261005/retail-native-b3e8343a/process.json", "sha256": "f0be47472ea88c785dba97e76c30fccc3c1bda2184a8e3f519a37cd80ad1aa60" }
+    ],
+    "remaining": "No animation/static/Windows rerun or saved-file verification claimed for this refused candidate."
+  },
+  "complexity": "docs/complexity/granny2-hierarchy-attribution.json",
+  "acceptance": "Shared191 Core/46 Media cases and AWE Full build pass. Retail records the same represented repaired-sample refusal with new hierarchy attribution, without publication, cancellation or watchdog. Accepted consumer pin remains703e34e6; no arithmetic, performance, full-clip or release improvement claimed."
+}

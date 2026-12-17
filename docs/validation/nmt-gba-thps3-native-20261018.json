@@ -1,0 +1,471 @@
+{
+  "recordedUtc": "2026-10-18T05:37:06.247360+00:00",
+  "scope": "NMT native textured THPS3 GBA morph preview; exact scoped implementation and offscreen capture qualification.",
+  "applicationCommit": "83859a5c5d553105b136ce5601b18d4e867b29d5",
+  "sourceParent": "db51b813fc8294b98269c86a9c10c8c4a719da92",
+  "sharedPin": "9dc5490df1f82923ed7563bda6a2322c495c5a4c",
+  "implementation": "Existing GBA adapter/presenter extended, no new decoder/backend/SharedAPI/pin. Prepared page, corner/target/key/material domains retained. Unsupported capabilities keep compatibility.",
+  "tests": {
+    "total": 18,
+    "passed": 18,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 8,
+    "sameNamesAsInitialPass": true
+  },
+  "builds": {
+    "portableTests": {
+      "warnings": 625,
+      "errors": 0
+    },
+    "windows": {
+      "warnings": 293,
+      "errors": 0
+    },
+    "changedFileFindings": 0,
+    "initialTestOnlyFindingsRepaired": 5
+  },
+  "sourceBindings": 6,
+  "testDeploymentMatched": true,
+  "nativeCapture": {
+    "realFixture": true,
+    "keys": [
+      0,
+      11,
+      22
+    ],
+    "clip": 13,
+    "imageSize": 384,
+    "triangles": 243,
+    "materials": 14,
+    "morphTargets": 23,
+    "keysInClip": 23,
+    "preparedPngPages": 1,
+    "pairwiseDistinctRgba": true,
+    "fixedCamera": true,
+    "visuallyInspected": true,
+    "guiStarted": false,
+    "interchangeEncoded": false,
+    "processesAndLeaseTerminal": true,
+    "cleanupIntervention": false
+  },
+  "sourceReview": {
+    "callableRows": 11,
+    "hashesCurrent": true,
+    "receiptSha256": "8d33eeb2759a569e7e0a85de4e56fc7247841a346da18556c1faba9c021c815c"
+  },
+  "preservation": {
+    "recordedUtc": "2026-10-18T05:36:05.550644+00:00",
+    "head": "83859a5c5d553105b136ce5601b18d4e867b29d5",
+    "original312StatusBytesExact": true,
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "protectedNmtHashes": 26,
+    "protectedSharedHashes": 4,
+    "sharedPin": "9dc5490df1f82923ed7563bda6a2322c495c5a4c"
+  },
+  "qualificationSha256": "ce88a81d79487f5aa7946ff21dc124a3f2639f175d5ac7fb960ec10c7c896057",
+  "visualInspectionSha256": "93b03bea06d852d690a716a263874c90fd6e6a3f9b9c995a172c383224259907",
+  "privateVisualReview": "TestOutput/nmt-gba-thps3-native-20261017/visual-review.html",
+  "evidence": {
+    "path": "docs/validation/evidence/nmt-gba-thps3-native-20261018.zip",
+    "sha256": "4d87010b93673b3819ec43892a444b19abb162cb3c7ed6a1744d58c6ca3618fe",
+    "bytes": 177672,
+    "entries": 77,
+    "fullReadback": true,
+    "entryHashes": [
+      {
+        "path": "application-checkpoint.json",
+        "bytes": 518,
+        "sha256": "ed24d80cd84fdd5c628d399b056f41afce6dddee4a57d6c046eb76d5cd9d94dc"
+      },
+      {
+        "path": "application.json",
+        "bytes": 1195,
+        "sha256": "5ae7fc7a2145be77c2d9c3236c52758679c41dc2a4f250cea7c72d417326dac4"
+      },
+      {
+        "path": "before/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaMorphSceneAdapter.cs",
+        "bytes": 12764,
+        "sha256": "afe09c485d2de189efcf695ef0b31b43c3b9d6014213aff7c9e359f82c08aac9"
+      },
+      {
+        "path": "bind-source-final-execution.json",
+        "bytes": 414,
+        "sha256": "8cf9e3da3564f0e568dab2f3925c14ad9d79aa27afb26488838fd6debd3afe9b"
+      },
+      {
+        "path": "bind-source-final.log",
+        "bytes": 66,
+        "sha256": "534eb696a0a4fd10fbf8c28f60d698192152e06a46ea3a5880489857028ce74f"
+      },
+      {
+        "path": "bind-source-final.ps1",
+        "bytes": 6092,
+        "sha256": "3b54e32a09f9d37e5eb497bb83df1ee972bcab5827aa113682b69e78cb3a7e4a"
+      },
+      {
+        "path": "bind-source.ps1",
+        "bytes": 6086,
+        "sha256": "71799971c7465418ce5d845f0c3affc4bd1db528048daec2a7b7bd1bbc84a0c1"
+      },
+      {
+        "path": "build-portable-tests-execution.json",
+        "bytes": 417,
+        "sha256": "6e390fcc066e0139255c415a7cdaa27bc7946f86fd99bc108c0e9aced0d1ff37"
+      },
+      {
+        "path": "build-portable-tests-final-execution.json",
+        "bytes": 423,
+        "sha256": "bf89f9305a14c6d7e4c9bcf729ee82371d7569ea20653e88344f5fa1a9e6778c"
+      },
+      {
+        "path": "build-portable-tests-final.log",
+        "bytes": 505764,
+        "sha256": "d60d14d7b7bd8a0e76ac63caca1476ff82ef1f1395a71a6b3104cc7cddf321af"
+      },
+      {
+        "path": "build-portable-tests-final.ps1",
+        "bytes": 1068,
+        "sha256": "08fd9871dfc101bf46cf5f82a0f51e18f0a2c8a3f763ded270a530429aa5e75e"
+      },
+      {
+        "path": "build-portable-tests.log",
+        "bytes": 752808,
+        "sha256": "08673af72d9b756787774291f4d43e8c019606d54ac3e3faece960f1e6c19783"
+      },
+      {
+        "path": "build-portable-tests.ps1",
+        "bytes": 1068,
+        "sha256": "e0f0ce3e29fa2d63130d5787ac3532f3f4c3b82d633fb2323eb3d34400548d61"
+      },
+      {
+        "path": "build-windows-execution.json",
+        "bytes": 410,
+        "sha256": "99a21b00eaa626bf03c444b9bdc189e01b25c63b58da1090f7fc637085975aea"
+      },
+      {
+        "path": "build-windows.log",
+        "bytes": 221342,
+        "sha256": "22379ce88eb85727dccf47f5dff6836b5abf64be85245154fb30aba9c3ed1ef7"
+      },
+      {
+        "path": "build-windows.ps1",
+        "bytes": 1074,
+        "sha256": "f516df7b0571826e1f0757a9aadba2c4be31b87a305b3c9ffe79fe58d59b1d61"
+      },
+      {
+        "path": "candidate.json",
+        "bytes": 4029,
+        "sha256": "0fe3d2012c4afa033f166f56ce3302ef3e10da5152674df64b2d72aed0e0a857"
+      },
+      {
+        "path": "candidate.patch",
+        "bytes": 12998,
+        "sha256": "16dc3e9d1d3baa8fae725ca8e4e21b5b65441ec0bb7d71fffa765f7ed35abfe0"
+      },
+      {
+        "path": "capture-native-execution.json",
+        "bytes": 411,
+        "sha256": "26b817e46bf16d6c01597b10dbe3361ea831550495d0aad42a51cd80573aa35e"
+      },
+      {
+        "path": "capture-native.log",
+        "bytes": 147,
+        "sha256": "8cf0d8f6fc7cd291c09950e47626037ec6ecdd3c64d848a271c4316e1554aa09"
+      },
+      {
+        "path": "capture-native.ps1",
+        "bytes": 720,
+        "sha256": "92309a9f39b7b1912cffce0f77bf5b7f14c4336d04a450072c3ea4254b9346ad"
+      },
+      {
+        "path": "complexity-qualification.json",
+        "bytes": 601,
+        "sha256": "8d33eeb2759a569e7e0a85de4e56fc7247841a346da18556c1faba9c021c815c"
+      },
+      {
+        "path": "complexity.json",
+        "bytes": 9944,
+        "sha256": "9ee3bd0f3b4fd72dd37460670458d477811dfcffb92a36dd09f659bb59811863"
+      },
+      {
+        "path": "consumer-qualification.json",
+        "bytes": 6537,
+        "sha256": "ce88a81d79487f5aa7946ff21dc124a3f2639f175d5ac7fb960ec10c7c896057"
+      },
+      {
+        "path": "execute.py",
+        "bytes": 935,
+        "sha256": "7294f78e266047d1e40de37bb9e854c654ef307357e49f59426be3f2641bd5fd"
+      },
+      {
+        "path": "files/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/GbaMorphSceneAdapter.cs",
+        "bytes": 15888,
+        "sha256": "1f74a78991b6bf0c240eb82d9addbd09de82e6cc627a239e4bc96af0ff4e7931"
+      },
+      {
+        "path": "files/tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/GbaThps3NativeMorphSceneAdapterTests.cs",
+        "bytes": 12770,
+        "sha256": "2a71c308be76a40f83d80d3a004dfe7c41e71dfc151801d3d912f129c3eaf110"
+      },
+      {
+        "path": "independent-review.json",
+        "bytes": 13207,
+        "sha256": "69dfd769946d3b8bb10e8cbe86a4feac2ce756056f1501a64474a71b60d867c6"
+      },
+      {
+        "path": "initial-report-relocation.json",
+        "bytes": 591,
+        "sha256": "c53e56a1535b403946df1b89f100e2d349559752c9f275c3a6de4e0d37b3bcf6"
+      },
+      {
+        "path": "prebuild-test-oracles.json",
+        "bytes": 739,
+        "sha256": "cbb2325f59f0c7f8efc4b3c470c3e124fd21d8704efc1077ff3783da3d11b75d"
+      },
+      {
+        "path": "preservation-after-commit.json",
+        "bytes": 356,
+        "sha256": "e96f21e846a05978021fc1bdb47ee58a72525be4a8a55c4494d3739b7907886c"
+      },
+      {
+        "path": "preservation-before-commit.json",
+        "bytes": 640,
+        "sha256": "8fe94f1d0cafead5685d4ee13be62e10aa9710a150bae2389920c94501d7ecf5"
+      },
+      {
+        "path": "qualification-summary.json",
+        "bytes": 4445,
+        "sha256": "e3aa98d0050367f59cd55f54bd6e458d6bdea229f9b340b873b7f122d34c2d6f"
+      },
+      {
+        "path": "result-final.json",
+        "bytes": 1726,
+        "sha256": "0d5c97403bf7b159123c37eaf8b8e6e5340cbe03043a6b8178ea235d40f47c33"
+      },
+      {
+        "path": "result.json",
+        "bytes": 1726,
+        "sha256": "c86398a16772d538b52aff0aa65719b0d27b2266ad8ab21a67245255944fab53"
+      },
+      {
+        "path": "run-tests-execution.json",
+        "bytes": 406,
+        "sha256": "5fc221f9a6040b999dd730aa65df5db0a89941ca52a02a3a5827ccaf4e3498f1"
+      },
+      {
+        "path": "run-tests-final-execution.json",
+        "bytes": 412,
+        "sha256": "52fac0abb76d66bfc2a5d6d683dc730b34e406fac3fdb8f5baff10ade3c20d61"
+      },
+      {
+        "path": "run-tests-final.log",
+        "bytes": 380,
+        "sha256": "c92fbb6ff0ff777024cf3133035fd3e01796878cb48d18dc7e8bc17ebc903475"
+      },
+      {
+        "path": "run-tests-final.ps1",
+        "bytes": 3772,
+        "sha256": "0c566641224b050e3b382d52fc1a60e8a8697412c09ce9da0fc6a1f0114ab196"
+      },
+      {
+        "path": "run-tests.log",
+        "bytes": 374,
+        "sha256": "979c585d80b67fe31738db7d4b2d67691a060bce88f4ba766d290e1b2e7d9088"
+      },
+      {
+        "path": "run-tests.ps1",
+        "bytes": 3482,
+        "sha256": "d906a00054158b476bf044a75292d78c46efb796600cbac6e0b0003262ffd4ff"
+      },
+      {
+        "path": "source-correspondence.json",
+        "bytes": 4507,
+        "sha256": "531c9ea98566815a22dae7252ad3eb84cde98056d6ce317cfcadf32913038137"
+      },
+      {
+        "path": "source-freeze-r2.json",
+        "bytes": 1639,
+        "sha256": "5aa28d89b146f65d83ed828880ebbb394e3f66b661d5dbcc42a7d9ca04b12d57"
+      },
+      {
+        "path": "source-freeze-r3.json",
+        "bytes": 1913,
+        "sha256": "32197f038cdae4995481c8eeca08f8b3631707d6e6239316f7747943d25df481"
+      },
+      {
+        "path": "source-freeze.json",
+        "bytes": 1289,
+        "sha256": "437a7ea0e63c64579278f9f400c594d45f40f579fe7ebb5c5675936ac4d47667"
+      },
+      {
+        "path": "test-results-initial.json",
+        "bytes": 19995,
+        "sha256": "0aaf07784282b3e351dd1a4dc07554e71a933a1d12cc6568e6e7bd990463907d"
+      },
+      {
+        "path": "test-style-repair.json",
+        "bytes": 593,
+        "sha256": "a4c8ac5e3761c5508b803af53609e0816e9f26280de38502e3e48f40c83361af"
+      },
+      {
+        "path": "tests-authoring-recovered.json",
+        "bytes": 4217,
+        "sha256": "f66e3713c6622519388fc60ac65489595b571ecbe8be58aed68146422edf7af8"
+      },
+      {
+        "path": "tests-final.json",
+        "bytes": 19994,
+        "sha256": "2ad11f40cb9930467ae514d6b2c211d04af5858dbd22ab28c63f671ab9307213"
+      },
+      {
+        "path": "tests-final.log",
+        "bytes": 380,
+        "sha256": "c92fbb6ff0ff777024cf3133035fd3e01796878cb48d18dc7e8bc17ebc903475"
+      },
+      {
+        "path": "tests-plan-r2.json",
+        "bytes": 2441,
+        "sha256": "67fd2e850835a558178d22e0ed763bd33f8644342f4e4872c5ad51454726a109"
+      },
+      {
+        "path": "tests-plan-r3.json",
+        "bytes": 2441,
+        "sha256": "ae5ae7f2c8b60f2d48b17afb8c89420a82f384fa8df1d411133402088c3267b6"
+      },
+      {
+        "path": "tests-plan.json",
+        "bytes": 2441,
+        "sha256": "20977b2c6e93f30ab2559c63cd8f6a438e262bde74cba93346a9e06456e10045"
+      },
+      {
+        "path": "tests.json",
+        "bytes": 4217,
+        "sha256": "f66e3713c6622519388fc60ac65489595b571ecbe8be58aed68146422edf7af8"
+      },
+      {
+        "path": "tests.log",
+        "bytes": 374,
+        "sha256": "979c585d80b67fe31738db7d4b2d67691a060bce88f4ba766d290e1b2e7d9088"
+      },
+      {
+        "path": "tests.patch",
+        "bytes": 13133,
+        "sha256": "4c9ef74cf2370c1eb3727088b1c44d21c478ba58899b72c100620da1017e56c9"
+      },
+      {
+        "path": "visual-inspection.json",
+        "bytes": 1347,
+        "sha256": "93b03bea06d852d690a716a263874c90fd6e6a3f9b9c995a172c383224259907"
+      },
+      {
+        "path": "visual-probe/authoring.json",
+        "bytes": 3427,
+        "sha256": "059bb915574c4c2f797377f2087aba718af06f555d5ae767484fc628225f4591"
+      },
+      {
+        "path": "visual-probe/build-probe.ps1",
+        "bytes": 3598,
+        "sha256": "d0a8a7a85dca90e673d2abf6fec67b31879e28e32adec7f042491666ab27d23c"
+      },
+      {
+        "path": "visual-probe/manifest.json",
+        "bytes": 1403,
+        "sha256": "9cfdf5e3b2d15da1ffb66d52c4af0291efe6621efb31d343caf8a74cadec063b"
+      },
+      {
+        "path": "visual-probe/Program.cs",
+        "bytes": 26295,
+        "sha256": "8f22d5d5ec57f2165da637662d7f5cc2cdf389a8328a6fd2e3da615703812c22"
+      },
+      {
+        "path": "visual-probe/README.md",
+        "bytes": 6134,
+        "sha256": "c134be6c4cce29517974fe8d774e69282bb8797828607238ccc55e8b6b22785c"
+      },
+      {
+        "path": "visual-probe/results-r1/receipt.json",
+        "bytes": 10124,
+        "sha256": "44ae2692359cd48fa24d674b2dc07bd101ee86f00cd558f1d2c94953eaf91ce6"
+      },
+      {
+        "path": "visual-probe/results-r1.probe-bin/compile.stderr.log",
+        "bytes": 2,
+        "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "path": "visual-probe/results-r1.probe-bin/compile.stdout.log",
+        "bytes": 253,
+        "sha256": "1514d964356b6e867ad55a88dbd2276b9835e6ac69e96c92ca1788f1a5d97ac1"
+      },
+      {
+        "path": "visual-probe/results-r1.probe-bin/compiler.rsp",
+        "bytes": 20320,
+        "sha256": "58b6790e429ae42dae6e78062e7122a26655001f7e7fcc9c25d173440b8938e5"
+      },
+      {
+        "path": "visual-probe/results-r1.probe-bin/GbaThps3NativeVisualProbe.dll",
+        "bytes": 43008,
+        "sha256": "4700a6806de614d5fd6c3559ee443386be0505a96344cf5aef0f838d9f44cd4e"
+      },
+      {
+        "path": "visual-probe/results-r1.probe-bin/GbaThps3NativeVisualProbe.runtimeconfig.json",
+        "bytes": 186,
+        "sha256": "d5a96ef35d02f4050f1e74690d4617f10aff6a667822205c4020a42d764fa804"
+      },
+      {
+        "path": "visual-probe/results-r1.probe-bin/run.stderr.log",
+        "bytes": 2,
+        "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      {
+        "path": "visual-probe/results-r1.probe-bin/run.stdout.log",
+        "bytes": 147,
+        "sha256": "dcd252caf501887ffd7cebd8b938d7cbc9107f2593f104044447a340d96e16c8"
+      },
+      {
+        "path": "visual-probe/results-r1.wrapper.json",
+        "bytes": 902,
+        "sha256": "7c9a3c02609d85bb806bfc6d2ed3b37ebd8abef4e70ea1e698dc72e7bb0ffe7e"
+      },
+      {
+        "path": "visual-probe/root-source-review.json",
+        "bytes": 2438,
+        "sha256": "5e850c8c827dc6f1b42813fddb5c134e66051b0fe34d6e67321d2c95330c7118"
+      },
+      {
+        "path": "visual-probe/run-visual-final.ps1",
+        "bytes": 7496,
+        "sha256": "55809e6e520041821c767bddfa6f4aca4dc433790e3181225bbced6cabf25070"
+      },
+      {
+        "path": "visual-probe/run-visual.ps1",
+        "bytes": 7490,
+        "sha256": "2c03e91243a519451e559bc94068fc04efa1bfa72df07d7afffe119a74a6cf24"
+      },
+      {
+        "path": "visual-probe/source-final.json",
+        "bytes": 3763,
+        "sha256": "3befab348f3c459d300d43bf1290e4d1a4a617b2da61069346ebc65875eb8bdb"
+      },
+      {
+        "path": "visual-probe/source.json",
+        "bytes": 3561,
+        "sha256": "89e599552b3e9f655efe4034cf39dfc5d97176175f7b2790c6018647273bd173"
+      },
+      {
+        "path": "visual-review.html",
+        "bytes": 1697,
+        "sha256": "32e91901fe040504cdacd85d777b6f6b807c0688f469328112823238024baf1b"
+      }
+    ],
+    "closedLogFilesRetired": 13,
+    "closedLogBytesRetired": 1482039
+  },
+  "limits": [
+    "Assumed60Hz/Linear and parser-prepared first part-list appearance, not engine timing or runtime-selected outfits.",
+    "No archive/source retirement/native GUI or exported GLB/Blender animation acceptance.",
+    "Repository diagnostic debt, other platforms and release readiness remain open."
+  ],
+  "milestoneOrReleaseCompletion": false
+}

@@ -1,0 +1,163 @@
+{
+  "component": "NMT STR metadata census",
+  "source": {
+    "repository": "NeversoftMultitool",
+    "branch": "migration/foundation-pin",
+    "commit": "f96b955e3ee9822ae682483fce0b4d8c4f4e4920",
+    "sharedPin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+    "sharedRuntimeChanged": false,
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Video/StrFrameCursor.cs",
+        "sha256": "9075c78633f8b2a92e13d76a9a2a8304d7d6d3698f8b88524f4b6d7828ea21ed"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Video/StrStreamReader.cs",
+        "sha256": "7fce3cb5f21d13379252d3c08933cb7959ad7f3c39d71c5073f71a82b643c25f"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrStreamReaderTests.cs",
+        "sha256": "608e2418485c7866afd231dabb86abeef3ca08e1726d10d363de5c30fa75a8a9"
+      }
+    ],
+    "builtInputsMatchCommittedSourceWithGitLineEndings": true
+  },
+  "implementation": {
+    "audioPresence": "Existing completed frame-sector census supplies the original audio submode observation; no separate Scan audio-presence search.",
+    "preserved": "Standalone HasAudio, frame grouping/count/dimensions, first-region timing, signed identities, duplicates/incomplete groups, borrowed input, cancellation and source ownership. Separate XA validation, predictor history and replay remain.",
+    "readEvidence": "Each complete sector is read once as a 40-byte census header; unchanged first-region timing adds two headers, or three for early audio. Controlled raw/CDXA cases verify silent, early, late and trailing audio, complete/incomplete terminal groups, reset and cancellation.",
+    "performanceLimit": "Logical read-count evidence, not a measured native startup/A/V benchmark.",
+    "complexityImpact": "One Boolean adds constant work and space per visited sector. Existing sorted chunk metadata and separate timing calculation retain their bounds; no payload cache is added."
+  },
+  "validation": {
+    "profile": "Release Full; locked no-restore portable build and Windows App-only build using 18 unchanged qualified references.",
+    "builds": [
+      {
+        "exitCode": 0,
+        "seconds": 220.57981900003506,
+        "warnings": 930,
+        "errors": 0,
+        "inputsUnchanged": true,
+        "stagingPreserved": true,
+        "readmePreserved": true,
+        "referencesUnchanged": true,
+        "logSha256": "47e519a25db352317c44d36397f0560f567b7536cd6991c743266aca78211f70",
+        "phase": "portable",
+        "introducedScopedFindings": 2
+      },
+      {
+        "exitCode": 0,
+        "seconds": 233.21782590000657,
+        "warnings": 928,
+        "errors": 0,
+        "inputsUnchanged": true,
+        "stagingPreserved": true,
+        "readmePreserved": true,
+        "referencesUnchanged": true,
+        "logSha256": "e4921a883b0e91ab493754b1a9cc3b4d5b746a3bd32c8250c69d43682443511e",
+        "phase": "portable-final",
+        "introducedScopedFindings": 0,
+        "inheritedScopedOccurrences": 40
+      },
+      {
+        "exitCode": 0,
+        "seconds": 256.06018430000404,
+        "warnings": 333,
+        "errors": 0,
+        "inputsUnchanged": true,
+        "stagingPreserved": true,
+        "readmePreserved": true,
+        "referencesUnchanged": true,
+        "logSha256": "a460e8087c8555bf7eb4528502925348f149b0fb8d132072fa2205c873c2649a",
+        "phase": "windows-app",
+        "introducedScopedFindings": 0,
+        "inheritedScopedOccurrences": 17
+      }
+    ],
+    "tests": {
+      "total": 123,
+      "groups": [
+        {
+          "file": "Str.xml",
+          "count": 122,
+          "failed": 0,
+          "skipped": 0,
+          "sha256": "d3bc5284e0ed819963dbffc8673901e38e2ccda926e73c5b099a564641042236"
+        },
+        {
+          "file": "Corpus.xml",
+          "count": 1,
+          "failed": 0,
+          "skipped": 0,
+          "sha256": "0e8845ee2b61334ba7a4d6ee542c8e5c1b846d5a3951e3b317bfde496e70233a"
+        }
+      ],
+      "newCases": 20,
+      "realCorpus": {
+        "candidates": 4035,
+        "acceptedStr": 331,
+        "acceptedAll": 4011,
+        "rejected": 5,
+        "excludedForeign": 19
+      },
+      "receiptScope": "Original corpus gate and focused STR/CLI classes; does not establish native playback timing or pixel/A/V parity."
+    },
+    "testSourceInputsUnchanged": true,
+    "corpusGate": {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/VideoCorpusRecognitionTests.cs",
+      "sha256": "7721b045745b88e8c226fec47190393b311076e6d08af189c9ea5fcbc666224c",
+      "existingInheritedDirtySourcePreserved": true,
+      "scope": "Original recognition manifest; not pixel/audio/animation parity."
+    },
+    "review": "Scoped read-only review found no introduced blocker. Initial new brace and test cancellation-call findings were repaired; final findings map to unchanged lines."
+  },
+  "preservation": {
+    "stagingPreserved": true,
+    "readmePreserved": true,
+    "childCheckoutClean": true,
+    "otherPinsAndPeerSourceUntouched": true
+  },
+  "cleanup": {
+    "logs": [
+      {
+        "path": "portable.log.gz",
+        "rawBytes": 744343,
+        "compressedBytes": 25506,
+        "rawSha256": "47e519a25db352317c44d36397f0560f567b7536cd6991c743266aca78211f70",
+        "compressedSha256": "fe70287e598fe890ece3b44b439ebe3fbc090a66afa5f0e30abe1304f7a759f9"
+      },
+      {
+        "path": "portable-final.log.gz",
+        "rawBytes": 742769,
+        "compressedBytes": 24191,
+        "rawSha256": "e4921a883b0e91ab493754b1a9cc3b4d5b746a3bd32c8250c69d43682443511e",
+        "compressedSha256": "81276b1e26af67e462e22c4efd82a13439329e2ebfe1e45ed79cb2e9461fa4c5"
+      },
+      {
+        "path": "tests.log.gz",
+        "rawBytes": 8026,
+        "compressedBytes": 1827,
+        "rawSha256": "5397f415efb5d008bbb0a5fb30c559c33ac2addbdfa069a03455a785df901085",
+        "compressedSha256": "f58dba57e7a9cabe6cb4e300b85845b296ef69ea21c9314456c34c1ea8ea55f6"
+      },
+      {
+        "path": "windows-app.log.gz",
+        "rawBytes": 241758,
+        "compressedBytes": 8490,
+        "rawSha256": "a460e8087c8555bf7eb4528502925348f149b0fb8d132072fa2205c873c2649a",
+        "compressedSha256": "3af4b758aaba2af0cee905078eec5e4c2ad27c5214e6c15930dc39346e3d7c25"
+      }
+    ],
+    "rawBytes": 1736896,
+    "compressedBytes": 60014,
+    "roundTripVerified": true,
+    "onlyOwnClosedLogsRemoved": true
+  },
+  "evidenceDirectory": "TestOutput/nmt-str-metadata-20261011",
+  "gaps": [
+    "No GUI/GPU/WSL or published payload was exercised in this slice.",
+    "Native first-frame readiness, A/V synchronization, seek/replacement/retirement and malformed-XA compatibility remain open.",
+    "Canonical builds retain inherited dirty test/documentation state and diagnostics; clean recursive publishes and platform readiness are not established.",
+    "Full M1-M6/TB1-TB6, deferred AWE, fidelity, global quality/licensing and release obligations remain active."
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-17T05:12:17.276580+00:00",
+  "sourceCommit": "9a7380a87e3677c602ae26f630a396c4986ad647",
+  "handoffCommit": "71ec02de470f641686b25cbe34888ec1583ec7b8",
+  "sourceBaselineCommit": "2f22b7124041bc0b7517b816d8457fd5e7b3433a",
+  "sharedPin": "7bd758a7c162f33635793db74dd2b426aca2ec45",
+  "implementation": "THPS2 GBA artwork decodes directly into bounded regional RGBA destinations and existing Shared native map tiles. Regional preparation retains native planes/metadata, without a complete RGBA image cache. Original full-image methods remain unchanged.",
+  "consumerIntegration": "Three production paths and one test host committed; the exact clean Shared7bd758a7 pin is unchanged. GbaLevel2DSource supplies regional artwork only for THPS2. Other GBA families, collision and overlay layers retain existing full-image fallback.",
+  "acceptance": "Focused regional contracts, one real Hangar fixture, Full builds and source/deployment correspondence passed. Actual GUI interaction, complete map/game fidelity and release/platform acceptance remain open.",
+  "builds": {
+    "policy": "Release/Full/Isolated/MaxNodes=1/locked --no-restore/default maintained admission; application/test builds reuse the exact already-qualified Shared producers (BuildProjectReferences=false).",
+    "portable": {
+      "exitCode": 0,
+      "warnings": 313,
+      "errors": 0
+    },
+    "tests": {
+      "exitCode": 0,
+      "warnings": 625,
+      "errors": 0
+    },
+    "windows": {
+      "exitCode": 0,
+      "warnings": 290,
+      "errors": 0
+    },
+    "introducedOrTouchedFindings": 0,
+    "evidence": "run2/{portable,tests,windows}-build.json and corresponding -diagnostics.json; existing warning debt is not cleared."
+  },
+  "tests": {
+    "summary": {
+      "tests": 14,
+      "passed": 14,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792213485950,
+      "stop": 1792213486374
+    },
+    "syntheticCases": 13,
+    "explicitRealCases": 1,
+    "runnerDurationSeconds": 1.928,
+    "executionExitCode": 0,
+    "selection": "Seven exact methods / fourteen cases in GbaLevelRegionTests; no wildcard corpus discovery.",
+    "evidence": "test-filters.json; run2/gba-map-tests.json; run2/test-execution.json",
+    "coverage": "Literal indexed planes/palette keys, native background placement, packed edge padding, rejected rectangles, pre-cancellation, malformed metatable/record offsets and one real Hangar region/tile comparison against existing artwork."
+  },
+  "attemptHistory": {
+    "preApplicationCorrection": "Parent-recorded review corrected malformed record-offset admission before source application/build; production.patch/tests.patch retain MalformedRecordOffsetDeclinesRegionalMetadataWithoutThrowing coverage.",
+    "run1": {
+      "buildWarnings": {
+        "portable": 317,
+        "tests": 626,
+        "windows": 294
+      },
+      "compilerErrors": 0,
+      "tests": {
+        "tests": 14,
+        "passed": 14,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792212977367,
+        "stop": 1792212977821
+      },
+      "runnerDurationSeconds": 2.182,
+      "introducedCodesByPhase": {
+        "portable": {
+          "IDE0011": 2,
+          "CA1512": 2
+        },
+        "tests": {
+          "S6966": 1
+        },
+        "windows": {
+          "IDE0011": 2,
+          "CA1512": 2
+        }
+      },
+      "outcome": "Four production IDE0011/CA1512 findings and one fixture S6966 remained despite fourteen passing cases; this did not satisfy the diagnostic acceptance gate."
+    },
+    "repair": "Equivalent width/height overflow guard helpers and cancellable asynchronous fixture read; original art semantics unchanged.",
+    "run2": "Recompiled affected production/tests and repeated the same fourteen cases, all passing with no introduced diagnostics. Two runs do not represent twenty-eight distinct cases.",
+    "evidence": "source-attempt1.json; run1 build/diagnostic/test receipts; final source.json and run2 receipts."
+  },
+  "sourceBinding": {
+    "sourceManifestSha256": "6da348a051cc09bf57e015697eda971667aed8703cdc360cd178e459adc520bf",
+    "commitProofSha256": "a6bc164edc68c77d4f8d6601fa40929d67a273a984df1487c9d60352e4390702",
+    "correspondenceSha256": "d6f755fb9bcff0569c287ce1d58bd9b2bf27377741cfec0c8c6f6b9ee829a03c",
+    "committedTextMatchesAll4": true,
+    "pdbBindings": {
+      "windows": 3,
+      "portable": 3,
+      "tests": 4
+    },
+    "pdbBindingTotal": 10,
+    "deploymentPairs": 18,
+    "evidence": "Source/commit manifests bind all four raw compiled hashes to normalized committed text; source-correspondence.json binds actual portable/Windows/test PDB documents and deployed DLL/PDB producers. No post-commit freeze rerun."
+  },
+  "preservation": {
+    "original310StatusStaging26ProtectedPreserved": true,
+    "originalStagingSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "fixtureIdentity": "fixtures.json records the existing 8 MiB THPS2 GBA ROM length/UTC timestamp. No corpus or payload copies created."
+  },
+  "openGaps": [
+    "Actual native map pan/zoom and source-replacement/retirement interaction require GUI acceptance.",
+    "The real case covers Hangar, not every THPS2 level or an independent engine-rendering oracle.",
+    "Other GBA game families and collision/overlay regional decoding are outside this component and retain fallback.",
+    "Clean recursive builds, platform publishes and complete application migration/release readiness remain outstanding."
+  ],
+  "logRetention": {
+    "manifest": "log-retention.json",
+    "sha256": "5030adfcace28d861e7d2860390d094978f85e6c2c24b3b8357f38e2b06dd428",
+    "logs": 8,
+    "rawBytes": 1939742,
+    "gzipBytes": 69400,
+    "fullReadbackBeforeIndividualRawUnlink": true
+  }
+}

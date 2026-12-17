@@ -1,0 +1,171 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "M6 R2 scoped source review of canonical D1/background coexistence changes and added component-probe helpers, 2026-10-21. Existing large callables are reviewed only for the explicitly identified integration changes; inherited dependencies are named, not subjected to an old full-code audit. Capture cancellation is now forwarded through background preparation/readmission to existing per-image/row checks. Native coexistence probes remain unexecuted and graph-rebuild latency is unmeasured. This candidate record does not close native acceptance, repository-wide M6 inventory, quality program, or release acceptance. The superseded cancellation-finding candidate is preserved byte-for-byte as native-coexistence-callable-review.R1.json.",
+  "hashDefinition": "SHA-256 of exact current full source-file bytes in canonical Multitool.Shared; any file edit invalidates every entry for that path. This record is source review evidence, not a build, test, or native execution receipt. Format follows docs/complexity/native-staged-preparation.json.",
+  "symbols": {
+    "T_init": "Actual existing SceneTextureResources.Initialize graph preflight/admission/packing, descriptor creation and upload population cost; T_init_space is its actual storage. No old full implementation audit is claimed.",
+    "R_graph_R_background": "Retired-resource snapshot/sort/drain work and storage plus actual nested release callbacks for the previous scene graph or fixed three-member background image owner; no constant cleanup latency is assumed.",
+    "W_fence_D": "GPU fence wait and driver/shader/descriptor/allocation costs. Each may fail, allocate or wait indefinitely relative to managed input size; no finite wall-time bound is supplied.",
+    "A_P_w_h_m": "A=capacityWidth*capacityHeight managed uint cells, each capacity axis <=4096; P=actual managed copy-span cells; w,h=described image dimensions; m=opaque snapshot mip count <=15 under existing 16384 texture-size limit.",
+    "B_prepare_B_capacity_T_admit": "Actual costs of Prepare, EnsureCapacity, and renderer graph-admission callback respectively; each expands through the named reviewed callables.",
+    "C_describe_C_fill": "Arbitrary IScreenBackgroundSource callbacks and their actual retained/temporary storage; no finite scheduling, allocation or elapsed-time bound.",
+    "Capture_Fingerprint_PNG_Trace_E": "Inherited capture/source/native work, fixture fingerprinting, PNG encode/file I/O, trace/serialization work, and exception-leaf count. Four new attempts are sequential; counts do not bound external duration.",
+    "W_bank": "Actual wait/release work before writing the chosen background upload bank, with no finite token-interruptible elapsed-time guarantee."
+  },
+  "assumptions": "Big-O describes managed operation counts/storage under successful ordinary collection allocation, with named external costs added explicitly. TextureBytes is an aligned native texture+upload admission limit, not a bound on driver internals, prepared pixels, managed staging, other views, or all application memory. The retained-upload guard rejects replacement while device-owned old upload bytes remain. Source callbacks, GPU fences, release retries, driver/compiler work and file I/O have no finite input-derived elapsed-time bound. Native behavior is unexecuted; graph rebuild/reupload latency is unmeasured. No quality/all-program completion is claimed. Capture cancellation is now checked before destructive retirement, after waits/drains, during existing per-image/row graph work, and around background allocation/source-fill boundaries. Startup graph initialization explicitly retains its historical default token. The token cannot interrupt driver/fence/release/source callbacks while those calls run; no cancellation-latency bound is asserted. Cancellation after a successful release need not restore the old graph; the renderer faults and retained partial owners follow existing cleanup.",
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "sourceSha256": "a9020985e210932740857e121c28bc279a3f3931f8fe94ec75add5e14b3d928b",
+      "callable": "InitializeResources(in Direct3D12PreparationContext); InitializeScreenBackground(Direct3D12Device)",
+      "time": "O(existing_prepare + T_init + D_pipeline)",
+      "auxiliarySpace": "O(existing_prepare_space + T_init_space + D_pipeline_space)",
+      "assumptionsAndExternalCosts": "Changed wiring registers one reusable texture retirement collection, initializes its first graph, and retains one admission delegate when the background pass is constructed. Existing geometry/application-route/pipeline preparation is inherited, not re-audited. The no-background path creates no background pass. Shader compilation and driver allocation are external; no wall-time bound is claimed.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "sourceSha256": "a9020985e210932740857e121c28bc279a3f3931f8fe94ec75add5e14b3d928b",
+      "callable": "InitializeTextures(ulong maximumBytes, CancellationToken)",
+      "time": "O(1 + T_init)",
+      "auxiliarySpace": "O(1 + T_init_space)",
+      "assumptionsAndExternalCosts": "Constructs one graph, registers it with the reusable retirement owner, publishes the field, then initializes it. T_init includes existing exact graph preflight/admission/packing, descriptor creation and staging population. Prepared pixels and the application component-view flag are reused; no image source is reacquired. Partial initialization stays owned. Native allocation/driver costs are external. For mid-frame replacement the exact capture token reaches existing per-image/allocation/row-copy checks; startup explicitly passes default. An entry check can cancel before creating a new graph.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "sourceSha256": "a9020985e210932740857e121c28bc279a3f3931f8fe94ec75add5e14b3d928b",
+      "callable": "AdmitScreenBackground(ulong backgroundBytes, CancellationToken)",
+      "time": "Reuse: O(1); replacement: O(W_fence + R_graph + T_init + m + D_views)",
+      "auxiliarySpace": "Reuse: O(1); replacement: O(R_graph_space + T_init_space)",
+      "assumptionsAndExternalCosts": "Rejects a reservation larger than TextureBytes; an already fitting peak-charged graph is reused. Otherwise waits for retirement, drains the previous graph, refuses readmission if its device-owned upload collection still reports bytes, then owns/initializes one replacement within TextureBytes-backgroundBytes and rebinds background/snapshot views. The retained-upload guard is present in this exact source. Old background storage has already retired; a successful drain removes old graph actions instead of retaining an unbounded history. Failure faults the renderer; no rollback is promised. Fence, release and driver calls have no finite elapsed-time guarantee. The capture token is checked before replacement and after the wait/drain, forwarded into InitializeTextures, and checked before descriptor rebinding. The retained-upload safety guard is still evaluated before clearing the old pointer. No command recording has begun; canceled partial replacement is retained for existing fault cleanup.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "sourceSha256": "a9020985e210932740857e121c28bc279a3f3931f8fe94ec75add5e14b3d928b",
+      "callable": "RenderTarget(...): changed token handoff; PrepareScreenBackground(IDirect3D12RenderTarget, CancellationToken)",
+      "time": "O(1 + B_prepare)",
+      "auxiliarySpace": "O(1 + B_prepare_space)",
+      "assumptionsAndExternalCosts": "Builds one fixed-size request from the target, coherent camera and counter, then delegates one background preparation under the complete texture budget. A missing pass returns immediately. B_prepare includes source Describe/Fill, possible exact growth preflight, retirement and graph readmission; source callbacks may allocate, wait, throw or reenter and are not constant-cost assumptions. RenderTarget now forwards its capture token along this preparation chain rather than deferring observation to recorder admission.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "sourceSha256": "a9020985e210932740857e121c28bc279a3f3931f8fe94ec75add5e14b3d928b",
+      "callable": "Draw(in Direct3D12FrameContext, int instanceIndex, bool inspection, bool opaqueBlend): changed draw-context construction",
+      "time": "O(existing_draw + 1)",
+      "auxiliarySpace": "O(existing_draw_space + 1)",
+      "assumptionsAndExternalCosts": "The scoped addition reads the current initialized background allocation scalar and copies it into the existing borrowed draw context. It adds no collection scan or native call. Existing material/draw-route/command work is inherited and not re-audited; no bound is asserted for application draw callbacks.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneScreenBackgroundPass.cs",
+      "sourceSha256": "8970d58d000f3695a1a9ef5d5cf7402b384a8f6eda71101bf5e92b3580c565ff",
+      "callable": "SceneScreenBackgroundPass(Direct3D12Device, uint sampleCount, Func<ulong, CancellationToken, SceneTextureResources>)",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Validates fixed arguments, retains one renderer admission delegate and device, and creates two buffer-use trackers plus fixed-size state/arrays. No texture, upload bank or shader pipeline is allocated here. The delegate is retained once, avoiding a delegate allocation on every frame.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneScreenBackgroundPass.cs",
+      "sourceSha256": "8970d58d000f3695a1a9ef5d5cf7402b384a8f6eda71101bf5e92b3580c565ff",
+      "callable": "Prepare(IScreenBackgroundSource, in ScreenBackgroundRequest, ulong maximumBytes, CancellationToken)",
+      "time": "O(1 + B_capacity + C_describe + C_fill + D_copy + P)",
+      "auxiliarySpace": "O(B_capacity_space + C_describe_space + C_fill_space + D_copy_space)",
+      "assumptionsAndExternalCosts": "Calls Describe at most once per attempted preparation (exactly once for a successful drawn background frame), validates the returned image, ensures capacity, then stages/fills only when the existing upload-state policy requires it. Entry cancellation can skip Describe entirely. Checks surround Describe, capacity work and Fill; the token reaches graph readmission and its existing per-row checks. P is the managed copy span actually written; unchanged content may skip Fill. Fill and Describe are external source costs, with no finite elapsed-time or allocation bound. This review does not assert successful drawing merely because preparation returned.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneScreenBackgroundPass.cs",
+      "sourceSha256": "8970d58d000f3695a1a9ef5d5cf7402b384a8f6eda71101bf5e92b3580c565ff",
+      "callable": "EnsureCapacity(ScreenBackgroundImage, ulong maximumBytes, CancellationToken)",
+      "time": "Reuse: O(1); growth: O(A + W_fence + R_background + T_admit + D_alloc)",
+      "auxiliarySpace": "Reuse: O(1); growth: O(A + R_background_space + T_admit_space + D_alloc_space)",
+      "assumptionsAndExternalCosts": "Capacity reuse returns before native allocation or admission callbacks. Growth computes aligned quarter-step capacity and adapter-reported texture plus two upload-bank charges, rejecting standalone over-budget storage before retirement. It waits, drains old image storage, resets its state, obtains the CURRENT graph returned by the renderer admission callback, then owns the new texture/banks before fallible initialization and writes that graph's SRV. The managed uint staging array has A cells; capacity axes never shrink and are at most 4096. During replacement old background storage is gone, and graph readmission does not allocate a second graph beside the old one. Native driver allocations, waits and release retries remain external; failed owners are retained. Cancellation checks precede destructive work, follow waits/drains and surround each new texture/bank/managed-array boundary; each native owner is registered before a following check can throw.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneScreenBackgroundPass.cs",
+      "sourceSha256": "8970d58d000f3695a1a9ef5d5cf7402b384a8f6eda71101bf5e92b3580c565ff",
+      "callable": "RebindDescriptor(SceneTextureResources); WriteDescriptor(ID3D12Resource, SceneTextureResources)",
+      "time": "O(1 + D_view)",
+      "auxiliarySpace": "O(1 + D_view_space)",
+      "assumptionsAndExternalCosts": "Rebinding verifies readiness/update access and writes at most one retained texture SRV into the replacement graph's reserved background slot; absent storage is a no-op. During the growth path old background storage has been reset, and WriteDescriptor later binds the newly created texture to the graph returned by admission. No heap switch, resource copy or sampling loop occurs here. Driver cost is external.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneScreenBackgroundPass.cs",
+      "sourceSha256": "8970d58d000f3695a1a9ef5d5cf7402b384a8f6eda71101bf5e92b3580c565ff",
+      "callable": "Fill(IScreenBackgroundSource, in ScreenBackgroundRequest, ScreenBackgroundImage, int bank, CancellationToken)",
+      "time": "O(P + C_fill + W_bank + D_copy)",
+      "auxiliarySpace": "O(1 + C_fill_space + D_copy_space), excluding retained staging/bank storage",
+      "assumptionsAndExternalCosts": "Uses one preallocated staging span and upload bank. The token is checked before native layout work, before/after the bank-use wait, after the source Fill callback and after the mapped upload copy. Cancellation during Fill prevents the subsequent upload write when that callback returns. Native footprint/query/copy operations, the exact bank wait and arbitrary source callback cannot be interrupted by this token; their duration/storage remain explicit external costs. Any cancellation faults the enclosing renderer and does not record a partially staged frame.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneOpaqueSnapshot.cs",
+      "sourceSha256": "fcc1cd3ea9d09e0cd408c07f3afa57c339896f06cc1c3e51e2bcd367cf555970",
+      "callable": "RebindDescriptors(SceneTextureResources)",
+      "time": "O(m + D_views)",
+      "auxiliarySpace": "O(1 + D_views_space)",
+      "assumptionsAndExternalCosts": "After resource-update/liveness checks, an absent snapshot returns. Otherwise writes one full-chain SRV, m individual-mip SRVs and at most one multisample SRV into the replacement graph. Existing snapshot resources, RTVs and shader-pass bindings remain unchanged. This explicitly repairs the unchanged-size Prepare fast path, which otherwise keeps old heap views. With current texture-size limits m is at most 15. Driver descriptor writes are external; old GPU use must already be retired.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs",
+      "sourceSha256": "83739a9bd7e9f73ddbf4f8b3105f5223aed241266475aa83e2bdd6e972b6224c",
+      "callable": "NativeSceneDrawContext(in Direct3D12FrameContext, ScenePoseWorkspace, SceneGeometryBuffers, SceneAttributeBuffers, NativeScenePrimitiveDrawRoute, int, in NativeSceneDrawState, ulong); ScreenBackgroundAllocationBytes.get",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Constructor copies a fixed set of references/value fields and one allocation scalar. Getter performs the existing active-frame verification and returns that scalar; it neither exposes ownership nor waits for GPU retirement. Retained scene buffers/pixels are borrowed inputs, not allocations performed by these callables.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "e80c0e63a8d38defade848e74de4e8a970af138918690a2ea720821f7802c81e",
+      "callable": "CheckAsync(WorldViewerProbeTrace, NativeSceneCapture, CancellationToken): added CheckBackgroundBudgetAsync call; CaptureAsync(..., ulong budget, CancellationToken); CaptureAsync(..., ulong budget, SolidBackground?, Ownership?, CancellationToken) and its acquisition/route-factory callbacks",
+      "time": "O(existing_itinerary + 4*Capture + Fingerprint + PNG + Trace)",
+      "auxiliarySpace": "O(existing_itinerary_space + Capture_space + Fingerprint_space + PNG_space + Trace_space)",
+      "assumptionsAndExternalCosts": "The forwarding overload adds constant local work. The expanded capture helper creates one fresh route/source owner, awaits the existing capture owner, checks immutable source/retirement/allocation facts, writes one PNG, and returns one observation; fingerprint/capture/PNG/trace costs are explicit inherited dependencies, not re-audited. Added itinerary work is four sequential attempts: three successful PNG candidates and one expected refusal; planned overall totals become 36 attempts/28 PNGs. These are authored expectations, not executed results. Caller deadline/token are unchanged; arbitrary capture/source/native/I/O completion has no finite latency guarantee.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "e80c0e63a8d38defade848e74de4e8a970af138918690a2ea720821f7802c81e",
+      "callable": "CheckBackgroundBudgetAsync(WorldViewerProbeTrace, NativeSceneCapture, CancellationToken) and expected-refusal acquisition/route-factory callbacks",
+      "time": "O(4*Capture + Fingerprint + PNG + Trace + E)",
+      "auxiliarySpace": "O(Capture_space + Fingerprint_space + PNG_space + Trace_space + E)",
+      "assumptionsAndExternalCosts": "Uses one fixed 8x8 sharing fixture, first measures declared graph D, background B and filtered graph F, then tests exact budget D+B and refusal at D+B-1. Only three success helpers write PNGs. The refusal checks no result/draw/PNG, one Describe, no Fill, preserved source bytes and native-before-source retirement. E is the materialized exception-leaf count traversed by existing Leaves; it is not assumed bounded for arbitrary failures. Expected adapter relationships and counts are assertions awaiting native execution, not inferred truths.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "e80c0e63a8d38defade848e74de4e8a970af138918690a2ea720821f7802c81e",
+      "callable": "CheckBackgroundFrame(WorldViewerProbeTrace, Observed, SolidBackground, string); Request(bool filtered, ulong budget, IScreenBackgroundSource)",
+      "time": "O(1 + Trace)",
+      "auxiliarySpace": "O(1 + Trace_space)",
+      "assumptionsAndExternalCosts": "Checks four explicit pixel locations, two callback counters and scalar allocation facts; does not scan the image. Request builds a constant number of immutable settings/request objects while reusing existing limits/preparation. Trace formatting/serialization/file output remains an external cost.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "e80c0e63a8d38defade848e74de4e8a970af138918690a2ea720821f7802c81e",
+      "callable": "Observed(NativeSceneCaptureResult, SceneTextureResources.AllocationSnapshot, ulong); SolidBackground constructor; FramesPerSecond.get; FirstFrame.get; DescribeCalls.get; FillCalls.get; Describe(in ScreenBackgroundRequest); Fill(in ScreenBackgroundRequest, in ScreenBackgroundImage, ScreenBackgroundPixels)",
+      "time": "Scalar/Describe: O(1); Fill: O(w*h)",
+      "auxiliarySpace": "O(1) excluding supplied pixel span",
+      "assumptionsAndExternalCosts": "Observed adds one scalar to a fixed-field record. SolidBackground retains one 8x8 immutable description. Counter observations use Volatile and increments use Interlocked; counters never affect returned content. Fill validates the described size and fills each supplied row with fixed blue pixels. Production callbacks are arbitrary; only this literal probe callback has the stated pixel-work bound. Scheduling/atomic contention has no finite wall-time claim.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "e80c0e63a8d38defade848e74de4e8a970af138918690a2ea720821f7802c81e",
+      "callable": "Route.RecordColor(in NativeSceneDrawContext); Route.ScreenBackgroundAllocationBytes.get/set",
+      "time": "O(1 + ExistingRecord + cancellation_callbacks)",
+      "auxiliarySpace": "O(1 + ExistingRecord_space + cancellation_callback_space)",
+      "assumptionsAndExternalCosts": "Adds a checked copy of the active context's background-allocation scalar alongside the existing graph snapshot. Across draws in this capture route, changed observations fail explicitly. The extra scalar property is constant storage; existing native Record and optional CancellationTokenSource.Cancel callbacks retain their actual driver/application costs and may throw. No whole old route audit is claimed.",
+      "status": "reviewed"
+    }
+  ]
+}

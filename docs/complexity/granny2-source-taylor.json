@@ -1,0 +1,126 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Qualified Granny2 source-curve and local-pose derivatives, plus optional completed source-image contraction. New methods and changed Compute only; broader review coverage remains open.",
+  "hashDefinition": "Exact full-file SHA-256; edits invalidate these rows.",
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2CurveTaylor.cs",
+      "sourceSha256": "b338d4953dd800075750bb0a9dc48c9753ad56ac8a1df865b9c0ec13fbf5d0a7",
+      "callables": [
+        "Enclose",
+        "GatherNumeric",
+        "Blend",
+        "Normalize",
+        "Divide",
+        "Store"
+      ],
+      "inputSizeVariables": "P, Q, S: source channel control counts. K: fixed test sample count.",
+      "time": "O(log(P) + log(Q) + log(S)) selector admission; constant arithmetic per lane, with at most five channels and three endpoint/window evaluations. Scalar helper operations are O(1).",
+      "auxiliarySpace": "O(1) fixed-size scalar arrays/spans and test fixtures; no retained window cache.",
+      "assumptionsAndExternalCosts": "Original native domain admission precedes optional contraction. Exact source-time references retain all original precision operations and memory stores as separate error. Stable selectors, contribution signs and normalization branches only. Clock, world/palette, skin and destination correlation are not inferred. Optional finite/domain refusal retains the original source range; cancellation propagates.",
+      "status": "source-reviewed; focused checks passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtTaylor.cs",
+      "sourceSha256": "b25d9d575b81c1a2da3a3d90d439e78177ccf0c347dd9582ed8f0d262cfb627b",
+      "callables": [
+        "EncloseAdmitted",
+        "NormalizationFactor",
+        "ReciprocalSquareRoot",
+        "Add",
+        "Multiply",
+        "Round"
+      ],
+      "inputSizeVariables": "P, Q, S: source channel control counts. K: fixed test sample count.",
+      "time": "O(log(P) + log(Q) + log(S)) selector admission; constant arithmetic per lane, with at most five channels and three endpoint/window evaluations. Scalar helper operations are O(1).",
+      "auxiliarySpace": "O(1) fixed-size scalar arrays/spans and test fixtures; no retained window cache.",
+      "assumptionsAndExternalCosts": "Original native domain admission precedes optional contraction. Exact source-time references retain all original precision operations and memory stores as separate error. Stable selectors, contribution signs and normalization branches only. Clock, world/palette, skin and destination correlation are not inferred. Optional finite/domain refusal retains the original source range; cancellation propagates.",
+      "status": "source-reviewed; focused checks passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtImages.cs",
+      "sourceSha256": "4824c1c6c6ae1d97810576530c9bc708b04a6e8be3fd219b627b961d92c8f3a1",
+      "callables": [
+        "TryContract",
+        "TryIntersect"
+      ],
+      "inputSizeVariables": "P, Q, S: source channel control counts. K: fixed test sample count.",
+      "time": "O(log(P) + log(Q) + log(S)) selector admission; constant arithmetic per lane, with at most five channels and three endpoint/window evaluations. Scalar helper operations are O(1).",
+      "auxiliarySpace": "O(1) fixed-size scalar arrays/spans and test fixtures; no retained window cache.",
+      "assumptionsAndExternalCosts": "Original native domain admission precedes optional contraction. Exact source-time references retain all original precision operations and memory stores as separate error. Stable selectors, contribution signs and normalization branches only. Clock, world/palette, skin and destination correlation are not inferred. Optional finite/domain refusal retains the original source range; cancellation propagates.",
+      "status": "source-reviewed; focused checks passed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtBounds.cs",
+      "sourceSha256": "418aa47bdae333ffdd1a37df8208666255b00470c634bbd364fd81c3a7777854",
+      "callables": [
+        "Compute"
+      ],
+      "inputSizeVariables": "P, Q, S: source channel control counts. K: fixed test sample count.",
+      "time": "O(log(P) + log(Q) + log(S)) selector admission; constant arithmetic per lane, with at most five channels and three endpoint/window evaluations. Scalar helper operations are O(1).",
+      "auxiliarySpace": "O(1) fixed-size scalar arrays/spans and test fixtures; no retained window cache.",
+      "assumptionsAndExternalCosts": "Original native domain admission precedes optional contraction. Exact source-time references retain all original precision operations and memory stores as separate error. Stable selectors, contribution signs and normalization branches only. Clock, world/palette, skin and destination correlation are not inferred. Optional finite/domain refusal retains the original source range; cancellation propagates.",
+      "status": "source-reviewed; focused checks passed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2CurveTaylorTests.cs",
+      "sourceSha256": "8ee41f4e12e4444deb22aef5221542db4a517d54059b02b4ed4f581bf248c7e6",
+      "callables": [
+        "StableSelectorsEncloseNativeSamples",
+        "NumericReferenceDerivativesMatchIndependentPolynomials",
+        "QuaternionReferenceRetainsApproximateNormalization",
+        "CapturedQuaternionSamplesRemainEnclosed",
+        "SingletonControlsHaveExactValuesAndZeroDerivatives",
+        "AdmissionFailuresAndCancellationPreserveDestination",
+        "OriginalInteriorDefinednessRefusalRemainsAuthoritative",
+        "Sample",
+        "AssertRuntime",
+        "AssertContains",
+        "Sentinels"
+      ],
+      "inputSizeVariables": "P, Q, S: source channel control counts. K: fixed test sample count.",
+      "time": "O(K * (log(P) + log(Q) + log(S))) for bounded fixture sampling; constant-time derivative and refusal assertions.",
+      "auxiliarySpace": "O(1) fixed-size scalar arrays/spans and test fixtures; no retained window cache.",
+      "assumptionsAndExternalCosts": "Original sampler and captured native bits provide independent execution expectations; analytic polynomial derivatives discriminate lost time dependence. Dense samples supplement mathematical bounds and are not a continuous-domain proof. xUnit assertion/report allocation remains external.",
+      "status": "source-reviewed; focused checks passed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2SrtTaylorTests.cs",
+      "sourceSha256": "e9f5d293adc9b088afb8e664c5d15e433698e46519fd7b42fee5a6e989f79f49",
+      "callables": [
+        "LinearTranslationAndShearRetainAnalyticalDerivatives",
+        "ConstantNormalizationKeepsNativeAmplitude",
+        "CancellationAndAmbiguousSignsPreserveDestination",
+        "Enclose",
+        "AssertSamples"
+      ],
+      "inputSizeVariables": "P, Q, S: source channel control counts. K: fixed test sample count.",
+      "time": "O(K * (log(P) + log(Q) + log(S))) for bounded fixture sampling; constant-time derivative and refusal assertions.",
+      "auxiliarySpace": "O(1) fixed-size scalar arrays/spans and test fixtures; no retained window cache.",
+      "assumptionsAndExternalCosts": "Original sampler and captured native bits provide independent execution expectations; analytic polynomial derivatives discriminate lost time dependence. Dense samples supplement mathematical bounds and are not a continuous-domain proof. xUnit assertion/report allocation remains external.",
+      "status": "source-reviewed; focused checks passed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2SrtTaylorImageTests.cs",
+      "sourceSha256": "6f399003501780f07a4cf6b06541013337d76ae9aa0e1dcf11ae449abdc6c265",
+      "callables": [
+        "ReciprocalWindowTightensAndRetainsCapturedSampler",
+        "PolynomialAndNegativeContributionRemainSourceFaithful",
+        "OverflowedBranchStoreKeepsFiniteFrames",
+        "NormalizationBranchCrossingRetainsOriginalImage",
+        "ContributionSignCrossingRetainsOriginalImage",
+        "OriginalDomainRefusalPrecedesOptionalContraction",
+        "CancellationLeavesOptionalDestinationUnchanged",
+        "AssertWindow",
+        "AssertSingleton",
+        "AssertSame",
+        "Create"
+      ],
+      "inputSizeVariables": "P, Q, S: source channel control counts. K: fixed test sample count.",
+      "time": "O(K * (log(P) + log(Q) + log(S))) for bounded fixture sampling; constant-time derivative and refusal assertions.",
+      "auxiliarySpace": "O(1) fixed-size scalar arrays/spans and test fixtures; no retained window cache.",
+      "assumptionsAndExternalCosts": "Original sampler and captured native bits provide independent execution expectations; analytic polynomial derivatives discriminate lost time dependence. Dense samples supplement mathematical bounds and are not a continuous-domain proof. xUnit assertion/report allocation remains external.",
+      "status": "source-reviewed; focused checks passed"
+    }
+  ]
+}

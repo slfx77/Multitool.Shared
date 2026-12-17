@@ -1,9 +1,11 @@
 namespace Slfx77.Multitool.Core.Inspection;
 
 /// <summary>Stable reference identity for one source, catalog, provider and selectable-target mapping.</summary>
-/// <remarks>Camera, sample and visibility changes invalidate queries without replacing this domain.
-/// Identity objects are borrowed markers, not owned leases or expiring geometry buffers. A new domain
-/// object represents a new binding even when its fields contain equal values.</remarks>
+/// <remarks>
+///     Camera, sample and visibility changes invalidate queries without replacing this domain.
+///     Identity objects are borrowed markers, not owned leases or expiring geometry buffers. A new domain
+///     object represents a new binding even when its fields contain equal values.
+/// </remarks>
 public sealed class InspectionDomain
 {
     /// <summary>Retains an exact source generation and immutable provider-defined occurrence mapping.</summary>
@@ -34,14 +36,19 @@ public sealed class InspectionDomain
 
     /// <summary>Gets the borrowed opaque source identity.</summary>
     public object SourceIdentity { get; }
+
     /// <summary>Gets the exact source generation retained by this binding.</summary>
     public long SourceGeneration { get; }
+
     /// <summary>Gets the exact immutable document or catalog identity.</summary>
     public object CatalogIdentity { get; }
+
     /// <summary>Gets the provider identity interpreting this target mapping.</summary>
     public object ProviderIdentity { get; }
+
     /// <summary>Gets the target-granularity policy identity.</summary>
     public object GranularityIdentity { get; }
+
     /// <summary>Gets the size of the immutable occurrence mapping owned by the provider.</summary>
     public int TargetCount { get; }
 }

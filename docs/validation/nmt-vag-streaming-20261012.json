@@ -1,0 +1,775 @@
+{
+  "date": "2026-10-12",
+  "scope": "NMT bounded VAG/SPU/KVAG source conversion, classification, metadata and GUI/CLI adoption",
+  "implementation": {
+    "nmtCommit": "4b58e2c0c84af15ad7ad43f54e8d9dee887aa759",
+    "sharedPin": "4f881c599cc679d6ecf3862fc9b899881288ea60",
+    "inputsSha256": {
+      "src/NeversoftMultitool/Core/Formats/Audio/VagDecoder.cs": "1eab921b7bbf54ab4d2dbe1320a951a8824023588e76028340c153e51f289833",
+      "src/NeversoftMultitool/Core/Formats/Audio/SpuAdpcm.cs": "8b0aa5763b668dc00322ba7be93ca07802f399f21201be8ffe691ba423d9ed6f",
+      "src/NeversoftMultitool/Core/Formats/Audio/SpuStereoMusicStream.cs": "c4b7c7e23de676a1add0833c890d34b093c3a84523fc3d81ad3a3d38bc3d86d6",
+      "src/NeversoftMultitool/Core/Formats/Audio/KvagAudio.cs": "641a85fb9335527180790e5b1126392986f866df1d6ca340860f01bfa24bc6b7",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "de99b9dcad994fbbcea24a4c1bf336b0d303b0e25d8f194bf217eb9f3c150111",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": "9823fc845bacb55d52a9bbdd68fcfb5c086e5b3762301a58ebd120f065c10d75",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "b108e66f133f2881297a2d35305a5a73fa7d196217d5fa775436657dcae7f70b",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "4d2e4eb237e78e018dda69bdebe60dcb74ca3303fd47b59b483e35ee29ba6236",
+      "src/NeversoftMultitool/CLI/AudioCommand.cs": "25bf7a5c38c86ac95e041ac7c6fd13e8a705ce0e9515b4d740ac5e0c82c663c3",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagSourceConversionTests.cs": "40374bbe3fe671bfdb4feb8b365bdaa8711514a23fb82a62359e389207c52ddd",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagConversionTestStream.cs": "a3e118e8df3bc22da5dd6078b6ccd2b486ca79a1f583da63598dae52485ed7c5",
+      "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs": "89da25c9948cdf8a91126b1ef2af903335ca36a9b7711af5374d40002bd5f25e"
+    },
+    "gitBlobs": {
+      "src/NeversoftMultitool/Core/Formats/Audio/VagDecoder.cs": "78e12c7ec712337f005593d9a4114679dbbe2436",
+      "src/NeversoftMultitool/Core/Formats/Audio/SpuAdpcm.cs": "6da9233759512155b77a1e3c6fd75cf2d5a08dbe",
+      "src/NeversoftMultitool/Core/Formats/Audio/SpuStereoMusicStream.cs": "73e7e88607e66b4d8b5194198035352eac074b88",
+      "src/NeversoftMultitool/Core/Formats/Audio/KvagAudio.cs": "48eb87c44c9569390aa26cf16c1b9c060e24f1d6",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "d1984737494a043bc915b6f37272ed1b81ede116",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": "efbc7c693042dcb84c4047e5dae11f1fe168daf3",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "6f76d4500d128d4233387abb7a81ba493137d31d",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "8f511f0740648e802161c63975d3d8601176e67a",
+      "src/NeversoftMultitool/CLI/AudioCommand.cs": "1849bb9f95b41854826f686fcbce27d0d3e034e9",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagSourceConversionTests.cs": "a5dcf5a721f74b730dd0edbc10d85528731609f1",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagConversionTestStream.cs": "079235bc2b1a5b4d371d7b33b673ba2c57aaed1e",
+      "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs": "99aac25e8ed7a1b1fb06e491808a972725aa0e5f"
+    },
+    "inheritedIndexPreserved": true,
+    "readmeExcluded": true
+  },
+  "behavior": [
+    "Preserve VAGp/KVAG/stereo/raw precedence and malformed-header fallback",
+    "Preserve exact SPU/SSI IMA math, predictor state, first-end inclusion and independent stereo tails",
+    "Use bounded codec windows, existing source snapshots, Shared WAV/output lifecycle and protected owning publication",
+    "Ordinary physical/archive classification uses six-byte discriminators; competing mobile signatures keep complete parsing",
+    "KVAG DAT preserves exact complete extent and total 64 MiB mobile limit",
+    "GUI scanning/rows/metadata/export/audition and normal/collision-renamed CLI use source paths",
+    "Explicit prepared bytes retain precedence and extensionless admission remains unchanged"
+  ],
+  "builds": {
+    "portable-app-final": {
+      "exitCode": 0,
+      "seconds": 200.79891700000007,
+      "warnings": 311,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "portable-tests-final": {
+      "exitCode": 0,
+      "seconds": 256.5829812000011,
+      "warnings": 613,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "windows-reviewed": {
+      "exitCode": 0,
+      "seconds": 261.74416990000464,
+      "warnings": 311,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "tests": {
+      "exitCode": 0,
+      "seconds": 12.746139999995648,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    },
+    "tests-nibble-oracle": {
+      "exitCode": 0,
+      "seconds": 9.471881899997243,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "peer": true,
+        "locks": true,
+        "pin": true,
+        "submoduleClean": true
+      }
+    }
+  },
+  "tests": {
+    "affected": {
+      "tests": 168,
+      "passed": 168,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791821042818,
+      "stop": 1791821046631
+    },
+    "independentNibbleOracle": {
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791821042796,
+      "stop": 1791821043313
+    },
+    "newSyntheticCases": 34,
+    "newArchivedSourceCases": 1,
+    "archivedSource": "Zodiac THSL.dat::thps402.vag, complete PCM matches independent FFmpeg golden"
+  },
+  "cliCompatibility": {
+    "cases": [
+      {
+        "platform": "portable",
+        "artifact": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "artifactSha256": "51140558d9e2d9e96c7b97c8e33eb8422775524c41a8f01dc37fdb95e676f49b",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 10311,
+            "stdoutSha256": "7db3d0a397703dabb34c7abe1f9b3899e91b0b6dc26fb0dc36ea67f00581752a",
+            "stderrBytes": 0,
+            "all63DescriptorsPreserved": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          }
+        ]
+      },
+      {
+        "platform": "windows",
+        "artifact": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "artifactSha256": "57ee94e87ec96b48d6c1cf4a4201d937aa0f2fcdf9a7accfa0bda885c701d1eb",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 10311,
+            "stdoutSha256": "7db3d0a397703dabb34c7abe1f9b3899e91b0b6dc26fb0dc36ea67f00581752a",
+            "stderrBytes": 0,
+            "all63DescriptorsPreserved": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          }
+        ]
+      }
+    ],
+    "desktopInteraction": false,
+    "publication": false
+  },
+  "cliConversion": {
+    "artifact": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+    "artifactSha256": "51140558d9e2d9e96c7b97c8e33eb8422775524c41a8f01dc37fdb95e676f49b",
+    "syntheticInputBytes": 787378,
+    "cases": [
+      {
+        "mode": "normal",
+        "arguments": [
+          "--no-gui",
+          "audio",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-streaming-20261012\\cli-inputs\\normal",
+          "-o",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-streaming-20261012\\cli-portable-normal"
+        ],
+        "exitCode": 0,
+        "stdoutSha256": "5482e2063dccb211f49c54b9c26b5f117c3504462d602fa25c257f9ce850f261",
+        "sourceBytesUnchanged": true,
+        "sourceSha256": {
+          "vag_header.vag": "b48e5f1f3566805b924b0349395802912a68c8f4e2e52fe9b1a7b789253bdf65",
+          "raw_voice.vag": "838f197b29fcc199383a0da213ecda2da9d82581f305f1bf60aaebf56fd528ae",
+          "stereo_music.vag": "fdc87870056366a30c4193166dae4b6d5058b2ebf13d25b888f899eef4f34b60",
+          "kvag.kvag": "87dccf461deecbd1de7aeec1212e125e3d61823f4577e1ebf1f2d9cebd4f11a5"
+        },
+        "outputs": [
+          {
+            "name": "kvag.wav",
+            "bytes": 556,
+            "sha256": "34d6ee6fac925af69d2a59668b8a8e15d3f16f68ce883d21798bc69189d750a6",
+            "sampleRate": 11025,
+            "channels": 2,
+            "frames": 128,
+            "pcmSha256": "90b46f7273241e047739ab9f07b211cd58ac0997f6da7539f135ea14e4801c23",
+            "exactIndependentPcm": true
+          },
+          {
+            "name": "raw_voice.wav",
+            "bytes": 212,
+            "sha256": "c8f84cf9f4de466087d091063679c86e4d742384f3846b987423a908399bb046",
+            "sampleRate": 22050,
+            "channels": 1,
+            "frames": 84,
+            "pcmSha256": "67b6d25fc52f78b14804cef13d71a77461eb6584048f671df9e82c280acaa771",
+            "exactIndependentPcm": true
+          },
+          {
+            "name": "stereo_music.wav",
+            "bytes": 1376300,
+            "sha256": "957427ee0b84557ea526774c18a969de030a0f09d8006703c1a99acd769a33dc",
+            "sampleRate": 48000,
+            "channels": 2,
+            "frames": 344064,
+            "pcmSha256": "b40b160b2a4debd4561c478f9b03e8dd6350e56549c4f49259e21bdbd9d7eaf0",
+            "exactIndependentPcm": true
+          },
+          {
+            "name": "vag_header.wav",
+            "bytes": 380,
+            "sha256": "aa72c28df2521cbfaa671b307becb9eaef03ab0cdac5d9caa8ad222236516bf2",
+            "sampleRate": 32000,
+            "channels": 1,
+            "frames": 168,
+            "pcmSha256": "4b54ae2dbab3c11b199317b5b58168bf0dc8cf51305e4494d3ae499a8a5e2a7b",
+            "exactIndependentPcm": true
+          }
+        ]
+      },
+      {
+        "mode": "collisions",
+        "arguments": [
+          "--no-gui",
+          "audio",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-streaming-20261012\\cli-inputs\\collisions",
+          "-o",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-vag-streaming-20261012\\cli-portable-collisions"
+        ],
+        "exitCode": 0,
+        "stdoutSha256": "ba898609e37a357d708a0d3b9640914ee1476c70ea6723d46fa582fb051c3d49",
+        "sourceBytesUnchanged": true,
+        "sourceSha256": {
+          "vag_header.vag": "b48e5f1f3566805b924b0349395802912a68c8f4e2e52fe9b1a7b789253bdf65",
+          "raw_voice.vag": "838f197b29fcc199383a0da213ecda2da9d82581f305f1bf60aaebf56fd528ae",
+          "stereo_music.vag": "fdc87870056366a30c4193166dae4b6d5058b2ebf13d25b888f899eef4f34b60",
+          "kvag.kvag": "87dccf461deecbd1de7aeec1212e125e3d61823f4577e1ebf1f2d9cebd4f11a5",
+          "vag_header.wav": "17dfa643571241a1c1feb1710f559dcc9639f1a1c8da563b1c26f2069ef4b616",
+          "raw_voice.wav": "17dfa643571241a1c1feb1710f559dcc9639f1a1c8da563b1c26f2069ef4b616",
+          "stereo_music.wav": "17dfa643571241a1c1feb1710f559dcc9639f1a1c8da563b1c26f2069ef4b616",
+          "kvag.wav": "17dfa643571241a1c1feb1710f559dcc9639f1a1c8da563b1c26f2069ef4b616"
+        },
+        "outputs": [
+          {
+            "name": "kvag_c442b694.wav",
+            "bytes": 556,
+            "sha256": "34d6ee6fac925af69d2a59668b8a8e15d3f16f68ce883d21798bc69189d750a6",
+            "sampleRate": 11025,
+            "channels": 2,
+            "frames": 128,
+            "pcmSha256": "90b46f7273241e047739ab9f07b211cd58ac0997f6da7539f135ea14e4801c23",
+            "exactIndependentPcm": true
+          },
+          {
+            "name": "kvag_f771d433.wav",
+            "bytes": 50,
+            "sha256": "17dfa643571241a1c1feb1710f559dcc9639f1a1c8da563b1c26f2069ef4b616",
+            "sampleRate": 16000,
+            "channels": 1,
+            "frames": 3,
+            "pcmSha256": "0d6ce9ee5ed651a4a35f0aac46a9c8fd712b1dac3c1889f2997a548fa298c959",
+            "exactIndependentPcm": true
+          },
+          {
+            "name": "raw_voice_6500d103.wav",
+            "bytes": 50,
+            "sha256": "17dfa643571241a1c1feb1710f559dcc9639f1a1c8da563b1c26f2069ef4b616",
+            "sampleRate": 16000,
+            "channels": 1,
+            "frames": 3,
+            "pcmSha256": "0d6ce9ee5ed651a4a35f0aac46a9c8fd712b1dac3c1889f2997a548fa298c959",
+            "exactIndependentPcm": true
+          },
+          {
+            "name": "raw_voice_f5c67c25.wav",
+            "bytes": 212,
+            "sha256": "c8f84cf9f4de466087d091063679c86e4d742384f3846b987423a908399bb046",
+            "sampleRate": 22050,
+            "channels": 1,
+            "frames": 84,
+            "pcmSha256": "67b6d25fc52f78b14804cef13d71a77461eb6584048f671df9e82c280acaa771",
+            "exactIndependentPcm": true
+          },
+          {
+            "name": "stereo_music_6bfd72d9.wav",
+            "bytes": 50,
+            "sha256": "17dfa643571241a1c1feb1710f559dcc9639f1a1c8da563b1c26f2069ef4b616",
+            "sampleRate": 16000,
+            "channels": 1,
+            "frames": 3,
+            "pcmSha256": "0d6ce9ee5ed651a4a35f0aac46a9c8fd712b1dac3c1889f2997a548fa298c959",
+            "exactIndependentPcm": true
+          },
+          {
+            "name": "stereo_music_bc505cdd.wav",
+            "bytes": 1376300,
+            "sha256": "957427ee0b84557ea526774c18a969de030a0f09d8006703c1a99acd769a33dc",
+            "sampleRate": 48000,
+            "channels": 2,
+            "frames": 344064,
+            "pcmSha256": "b40b160b2a4debd4561c478f9b03e8dd6350e56549c4f49259e21bdbd9d7eaf0",
+            "exactIndependentPcm": true
+          },
+          {
+            "name": "vag_header_2ba02e7b.wav",
+            "bytes": 380,
+            "sha256": "aa72c28df2521cbfaa671b307becb9eaef03ab0cdac5d9caa8ad222236516bf2",
+            "sampleRate": 32000,
+            "channels": 1,
+            "frames": 168,
+            "pcmSha256": "4b54ae2dbab3c11b199317b5b58168bf0dc8cf51305e4494d3ae499a8a5e2a7b",
+            "exactIndependentPcm": true
+          },
+          {
+            "name": "vag_header_9e8c84af.wav",
+            "bytes": 50,
+            "sha256": "17dfa643571241a1c1feb1710f559dcc9639f1a1c8da563b1c26f2069ef4b616",
+            "sampleRate": 16000,
+            "channels": 1,
+            "frames": 3,
+            "pcmSha256": "0d6ce9ee5ed651a4a35f0aac46a9c8fd712b1dac3c1889f2997a548fa298c959",
+            "exactIndependentPcm": true
+          }
+        ]
+      }
+    ],
+    "renamedBin": {
+      "supported": false,
+      "reason": "Current audio CLI discovery selects named audio extensions and extensionless inputs; .bin is not admitted."
+    },
+    "guiInteraction": false,
+    "buildsStarted": false,
+    "publication": false
+  },
+  "historicalAttempts": {
+    "portable-app": {
+      "exitCode": 1,
+      "warnings": 307,
+      "errors": 2,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\VagDecoder.cs(217,20): error CS1503: Argument 3: cannot convert from 'System.Threading.CancellationToken' to 'string' [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\VagDecoder.cs(217,39): error CS1503: Argument 4: cannot convert from 'string' to 'System.Threading.CancellationToken' [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]"
+      ],
+      "inputsUnchanged": true
+    },
+    "portable-app-fixed": {
+      "exitCode": 0,
+      "warnings": 311,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "portable-tests": {
+      "exitCode": 0,
+      "warnings": 613,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "windows": {
+      "exitCode": 0,
+      "warnings": 311,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "windows-final": {
+      "exitCode": 0,
+      "warnings": 312,
+      "errors": 0,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\AudioConverterTab.xaml.cs(1072,19): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+      ],
+      "inputsUnchanged": true
+    }
+  },
+  "corrections": [
+    "Initial VAG writer arguments were reversed; corrected named arguments qualify final source",
+    "Earlier successful builds predate the GUI scan/row source-discriminator integration",
+    "Final Windows S3358 nested ternary was replaced by equivalent branches; windows-reviewed qualifies those bytes"
+  ],
+  "review": {
+    "runtime": "Scoped decoder review plus parent review of stereo/KVAG and frontend ownership",
+    "winui": "No actionable changed-hunk finding; source workers retain existing lease/token/publication guards",
+    "desktopInteraction": false
+  },
+  "dependencyRestore": "Exact unchanged clean Shared pin and locks; reuse the qualified locked graph, no dependency restore or upgrade",
+  "storage": {
+    "removed": [
+      {
+        "path": "cli-inputs\\normal\\vag_header.vag",
+        "bytes": 144,
+        "sha256": "b48e5f1f3566805b924b0349395802912a68c8f4e2e52fe9b1a7b789253bdf65"
+      },
+      {
+        "path": "cli-inputs\\normal\\raw_voice.vag",
+        "bytes": 87,
+        "sha256": "838f197b29fcc199383a0da213ecda2da9d82581f305f1bf60aaebf56fd528ae"
+      },
+      {
+        "path": "cli-inputs\\normal\\stereo_music.vag",
+        "bytes": 393216,
+        "sha256": "fdc87870056366a30c4193166dae4b6d5058b2ebf13d25b888f899eef4f34b60"
+      },
+      {
+        "path": "cli-inputs\\normal\\kvag.kvag",
+        "bytes": 142,
+        "sha256": "87dccf461deecbd1de7aeec1212e125e3d61823f4577e1ebf1f2d9cebd4f11a5"
+      },
+      {
+        "path": "cli-portable-normal\\kvag.wav",
+        "bytes": 556,
+        "sha256": "34d6ee6fac925af69d2a59668b8a8e15d3f16f68ce883d21798bc69189d750a6"
+      },
+      {
+        "path": "cli-portable-normal\\raw_voice.wav",
+        "bytes": 212,
+        "sha256": "c8f84cf9f4de466087d091063679c86e4d742384f3846b987423a908399bb046"
+      },
+      {
+        "path": "cli-portable-normal\\stereo_music.wav",
+        "bytes": 1376300,
+        "sha256": "957427ee0b84557ea526774c18a969de030a0f09d8006703c1a99acd769a33dc"
+      },
+      {
+        "path": "cli-portable-normal\\vag_header.wav",
+        "bytes": 380,
+        "sha256": "aa72c28df2521cbfaa671b307becb9eaef03ab0cdac5d9caa8ad222236516bf2"
+      },
+      {
+        "path": "cli-inputs\\collisions\\vag_header.vag",
+        "bytes": 144,
+        "sha256": "b48e5f1f3566805b924b0349395802912a68c8f4e2e52fe9b1a7b789253bdf65"
+      },
+      {
+        "path": "cli-inputs\\collisions\\raw_voice.vag",
+        "bytes": 87,
+        "sha256": "838f197b29fcc199383a0da213ecda2da9d82581f305f1bf60aaebf56fd528ae"
+      },
+      {
+        "path": "cli-inputs\\collisions\\stereo_music.vag",
+        "bytes": 393216,
+        "sha256": "fdc87870056366a30c4193166dae4b6d5058b2ebf13d25b888f899eef4f34b60"
+      },
+      {
+        "path": "cli-inputs\\collisions\\kvag.kvag",
+        "bytes": 142,
+        "sha256": "87dccf461deecbd1de7aeec1212e125e3d61823f4577e1ebf1f2d9cebd4f11a5"
+      },
+      {
+        "path": "cli-inputs\\collisions\\vag_header.wav",
+        "bytes": 50,
+        "sha256": "17dfa643571241a1c1feb1710f559dcc9639f1a1c8da563b1c26f2069ef4b616"
+      },
+      {
+        "path": "cli-inputs\\collisions\\raw_voice.wav",
+        "bytes": 50,
+        "sha256": "17dfa643571241a1c1feb1710f559dcc9639f1a1c8da563b1c26f2069ef4b616"
+      },
+      {
+        "path": "cli-inputs\\collisions\\stereo_music.wav",
+        "bytes": 50,
+        "sha256": "17dfa643571241a1c1feb1710f559dcc9639f1a1c8da563b1c26f2069ef4b616"
+      },
+      {
+        "path": "cli-inputs\\collisions\\kvag.wav",
+        "bytes": 50,
+        "sha256": "17dfa643571241a1c1feb1710f559dcc9639f1a1c8da563b1c26f2069ef4b616"
+      },
+      {
+        "path": "cli-portable-collisions\\kvag_c442b694.wav",
+        "bytes": 556,
+        "sha256": "34d6ee6fac925af69d2a59668b8a8e15d3f16f68ce883d21798bc69189d750a6"
+      },
+      {
+        "path": "cli-portable-collisions\\kvag_f771d433.wav",
+        "bytes": 50,
+        "sha256": "17dfa643571241a1c1feb1710f559dcc9639f1a1c8da563b1c26f2069ef4b616"
+      },
+      {
+        "path": "cli-portable-collisions\\raw_voice_6500d103.wav",
+        "bytes": 50,
+        "sha256": "17dfa643571241a1c1feb1710f559dcc9639f1a1c8da563b1c26f2069ef4b616"
+      },
+      {
+        "path": "cli-portable-collisions\\raw_voice_f5c67c25.wav",
+        "bytes": 212,
+        "sha256": "c8f84cf9f4de466087d091063679c86e4d742384f3846b987423a908399bb046"
+      },
+      {
+        "path": "cli-portable-collisions\\stereo_music_6bfd72d9.wav",
+        "bytes": 50,
+        "sha256": "17dfa643571241a1c1feb1710f559dcc9639f1a1c8da563b1c26f2069ef4b616"
+      },
+      {
+        "path": "cli-portable-collisions\\stereo_music_bc505cdd.wav",
+        "bytes": 1376300,
+        "sha256": "957427ee0b84557ea526774c18a969de030a0f09d8006703c1a99acd769a33dc"
+      },
+      {
+        "path": "cli-portable-collisions\\vag_header_2ba02e7b.wav",
+        "bytes": 380,
+        "sha256": "aa72c28df2521cbfaa671b307becb9eaef03ab0cdac5d9caa8ad222236516bf2"
+      },
+      {
+        "path": "cli-portable-collisions\\vag_header_9e8c84af.wav",
+        "bytes": 50,
+        "sha256": "17dfa643571241a1c1feb1710f559dcc9639f1a1c8da563b1c26f2069ef4b616"
+      }
+    ],
+    "removedBytes": 3542474,
+    "compressed": [
+      {
+        "path": "portable-app-final.log",
+        "originalBytes": 244560,
+        "compressedBytes": 10371,
+        "originalSha256": "daf13b7c3939dca6cc5632481827de2494817e17b0120819a7a08929ce5c1cf7",
+        "compressedSha256": "abffdae801289c5184dc3a448d1c800a1791bb7d3f66dbb0d12409b5acf3dad6",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-app-final.stderr.log",
+        "originalBytes": 0,
+        "compressedBytes": 20,
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-app-fixed.log",
+        "originalBytes": 244560,
+        "compressedBytes": 9728,
+        "originalSha256": "b3db2f44ebea7d9dc64859b10c106f649be4dba1b9874842fb656b7d703d3e8e",
+        "compressedSha256": "ea2b164e8021b67b697ae07f715c78ce284b1eee379e1e2cfe609be86134c338",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-app-fixed.stderr.log",
+        "originalBytes": 0,
+        "compressedBytes": 20,
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-app.log",
+        "originalBytes": 243402,
+        "compressedBytes": 9706,
+        "originalSha256": "ca96c11594324a7a627f98e417355d46ee93e02458448aa124234586daa0c5de",
+        "compressedSha256": "b2c9db8e05cb92e3d39d5b12be91ae0dcfcfb83fa269b954927aca9f2c72a075",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-app.stderr.log",
+        "originalBytes": 0,
+        "compressedBytes": 20,
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-tests-final.log",
+        "originalBytes": 494194,
+        "compressedBytes": 14946,
+        "originalSha256": "677badcbdb3a75030da6d4359fb2ec87e634500554c9bc499ce34076ff27951f",
+        "compressedSha256": "b6ee3e7330446f3632f2ce0aa5395f6eb6325c04ac0759310c25cfd26d0d3c63",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-tests-final.stderr.log",
+        "originalBytes": 0,
+        "compressedBytes": 20,
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-tests.log",
+        "originalBytes": 494194,
+        "compressedBytes": 14587,
+        "originalSha256": "0c5f7d6ee6e4c8fad25c29981a4ff32411dcafac511389dca0eac8dbd2cccccd",
+        "compressedSha256": "90d04e333b6a66ecd63a7cdf4da92421cd73c1729b4c2561df21add2284813d5",
+        "verifiedLossless": true
+      },
+      {
+        "path": "portable-tests.stderr.log",
+        "originalBytes": 0,
+        "compressedBytes": 20,
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "verifiedLossless": true
+      },
+      {
+        "path": "tests-nibble-oracle.log",
+        "originalBytes": 388,
+        "compressedBytes": 257,
+        "originalSha256": "2b2625fa6879bf4d3c030351f5ce156790f25aa68622d7b78632e8d60eeb0dd9",
+        "compressedSha256": "ff8fde64dec925e58ced064ae69c9d3ccbc6e381329d2a795f066340ce80e900",
+        "verifiedLossless": true
+      },
+      {
+        "path": "tests-nibble-oracle.stderr.log",
+        "originalBytes": 0,
+        "compressedBytes": 20,
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "verifiedLossless": true
+      },
+      {
+        "path": "tests.log",
+        "originalBytes": 532,
+        "compressedBytes": 312,
+        "originalSha256": "853ea988b383333b5436b1f78125a006273154d3229675f680efb9d0aa10919f",
+        "compressedSha256": "1530a12c4a3f93121f81d0add0bfd618c2972276c4d22baf900c886e769c7133",
+        "verifiedLossless": true
+      },
+      {
+        "path": "tests.stderr.log",
+        "originalBytes": 0,
+        "compressedBytes": 20,
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "verifiedLossless": true
+      },
+      {
+        "path": "windows-final.log",
+        "originalBytes": 230581,
+        "compressedBytes": 8446,
+        "originalSha256": "5c477a2ce5ffc99fb1418bbf20664fde142aeb9f0ca9b5f2d2a108ab8a572d1e",
+        "compressedSha256": "c24d26eb4efeb17e429f081967324067f3c4abf1efb51662c95d0e3c14ba6af0",
+        "verifiedLossless": true
+      },
+      {
+        "path": "windows-final.stderr.log",
+        "originalBytes": 0,
+        "compressedBytes": 20,
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "verifiedLossless": true
+      },
+      {
+        "path": "windows-reviewed.log",
+        "originalBytes": 229939,
+        "compressedBytes": 8602,
+        "originalSha256": "3212f6f0d82f866b38fca0cf8f9cb5b6b4fd7932e1a23d6ed8639f6ed4d320e4",
+        "compressedSha256": "3eb291eb5a29ef2cdd54c83ad1f9fcef8c1d2eb9663c0cb6a2544238a4249bf5",
+        "verifiedLossless": true
+      },
+      {
+        "path": "windows-reviewed.stderr.log",
+        "originalBytes": 0,
+        "compressedBytes": 20,
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "verifiedLossless": true
+      },
+      {
+        "path": "windows.log",
+        "originalBytes": 229939,
+        "compressedBytes": 8575,
+        "originalSha256": "6adf9aa747f647adcc62fbf9c0ec544afec6bc66f94b06dd641ecb503f261154",
+        "compressedSha256": "beb6fb26b8e420fbf8f0565623dc398f7679cd231ee1bee7388b465a6151275e",
+        "verifiedLossless": true
+      },
+      {
+        "path": "windows.stderr.log",
+        "originalBytes": 0,
+        "compressedBytes": 20,
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "compressedSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+        "verifiedLossless": true
+      }
+    ],
+    "allJobsTerminalBeforeCleanup": true
+  },
+  "acceptanceOpen": [
+    "Native GUI scan/playback/language/replacement/shutdown interaction",
+    "Broader game/codec revisions and corpus sweeps",
+    "Long VAG encoded extents above Array.MaxLength: source capability implemented, large-extent case not run",
+    "Competing mobile-format and byte-only backend buffering",
+    "Other consumer adoption, advanced fidelity, repository-wide quality/licensing and platform/publish gates"
+  ],
+  "allJobsTerminal": true,
+  "m1ThroughM6AndTb1ThroughTb6RemainActive": true,
+  "noGuiWslPublicationBackupsClonesOrPrivatePayloadCopies": true
+}

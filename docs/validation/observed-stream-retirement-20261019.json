@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-19T12:47:06.415599+00:00",
+  "component": "Media.IO observed-stream retirement",
+  "status": "portable component qualified; application adoption pending",
+  "headAtQualification": "5fda72526c4276c8b87294c47f3733f160ec1736",
+  "freezeSha256": "c5eeca616bbb2ffc4c02d84cd087de4c55464f9161a6846f578cef1081aae8b1",
+  "sources": {
+    "src/Slfx77.Multitool.Media/IO/SourceReadObservationStream.cs": "53f34064e4b0316b8e2fa7e52b3ecb08860f7c2e19e506470f090f2b45382847",
+    "tests/Slfx77.Multitool.Media.Tests/FingerprintSourceTestStream.cs": "b1e873baa8569dbe5eaa3130fd38e39609c5a906bb2cdc92be6ab276fe78333b",
+    "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+    "tests/Slfx77.Multitool.Media.Tests/SourceSequentialReadObservationTests.cs": "9b46fe3410a46d9c4491e13fef234a998815736b9e0ae6a1253c6833b5d92488"
+  },
+  "preimageHeadBlobSha256": {
+    "src/Slfx77.Multitool.Media/IO/SourceReadObservationStream.cs": "55440ea7496b75a7fda0dc9a6cfef798b6fa7fd55f36510435eda1dad896220c",
+    "tests/Slfx77.Multitool.Media.Tests/FingerprintSourceTestStream.cs": "c7498a4be1ee6dd13aa6c6ec20aa38e5a7bdbe400f8c8a9ce03971ab5295dc75",
+    "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs": "99d9646c73531ba13ac9270663a0aca0f8a9cdd46e57c07d19946517288fd74e",
+    "tests/Slfx77.Multitool.Media.Tests/SourceSequentialReadObservationTests.cs": "75523ebde5747da85238729f434516be3723e575076cbf9a09bcf02ad759cd8a"
+  },
+  "evidence": {
+    "TestOutput/observed-stream-retirement-20261019/qualification/qualification-freeze.json": "c5eeca616bbb2ffc4c02d84cd087de4c55464f9161a6846f578cef1081aae8b1",
+    "TestOutput/observed-stream-retirement-20261019/qualification/tests-plan.json": "5731d5bdbbbb4052e9914d6ef9648507a7ef073f1e1e25124ee3d7977bef6146",
+    "TestOutput/observed-stream-retirement-20261019/qualification/portable-build.log": "5af72a77355559a8e82563e7490adf82de385e684fc18f00753a3dfe8f1a618b",
+    "TestOutput/observed-stream-retirement-20261019/qualification/portable-build.log.json": "73108f9ae0bcd68f17851d27038f8e59d5562206da6ba67ed1b6787a730ac45f",
+    "TestOutput/observed-stream-retirement-20261019/qualification/cases.log": "1560e643aa1f109c82bca32b636ef3dfb4a434e4d4ad43179d5dc1eebfad2ee4",
+    "TestOutput/observed-stream-retirement-20261019/qualification/cases.json": "f2bec07850c44e9a8a11767f814ab99b9beb790e1887ef2e0a0f8a2272deb9aa",
+    "TestOutput/observed-stream-retirement-20261019/qualification/case-result.json": "0551feb3e14c5cdea4ae1f894fe3e1a929aee01b87a4cf6c158a19cef99152a4",
+    "TestOutput/observed-stream-retirement-20261019/qualification/source-correspondence.json": "2bf291aa12c3ce9dbcb17129649bd42cb8c3dff5332632b3c962629a1ad04dc3"
+  },
+  "build": {
+    "phase": "portable",
+    "framework": "net10.0",
+    "configuration": "Release",
+    "analysis": "Full",
+    "compiler": "isolated",
+    "nodes": 1,
+    "lockedNoRestore": true,
+    "exitCode": 0,
+    "startedUtc": "2026-10-19T12:40:33.5986828Z",
+    "finishedUtc": "2026-10-19T12:42:10.0547046Z",
+    "msbuildReportedSeconds": 92.7,
+    "warnings": 724,
+    "errors": 0
+  },
+  "tests": {
+    "tests": 66,
+    "passed": 66,
+    "failed": 0,
+    "skipped": 0,
+    "methods": 37,
+    "newLiteralCases": 12,
+    "runnerReportedSeconds": 1.749,
+    "exitCode": 0,
+    "timedOut": false,
+    "accepted": true,
+    "processAbsent": true,
+    "leaseReleased": true,
+    "executedPayloadHashes": {
+      "Slfx77.Multitool.Media.Tests.dll": "45c96b78993c7582cdc8bad24129008417cfa15daa04a1997835a675296e4724",
+      "Slfx77.Multitool.Media.Tests.pdb": "e0e4ee9fa026458e6d06f32b7b1620340d419e2afe7d3b9b4b74fa21b0d5f279",
+      "Slfx77.Multitool.Media.dll": "8a1dc69cb0938b60cc70a7ced2b54575d6f05541685518978bf03da75e4074f5",
+      "Slfx77.Multitool.Media.pdb": "dd2cee2834f93d50e8e85a2d255592959f2331f6b68e83e8648cf83e9dcc354c"
+    },
+    "coverage": "Both observer classes (53 cases) plus 13 affected borrowed-stream export fixture cases; independent transcript framing retained."
+  },
+  "sourceBinding": {
+    "portableBuildReceiptSha256": "73108f9ae0bcd68f17851d27038f8e59d5562206da6ba67ed1b6787a730ac45f",
+    "freezeSha256": "c5eeca616bbb2ffc4c02d84cd087de4c55464f9161a6846f578cef1081aae8b1",
+    "head": "5fda72526c4276c8b87294c47f3733f160ec1736",
+    "qualifiedCases": 66,
+    "sourceInventoryCount": 4,
+    "testExecutionReceiptSha256": "0551feb3e14c5cdea4ae1f894fe3e1a929aee01b87a4cf6c158a19cef99152a4",
+    "testExecutionPayloadMatched": true,
+    "sourceBindingCount": 5,
+    "bindings": {
+      "portable": {
+        "pdbSha256": "dd2cee2834f93d50e8e85a2d255592959f2331f6b68e83e8648cf83e9dcc354c",
+        "sources": {
+          "src/Slfx77.Multitool.Media/IO/SourceReadObservationStream.cs": {
+            "sha256": "53f34064e4b0316b8e2fa7e52b3ecb08860f7c2e19e506470f090f2b45382847",
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Media/IO/SourceReadObservationStream.cs"
+          }
+        },
+        "assemblySha256": "8a1dc69cb0938b60cc70a7ced2b54575d6f05541685518978bf03da75e4074f5",
+        "pdbGuid": "083e4673-a377-4f68-971b-2b5ebdc3253b",
+        "assembly": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "pdb": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.pdb"
+      },
+      "testDeployed": {
+        "pdbSha256": "dd2cee2834f93d50e8e85a2d255592959f2331f6b68e83e8648cf83e9dcc354c",
+        "sources": {
+          "src/Slfx77.Multitool.Media/IO/SourceReadObservationStream.cs": {
+            "sha256": "53f34064e4b0316b8e2fa7e52b3ecb08860f7c2e19e506470f090f2b45382847",
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Media/IO/SourceReadObservationStream.cs"
+          }
+        },
+        "assemblySha256": "8a1dc69cb0938b60cc70a7ced2b54575d6f05541685518978bf03da75e4074f5",
+        "pdbGuid": "083e4673-a377-4f68-971b-2b5ebdc3253b",
+        "assembly": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "pdb": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.pdb"
+      },
+      "tests": {
+        "pdbSha256": "e0e4ee9fa026458e6d06f32b7b1620340d419e2afe7d3b9b4b74fa21b0d5f279",
+        "sources": {
+          "tests/Slfx77.Multitool.Media.Tests/FingerprintSourceTestStream.cs": {
+            "sha256": "b1e873baa8569dbe5eaa3130fd38e39609c5a906bb2cdc92be6ab276fe78333b",
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/FingerprintSourceTestStream.cs"
+          },
+          "tests/Slfx77.Multitool.Media.Tests/SourceSequentialReadObservationTests.cs": {
+            "sha256": "9b46fe3410a46d9c4491e13fef234a998815736b9e0ae6a1253c6833b5d92488",
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/SourceSequentialReadObservationTests.cs"
+          },
+          "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs": {
+            "sha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs"
+          }
+        },
+        "assemblySha256": "45c96b78993c7582cdc8bad24129008417cfa15daa04a1997835a675296e4724",
+        "pdbGuid": "a72c6c15-7e78-4e5b-aa29-ea12ab2d8f6b",
+        "assembly": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+        "pdb": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.pdb"
+      }
+    },
+    "testDeploymentMatched": true,
+    "scope": "Only four observer cleanup runtime/test documents, five PE/PDB occurrences. Other frozen source/helpers/build/locks are hash guards; no Windows/GUI/native/application adoption or release claim."
+  },
+  "diagnostics": {
+    "wholeBuildWarnings": 724,
+    "ownedUniqueSites": 13,
+    "newSites": 8,
+    "inheritedUnchangedSites": 5,
+    "logRepeatedSummaryDeduplicated": true,
+    "lineHashDefinition": "SHA-256 of exact raw UTF-8 diagnostic source line including its existing line ending. Each exception applies only to its stated source hash and line.",
+    "suppressionOrNoWarnAdded": false,
+    "sites": [
+      {
+        "path": "src/Slfx77.Multitool.Media/IO/SourceReadObservationStream.cs",
+        "sourceSha256": "53f34064e4b0316b8e2fa7e52b3ecb08860f7c2e19e506470f090f2b45382847",
+        "line": 128,
+        "column": 13,
+        "code": "S8949",
+        "message": "Pass the 'this._cancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.",
+        "sourceLine": "RecordRead(position, buffer.AsSpan(offset, read), count);",
+        "rawLineSha256": "b6f12daa002bb91d222e09cad54212c7871474783ae384e23644840abcad48aa",
+        "addedLine": false,
+        "baselineLine": 127,
+        "disposition": "inherited unchanged diagnostic; not newly waived by this component",
+        "reason": "Unchanged synchronous Read/RecordRead site; existing diagnostic debt remains explicit."
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/IO/SourceReadObservationStream.cs",
+        "sourceSha256": "53f34064e4b0316b8e2fa7e52b3ecb08860f7c2e19e506470f090f2b45382847",
+        "line": 148,
+        "column": 13,
+        "code": "S8949",
+        "message": "Pass the 'this._cancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.",
+        "sourceLine": "RecordRead(position, buffer[..read], buffer.Length);",
+        "rawLineSha256": "26393547e970b680a8ef808ff9807c32db3b8535f999ebacb045bd5165ff2a97",
+        "addedLine": false,
+        "baselineLine": 147,
+        "disposition": "inherited unchanged diagnostic; not newly waived by this component",
+        "reason": "Unchanged synchronous Read/RecordRead site; existing diagnostic debt remains explicit."
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+        "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+        "line": 166,
+        "column": 34,
+        "code": "S6966",
+        "message": "Await ReadAsync instead.",
+        "sourceLine": "Assert.Equal(length, observer.Read(new byte[length]));",
+        "rawLineSha256": "459fc2b6955e67175ed8f11b75d31914e7f0b098fd717bed1d7c1b3182de0d55",
+        "addedLine": false,
+        "baselineLine": 166,
+        "disposition": "inherited unchanged diagnostic; not newly waived by this component",
+        "reason": "Unchanged synchronous Read/RecordRead site; existing diagnostic debt remains explicit."
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+        "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+        "line": 366,
+        "column": 13,
+        "code": "S6966",
+        "message": "Await DisposeAsync instead.",
+        "sourceLine": "observer.Dispose();",
+        "rawLineSha256": "48dc1f15ff4040f1f469febfa9a9ba7d40656d1192742d4d977a5947f6da367e",
+        "addedLine": true,
+        "method": "FailedOwnedCloseRetainsSourceAndParentAdmissionUntilRetry",
+        "disposition": "source-hashed test-only exception; retain synchronous lifecycle coverage",
+        "reason": "An explicit synchronous idempotence call follows parameterized sync/async retirement; replacing it removes coverage of the synchronous entry point."
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+        "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+        "line": 380,
+        "column": 50,
+        "code": "S6966",
+        "message": "Await DisposeAsync instead.",
+        "sourceLine": "if (source.SuccessfulDisposals == 0) source.Dispose();",
+        "rawLineSha256": "50e1ec7aba0488f74f981db21a639a72244c5da07c3c42773fbbbd3f0cffab75",
+        "addedLine": true,
+        "method": "FailedOwnedCloseRetainsSourceAndParentAdmissionUntilRetry",
+        "disposition": "source-hashed test-only exception; retain synchronous lifecycle coverage",
+        "reason": "Synchronous fallback cleanup in finally retires an unexpectedly still-held fixture source; it deliberately preserves the synchronous source-close path."
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+        "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+        "line": 405,
+        "column": 18,
+        "code": "S6966",
+        "message": "Await CancelAsync instead.",
+        "sourceLine": "else cancellation.Cancel();",
+        "rawLineSha256": "2622476c05653842e6d6e4a300b45591dd9b26deffe856ab7a604aca3e4de572",
+        "addedLine": true,
+        "method": "ParentRetirementDoesNotPreventOwnedCloseRetry",
+        "disposition": "source-hashed test-only exception; retain synchronous lifecycle coverage",
+        "reason": "The synchronous Cancel branch establishes an already-canceled parent before retry, distinct from asynchronous cancellation and disposal."
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+        "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+        "line": 414,
+        "column": 13,
+        "code": "S6966",
+        "message": "Await DisposeAsync instead.",
+        "sourceLine": "observer.Dispose();",
+        "rawLineSha256": "48dc1f15ff4040f1f469febfa9a9ba7d40656d1192742d4d977a5947f6da367e",
+        "addedLine": true,
+        "method": "ParentRetirementDoesNotPreventOwnedCloseRetry",
+        "disposition": "source-hashed test-only exception; retain synchronous lifecycle coverage",
+        "reason": "An explicit synchronous idempotence call follows crossed sync/async retry after parent retirement."
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+        "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+        "line": 430,
+        "column": 50,
+        "code": "S6966",
+        "message": "Await DisposeAsync instead.",
+        "sourceLine": "if (source.SuccessfulDisposals == 0) source.Dispose();",
+        "rawLineSha256": "50e1ec7aba0488f74f981db21a639a72244c5da07c3c42773fbbbd3f0cffab75",
+        "addedLine": true,
+        "method": "ParentRetirementDoesNotPreventOwnedCloseRetry",
+        "disposition": "source-hashed test-only exception; retain synchronous lifecycle coverage",
+        "reason": "Synchronous fallback cleanup in finally retires an unexpectedly still-held fixture source after parent-retirement tests."
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+        "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+        "line": 448,
+        "column": 13,
+        "code": "S6966",
+        "message": "Await DisposeAsync instead.",
+        "sourceLine": "observer.Dispose();",
+        "rawLineSha256": "48dc1f15ff4040f1f469febfa9a9ba7d40656d1192742d4d977a5947f6da367e",
+        "addedLine": true,
+        "method": "LeaveOpenRetainsCallerOwnershipWithoutAttemptingChildClose",
+        "disposition": "source-hashed test-only exception; retain synchronous lifecycle coverage",
+        "reason": "Synchronous observer idempotence is exercised alongside DisposeAsync while asserting that borrowed source disposal remains unattempted."
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+        "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+        "line": 463,
+        "column": 13,
+        "code": "S6966",
+        "message": "Await DisposeAsync instead.",
+        "sourceLine": "source.Dispose();",
+        "rawLineSha256": "df67fcaf6c242e1ebb6f8cdbb474d376474a5ad41201c95e47d48b0789c98ee0",
+        "addedLine": true,
+        "method": "LeaveOpenRetainsCallerOwnershipWithoutAttemptingChildClose",
+        "disposition": "source-hashed test-only exception; retain synchronous lifecycle coverage",
+        "reason": "The caller explicitly closes its borrowed fixture through the synchronous ownership path after observer checks."
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SourceReadObservationTests.cs",
+        "sourceSha256": "8c92c96f4cebecc8b6ba46d74d87fd23ec1c01f44e958e2410e43d80702e1c75",
+        "line": 564,
+        "column": 14,
+        "code": "S6966",
+        "message": "Await DisposeAsync instead.",
+        "sourceLine": "else observer.Dispose();",
+        "rawLineSha256": "a25abb8c8350fc4454ddfdf1aef0c8acbbb23d320e8541f6b55e192439123e63",
+        "addedLine": true,
+        "method": "DisposeObserverAsync",
+        "disposition": "source-hashed test-only exception; retain synchronous lifecycle coverage",
+        "reason": "The false branch is the theory-selected synchronous Dispose entry point; switching it to DisposeAsync would collapse the mixed-mode lifecycle cases."
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SourceSequentialReadObservationTests.cs",
+        "sourceSha256": "9b46fe3410a46d9c4491e13fef234a998815736b9e0ae6a1253c6833b5d92488",
+        "line": 26,
+        "column": 29,
+        "code": "S6966",
+        "message": "Await ReadAsync instead.",
+        "sourceLine": "Assert.Equal(3, observer.Read(bytes, 0, 3));",
+        "rawLineSha256": "816cfa5c5f120a11975983b52a4946d56b76a5424610182a8f142b45b9795ee2",
+        "addedLine": false,
+        "baselineLine": 26,
+        "disposition": "inherited unchanged diagnostic; not newly waived by this component",
+        "reason": "Unchanged synchronous Read/RecordRead site; existing diagnostic debt remains explicit."
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SourceSequentialReadObservationTests.cs",
+        "sourceSha256": "9b46fe3410a46d9c4491e13fef234a998815736b9e0ae6a1253c6833b5d92488",
+        "line": 106,
+        "column": 34,
+        "code": "S6966",
+        "message": "Await ReadAsync instead.",
+        "sourceLine": "Assert.Equal(length, observer.Read(new byte[length]));",
+        "rawLineSha256": "459fc2b6955e67175ed8f11b75d31914e7f0b098fd717bed1d7c1b3182de0d55",
+        "addedLine": false,
+        "baselineLine": 106,
+        "disposition": "inherited unchanged diagnostic; not newly waived by this component",
+        "reason": "Unchanged synchronous Read/RecordRead site; existing diagnostic debt remains explicit."
+      }
+    ]
+  },
+  "callableReview": {
+    "path": "docs/complexity/source-read-observation-retirement-v1.json",
+    "sha256": "96c822417dfbbec48333bf180c00fe3f0549ba5c38bd3553fffb808ac07788d0",
+    "callableCount": 30,
+    "changedByThisDocumentation": false,
+    "scope": "Existing source-scoped review only; no repository-wide M6 completion claim."
+  },
+  "limits": [
+    "Portable Media.IO ownership/fingerprint behavior only; no Core.IO similarly named stream change.",
+    "AWE compatibility adoption, selected-outfit thumbnails, GUI/native/platform acceptance and releases remain separate pending gates.",
+    "Concurrent DevTools resolver source changes are outside the qualified project graph and remain unqualified.",
+    "No build/test rerun, new suppression, source/index/HEAD/lock/pin change or application adoption performed by this documentation."
+  ]
+}

@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-16",
+  "application": "OregonTrailViewer",
+  "sourceCommit": "e6de70a8cf24be749cc716b1ce17b3992392057d",
+  "previousSourceCommit": "59b33263917d790deb8e124567e7b34728347782",
+  "sharedPin": "5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429",
+  "previousSharedPin": "b8f7a5a0f072ff29696b7bb492ec488582b8c850",
+  "status": {
+    "implementation": "committed",
+    "consumerIntegration": "own-pinned portable/Windows builds and actual test deployment passed",
+    "nativeAcceptance": "pending; Foundation GUI stopped after owner Escape",
+    "releaseReadiness": "open"
+  },
+  "changes": [
+    "Prepared MIDI hashes its entire admitted file with bounded64KiB reads, then parses a buffered borrowed cursor over the same retained read-shared handle; no complete encoded MIDI copy.",
+    "Native list rows, checkboxes and keyboard-focusable containers bind existing thumbnail metadata with live language/duration notification and stale-context cleanup.",
+    "OTV deliberately adopts qualified Shared5ee33b3c, including actual PCM seek anchoring and root-process retirement; no dependency/project/lock version change."
+  ],
+  "preserved": [
+    "16MiB inclusive MIDI admission, full-file digest including ignored tails, bank-before-MIDI syntax failure precedence, cancellation and independent synthesis cursors",
+    "Windows-first playback, lazy optional FFmpeg, explicit SF2/DLS policy, existing native clock and source-last retirement",
+    "Resource-language identity, recursive checks, independent focus, visibility-only filters, modes and scrolling",
+    "Existing CLI, output/export behavior, machine identifiers, README and all inherited untracked files; no BMT/peer paths or pins changed"
+  ],
+  "validation": {
+    "firstCandidate": {
+      "portableRecursiveFull": {
+        "warnings": 438,
+        "errors": 0
+      },
+      "windowsRecursiveFull": {
+        "warnings": 125,
+        "errors": 0
+      },
+      "affectedPassed": 56
+    },
+    "finalCandidate": {
+      "portableApplicationFull": {
+        "warnings": 5,
+        "errors": 0
+      },
+      "portableTestsFull": {
+        "warnings": 5,
+        "errors": 0
+      },
+      "windowsApplicationFull": {
+        "warnings": 20,
+        "errors": 0
+      },
+      "affectedSummary": {
+        "tests": 56,
+        "passed": 56,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792149965786,
+        "stop": 1792149966813
+      },
+      "newCases": 6,
+      "distinctCases": 56,
+      "note": "Same56cases repeated after the source-identified parser buffering correction; not112distinct. Final narrow builds reuse unchanged Shared producers already qualified by normal recursive first builds."
+    },
+    "changedFileFindings": 0,
+    "postBuildWinUIReview": "clear for changed bindings, current-source guards, retirement/recycling and live metadata; native behavior not exercised",
+    "sourceBindings": 4,
+    "matchingDeployedFiles": 16
+  },
+  "sourceFiles": {
+    "src/OregonTrailViewer/Core/Playback/MidiSynthesisInput.cs": "66d9c344fd524d9f498291f20016fb78b6004446cf4755ef1e638ace6bd1d2bb",
+    "tests/OregonTrailViewer.Tests/Core/MidiInputStreamingTests.cs": "118029c1a8e36e2372123e5d9230ba9de09941288b2f8e7b5053471a93b61741",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml": "d78bd2a0c32896902101ed8c19f105362c644336258afba5fe300792f2fe007f",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": "c42784ef94b14a44cd4e1e5f4ffe0af8a106c791132bd97134b09b492f21602f",
+    "src/OregonTrailViewer/OregonTrailViewer.csproj": "6481d470422464f94d66748bc22bab49c47bc6dc5c4a1d1f95f4ef1bc3b6e5ea",
+    "tests/OregonTrailViewer.Tests/OregonTrailViewer.Tests.csproj": "13734883f4be20119e8753bc86bbc32e7c07ac015a2b1c50fd6b1677ce5e8c83",
+    "Directory.Build.props": "eec47bf466575a5c594fcc9d629eafd675d7c6b514703c13e701dc624e244e8c",
+    "Directory.Packages.props": "65feb009e9cd40c5cdfed5d914463e101b92609e9a43c2d84844f209dc166de4",
+    "README.md": "731ea8156cc6081cd20f7c73ad6861652b03dcb1db97ba8b67a3d913621d7fb4",
+    "src/OregonTrailViewer/packages.lock.json": "977a395cd9eb34510659c0ad6ac8ae68a01b13ce3cae3ffa60fc7db3131b9566",
+    "tests/OregonTrailViewer.Tests/packages.lock.json": "bf15ef22a3ac77ba06c02f40a2f3240fbeb4554b0aabe5e51c9e02ecda829ca3"
+  },
+  "sourceCorrespondence": {
+    "sourceBindings": {
+      "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.pdb": {
+        "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/Core/MidiInputStreamingTests.cs": {
+          "sha256": "118029c1a8e36e2372123e5d9230ba9de09941288b2f8e7b5053471a93b61741",
+          "pdbDocument": "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\MidiInputStreamingTests.cs"
+        }
+      },
+      "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.pdb": {
+        "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/Core/Playback/MidiSynthesisInput.cs": {
+          "sha256": "66d9c344fd524d9f498291f20016fb78b6004446cf4755ef1e638ace6bd1d2bb",
+          "pdbDocument": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\Core\\Playback\\MidiSynthesisInput.cs"
+        }
+      },
+      "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.pdb": {
+        "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/Core/Playback/MidiSynthesisInput.cs": {
+          "sha256": "66d9c344fd524d9f498291f20016fb78b6004446cf4755ef1e638ace6bd1d2bb",
+          "pdbDocument": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\Core\\Playback\\MidiSynthesisInput.cs"
+        },
+        "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": {
+          "sha256": "c42784ef94b14a44cd4e1e5f4ffe0af8a106c791132bd97134b09b492f21602f",
+          "pdbDocument": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\App\\Pages\\BatchConverterPage.xaml.cs"
+        }
+      }
+    },
+    "deployments": [
+      {
+        "sha256": "980a28a332239ad32b5a85eadf2784c28443040275aac5f1bdf42066dcb02b97",
+        "producer": "C:/dev/Multitool/OTWINRe/shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "deployed": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0/Slfx77.Multitool.Core.dll"
+      },
+      {
+        "sha256": "980a28a332239ad32b5a85eadf2784c28443040275aac5f1bdf42066dcb02b97",
+        "producer": "C:/dev/Multitool/OTWINRe/shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "deployed": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll"
+      },
+      {
+        "sha256": "980a28a332239ad32b5a85eadf2784c28443040275aac5f1bdf42066dcb02b97",
+        "producer": "C:/dev/Multitool/OTWINRe/shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "deployed": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll"
+      },
+      {
+        "sha256": "9179734f5c378d79ed4c5f975c4b0bf5705f974e8b47f0f1d143fc664c3b7183",
+        "producer": "C:/dev/Multitool/OTWINRe/shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+        "deployed": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0/Slfx77.Multitool.Core.pdb"
+      },
+      {
+        "sha256": "9179734f5c378d79ed4c5f975c4b0bf5705f974e8b47f0f1d143fc664c3b7183",
+        "producer": "C:/dev/Multitool/OTWINRe/shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+        "deployed": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.pdb"
+      },
+      {
+        "sha256": "9179734f5c378d79ed4c5f975c4b0bf5705f974e8b47f0f1d143fc664c3b7183",
+        "producer": "C:/dev/Multitool/OTWINRe/shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+        "deployed": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.pdb"
+      },
+      {
+        "sha256": "c738e6081e89d5e36bf886b334447b01d12b9613626d7f7bf88d0b9ab7479331",
+        "producer": "C:/dev/Multitool/OTWINRe/shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "deployed": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0/Slfx77.Multitool.Media.dll"
+      },
+      {
+        "sha256": "c738e6081e89d5e36bf886b334447b01d12b9613626d7f7bf88d0b9ab7479331",
+        "producer": "C:/dev/Multitool/OTWINRe/shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "deployed": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll"
+      },
+      {
+        "sha256": "c738e6081e89d5e36bf886b334447b01d12b9613626d7f7bf88d0b9ab7479331",
+        "producer": "C:/dev/Multitool/OTWINRe/shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "deployed": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll"
+      },
+      {
+        "sha256": "b570194b0de0e1a22c974e899811c0c5ac6e25812620cd64f6713dd91af8b884",
+        "producer": "C:/dev/Multitool/OTWINRe/shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.pdb",
+        "deployed": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0/Slfx77.Multitool.Media.pdb"
+      },
+      {
+        "sha256": "b570194b0de0e1a22c974e899811c0c5ac6e25812620cd64f6713dd91af8b884",
+        "producer": "C:/dev/Multitool/OTWINRe/shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.pdb",
+        "deployed": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.pdb"
+      },
+      {
+        "sha256": "b570194b0de0e1a22c974e899811c0c5ac6e25812620cd64f6713dd91af8b884",
+        "producer": "C:/dev/Multitool/OTWINRe/shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.pdb",
+        "deployed": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.pdb"
+      },
+      {
+        "sha256": "0584329d23aa7159ae7adcf9df24fecf0286f58f1b9de2c86739be02f26c6f19",
+        "producer": "C:/dev/Multitool/OTWINRe/shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll",
+        "deployed": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll"
+      },
+      {
+        "sha256": "545e738b2c41de9e32346f7844705eb2b874ac3c61c0f9709a91a734d2820639",
+        "producer": "C:/dev/Multitool/OTWINRe/shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.pdb",
+        "deployed": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.pdb"
+      },
+      {
+        "sha256": "9b9369cdf3d8042c44b6c9b70a75092eb72039b195f3d055420310e679e0120e",
+        "producer": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll",
+        "deployed": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.dll"
+      },
+      {
+        "sha256": "9763ce5cdfe0b17d91d6107471b643ec3302f987107a2f32c32c277fbf3ac55b",
+        "producer": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.pdb",
+        "deployed": "C:/dev/Multitool/OTWINRe/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.pdb"
+      }
+    ]
+  },
+  "callableReviews": [
+    {
+      "path": "src/OregonTrailViewer/Core/Playback/MidiSynthesisInput.cs",
+      "callable": "LoadAsync",
+      "normalizedSourceSha256": "cab8621d049dc589a673de3c8e2fc5da8fdecf572e902d7d7d215d137c085cfe",
+      "fileSha256": "66d9c344fd524d9f498291f20016fb78b6004446cf4755ef1e638ace6bd1d2bb",
+      "inputVariables": "N = encoded MIDI bytes (at most16MiB); external bank B and parsed event count E",
+      "time": "O(N) hashing plus external bank/MIDI parsing and disk costs",
+      "auxiliarySpace": "Fixed hash/parser/file buffers; existing parsed MIDI/bank allocations remain external",
+      "assumptions": "Prepared MIDI stays immutable; decoder access is serialized; UI runs on owning dispatcher and native bindings are external costs.",
+      "status": "reviewed; scoped change only, not repository-wide coverage"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Playback/MidiSynthesisInput.cs",
+      "callable": "Parse",
+      "normalizedSourceSha256": "b1dca8c785790936bb63174abe4561665347393dba06156ed9818c13bd18e2de",
+      "fileSha256": "66d9c344fd524d9f498291f20016fb78b6004446cf4755ef1e638ace6bd1d2bb",
+      "inputVariables": "N = encoded MIDI bytes (at most16MiB); external bank B and parsed event count E",
+      "time": "O(N) hashing plus external bank/MIDI parsing and disk costs",
+      "auxiliarySpace": "Fixed hash/parser/file buffers; existing parsed MIDI/bank allocations remain external",
+      "assumptions": "Prepared MIDI stays immutable; decoder access is serialized; UI runs on owning dispatcher and native bindings are external costs.",
+      "status": "reviewed; scoped change only, not repository-wide coverage"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Playback/MidiSynthesisInput.cs",
+      "callable": "HashCompleteAsync",
+      "normalizedSourceSha256": "8d980d32a632764f5c1d342fa52bcad2551c03facd34da3905658749c1a4505b",
+      "fileSha256": "66d9c344fd524d9f498291f20016fb78b6004446cf4755ef1e638ace6bd1d2bb",
+      "inputVariables": "N = encoded MIDI bytes (at most16MiB); external bank B and parsed event count E",
+      "time": "O(N) hashing plus external bank/MIDI parsing and disk costs",
+      "auxiliarySpace": "Fixed hash/parser/file buffers; existing parsed MIDI/bank allocations remain external",
+      "assumptions": "Prepared MIDI stays immutable; decoder access is serialized; UI runs on owning dispatcher and native bindings are external costs.",
+      "status": "reviewed; scoped change only, not repository-wide coverage"
+    },
+    {
+      "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+      "callable": "NodeCheckBox_Loaded",
+      "normalizedSourceSha256": "295cfae35c9c0ecb5cf0fb53a8a53ee5971dbe08573d2ef523ff2befa055570f",
+      "fileSha256": "c42784ef94b14a44cd4e1e5f4ffe0af8a106c791132bd97134b09b492f21602f",
+      "inputVariables": "h = native visual ancestry; L = complete existing tile metadata length",
+      "time": "O(h+L) worst case; expected O(1) dictionary lookup; native binding/layout external",
+      "auxiliarySpace": "O(L) formatted binding strings; fixed bindings retaining existing borrowed tile",
+      "assumptions": "Prepared MIDI stays immutable; decoder access is serialized; UI runs on owning dispatcher and native bindings are external costs.",
+      "status": "reviewed; scoped change only, not repository-wide coverage"
+    },
+    {
+      "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+      "callable": "NodeMetadata_Loaded",
+      "normalizedSourceSha256": "ba5612ede0bdb5e67c21605cca727eff2ebea8ed01b4a3b59a48d865651397bc",
+      "fileSha256": "c42784ef94b14a44cd4e1e5f4ffe0af8a106c791132bd97134b09b492f21602f",
+      "inputVariables": "h = native visual ancestry; L = complete existing tile metadata length",
+      "time": "O(h+L) worst case; expected O(1) dictionary lookup; native binding/layout external",
+      "auxiliarySpace": "O(L) formatted binding strings; fixed bindings retaining existing borrowed tile",
+      "assumptions": "Prepared MIDI stays immutable; decoder access is serialized; UI runs on owning dispatcher and native bindings are external costs.",
+      "status": "reviewed; scoped change only, not repository-wide coverage"
+    },
+    {
+      "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+      "callable": "NodeMetadata_DataContextChanged",
+      "normalizedSourceSha256": "a8fab346469e3d701bff65cefb2798885523f48190653ca9a46c0660f184daca",
+      "fileSha256": "c42784ef94b14a44cd4e1e5f4ffe0af8a106c791132bd97134b09b492f21602f",
+      "inputVariables": "h = native visual ancestry; L = complete existing tile metadata length",
+      "time": "O(h+L) worst case; expected O(1) dictionary lookup; native binding/layout external",
+      "auxiliarySpace": "O(L) formatted binding strings; fixed bindings retaining existing borrowed tile",
+      "assumptions": "Prepared MIDI stays immutable; decoder access is serialized; UI runs on owning dispatcher and native bindings are external costs.",
+      "status": "reviewed; scoped change only, not repository-wide coverage"
+    },
+    {
+      "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+      "callable": "NodeMetadata_Unloaded",
+      "normalizedSourceSha256": "a58e0011a161a45f5499e24896e454de9b82751130ab7da977120fd89fd27f69",
+      "fileSha256": "c42784ef94b14a44cd4e1e5f4ffe0af8a106c791132bd97134b09b492f21602f",
+      "inputVariables": "h = native visual ancestry; L = complete existing tile metadata length",
+      "time": "O(h+L) worst case; expected O(1) dictionary lookup; native binding/layout external",
+      "auxiliarySpace": "O(L) formatted binding strings; fixed bindings retaining existing borrowed tile",
+      "assumptions": "Prepared MIDI stays immutable; decoder access is serialized; UI runs on owning dispatcher and native bindings are external costs.",
+      "status": "reviewed; scoped change only, not repository-wide coverage"
+    },
+    {
+      "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+      "callable": "UpdateNodeMetadata",
+      "normalizedSourceSha256": "f2ed9b36c73fce990cbb7d47ce4bf2c4668ccf9f10ed30c7add5d6be832e207c",
+      "fileSha256": "c42784ef94b14a44cd4e1e5f4ffe0af8a106c791132bd97134b09b492f21602f",
+      "inputVariables": "h = native visual ancestry; L = complete existing tile metadata length",
+      "time": "O(h+L) worst case; expected O(1) dictionary lookup; native binding/layout external",
+      "auxiliarySpace": "O(L) formatted binding strings; fixed bindings retaining existing borrowed tile",
+      "assumptions": "Prepared MIDI stays immutable; decoder access is serialized; UI runs on owning dispatcher and native bindings are external costs.",
+      "status": "reviewed; scoped change only, not repository-wide coverage"
+    },
+    {
+      "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+      "callable": "SetNodeMetadataBindings",
+      "normalizedSourceSha256": "173ac28e916cc72512a78c278b1d4ba05946f6c540eecad64933c3e782e42072",
+      "fileSha256": "c42784ef94b14a44cd4e1e5f4ffe0af8a106c791132bd97134b09b492f21602f",
+      "inputVariables": "h = native visual ancestry; L = complete existing tile metadata length",
+      "time": "O(h+L) worst case; expected O(1) dictionary lookup; native binding/layout external",
+      "auxiliarySpace": "O(L) formatted binding strings; fixed bindings retaining existing borrowed tile",
+      "assumptions": "Prepared MIDI stays immutable; decoder access is serialized; UI runs on owning dispatcher and native bindings are external costs.",
+      "status": "reviewed; scoped change only, not repository-wide coverage"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiInputStreamingTests.cs",
+      "callable": "UnparsedTailChangesIdentityWithoutChangingPcm",
+      "normalizedSourceSha256": "a9f8c8790d636fa73a99c28a7e325a513360bba4f5f6ccd9fe0711bd0e7e4d6c",
+      "fileSha256": "118029c1a8e36e2372123e5d9230ba9de09941288b2f8e7b5053471a93b61741",
+      "inputVariables": "N <=16MiB fixture MIDI; fixed synthetic bank and PCM prefix",
+      "time": "O(N) admission plus external parser/synthesis/file costs; small assertion helpers bounded",
+      "auxiliarySpace": "Fixed PCM prefixes and stream buffers; existing external parsed content allocations",
+      "assumptions": "Prepared MIDI stays immutable; decoder access is serialized; UI runs on owning dispatcher and native bindings are external costs.",
+      "status": "reviewed; scoped change only, not repository-wide coverage"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiInputStreamingTests.cs",
+      "callable": "EncodedLimitIsInclusiveAndCheckedBeforeBankAdmission",
+      "normalizedSourceSha256": "d5e4b326e9909192282870e60d6b0ea74530ac9da8e42cb2cb02c260aadcd4cd",
+      "fileSha256": "118029c1a8e36e2372123e5d9230ba9de09941288b2f8e7b5053471a93b61741",
+      "inputVariables": "N <=16MiB fixture MIDI; fixed synthetic bank and PCM prefix",
+      "time": "O(N) admission plus external parser/synthesis/file costs; small assertion helpers bounded",
+      "auxiliarySpace": "Fixed PCM prefixes and stream buffers; existing external parsed content allocations",
+      "assumptions": "Prepared MIDI stays immutable; decoder access is serialized; UI runs on owning dispatcher and native bindings are external costs.",
+      "status": "reviewed; scoped change only, not repository-wide coverage"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiInputStreamingTests.cs",
+      "callable": "FormatFailuresPreservePrecedenceAndReleaseInputs",
+      "normalizedSourceSha256": "db4699f38dc1a642ade9262c057368c8aba3fa69516f71b0521d01668455b071",
+      "fileSha256": "118029c1a8e36e2372123e5d9230ba9de09941288b2f8e7b5053471a93b61741",
+      "inputVariables": "N <=16MiB fixture MIDI; fixed synthetic bank and PCM prefix",
+      "time": "O(N) admission plus external parser/synthesis/file costs; small assertion helpers bounded",
+      "auxiliarySpace": "Fixed PCM prefixes and stream buffers; existing external parsed content allocations",
+      "assumptions": "Prepared MIDI stays immutable; decoder access is serialized; UI runs on owning dispatcher and native bindings are external costs.",
+      "status": "reviewed; scoped change only, not repository-wide coverage"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiInputStreamingTests.cs",
+      "callable": "CanceledAdmissionReleasesInputsAndAllowsRetry",
+      "normalizedSourceSha256": "22b0fd9bf30d8d9853a3bbfc8426f2ec565949157868392e49474ebf63d76f32",
+      "fileSha256": "118029c1a8e36e2372123e5d9230ba9de09941288b2f8e7b5053471a93b61741",
+      "inputVariables": "N <=16MiB fixture MIDI; fixed synthetic bank and PCM prefix",
+      "time": "O(N) admission plus external parser/synthesis/file costs; small assertion helpers bounded",
+      "auxiliarySpace": "Fixed PCM prefixes and stream buffers; existing external parsed content allocations",
+      "assumptions": "Prepared MIDI stays immutable; decoder access is serialized; UI runs on owning dispatcher and native bindings are external costs.",
+      "status": "reviewed; scoped change only, not repository-wide coverage"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiInputStreamingTests.cs",
+      "callable": "IdentityAsync",
+      "normalizedSourceSha256": "353132ecfc8ca22fe8c01f6ec291bb4b982507f0ba5cd9c9cf1a9213f33aeca2",
+      "fileSha256": "118029c1a8e36e2372123e5d9230ba9de09941288b2f8e7b5053471a93b61741",
+      "inputVariables": "N <=16MiB fixture MIDI; fixed synthetic bank and PCM prefix",
+      "time": "O(N) admission plus external parser/synthesis/file costs; small assertion helpers bounded",
+      "auxiliarySpace": "Fixed PCM prefixes and stream buffers; existing external parsed content allocations",
+      "assumptions": "Prepared MIDI stays immutable; decoder access is serialized; UI runs on owning dispatcher and native bindings are external costs.",
+      "status": "reviewed; scoped change only, not repository-wide coverage"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiInputStreamingTests.cs",
+      "callable": "AssertExclusiveOpen",
+      "normalizedSourceSha256": "2a8f759373ff0397cdd975a4b3e3167685c791e80cc366d6e1c519277620273c",
+      "fileSha256": "118029c1a8e36e2372123e5d9230ba9de09941288b2f8e7b5053471a93b61741",
+      "inputVariables": "N <=16MiB fixture MIDI; fixed synthetic bank and PCM prefix",
+      "time": "O(N) admission plus external parser/synthesis/file costs; small assertion helpers bounded",
+      "auxiliarySpace": "Fixed PCM prefixes and stream buffers; existing external parsed content allocations",
+      "assumptions": "Prepared MIDI stays immutable; decoder access is serialized; UI runs on owning dispatcher and native bindings are external costs.",
+      "status": "reviewed; scoped change only, not repository-wide coverage"
+    }
+  ],
+  "evidenceDirectory": "TestOutput/otv-midi-input-20261016",
+  "terminalLogCompression": {
+    "originalBytes": 404317,
+    "compressedBytes": 32346,
+    "files": [
+      {
+        "original": "portable-app-v2.log",
+        "sha256": "046800e8de31cd039b2a897916480e5ef3ac75e256fd24ca18551b6a3dbdab0e",
+        "originalBytes": 3154,
+        "compressed": "portable-app-v2.log.gz",
+        "compressedBytes": 591
+      },
+      {
+        "original": "portable-tests-v1.log",
+        "sha256": "20357ef6a88d3a030bea22d4d0534e32f9588e06250f7dd9fac80cdc11ec609a",
+        "originalBytes": 279026,
+        "compressed": "portable-tests-v1.log.gz",
+        "compressedBytes": 16595
+      },
+      {
+        "original": "portable-tests-v2.log",
+        "sha256": "e92ecf5fb35d3bd3df19e26f2776c986c8c51509229d6de68aa876ff14012005",
+        "originalBytes": 3186,
+        "compressed": "portable-tests-v2.log.gz",
+        "compressedBytes": 593
+      },
+      {
+        "original": "tests-help-v1.log",
+        "sha256": "9ab6b185bd39f310ee0d646415f74ac29a1bbb4e194fabe67625be86a0fceaa7",
+        "originalBytes": 13742,
+        "compressed": "tests-help-v1.log.gz",
+        "compressedBytes": 3442
+      },
+      {
+        "original": "tests-help-v2.log",
+        "sha256": "9ab6b185bd39f310ee0d646415f74ac29a1bbb4e194fabe67625be86a0fceaa7",
+        "originalBytes": 13742,
+        "compressed": "tests-help-v2.log.gz",
+        "compressedBytes": 3442
+      },
+      {
+        "original": "tests-v1.log",
+        "sha256": "dd618bf05c07761096c7a38d466d08ddd0d60e7cc58f096067a046d85b81729f",
+        "originalBytes": 451,
+        "compressed": "tests-v1.log.gz",
+        "compressedBytes": 318
+      },
+      {
+        "original": "tests-v2.log",
+        "sha256": "9607c639f4290b9f2e7fc9430b480e6708560537cad20814b7b93a066efc051a",
+        "originalBytes": 451,
+        "compressed": "tests-v2.log.gz",
+        "compressedBytes": 319
+      },
+      {
+        "original": "windows-app-v1.log",
+        "sha256": "314bb3d326ce56a972419641470a7557c00db14f28b9fe683acac5e86c401d15",
+        "originalBytes": 79694,
+        "compressed": "windows-app-v1.log.gz",
+        "compressedBytes": 6333
+      },
+      {
+        "original": "windows-app-v2.log",
+        "sha256": "8f2921fc7a4c198ca1b1e5b31404982b4197232f1727c4105a1e822afb8f1378",
+        "originalBytes": 10871,
+        "compressed": "windows-app-v2.log.gz",
+        "compressedBytes": 713
+      }
+    ]
+  },
+  "limits": [
+    "No allocation or I/O timing benchmark; removal of complete MIDI buffer and parser buffering are source-path observations.",
+    "Parsed bank/event representations remain full allocations. File sharing is not a portable same-length byte freeze; caller retains immutable prepared input.",
+    "Native hover/Narrator/keyboard/recycling/replacement/language and installed-codec interaction remain unverified for this source.",
+    "Whole-suite, platform publishes/Linux/macOS, full fidelity, analyzer/callable coverage, licensing and all M1-M6/TB1-TB6 acceptance remain open.",
+    "Existing ImageSharp3.1.12 and inherited dependency/analyzer warnings remain; no paid upgrade."
+  ]
+}

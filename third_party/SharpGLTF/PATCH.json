@@ -1,8 +1,8 @@
 {
-  "id": "multitool.validation.1",
+  "id": "multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1.animation-input.1",
   "upstreamCommit": "5153478a209ca2e276d8092f7166ff9d7ae4974f",
-  "patch": "patches/0001-validate-all-skin-sets.patch",
-  "patchSha256": "716926dbda5b5495ebbb1095a07c80ced9883bb3bf0e49ce7fb38da32e1014c3",
+  "patch": "patches/0004-preserve-camera-lens-validation.patch",
+  "patchSha256": "4d4b3e80267802cd5114eede1332e4d70b71ce302f4b695b2c1e91f0e4c56950",
   "files": [
     {
       "path": "src/SharpGLTF.Core/Schema2/gltf.Accessors.cs",
@@ -13,6 +13,71 @@
       "path": "src/SharpGLTF.Core/Memory/MemoryAccessor.Validation.cs",
       "upstreamSha256": "45b685515c58bbf11c4edf3986c034a2301baab8bfefa43f6133f68809a42031",
       "patchedSha256": "2b00bcae9c12947b3565d7243fe3cfbd55c2756b1879ecb525eb2236dd50c7da"
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Animations.cs",
+      "upstreamSha256": "2123ff37978705b4ee0d8c2ef48eacab37f76c559a58b7400ade5fd95f320204",
+      "patchedSha256": "c78ba01391cb848488285607018f07e50034dc9c5d3b08581398d8eed22080d6"
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.ExtensionsFactory.cs",
+      "upstreamSha256": "4ac5556e7741bb7445e5dd6af5501926c48c930395b718cec28e199accb67062",
+      "patchedSha256": "aee1f9d704ed7d28283054179e0058473ba3ba9e72741fe4f981baf86f37309b"
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.MaterialsFactory.cs",
+      "upstreamSha256": "90279b779f3a96a95a2cae3e2e91c73f3952a3c3b2b1031485606fd9009d0d86",
+      "patchedSha256": "94f629cc4988f1ef0303ec29906ad0ea78f6a3805295266fb67ff79da2019ca6"
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.MaterialChannel.cs",
+      "upstreamSha256": "2a70f0fdc005156d61c0b5d56f4a593a86889f1a223e187c8eed3fd489043e34",
+      "patchedSha256": "09d53332c79eb4d0c6d138803a1ed892aa27a63b47e8970c34b63618962a58ba"
+    },
+    {
+      "path": "src/SharpGLTF.Core/Schema2/gltf.Camera.cs",
+      "upstreamSha256": "e6aafb99008708a874dea73af651cdc00e662e9cb4e0b6f56eca6717b15d6a7b",
+      "patchedSha256": "4342620d4b2c87df4b650eea97d15cea3cf0643f020993dcc2a8658389f55fe2"
+    }
+  ],
+  "additionalPatches": [
+    {
+      "id": "multitool.rest-matrix.1",
+      "baseRepository": "Multitool.Shared",
+      "baseCommit": "afb7128b4ba858717f26236b25b2dc619f32acae",
+      "baseDescription": "Owner-extracted NodeCurveSamplers.cs; this incremental patch applies after the maintained type extraction, not directly to the upstream combined gltf.Node.cs.",
+      "patch": "patches/0005-preserve-unchanged-animation-rest-matrix.patch",
+      "patchSha256": "53c9651d6acb03e4b5f4963039659ceb3940298fba63799fbde29f2c9f24dcba",
+      "files": [
+        {
+          "path": "src/SharpGLTF.Core/Schema2/NodeCurveSamplers.cs",
+          "upstreamOriginPath": "src/SharpGLTF.Core/Schema2/gltf.Node.cs",
+          "baseGitBlobSha256": "cbc8282066e6d7e9fdf3e8b6cc1e7e019b3c4c8ceb7fb361d7d605c42e5841bb",
+          "patchedSha256": "fb5bc08e32bcbd23593630024775349353a6f59be790b21dd735b0860eeac948"
+        }
+      ]
+    },
+    {
+      "id": "multitool.animation-input.1",
+      "baseRepository": "Multitool.Shared",
+      "baseCommit": "e36007f669fd3b4bfd74da7c166aba4f4c0e9164",
+      "baseDescription": "Maintained extracted AnimationSampler.cs and ModelRoot.cs; this incremental patch applies after the owner type extraction, not directly to the upstream combined source files.",
+      "patch": "patches/0006-enable-animation-input-buffer-factory.patch",
+      "patchSha256": "fd3da9638c7f3cff8281e0a263ab82b9cb91de8b29718511a009209cb3c7f784",
+      "files": [
+        {
+          "path": "src/SharpGLTF.Core/Schema2/AnimationSampler.cs",
+          "upstreamOriginPath": "src/SharpGLTF.Core/Schema2/gltf.AnimationSampler.cs",
+          "baseGitBlobSha256": "864d9d0b25a62ea4487fa4d07b63285f2464b183426c6bdffd82020162bee51c",
+          "patchedSha256": "9a9c661dfac65bbbd0229efea36b0fceb04f25d7cc0f9f35a3de2530ec2e3b81"
+        },
+        {
+          "path": "src/SharpGLTF.Core/Schema2/ModelRoot.cs",
+          "upstreamOriginPath": "src/SharpGLTF.Core/Schema2/gltf.Accessors.cs",
+          "baseGitBlobSha256": "36931e961193e67a97e1945b1169a4c124128274189554bd73deffbc5537a659",
+          "patchedSha256": "b0bd88ff6306dd42ade4c7f94bc62cd7da7b910b9c7c48ac5d22d11b7f27b007"
+        }
+      ]
     }
   ]
 }

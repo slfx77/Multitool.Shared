@@ -138,12 +138,18 @@ public static class GraphReports
         {
             var character = value[index];
             if (XmlConvert.IsXmlChar(character))
+            {
                 result.Append(character);
+            }
             else if (char.IsHighSurrogate(character) && index + 1 < value.Length &&
                      char.IsLowSurrogate(value[index + 1]))
+            {
                 result.Append(character).Append(value[++index]);
+            }
             else
+            {
                 result.Append("\\u").Append(((int)character).ToString("X4", CultureInfo.InvariantCulture));
+            }
         }
 
         return result.ToString();

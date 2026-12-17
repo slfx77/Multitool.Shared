@@ -1,0 +1,133 @@
+{
+  "date": "2026-10-01",
+  "scope": "Reusable ordinary source bounds, native Blender candidate ownership and per-node layout foundation; not complete raw Blender conversion",
+  "source": {
+    "cacheAndTestOwnership": "04afee997720d9e7f724d77580af87d341a10c7c",
+    "layoutAndPython": "598eda383d0439a2020015c2573f210460d6ce0a",
+    "ordinarySourceExtraction": "0466449744a27d09a90ef8419f6f9d3c6a31e6a7",
+    "core": "b0c4406b8559122b33b5d0e12f3ce259b685fd6a",
+    "media": "057e9c668d0c7708e63f05a707672eeaa884ff91",
+    "blender": "b9a7e1af81207dbb4be8e08d79795ca9eba01e40"
+  },
+  "checks": {
+    "core": {
+      "passed": 45,
+      "skipped": 0,
+      "runtimeWarnings": 197,
+      "testWarnings": 314,
+      "testWarningBaseline": "Earlier complete count unavailable; no comparison claimed",
+      "durationSeconds": 1.29
+    },
+    "media": {
+      "initialPassed": 123,
+      "initialFailed": 1,
+      "total": 124,
+      "initialDurationSeconds": 135.058,
+      "repairClassPassed": 14,
+      "repairDurationSeconds": 0.68,
+      "unchangedTest": "ModelGltfHierarchyLinearComponentTests.OriginalAdmissionAndHeldFallbackRemainUnchanged",
+      "repair": "Restore empty optional output arrays before source validation can throw",
+      "combinedDistinctCasesWithPassingEvidence": 124,
+      "finalRuntimeWarnings": 201,
+      "finalTestWarnings": 254,
+      "fullSuiteRepeatedAfterRepair": false
+    },
+    "blender": {
+      "passed": 305,
+      "skipped": 0,
+      "durationSeconds": 11.934,
+      "runtimeWarnings": 103,
+      "testWarnings": 112,
+      "newTemporarySettingsDirectories": []
+    },
+    "python": {
+      "sourceCommit": "598eda383d0439a2020015c2573f210460d6ce0a",
+      "sourceSha256": "F1F5B9CA983E390620C5874A6B5B3ADC723DED9A6DC3329C8F0FA6AA11D98653",
+      "command": "python -B -m unittest discover -s . -p test_*.py",
+      "directory": "tests/Slfx77.Multitool.Media.Blender.Tests/Python",
+      "passed": 149,
+      "skipped": 1,
+      "durationSeconds": 33.622,
+      "skip": "Requires native Blender RNA storage",
+      "existingWarning": "Overflow encountered in cast in malformed-number coverage",
+      "retainedArtifacts": 0
+    }
+  },
+  "build": {
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "lockedNoRestore": true,
+    "buildProjectReferences": false,
+    "isolatedCompiler": true,
+    "minimumFreeGiB": 4,
+    "errors": 0,
+    "sourceUnchangedDuringEachCheck": true,
+    "payloads": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "662A50636DAA30F11A09400208ABE99EB946E0CC82BEA71472131514093ABC93",
+        "version": "0.1.0-preview.20260910.1+b0c4406b8559122b33b5d0e12f3ce259b685fd6a"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "9C8497FC1290DD737F9BD512323BC82BB668F88C9B1FE90024DE7456A8E5848F",
+        "version": "0.1.0-preview.20260910.1+b0c4406b8559122b33b5d0e12f3ce259b685fd6a"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "sha256": "2EF3CDF7571451E3C2F68BDC4139609E3934C41D1BC14C34DE4B02F8CC26A166",
+        "version": "0.1.0-preview.20260910.1+057e9c668d0c7708e63f05a707672eeaa884ff91"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+        "sha256": "09839A9250DD2794406DA442FCA1CCD7978AF8ED6B5F28C7E8C128E1F42362E7",
+        "version": "0.1.0-preview.20260910.1+057e9c668d0c7708e63f05a707672eeaa884ff91"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+        "sha256": "73E042D6522C41CB28AB31DC003F033A8C308D49BC71B4E4DA860797EACF334D",
+        "version": "0.1.0-preview.20260910.1+b9a7e1af81207dbb4be8e08d79795ca9eba01e40"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.Tests.dll",
+        "sha256": "0967EE44DBF8DD69E8A86BB22D4F05B99B0CA68ACC07725512D9827B96E56194",
+        "version": "0.1.0-preview.20260910.1+b9a7e1af81207dbb4be8e08d79795ca9eba01e40"
+      }
+    ]
+  },
+  "earlierAttempts": [
+    "04664497: Core and Core.Tests compiled with 200/314 warnings; test admission timed out before tests began",
+    "b0c4406b: Core 45 passed; Media 123/124 passed before the existing failure-contract test caught uncleared output arrays",
+    "057e9c66: Media repair class 14/14 and Blender 305/305 passed; new Blender analyzer findings corrected in b9a7e1af"
+  ],
+  "storage": {
+    "executionDirectory": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02",
+    "runRecordBytes": 147674.0,
+    "runRecordFileCount": 11,
+    "originalLogBytes": 1485369.0,
+    "compressedLogBytes": 79773.0,
+    "allDecodedLogHashesVerified": true,
+    "allRawLogsRemoved": true,
+    "newBackups": 0,
+    "newCheckouts": 0,
+    "payloadCopies": 0,
+    "ordinaryBuildOutputsReused": true,
+    "oldBlockedCleanupRetried": false
+  },
+  "executionRecords": [
+    "result-Core-Media-Media.Blendermixed-layout.json",
+    "result-Core-Media-Media.Blender-mixed-layout-corrected.json",
+    "result-Media-Media.Blender-media-repair-blender.json",
+    "result-Media.Blender-blender-final.json",
+    "mixed-layout-log-retention.json"
+  ],
+  "limits": [
+    "Raw Granny 2 Blender admission remains closed",
+    "Complete mixed destination hierarchy, raw rest, rigid bindings, skin/normal and whole-clip comparison still required",
+    "Saved Blender readback and deliberate AWE adoption remain open",
+    "No new GUI, render, Linux/macOS or release acceptance",
+    "Full callable review, graphs and remaining program quality gates remain open"
+  ],
+  "consumerPinsChanged": false,
+  "ownedChecksTerminal": true
+}

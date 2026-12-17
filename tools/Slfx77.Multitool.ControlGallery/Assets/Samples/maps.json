@@ -1,0 +1,174 @@
+{
+ "nv": {
+  "image": "mojave-640.png",
+  "marks": [
+   {
+    "name": "Harbor Cove",
+    "x": 0.62,
+    "y": 0.64,
+    "image": null
+   },
+   {
+    "name": "Copper Pier",
+    "x": 0.52,
+    "y": 0.64,
+    "image": null
+   },
+   {
+    "name": "Northern Landing",
+    "x": 0.84,
+    "y": 0.16,
+    "image": null
+   },
+   {
+    "name": "Quiet Ridge",
+    "x": 0.29,
+    "y": 0.32,
+    "image": null
+   },
+   {
+    "name": "Tidal Point",
+    "x": 0.34,
+    "y": 0.24,
+    "image": null
+   },
+   {
+    "name": "Amber Quarry",
+    "x": 0.1,
+    "y": 0.45,
+    "image": null
+   },
+   {
+    "name": "Lower Mill",
+    "x": 0.29,
+    "y": 0.13,
+    "image": null
+   },
+   {
+    "name": "Upper Junction",
+    "x": 0.32,
+    "y": 0.28,
+    "image": null
+   },
+   {
+    "name": "Hollow Hollow",
+    "x": 0.16,
+    "y": 0.16,
+    "image": null
+   }
+  ]
+ },
+ "ot": {
+  "image": "trail_map.png",
+  "marks": [
+   {
+    "name": "Hollow Cove",
+    "x": 0.9,
+    "y": 0.5,
+    "image": null
+   },
+   {
+    "name": "Painted Pier",
+    "x": 0.853,
+    "y": 0.44,
+    "image": null
+   },
+   {
+    "name": "Silver Landing",
+    "x": 0.806,
+    "y": 0.41,
+    "image": null
+   },
+   {
+    "name": "Rusted Ridge",
+    "x": 0.759,
+    "y": 0.52,
+    "image": null
+   },
+   {
+    "name": "Drifting Point",
+    "x": 0.712,
+    "y": 0.44,
+    "image": null
+   },
+   {
+    "name": "Granite Quarry",
+    "x": 0.665,
+    "y": 0.59,
+    "image": null
+   },
+   {
+    "name": "Winter Mill",
+    "x": 0.618,
+    "y": 0.55,
+    "image": null
+   },
+   {
+    "name": "Lantern Junction",
+    "x": 0.571,
+    "y": 0.43,
+    "image": null
+   },
+   {
+    "name": "Salt Hollow",
+    "x": 0.524,
+    "y": 0.62,
+    "image": null
+   },
+   {
+    "name": "Birch Crossing",
+    "x": 0.477,
+    "y": 0.61,
+    "image": null
+   },
+   {
+    "name": "Cinder Dunes",
+    "x": 0.43,
+    "y": 0.63,
+    "image": null
+   },
+   {
+    "name": "Stormy Station",
+    "x": 0.383,
+    "y": 0.52,
+    "image": null
+   },
+   {
+    "name": "Outer Reach",
+    "x": 0.336,
+    "y": 0.39,
+    "image": null
+   },
+   {
+    "name": "Inner Bay",
+    "x": 0.289,
+    "y": 0.59,
+    "image": null
+   },
+   {
+    "name": "Wooden Orchard",
+    "x": 0.242,
+    "y": 0.4,
+    "image": null
+   },
+   {
+    "name": "Folding Cut",
+    "x": 0.195,
+    "y": 0.62,
+    "image": null
+   },
+   {
+    "name": "Broken Weir",
+    "x": 0.148,
+    "y": 0.35,
+    "image": null
+   },
+   {
+    "name": "Polished Causeway",
+    "x": 0.101,
+    "y": 0.59,
+    "image": null
+   }
+  ]
+ }
+}

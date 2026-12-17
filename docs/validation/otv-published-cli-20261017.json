@@ -1,0 +1,209 @@
+{
+  "date": "2026-10-17",
+  "application": "OregonTrailViewer",
+  "sourceCommit": "f9fbe8597c34174f994f105d419ade73ccc3ad00",
+  "exactSharedPin": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef",
+  "scope": "Actual framework-dependent win-x64 portable net10.0 CLI publication and synthetic saved-output smoke; no GUI, Linux execution or release acceptance.",
+  "publish": {
+    "configuration": "Release",
+    "framework": "net10.0",
+    "rid": "win-x64",
+    "selfContained": false,
+    "analyzerProfile": "Full",
+    "normalProjectReferences": true,
+    "lockedNoRestore": true,
+    "isolated": true,
+    "maxNodes": 1,
+    "normalMemoryAdmission": true,
+    "execution": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-published-cli-20261017\\publish.ps1"
+      ],
+      "startedUtc": "2026-10-17T21:33:35.731935+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T21:33:47.306911+00:00",
+      "logSha256": "4f389c68abe331773fc80044c3287f8961452b4198b893231fabe2db469706a0"
+    },
+    "warningLines": 5,
+    "changedSourceDiagnostics": [],
+    "files": 57,
+    "bytes": 17331757
+  },
+  "sourceCorrespondence": {
+    "patchedReleaseSharpGLTFMatch": true,
+    "sourceCommit": "f9fbe8597c34174f994f105d419ade73ccc3ad00",
+    "sourceBindingCount": 2,
+    "binding": {
+      "sources": {
+        "src/OregonTrailViewer/Core/Browsing/ScanThumbnailProducer.cs": {
+          "sha256": "bb661687e08e3b83fdfbf8ab79cd94090e9ecf6b2a3aa1b57ddbacbfb9e90efc",
+          "pdbDocument": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/Core/Browsing/ScanThumbnailProducer.cs"
+        },
+        "src/OregonTrailViewer/CLI/ViewerCli.cs": {
+          "sha256": "04296d017e2debdf4ae703e57b8e05d0a494e3f2e9795cabe4101385a3107aa1",
+          "pdbDocument": "C:/dev/Multitool/OTWINRe/src/OregonTrailViewer/CLI/ViewerCli.cs"
+        }
+      },
+      "pdbGuid": "d22fdeef-e053-4d9b-9acb-5ef6e94034ac",
+      "pdbSha256": "191b49ffdb784ac9d8dca846f8a7e36101ba3dd11fe0b028443c530068c082f0",
+      "assemblySha256": "90476c43d09741c1ab9ab9e26c0b94c6810a2f8534d333c6c16b34a0fd94691f",
+      "pdb": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-published-cli-20261017/payload/OregonTrailViewer.pdb",
+      "assembly": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-published-cli-20261017/payload/OregonTrailViewer.dll"
+    },
+    "exactShared": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef",
+    "publishedProducerMatch": true
+  },
+  "smoke": {
+    "publishedExeSha256": "78937bab42c7136efd0243107cc0bd1e9dfc6a74ac46feb88204dc2dc8c817f2",
+    "commands": 10,
+    "allExpectedExitCodes": true,
+    "binaryKind": "framework-dependent win-x64 portable CLI, net10.0",
+    "host": "Windows; no GUI launch or Linux execution",
+    "outputChecks": [
+      "Exact original extraction SHA256 for both synthetic files",
+      "Independent PNG signature/chunk CRC/inflate/1x1 literal pixel check",
+      "Converted WAVE bytes equal authored800sample PCM input",
+      "No-overwrite1 preserves prior hashes; --force0 succeeds; mixed1 preserves one success",
+      "Inspect stable selectedId, schema1/applicable capabilities and unknownId2"
+    ],
+    "publishFiles": 57,
+    "publishBytes": 17331757
+  },
+  "commandResults": [
+    {
+      "name": "help",
+      "exitCode": 0,
+      "expectedExitCode": 0
+    },
+    {
+      "name": "capabilities",
+      "exitCode": 0,
+      "expectedExitCode": 0
+    },
+    {
+      "name": "scan",
+      "exitCode": 0,
+      "expectedExitCode": 0
+    },
+    {
+      "name": "inspect-selected",
+      "exitCode": 0,
+      "expectedExitCode": 0
+    },
+    {
+      "name": "extract",
+      "exitCode": 0,
+      "expectedExitCode": 0
+    },
+    {
+      "name": "convert",
+      "exitCode": 0,
+      "expectedExitCode": 0
+    },
+    {
+      "name": "no-overwrite",
+      "exitCode": 1,
+      "expectedExitCode": 1
+    },
+    {
+      "name": "force",
+      "exitCode": 0,
+      "expectedExitCode": 0
+    },
+    {
+      "name": "unknown-id",
+      "exitCode": 2,
+      "expectedExitCode": 2
+    },
+    {
+      "name": "partial-success",
+      "exitCode": 1,
+      "expectedExitCode": 1
+    }
+  ],
+  "syntheticOutputManifest": [
+    {
+      "path": "fixtures/pixel.bmp",
+      "bytes": 58,
+      "sha256": "0e9d803ca86c03c31e0578cc6da826e4e61e6db7c5abf97ffe94a37ebef0ebce"
+    },
+    {
+      "path": "fixtures/voice.wav",
+      "bytes": 844,
+      "sha256": "88015faa1709ee5393bbbdd83f12d27d4824c1d03c84dae8b87e7c91eae1554b"
+    },
+    {
+      "path": "extracted/pixel.bmp-9ca614eb13b805ab/original.bmp",
+      "bytes": 58,
+      "sha256": "0e9d803ca86c03c31e0578cc6da826e4e61e6db7c5abf97ffe94a37ebef0ebce"
+    },
+    {
+      "path": "extracted/voice.wav-185e76072c429f12/original.wav",
+      "bytes": 844,
+      "sha256": "88015faa1709ee5393bbbdd83f12d27d4824c1d03c84dae8b87e7c91eae1554b"
+    },
+    {
+      "path": "converted/pixel.bmp-9ca614eb13b805ab/default/images/loose/pixel.png",
+      "bytes": 91,
+      "sha256": "6482be1323d86968ea68d8f87f58436eee4a22c700d5466f51758da409e72a75"
+    },
+    {
+      "path": "converted/voice.wav-185e76072c429f12/default/audio/wave/voice.wav",
+      "bytes": 844,
+      "sha256": "88015faa1709ee5393bbbdd83f12d27d4824c1d03c84dae8b87e7c91eae1554b"
+    },
+    {
+      "path": "partial/pixel.bmp-9ca614eb13b805ab/default/images/loose/pixel.png",
+      "bytes": 91,
+      "sha256": "6482be1323d86968ea68d8f87f58436eee4a22c700d5466f51758da409e72a75"
+    },
+    {
+      "path": "partial/voice.wav-185e76072c429f12/default/audio/wave/voice.wav",
+      "bytes": 844,
+      "sha256": "88015faa1709ee5393bbbdd83f12d27d4824c1d03c84dae8b87e7c91eae1554b"
+    }
+  ],
+  "preservation": {
+    "normalizedCommittedBytesMatch": true,
+    "statusAndProtectedFilesPreserved": true,
+    "protectedHashes": 10,
+    "indexUnchanged": true,
+    "exactPinUnchanged": true,
+    "sourceSetupRepair": "Initial source setup stopped at git path Cli instead of tracked CLI. Corrected path spelling; publish/smoke/source bytes unchanged, no rerun."
+  },
+  "limits": [
+    "Windows host with installed.NET10 runtime; no clean-machine, self-contained,GUI,WindowsGUIpublish or Linux/macOS execution claim.",
+    "Synthetic single-pixel BMP and800sample PCM WAVE only; no resource-language/private-corpus/MIDI/soundbank/codec fidelity expansion.",
+    "Patched Release SharpGLTF deployment matches its actual producer; full dependency notices/ownership/platform licensing remains open.",
+    "Existing ImageSharp advisories remain pinned; public publication/release is separate."
+  ],
+  "privateEvidence": "TestOutput/otv-published-cli-20261017; manifests/scripts/command output retained, generated publish and synthetic files retired after source/smoke binding.",
+  "outputRetirement": {
+    "removedFiles": 65,
+    "removedBytes": 17335431,
+    "targets": [
+      "payload",
+      "fixtures",
+      "extracted",
+      "converted",
+      "partial"
+    ],
+    "exactManifestMatched": true,
+    "resolvedTargetsWithinOwnedPacket": true,
+    "reparsePoints": 0,
+    "recursiveDelete": false,
+    "sourceOrCorpusRemoval": false,
+    "initialCleanupRejected": "Recursive PowerShell cleanup was blocked by automatic policy review. No changes occurred. Used exact hash-checked file unlink plus empty-directory removal."
+  },
+  "closedLogRetention": {
+    "originalBytes": 2609,
+    "retainedBytes": 667,
+    "sha256": "4f389c68abe331773fc80044c3287f8961452b4198b893231fabe2db469706a0",
+    "gzipSha256": "7f3688e07a00314df86e6db69998c8533833a1b54c906908da60b3d583c0f801",
+    "fullReadbackMatched": true,
+    "allJobsTerminal": true
+  }
+}

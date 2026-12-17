@@ -29,11 +29,23 @@ public sealed class WorkflowSettingsStore
     public IReadOnlyDictionary<string, string> Load()
     {
         var values = ReadExisting();
-        if (values is not null) return values;
-        if (_readLegacy is null) return new Dictionary<string, string>(StringComparer.Ordinal);
+        if (values is not null)
+        {
+            return values;
+        }
+
+        if (_readLegacy is null)
+        {
+            return new Dictionary<string, string>(StringComparer.Ordinal);
+        }
+
         using var gate = AcquireWriteLock();
         values = ReadExisting();
-        if (values is not null) return values;
+        if (values is not null)
+        {
+            return values;
+        }
+
         values = ImportLegacy();
         Publish(values);
         return values;
@@ -53,9 +65,17 @@ public sealed class WorkflowSettingsStore
         var changed = value is null
             ? values.Remove(name)
             : !values.TryGetValue(name, out var previous) || !string.Equals(previous, value, StringComparison.Ordinal);
-        if (value is not null) values[name] = value;
+        if (value is not null)
+        {
+            values[name] = value;
+        }
+
         // Even an empty import is committed so deleting an option never resurrects its legacy value.
-        if (changed || existing is null) Publish(values);
+        if (changed || existing is null)
+        {
+            Publish(values);
+        }
+
         return changed;
     }
 
@@ -65,12 +85,14 @@ public sealed class WorkflowSettingsStore
     {
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
         if (_readLegacy is not null)
+        {
             foreach (var pair in _readLegacy())
             {
                 ArgumentException.ThrowIfNullOrWhiteSpace(pair.Key);
                 ArgumentNullException.ThrowIfNull(pair.Value);
                 values.Add(pair.Key, pair.Value);
             }
+        }
 
         return values;
     }
@@ -83,19 +105,31 @@ public sealed class WorkflowSettingsStore
         {
             using var stream = new FileStream(StoragePath, FileMode.Open, FileAccess.Read,
                 FileShare.Read | FileShare.Delete);
-            if (stream.Length > MaximumBytes) throw new JsonException("Workflow settings exceed the size limit.");
+            if (stream.Length > MaximumBytes)
+            {
+                throw new JsonException("Workflow settings exceed the size limit.");
+            }
+
             using var document = JsonDocument.Parse(stream, new JsonDocumentOptions { MaxDepth = 8 });
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("version", out var version) ||
                 version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out var number) || number != 1 ||
                 !root.TryGetProperty("values", out var items) ||
                 items.ValueKind != JsonValueKind.Object)
+            {
                 throw new JsonException("Unsupported workflow settings schema.");
+            }
+
             var result = new Dictionary<string, string>(StringComparer.Ordinal);
             foreach (var item in items.EnumerateObject())
+            {
                 if (string.IsNullOrWhiteSpace(item.Name) || item.Value.ValueKind != JsonValueKind.String ||
                     !result.TryAdd(item.Name, item.Value.GetString()!))
+                {
                     throw new JsonException("Workflow settings contain an invalid or duplicate option.");
+                }
+            }
+
             return result;
         }
         catch (FileNotFoundException)
@@ -115,6 +149,7 @@ public sealed class WorkflowSettingsStore
         Directory.CreateDirectory(Path.GetDirectoryName(StoragePath)!);
         var start = Stopwatch.GetTimestamp();
         while (true)
+        {
             try
             {
                 return new FileStream(StoragePath + ".lock", FileMode.OpenOrCreate, FileAccess.ReadWrite,
@@ -124,6 +159,7 @@ public sealed class WorkflowSettingsStore
             {
                 Thread.Sleep(20);
             }
+        }
     }
 
     /// <summary>Commits a complete JSON snapshot under the caller's write lock; failures retain the previous file.</summary>
@@ -140,19 +176,29 @@ public sealed class WorkflowSettingsStore
                 writer.WriteNumber("version", 1);
                 writer.WriteStartObject("values");
                 foreach (var pair in values.OrderBy(item => item.Key, StringComparer.Ordinal))
+                {
                     writer.WriteString(pair.Key, pair.Value);
+                }
+
                 writer.WriteEndObject();
                 writer.WriteEndObject();
                 writer.Flush();
-                if (stream.Length > MaximumBytes) throw new IOException("Workflow settings exceed the size limit.");
-                stream.Flush(flushToDisk: true);
+                if (stream.Length > MaximumBytes)
+                {
+                    throw new IOException("Workflow settings exceed the size limit.");
+                }
+
+                stream.Flush(true);
             }
 
-            File.Move(temporary, StoragePath, overwrite: true);
+            File.Move(temporary, StoragePath, true);
         }
         finally
         {
-            if (File.Exists(temporary)) File.Delete(temporary);
+            if (File.Exists(temporary))
+            {
+                File.Delete(temporary);
+            }
         }
     }
 }

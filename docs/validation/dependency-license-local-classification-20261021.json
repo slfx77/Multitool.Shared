@@ -1,0 +1,581 @@
+{
+  "schemaVersion": 1,
+  "observedUtc": "2026-10-22T01:24:03.330809+00:00",
+  "scope": "Local-text classification of the preserved 25-item non-expression queue only; historical captured versions, not a new lock/publish inventory.",
+  "sourceEvidence": [
+    {
+      "path": "docs/validation/dependency-license-declarations-20261020.json",
+      "sha256": "18598f160d6eed55353497f5d07597ce07f095ba48bda7595c970926341a8222"
+    },
+    {
+      "path": "TestOutput/dependency-license-declarations-20261020/inventory.json",
+      "sha256": "c9269a20d5eedac805811e44dea1bd443aee7a065925b1c62f9fd80595bfb590"
+    },
+    {
+      "path": "TestOutput/dependency-license-declarations-20261020/review-queue.json",
+      "sha256": "d27936fcc54abd17f9f7521c1eccbcc4cc15b49ce35922a5080b46306ce47fc8"
+    },
+    {
+      "path": "TestOutput/dependency-license-declarations-20261020/declaration-review.json",
+      "sha256": "acbe1ef872929259f9d9ecd72402baf3eafdea68e103fee2d8d96ba438b2bdd4"
+    }
+  ],
+  "method": "Read 21 exact cached license files and 25 nuspecs whose hashes match the historical capture. Classify 9 distinct texts. Reuse the sealed prior 4-item legacy review without following URLs or rescanning package payloads. No license text copied.",
+  "identifierMeaning": "MIT/BSD-3-Clause are text-supported SPDX classifications. LicenseRef names are local report labels for exact custom texts, not newly asserted standard SPDX identifiers or rewritten package declarations.",
+  "licenseTextGroups": {
+    "a6e36a00aa2163aa2468f183c9c7c8f32f024d76850a4241803a8c47c3eba737": {
+      "identifier": "MIT",
+      "identifierKind": "SPDX",
+      "title": "MIT License",
+      "lines": [
+        1,
+        3,
+        11,
+        13,
+        29
+      ],
+      "obligations": [
+        "Include the copyright and permission notice in copies or substantial portions. Retain the captured C# Synth, TinySoundFont/SFZero and MeltySynth attributions."
+      ],
+      "openQuestions": [
+        "This package text does not clear other sound banks or redistributed application payloads."
+      ],
+      "packageVersions": 1
+    },
+    "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55": {
+      "identifier": "BSD-3-Clause",
+      "identifierKind": "SPDX",
+      "title": "Microsoft copyright; three-clause BSD terms",
+      "lines": [
+        1,
+        3,
+        27
+      ],
+      "obligations": [
+        "Retain copyright, conditions and disclaimer in source; reproduce them in binary distribution documentation/materials. Do not use Microsoft/contributor names for endorsement without permission."
+      ],
+      "openQuestions": [
+        "This identifies the captured SDK license text, not separate terms or redistribution clearance for a WebView2 Runtime."
+      ],
+      "packageVersions": 2
+    },
+    "66395f8cb219087fae2bd025010bd9076b736c14f03b48f20295471c0c376814": {
+      "identifier": "LicenseRef-Microsoft-Windows-ML-Runtime-EULA",
+      "identifierKind": "local-LicenseRef",
+      "title": "MICROSOFT SOFTWARE LICENSE TERMS / Microsoft Windows ML Runtime",
+      "lines": [
+        1,
+        2,
+        8,
+        33
+      ],
+      "obligations": [
+        "Windows-only application development/testing; generative-AI guidelines and separate included-program/component terms apply.",
+        "Distributable-code permission is limited to qualifying binplaced application files; significant application functionality, protective flowdown terms, notices, endorsement restrictions and stated indemnification conditions apply. Standalone sharing is restricted; export terms apply."
+      ],
+      "openQuestions": [
+        "Execution-provider third-party licenses are incorporated by URL at line 11; those external terms were not fetched. Applicable files, feature usage, AI/privacy/arbitration references and actual redistribution eligibility remain unreviewed."
+      ],
+      "packageVersions": 1
+    },
+    "a7a5c7e7ff998558983d6aca2702117c328aeb0c6404d298cb275f5623c6fd13": {
+      "identifier": "LicenseRef-Microsoft-Windows-10-SDK-EULA-2018",
+      "identifierKind": "local-LicenseRef",
+      "title": "MICROSOFT WINDOWS SOFTWARE DEVELOPMENT KIT (SDK) FOR WINDOWS 10; EULAID:WIN10SDK.RTM.AUG_2018_en-US",
+      "lines": [
+        3,
+        40,
+        91,
+        97,
+        184,
+        279,
+        285,
+        509,
+        511,
+        649
+      ],
+      "obligations": [
+        "Microsoft-OS development/testing terms and notice/protective-term requirements apply; build-server and Utilities permissions are separately limited.",
+        "Only listed REDIST object code is eligible for distribution within developed programs, subject to significant functionality, linked-library/setup rules, protective terms, notice/trademark restrictions, platform limits and indemnification conditions.",
+        "Observe applicable feature/codec/patent terms. General benchmark disclosure requires prior written approval except the stated .NET Framework exception. Downloaded packages retain their own licenses."
+      ],
+      "openQuestions": [
+        "Captured Utilities/REDIST document locations are blank (lines 52/107); applicable lists and file eligibility were not established. Other incorporated policy/feature references and actual application feature usage remain unresolved."
+      ],
+      "packageVersions": 1
+    },
+    "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501": {
+      "identifier": "LicenseRef-Microsoft-Windows-App-SDK-EULA",
+      "identifierKind": "local-LicenseRef",
+      "title": "MICROSOFT SOFTWARE LICENSE TERMS / MICROSOFT WINDOWS APP SDK",
+      "lines": [
+        1,
+        2,
+        11,
+        15,
+        23,
+        45,
+        51,
+        59,
+        67
+      ],
+      "obligations": [
+        "Windows-only application development/testing; generative-AI guidelines and separate included-program/component terms apply.",
+        "Redistribution is limited to qualifying application-binplaced code; significant functionality, protective flowdown terms, notices, endorsement/excluded-license restrictions and stated indemnification conditions apply. Standalone sharing is restricted; export terms apply."
+      ],
+      "openQuestions": [
+        "Third-party, AI, privacy and arbitration references require separate applicability review. This captured text does not contain the ML execution-provider incorporation clause. Actual distributed files and eligibility remain unreviewed."
+      ],
+      "packageVersions": 10
+    },
+    "656aab74c15aa9f9964bcdcc993eb2755cbdb4822d5e0e3bc61d2e281897f758": {
+      "identifier": "LicenseRef-Microsoft-Windows-App-SDK-ML-EULA",
+      "identifierKind": "local-LicenseRef",
+      "title": "MICROSOFT SOFTWARE LICENSE TERMS / 1. MICROSOFT WINDOWS APP SDK / 2. WINDOWS MACHINE LEARNING (ML)",
+      "lines": [
+        1,
+        4,
+        10,
+        13,
+        17,
+        35
+      ],
+      "obligations": [
+        "Windows-only application development/testing; generative-AI guidelines and separate included-program/component terms apply.",
+        "Redistribution is limited to qualifying application-binplaced code; significant functionality, protective flowdown terms, notices, endorsement/excluded-license restrictions and stated indemnification conditions apply. Standalone sharing is restricted; export terms apply."
+      ],
+      "openQuestions": [
+        "Execution-provider third-party licenses are incorporated by URL at line 13 and were not fetched. This is a distinct captured text from both the ML Runtime and ordinary AppSDK EULAs. Actual file/feature applicability remains unreviewed."
+      ],
+      "packageVersions": 1
+    },
+    "fdb7f24db8a6838eba1477242d2457bf6db2f3682b7cb3a16824e9f2f07936c2": {
+      "identifier": "LicenseRef-Six-Labors-Split-1.0",
+      "identifierKind": "local-LicenseRef",
+      "title": "Six Labors Split License, Version 1.0, June 2022",
+      "lines": [
+        1,
+        3,
+        20,
+        43
+      ],
+      "obligations": [
+        "The captured text selects Apache-2.0 for listed qualifying uses (open/source-available software, qualifying transitive use, direct for-profit use below 1M USD annual gross revenue, or nonprofit/charity); otherwise a Six Labors commercial license is required.",
+        "Once granted, documentation must reference the granted license only."
+      ],
+      "openQuestions": [
+        "No eligibility branch is selected by this review; do not label this package unconditionally Apache-2.0. Full Apache/commercial terms and actual distributor/use eligibility require separate evidence."
+      ],
+      "packageVersions": 1
+    },
+    "b93b383060f0b26e95538455d8a92b0c9bc5bf61c3a1fd42583fc3d535330a03": {
+      "identifier": "LicenseRef-SONAR-Source-Available-1.0",
+      "identifierKind": "local-LicenseRef",
+      "title": "SONAR Source-Available License v1.0; updated November 13, 2024",
+      "lines": [
+        1,
+        2,
+        52,
+        57,
+        78,
+        129,
+        163,
+        176
+      ],
+      "obligations": [
+        "Grants are limited to Non-competitive Purpose; its definition excludes specified SonarQube competition and outside-Program AI ingestion/analysis/interaction with Program data or the Program.",
+        "If distributing the Program, make its source available under the agreement, state how to obtain it, include the agreement with source, and preserve Notices. Patent and termination conditions remain applicable."
+      ],
+      "openQuestions": [
+        "This exact text is present in all three captured versions; no MIT/LGPL classification is inferred from package age. Applicability of competitive/AI restrictions to actual development workflows and any Program distribution remains unreviewed."
+      ],
+      "packageVersions": 3
+    },
+    "d9ca846bbb028d80a87027b886dc7db63ba22dfc6a5e17c4aace03f62ab644ec": {
+      "identifier": "MIT",
+      "identifierKind": "SPDX",
+      "title": "MIT License; copyright 2024 sandrohanea",
+      "lines": [
+        1,
+        3,
+        5,
+        21
+      ],
+      "obligations": [
+        "Include the captured copyright and permission notice in copies or substantial portions."
+      ],
+      "openQuestions": [
+        "This package text does not clear separate native runtimes, model weights or application distribution contents."
+      ],
+      "packageVersions": 1
+    }
+  },
+  "packages": [
+    {
+      "package": "MeltySynth",
+      "version": "2.4.1",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/meltysynth/2.4.1/meltysynth.nuspec",
+        "nuspecSha256": "1a7cd67ba508efbfcdb8f4e859521a731f84a6b054c25c2b8331617545bef4e1",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/meltysynth/2.4.1/LICENSE.txt",
+        "licenseTextSha256": "a6e36a00aa2163aa2468f183c9c7c8f32f024d76850a4241803a8c47c3eba737"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "a6e36a00aa2163aa2468f183c9c7c8f32f024d76850a4241803a8c47c3eba737",
+      "identifiedLicense": "MIT"
+    },
+    {
+      "package": "Microsoft.Graphics.Win2D",
+      "version": "1.4.0",
+      "capturedDeclarationType": "legacy-URL",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.graphics.win2d/1.4.0/microsoft.graphics.win2d.nuspec",
+        "nuspecSha256": "cfe013f8ecd73f4e426b8f5f020d8ce2107f450a31e5faff3a0a08768ded07ca"
+      },
+      "status": "unresolved-local-terms-absent",
+      "identifiedLicense": null,
+      "priorLocalReview": "TestOutput/dependency-license-declarations-20261020/declaration-review.json",
+      "gap": "Sealed prior local review found no exact packaged license terms; legacy URL not fetched. No license inferred from metadata or mutable upstream references."
+    },
+    {
+      "package": "Microsoft.Web.WebView2",
+      "version": "1.0.3719.77",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.web.webview2/1.0.3719.77/microsoft.web.webview2.nuspec",
+        "nuspecSha256": "8664509b904eec16bf806dede9297b87649f8e8e2e391083a57cc7ed6a4f873e",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/microsoft.web.webview2/1.0.3719.77/LICENSE.txt",
+        "licenseTextSha256": "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55",
+      "identifiedLicense": "BSD-3-Clause"
+    },
+    {
+      "package": "Microsoft.Web.WebView2",
+      "version": "1.0.3967.48",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.web.webview2/1.0.3967.48/microsoft.web.webview2.nuspec",
+        "nuspecSha256": "d96cc5ef62db15c053d0d714797a4c1ed417652a1ef8698e0aad3cf69e44c932",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/microsoft.web.webview2/1.0.3967.48/LICENSE.txt",
+        "licenseTextSha256": "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "0af8f1b807512aae39c2ac1aa4d0cae65cabecb6fd554b8439a5162a0d6eca55",
+      "identifiedLicense": "BSD-3-Clause"
+    },
+    {
+      "package": "Microsoft.Windows.AI.MachineLearning",
+      "version": "2.1.74",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.windows.ai.machinelearning/2.1.74/microsoft.windows.ai.machinelearning.nuspec",
+        "nuspecSha256": "b68a2fe2d575cb8e1f703b69614eda0e23b5da8a65ce187f08a4ec797a6924db",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/microsoft.windows.ai.machinelearning/2.1.74/license.txt",
+        "licenseTextSha256": "66395f8cb219087fae2bd025010bd9076b736c14f03b48f20295471c0c376814"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "66395f8cb219087fae2bd025010bd9076b736c14f03b48f20295471c0c376814",
+      "identifiedLicense": "LicenseRef-Microsoft-Windows-ML-Runtime-EULA"
+    },
+    {
+      "package": "Microsoft.Windows.SDK.BuildTools",
+      "version": "10.0.26100.4654",
+      "capturedDeclarationType": "legacy-URL",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.windows.sdk.buildtools/10.0.26100.4654/microsoft.windows.sdk.buildtools.nuspec",
+        "nuspecSha256": "aac383f40ed26caedb6b748ae1470722380039baec34923bb37006517cada5a7"
+      },
+      "status": "unresolved-local-terms-absent",
+      "identifiedLicense": null,
+      "priorLocalReview": "TestOutput/dependency-license-declarations-20261020/declaration-review.json",
+      "gap": "Sealed prior local review found no exact packaged license terms; legacy URL not fetched. No license inferred from metadata or mutable upstream references."
+    },
+    {
+      "package": "Microsoft.Windows.SDK.BuildTools",
+      "version": "10.0.28000.2705",
+      "capturedDeclarationType": "legacy-URL",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.windows.sdk.buildtools/10.0.28000.2705/microsoft.windows.sdk.buildtools.nuspec",
+        "nuspecSha256": "7a20847822c1bb0f66003b2343d6302fbef7f5b3f05797b76157bf3f613e61b2"
+      },
+      "status": "unresolved-local-terms-absent",
+      "identifiedLicense": null,
+      "priorLocalReview": "TestOutput/dependency-license-declarations-20261020/declaration-review.json",
+      "gap": "Sealed prior local review found no exact packaged license terms; legacy URL not fetched. No license inferred from metadata or mutable upstream references."
+    },
+    {
+      "package": "Microsoft.Windows.SDK.BuildTools.MSIX",
+      "version": "1.7.251221100",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.windows.sdk.buildtools.msix/1.7.251221100/microsoft.windows.sdk.buildtools.msix.nuspec",
+        "nuspecSha256": "8450430fbd207eb0a0cd876bb3b5f553a43c2aa85c6ae79d916df1acce77e07c",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/microsoft.windows.sdk.buildtools.msix/1.7.251221100/sdk_license.txt",
+        "licenseTextSha256": "a7a5c7e7ff998558983d6aca2702117c328aeb0c6404d298cb275f5623c6fd13"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "a7a5c7e7ff998558983d6aca2702117c328aeb0c6404d298cb275f5623c6fd13",
+      "identifiedLicense": "LicenseRef-Microsoft-Windows-10-SDK-EULA-2018"
+    },
+    {
+      "package": "Microsoft.WindowsAppSDK",
+      "version": "2.4.0",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk/2.4.0/microsoft.windowsappsdk.nuspec",
+        "nuspecSha256": "b5249a100e332c9bc251271a3566ca2154206f8286af9991ffed26e855b02a13",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk/2.4.0/license.txt",
+        "licenseTextSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501",
+      "identifiedLicense": "LicenseRef-Microsoft-Windows-App-SDK-EULA"
+    },
+    {
+      "package": "Microsoft.WindowsAppSDK.AI",
+      "version": "2.4.4",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.ai/2.4.4/microsoft.windowsappsdk.ai.nuspec",
+        "nuspecSha256": "a6e512495dfe3fbd29fbe0aa8a030a8603dfc3857fc5bc9c2f25def52eee29f0",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.ai/2.4.4/license.txt",
+        "licenseTextSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501",
+      "identifiedLicense": "LicenseRef-Microsoft-Windows-App-SDK-EULA"
+    },
+    {
+      "package": "Microsoft.WindowsAppSDK.Base",
+      "version": "2.0.4",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.base/2.0.4/microsoft.windowsappsdk.base.nuspec",
+        "nuspecSha256": "7cd50be2ac8b9d3d7e376573cce153498070f825bf1c3580062880b4b63f98bc",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.base/2.0.4/license.txt",
+        "licenseTextSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501",
+      "identifiedLicense": "LicenseRef-Microsoft-Windows-App-SDK-EULA"
+    },
+    {
+      "package": "Microsoft.WindowsAppSDK.DWrite",
+      "version": "2.1.0",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.dwrite/2.1.0/microsoft.windowsappsdk.dwrite.nuspec",
+        "nuspecSha256": "ee369333210804e69b6a90a75f9d4a12dc43e8f37ac2558f33cdf1ce131add62",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.dwrite/2.1.0/license.txt",
+        "licenseTextSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501",
+      "identifiedLicense": "LicenseRef-Microsoft-Windows-App-SDK-EULA"
+    },
+    {
+      "package": "Microsoft.WindowsAppSDK.Foundation",
+      "version": "2.3.9",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.foundation/2.3.9/microsoft.windowsappsdk.foundation.nuspec",
+        "nuspecSha256": "6f94e75b3b3e077900a3fc72269ebd02d09b20f511eac238d7463d95d7a015ed",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.foundation/2.3.9/license.txt",
+        "licenseTextSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501",
+      "identifiedLicense": "LicenseRef-Microsoft-Windows-App-SDK-EULA"
+    },
+    {
+      "package": "Microsoft.WindowsAppSDK.InteractiveExperiences",
+      "version": "2.1.6",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.interactiveexperiences/2.1.6/microsoft.windowsappsdk.interactiveexperiences.nuspec",
+        "nuspecSha256": "d45db7ee5722eabb9b89cd9c9f7bfca3ec428babc30ab51c7810a75b1817dc1b",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.interactiveexperiences/2.1.6/license.txt",
+        "licenseTextSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501",
+      "identifiedLicense": "LicenseRef-Microsoft-Windows-App-SDK-EULA"
+    },
+    {
+      "package": "Microsoft.WindowsAppSDK.ML",
+      "version": "2.1.74",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.ml/2.1.74/microsoft.windowsappsdk.ml.nuspec",
+        "nuspecSha256": "99a6ef76b3b66c433c351b8aa98f028a757a6fa26ff24f36f0d47b4719de8f4c",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.ml/2.1.74/license.txt",
+        "licenseTextSha256": "656aab74c15aa9f9964bcdcc993eb2755cbdb4822d5e0e3bc61d2e281897f758"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "656aab74c15aa9f9964bcdcc993eb2755cbdb4822d5e0e3bc61d2e281897f758",
+      "identifiedLicense": "LicenseRef-Microsoft-Windows-App-SDK-ML-EULA"
+    },
+    {
+      "package": "Microsoft.WindowsAppSDK.Runtime",
+      "version": "2.4.0",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.runtime/2.4.0/microsoft.windowsappsdk.runtime.nuspec",
+        "nuspecSha256": "406c27c8651b854e0742ddf7c6c8c4d836414fc28aec13664194a22678bfa0b5",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.runtime/2.4.0/license.txt",
+        "licenseTextSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501",
+      "identifiedLicense": "LicenseRef-Microsoft-Windows-App-SDK-EULA"
+    },
+    {
+      "package": "Microsoft.WindowsAppSDK.Search",
+      "version": "2.4.4",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.search/2.4.4/microsoft.windowsappsdk.search.nuspec",
+        "nuspecSha256": "34baee6e79ce587c39dead33f7e3480019e4190ffcf2375b2cf1cc33c89cd487",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.search/2.4.4/license.txt",
+        "licenseTextSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501",
+      "identifiedLicense": "LicenseRef-Microsoft-Windows-App-SDK-EULA"
+    },
+    {
+      "package": "Microsoft.WindowsAppSDK.Widgets",
+      "version": "2.0.5",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.widgets/2.0.5/microsoft.windowsappsdk.widgets.nuspec",
+        "nuspecSha256": "c5aeb6cad1f91a8e025944ceee3f4ac1ca306e432b3afae23a7fbac70b07dea7",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.widgets/2.0.5/license.txt",
+        "licenseTextSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501",
+      "identifiedLicense": "LicenseRef-Microsoft-Windows-App-SDK-EULA"
+    },
+    {
+      "package": "Microsoft.WindowsAppSDK.WinUI",
+      "version": "2.3.6",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.winui/2.3.6/microsoft.windowsappsdk.winui.nuspec",
+        "nuspecSha256": "bbc9fc937a148ea02f3ec75f0aff099fa761c6bbac405f4ee709d44b0851e571",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/microsoft.windowsappsdk.winui/2.3.6/license.txt",
+        "licenseTextSha256": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "5b11e6347756e40fe0274bc08c97f89201b94f0d50181a09a00f1f4740840501",
+      "identifiedLicense": "LicenseRef-Microsoft-Windows-App-SDK-EULA"
+    },
+    {
+      "package": "Pfim",
+      "version": "0.11.2",
+      "capturedDeclarationType": "legacy-URL",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/pfim/0.11.2/pfim.nuspec",
+        "nuspecSha256": "af0a68ca3aa5bc036167e0187666c0c9689606cdafe9a9ae98fcf9f16193710f"
+      },
+      "status": "unresolved-local-terms-absent",
+      "identifiedLicense": null,
+      "priorLocalReview": "TestOutput/dependency-license-declarations-20261020/declaration-review.json",
+      "gap": "Sealed prior local review found no exact packaged license terms; legacy URL not fetched. No license inferred from metadata or mutable upstream references."
+    },
+    {
+      "package": "SixLabors.ImageSharp",
+      "version": "3.1.12",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/sixlabors.imagesharp/3.1.12/sixlabors.imagesharp.nuspec",
+        "nuspecSha256": "5e5dcdc1f0449e5ffdffa75fdfbc298e045d0f54da9c987a915f700aa8507717",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/sixlabors.imagesharp/3.1.12/LICENSE",
+        "licenseTextSha256": "fdb7f24db8a6838eba1477242d2457bf6db2f3682b7cb3a16824e9f2f07936c2"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "fdb7f24db8a6838eba1477242d2457bf6db2f3682b7cb3a16824e9f2f07936c2",
+      "identifiedLicense": "LicenseRef-Six-Labors-Split-1.0"
+    },
+    {
+      "package": "SonarAnalyzer.CSharp",
+      "version": "10.33.0.1635",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/sonaranalyzer.csharp/10.33.0.1635/sonaranalyzer.csharp.nuspec",
+        "nuspecSha256": "8edd82e94e917a0354dfd13d4236e29d16b463db2ba9f0fc219a7daa641836f1",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/sonaranalyzer.csharp/10.33.0.1635/licenses/LICENSE.txt",
+        "licenseTextSha256": "b93b383060f0b26e95538455d8a92b0c9bc5bf61c3a1fd42583fc3d535330a03"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "b93b383060f0b26e95538455d8a92b0c9bc5bf61c3a1fd42583fc3d535330a03",
+      "identifiedLicense": "LicenseRef-SONAR-Source-Available-1.0"
+    },
+    {
+      "package": "SonarAnalyzer.CSharp",
+      "version": "10.35.0.4138",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/sonaranalyzer.csharp/10.35.0.4138/sonaranalyzer.csharp.nuspec",
+        "nuspecSha256": "45f3a570b1a03034992a83a520120b6e8afcdf541b281001dc6d2d7629f6477d",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/sonaranalyzer.csharp/10.35.0.4138/licenses/LICENSE.txt",
+        "licenseTextSha256": "b93b383060f0b26e95538455d8a92b0c9bc5bf61c3a1fd42583fc3d535330a03"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "b93b383060f0b26e95538455d8a92b0c9bc5bf61c3a1fd42583fc3d535330a03",
+      "identifiedLicense": "LicenseRef-SONAR-Source-Available-1.0"
+    },
+    {
+      "package": "SonarAnalyzer.CSharp",
+      "version": "10.4.0.108396",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/sonaranalyzer.csharp/10.4.0.108396/sonaranalyzer.csharp.nuspec",
+        "nuspecSha256": "87928c642230aad30020e9c4a61c94b8144a68ce3d3f01bbd8551fa039fd909a",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/sonaranalyzer.csharp/10.4.0.108396/LICENSE.txt",
+        "licenseTextSha256": "b93b383060f0b26e95538455d8a92b0c9bc5bf61c3a1fd42583fc3d535330a03"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "b93b383060f0b26e95538455d8a92b0c9bc5bf61c3a1fd42583fc3d535330a03",
+      "identifiedLicense": "LicenseRef-SONAR-Source-Available-1.0"
+    },
+    {
+      "package": "Whisper.net",
+      "version": "1.9.0",
+      "capturedDeclarationType": "file",
+      "evidence": {
+        "nuspecPath": "C:/Users/mmc99/.nuget/packages/whisper.net/1.9.0/whisper.net.nuspec",
+        "nuspecSha256": "d5a1280f15638cb558a0f4692c5b1b9441e24e467b644f561ec1412ce1d1175a",
+        "licenseTextPath": "C:/Users/mmc99/.nuget/packages/whisper.net/1.9.0/LICENSE",
+        "licenseTextSha256": "d9ca846bbb028d80a87027b886dc7db63ba22dfc6a5e17c4aace03f62ab644ec"
+      },
+      "status": "local-text-classified",
+      "licenseTextGroup": "d9ca846bbb028d80a87027b886dc7db63ba22dfc6a5e17c4aace03f62ab644ec",
+      "identifiedLicense": "MIT"
+    }
+  ],
+  "summary": {
+    "queueDeclarations": 25,
+    "licenseFileDeclarationsClassified": 21,
+    "distinctLicenseTexts": 9,
+    "packageVersionsWithStandardSpdxClassification": 4,
+    "packageVersionsWithCustomOrConditionalTerms": 17,
+    "legacyUrlDeclarationsUnresolved": 4,
+    "all25NuspecHashesMatchCapture": true,
+    "all21LicenseFileHashesMatchCapture": true,
+    "sourceOwnershipOrDistributionClearances": 0
+  },
+  "limitations": [
+    "Package terms do not establish authored-source ownership, relicensing authority, artifact inclusion, compatibility or whole-distribution clearance.",
+    "Custom/conditional terms still require applicable-file, feature, recipient and use-condition review; embedded notices and external incorporated terms are not cleared.",
+    "The original 104-version/49-lock receipt and queue remain unchanged; no current lock refresh or consumer-pin audit is claimed."
+  ],
+  "networkAccessed": false,
+  "sdkTestsNativeOrGuiRun": false,
+  "sourcePackagesPinsOrNoticesChanged": false,
+  "historicalCapturePreserved": true
+}

@@ -1,0 +1,79 @@
+{
+  "manifestSha256": "8482f1f99e5d77e9e03c01725cc765b60b02fd43dbbad21b8a6739f826e549a4",
+  "sourceReview": "Root and independent review passed; focused execution passed.",
+  "observedFailure": {
+    "path": "BethesdaMultitool/TestOutput/fo4-glb-normal-r1/glb/khronos.stdout.log",
+    "warnings": 42,
+    "code": "KHR_MATERIALS_EMISSIVE_STRENGTH_ZERO_FACTOR",
+    "originalGlb": "43 materials, no animations; 42 black factor/strength0; material19 black/default1",
+    "infos": "UNUSED_MESH_TANGENT and UNUSED_OBJECT TEXCOORD_0 for mesh19 remain informational"
+  },
+  "callables": [
+    {
+      "name": "ModelGltfInactiveEmission.Find",
+      "cost": "O(fidelity rows + selected materials), O(exact field rows + selected entries) metadata; no image/mesh payload copy",
+      "invariants": "Skip any original animation clips or prepared property channels. Exact source/output black factor and matching scalar required. Only exact material.fields-retained without bounds eligible; other lowering losses preserved."
+    },
+    {
+      "name": "ResolveFidelity",
+      "cost": "Existing bounded ModelGltfFidelityResolution copies same fixed feature set; no extra identities/count. Strings contain invariant round-trip original scalar. Existing 4MiB carrier and 65536-row limits unchanged.",
+      "invariants": "Replaces ordinary-fields Exact with Converted so scalar transport claim does not contradict reset. Original source index retained; rest ordinary factors/sampling unaffected."
+    },
+    {
+      "name": "Apply",
+      "cost": "O(eligible materials), no source ownership or decoding",
+      "invariants": "Recheck actual encoded black RGB/alpha1 and exact scalar. Existing SharpGLTF EmissiveStrength setter removes extension at default1; WriteContext refreshes extensionsUsed. Source, textures, material extras and raw builder untouched."
+    },
+    {
+      "name": "ModelGlbWriter.WriteCoreAsync/ResolvePlan",
+      "cost": "One bounded helper pass each; prepared fidelity labeling unchanged",
+      "invariants": "Same resolved report in both paths; unverified diagnostic detection compares correct prepared report; application before carrier metadata and atomic publication."
+    }
+  ],
+  "qualification": {
+    "newCases": 8,
+    "existingClass": "ModelExtendedPropertyExportTests",
+    "rawRegressionClass": "SceneEmissiveStrengthTests",
+    "tests": "Five saved static cases cover zero/nondefault/default strengths, texture retention and nonblack control; three saved animation cases preserve color/strength/unrelated-material clips and sampled curves. Source untouched, same fidelity feature count, no contradictory Exact claim.",
+    "firstRun": "Root reports build passed: 31.91 seconds, six existing warnings, zero errors; 59 cases executed, 58 passed. One new MaterialBaseColor fixture had incorrect four-component source curve.",
+    "fixtureCorrection": "MaterialBaseColor carries three RGB components; packed glTF baseColorFactor remains four components with unchanged Rest.W = 0.625. Only the staged test was corrected.",
+    "targetedRerun": "Corrected test-only build22.88s,6existing dependency warnings,0errors; three selected theory cases passed,0failures/skips. Prior58passes retained:59unique cases accepted, not61.",
+    "actualChurch": {
+      "status": "SavedAndChecked; strict Khronos validation passed",
+      "sharedCommit": "715bdc576c40f90524617fbcca4f513972b9a001",
+      "imageBudgetBytes": 536870912,
+      "outputSha256": "1b4a491f8b9c827ce186b3f7d96536671bbcc8c5578d6b32c39fcab8e7530d85",
+      "validator": "Khronos glTF Validator 2.0.0-dev.3.10",
+      "issues": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 2,
+        "hints": 0
+      },
+      "preservation": "All 32646908 BIN bytes and 18 images unchanged; 43 meshes preserved; material19 color/alpha unchanged. Exactly42 inactive strength extensions and42 ordinary-fields rows converted, original scalars retained as metadata. All856 other rows including327 loss rows unchanged.",
+      "evidence": [
+        {
+          "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\fo4-glb-final-715bdc57\\glb\\result.json",
+          "sha256": "683a4268948fbb7a58b670a13fa7748cbfeff35b6b9b3087d02967242954353f"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\fo4-glb-final-715bdc57\\glb\\independent-saved-glb-comparison.json",
+          "sha256": "6e04bfc353cf3ddb0a342ef36e74a23077a941b4a97d9bd3c8a13563033621a1"
+        }
+      ],
+      "limits": "No native/game visual, animated, raw-builder or whole-material acceptance. Independent Blender evidence remains separate."
+    }
+  },
+  "limits": [
+    "No generic raw-builder scalar round-trip change.",
+    "All animated documents conservatively excluded; validator warnings for those may remain.",
+    "Only inactive scalar represented as exact source text metadata, not ordinary glTF scalar round-trip.",
+    "No claim of game rendered fidelity or full strict qualification."
+  ],
+  "integration": {
+    "path": "src/Slfx77.Multitool.Media/Models/ModelGlbWriter.cs",
+    "baseSha256": "7d3d1375954649e8e5bc052236edae17b9e3f836b7c4f28fafee50bbcc1d0674",
+    "stagedSha256": "afb41c6b369b8e3a4cb33dca10717871914f1993a37d2de0bc399fd3b3bfb9e5",
+    "note": "Minimal semantic overlay preserves inherited canonical changes. Do not replace canonical writer with clean staged payload."
+  }
+}

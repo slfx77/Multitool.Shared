@@ -1,0 +1,302 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "baseCommit": "37affd94a1f4c2c533fb7865b13dff5a52f70c41",
+  "status": "component-static-and-quadratic-consumer-passed-sparse-outstanding",
+  "change": "Compute optional native/written motion only after a completed raw four-slot position rejects its original allowance and no reached rigid/ordinary position or normal already rejects it. Charge fresh geometry and retain exact source ranges. Attach bounded chord/Taylor runtime images to the original palette before influence preparation; rerun unchanged source and destination normal arithmetic after original admission, intersect without changing position references, thresholds or output transforms.",
+  "source": [
+    {
+      "sha256": "273efafa5ac4dd75110a650d6ea98ae0008e4f6acaad1f746c33dc5cbc01f570",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneMotionRuntimeImages.cs"
+    },
+    {
+      "sha256": "ff1cd25ef631907bea6d671c5081f983d9bae331b2d9da20b316e162cb569214",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2MotionComparison.cs"
+    },
+    {
+      "sha256": "60192de4b89c890763f883cd2e443183719fd557e5c8e2d9b6bde13e3409d3e5",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinMotion.cs"
+    },
+    {
+      "sha256": "150f50f2ddf171f2ca06358c625ed2fea623905835339701b2de7800883254f1",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionPalette.cs"
+    },
+    {
+      "sha256": "05d6aa815003f4c5468458f4ee1fa782f42adc68172de3645d4f67e5ecb048fe",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinInfluencePreparation.cs"
+    },
+    {
+      "sha256": "4649976704fb262705721a0db8f9e6b79339d36aa34c6dd92c005d3c3e84cc67",
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs"
+    },
+    {
+      "sha256": "bc1c2d063569fbfb81b3ef7d190f4be57cc2d37ad10d4a97c31023684fcbce1c",
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs"
+    },
+    {
+      "sha256": "c354ba0615d6138adfe0b09b1f0d0a471f79e762053a48c51588c8c2d77eac7d",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2RuntimePaletteImagesTests.cs"
+    },
+    {
+      "sha256": "721881ba02a8892a23dd131c12b58cef719347893bc7b90201088590347bbc2c",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2MotionPreparationTests.cs"
+    }
+  ],
+  "checks": {
+    "mediaInitial": {
+      "buildErrors": 0,
+      "buildWarnings": 657,
+      "runnerSeconds": 10.405,
+      "failed": 0,
+      "note": "Before metadata-only change requiring explicit fifth token argument on new overload, avoiding ambiguity with original four-argument default calls.",
+      "passed": 40,
+      "skipped": 0
+    },
+    "core": {
+      "log": "TestOutput/native-motion-images-20261005/core-build1.log",
+      "runnerSeconds": 4.444,
+      "buildWarnings": 717,
+      "failed": 0,
+      "profile": "Full",
+      "passed": 143,
+      "buildErrors": 0,
+      "skipped": 0
+    },
+    "mediaFinal": {
+      "profile": "Full",
+      "passed": 40,
+      "buildErrors": 0,
+      "failed": 0,
+      "note": "Final metadata-matching incremental build reuses runtime assemblies; lower warning count is not a remediation trend.",
+      "runnerSeconds": 12.472,
+      "buildWarnings": 254,
+      "skipped": 0
+    }
+  },
+  "retainedFailures": [
+    "media-build1: CS0136 nested result local; outer local renamed motion. Two S1244 findings corrected with strict interval-narrowing comparisons.",
+    "Before Core test build: fixture invalid-slot exception expectation and scale-row shared-knot contract corrected.",
+    "Predecessor37affd94 actual AWE sparse120 timeout and quadratic source-work failure remain in the companion motion-comparison/adoption receipts."
+  ],
+  "scope": {
+    "consumer": "AWE edd2267 adopts exact1e2cd790; Full portable build563/0, nine static passes and unchanged quadratic pass82.138s. Sparse120 still aborts.",
+    "geometryRetry": "Separately charged; original range owner reused; no source resampling or tolerance change",
+    "gui": "not exercised",
+    "additionalImageWorkPerJoint": 2,
+    "newImageBytesPerJoint": 1024,
+    "fullProgram": "incomplete",
+    "workingBytesLimit": 134217728,
+    "testsAdded": 11
+  },
+  "review": "docs/complexity/granny2-motion-runtime-images.json",
+  "evidence": [
+    {
+      "path": "TestOutput/native-motion-images-20261005/media-build1.log",
+      "sha256": "0fd299aeca45ac086052f0325a7f05b0f2df9c8d2e6a4e5f67acb8533834bd34"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/media-build2.log",
+      "sha256": "cbcd7aee4d7035144fc17c77f5510494fc19f1bf78672c99cfa09b4f0822f4c9"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/core-build1.log",
+      "sha256": "0744a400e723ef7b5355bd22966d4586d9c0fd22fb25164d0b15debc32b81ad7"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/media-build3.log",
+      "sha256": "7a69116f4667baee3110f28927c87b4eca469fe89f7f2979bf499e8e2d64bf22"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/core-tests1/tests.xml",
+      "sha256": "30ff34b71857ba9c6f2d13cf47805dbbda6f5f1d58c795b82cf5cc2a34778d12"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/media-tests1/tests.xml",
+      "sha256": "d421cb440aab34debb7fc9fb2ec2c688256088863f9b58de9109351f3f0cc48c"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/media-tests2/tests.xml",
+      "sha256": "1a0fb15b26e248249e6a370556fcde67ee2e5b140cded3045ab3af8cd936ed21"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/source1.json",
+      "sha256": "155524048f592067565b6870e615c603a8a7d35ebae2a47376d252983f43b09a"
+    }
+  ],
+  "payload": [
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "sha256": "e5e5122ff6639ec463d44a2d852af60111f7a3e150dad89a5ca593c4654ff773"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "sha256": "e5e5122ff6639ec463d44a2d852af60111f7a3e150dad89a5ca593c4654ff773"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+      "sha256": "e715f306090fc09a5cd5fe76aa53b95304f0ce997704598d667b64bcaba46146"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+      "sha256": "e715f306090fc09a5cd5fe76aa53b95304f0ce997704598d667b64bcaba46146"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "ccded7c0a7de39fda1017ec50635f63000856ea6a2ff7a62a7095c990e9ea851"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+      "sha256": "8806c0707e226cbb14cd2768277ef7fddaf3e6a562063c9de1f1f98124377d2f"
+    }
+  ],
+  "consumer": {
+    "sparse45Window": [
+      0.74316406,
+      0.74365234
+    ],
+    "staticPassed": 9,
+    "buildErrors": 0,
+    "buildWarnings": 563,
+    "sparse120": "aborted",
+    "applicationCommit": "edd2267",
+    "sourceWork": 345919,
+    "sharedCommit": "1e2cd790064d739c3929450398191d7f5d25fc70",
+    "receiptSha256": "8f089fadac0845661230076a9b501e701d3dc236cc9b808bd43603683ae93f3b",
+    "quadraticPassed": 1,
+    "quadraticCaseSeconds": 82.138,
+    "lastRefusal": "Direction transport cannot prove a finite nonzero vector and invariant determinant",
+    "sparse45Seconds": 45.1179393,
+    "next": "Narrow first-pass normal-certificate deferral, permitting one same-source motion retry. Current source for that follow-up is not part of this candidate receipt.",
+    "receipt": "C:/dev/Multitool/AweMultitool/docs/validation/native-normal-adoption-20261005.json"
+  },
+  "deferredNormalCandidate": {
+    "baseCommit": "ab0dc3e3ae225b64817755bfa11d198ecb6a6ef0",
+    "status": "component-and-retained-consumer-animation-passed",
+    "change": "Defer only a first broad normal-certificate refusal after original native position/direction admission and a useful raw-position failure. Permit one separately charged full geometry retry using the same source range; propagate the original refusal if not replaced and never defer a second pass. Marked resource failures and cancellation propagate.",
+    "source": [
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+        "sha256": "b15571eb522323157ab905b553a1dbc829294d5d17d4d1888ed4ce355538a56b"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+        "sha256": "d312f79c193a58ca1478a41b5e886d0d4eb12e98fa8bf9411399cb3807ef62b6"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2MotionPreparationTests.cs",
+        "sha256": "ec041c0459da04fd31a3f57ef507b25c859fe477c80e9da9048dfca6f69ea68b"
+      }
+    ],
+    "builds": [
+      {
+        "elapsed": "00:02:31.00",
+        "warnings": 699,
+        "note": "Test xUnit2031 corrected before final source build.",
+        "errors": 0,
+        "path": "TestOutput/native-motion-images-20261005/deferred-build1.log",
+        "profile": "Full"
+      },
+      {
+        "elapsed": "00:00:54.03",
+        "warnings": 254,
+        "note": "Incremental test rebuild; warning count is not remediation trend.",
+        "errors": 0,
+        "path": "TestOutput/native-motion-images-20261005/deferred-build2.log",
+        "profile": "Full",
+        "changedFileDiagnostics": 0
+      }
+    ],
+    "tests": {
+      "newCases": 5,
+      "passed": 45,
+      "scope": "Four singular/normal-only admission combinations and one synthetic measurement-seam successful refinement, with all 40 neighboring cases retained. Synthetic refinement is not consumer fidelity evidence.",
+      "failed": 0,
+      "seconds": 10.039,
+      "skipped": 0
+    },
+    "review": "No admission, cancellation, resource-failure or partial-evidence blocker identified by focused review.",
+    "consumer": {
+      "scope": "Synthetic actual-operation, saved-GLB and forward/backward replay passed, nine static cases retained. Retail conversion, rendered export, GUI and release remain open.",
+      "sharedCommit": "cee508393093b5f62c850bd708639ee1bd36c3aa",
+      "applicationCommit": "544faa3084969b249abd1a8d683d09514d87fc01",
+      "receiptSha256": "cacb1a39f44e2790705935310580846b0bc76a1cb85959487fd838833ece9cc9",
+      "receipt": "C:/dev/Multitool/AweMultitool/docs/validation/native-normal-adoption-20261005.json",
+      "build": {
+        "framework": "net10.0",
+        "warnings": 563,
+        "elapsed": "00:03:53.76",
+        "profile": "Full",
+        "changedFileDiagnostics": 0,
+        "errors": 0
+      },
+      "tests": {
+        "sparse": {
+          "receipt": "TestOutput/native-normal-adoption-20261005/sparse-deferred1/run.json",
+          "skipped": 0,
+          "caseSeconds": [
+            106.638
+          ],
+          "passed": 1,
+          "unchangedTimeoutSeconds": 120,
+          "failed": 0
+        },
+        "quadratic": {
+          "receipt": "TestOutput/native-normal-adoption-20261005/quadratic-deferred1/run.json",
+          "skipped": 0,
+          "caseSeconds": [
+            81.787
+          ],
+          "passed": 1,
+          "unchangedTimeoutSeconds": 120,
+          "failed": 0
+        },
+        "static": {
+          "receipt": "TestOutput/native-normal-adoption-20261005/static-deferred1/run.json",
+          "skipped": 0,
+          "caseSeconds": [
+            0.409,
+            0.942,
+            0.408,
+            0.009,
+            0.428,
+            0.089,
+            0.086,
+            0.027,
+            0.002
+          ],
+          "passed": 9,
+          "unchangedTimeoutSeconds": 120,
+          "failed": 0
+        }
+      }
+    },
+    "evidence": [
+      {
+        "path": "TestOutput/native-motion-images-20261005/deferred-build1.log",
+        "sha256": "ed37bc144648dfbaf2bf0beef903ec3ebd148f4b26f9315d77172eb44bf0ad27"
+      },
+      {
+        "path": "TestOutput/native-motion-images-20261005/deferred-build2.log",
+        "sha256": "b408946557d263c14c685ccd875556df1ccb51d263e4ec73713fc122a49dcb19"
+      },
+      {
+        "path": "TestOutput/native-motion-images-20261005/deferred-tests1/tests.xml",
+        "sha256": "e123ace9cea979022f578e8c94c7db5dbf41592d9935f7c5ea0ae7195f5fe730"
+      }
+    ],
+    "payload": [
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "sha256": "dcb64d9e58299397ce9eb50fd3baa21ac0fe14844f1b93476e10a6d35e31d911"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+        "sha256": "a418523bd9d123322728c005f9a21eb8936e6d5d8ae1ff84c7c90c56a42d86a4"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+        "sha256": "d71d996787f2107de41b8d601791c4903a69b6a30f67377de2d34dd909e5ca64"
+      }
+    ]
+  }
+}

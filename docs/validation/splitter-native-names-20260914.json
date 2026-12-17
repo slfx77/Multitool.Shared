@@ -1,0 +1,1925 @@
+{
+  "schema": "splitter-native-names-investigation-v1",
+  "recordedUtc": "2026-09-14T16:54:22.875770+00:00",
+  "status": "final-gallery-and-scoped-awe-native-splitter-acceptance",
+  "acceptance": true,
+  "outcome": {
+    "galleryAccepted": true,
+    "sourceCommit": "9322344f1114b307663044fcaf466ad6f96a1944",
+    "run": 10,
+    "casesPassed": 14,
+    "assertionsPassed": 143,
+    "splitterNameAssertionsPassed": 24,
+    "finalDiagnosticCleanupAccepted": true,
+    "consumerAdoptionCommitted": true,
+    "consumerSourceCommit": "4404803b00688d6d7054fdfcdc0976b809b7a26c",
+    "consumerSharedPin": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+    "consumerNativeAccepted": true,
+    "meaning": "Final Gallery passes after the test-only French fixture correction. AWE actual bc7 payload passes six retained splitter-name checks in ScenesGui8; newer test-only Shared commit is not adopted by AWE."
+  },
+  "scope": "Gallery run10 at 9322344 validates corrected French fixtures and retained native splitter names. AWE4404803 retains bc7 and separately passes scoped ScenesGui8 names. No full consumer accessibility, AWE migration, TB or milestone completion.",
+  "acceptedGalleryRun": 10,
+  "finalAcceptedRun": 10,
+  "evidenceCutoff": {
+    "lastIncludedRun": 10,
+    "sourceCommit": "9322344f1114b307663044fcaf466ad6f96a1944",
+    "consumerRun": "ScenesPanelsGui8",
+    "laterResults": "Not included; these source/payload receipts remain historical as implementation continues."
+  },
+  "rootCause": null,
+  "environment": {
+    "checkout": "C:/dev/Multitool/Multitool.Shared/.worktrees/media-process-v1",
+    "targetFramework": "net10.0-windows10.0.19041.0",
+    "minimumWindows": "10.0.17763.0",
+    "runtimeIdentifier": "win-x64",
+    "unpackaged": true,
+    "selfContained": true,
+    "windowsAppSdkSelfContained": true,
+    "host": "Actual Windows native Gallery; no Linux/macOS native acceptance claimed."
+  },
+  "harness": {
+    "path": "TestOutput/awt-post-gui-20260914/run-collapsible-panel-v4.ps1",
+    "sha256": "cbc66a543b5a18b92dfe307bd34a50805e05f79a1e2ea6f013936a034c75f734",
+    "bytes": 5126
+  },
+  "unchangedPassingCases": [
+    {
+      "name": "mounted-slots",
+      "assertions": 9
+    },
+    {
+      "name": "pixel-native-buttons",
+      "assertions": 8
+    },
+    {
+      "name": "star-auto-native-buttons",
+      "assertions": 7
+    },
+    {
+      "name": "collapsed-width-bounds",
+      "assertions": 9
+    },
+    {
+      "name": "optional-splitter",
+      "assertions": 5
+    },
+    {
+      "name": "original-splitter-visibility",
+      "assertions": 4
+    },
+    {
+      "name": "focus-restoration",
+      "assertions": 6
+    },
+    {
+      "name": "focus-fallback",
+      "assertions": 5
+    },
+    {
+      "name": "center-focus-not-stolen",
+      "assertions": 4
+    },
+    {
+      "name": "language-retains-collapsed-content",
+      "assertions": 6
+    },
+    {
+      "name": "responsive-section-selector",
+      "assertions": 48
+    },
+    {
+      "name": "clamp-disposal",
+      "assertions": 3
+    },
+    {
+      "name": "panel-disposal",
+      "assertions": 5
+    }
+  ],
+  "sourceVersionsBySha256": {
+    "c52c5b4ecefaa48645c60ee36e02978eaeffc8f0799f426a50526b44c671a262": {
+      "path": "src/Slfx77.Multitool.Core/Resources/en-US.json",
+      "gitBlobBytes": 3313,
+      "lineEndings": "LF committed blob"
+    },
+    "ded5d88c028c98b1fe2f2f49b82bcd9f000c5d54223c9a93189383baad17240e": {
+      "path": "src/Slfx77.Multitool.WinUI/Localization/Localization.cs",
+      "gitBlobBytes": 9848,
+      "lineEndings": "LF committed blob"
+    },
+    "b941ba8d2dc01deeea48b53c088ea7a73d599a07abbbeb449b04bcca4d56f61f": {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterPresentation.cs",
+      "gitBlobBytes": 3870,
+      "lineEndings": "LF committed blob",
+      "pdbCompiledSha256": "b941ba8d2dc01deeea48b53c088ea7a73d599a07abbbeb449b04bcca4d56f61f",
+      "pdbMatch": "exact committed bytes or CRLF checkout representation"
+    },
+    "3b241bc68736fe756fc0c4aae0ce9f1145dce605565818b46bc7050301d9d4bc": {
+      "path": "src/Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml",
+      "gitBlobBytes": 2777,
+      "lineEndings": "LF committed blob"
+    },
+    "066c47bf9e41e0d3e1a57c13d6dfc01fbcd0a71d3022ce5edcb642a5833b447e": {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "gitBlobBytes": 49736,
+      "lineEndings": "LF committed blob",
+      "pdbCompiledSha256": "066c47bf9e41e0d3e1a57c13d6dfc01fbcd0a71d3022ce5edcb642a5833b447e",
+      "pdbMatch": "exact committed bytes or CRLF checkout representation"
+    },
+    "d4dd80cd61eb8be5d204d951ef788f27b644cd7b10dcfac101c43035da9e789a": {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "gitBlobBytes": 55002,
+      "lineEndings": "LF committed blob",
+      "pdbCompiledSha256": "d4dd80cd61eb8be5d204d951ef788f27b644cd7b10dcfac101c43035da9e789a",
+      "pdbMatch": "exact committed bytes or CRLF checkout representation"
+    },
+    "5e2febb682df5360d2a9c8416223fa0188f8b5fd91940902fe8b9594fe443d39": {
+      "path": "src/Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml",
+      "gitBlobBytes": 2955,
+      "lineEndings": "LF committed blob"
+    },
+    "a2f67d82d717f361248f477eb5f8f67499222be06da4e82de0e42f770c4bd90d": {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "gitBlobBytes": 55619,
+      "lineEndings": "LF committed blob",
+      "pdbCompiledSha256": "a2f67d82d717f361248f477eb5f8f67499222be06da4e82de0e42f770c4bd90d",
+      "pdbMatch": "exact committed bytes or CRLF checkout representation"
+    },
+    "338db2d4b1a9334289ef8e29f5cebf5b1109735694a1fd2c101ad4fc49373ec7": {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterPresentation.cs",
+      "gitBlobBytes": 4554,
+      "lineEndings": "LF committed blob"
+    },
+    "e0476facceb9db8082136b7e22fbb1ed3e73a777c91c20f1666b9ff48737e155": {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "gitBlobBytes": 5283,
+      "lineEndings": "LF committed blob",
+      "pdbCompiledSha256": "e0476facceb9db8082136b7e22fbb1ed3e73a777c91c20f1666b9ff48737e155",
+      "pdbMatch": "exact committed bytes or CRLF checkout representation"
+    },
+    "387961fe80e72756558502b80a18c91492f5f5a0b419f3f86c8e479a64c38ef0": {
+      "path": "src/Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml",
+      "gitBlobBytes": 2778,
+      "lineEndings": "LF committed blob"
+    },
+    "b74818b89bddf7bda3c264e881dba6a9e8643e2886b0f0a9c5b9d690bfc7f3e7": {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "gitBlobBytes": 58309,
+      "lineEndings": "LF committed blob",
+      "pdbCompiledSha256": "b74818b89bddf7bda3c264e881dba6a9e8643e2886b0f0a9c5b9d690bfc7f3e7",
+      "pdbMatch": "exact committed bytes or CRLF checkout representation"
+    },
+    "aaa8e2243a4a2e5dee99864dfb7d8202b11ecbfa43d752188de1520f661e1145": {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "gitBlobBytes": 60744,
+      "lineEndings": "LF committed blob",
+      "pdbCompiledSha256": "aaa8e2243a4a2e5dee99864dfb7d8202b11ecbfa43d752188de1520f661e1145",
+      "pdbMatch": "exact committed bytes or CRLF checkout representation"
+    },
+    "ba98a37d28726e314ee52bf2e5bfb5bdb4364b801fa044f09f0e21cb4142bcf9": {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "gitBlobBytes": 65368,
+      "lineEndings": "LF committed blob",
+      "pdbCompiledSha256": "ba98a37d28726e314ee52bf2e5bfb5bdb4364b801fa044f09f0e21cb4142bcf9",
+      "pdbMatch": "exact committed bytes or CRLF checkout representation"
+    },
+    "2d5230f30abe206c69aaaf70e817e5a6847b053b867ff24d226b3a888e758b76": {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "gitBlobBytes": 5656,
+      "lineEndings": "LF committed blob",
+      "pdbCompiledSha256": "2d5230f30abe206c69aaaf70e817e5a6847b053b867ff24d226b3a888e758b76",
+      "pdbMatch": "exact committed bytes or CRLF checkout representation"
+    },
+    "9844434d90be532c891117d51518f3ce0999a0c25c5781311937fde36060bd2c": {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "gitBlobBytes": 65652,
+      "lineEndings": "LF committed blob",
+      "pdbCompiledSha256": "9844434d90be532c891117d51518f3ce0999a0c25c5781311937fde36060bd2c",
+      "pdbMatch": "exact committed bytes or CRLF checkout representation"
+    },
+    "018dfe6f1e12262277193f71913c2168f4798421ef97cc6a6227b2f009e7578c": {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "gitBlobBytes": 7496,
+      "lineEndings": "LF committed blob"
+    },
+    "44f123e5e77e9e342ae172f79ab80836603d1f95e756a67bed6c6441bd5e4e47": {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "gitBlobBytes": 67060,
+      "lineEndings": "LF committed blob",
+      "pdbCompiledSha256": "44f123e5e77e9e342ae172f79ab80836603d1f95e756a67bed6c6441bd5e4e47",
+      "pdbMatch": "exact committed bytes or CRLF checkout representation"
+    },
+    "8ec9fb82bd8624244cc7645a642675ecdb6602ea1a6c523b4a578534a64b51dd": {
+      "path": "src/Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml",
+      "gitBlobBytes": 2783,
+      "lineEndings": "LF committed blob"
+    },
+    "fa549019a5f3c095fc4e203456453948fbefb0f5b1684633a2fbc044824e07ec": {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "gitBlobBytes": 59828,
+      "lineEndings": "LF committed blob",
+      "pdbCompiledSha256": "fa549019a5f3c095fc4e203456453948fbefb0f5b1684633a2fbc044824e07ec",
+      "pdbMatch": "exact committed bytes or CRLF checkout representation"
+    },
+    "6f4ad4d21a49b142a4c26b9dc69bdf8b36ad155f23042f1317749aab7f0ba009": {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "gitBlobBytes": 59820,
+      "lineEndings": "LF committed blob"
+    }
+  },
+  "runs": [
+    {
+      "number": 1,
+      "sourceCommit": "0bc4f9edde89a13b5bca7d6761825cbe872a4094",
+      "accepted": false,
+      "adoptedByConsumer": false,
+      "finding": "Initial shared style/name candidate. Actual MultitoolSplitterStyle resource lookup failed; no default-name observation was reached.",
+      "sourceBlobSha256": {
+        "src/Slfx77.Multitool.Core/Resources/en-US.json": "c52c5b4ecefaa48645c60ee36e02978eaeffc8f0799f426a50526b44c671a262",
+        "src/Slfx77.Multitool.WinUI/Localization/Localization.cs": "ded5d88c028c98b1fe2f2f49b82bcd9f000c5d54223c9a93189383baad17240e",
+        "src/Slfx77.Multitool.WinUI/Layout/SplitterPresentation.cs": "b941ba8d2dc01deeea48b53c088ea7a73d599a07abbbeb449b04bcca4d56f61f",
+        "src/Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml": "3b241bc68736fe756fc0c4aae0ce9f1145dce605565818b46bc7050301d9d4bc",
+        "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs": "066c47bf9e41e0d3e1a57c13d6dfc01fbcd0a71d3022ce5edcb642a5833b447e"
+      },
+      "build": {
+        "result": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild1/result.json",
+          "sha256": "0ee736e6044f845e0b34912a0ff4f8b5545b181271eb31cfa6d06b62c54f14d5",
+          "bytes": 600
+        },
+        "stdout": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild1/stdout.txt",
+          "sha256": "61c3b88f97fed3d4581bf5678cc7fadb42712e42ae5deb9ab361442aa2f48701",
+          "bytes": 29429
+        },
+        "exitCode": 0,
+        "warnings": 30,
+        "errors": 0,
+        "msbuildElapsed": "00:00:57.49",
+        "sourceCleanBeforeAfter": true
+      },
+      "payload": {
+        "manifest": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild1/payload-correspondence.json",
+          "sha256": "9f19304347c3f35c74ea02ad9327e290619921345487cfcf4eb9e7a404fbbf4d",
+          "bytes": 108543
+        },
+        "files": 605,
+        "bytes": 240627870,
+        "executableSha256": "41d157e3cb28da97654748b2cdf4de3c3a6f2973661f62b2d6a3db07029c77cc",
+        "pdbPairsInManifest": 6,
+        "focusedPdbReceipts": [
+          {
+            "name": "Slfx77.Multitool.ControlGallery",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild1/pdb-Slfx77.Multitool.ControlGallery.json",
+              "sha256": "9cdfb2ce242b2ea5d5ba4205d316477bc77ceb6f1c7c5cb73934644896275ab3",
+              "bytes": 28986
+            },
+            "assemblySha256": "30ccf9ceec7b5cad77e6ca86ecf401ec45b57ca9fb7738958a18ae35f9ce82e7",
+            "pdbSha256": "b90edbf7981df5c898e3c4cfcddb7170a447adccf6a121575f79857fcd2416f0",
+            "verifiedSourceFiles": 72,
+            "virtualGeneratedDocuments": 10
+          },
+          {
+            "name": "Slfx77.Multitool.WinUI",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild1/pdb-Slfx77.Multitool.WinUI.json",
+              "sha256": "017a0b92b21b45a613431c8ddf79b934c80172705573335a1d61a137e5e175ff",
+              "bytes": 41629
+            },
+            "assemblySha256": "785473cd0de9f30b2fccc3605f662a7939c68a91da5a10751945fc8cb49c768d",
+            "pdbSha256": "34c697e3e5b66064f796cec0f07a669412ac5ba9a4ed222c585a298803f41909",
+            "verifiedSourceFiles": 87,
+            "virtualGeneratedDocuments": 28
+          }
+        ]
+      },
+      "native": {
+        "acceptance": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe1/acceptance.json",
+          "sha256": "b0558b6cc53746ba01dbd8410d06d19a07a6d8021cfe1fda66beed2d8dbe488c",
+          "bytes": 20037
+        },
+        "probe": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe1/probe.json",
+          "sha256": "e420f2cccb4f3adf41249f44934edbfc17d11b48eaa2cb899eee1d9406224107",
+          "bytes": 18124
+        },
+        "startedUtc": "2026-09-14T12:48:13.9919623Z",
+        "finishedUtc": "2026-09-14T12:48:16.0158392Z",
+        "processId": 46296,
+        "exitCode": 1,
+        "forcedCleanup": false,
+        "completed": true,
+        "released": true,
+        "closed": true,
+        "passed": false,
+        "passedExistingCases": 13,
+        "failedCases": 1,
+        "totalRecordedAssertions": 121,
+        "failedCaseRecordedAssertions": 2,
+        "failure": "System.Runtime.InteropServices.COMException (0x80004005): Unspecified error\r\n\r\nCannot find a resource with the given key: MultitoolSplitterStyle.",
+        "sourceCleanAfter": true
+      }
+    },
+    {
+      "number": 2,
+      "sourceCommit": "b3167577316eccadc47940ec4510e3b08d2bd220",
+      "accepted": false,
+      "adoptedByConsumer": false,
+      "finding": "Diagnostic-only follow-up. Application, merged PlatformStyles, and standalone diagnostic dictionary all failed to materialize the splitter styles. The standalone dictionary was never adopted.",
+      "sourceBlobSha256": {
+        "src/Slfx77.Multitool.Core/Resources/en-US.json": "c52c5b4ecefaa48645c60ee36e02978eaeffc8f0799f426a50526b44c671a262",
+        "src/Slfx77.Multitool.WinUI/Localization/Localization.cs": "ded5d88c028c98b1fe2f2f49b82bcd9f000c5d54223c9a93189383baad17240e",
+        "src/Slfx77.Multitool.WinUI/Layout/SplitterPresentation.cs": "b941ba8d2dc01deeea48b53c088ea7a73d599a07abbbeb449b04bcca4d56f61f",
+        "src/Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml": "3b241bc68736fe756fc0c4aae0ce9f1145dce605565818b46bc7050301d9d4bc",
+        "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs": "d4dd80cd61eb8be5d204d951ef788f27b644cd7b10dcfac101c43035da9e789a"
+      },
+      "build": {
+        "result": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild2/result.json",
+          "sha256": "857ce9afa4210c8a062543ca73a24ecae550fc13fe7f7c21ac785d2d07509e54",
+          "bytes": 600
+        },
+        "stdout": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild2/stdout.txt",
+          "sha256": "010d2a54f0e23e069ce88aa3b1fa0b713df65367174050223a42be36f4a7eef2",
+          "bytes": 29428
+        },
+        "exitCode": 0,
+        "warnings": 30,
+        "errors": 0,
+        "msbuildElapsed": "00:00:47.90",
+        "sourceCleanBeforeAfter": true
+      },
+      "payload": {
+        "manifest": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild2/payload-correspondence.json",
+          "sha256": "e37d3161c131c4ff39c995bc09b3862887331f503a3b289a9e40ed4ffd72c303",
+          "bytes": 108543
+        },
+        "files": 605,
+        "bytes": 240639372,
+        "executableSha256": "28a837f8f8a8c66707816f039b9d3daef6f35d6ab6747042cf9da3a98b573c28",
+        "pdbPairsInManifest": 6,
+        "focusedPdbReceipts": [
+          {
+            "name": "Slfx77.Multitool.ControlGallery",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild2/pdb-Slfx77.Multitool.ControlGallery.json",
+              "sha256": "d14ae67895e90369360eb5f51f56be982b6c7cccc44f8da0c1ee85ad3e87331c",
+              "bytes": 28986
+            },
+            "assemblySha256": "5e9a8f545fbb9bedc6c4b2a016fe0002c80e6e3bbba0c7f3d3f13a7235cd9a1b",
+            "pdbSha256": "aaf139e48d863456d54c96c0c10fa4fd986578178c7691c78044e70c0687f09e",
+            "verifiedSourceFiles": 72,
+            "virtualGeneratedDocuments": 10
+          },
+          {
+            "name": "Slfx77.Multitool.WinUI",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild2/pdb-Slfx77.Multitool.WinUI.json",
+              "sha256": "adf23bac843c11b59162e427d65813d3400a6cc99690ebc1796f7e75de6a8439",
+              "bytes": 41629
+            },
+            "assemblySha256": "99c5c70ffb0709013b4349f036495cf307c1dcf71fb45b6b052494b9db80ed67",
+            "pdbSha256": "a1b5cbddb3f86d12b839c438eb52114333abaf674eea799d04b6dedf8f5dc55c",
+            "verifiedSourceFiles": 87,
+            "virtualGeneratedDocuments": 28
+          }
+        ]
+      },
+      "native": {
+        "acceptance": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe2/acceptance.json",
+          "sha256": "dfd99d74b2347780e21882966e062487e0b4dac324f9ec74eaeb83d68ed0eb48",
+          "bytes": 27879
+        },
+        "probe": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe2/probe.json",
+          "sha256": "dfa0756eee0363fe2d9f8d98fe68281b47fcb5b157401e8a809340dd4df26224",
+          "bytes": 25598
+        },
+        "startedUtc": "2026-09-14T12:54:49.8262180Z",
+        "finishedUtc": "2026-09-14T12:54:50.8512740Z",
+        "processId": 40916,
+        "exitCode": 1,
+        "forcedCleanup": false,
+        "completed": true,
+        "released": true,
+        "closed": true,
+        "passed": false,
+        "passedExistingCases": 13,
+        "failedCases": 1,
+        "totalRecordedAssertions": 121,
+        "failedCaseRecordedAssertions": 2,
+        "failure": "System.Runtime.InteropServices.COMException (0x80004005): Unspecified error\r\n\r\nCannot find a resource with the given key: MultitoolSplitterStyle.",
+        "sourceCleanAfter": true
+      }
+    },
+    {
+      "number": 3,
+      "sourceCommit": "a61e7d3b09233e01145302ebfaa7267dadb13282",
+      "accepted": false,
+      "adoptedByConsumer": false,
+      "finding": "Added an explicit LocalizedName XAML setter to generate attached-property metadata. Style lookup progressed, but the first readable native fallback assertion failed. The actual name and binding expression were not recorded in this run.",
+      "sourceBlobSha256": {
+        "src/Slfx77.Multitool.Core/Resources/en-US.json": "c52c5b4ecefaa48645c60ee36e02978eaeffc8f0799f426a50526b44c671a262",
+        "src/Slfx77.Multitool.WinUI/Localization/Localization.cs": "ded5d88c028c98b1fe2f2f49b82bcd9f000c5d54223c9a93189383baad17240e",
+        "src/Slfx77.Multitool.WinUI/Layout/SplitterPresentation.cs": "b941ba8d2dc01deeea48b53c088ea7a73d599a07abbbeb449b04bcca4d56f61f",
+        "src/Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml": "5e2febb682df5360d2a9c8416223fa0188f8b5fd91940902fe8b9594fe443d39",
+        "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs": "a2f67d82d717f361248f477eb5f8f67499222be06da4e82de0e42f770c4bd90d"
+      },
+      "build": {
+        "result": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild3/result.json",
+          "sha256": "6018857422dc4929a52497d689c69ffe6bbce2ab046c6ae2a0a4eb1aa45774f2",
+          "bytes": 600
+        },
+        "stdout": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild3/stdout.txt",
+          "sha256": "857bfd375a942f8b8f1c184d89f7f131d4282fd9c2a908f077ff8532c67182ee",
+          "bytes": 29429
+        },
+        "exitCode": 0,
+        "warnings": 30,
+        "errors": 0,
+        "msbuildElapsed": "00:00:59.88",
+        "sourceCleanBeforeAfter": true
+      },
+      "payload": {
+        "manifest": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild3/payload-correspondence.json",
+          "sha256": "b7ffc8622d693553587743a9e29e65b7f8a162f80a3d54f3584a7ec3d7848ae9",
+          "bytes": 108543
+        },
+        "files": 605,
+        "bytes": 240642621,
+        "executableSha256": "6c7eb945d0efe7991d8021aadde9ac2a2428bd266072ed476a7e59ca5a84a4a0",
+        "pdbPairsInManifest": 6,
+        "focusedPdbReceipts": [
+          {
+            "name": "Slfx77.Multitool.ControlGallery",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild3/pdb-Slfx77.Multitool.ControlGallery.json",
+              "sha256": "8e7498aba8295d6103a9354733fa1fb03bcf8a5e3ea87608e7fe72d166df7e04",
+              "bytes": 28986
+            },
+            "assemblySha256": "8c98169459013aa444357e35a6e24282152ea65114d0e6f7442b63a59b4e0de4",
+            "pdbSha256": "4d7e4c80268da9328b237687224b84665b9d320267897f40851842f40dfaadda",
+            "verifiedSourceFiles": 72,
+            "virtualGeneratedDocuments": 10
+          },
+          {
+            "name": "Slfx77.Multitool.WinUI",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild3/pdb-Slfx77.Multitool.WinUI.json",
+              "sha256": "fcd17dd540d6bec3671dbd4d608a02927366e3c1a9e70c906c328083c95f3c6c",
+              "bytes": 41629
+            },
+            "assemblySha256": "663fa71ee928cc269b981daf1554999cb4bcac85c79ad54f374ef568e4607de5",
+            "pdbSha256": "0c068d5c63223c6932d78d3a17c40f6f0410ebc5c66f23dba435a6c18292a200",
+            "verifiedSourceFiles": 87,
+            "virtualGeneratedDocuments": 28
+          }
+        ]
+      },
+      "native": {
+        "acceptance": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe3/acceptance.json",
+          "sha256": "10bfb7a191e72459f17f7cd5873079effc1059d1771dc14fc7356b2c4536ef78",
+          "bytes": 19245
+        },
+        "probe": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe3/probe.json",
+          "sha256": "251af3b55ee8aacfa9b224060bd9509c7789bcd6b2591ec6ae7209d71051ba18",
+          "bytes": 17270
+        },
+        "startedUtc": "2026-09-14T12:59:56.6641114Z",
+        "finishedUtc": "2026-09-14T12:59:57.6633714Z",
+        "processId": 54800,
+        "exitCode": 1,
+        "forcedCleanup": false,
+        "completed": true,
+        "released": true,
+        "closed": true,
+        "passed": false,
+        "passedExistingCases": 13,
+        "failedCases": 1,
+        "totalRecordedAssertions": 122,
+        "failedCaseRecordedAssertions": 3,
+        "failure": "System.InvalidOperationException: An unowned MultitoolSplitterStyle must expose its readable fallback through the actual native peer.",
+        "sourceCleanAfter": true
+      }
+    },
+    {
+      "number": 4,
+      "sourceCommit": "ad42c0ef1248fc341f1a47dd6f2075456862288a",
+      "accepted": false,
+      "adoptedByConsumer": false,
+      "finding": "Moved the binding from Setter.Value/RelativeSource Self onto the actual target. Native name remained the Toolkit URI while LocalizedName was Resize panels and NameKey was correct. No binding expression remained at observation; this does not prove SetBinding was never called.",
+      "sourceBlobSha256": {
+        "src/Slfx77.Multitool.Core/Resources/en-US.json": "c52c5b4ecefaa48645c60ee36e02978eaeffc8f0799f426a50526b44c671a262",
+        "src/Slfx77.Multitool.WinUI/Localization/Localization.cs": "ded5d88c028c98b1fe2f2f49b82bcd9f000c5d54223c9a93189383baad17240e",
+        "src/Slfx77.Multitool.WinUI/Layout/SplitterPresentation.cs": "338db2d4b1a9334289ef8e29f5cebf5b1109735694a1fd2c101ad4fc49373ec7",
+        "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs": "e0476facceb9db8082136b7e22fbb1ed3e73a777c91c20f1666b9ff48737e155",
+        "src/Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml": "387961fe80e72756558502b80a18c91492f5f5a0b419f3f86c8e479a64c38ef0",
+        "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs": "b74818b89bddf7bda3c264e881dba6a9e8643e2886b0f0a9c5b9d690bfc7f3e7"
+      },
+      "build": {
+        "result": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild4/result.json",
+          "sha256": "7c7a7ff0493e300469016b4f3ea7a35b9593b39bb54a6a92c99cf3d6464d913f",
+          "bytes": 600
+        },
+        "stdout": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild4/stdout.txt",
+          "sha256": "7a257423c6593990f36336b33fd145b48748e81a850822cf000e141c04a5581d",
+          "bytes": 29429
+        },
+        "exitCode": 0,
+        "warnings": 30,
+        "errors": 0,
+        "msbuildElapsed": "00:00:48.71",
+        "sourceCleanBeforeAfter": true
+      },
+      "payload": {
+        "manifest": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild4/payload-correspondence.json",
+          "sha256": "ca7b3c7ea9a5f7a9582a860525d173f2112df7d37bde52ed9da995b57c30aaa1",
+          "bytes": 108543
+        },
+        "files": 605,
+        "bytes": 240653511,
+        "executableSha256": "cbe84e41e7ff42b9ccb3cef66f6a24d526a390218c1036147239fb856050c05b",
+        "pdbPairsInManifest": 6,
+        "focusedPdbReceipts": [
+          {
+            "name": "Slfx77.Multitool.ControlGallery",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild4/pdb-Slfx77.Multitool.ControlGallery.json",
+              "sha256": "19d49dcb1c42ae2d1abe8787c05bdfc0aabc3dec0e5e64b7b98419e79679de78",
+              "bytes": 28986
+            },
+            "assemblySha256": "aaccf56363cae51a1e3f5d69c79dce998daf7aee98325cef937ba082861408c0",
+            "pdbSha256": "7d4a66e7770eb61014e9396c63c5fc701b98f9457f91c88deaad19e8dc1c6b52",
+            "verifiedSourceFiles": 72,
+            "virtualGeneratedDocuments": 10
+          },
+          {
+            "name": "Slfx77.Multitool.WinUI",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild4/pdb-Slfx77.Multitool.WinUI.json",
+              "sha256": "d310b673889e81bf68be1dff881bd420bfbb99ca746a62e3b575cdf528124bb4",
+              "bytes": 41941
+            },
+            "assemblySha256": "0ba4cd78d6cb6de74e13702088d509b0276d88825b6869e846e4a9c771fb8cb8",
+            "pdbSha256": "91b8cae8b4e4b8d058e77c5e6d64c111f6f96a6a64eed330ed38ffc2cae4fd1c",
+            "verifiedSourceFiles": 88,
+            "virtualGeneratedDocuments": 28
+          }
+        ]
+      },
+      "native": {
+        "acceptance": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe4/acceptance.json",
+          "sha256": "cf4c80d81ea6525204792da8d52e2bec26a540015a25d6340c9c0c71a7ef0b0b",
+          "bytes": 19681
+        },
+        "probe": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe4/probe.json",
+          "sha256": "6b1b96e59e6bbcb4a5e51bdbf77edb2c66c335d27c28167de7c065a003eeb29f",
+          "bytes": 17684
+        },
+        "startedUtc": "2026-09-14T13:13:02.4316424Z",
+        "finishedUtc": "2026-09-14T13:13:03.4941935Z",
+        "processId": 33024,
+        "exitCode": 1,
+        "forcedCleanup": false,
+        "completed": true,
+        "released": true,
+        "closed": true,
+        "passed": false,
+        "passedExistingCases": 13,
+        "failedCases": 1,
+        "totalRecordedAssertions": 122,
+        "failedCaseRecordedAssertions": 3,
+        "failure": "System.InvalidOperationException: An unowned MultitoolSplitterStyle must expose its readable fallback through the actual native peer.",
+        "sourceCleanAfter": true,
+        "diagnostics": [
+          {
+            "kind": "native-name",
+            "name": "ms-resource://CommunityToolkit.WinUI.Controls.Sizers/CommunityToolkit.WinUI.Controls.Sizers/Resources/WCT_SizerBase_AutomationName",
+            "localizedName": "Resize panels",
+            "key": "Layout.Splitter.Resize",
+            "localType": "WinRT.IInspectable",
+            "localText": null,
+            "bindingPath": null,
+            "bindingSourceIsSplitter": false
+          }
+        ]
+      }
+    },
+    {
+      "number": 5,
+      "sourceCommit": "e7606161144cb6070f7160f9190ab119e0000ba2",
+      "accepted": false,
+      "adoptedByConsumer": false,
+      "finding": "Ownership diagnostics only; production code unchanged from run 4. Managed Equals, ReferenceEquals and canonical native IUnknown comparison all identified the local value as UnsetValue. The Toolkit name setter was a string with the exact expected URI and a reference-equal property identifier. The sentinel-identity hypothesis is contradicted for this observed target; the missing binding remains unexplained.",
+      "sourceBlobSha256": {
+        "src/Slfx77.Multitool.Core/Resources/en-US.json": "c52c5b4ecefaa48645c60ee36e02978eaeffc8f0799f426a50526b44c671a262",
+        "src/Slfx77.Multitool.WinUI/Localization/Localization.cs": "ded5d88c028c98b1fe2f2f49b82bcd9f000c5d54223c9a93189383baad17240e",
+        "src/Slfx77.Multitool.WinUI/Layout/SplitterPresentation.cs": "338db2d4b1a9334289ef8e29f5cebf5b1109735694a1fd2c101ad4fc49373ec7",
+        "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs": "e0476facceb9db8082136b7e22fbb1ed3e73a777c91c20f1666b9ff48737e155",
+        "src/Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml": "387961fe80e72756558502b80a18c91492f5f5a0b419f3f86c8e479a64c38ef0",
+        "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs": "aaa8e2243a4a2e5dee99864dfb7d8202b11ecbfa43d752188de1520f661e1145"
+      },
+      "build": {
+        "result": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild5/result.json",
+          "sha256": "d1e0a33bda4b5ec11faba30b02ecf47b77a5383e6cdcf59b7b0d2b576a1d04a3",
+          "bytes": 600
+        },
+        "stdout": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild5/stdout.txt",
+          "sha256": "d9f076f44a80a910bf5b1aa4048db37dc17ce84a9df6c02261f5d644045026fa",
+          "bytes": 29429
+        },
+        "exitCode": 0,
+        "warnings": 30,
+        "errors": 0,
+        "msbuildElapsed": "00:00:52.74",
+        "sourceCleanBeforeAfter": true
+      },
+      "payload": {
+        "manifest": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild5/payload-correspondence.json",
+          "sha256": "88a92805312fbf20cb27f79548028c48415ac941e5bc4569253f921bb7ce6cb1",
+          "bytes": 108543
+        },
+        "files": 605,
+        "bytes": 240660671,
+        "executableSha256": "82a98f6c3b2d93792404e2f13d5911be9659b31139fd6e044d16dda913cc7d44",
+        "pdbPairsInManifest": 6,
+        "focusedPdbReceipts": [
+          {
+            "name": "Slfx77.Multitool.ControlGallery",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild5/pdb-Slfx77.Multitool.ControlGallery.json",
+              "sha256": "872f7217af7aa24a13e3883651063d65f882466c161ddecc0f4322ec06e908cd",
+              "bytes": 28986
+            },
+            "assemblySha256": "35536164f1f4628d34a6d99e3dc55e099e75f7ffc472e24e30fdcea37ece64b8",
+            "pdbSha256": "1d0f24484cd216dac7ef80d142d16c6fe8fac250cc220b70d885008a7dc15027",
+            "verifiedSourceFiles": 72,
+            "virtualGeneratedDocuments": 10
+          },
+          {
+            "name": "Slfx77.Multitool.WinUI",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild5/pdb-Slfx77.Multitool.WinUI.json",
+              "sha256": "5345360e816f615d5b3695df266fe2b99b8e86294c845cca33b679f5a7b0919e",
+              "bytes": 41941
+            },
+            "assemblySha256": "766c169000625556c00c7b72981db605546c0fcb8f0ff916bbdddd288d26bffe",
+            "pdbSha256": "75ed62f2b164eaaa8f25655dd8f41f20ebeaa8a131ea43dc709fc453b155ed2c",
+            "verifiedSourceFiles": 88,
+            "virtualGeneratedDocuments": 28
+          }
+        ]
+      },
+      "native": {
+        "acceptance": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe5/acceptance.json",
+          "sha256": "bc52dba22c38e2d3711d27568e6044bea999d503f7af39bd2fec7b7737775d6a",
+          "bytes": 20264
+        },
+        "probe": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe5/probe.json",
+          "sha256": "e81d29f5e1dc6e3a8d4e966c350b84eb57eb3cf593b55438f1b96935c0a0ec19",
+          "bytes": 18237
+        },
+        "startedUtc": "2026-09-14T13:21:11.0448342Z",
+        "finishedUtc": "2026-09-14T13:21:12.1857404Z",
+        "processId": 55964,
+        "exitCode": 1,
+        "forcedCleanup": false,
+        "completed": true,
+        "released": true,
+        "closed": true,
+        "passed": false,
+        "passedExistingCases": 13,
+        "failedCases": 1,
+        "totalRecordedAssertions": 122,
+        "failedCaseRecordedAssertions": 3,
+        "failure": "System.InvalidOperationException: An unowned MultitoolSplitterStyle must expose its readable fallback through the actual native peer.",
+        "sourceCleanAfter": true,
+        "diagnostics": [
+          {
+            "kind": "native-name",
+            "name": "ms-resource://CommunityToolkit.WinUI.Controls.Sizers/CommunityToolkit.WinUI.Controls.Sizers/Resources/WCT_SizerBase_AutomationName",
+            "localizedName": "Resize panels",
+            "key": "Layout.Splitter.Resize",
+            "localType": "WinRT.IInspectable",
+            "localText": null,
+            "localEqualsUnset": true,
+            "localReferenceEqualsUnset": true,
+            "localNativeIdentity": {
+              "available": true,
+              "equal": true,
+              "firstUnknown": "0x10DA7395840",
+              "secondUnknown": "0x10DA7395840"
+            },
+            "bindingPath": null,
+            "bindingSourceIsSplitter": false
+          },
+          {
+            "kind": "native-name-style",
+            "depth": 2,
+            "propertyReferenceEquals": true,
+            "valueType": "System.String",
+            "valueText": "ms-resource://CommunityToolkit.WinUI.Controls.Sizers/CommunityToolkit.WinUI.Controls.Sizers/Resources/WCT_SizerBase_AutomationName"
+          }
+        ]
+      }
+    },
+    {
+      "number": 6,
+      "sourceCommit": "bfb0898ecd060c1e48825efd8252f520679096df",
+      "accepted": false,
+      "adoptedByConsumer": false,
+      "finding": "Retained helper state is absent. On a never-mounted diagnostic target, an ordinary TextBox.Text binding succeeds and retains its expression, while the fully qualified LocalizedName attached-property binding throws ArgumentException 0x80070057. The current payload rejects that path; upstream source support does not establish runtime support. No retained helper exists for post-failure Refresh. The constructor disposes observers and rethrows if its initial Refresh fails.",
+      "sourceBlobSha256": {
+        "src/Slfx77.Multitool.Core/Resources/en-US.json": "c52c5b4ecefaa48645c60ee36e02978eaeffc8f0799f426a50526b44c671a262",
+        "src/Slfx77.Multitool.WinUI/Localization/Localization.cs": "ded5d88c028c98b1fe2f2f49b82bcd9f000c5d54223c9a93189383baad17240e",
+        "src/Slfx77.Multitool.WinUI/Layout/SplitterPresentation.cs": "338db2d4b1a9334289ef8e29f5cebf5b1109735694a1fd2c101ad4fc49373ec7",
+        "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs": "e0476facceb9db8082136b7e22fbb1ed3e73a777c91c20f1666b9ff48737e155",
+        "src/Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml": "387961fe80e72756558502b80a18c91492f5f5a0b419f3f86c8e479a64c38ef0",
+        "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs": "ba98a37d28726e314ee52bf2e5bfb5bdb4364b801fa044f09f0e21cb4142bcf9"
+      },
+      "build": {
+        "result": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild6/result.json",
+          "sha256": "d650b7993596bf7b341701cfbf3f9c4bc0d3feab776fd215b4b48527e9ac1870",
+          "bytes": 600
+        },
+        "stdout": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild6/stdout.txt",
+          "sha256": "3d428c4451f7a515b38cb01a16fdf23a23268340c84a6662767fcafc5eb6d0e2",
+          "bytes": 29429
+        },
+        "exitCode": 0,
+        "warnings": 30,
+        "errors": 0,
+        "msbuildElapsed": "00:00:47.65",
+        "sourceCleanBeforeAfter": true
+      },
+      "payload": {
+        "manifest": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild6/payload-correspondence.json",
+          "sha256": "4633ef60594bcd9541ddd944b939049f5a77d009af334540a65c4277922a166b",
+          "bytes": 108543
+        },
+        "files": 605,
+        "bytes": 240670637,
+        "executableSha256": "83c6f9fd864deb08677dbbf932c52a97edbbe5a912fd4ee20fc1ccd8cbfc7db2",
+        "pdbPairsInManifest": 6,
+        "focusedPdbReceipts": [
+          {
+            "name": "Slfx77.Multitool.ControlGallery",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild6/pdb-Slfx77.Multitool.ControlGallery.json",
+              "sha256": "193ebc2e7c376e2fcad711c69ce088d30b5951f3e2a01fee3d176dc23897ff9a",
+              "bytes": 28986
+            },
+            "assemblySha256": "af74340986e1eb1c1d3f210654be8ebd3fc48a3a8539788cd340217f937fbc65",
+            "pdbSha256": "0c9f7e559dec9dbacc8ed67d750cc5cc722eab5e4a5203927f2cbd33fb826345",
+            "verifiedSourceFiles": 72,
+            "virtualGeneratedDocuments": 10
+          },
+          {
+            "name": "Slfx77.Multitool.WinUI",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild6/pdb-Slfx77.Multitool.WinUI.json",
+              "sha256": "1cd02e128ffc0e9a747dcc85e15e83d1ba08937f0aa4dc9291a46a6bb3b3ddfb",
+              "bytes": 41941
+            },
+            "assemblySha256": "9667f245b19e81444d7ef72914e1c6f6d761e1a7074e0c099709d9dbba2ab218",
+            "pdbSha256": "c75721f18b263ef8c0d8acaf4c8fbbe80f74014756a1884741859f0c78c91da4",
+            "verifiedSourceFiles": 88,
+            "virtualGeneratedDocuments": 28
+          }
+        ]
+      },
+      "native": {
+        "acceptance": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe6/acceptance.json",
+          "sha256": "67ff53b2a3bfb7d462dc276e076c6ace475f265ab6a1f9cc31dc0e4ddcf6ea08",
+          "bytes": 20751
+        },
+        "probe": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe6/probe.json",
+          "sha256": "4d6b77df8eeb1a0d2bcd12fc8efae4820b476ddded6ff5c3c814970425fc8700",
+          "bytes": 18690
+        },
+        "startedUtc": "2026-09-14T13:26:31.3168909Z",
+        "finishedUtc": "2026-09-14T13:26:32.3828987Z",
+        "processId": 45176,
+        "exitCode": 1,
+        "forcedCleanup": false,
+        "completed": true,
+        "released": true,
+        "closed": true,
+        "passed": false,
+        "passedExistingCases": 13,
+        "failedCases": 1,
+        "totalRecordedAssertions": 122,
+        "failedCaseRecordedAssertions": 3,
+        "failure": "System.InvalidOperationException: An unowned MultitoolSplitterStyle must expose its readable fallback through the actual native peer.",
+        "sourceCleanAfter": true,
+        "diagnostics": [
+          {
+            "kind": "native-name",
+            "name": "ms-resource://CommunityToolkit.WinUI.Controls.Sizers/CommunityToolkit.WinUI.Controls.Sizers/Resources/WCT_SizerBase_AutomationName",
+            "localizedName": "Resize panels",
+            "key": "Layout.Splitter.Resize",
+            "localType": "WinRT.IInspectable",
+            "localText": null,
+            "localEqualsUnset": true,
+            "localReferenceEqualsUnset": true,
+            "localNativeIdentity": {
+              "available": true,
+              "equal": true,
+              "firstUnknown": "0x1A1A7253900",
+              "secondUnknown": "0x1A1A7253900"
+            },
+            "bindingPath": null,
+            "bindingSourceIsSplitter": false,
+            "retainedState": {
+              "present": false
+            },
+            "directBindings": [
+              {
+                "attached": false,
+                "value": "Inspector data",
+                "expressionPresent": true
+              },
+              {
+                "attached": true,
+                "error": "System.ArgumentException (0x80070057): Value does not fall within the expected range."
+              }
+            ],
+            "postFailureRefresh": {
+              "present": false
+            }
+          },
+          {
+            "kind": "native-name-style",
+            "depth": 2,
+            "propertyReferenceEquals": true,
+            "valueType": "System.String",
+            "valueText": "ms-resource://CommunityToolkit.WinUI.Controls.Sizers/CommunityToolkit.WinUI.Controls.Sizers/Resources/WCT_SizerBase_AutomationName"
+          }
+        ]
+      }
+    },
+    {
+      "number": 7,
+      "sourceCommit": "5bb3d14b37a49116e230cbe5254bb917963eb125",
+      "accepted": false,
+      "adoptedByConsumer": false,
+      "finding": "Scalar-source native binding candidate crashes with access violation 0xC0000005 while the first Style assignment in CheckSplitterNamesAsync is on the native stack. The process exits before writing a probe report; zero-byte probe.json and null embedded probe prevent any per-case/assertion/owner-release claim for this run.",
+      "sourceBlobSha256": {
+        "src/Slfx77.Multitool.Core/Resources/en-US.json": "c52c5b4ecefaa48645c60ee36e02978eaeffc8f0799f426a50526b44c671a262",
+        "src/Slfx77.Multitool.WinUI/Localization/Localization.cs": "ded5d88c028c98b1fe2f2f49b82bcd9f000c5d54223c9a93189383baad17240e",
+        "src/Slfx77.Multitool.WinUI/Layout/SplitterPresentation.cs": "338db2d4b1a9334289ef8e29f5cebf5b1109735694a1fd2c101ad4fc49373ec7",
+        "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs": "2d5230f30abe206c69aaaf70e817e5a6847b053b867ff24d226b3a888e758b76",
+        "src/Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml": "387961fe80e72756558502b80a18c91492f5f5a0b419f3f86c8e479a64c38ef0",
+        "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs": "9844434d90be532c891117d51518f3ce0999a0c25c5781311937fde36060bd2c"
+      },
+      "build": {
+        "result": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild7/result.json",
+          "sha256": "bf05ac0784295e1dcb6e5ca78e67c0ea991c75112e9c19cbe0eeb81e1535bb9e",
+          "bytes": 600
+        },
+        "stdout": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild7/stdout.txt",
+          "sha256": "e868ff73c04c30c829e3a186f8ae6edb7aaf968b614d5c71be1737325bd34350",
+          "bytes": 29429
+        },
+        "exitCode": 0,
+        "warnings": 30,
+        "errors": 0,
+        "msbuildElapsed": "00:00:46.79",
+        "sourceCleanBeforeAfter": true
+      },
+      "payload": {
+        "manifest": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild7/payload-correspondence.json",
+          "sha256": "0f7c273e28e94a123af65f313a02926e6412bbb0d54e17c3bbdcd0ec62cb88ad",
+          "bytes": 108543
+        },
+        "files": 605,
+        "bytes": 240671854,
+        "executableSha256": "f3a636c3c566f7a521c7ba53229b825b2e29b455552ba350b199b1ac3b53751b",
+        "pdbPairsInManifest": 6,
+        "focusedPdbReceipts": [
+          {
+            "name": "Slfx77.Multitool.ControlGallery",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild7/pdb-Slfx77.Multitool.ControlGallery.json",
+              "sha256": "8322713c7460c030553a923d1c4ebc08bee350e5cb2867a093b82c46c271d69a",
+              "bytes": 28986
+            },
+            "assemblySha256": "44e315a2574b8a26aeb7e54cc51eacdfb35262aa73b8879e0f70b2b0f15bea71",
+            "pdbSha256": "7e42c1b6262e242266a6bb95959d9455454ba8564dd3af6c20ee3f1b5b3d87c7",
+            "verifiedSourceFiles": 72,
+            "virtualGeneratedDocuments": 10
+          },
+          {
+            "name": "Slfx77.Multitool.WinUI",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild7/pdb-Slfx77.Multitool.WinUI.json",
+              "sha256": "09fe261f4c4122032394525eed04ef6f59501b457b464954775ba5a2ba58c069",
+              "bytes": 41941
+            },
+            "assemblySha256": "8e20b3e6d32aa40c66b3b71525f391568c3447a45ec74c6eb0d94b63d7ca4afa",
+            "pdbSha256": "99f8e7071bff6198f270ade4574bf47a3563db0701372fd4452e8ba8a391eca0",
+            "verifiedSourceFiles": 88,
+            "virtualGeneratedDocuments": 28
+          }
+        ]
+      },
+      "native": {
+        "acceptance": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe7/acceptance.json",
+          "sha256": "f1bffb7133622cdf67da0f0151506f46b266eee285ecc8e1c31b8b19d3bbfeb3",
+          "bytes": 737
+        },
+        "probe": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe7/probe.json",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "stderr": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe7/stderr.txt",
+          "sha256": "b03da5488ad40d0c15c4c9da1d0a23892c3e9515b9b0f004031dfd06a7e02d4c",
+          "bytes": 10579
+        },
+        "stdout": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe7/stdout.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "startedUtc": "2026-09-14T13:31:09.7989589Z",
+        "finishedUtc": "2026-09-14T13:31:10.8039077Z",
+        "processId": 32064,
+        "exitCode": -1073741819,
+        "nativeStatus": "0xC0000005",
+        "forcedCleanup": false,
+        "completed": null,
+        "released": null,
+        "closed": null,
+        "passed": false,
+        "passedExistingCases": null,
+        "failedCases": null,
+        "totalRecordedAssertions": null,
+        "failure": "Native collapsible-panel probe did not pass in the owned process.",
+        "sourceCleanAfter": true,
+        "probeReportPresent": false,
+        "failureEvidence": "Fatal error / 0xC0000005 / ABI.Microsoft.UI.Xaml.IFrameworkElementMethods.set_Style / CheckSplitterNamesAsync in preserved stderr. Native owner cleanup cannot be inferred from process termination."
+      }
+    },
+    {
+      "number": 8,
+      "sourceCommit": "9f8982b4b6d18647dda5a959cd7e1a244a564103",
+      "accepted": true,
+      "adoptedByConsumer": false,
+      "finding": "Dispatcher-deferred scalar-source reconciliation passes all 14 actual native cases / 143 assertions, including 24 splitter-name assertions. Owned PID36048 completes, releases and closes normally with exit0. Temporary diagnostic helpers remain in this probe commit; their removal requires a separate final Gallery run.",
+      "sourceBlobSha256": {
+        "src/Slfx77.Multitool.Core/Resources/en-US.json": "c52c5b4ecefaa48645c60ee36e02978eaeffc8f0799f426a50526b44c671a262",
+        "src/Slfx77.Multitool.WinUI/Localization/Localization.cs": "ded5d88c028c98b1fe2f2f49b82bcd9f000c5d54223c9a93189383baad17240e",
+        "src/Slfx77.Multitool.WinUI/Layout/SplitterPresentation.cs": "338db2d4b1a9334289ef8e29f5cebf5b1109735694a1fd2c101ad4fc49373ec7",
+        "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs": "018dfe6f1e12262277193f71913c2168f4798421ef97cc6a6227b2f009e7578c",
+        "src/Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml": "387961fe80e72756558502b80a18c91492f5f5a0b419f3f86c8e479a64c38ef0",
+        "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs": "44f123e5e77e9e342ae172f79ab80836603d1f95e756a67bed6c6441bd5e4e47"
+      },
+      "build": {
+        "result": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild8/result.json",
+          "sha256": "97640955b479303d85dd55e0d0f444df363a194fcad0b0c3660272b9ebb47715",
+          "bytes": 600
+        },
+        "stdout": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild8/stdout.txt",
+          "sha256": "240b6774c4f6773b47e40a7a4e4377ced83d0af35c6a6d63836141577e6a85a2",
+          "bytes": 29429
+        },
+        "exitCode": 0,
+        "warnings": 30,
+        "errors": 0,
+        "msbuildElapsed": "00:00:47.32",
+        "sourceCleanBeforeAfter": true
+      },
+      "payload": {
+        "manifest": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild8/payload-correspondence.json",
+          "sha256": "42ebe4271757b6228a601a047afd679396e8470e60efcd86441b4cb6befd3ede",
+          "bytes": 108543
+        },
+        "files": 605,
+        "bytes": 240674734,
+        "executableSha256": "4b60478eaebc963a1ff7a5df1f06a68b9ed9de1528cee139b3125c134ff3b1d4",
+        "pdbPairsInManifest": 6,
+        "focusedPdbReceipts": [
+          {
+            "name": "Slfx77.Multitool.ControlGallery",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild8/pdb-Slfx77.Multitool.ControlGallery.json",
+              "sha256": "480713722ca69d1f8406f122a73a9cdf8559509922e2ecf4c7979ceaed5ed497",
+              "bytes": 28986
+            },
+            "assemblySha256": "28a3cb49bfd8e9e34a282b4adbd0851867af8f82c85a95aa6a8c48fc08b0378a",
+            "pdbSha256": "0d15dae7a2d6e1c55657ba386ee73eba475099e5a272ae40790ca3ec001bc884",
+            "verifiedSourceFiles": 72,
+            "virtualGeneratedDocuments": 10
+          },
+          {
+            "name": "Slfx77.Multitool.WinUI",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild8/pdb-Slfx77.Multitool.WinUI.json",
+              "sha256": "def27664217038c80d862305273c4e264c861280cd14262ddb8277861466ec91",
+              "bytes": 41941
+            },
+            "assemblySha256": "b66198c5ecf41462acacd1975eeb284386419835ed67c994bc2b67f880110ce3",
+            "pdbSha256": "fd789fae19d04d0caaed4a1075ded37f913d50a6dbba749322f0cd5fa3534c6f",
+            "verifiedSourceFiles": 88,
+            "virtualGeneratedDocuments": 28
+          }
+        ]
+      },
+      "native": {
+        "acceptance": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe8/acceptance.json",
+          "sha256": "3d837ae2216bc6e0eb19a1c60c7ea1e70aee76565e82462429b508d3f574cd61",
+          "bytes": 49560
+        },
+        "probe": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe8/probe.json",
+          "sha256": "0ab2074e5e57e3895a1b9f0d0e578361f67b70dcd539d7bf9ba9a7250c1c2fb6",
+          "bytes": 45733
+        },
+        "startedUtc": "2026-09-14T13:39:52.6539534Z",
+        "finishedUtc": "2026-09-14T13:39:54.7125241Z",
+        "processId": 36048,
+        "exitCode": 0,
+        "forcedCleanup": false,
+        "completed": true,
+        "released": true,
+        "closed": true,
+        "passed": true,
+        "passedExistingCases": 13,
+        "passedCases": 14,
+        "failedCases": 0,
+        "totalRecordedAssertions": 143,
+        "splitterNameAssertions": 24,
+        "failure": null,
+        "sourceCleanAfter": true,
+        "cases": [
+          {
+            "name": "mounted-slots",
+            "passed": true,
+            "assertions": 9
+          },
+          {
+            "name": "pixel-native-buttons",
+            "passed": true,
+            "assertions": 8
+          },
+          {
+            "name": "star-auto-native-buttons",
+            "passed": true,
+            "assertions": 7
+          },
+          {
+            "name": "collapsed-width-bounds",
+            "passed": true,
+            "assertions": 9
+          },
+          {
+            "name": "optional-splitter",
+            "passed": true,
+            "assertions": 5
+          },
+          {
+            "name": "original-splitter-visibility",
+            "passed": true,
+            "assertions": 4
+          },
+          {
+            "name": "focus-restoration",
+            "passed": true,
+            "assertions": 6
+          },
+          {
+            "name": "focus-fallback",
+            "passed": true,
+            "assertions": 5
+          },
+          {
+            "name": "center-focus-not-stolen",
+            "passed": true,
+            "assertions": 4
+          },
+          {
+            "name": "language-retains-collapsed-content",
+            "passed": true,
+            "assertions": 6
+          },
+          {
+            "name": "responsive-section-selector",
+            "passed": true,
+            "assertions": 48
+          },
+          {
+            "name": "localized-splitter-names",
+            "passed": true,
+            "assertions": 24
+          },
+          {
+            "name": "clamp-disposal",
+            "passed": true,
+            "assertions": 3
+          },
+          {
+            "name": "panel-disposal",
+            "passed": true,
+            "assertions": 5
+          }
+        ],
+        "nameObservations": [
+          {
+            "name": "Resize panels",
+            "localizedName": "Resize panels",
+            "key": "Layout.Splitter.Resize",
+            "localType": "Microsoft.UI.Xaml.Data.BindingExpression",
+            "localText": null,
+            "bindingPath": null
+          },
+          {
+            "name": "Resize panel heights",
+            "localizedName": "Resize panel heights",
+            "key": "Layout.Splitter.ResizeRows",
+            "localType": "Microsoft.UI.Xaml.Data.BindingExpression",
+            "localText": null,
+            "bindingPath": null
+          },
+          {
+            "name": "Resize panel widths",
+            "localizedName": "Resize panel widths",
+            "key": "Layout.Splitter.ResizeColumns",
+            "localType": "Microsoft.UI.Xaml.Data.BindingExpression",
+            "localText": null,
+            "bindingPath": null
+          },
+          {
+            "name": "Application override",
+            "localizedName": "[Resize panel widths~~~~~~]",
+            "key": "Layout.Splitter.ResizeColumns",
+            "localType": "System.String",
+            "localText": "Application override",
+            "bindingPath": null
+          },
+          {
+            "name": "[Resize panel widths~~~~~~]",
+            "localizedName": "[Resize panel widths~~~~~~]",
+            "key": "Layout.Splitter.ResizeColumns",
+            "localType": "Microsoft.UI.Xaml.Data.BindingExpression",
+            "localText": null,
+            "bindingPath": null
+          },
+          {
+            "name": "[Resize panel widths~~~~~~]",
+            "localizedName": "Resize panel widths",
+            "key": "Layout.Splitter.ResizeColumns",
+            "localType": "System.String",
+            "localText": "[Resize panel widths~~~~~~]",
+            "bindingPath": null
+          },
+          {
+            "name": "Resize panel widths",
+            "localizedName": "Resize panel widths",
+            "key": "Layout.Splitter.ResizeColumns",
+            "localType": "Microsoft.UI.Xaml.Data.BindingExpression",
+            "localText": null,
+            "bindingPath": null
+          },
+          {
+            "name": "Inspector data",
+            "localizedName": "[Resize panel widths~~~~~~]",
+            "key": "Layout.Splitter.ResizeColumns",
+            "localType": "Microsoft.UI.Xaml.Data.BindingExpression",
+            "localText": null,
+            "bindingPath": "Text"
+          },
+          {
+            "name": "Resize panel widths",
+            "localizedName": "Resize panel widths",
+            "key": "Layout.Splitter.ResizeColumns",
+            "localType": "Microsoft.UI.Xaml.Data.BindingExpression",
+            "localText": null,
+            "bindingPath": null
+          },
+          {
+            "name": "Resize panels",
+            "localizedName": "Resize panels",
+            "key": "Layout.Splitter.Resize",
+            "localType": "Microsoft.UI.Xaml.Data.BindingExpression",
+            "localText": null,
+            "bindingPath": null
+          },
+          {
+            "name": "Resize panel widths",
+            "localizedName": "Resize panel widths",
+            "key": "Layout.Splitter.ResizeColumns",
+            "localType": "Microsoft.UI.Xaml.Data.BindingExpression",
+            "localText": null,
+            "bindingPath": null
+          },
+          {
+            "name": "Application style name",
+            "localizedName": "Resize panel widths",
+            "key": "Layout.Splitter.ResizeColumns",
+            "localType": "WinRT.IInspectable",
+            "localText": null,
+            "bindingPath": null
+          },
+          {
+            "name": "Application style name",
+            "localizedName": "[Resize panel widths~~~~~~]",
+            "key": "Layout.Splitter.ResizeColumns",
+            "localType": "WinRT.IInspectable",
+            "localText": null,
+            "bindingPath": null
+          },
+          {
+            "name": "[Resize panel widths~~~~~~]",
+            "localizedName": "[Resize panel widths~~~~~~]",
+            "key": "Layout.Splitter.ResizeColumns",
+            "localType": "Microsoft.UI.Xaml.Data.BindingExpression",
+            "localText": null,
+            "bindingPath": null
+          },
+          {
+            "name": "Name after retirement",
+            "localizedName": "",
+            "key": null,
+            "localType": "System.String",
+            "localText": "Name after retirement",
+            "bindingPath": null
+          },
+          {
+            "name": "Resize panel widths",
+            "localizedName": "Resize panel widths",
+            "key": "Layout.Splitter.ResizeColumns",
+            "localType": "Microsoft.UI.Xaml.Data.BindingExpression",
+            "localText": null,
+            "bindingPath": null
+          },
+          {
+            "name": "Application name before queued retirement",
+            "localizedName": "",
+            "key": null,
+            "localType": "System.String",
+            "localText": "Application name before queued retirement",
+            "bindingPath": null
+          },
+          {
+            "name": "Resize panel widths",
+            "localizedName": "Resize panel widths",
+            "key": "Layout.Splitter.ResizeColumns",
+            "localType": "Microsoft.UI.Xaml.Data.BindingExpression",
+            "localText": null,
+            "bindingPath": null
+          }
+        ],
+        "diagnosticLimitation": "This passing probe still performs isolated intentional attached-path failures, reflection and native-pointer diagnostics. Their results do not replace acceptance assertions; final diagnostic cleanup and rerun are pending."
+      },
+      "fixtureQualification": "Actual native run passed, but the French test input and its expected captions were both encoding-corrupted. English/pseudo splitter checks remain observed passes; intended French-caption validation is corrected and rerun at 9322344 / run10."
+    },
+    {
+      "number": 9,
+      "sourceCommit": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+      "accepted": true,
+      "adoptedByConsumer": true,
+      "consumerNativeAcceptance": true,
+      "finding": "Cleaned Gallery passed 14 cases / 143 assertions, including 24 splitter-name assertions, after removing temporary diagnostics. Product helpers match run8; XAML change is comment-only. Intended French fixture remained corrupted until run10. AWE later adopted bc7 and passed scoped ScenesGui8 consumer checks.",
+      "sourceBlobSha256": {
+        "src/Slfx77.Multitool.Core/Resources/en-US.json": "c52c5b4ecefaa48645c60ee36e02978eaeffc8f0799f426a50526b44c671a262",
+        "src/Slfx77.Multitool.WinUI/Localization/Localization.cs": "ded5d88c028c98b1fe2f2f49b82bcd9f000c5d54223c9a93189383baad17240e",
+        "src/Slfx77.Multitool.WinUI/Layout/SplitterPresentation.cs": "338db2d4b1a9334289ef8e29f5cebf5b1109735694a1fd2c101ad4fc49373ec7",
+        "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs": "018dfe6f1e12262277193f71913c2168f4798421ef97cc6a6227b2f009e7578c",
+        "src/Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml": "8ec9fb82bd8624244cc7645a642675ecdb6602ea1a6c523b4a578534a64b51dd",
+        "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs": "fa549019a5f3c095fc4e203456453948fbefb0f5b1684633a2fbc044824e07ec"
+      },
+      "build": {
+        "result": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild9/result.json",
+          "sha256": "73dc1b151be455c57783330ba35ae447e1190a4816da4eb108c994be3f895f53",
+          "bytes": 600
+        },
+        "stdout": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild9/stdout.txt",
+          "sha256": "924fa5c152ca29b96eb8340b8e45da78367ed586e0dd415c21b51b8d9184eb08",
+          "bytes": 29429
+        },
+        "exitCode": 0,
+        "warnings": 30,
+        "errors": 0,
+        "msbuildElapsed": "00:00:59.87",
+        "sourceCleanBeforeAfter": true
+      },
+      "payload": {
+        "manifest": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild9/payload-correspondence.json",
+          "sha256": "3e510b63d99fda3a05499fb3e74a5adfbfe933231d4d311dbaf1b73789b403b7",
+          "bytes": 108543
+        },
+        "files": 605,
+        "bytes": 240656676,
+        "executableSha256": "ca0a2d9113b7e05287fea2c43db99c1c9aed06f1d0750aaa3beff8d8d0be8691",
+        "pdbPairsInManifest": 6,
+        "focusedPdbReceipts": [
+          {
+            "name": "Slfx77.Multitool.ControlGallery",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild9/pdb-Slfx77.Multitool.ControlGallery.json",
+              "sha256": "146d468968d780907dc658a3bdb20be4287bb4b6cac3db663dfab6ce36795a64",
+              "bytes": 28986
+            },
+            "assemblySha256": "8a31bb271cca244a9ebb666717b471eaf8c378b3c622192e1920c278228ab2ae",
+            "pdbSha256": "71a8520759e6423e592ee83a17e9bc9da255c525471d5320473ef2663710304e",
+            "verifiedSourceFiles": 72,
+            "virtualGeneratedDocuments": 10
+          },
+          {
+            "name": "Slfx77.Multitool.WinUI",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild9/pdb-Slfx77.Multitool.WinUI.json",
+              "sha256": "ea504f280d8e53855638ff3981747539cb98d1094c9b607130c09045edfe0efa",
+              "bytes": 41941
+            },
+            "assemblySha256": "18cc8cf5a31db42dc687c96591c3b6f99956f437bd6b9f8b9b70e7aa3bd0c74f",
+            "pdbSha256": "ab80cb44040709bd34b4563d7490439ff72cfec4da96ee8d02505e64f9507a95",
+            "verifiedSourceFiles": 88,
+            "virtualGeneratedDocuments": 28
+          }
+        ]
+      },
+      "native": {
+        "acceptance": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe9/acceptance.json",
+          "sha256": "d858955584f098a80652d81d09c051b50dccaaed00796698aa3507304151c11b",
+          "bytes": 24475
+        },
+        "probe": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe9/probe.json",
+          "sha256": "0d662638d9722631c968eb2f444930d17ce2ead020517d16bc8d9b477deef5d3",
+          "bytes": 22120
+        },
+        "startedUtc": "2026-09-14T13:45:09.3681464Z",
+        "finishedUtc": "2026-09-14T13:45:11.4437457Z",
+        "processId": 37844,
+        "exitCode": 0,
+        "forcedCleanup": false,
+        "completed": true,
+        "released": true,
+        "closed": true,
+        "passed": true,
+        "passedExistingCases": 13,
+        "passedCases": 14,
+        "failedCases": 0,
+        "totalRecordedAssertions": 143,
+        "splitterNameAssertions": 24,
+        "failure": null,
+        "sourceCleanAfter": true,
+        "cases": [
+          {
+            "name": "mounted-slots",
+            "passed": true,
+            "assertions": 9
+          },
+          {
+            "name": "pixel-native-buttons",
+            "passed": true,
+            "assertions": 8
+          },
+          {
+            "name": "star-auto-native-buttons",
+            "passed": true,
+            "assertions": 7
+          },
+          {
+            "name": "collapsed-width-bounds",
+            "passed": true,
+            "assertions": 9
+          },
+          {
+            "name": "optional-splitter",
+            "passed": true,
+            "assertions": 5
+          },
+          {
+            "name": "original-splitter-visibility",
+            "passed": true,
+            "assertions": 4
+          },
+          {
+            "name": "focus-restoration",
+            "passed": true,
+            "assertions": 6
+          },
+          {
+            "name": "focus-fallback",
+            "passed": true,
+            "assertions": 5
+          },
+          {
+            "name": "center-focus-not-stolen",
+            "passed": true,
+            "assertions": 4
+          },
+          {
+            "name": "language-retains-collapsed-content",
+            "passed": true,
+            "assertions": 6
+          },
+          {
+            "name": "responsive-section-selector",
+            "passed": true,
+            "assertions": 48
+          },
+          {
+            "name": "localized-splitter-names",
+            "passed": true,
+            "assertions": 24
+          },
+          {
+            "name": "clamp-disposal",
+            "passed": true,
+            "assertions": 3
+          },
+          {
+            "name": "panel-disposal",
+            "passed": true,
+            "assertions": 5
+          }
+        ],
+        "diagnosticCleanupComplete": true
+      },
+      "fixtureQualification": "Actual native run passed, but the French test input and its expected captions were both encoding-corrupted. English/pseudo splitter checks remain observed passes; intended French-caption validation is corrected and rerun at 9322344 / run10.",
+      "consumerEvidence": "AWE4404803 / bc7, ScenesPanelsGui8; six retained splitter-name checks, separately documented in awt-scenes-panels-20260914.json."
+    },
+    {
+      "number": 10,
+      "sourceCommit": "9322344f1114b307663044fcaf466ad6f96a1944",
+      "accepted": true,
+      "adoptedByConsumer": false,
+      "consumerNativeAcceptance": false,
+      "finding": "Final Gallery passes 14 cases / 143 assertions after restoring the intended French fixture in four literals. Product splitter source is unchanged from bc7. AWE retains bc7; its separate ScenesGui8 acceptance does not claim adoption of 9322344.",
+      "sourceBlobSha256": {
+        "src/Slfx77.Multitool.Core/Resources/en-US.json": "c52c5b4ecefaa48645c60ee36e02978eaeffc8f0799f426a50526b44c671a262",
+        "src/Slfx77.Multitool.WinUI/Localization/Localization.cs": "ded5d88c028c98b1fe2f2f49b82bcd9f000c5d54223c9a93189383baad17240e",
+        "src/Slfx77.Multitool.WinUI/Layout/SplitterPresentation.cs": "338db2d4b1a9334289ef8e29f5cebf5b1109735694a1fd2c101ad4fc49373ec7",
+        "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs": "018dfe6f1e12262277193f71913c2168f4798421ef97cc6a6227b2f009e7578c",
+        "src/Slfx77.Multitool.WinUI/Styles/PlatformStyles.xaml": "8ec9fb82bd8624244cc7645a642675ecdb6602ea1a6c523b4a578534a64b51dd",
+        "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs": "6f4ad4d21a49b142a4c26b9dc69bdf8b36ad155f23042f1317749aab7f0ba009"
+      },
+      "build": {
+        "result": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild10/result.json",
+          "sha256": "eeaa35f4b529663d3e247e91cb7bb9e702425bb2aeef45ad4f628118520d6fda",
+          "bytes": 600
+        },
+        "stdout": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild10/stdout.txt",
+          "sha256": "f9a1255540bb3e124838178ebd25577afd4cedd26572c01e8beba8b60360c895",
+          "bytes": 29429
+        },
+        "stderr": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild10/stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "exitCode": 0,
+        "warnings": 30,
+        "errors": 0,
+        "msbuildElapsed": "00:01:02.33",
+        "wallElapsedSeconds": 65.576,
+        "sourceCleanBeforeAfter": true
+      },
+      "payload": {
+        "manifest": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild10/payload-correspondence.json",
+          "sha256": "1610936cd7c4fe8e5abddbc7fc69e990d3e66dab3f3d22cdb1765648dccefff8",
+          "bytes": 108543
+        },
+        "files": 605,
+        "bytes": 240657596,
+        "executableSha256": "28b9ccd4fbf044704cc0d45dee159d11261a630a8777bb13d8b910ff3d9c57e0",
+        "pdbPairsInManifest": 6,
+        "focusedPdbReceipts": [
+          {
+            "name": "Slfx77.Multitool.ControlGallery",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild10/pdb-Slfx77.Multitool.ControlGallery.json",
+              "sha256": "d14892345a62f7e54d82f04520198a3f057d31bf3f1db5427d9abff0dbfb6642",
+              "bytes": 28986
+            },
+            "assemblySha256": "e14eb23fc1d22ccfc65cae864329ad13eb515d2caedf9d7bdd28486fa73ec86f",
+            "pdbSha256": "1b2ba35b08565e42a9345d957261b1b838cd2f52622ac6df878197ff493328e5",
+            "verifiedSourceFiles": 72,
+            "virtualGeneratedDocuments": 10
+          },
+          {
+            "name": "Slfx77.Multitool.WinUI",
+            "receipt": {
+              "path": "TestOutput/archive-waveform-20260914/SplitterNamesGalleryBuild10/pdb-Slfx77.Multitool.WinUI.json",
+              "sha256": "4915d3c49e33d4baeba4a2d3428dd04eefe266a14b38d7954e54f9a3b6be679f",
+              "bytes": 41941
+            },
+            "assemblySha256": "81200cb05cd83edd3538343c2dc111eee237884948d37c0c0744908c10411717",
+            "pdbSha256": "e903dd0b4eee3bdfa5212cae15e6d9586af792674f51328dd966d5c7d6f6fdea",
+            "verifiedSourceFiles": 88,
+            "virtualGeneratedDocuments": 28
+          }
+        ]
+      },
+      "native": {
+        "acceptance": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe10/acceptance.json",
+          "sha256": "57926862c49184e3dc9ec735230d0b418f3582f8a3cd61fa11fc14c6b7e7d919",
+          "bytes": 24474
+        },
+        "probe": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe10/probe.json",
+          "sha256": "31e124879c8adf21fa05439eab14148ed7af42e15493bfac3a3453e6b37e44b5",
+          "bytes": 22119
+        },
+        "stdout": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe10/stdout.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "stderr": {
+          "path": "TestOutput/awt-post-gui-20260914/SplitterNamesProbe10/stderr.txt",
+          "sha256": "27d160b7946f48b2d00d6594722aa5ee652fcd0b7529c5d2bf2382c4dfd25ae4",
+          "bytes": 229
+        },
+        "startedUtc": "2026-09-14T16:48:51.7727103Z",
+        "finishedUtc": "2026-09-14T16:48:53.6429856Z",
+        "processId": 7780,
+        "exitCode": 0,
+        "forcedCleanup": false,
+        "completed": true,
+        "released": true,
+        "closed": true,
+        "passed": true,
+        "passedExistingCases": 13,
+        "passedCases": 14,
+        "failedCases": 0,
+        "totalRecordedAssertions": 143,
+        "splitterNameAssertions": 24,
+        "failure": null,
+        "sourceCleanAfter": true,
+        "cases": [
+          {
+            "name": "mounted-slots",
+            "passed": true,
+            "assertions": 9
+          },
+          {
+            "name": "pixel-native-buttons",
+            "passed": true,
+            "assertions": 8
+          },
+          {
+            "name": "star-auto-native-buttons",
+            "passed": true,
+            "assertions": 7
+          },
+          {
+            "name": "collapsed-width-bounds",
+            "passed": true,
+            "assertions": 9
+          },
+          {
+            "name": "optional-splitter",
+            "passed": true,
+            "assertions": 5
+          },
+          {
+            "name": "original-splitter-visibility",
+            "passed": true,
+            "assertions": 4
+          },
+          {
+            "name": "focus-restoration",
+            "passed": true,
+            "assertions": 6
+          },
+          {
+            "name": "focus-fallback",
+            "passed": true,
+            "assertions": 5
+          },
+          {
+            "name": "center-focus-not-stolen",
+            "passed": true,
+            "assertions": 4
+          },
+          {
+            "name": "language-retains-collapsed-content",
+            "passed": true,
+            "assertions": 6
+          },
+          {
+            "name": "responsive-section-selector",
+            "passed": true,
+            "assertions": 48
+          },
+          {
+            "name": "localized-splitter-names",
+            "passed": true,
+            "assertions": 24
+          },
+          {
+            "name": "clamp-disposal",
+            "passed": true,
+            "assertions": 3
+          },
+          {
+            "name": "panel-disposal",
+            "passed": true,
+            "assertions": 5
+          }
+        ],
+        "diagnosticCleanupComplete": true,
+        "intendedFrenchFixtureRestored": true
+      }
+    }
+  ],
+  "currentInterpretation": [
+    "All ten builds returned zero. Native runs1-6 reported name-case failures; run7 crashed without a report; runs8-10 passed 14 cases / 143 assertions with balanced completion/release/close and exit0. Run10 also restores the intended French fixture.",
+    "The explicit XAML metadata reference added at a61e7d3 allowed the probe to advance past resource lookup, but did not establish a correct accessible default.",
+    "The Toolkit URI is an actual SizerBase style value, not a name invented by the native peer. The current helper already ignores that exact string when detecting meaningful application style overrides.",
+    "Probe 5 rejects the proposed managed-wrapper mismatch explanation for UnsetValue and the observed Toolkit property identifier. A native identity helper is not justified by this evidence.",
+    "A null final BindingExpression establishes that none remains at observation. It does not prove SetBinding was never reached and does not exclude path resolution, style initialization order, or later clearing.",
+    "The source-level inference that the fully qualified attached path should work does not hold for the measured current payload: Probe 6 directly rejects it with ArgumentException 0x80070057, while an ordinary binding succeeds. The exact deeper metadata/runtime reason remains unresolved.",
+    "Probe 6 finds no retained helper before or after diagnostic Refresh. The constructor initial-Refresh catch disposes its own observers and rethrows before NameBindingProperty can retain the helper. The isolated diagnostic is never adopted and does not change the actual failing target.",
+    "The scalar binding candidate was source-reviewed without a blocker but then failed actual native execution at the first Style assignment. Synchronous name mutation during style callbacks is the next focused reentrancy hypothesis, not a fully isolated native crash cause.",
+    "Deferring the scalar-source native Name reconciliation and retirement beyond synchronous style processing allows all actual name/ownership assertions to pass at 9f8982b. This observed correction does not independently identify a deeper WinUI crash mechanism.",
+    "The final diagnostic cleanup leaves SplitterNameBinding and SplitterPresentation committed bytes unchanged from run8; PlatformStyles differs only in its explanatory comment. Run9 retains all14cases/143assertions without temporary reflection/native-pointer or intentionally failing attached-path probes.",
+    "Four Gallery French literals were accidentally decoded/re-encoded through cp1252. The input and expected captions changed together, so runs8/9 passed without validating the intended French caption. ASCII C# Unicode escapes restore the runtime string at 9322344; all 14 cases / 143 assertions pass again. Product splitter sources remain byte-identical to bc7."
+  ],
+  "remainingGate": [
+    "The separate unchanged-effective-value ClearValue edge (application name equals the underlying Toolkit URI) remains unverified by these24nameassertions.",
+    "Broader physical splitter input, assistive-technology behavior, other consumers and complete migration acceptance remain outside these Gallery/Scenes checks."
+  ],
+  "limitations": [
+    "Only metadata and receipts are copied into this small report; no executable or fixture payload is copied.",
+    "Historical PDB and payload receipts were cross-checked against each other and committed source blobs. The output directory is reused by newer builds, so this report does not rehash historical binaries in the live directory.",
+    "Recorded assertion totals include the failing assertion; they are not counts of successful assertions.",
+    "The 13 existing cases pass per run, including cleanup cases executed after the failed name case; they are not all chronologically prior to that failure.",
+    "Gallery native invocation is not a physical splitter-input test and covers no assets/playback/preferences/cross-window behavior. Separate AWE ScenesGui8 verifies scoped retained native names; it does not establish full consumer parity or assistive-technology product testing.",
+    "Run 7 has no completed probe JSON: the prior 13-case passes and balanced release/close cannot be carried forward into the crashed run."
+  ],
+  "primarySourceReferences": [
+    {
+      "purpose": "Toolkit URI style setter and native name precedence",
+      "url": "https://github.com/CommunityToolkit/Windows/blob/main/components/Sizers/src/SizerBase.xaml"
+    },
+    {
+      "purpose": "Native peer reads AutomationProperties.Name first",
+      "url": "https://github.com/CommunityToolkit/Windows/blob/main/components/Sizers/src/SizerAutomationPeer.cs"
+    },
+    {
+      "purpose": "WinUI parenthesized path parser delegates to fully qualified property lookup",
+      "url": "https://github.com/microsoft/microsoft-ui-xaml/blob/main/dxaml/xcp/dxaml/lib/PropertyPathParser.cpp"
+    }
+  ],
+  "unchangedPassingCasesApplicableRuns": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    9,
+    10
+  ],
+  "scalarCandidateHistory": {
+    "status": "source-reviewed candidate committed as 5bb3d14; actual native run 7 crashed; not accepted",
+    "design": "Create a native binding with the current localized string as Source and no Path. Existing LocalizedName callback replaces only a currently owned binding when its scalar value changes; preserve application values/bindings and meaningful derived styles. Never mutate a sealed binding in place.",
+    "acceptance": false,
+    "sourceReview": {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "sha256": "2d5230f30abe206c69aaaf70e817e5a6847b053b867ff24d226b3a888e758b76",
+      "bytes": 5656,
+      "baselineCommit": "bfb0898ecd060c1e48825efd8252f520679096df",
+      "committed": true,
+      "blockerFound": false,
+      "scope": "Read-only scalar-binding ownership/exception/disposal review only; no SDK or GUI execution."
+    },
+    "sourceCommit": "5bb3d14b37a49116e230cbe5254bb917963eb125"
+  },
+  "acceptedBehavior": [
+    "Actual unowned generic, row and column splitter peers expose Resize panels / Resize panel heights / Resize panel widths.",
+    "Existing window localization updates the retained target; explicit application values, including equal-text values, survive subsequent language changes.",
+    "An application native binding and meaningful derived-style name survive shared language updates; clearing overrides/restoring the shared style reveals the current shared default.",
+    "Disabling retires the native binding; retired observers do not reinstall it after ClearValue; re-enabling restores the current default.",
+    "An application name assigned before queued old-helper retirement survives that retirement.",
+    "Retirement before the first queued reconciliation prevents installation; a later active helper still restores the default.",
+    "Existing native panel composition, focus, width, selector captions and disposal cases remain passing."
+  ],
+  "deferredCandidateHistory": {
+    "status": "Product source reviewed and accepted by Gallery runs 8-10; final intended French fixture validation at 9322344. AWE remains pinned to bc7 with separate scoped ScenesGui8 acceptance.",
+    "design": "Defer native name changes; coalesce at most one pending callback per helper lifetime. Unregister observers immediately on disposal; queued disposed work only retires the exact old binding and cannot reinstall. Rejected retired cleanup is harmless during dispatcher shutdown; active rejection is explicit. Rapid disable/re-enable cycles may leave multiple retired helper callbacks for one target.",
+    "acceptance": true,
+    "sourceReview": {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/SplitterNameBinding.cs",
+      "sha256": "018dfe6f1e12262277193f71913c2168f4798421ef97cc6a6227b2f009e7578c",
+      "bytes": 7496,
+      "baselineCommit": "5bb3d14b37a49116e230cbe5254bb917963eb125",
+      "ownershipBlockerFound": false,
+      "qualification": "Pending-work coalescing is per helper lifetime, not a global one-callback-per-target guarantee across rapid disable/re-enable lifetimes. Native crash avoidance and runtime ownership assertions remain unverified.",
+      "scope": "Read-only source review of final queue/disposal guards; no source edits, SDK or GUI execution."
+    },
+    "sourceCommit": "9f8982b4b6d18647dda5a959cd7e1a244a564103",
+    "finalCleanedSourceCommit": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+    "finalFixtureCorrectedSourceCommit": "9322344f1114b307663044fcaf466ad6f96a1944"
+  },
+  "pendingFollowup": {
+    "diagnosticCleanup": "Complete at bc7 / Build9 and retained by run10.",
+    "fixtureCorrection": "Complete and verified at 9322344 / Build10 / Probe10.",
+    "consumerAdoption": {
+      "application": "AweMultitool",
+      "sourceCommit": "4404803b00688d6d7054fdfcdc0976b809b7a26c",
+      "gitlinkPath": "shared/Multitool.Shared",
+      "gitlinkCommit": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+      "committedGitlinkVerified": true,
+      "guiBuild": "ScenesSplitterGuiBuild1 passed: 48 warnings, zero errors; six PDB pairs and 641 payload files.",
+      "nativeRun": "ScenesPanelsGui8 passed six scoped retained splitter-name checks; report preserves broader visual gaps.",
+      "accepted": true,
+      "scope": "Actual bc7 adoption only; no 9322344 adoption or full consumer parity."
+    }
+  },
+  "fixtureCorrection": {
+    "commit": "9322344f1114b307663044fcaf466ad6f96a1944",
+    "changedLiteralOccurrences": 4,
+    "testFile": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+    "encodingRepair": "Four French C# string literals now use an ASCII Unicode escape for e with grave accent, restoring the intended runtime caption. Both input and oracle had been corrupted together.",
+    "productSourcesUnchangedFrom": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+    "review": {
+      "path": ".worktrees/media-process-v1/docs/validation/splitter-accessible-name-review-20260914.json",
+      "sha256": "0db1eaf7119149ae3e9df07e095283b6fefe928d3386554d751b06be885e7fd6",
+      "bytes": 47211
+    },
+    "nativeRerun": 10,
+    "casesAndAssertionsUnchanged": true
+  },
+  "consumerAcceptance": {
+    "applicationCommit": "4404803b00688d6d7054fdfcdc0976b809b7a26c",
+    "sharedPin": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+    "guiBuild": {
+      "run": "ScenesSplitterGuiBuild1",
+      "result": {
+        "path": "TestOutput/archive-waveform-20260914/ScenesSplitterGuiBuild1/result.json",
+        "sha256": "78caec31123528007ef2759c721a9b8cbdfbca7ebeebdc2b679c9d82892861f5",
+        "bytes": 596
+      },
+      "stdout": {
+        "path": "TestOutput/archive-waveform-20260914/ScenesSplitterGuiBuild1/stdout.txt",
+        "sha256": "1557c93c04b24842ff77bac43d2d89d2f053dbe52976e9acbe3a3c910197bfcf",
+        "bytes": 47474
+      },
+      "stderr": {
+        "path": "TestOutput/archive-waveform-20260914/ScenesSplitterGuiBuild1/stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "configuration": "Release",
+      "framework": "net10.0-windows10.0.26100.0",
+      "runtime": "win-x64",
+      "exitCode": 0,
+      "warnings": 48,
+      "errors": 0,
+      "sdkElapsedSeconds": 83.05,
+      "wallElapsedSeconds": 85.536,
+      "warningScope": "Warnings remain; no quality completion or new exception is granted.",
+      "memoryAdmission": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged."
+    },
+    "run": "ScenesPanelsGui8",
+    "nativeReceipt": {
+      "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui8/acceptance.json",
+      "sha256": "21b54ab24c71af0dbeaab46339369673196cfd327178990705c4224ae5a31183",
+      "bytes": 456436
+    },
+    "report": {
+      "path": "docs/validation/awt-scenes-panels-20260914.json",
+      "sha256": "b7db7d76b48fc98066e7cbbaa311009d6a1207463564657c859c779e18e688e0",
+      "bytes": 40867
+    },
+    "splitterNameChecks": [
+      {
+        "stage": "baseline-english",
+        "scope": "Native accessible name and retained peer; no additional physical drag assertion.",
+        "id": "Scenes.BrowserSplitter",
+        "expected": "Resize panel widths",
+        "pseudo": false,
+        "runtimeId": [
+          42,
+          20385172,
+          4,
+          206
+        ],
+        "actual": "Resize panel widths"
+      },
+      {
+        "stage": "baseline-english",
+        "scope": "Native accessible name and retained peer; no additional physical drag assertion.",
+        "id": "Scenes.InspectorSplitter",
+        "expected": "Resize panel widths",
+        "pseudo": false,
+        "runtimeId": [
+          42,
+          20385172,
+          4,
+          214
+        ],
+        "actual": "Resize panel widths"
+      },
+      {
+        "stage": "restored-pseudo",
+        "scope": "Native accessible name and retained peer; no additional physical drag assertion.",
+        "id": "Scenes.BrowserSplitter",
+        "expected": "[Resize panel widths~~~~~~]",
+        "pseudo": true,
+        "runtimeId": [
+          42,
+          20385172,
+          4,
+          206
+        ],
+        "actual": "[Resize panel widths~~~~~~]"
+      },
+      {
+        "stage": "restored-pseudo",
+        "scope": "Native accessible name and retained peer; no additional physical drag assertion.",
+        "id": "Scenes.InspectorSplitter",
+        "expected": "[Resize panel widths~~~~~~]",
+        "pseudo": true,
+        "runtimeId": [
+          42,
+          20385172,
+          4,
+          214
+        ],
+        "actual": "[Resize panel widths~~~~~~]"
+      },
+      {
+        "stage": "returned-english",
+        "scope": "Native accessible name and retained peer; no additional physical drag assertion.",
+        "id": "Scenes.BrowserSplitter",
+        "expected": "Resize panel widths",
+        "pseudo": false,
+        "runtimeId": [
+          42,
+          20385172,
+          4,
+          206
+        ],
+        "actual": "Resize panel widths"
+      },
+      {
+        "stage": "returned-english",
+        "scope": "Native accessible name and retained peer; no additional physical drag assertion.",
+        "id": "Scenes.InspectorSplitter",
+        "expected": "Resize panel widths",
+        "pseudo": false,
+        "runtimeId": [
+          42,
+          20385172,
+          4,
+          214
+        ],
+        "actual": "Resize panel widths"
+      }
+    ],
+    "scope": "Two actual native splitter peers keep identity and update English/pseudo/English captions. No physical splitter drag or complete Scenes/consumer acceptance inferred.",
+    "newSharedCommitAdopted": false
+  }
+}

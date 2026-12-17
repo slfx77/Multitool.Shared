@@ -1,0 +1,61 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Completed destination linear-map input domain for native normal conversion; original position and source-relative evidence retained.",
+  "hashDefinition": "Exact full-file SHA-256; later edits invalidate affected rows.",
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinInfluencePreparation.cs",
+      "sourceSha256": "357cf6d372f73bfc97bf1052a881ae8b67ca9d06301fa8c433eca580149fb864",
+      "callables": [
+        "Prepare",
+        "DestinationRuntimeLinearMap"
+      ],
+      "time": "O(I) for I ordered influence slots, capped at65536; fixed9-lane work per slot. Existing original/reference arithmetic is unchanged.",
+      "auxiliarySpace": "O(I) existing copied slots plus O(1) scratch and completed16-bound hull.",
+      "assumptionsAndExternalCosts": "Optional hull starts from actual destination palette stores, including hierarchy/bind/output rounding. Every slot contributes to existing Float32 multiply/reduction/FTZ/FMA allowances. Completed Value+Error is the input domain to subsequent normal transport, not the original source reference. Narrow optional NotSupported fallback preserves original preparation; cancellation propagates.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionInfluences.cs",
+      "sourceSha256": "c4dd94f068ef3a2374ec5eea5457568b6b53ca11ff42f8997cc53ca6ebc6faf9",
+      "callables": [
+        "SceneSkinPositionInfluences constructor",
+        "DestinationRuntimeLinearMap getter"
+      ],
+      "time": "O(1) ownership transfer and getter.",
+      "auxiliarySpace": "One additional immutable16-bound envelope with wrappers, conservatively below512 retained bytes.",
+      "assumptionsAndExternalCosts": "Copies were already owned by preparation; no public mutation, lazy work or source ownership change. Existing8192-byte cache base remains sufficient: numeric fixed payload2496 bytes plus conservative48*64 object/header/wrapper allowances=5568; six slot arrays remain separately charged24 bytes/slot. ConstructorS107 exception documents explicit independent evidence ownership.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+      "sourceSha256": "09ac8d39e62e316bba4b019c2e5a2e8b2e89c51be5dce4da0085c3cda49f1134",
+      "callables": [
+        "VisitPrimitive",
+        "EncloseStoredNormal"
+      ],
+      "time": "Existing O(V*I+C) traversal and external certificate cost. New helper invokes one or at most two fixed-size normal certificates.",
+      "auxiliarySpace": "O(I) existing scratch/cache plus fixed source/local normal boxes and one or two bounded proof objects.",
+      "assumptionsAndExternalCosts": "Actual completed destination map receives zero additional matrix error because all previous matrix execution is inside its hull; the later normal kernel remains charged. Source output conversion still applies once to original normal stores. Optional domain failure or over-limit bound falls back to the complete old proof, selecting one whole certificate with matching attribution. No source traversal, budget or refinement operation is inside the catch. Position proof, actual source curves/weights, limits and cancellation remain.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinDestinationRuntimeMapTests.cs",
+      "sourceSha256": "905f1bf9f07d29bc95972f7f9c69aa2bf67f06fcaa644438da0438c9fdac2e8c",
+      "callables": [
+        "SourceWidthDoesNotBecomeDestinationMapError",
+        "WrittenSlotArithmeticIsContainedWithoutRenormalization",
+        "OutputAndInverseBindAreAppliedExactlyOnce",
+        "CompletedInputsIncludeDenormalFlushing",
+        "OriginalAdmissionAndCancellationRemainRequired",
+        "Palette",
+        "Blend",
+        "AssertContained"
+      ],
+      "time": "O(I) for bounded literal fixtures plus fixed matrix assertions; direct blending executes forward/reverse and fused/separate reductions.",
+      "auxiliarySpace": "Fixed fixture/result arrays and failure diagnostics.",
+      "assumptionsAndExternalCosts": "Five behavioral cases distinguish destination invariance from source box changes, authored signed/duplicate/zero slots, output and inverse bind exactly once, raw source amplitude, denormal hulls and required invalid-input/overflow/cancellation failures. Actual consumer throughput remains a separate gate.",
+      "status": "source-reviewed; execution recorded separately"
+    }
+  ]
+}

@@ -1,0 +1,395 @@
+{
+  "component": "NMT initial clean provider-decline recovery",
+  "sourceCommit": "558f9ee6df8fd8a4bf136c355be113b5584f1a98",
+  "sourceParent": "44e1bbc78c3752e4496859827f36202b27b31f20",
+  "source": {
+    "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTabPreviewController.cs",
+    "sha256": "d5324127fc77d08db0109c7bd6fa374c92b66d236d53c411ea577767ac007d7e",
+    "committedSha256": "77dcae00eb94532818f84331f793d165cb148af17f80fc72164628bd26418c92",
+    "normalizedMatch": true
+  },
+  "sharedPin": "3767732ed436f560b425a0a705d8cca89bc2aadf",
+  "previousSharedPin": "b027c8e2c5df731972bee73c199d3a717c285079",
+  "adoption": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Playback/DecodedMediaProviderChain.cs",
+      "committedSha256": "9afd9dbc6aaa32a1b1f8c272b8749d10cb00cb3eac395f28426ba395640b6d5e"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Playback/MediaDecoderProvidersDeclinedException.cs",
+      "committedSha256": "39cd78be6f859d86a108cbd55ed6fbcf96df4d41f510f8827a0d47e356bbc435"
+    }
+  ],
+  "priorSharedEvidence": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\docs\\validation\\media-provider-decline-20261010.json",
+    "sha256": "3cc075bb80794bd8661621563caf3bc23ee3fbeb2a80b643377d6eab10c72336",
+    "bytes": 10690,
+    "sourceCommit": "4c82ead955fc1181f6529672ef3e176ae52e6177",
+    "focusedPasses": 45,
+    "qualification": "Historical pre-origin API gate; not the final adopted runtime."
+  },
+  "sharedOriginEvidence": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\media-provider-decline-origin-20261010\\checkpoint.json",
+    "sha256": "e882211c6959f5d87a1abfc9b1b21210284a74fa3c74a2306532ff4dac6652fe",
+    "bytes": 10274,
+    "evidenceDirectory": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\media-provider-decline-origin-20261010",
+    "canonicalCommit": "ebfeeda9b8cd108ca27ece27257ef7d9952e24ce",
+    "sourceParent": "c5552f7bd63a00e90f1b00d18b4ef3e17e2e7de3",
+    "sources": [
+      {
+        "path": "src/Slfx77.Multitool.Media/Playback/DecodedMediaProviderChain.cs",
+        "sha256": "9afd9dbc6aaa32a1b1f8c272b8749d10cb00cb3eac395f28426ba395640b6d5e",
+        "committedSha256": "9afd9dbc6aaa32a1b1f8c272b8749d10cb00cb3eac395f28426ba395640b6d5e"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Playback/MediaDecoderProvidersDeclinedException.cs",
+        "sha256": "39cd78be6f859d86a108cbd55ed6fbcf96df4d41f510f8827a0d47e356bbc435",
+        "committedSha256": "39cd78be6f859d86a108cbd55ed6fbcf96df4d41f510f8827a0d47e356bbc435"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/DecodedMediaProviderChainTests.cs",
+        "sha256": "a2204dcf61aed4e826c6eadf80a4a9eff970db849caa2b3036615a53a76df739",
+        "committedSha256": "a2204dcf61aed4e826c6eadf80a4a9eff970db849caa2b3036615a53a76df739"
+      }
+    ],
+    "build": {
+      "warnings": 687,
+      "errors": 0,
+      "seconds": 85.7632113,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tools\\scripts\\build.ps1",
+        "-Project",
+        "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-BuildArgs",
+        "--no-restore"
+      ]
+    },
+    "tests": {
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 10.4445988,
+      "arguments": [
+        "--max-threads",
+        "1",
+        "--minimum-expected-tests",
+        "20",
+        "--fail-skips",
+        "on",
+        "--filter-class",
+        "Slfx77.Multitool.Media.Tests.DecodedMediaProviderChainTests",
+        "--filter-class",
+        "Slfx77.Multitool.Media.Tests.DecodedMediaSessionTests",
+        "--filter-class",
+        "Slfx77.Multitool.Media.Tests.DecodedMediaAudioSourceOpeningTests",
+        "--filter-class",
+        "Slfx77.Multitool.Media.Tests.CachedVideoPosterSourceTests",
+        "--results-directory",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\media-provider-decline-origin-20261010",
+        "--report-junit",
+        "--report-junit-filename",
+        "tests-attempt1.junit.xml"
+      ],
+      "classes": [
+        "Slfx77.Multitool.Media.Tests.DecodedMediaProviderChainTests",
+        "Slfx77.Multitool.Media.Tests.DecodedMediaSessionTests",
+        "Slfx77.Multitool.Media.Tests.DecodedMediaAudioSourceOpeningTests",
+        "Slfx77.Multitool.Media.Tests.CachedVideoPosterSourceTests"
+      ]
+    },
+    "diagnostics": {
+      "introducedRemaining": 0,
+      "scopedInherited": [
+        {
+          "path": "src/Slfx77.Multitool.Media/Playback/DecodedMediaProviderChain.cs",
+          "line": 28,
+          "diagnostic": "S3267",
+          "baselineCommit": "c5552f7bd63a00e90f1b00d18b4ef3e17e2e7de3",
+          "baselineLine": 28,
+          "statement": "foreach (var provider in _providers)"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Tests/DecodedMediaProviderChainTests.cs",
+          "line": 51,
+          "diagnostic": "S5034",
+          "baselineCommit": "c5552f7bd63a00e90f1b00d18b4ef3e17e2e7de3",
+          "baselineLine": 51,
+          "statement": "await Task.WhenAll(owned.DisposeAsync().AsTask(), owned.DisposeAsync().AsTask());"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Tests/DecodedMediaProviderChainTests.cs",
+          "line": 83,
+          "diagnostic": "S5034",
+          "baselineCommit": "c5552f7bd63a00e90f1b00d18b4ef3e17e2e7de3",
+          "baselineLine": 83,
+          "statement": "empty.OpenAsync(Input(), declined, TestContext.Current.CancellationToken).AsTask());"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Tests/DecodedMediaProviderChainTests.cs",
+          "line": 86,
+          "diagnostic": "S6966",
+          "baselineCommit": "c5552f7bd63a00e90f1b00d18b4ef3e17e2e7de3",
+          "baselineLine": 86,
+          "statement": "cancellation.Cancel();"
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Media.Tests/DecodedMediaProviderChainTests.cs",
+          "line": 334,
+          "diagnostic": "S5034",
+          "baselineCommit": "c5552f7bd63a00e90f1b00d18b4ef3e17e2e7de3",
+          "baselineLine": 272,
+          "statement": "var failure = await Assert.ThrowsAsync<IOException>(() => owned.DisposeAsync().AsTask());"
+        }
+      ]
+    },
+    "frozenCount": 19,
+    "payloads": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.exe",
+        "sha256": "89bc7c00e498b4d66913bf532c6ba0ea0816d2fbc24aa5eab768eb7fca699bb1"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+        "sha256": "261618ebfb04c0e9ed71e9ce865df60bef1672f2b585951cdb20a5d0ca0665c6"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "sha256": "5297ee9862e232613a81e9f9b5566bb1b108c59c1d5a1688572efcb6d4fa009d"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "6b6b5039078e554142812186443323b08ce62b30302d64596cf524a5d3d9ed2b"
+      }
+    ],
+    "logRetention": [
+      {
+        "path": "build-attempt1.log.gz",
+        "sha256": "989ba89a58542db444e8519085d1f4a6a3f6168ab13f64800641e3051c6134ca",
+        "originalSha256": "83407b7e7076d969ecc27a70fcdce38f2252c6eebf88bfd0e6d2250451aff17f",
+        "originalBytes": 425789,
+        "bytes": 23467
+      },
+      {
+        "path": "build-attempt1.stderr.log.gz",
+        "sha256": "88d49481c860566463beb746a47eee621d48bfb0d42b46cee729d9907c326bbf",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "bytes": 46
+      },
+      {
+        "path": "tests-attempt1.log.gz",
+        "sha256": "8dcaaece4370bd998affaa91914313c770b1af9f151b540ada491af4b34572cb",
+        "originalSha256": "2fb852bb88730bee30aa5110384f332d2518b0f21f554a89fdc2ce87fd4b6c56",
+        "originalBytes": 675,
+        "bytes": 423
+      },
+      {
+        "path": "tests-attempt1.stderr.log.gz",
+        "sha256": "6eff50d40b8ee9b674b11101f9719fd70399defa1fc1fece3c11e43809a00a10",
+        "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "originalBytes": 0,
+        "bytes": 46
+      }
+    ],
+    "scope": "Own terminal marker remains eligible, provider-propagated nested/same-chain marker is revoked without replacing identity/message/cleanup. Public eligibility is deliberate API addition.",
+    "qualification": "Actual chain/session/audio/poster tests; native/consumer runtime acceptance remains separate."
+  },
+  "originAdoption": {
+    "canonicalSharedCommit": "ebfeeda9b8cd108ca27ece27257ef7d9952e24ce",
+    "previousWorkingPin": "019aef03ae0ff4a775f10a86ba0f9df7ab42d2fc",
+    "sharedPin": "3767732ed436f560b425a0a705d8cca89bc2aadf",
+    "adoptionRef": "refs/heads/adoption/nmt-provider-decline-origin-20261010",
+    "sourceBeforeSha256": "2974a2d6f1b15daec6795b51254113effacdea71161b997419b10c30d5ae8306",
+    "sourceAfterSha256": "d5324127fc77d08db0109c7bd6fa374c92b66d236d53c411ea577767ac007d7e",
+    "sharedCheckpoint": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\media-provider-decline-origin-20261010\\checkpoint.json",
+    "sharedCheckpointSha256": "e882211c6959f5d87a1abfc9b1b21210284a74fa3c74a2306532ff4dac6652fe",
+    "scope": "One NMT eligibility condition; two canonical runtime paths only; initial gate remains historical."
+  },
+  "initialWindowsBuild": {
+    "selected": "windows-build-attempt1",
+    "warnings": 979,
+    "errors": 0,
+    "seconds": 337.8369339,
+    "arguments": [
+      "-NoProfile",
+      "-File",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+      "-Project",
+      "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "-Configuration",
+      "Release",
+      "-AnalyzerProfile",
+      "Full",
+      "-MaxNodes",
+      "1",
+      "-ShutdownAfter",
+      "-Framework",
+      "net10.0-windows10.0.19041.0",
+      "-Property",
+      "Platform=x64",
+      "-BuildArgs",
+      "--no-restore"
+    ],
+    "sharedPin": "019aef03ae0ff4a775f10a86ba0f9df7ab42d2fc",
+    "sourceSha256": "2974a2d6f1b15daec6795b51254113effacdea71161b997419b10c30d5ae8306",
+    "frozenCount": 167,
+    "frozenInputsUnchanged": true,
+    "controllerFindings": 0,
+    "logSha256": "d9de6d8c299de71deea81a26d869e583f9ddbe5b0519ec46236cc5a0c944208e",
+    "qualification": "Historical first gate; lacks origin hardening and final eligibility check."
+  },
+  "build": {
+    "selected": "windows-build-attempt2",
+    "warnings": 979,
+    "errors": 0,
+    "seconds": 417.7429214,
+    "arguments": [
+      "-NoProfile",
+      "-File",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+      "-Project",
+      "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "-Configuration",
+      "Release",
+      "-AnalyzerProfile",
+      "Full",
+      "-MaxNodes",
+      "1",
+      "-ShutdownAfter",
+      "-Framework",
+      "net10.0-windows10.0.19041.0",
+      "-Property",
+      "Platform=x64",
+      "-BuildArgs",
+      "--no-restore"
+    ],
+    "frozenInputsUnchanged": true,
+    "frozenCount": 167,
+    "controllerInheritedFindings": [],
+    "introducedControllerFindings": 0
+  },
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "sha256": "5c66f294df2e7115b0b8ac1e86cff32128a70fc354a6048f51ca3bda2d12eb50",
+      "bytes": 33393152
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+      "sha256": "87cdb07e4b054182151b9c778edb2ce93eb134792a70ecf38e52c03d8468143f",
+      "bytes": 492032
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "sha256": "8e5dd23fe93a0729275883d6dfc9e4d678870ec34c65504f007676c5185e6153",
+      "bytes": 1527808
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "fa259f0870f5986b68acbb804df4abba5a448a889c7b094940a1b8684e48e449",
+      "bytes": 1064960
+    }
+  ],
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-initial-provider-decline-20261010\\applied.json",
+      "sha256": "a61a7b385dc1172d58c4e5ee6ae45a4a317969de021e1aa29e5a3d26991a5fa8",
+      "bytes": 2163
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-initial-provider-decline-20261010\\frozen.json",
+      "sha256": "84a67f805a99bea66e622e2e32ff2c976da6227ace92872b859116067c9c206d",
+      "bytes": 39253
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-initial-provider-decline-20261010\\initial-applied.json",
+      "sha256": "622199c1ea5917d7d7ae03cabcd9e2353e283b5ea49b0f77c8cf1446f568022b",
+      "bytes": 1313
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-initial-provider-decline-20261010\\initial-frozen.json",
+      "sha256": "1b0cf19f5d3fa38b7a42cf313100f13db736db58aaac89083d7b85f14264c83e",
+      "bytes": 39253
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-initial-provider-decline-20261010\\origin-adoption.json",
+      "sha256": "1651628d20c784b33a965373b85fc02ebd53fb16186080b2c2636619a6da5f37",
+      "bytes": 811
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-initial-provider-decline-20261010\\windows-build-attempt1.json",
+      "sha256": "769d1169025c2ac9d996fa55fc1ab261f7e00a57fdc2540b2008f57081117507",
+      "bytes": 41550
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-initial-provider-decline-20261010\\windows-build-attempt2.json",
+      "sha256": "6f4fa4a0ad498ccee964d28a0358f60c3dee7c631db6474357fa744daafbe0e3",
+      "bytes": 41550
+    }
+  ],
+  "logRetention": [
+    {
+      "path": "windows-build-attempt1.log.gz",
+      "sha256": "7909b84dbcffdde25d9781f40abecf8e0d1f17df616f75b965a5e1f860d6855c",
+      "bytes": 34097,
+      "originalPath": "windows-build-attempt1.log",
+      "originalSha256": "d9de6d8c299de71deea81a26d869e583f9ddbe5b0519ec46236cc5a0c944208e",
+      "originalBytes": 690595,
+      "originalRetained": false
+    },
+    {
+      "path": "windows-build-attempt1.stderr.log.gz",
+      "sha256": "eb30af5bf24c6efa45dc0e60e51c7df8732d58536a5a6657c5b74c85a6cba55a",
+      "bytes": 54,
+      "originalPath": "windows-build-attempt1.stderr.log",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "originalRetained": false
+    },
+    {
+      "path": "windows-build-attempt2.log.gz",
+      "sha256": "9db9bdb4845a1a32b7460cef1f2c6c330d8b08f93f04097df5261b15bc2113b8",
+      "bytes": 33640,
+      "originalPath": "windows-build-attempt2.log",
+      "originalSha256": "c8e5c4169d456bcd31ee20e10d666da724211010af9e49b5401fd4ae9386ce88",
+      "originalBytes": 690595,
+      "originalRetained": false
+    },
+    {
+      "path": "windows-build-attempt2.stderr.log.gz",
+      "sha256": "4f5b4f1994cf48fb9dc8d1e3ad0c6993b43ef3dbc47b1023ccf6fdabfa3e9cd1",
+      "bytes": 54,
+      "originalPath": "windows-build-attempt2.stderr.log",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "originalRetained": false
+    }
+  ],
+  "storage": {
+    "originalBytes": 1381190,
+    "gzipBytes": 67845,
+    "bytesFreed": 1313345
+  },
+  "behavior": "Only clean origin-qualified final-provider decline during initial preparation and captured FFmpeg availability admit the existing preview conversion/cache worker. Original roots survive the failed attempt; cleanup carriers, provider failures, malformed/I/O and cancellation do not become unsupported fallback.",
+  "originHardening": "IsFinalChainDecline remains eligible only for this chain final-null outcome; a provider-thrown nested or same-chain marker is revoked without replacing exception identity, message or cleanup data. The consumer catches only an eligible marker. Two actual regression cases are included in the 47-test gate.",
+  "preserved": [
+    "Same native owner, source roots, staging and cache/converter; no new probe/tool discovery/archive copy",
+    "STR/VID and PSS/PSMF/private-audio/content gates unchanged",
+    "Conversion/CLI, partial errors, stale guards and retirement policy"
+  ],
+  "limits": [
+    "No new portable tests, native/actual-codec/GUI or ffmpeg-only runtime acceptance",
+    "Late-native recovery remains open",
+    "No clean-release/fidelity/performance or full M1-M6/TB1-TB6 completion"
+  ],
+  "next": "Initial ffmpeg-only fallback is implemented but actual codec/native checks remain open. Next are the separately claimed Gallery headless admission checks, pending qualification with no runtime result claimed here. Late-native provider decline and retirement recovery still require a separate owning fallback contract; no late-fallback implementation or complete playback qualification is claimed."
+}

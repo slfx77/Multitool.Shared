@@ -1,0 +1,76 @@
+{
+  "scope": "NativeMediaSession and PreparedMediaInput owned source licensing; notice configuration only",
+  "reviewedSharedCommit": "7264d39889586ffb40cfa2b2d4dae3376553c8d4",
+  "ownerAuthorization": "Accepted Shared Foundation plan: apply 0BSD to eligible owned adaptations, preserving genuine imported obligations",
+  "sourceFiles": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaSession.cs",
+      "workingSha256": "894e40eb71ff3a89788a9163532b6209bfce4e913fd0f0b491bd8e2a202162b7",
+      "gitBlobSha256": "894e40eb71ff3a89788a9163532b6209bfce4e913fd0f0b491bd8e2a202162b7",
+      "workingBytesUnchanged": true,
+      "gitCorrespondence": "Exact bytes"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/PreparedMediaInput.cs",
+      "workingSha256": "205bf11d2e1d55381b9b3318b0eed42538a24c055a131ab3d4d98c84d7a7c52d",
+      "gitBlobSha256": "176878ac6176fb3bd7d6bdb2c7d3bd7aaf435b4e79e2e74b323c3405010db86a",
+      "workingBytesUnchanged": true,
+      "gitCorrespondence": "Exact after CRLF-to-LF conversion only"
+    }
+  ],
+  "reviewedHistory": {
+    "sharedIntroduction": "412dd77cd5fd50281a1ce3380c927d7565e7d117",
+    "latestScopedSourceCommit": "3a5056bf9583f2ce8ebd8ba2775c006e94edc102",
+    "aweHead": "183665c2583c1474d5b13c2de20836968120c399",
+    "firstTrackedArchiveTabCommit": "2cf7118eb64c173697bf0d9f890ef83b2b1a50e0",
+    "firstTrackedArchiveTabBlobSha256": "f8311338c3c5c5c677c1cf6415257bac346daa84f0babd998d702d556854f1c0"
+  },
+  "preservedDonorWorkingSnapshots": {
+    "src/AweMultitool/App/Tabs/PreparedArchiveWave.cs": "4a9bb9e735760b63055b76745bcc8bfce5172d48c3188c7214590b4dea3a30cd",
+    "src/AweMultitool/App/Tabs/ArchiveTab.cs": "5ca1c5639b4cb2aa48adecad726ca777bfe755f6edb1d9b921b71d3d5aa2d5a7"
+  },
+  "reviewFindings": [
+    "Current two owners, introduction/path histories and introduced OwnedPreparation/PreparedMediaFile helpers contain no identified separately imported implementation or third-party source attribution.",
+    "Copied MIT text identifies slfx77; its Bink exception covers separate decoder files, not these orchestration classes.",
+    "Historical donor working snapshots are not reproduced: PreparedArchiveWave is absent from reachable local AWE path history; first tracked ArchiveTab already uses Shared. Preserved working hashes are not verified Git blobs.",
+    "This bounded review is not exhaustive authorship proof or an application-wide relicense."
+  ],
+  "disposition": {
+    "ownedSourceLicense": "0BSD",
+    "removedCopiedFirstPartyLicense": {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/LICENSE.AWT.txt",
+      "preservedWorkingSha256": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+      "gitBlobSha256": "10535c3eecd913a948b829bfa25ffc3088b18e009eaaf18f0853cd6dcffc12c7",
+      "retainedInGitHistory": true
+    },
+    "rootLicenseSha256": "99a950cdd662ca009418d7c62d21057bed2ecebe01e6fbc91ab4526d1f6665b4",
+    "explicitRootNoticeConfiguration": {
+      "Include": "../../LICENSE",
+      "Link": "LICENSE.0BSD.txt",
+      "Pack": "true",
+      "PackagePath": "notices/WinUI/LICENSE.0BSD.txt",
+      "CopyToOutputDirectory": "PreserveNewest",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "TargetPath": "notices/Slfx77.Multitool.WinUI/LICENSE.0BSD.txt"
+    },
+    "combinedPackageLicenseUnchanged": "0BSD AND MIT"
+  },
+  "checks": {
+    "workingSourceBytesUnchanged": true,
+    "fourInheritedProtectedHashesUnchanged": true,
+    "inheritedEmptyIndexUnchanged": true,
+    "projectXmlAndSoleExactAddedItemChecked": true,
+    "otherProjectContentUnchanged": true,
+    "runtimeTestsRequiredForNoticeOnlyChange": false,
+    "buildOrTestExecuted": false,
+    "artifactDistributionVerified": false,
+    "consumerPinsChanged": false,
+    "publicOperation": false
+  },
+  "verificationCorrection": "Initial static check incorrectly required raw working/Git equality for PreparedMediaInput. The unchanged checkout is CRLF and its committed blob is LF. Exact CRLF-to-LF correspondence was verified; neither source was edited.",
+  "openAcceptance": [
+    "Actual output/publish/package notice distribution",
+    "Deliberate consumer adoption",
+    "Other owned and imported scopes remain under existing terms"
+  ]
+}

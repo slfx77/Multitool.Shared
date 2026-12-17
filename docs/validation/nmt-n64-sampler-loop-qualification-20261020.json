@@ -1,0 +1,116 @@
+{
+  "schema": "nmt-n64-sampler-loop-qualification-v1",
+  "date": "2026-10-20",
+  "scope": "Focused portable consumer adoption of the declared-loop PCM16 block writer",
+  "accepted": true,
+  "sourceCommit": "ec09b0a13c616f07d9674f6d3c50cb79ab24c0b9",
+  "qualifiedHead": "7b9317778782ccab97053ccf28cccf7b48fd9b76",
+  "sharedPin": "7acd9f2d2f9c19b2647b370a30d4ee64d858ee95",
+  "previousPin": "15d3458e67a4feb407f10175684ff40049069606",
+  "freezeSha256": "e3a9c1478738d955bedf8212dd8c2e36846cec7cee8386523fa647159739e050",
+  "adapter": {
+    "path": "src/NeversoftMultitool/CLI/N64AudioOutput.cs",
+    "sha256": "ea52c938d031881907d125655eb587e873eb046931091e44e99a0363cf445f4e",
+    "method": "WritePreparedRender",
+    "behavior": "Looped and loop-free prepared output use the existing reusable 4096-frame stereo producer and Shared declared-frame block writer; the sampler-loop route no longer allocates the complete stereo output array."
+  },
+  "builds": [
+    {
+      "component": "Consumer Shared Media",
+      "profile": "Full",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "buildProjectReferences": false,
+      "warnings": 204,
+      "errors": 0,
+      "reportedSeconds": 13.19,
+      "ownedFindings": 0,
+      "inputsUnchanged": true
+    },
+    {
+      "component": "NMT portable runtime",
+      "profile": "Full",
+      "framework": "net10.0",
+      "configuration": "Release",
+      "buildProjectReferences": false,
+      "warnings": 313,
+      "errors": 0,
+      "reportedSeconds": 151.09,
+      "ownedFindings": 0,
+      "inputsUnchanged": true
+    }
+  ],
+  "tests": {
+    "cases": 37,
+    "methods": 24,
+    "passed": 37,
+    "failed": 0,
+    "skipped": 0,
+    "reportedSeconds": 2.148,
+    "testProjectRebuilt": false,
+    "newTests": 0,
+    "retainedR3TestDllSha256": "64fe1695a4ac3a8ebbb93fe76c6f26f8bacf569f9974fbba13d26ebbb66e4fb2",
+    "retainedR3TestPdbSha256": "612406595f634b9cc0623ee2564d3d81828122a48a06fb4a1ff682ccfc44cd4a",
+    "explicitRuntimeDeploymentFiles": 9,
+    "processAbsent": true,
+    "leaseReleased": true
+  },
+  "binding": {
+    "functionalAccepted": true,
+    "sourceIdentityAccepted": true,
+    "sourceQualityAccepted": true,
+    "overallQualificationAccepted": true,
+    "nmtDocuments": 9,
+    "nmtSourceOccurrences": 16,
+    "consumerMediaDocuments": 1,
+    "consumerMediaSourceOccurrences": 2,
+    "producerDeploymentMatched": true,
+    "actualExecutionPayloadMatched": true,
+    "newPePdbIdentityPairs": 4,
+    "retainedTestPePdbPairs": 1,
+    "retainedCoreProcessingBlenderIdentityPairs": 6
+  },
+  "mediaSource": {
+    "path": "src/Slfx77.Multitool.Media/Audio/WaveExporter.cs",
+    "consumerRawSha256": "0e38bff122d4a593730909b5a0e64894b4d471e4f97bccc127eb05f29d6f59da",
+    "gitBlob": "44f8bbdfa13544be33b25dc5a79feb1ef34092e3",
+    "identityBoundary": "Consumer raw source and both producer/deployed PDBs match. Canonical Shared qualification has the same Git blob but different EOL/raw bytes; it is prior logical-source evidence, not consumer raw-byte or binary identity."
+  },
+  "runtimePayloads": {
+    "NeversoftMultitool": {
+      "dllSha256": "e71a728cd01abc0dea13bc2aa50b588eb5d274a18dd5ce5567aaedde20503508",
+      "pdbSha256": "618b1095ab707d4f942680d507d8243a0b675ffc82c3154c37d420b6feb76050"
+    },
+    "Slfx77.Multitool.Media": {
+      "dllSha256": "8e2ea5aa8c87f67314a5b90257a946f2afecc566cf4c5eccddd73be06a6e32f2",
+      "pdbSha256": "96f4b8b868e9214e75bbc82c8e8050c19564e865d22591a1806866a6c3a63007"
+    }
+  },
+  "priorQualification": {
+    "nmtR3Cases": 37,
+    "nmtR3Methods": 24,
+    "nmtR3Pin": "15d3458e67a4feb407f10175684ff40049069606",
+    "scope": "Prior R3 qualified loop-free bounded stereo publication while sampler-loop output retained its full stereo array. Its exact looped WAV oracle and remaining tests are reused against the new runtime here; historical receipts are unchanged.",
+    "sharedWriterCases": 43,
+    "sharedWriterRerun": false
+  },
+  "limits": [
+    "Decoded mono, encoded ROM/catalog storage and control metadata remain retained; no whole-process memory bound.",
+    "Public array APIs, output-size limits, source/publication/cancellation ownership and exact loop fields are unchanged.",
+    "The current NMT Windows callsite remains unbuilt; no GUI/native playback/listening, complete N64 fidelity, migration or release qualification.",
+    "Build warning debt remains (204 Media / 313 runtime, including recorded NU1900); zero owned findings is not a clean-warning or dependency-security claim.",
+    "No test-project build, dependency-tree rebuild, broad/corpus cohort or Shared43 repeat."
+  ],
+  "evidence": {
+    "root": "TestOutput/nmt-n64-sampler-loop-blocks-20261020",
+    "references": {
+      "qualification-freeze.json": "e3a9c1478738d955bedf8212dd8c2e36846cec7cee8386523fa647159739e050",
+      "portable-media-build.log.json": "df9e61cb7dfa622f6e1a379b7dc2ae8ed81e76a0fe50bb76624a04ad226fe0d3",
+      "portable-runtime-build.log.json": "d9edf8c786045e1b935831df4e680038e57b83f903e543e3fede6054664226b8",
+      "runtime-deployment.json": "dc2968def9ef9ba2b3b6e80e675f6b7a9d55f3cbf5a25dfe804bc26356baf524",
+      "case-result.json": "c05a967c48e075d0686e06ea85f3936a873b123cddf38b8395afa81fe06ed0b1",
+      "cases.json": "c452b2d152c05584467b401aec6b0121b2e684700ad696ab4276b52a5f35ccee",
+      "source-correspondence.json": "b62d4dc92989ec7b7e6115c0fb5683ba97eaa8ecb78faf39b3fa79bf4d190d1a"
+    }
+  }
+}

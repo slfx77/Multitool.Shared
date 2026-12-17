@@ -201,28 +201,46 @@ the gallery correctly rejecting an invalid case, not a regression.
 
 Evidence: `TestOutput/pending-native-viewer/native-camera-gallery-native-v1/current-build-v1/`.
 
+## Inspection profile follow-up
+
+The A/B above covers the size-revoke crash shape only. The full inspection profile
+subsequently ran four times with all 29 outcomes, zero failures, exact packet counts and
+normal mounted closure, as recorded in the [inspection gallery](native-scene-inspection-gallery.md).
+On 2026-09-12, the unchanged frozen scalar oracle also passed **40 of 40 retained geometric
+observations** across those four traces, with no schema changes or synthesized fields.
+The [offline review](../TestOutput/handoff-reconciliation-20260912/native/scalar-review-v1.md)
+and [receipt](../TestOutput/handoff-reconciliation-20260912/native/scalar-review-v1.json)
+bind that check; it is not a new desktop run or application readiness evidence.
+
+These execution requirements were established while preparing the size probe and remain
+part of the full profile:
+
+- **Click geometry matters.** `fixture-profile-v1.json` fixes `interiorClickWorld` at
+  world (-0.25, -0.25) on an `initialPanelDip` 384x256 panel with an axis orthographic
+  camera of vertical extent 2. The triangle's hypotenuse is `x + y = -0.25`, so the
+  panel center maps to world (0, 0), which is **outside** the triangle. The size probe
+  clicks the center; it still produces a packet, but its geometric result is a miss.
+  The full profile converts each phase's world point to panel-relative pixels through
+  the actual composition scale.
+- **`Commands` is a menu, not a script.** `Revoke("size-revoke")`, `"mount-revoke"` and
+  `"visibility-revoke"` each set `_pendingRevocation` and re-entry asserts it is null, so
+  `FinishRevocation` must be interleaved after each rather than run once at the end.
+- Slot B supplies exactly one of the 21 packets, and the held-source and release-context
+  cases depend on press/release timing rather than command order alone.
+- `expectedPhysicalMouseReleases` is 22 against 21 classified packets: the release-cleanup
+  case deliberately emits none.
+
 ## Remaining work
 
-- The **full** 29-outcome inspection profile. The A/B above covers the size-revoke crash
-  shape only. What a correct profile run additionally requires, established while building
-  the probe above and recorded so the next increment does not rediscover it:
-  - **Click geometry matters.** `fixture-profile-v1.json` fixes `interiorClickWorld` at
-    world (-0.25, -0.25) on a `initialPanelDip` 384x256 panel with an axis orthographic
-    camera of vertical extent 2. The triangle's hypotenuse is `x + y = -0.25`, so the
-    panel centre maps to world (0, 0), which is **outside** the triangle. The probe above
-    clicks the centre; it still produces a packet, but its geometric result is a miss.
-    A profile run must convert each phase's world point to panel-relative pixels through
-    the actual composition scale, not click the centre.
-  - **`Commands` is a menu, not a script.** `Revoke("size-revoke")`, `"mount-revoke"` and
-    `"visibility-revoke"` each set `_pendingRevocation` and re-entry asserts it is null, so
-    `FinishRevocation` must be interleaved after each rather than run once at the end.
-  - Slot B supplies exactly one of the 21 packets, and the held-source and release-context
-    cases depend on press/release timing rather than command order alone.
-  - `expectedPhysicalMouseReleases` is 22 against 21 classified packets: the release-cleanup
-    case deliberately emits none.
+- Reconcile the inspection runs' exact historical source/payload correspondence. Their
+  receipt names `271ec6a`, while required geometry reporting was committed at `76388e7`,
+  without a recorded intervening source diff or executable/PDB hashes. The scalar check
+  validates retained observations and does not close this identity gap.
 - Re-freezing the pinned camera harness for this checkpoint, so its full readiness receipt
   and 693-file source manifest describe the current commit. The regression check above
-  exercises the same invariant cases but is not that harness.
+  exercises the same invariant cases but is not that harness. Relocation verification
+  recovered all 693 historical hashes at `8a0f36d`; it does not provide readiness for
+  the current source.
 - `--require-sinks` on the reentrancy check should run against a restored inventory in CI;
   today it is a manual step.
 - The step 6 ASTA wait and the duplicate `panel.SizeChanged` subscription are both open

@@ -13,7 +13,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $packageRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $packageOutput = [IO.Path]::GetFullPath($OutputDirectory)
-$packageIds = @('Slfx77.Multitool.Core', 'Slfx77.Multitool.Media', 'Slfx77.Multitool.WinUI', 'Slfx77.Multitool.DevTools')
+$packageIds = @('Slfx77.Multitool.Core', 'Slfx77.Multitool.Media.Processing', 'Slfx77.Multitool.Media', 'Slfx77.Multitool.WinUI', 'Slfx77.Multitool.DevTools')
 foreach ($packageId in $packageIds) {
     $packageFile = Join-Path $packageOutput "$packageId.$Version.nupkg"
     if (Test-Path -LiteralPath $packageFile) { throw "Package version already exists: $packageFile" }

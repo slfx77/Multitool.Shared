@@ -6,3 +6,5 @@ TestOutput/
 *.user
 __pycache__/
 tools/validation/linux-acceptance.*.sh
+# The web demo of the designs holds data out of the games. It stays on the disk.
+designs/explore/public/

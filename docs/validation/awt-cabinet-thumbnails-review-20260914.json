@@ -1,0 +1,491 @@
+{
+  "schema": "scoped-source-callable-review-v1",
+  "scope": "CabinetImageThumbnailProducer plus its new synthetic tests and narrowly corrected existing DdsFile.Channel",
+  "reviewer": "/root/fork_ui_audit",
+  "status": "Source-reviewed; SDK execution belongs to root and is not asserted here.",
+  "validation_history": [
+    "Root Tests-1 at610:584passed/191skipped/1failed. Sole failure was incorrect LaterGifFrameIsNeverDecoded test oracle: actual decoder tolerates later LZW size12. All other31new cases passed, including9DDS cases.",
+    "Corrective test-only oracle: second frame width0 at byte39. Reflection probe on actual built SixLabors.ImageSharp.dll SHA609a57965d0a7b5ccfb79d919ea7384e7ec86c03266b0390a19bd5f2104bc353, pwsh7.6.6/.NET10.0.12, proves exact InvalidImageContentException for full load and1x1single-frame success for MaxFrames1 Identify/Load. No SDK invoked by this reviewer.",
+    "Probe receipt gif-probe.json SHA999bc441abaa018e98dd2d4cfd55b0934eb19fd502368756646b411de7e5a298. Production decoder/options are unchanged by the oracle correction; final root SDK test rerun remains pending."
+  ],
+  "invalidation": "Every row requires its file_sha256 to match exact working-tree UTF-8 bytes. Any source/hash change invalidates that file's rows; method slices include trailing trivia until the next authored declaration.",
+  "variables": {
+    "N": "opened cabinet catalog record count",
+    "R": "reference/authored path character count",
+    "V": "recipe character count",
+    "S": "stored selected record bytes,<=16MiB",
+    "B": "expanded selected record bytes,<=16MiB",
+    "L": "serialized identity bytes,<=64KiB",
+    "P": "source pixels,width*height<=16Mi and each edge<=8192",
+    "Q": "fitted output pixels,<=2048^2",
+    "K": "cache filenames enumerated by a test",
+    "F": "ImageSharp configured codec/registration count",
+    "D_identify/D_decode/W_identify/W_decode": "External ImageSharp format-specific CPU/workspace; no universal polynomial or total memory guarantee inferred from dimensions alone.",
+    "C_read/C_store": "Existing shared persistent-cache operation, including lease contention, bounded pixel read/write and optional shard recovery scans. Ordinary hit is O(Q) pixel I/O plus metadata; recovery depends on shard file count/path bytes. Filesystem wall time has no application-wide bound.",
+    "D_cabinet": "Existing native selected-record DEFLATE/read adapter; expected linear stored+expanded work, with platform/file/thread-pool/source-gate costs separate."
+  },
+  "ownership_and_limits": [
+    "33 scoped methods/constructors are individually reviewed, plus18 test lambdas. The three original new files have no authored getters, setters or local functions. Existing DdsFile is explicitly scoped to its changed Channel method; its other authored members are not newly claimed as reviewed.",
+    "Private static field initialization retains strict UTF8Encoding and calls reviewed CreateImageOptions once; it creates no file or source payload.",
+    "Input limits apply even without a cache. MaximumPayloadBytes bounds each native stored and expanded allocation independently; decoded pixels and decoder workspace are additional live memory.",
+    "DDS intentionally remains existing top-mip uncompressed format support. ImageSharp uses first-frame-only decoding. No companions, temporary materialization or whole-archive buffering.",
+    "File stamps reject ordinary source mutations; reopened same-size/same-timestamp changes are content-hash-authoritative. Timestamp-preserving concurrent mutation is not claimed to provide filesystem transaction isolation.",
+    "Producer recipe v2 invalidates earlier v1 results because wide DDS channel arithmetic changes valid output pixels; supported format admission rules remain unchanged."
+  ],
+  "files": [
+    {
+      "path": "src/AweMultitool/Core/Browsing/CabinetImageThumbnailProducer.cs",
+      "file_sha256": "4b1251d514d1c45a49bb6335f03777ae7380799ce1655029c8d9c73091ad0160",
+      "declared_callables": 10
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "declared_callables": 16
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetThumbnailImages.cs",
+      "file_sha256": "c8106c55c254509ff692b615b84d68b18455fbc19c14a7b1c8c7302b8d22c26f",
+      "declared_callables": 5
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Images/DdsFile.cs",
+      "file_sha256": "63adf110bcb1640202729b1a0b195cfc618c1c0a7f0d52c0b7be1ed683969288",
+      "declared_callables": 1
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetDdsWideChannelTests.cs",
+      "file_sha256": "770aa0d95b106080e6da688ca3985957951c5ae354cd5ffd2e172322f2b16e25",
+      "declared_callables": 1
+    }
+  ],
+  "callables": [
+    {
+      "path": "src/AweMultitool/Core/Browsing/CabinetImageThumbnailProducer.cs",
+      "callable": "CabinetImageThumbnailProducer(public)",
+      "line": 42,
+      "file_sha256": "4b1251d514d1c45a49bb6335f03777ae7380799ce1655029c8d9c73091ad0160",
+      "slice_sha256": "b1761a9b03bfc28688cbdcd684dd96833f7429cec912d6e461fb68e8b201a425",
+      "time_and_external_costs": "O(1) forwarding plus internal constructor and one-time private option initialization; no source/catalog traversal.",
+      "auxiliary_space_and_assumptions": "O(1) retained references, delegate and recipe; no pixels or I/O."
+    },
+    {
+      "path": "src/AweMultitool/Core/Browsing/CabinetImageThumbnailProducer.cs",
+      "callable": "CabinetImageThumbnailProducer(internal)",
+      "line": 50,
+      "file_sha256": "4b1251d514d1c45a49bb6335f03777ae7380799ce1655029c8d9c73091ad0160",
+      "slice_sha256": "7d745598d1f13771adc11a41c1e533e83db5ee54faafb0d1d74848ef9fa1c77b",
+      "time_and_external_costs": "O(V) worst case validating a whitespace-only recipe, O(1) for this fixed nonblank recipe. No source/cache opening.",
+      "auxiliary_space_and_assumptions": "O(1); borrows source/cache and retains injected delegate, never disposes them."
+    },
+    {
+      "path": "src/AweMultitool/Core/Browsing/CabinetImageThumbnailProducer.cs",
+      "callable": "CanRequestThumbnail",
+      "line": 67,
+      "file_sha256": "4b1251d514d1c45a49bb6335f03777ae7380799ce1655029c8d9c73091ad0160",
+      "slice_sha256": "5332f2f75945cb95055e52b6d9c33b3d889a0cba6e7931b256ec8a8a605311dd",
+      "time_and_external_costs": "O(R) filename scan/copy/uppercase after constant descriptor checks; a fixed suffix set is a scheduling hint only.",
+      "auxiliary_space_and_assumptions": "O(R) temporary extension strings; no external I/O or decoding."
+    },
+    {
+      "path": "src/AweMultitool/Core/Browsing/CabinetImageThumbnailProducer.cs",
+      "callable": "Produce",
+      "line": 89,
+      "file_sha256": "4b1251d514d1c45a49bb6335f03777ae7380799ce1655029c8d9c73091ad0160",
+      "slice_sha256": "2ad5ba5c8b319a863d58758291b7a30d5fda6c7ade5d2c7fdf0bac2e02a7d253",
+      "time_and_external_costs": "Reject path: O(R) source dictionary hashing/comparison expected, worst collision lookup O(N*R). Hit: ReadOwned + Identify + O(B+L) key/hash + C_read. Miss adds D_decode(B,P) + O(P+Q) fit/copy + C_store. Cancellation cannot bound source-gate contention or synchronous external stages.",
+      "auxiliary_space_and_assumptions": "Read stage O(S+B), identify W_identify(B), key O(L), decode W_decode(B,P)+O(P), result O(Q), plus cache working storage. Bounds are per input/output/allocation group, not a claimed global memory cap."
+    },
+    {
+      "path": "src/AweMultitool/Core/Browsing/CabinetImageThumbnailProducer.cs",
+      "callable": "FitsRecordPolicy",
+      "line": 141,
+      "file_sha256": "4b1251d514d1c45a49bb6335f03777ae7380799ce1655029c8d9c73091ad0160",
+      "slice_sha256": "eec39dab1448c7ac7219714b555f825e4f25701cc24069f9acf8374ff5d5aae5",
+      "time_and_external_costs": "O(1): fixed immutable descriptor comparisons, including native offset and both lengths.",
+      "auxiliary_space_and_assumptions": "O(1); no source stream/cache/decoder access."
+    },
+    {
+      "path": "src/AweMultitool/Core/Browsing/CabinetImageThumbnailProducer.cs",
+      "callable": "ReadOwned",
+      "line": 149,
+      "file_sha256": "4b1251d514d1c45a49bb6335f03777ae7380799ce1655029c8d9c73091ad0160",
+      "slice_sha256": "6a344bef4380b95561e45a03b1d00c29d16096d7be7df89d8414efea6a16a292",
+      "time_and_external_costs": "Native source admission/volume lookup+stamp I/O, inflate D_cabinet(S,B), then O(B) copying in64KiB chunks. Native DEFLATE is expected O(S+B); elapsed time includes serialized source-gate and thread-pool waits without an application timeout.",
+      "auxiliary_space_and_assumptions": "Native stored/expanded buffers O(S+B), private returned snapshot O(B), at most one copied native block <=65535bytes. Existing source volume handles remain source-owned. Exactly one selected record, never whole-archive/temp extraction."
+    },
+    {
+      "path": "src/AweMultitool/Core/Browsing/CabinetImageThumbnailProducer.cs",
+      "callable": "FitsImagePolicy",
+      "line": 171,
+      "file_sha256": "4b1251d514d1c45a49bb6335f03777ae7380799ce1655029c8d9c73091ad0160",
+      "slice_sha256": "9aacc80418944ff4e7b84dc4c7ba8e30eb2c9250ff0352208375decee88003d8",
+      "time_and_external_costs": "DDS constant-size header/mask inspection; ImageSharp D_identify(B), potentially scans encoded records rather than constant-time header work. Positive edge and long pixel-product checks O(1). Both precede full pixel decode.",
+      "auxiliary_space_and_assumptions": "DDS O(1); ImageSharp W_identify(B) with metadata skipping and MaxFrames1. Decoder allocator group cap128MiB is not a total memory guarantee. No filesystem work."
+    },
+    {
+      "path": "src/AweMultitool/Core/Browsing/CabinetImageThumbnailProducer.cs",
+      "callable": "CreateKey",
+      "line": 196,
+      "file_sha256": "4b1251d514d1c45a49bb6335f03777ae7380799ce1655029c8d9c73091ad0160",
+      "slice_sha256": "5b6e7755e3ed341ab3ad278fb48b4280f4ff584e0348bc4ded1f8203383dd055",
+      "time_and_external_costs": "O(L+B): strict UTF8 length checks, length-prefixed field encoding, SHA256 of actual owned record and complete identity. Overlong identity exits before content hashing/cache opening.",
+      "auxiliary_space_and_assumptions": "O(L) identity stream and shared key snapshot plus fixed digests. L<=65536; no external I/O. Includes source header path/hash, record path/index, volume/offset/lengths/compression, original name, recipe/cell and explicit no companions."
+    },
+    {
+      "path": "src/AweMultitool/Core/Browsing/CabinetImageThumbnailProducer.cs",
+      "callable": "DecodeOwned",
+      "line": 227,
+      "file_sha256": "4b1251d514d1c45a49bb6335f03777ae7380799ce1655029c8d9c73091ad0160",
+      "slice_sha256": "7241a560466a0de66514343fd30f70f7fecf11f7304c5ea8b939bf5f97cbbfd4",
+      "time_and_external_costs": "DDS header+O(P) native mask conversion; other supported bytes D_decode(B,P) then O(P) RGBA copy. ImageSharp MaxFrames1 excludes subsequent image-frame decoding; no extension authority or filename reload.",
+      "auxiliary_space_and_assumptions": "DDS O(P) result; ImageSharp W_decode(B,P)+O(P) independent RGBA output. At most16Mp admitted source pixels, no retained image pool, one decoder worker. Synchronous decoder cancellation is observed by caller after return."
+    },
+    {
+      "path": "src/AweMultitool/Core/Browsing/CabinetImageThumbnailProducer.cs",
+      "callable": "CreateImageOptions",
+      "line": 239,
+      "file_sha256": "4b1251d514d1c45a49bb6335f03777ae7380799ce1655029c8d9c73091ad0160",
+      "slice_sha256": "c04f2da0d671b08043c18566c1d5f9217836925979d9e64e4ab0287ead1af521",
+      "time_and_external_costs": "O(F) cloning configured ImageSharp registrations; fixed installed codec configuration here. Builds one private allocator/options object, not per request.",
+      "auxiliary_space_and_assumptions": "O(F) configuration plus fixed allocator state. No disk I/O; MaxFrames1/SkipMetadata, parallelism1 and128MiB per allocation group; zero retained pool budget."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "callable": "BmpPngAndDdsDecodeActualPixelsWithoutExtensionAuthority",
+      "line": 18,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "slice_sha256": "2fa69ebd35b6d6d1c4575865c6a568400753a9e706403bd173327d45ad8654ef",
+      "time_and_external_costs": "Four native record reads; sum of Produce misses for tiny BMP, compressed PNG, DDS and unknown bytes. Pixel assertions O(Q); fixed catalog hint checks.",
+      "auxiliary_space_and_assumptions": "Fixture header/volumes O(sum B+S), decoded tiny results; filesystem fixture creation/deletion and native volume reads. No cache."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "callable": "DuplicateNamesKeepDistinctArtworkAndPersistentEntries",
+      "line": 43,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "slice_sha256": "846b39f53cf19875980fc6c256f5a4674d592f387fd1344b10d7971f9d68d04d",
+      "time_and_external_costs": "Three Produce misses; same-name/identical-byte comparison O(Q), cache file enumeration O(K) plus filesystem latency. Three keys must exist despite duplicate labels and one repeated content hash.",
+      "auxiliary_space_and_assumptions": "Three retained results O(Q), fixture O(sum B), filename enumeration O(K*pathlength), shared cache costs."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "callable": "PersistentHitAfterReopenSkipsDecoderAndPreservesFit",
+      "line": 69,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "slice_sha256": "ffb19679b3b76521dc85edeaf8b762e6785925a097903934978d0df13c2105d8",
+      "time_and_external_costs": "One independent decode/fit, one Produce miss, then reopened hit; both requests still read/hash B and identify. Pixel equality O(Q), 1or96px cell. Miss-only delegate throws if wrongly invoked on hit.",
+      "auxiliary_space_and_assumptions": "Expected/first/hit O(Q), owned payload B, two sequential source/cache owners; persistent reads/writes and source/cache reopening I/O."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "callable": "ActualContentHashInvalidatesSameDescriptorAndFileStamp",
+      "line": 94,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "slice_sha256": "2ed00b21b4b045d2005b4db60f8b066d7fb77da48095573e82fe9c10e7b60a4a",
+      "time_and_external_costs": "Two real misses, one same-size byte overwrite and timestamp reset after source disposal. Compare exact same source ID, changed red pixel and two persisted keys; enumerate O(K).",
+      "auxiliary_space_and_assumptions": "Fixture O(B), per-request producer memory and two cached results; explicit source close/reopen avoids Windows file-sharing races. Timestamp metadata and payload filesystem I/O are essential to this discriminating case."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "callable": "SourceCellAndRecipeChangesMissTheCache",
+      "line": 127,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "slice_sha256": "f0ab3bf9f111324733a72d905d7a3b5aa1e1238386248a66b43ed04a6ca8613d",
+      "time_and_external_costs": "Two Produce misses per case, one distinct key field. Injected decoder increments once, copies/asserts B then real LooseImage decode; O(B+D_decode+P+Q) plus cache operations.",
+      "auxiliary_space_and_assumptions": "Two fixture/source owners, O(B+P+Q) snapshots/results, shared cache storage. Location case changes source identity while keeping native header and content bytes equivalent."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "callable": "CancellationRemainsCancellationAndCannotPublish",
+      "line": 148,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "slice_sha256": "a5ee0fe59962668ae49c6a890f0fde931c7e5559db4dcebbacf8183ed1629dcc",
+      "time_and_external_costs": "Pre-cancel O(1) exits before cache/source reads. During-decode case does real bounded decode then cancel; zero persisted files asserted before a successful retry.",
+      "auxiliary_space_and_assumptions": "O(B+P+Q) on non-pre-canceled stages, canceled result never published; cache initialization may occur but no thumbnail write until retry. Directory enumeration O(K)."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "callable": "ChangedSourceAndInvalidReferencesCannotReuseValidArtwork",
+      "line": 168,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "slice_sha256": "4475546d700ece0221372bca69dc3cd2db7bd9e491b63a66f682029eafb4e504",
+      "time_and_external_costs": "One warm miss then three source identity/occurrence rejects, a reopened changed-stamp reject and disposed-source reject. Expected lookup O(R), pathological dictionary O(N*R); changed-stamp path does filesystem metadata checks before cache read.",
+      "auxiliary_space_and_assumptions": "Warm result/fixture/cache storage; errors retain no new pixel buffers. Source reopens before stamp mutation so the test does not require writing through an open Windows read handle."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "callable": "MissingVolumeCannotReturnWarmedArtwork",
+      "line": 191,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "slice_sha256": "f4bfb2e770c8b2a46d408b9f6a02429acf70d8d129086dd0b85ee33d364c878e",
+      "time_and_external_costs": "One warm miss, source disposal, volume deletion and a new-source request that must fail before cache lookup or injected decoder. Cache enumeration O(K).",
+      "auxiliary_space_and_assumptions": "O(B+P+Q) warm path; missing-source path creates no payload/result. Directory/file creation, delete and source reopen exercise actual I/O, not a mocked source."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "callable": "MalformedImagesReturnNullWithoutPoisoningPersistence",
+      "line": 211,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "slice_sha256": "98edccc4e50bd6ae7400a024b05bcaba53e1787fec35f771611fa2231377f341",
+      "time_and_external_costs": "Three tiny malformed/unknown requests: header identification rejects or admitted decode fails, followed by O(K) cache enumeration. No successful negative cache entries.",
+      "auxiliary_space_and_assumptions": "O(B) fixtures and bounded identification/failed decoder workspace; optional cache metadata may exist for malformed BMP after identification. No output pixels retained."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "callable": "OversizedRecordIsRejectedBeforeOpeningPayload",
+      "line": 228,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "slice_sha256": "17a5294b18be3a20fc1e0697b85ce7c8f005f386bbccd2adc15ef31d6e92d79b",
+      "time_and_external_costs": "O(B_header) fixture-header read/patch/write; fixed source catalog parse. Production rejection O(R) identity lookup+constant length checks despite missing volume. Both native stored and expanded descriptors independently tested.",
+      "auxiliary_space_and_assumptions": "O(B_header) header snapshot; no admitted record buffer, cache directory or decoder allocations. Fixture setup/delete is external I/O, producer does none on rejected record."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "callable": "ExactRecordByteBoundaryIsAdmitted",
+      "line": 247,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "slice_sha256": "5420d606a3e7e20441454d018c9cfc890654c208ddd89c28dbbc12251b03b410",
+      "time_and_external_costs": "Tiny IS7 fixture declares exactly16MiB; constant policy admission must proceed to native missing-volume lookup. It deliberately does not allocate/decode a16MiB test image.",
+      "auxiliary_space_and_assumptions": "Tiny fixture/header plus source metadata; no actual payload because volume is absent. Filesystem missing-volume failure distinguishes inclusive boundary from early rejection."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "callable": "ImageDimensionsAreBoundedBeforeFullDecode",
+      "line": 268,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "slice_sha256": "de7696c4fc9ed5c8175a743e308936ff55f4d4fee4ab025c1c4a4c405e8393d6",
+      "time_and_external_costs": "Four BMP headers exercise8192vs8193edge and16Mpvsnextrow. Read/identify O(B) for62bytes, then constant checks. Admitted cases invoke a one-pixel seam; oversized cases must never invoke it.",
+      "auxiliary_space_and_assumptions": "Tiny input and one-pixel test result, no huge surface. This proves admission ordering/boundaries, not real decoding of a16Mp fixture. No cache."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "callable": "CellLimitAppliesWithAndWithoutCache",
+      "line": 282,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "slice_sha256": "9aa8df0aaceb1a5bd4ef836db8dd0e24fcefa21fee8d38b6311860e71ecec3bb",
+      "time_and_external_costs": "Oversized cell exits before missing-volume read; exact maximum reaches native read admission and cell0 throws before source access. Fixed comparisons plus source lookup on valid arguments.",
+      "auxiliary_space_and_assumptions": "Tiny fixture/source state, no pixel or cache buffers. Despite method name, this case uses the null-cache producer; other record/image tests exercise nonnull cache policy."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "callable": "AnimatedGifUsesOnlyItsFirstFrame",
+      "line": 297,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "slice_sha256": "6f834a6bf65ea4aa9349364bc9e88ad2df43ae40fb4c818ae787e5d97cd5542f",
+      "time_and_external_costs": "Full fixture validation decodes two tiny frames, then production reads/identifies/decodes first frame only. Tests blue second frame versus red returned frame; O(B+P) with fixed1px frames.",
+      "auxiliary_space_and_assumptions": "Fixture validation intentionally owns two1px frames; production result owns one. No cache or animation playback."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "callable": "LaterGifFrameIsNeverDecoded",
+      "line": 315,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "slice_sha256": "90e99ae07f5ebf436a10094a023cdbbe6f15ca584e830b85cab4473269a20916",
+      "time_and_external_costs": "Zero the second frame width; full ImageSharp load must throw exact InvalidImageContentException, while production MaxFrames1 must return the red first frame. This distinguishes skipping later frame processing from merely copying the first frame after full load.",
+      "auxiliary_space_and_assumptions": "Tiny50byte fixture plus failed full-load decoder workspace and first-frame result. No cache. Pinned-DLL reflection probe proves full-load rejection and first-frame Identify/Load success on .NET10.0.12; corrected xUnit case still awaits root's SDK execution."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "callable": "UnavailableCacheKeepsOwnedPixelsAndBorrowedSourceUsable",
+      "line": 332,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "slice_sha256": "f063cdb36f36f94d64dce27b2e306953a45e92f7072a4534a9b1ddf0d08f618d",
+      "time_and_external_costs": "One Produce miss with cache path blocked by a regular file, then independent source read and disposal. Directory/file checks O(K). Decoder remains usable and owned pixels survive source disposal.",
+      "auxiliary_space_and_assumptions": "O(B+P+Q) plus blocked-file path; explicit UTF8 text I/O and native read. No extraction subdirectories; output ownership verified after source is disposed."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetThumbnailImages.cs",
+      "callable": "Bmp",
+      "line": 13,
+      "file_sha256": "c8106c55c254509ff692b615b84d68b18455fbc19c14a7b1c8c7302b8d22c26f",
+      "slice_sha256": "448447424caef9780a7c7cbbd52948991139b435db3635ac29488801c781e1d6",
+      "time_and_external_costs": "O(1): fixed62byte independently authored BMP plus four BGR channel assignments.",
+      "auxiliary_space_and_assumptions": "62byte array; no I/O or production decoder reuse."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetThumbnailImages.cs",
+      "callable": "DeclaredBmp",
+      "line": 27,
+      "file_sha256": "c8106c55c254509ff692b615b84d68b18455fbc19c14a7b1c8c7302b8d22c26f",
+      "slice_sha256": "a55047209c7f3964aba1a142a88776004d4a4003c2a1db3ea4548634a9594735",
+      "time_and_external_costs": "O(1): fixed header writes regardless of declared dimensions; does not allocate width*height.",
+      "auxiliary_space_and_assumptions": "62byte array; no pixels for oversized declared surfaces and no external I/O."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetThumbnailImages.cs",
+      "callable": "Png",
+      "line": 44,
+      "file_sha256": "c8106c55c254509ff692b615b84d68b18455fbc19c14a7b1c8c7302b8d22c26f",
+      "slice_sha256": "9476256ee83fe3b15c1f2349da37bc7966d98bf3f11b3944f79e8cc1cd315f0b",
+      "time_and_external_costs": "O(P)+E_png(P) for two independently specified RGBA pixels; installed ImageSharp PNG encoder cost external.",
+      "auxiliary_space_and_assumptions": "Tiny source image, encoded stream O(B) and returned copy O(B); in-memory encoding only."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetThumbnailImages.cs",
+      "callable": "Gif",
+      "line": 56,
+      "file_sha256": "c8106c55c254509ff692b615b84d68b18455fbc19c14a7b1c8c7302b8d22c26f",
+      "slice_sha256": "c155dbbac14913cc357b2f50cc348221572fdde86b267207eb0ab45a7bb7b543",
+      "time_and_external_costs": "O(1): returns an independently encoded constant50byte two-frame GIF.",
+      "auxiliary_space_and_assumptions": "50byte new array; no codec/IO called, explicit ASCII byte values and LZW codes."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetThumbnailImages.cs",
+      "callable": "Dds",
+      "line": 65,
+      "file_sha256": "c8106c55c254509ff692b615b84d68b18455fbc19c14a7b1c8c7302b8d22c26f",
+      "slice_sha256": "92f9abbd5a2a2a6cc0763c8193d0878ed22403b4f849aa0b9acc1996de5b2a8e",
+      "time_and_external_costs": "O(1): fixed132byte uncompressed top-mip DDS and fixed little-endian header/pixel writes.",
+      "auxiliary_space_and_assumptions": "132byte array; no codec/IO, no layered/mip-chain allocation."
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Images/DdsFile.cs",
+      "callable": "Channel",
+      "line": 114,
+      "file_sha256": "63adf110bcb1640202729b1a0b195cfc618c1c0a7f0d52c0b7be1ed683969288",
+      "slice_sha256": "588c0541874f1674df295e4cd5670ff825d29d79e2f4687281d64e6610a3c6a2",
+      "time_and_external_costs": "O(1) machine-word arithmetic and bit operations. Nonzero UInt32 mask has width1..32; (1UL<<width)-1 is positive and raw channel*255 fits UInt64. A zero mask returns255 before shifting/dividing. Retains existing missing-channel and noncontiguous-mask semantics.",
+      "auxiliary_space_and_assumptions": "O(1) local machine words; no heap allocation, decoder recursion or external I/O. This review covers only the changed Channel method, not all pre-existing DdsFile callables."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetDdsWideChannelTests.cs",
+      "callable": "WideMaskPixelsMatchThroughReaderAndCabinet",
+      "line": 24,
+      "file_sha256": "770aa0d95b106080e6da688ca3985957951c5ae354cd5ffd2e172322f2b16e25",
+      "slice_sha256": "65842acea1c3b6e0c1ddad9d1f0fad5a19c4bd3f3514da9c2eea41500ddc971a",
+      "time_and_external_costs": "Nine fixed one-pixel DDS cases, each with a direct native Parse and a real selected-record producer miss. Expected output bytes independently assert min0/mid127/max255 for widths25/31/32; remaining masks0 must stay255.",
+      "auxiliary_space_and_assumptions": "132byte payload, one-pixel direct/producer results plus tiny cabinet fixture. Real header/volume filesystem writes/reads and cleanup. No cache; producer's v2 key version separately prevents reuse of v1 pixels changed by arithmetic correction."
+    }
+  ],
+  "lambdas": [
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "DuplicateNamesKeepDistinctArtworkAndPersistentEntries",
+      "line": 61,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "Ordinal literal-path equality O(R), O(1) temporary state; invoked for three catalog entries, no I/O."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "PersistentHitAfterReopenSkipsDecoderAndPreservesFit",
+      "line": 85,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "O(1) sentinel throw; cache-hit/missing-source path must never call this miss decoder."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "SourceCellAndRecipeChangesMissTheCache",
+      "line": 141,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "O(B) two byte copies/equality plus real D_decode(B,P); O(B+P) memory, increments one local counter; no direct I/O."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "CancellationRemainsCancellationAndCannotPublish",
+      "line": 156,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "Single call into reviewed Produce; exact expected rejection/cancellation stage is detailed in parent row. Wrapper adds O(1) state; captured input lengths belong to Produce."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "CancellationRemainsCancellationAndCannotPublish",
+      "line": 160,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "O(B) snapshot copy + real D_decode(B,P), then CancellationTokenSource.Cancel callback cost; O(B+P) memory. This test registers no cancellation callbacks."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "CancellationRemainsCancellationAndCannotPublish",
+      "line": 161,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "Single call into reviewed Produce; exact expected rejection/cancellation stage is detailed in parent row. Wrapper adds O(1) state; captured input lengths belong to Produce."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "ChangedSourceAndInvalidReferencesCannotReuseValidArtwork",
+      "line": 177,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "Single call into reviewed Produce; exact expected rejection/cancellation stage is detailed in parent row. Wrapper adds O(1) state; captured input lengths belong to Produce."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "ChangedSourceAndInvalidReferencesCannotReuseValidArtwork",
+      "line": 178,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "Single call into reviewed Produce; exact expected rejection/cancellation stage is detailed in parent row. Wrapper adds O(1) state; captured input lengths belong to Produce."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "ChangedSourceAndInvalidReferencesCannotReuseValidArtwork",
+      "line": 179,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "Single call into reviewed Produce; exact expected rejection/cancellation stage is detailed in parent row. Wrapper adds O(1) state; captured input lengths belong to Produce."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "ChangedSourceAndInvalidReferencesCannotReuseValidArtwork",
+      "line": 185,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "Single call into reviewed Produce; exact expected rejection/cancellation stage is detailed in parent row. Wrapper adds O(1) state; captured input lengths belong to Produce."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "ChangedSourceAndInvalidReferencesCannotReuseValidArtwork",
+      "line": 186,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "Single call into reviewed Produce; exact expected rejection/cancellation stage is detailed in parent row. Wrapper adds O(1) state; captured input lengths belong to Produce."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "MissingVolumeCannotReturnWarmedArtwork",
+      "line": 204,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "O(1) sentinel throw; cache-hit/missing-source path must never call this miss decoder."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "MissingVolumeCannotReturnWarmedArtwork",
+      "line": 205,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "Single call into reviewed Produce; exact expected rejection/cancellation stage is detailed in parent row. Wrapper adds O(1) state; captured input lengths belong to Produce."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "ExactRecordByteBoundaryIsAdmitted",
+      "line": 255,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "Single call into reviewed Produce; exact expected rejection/cancellation stage is detailed in parent row. Wrapper adds O(1) state; captured input lengths belong to Produce."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "ImageDimensionsAreBoundedBeforeFullDecode",
+      "line": 274,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "Constant one-pixel allocation/counter; deliberately a pre-decode admission sentinel, not a real oversized decoder."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "CellLimitAppliesWithAndWithoutCache",
+      "line": 291,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "Single call into reviewed Produce; exact expected rejection/cancellation stage is detailed in parent row. Wrapper adds O(1) state; captured input lengths belong to Produce."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "CellLimitAppliesWithAndWithoutCache",
+      "line": 292,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "Single call into reviewed Produce; exact expected rejection/cancellation stage is detailed in parent row. Wrapper adds O(1) state; captured input lengths belong to Produce."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/CabinetImageThumbnailProducerTests.cs",
+      "parent": "LaterGifFrameIsNeverDecoded",
+      "line": 319,
+      "file_sha256": "b89c72b8303736f96e676a0320158013ffb88446411990252ede87fbffd23da8",
+      "cost": "External full GIF D_decode(B,P); expected malformed later frame throws; disposes image if successful. No I/O beyond in-memory input."
+    }
+  ],
+  "declared_callable_count": 33,
+  "test_lambda_count": 18
+}

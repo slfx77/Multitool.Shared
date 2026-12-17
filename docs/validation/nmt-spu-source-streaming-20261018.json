@@ -1,0 +1,230 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-18T05:03:58.341214+00:00",
+  "scope": "NMT extensionless SPU complete-source conversion and bounded stream stereo detection; not universal codec, native GUI, archive or release acceptance.",
+  "application": {
+    "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+    "commit": "db51b813fc8294b98269c86a9c10c8c4a719da92",
+    "compiledBaseCommit": "6c1a75ea472b8f249c83ba14ecab096f37a60d53",
+    "sourceHashes": {
+      "src/NeversoftMultitool/CLI/AudioCommand.cs": "72c8cc91db19c03a3d2fb305662371b62f7ea972430a535a9399f7ebd514ffc1",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionRequest.cs": "7480ead18de73ddcf22ec905f858a30a9b5e825ff02a697fb24192a63fe326e1",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "4c8b53e884f23e821660f1b0bf3105108b940e35c5ab7b635220a3587f9593aa",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioSourceInput.cs": "bedf6ad59212593dc1f2faf84ca2a8de7d63790d69ef2ff33b962d3ae9bc19b4",
+      "src/NeversoftMultitool/Core/Formats/Audio/VagDecoder.cs": "6668e4d3f3cc2118f58cc864ed05bfaf5f9a865e6824513acdb1e3a14630e53c",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/VagCompleteSourceConversionTests.cs": "9f35abeacf5dcf63ee03c467c2c5808ca3e47d40f7fd48b7475c0d0f5e100d6a",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioSourceInputBoundedAdmissionTests.cs": "4b806ba6dc146c8dd0d74c4dc6ef986f973a9f449883b065f14459d55c01941e",
+      "tests/NeversoftMultitool.Tests/CLI/HeaderlessAudioCommandStreamingTests.cs": "6dfd288b8beeeb56a27a00ae1c595d4cc415903d7ea639395b352b0f09253c91",
+      "src/NeversoftMultitool/Core/Formats/Audio/SpuStereoMusicStream.cs": "98ca4211340eedcde84fa2ed6b2397591476c41c2f1065b84192eca8428eed93",
+      "src/NeversoftMultitool/Core/Formats/Audio/SpuStereoDetectionChannel.cs": "e02882e495c53d3c064cba49446f9fa7987ad73a4bb57092a5c5182863dc43ad",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/SpuStereoMusicDetectionStreamingTests.cs": "83b905594817d07ff840d3422f7248cadb8ec320cccc0c0ac25eb2f2165829ac"
+    },
+    "sharedPin": "9dc5490df1f82923ed7563bda6a2322c495c5a4c",
+    "sharedPinUnchanged": true
+  },
+  "behavior": {
+    "processingOwner": "Existing AudioConversionOperation/AudioSourceInput/VagDecoder; no parallel playback owner.",
+    "cli": "DSP precedence, prepared payload priority, full-input read before publication, encoded-size ceiling, rates, names, counts and exits retained.",
+    "stereo": "Stream detector uses64KiB encoded window and bounded envelope arrays; unchanged public span reference, pair budgets, complete windows, first-end/read and predictor policies.",
+    "limits": [
+      "Mutable seekable input is retained, not immutable. Decoder/read interleaving can change wall-clock cancellation or externally timed mutation.",
+      "Forward-source preparation can use temporary disk; calling-thread allocation is not native/process memory."
+    ]
+  },
+  "buildPolicy": {
+    "configuration": "Release",
+    "analyzers": "Full",
+    "normalProjectReferences": true,
+    "isolatedCompiler": true,
+    "maxNodes": 1,
+    "lockedExistingRestore": true,
+    "maintainedCoordinator": true,
+    "admissionBypass": false,
+    "desktopOrWsl": false
+  },
+  "builds": {
+    "build-portable-tests-r2": {
+      "logSha256": "c1eacb1485f4a4bede720ea0bba81e83ee758e35b6e1a3e4fe6e7c454fc169dc",
+      "summary": [
+        "936 Warning(s)",
+        "0 Error(s)"
+      ],
+      "changedFileFindings": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\CLI\\HeaderlessAudioCommandStreamingTests.cs(100,22): warning CA1861: Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\VagCompleteSourceConversionTests.cs(31,22): warning CA1861: Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+      ]
+    },
+    "build-portable-tests-r3": {
+      "logSha256": "26c01685843a8ecd547efc7705907ab500ceb9ce2d6783d02f1f216ddba4d4e1",
+      "summary": [
+        "625 Warning(s)",
+        "0 Error(s)"
+      ],
+      "changedFileFindings": []
+    },
+    "build-windows-r3": {
+      "logSha256": "6dbe74a56e37f0d6207c473295ce572ed3a468c61654870ee598a7751051f109",
+      "summary": [
+        "293 Warning(s)",
+        "0 Error(s)"
+      ],
+      "changedFileFindings": []
+    }
+  },
+  "tests": {
+    "final": {
+      "tests": 159,
+      "passed": 159,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792299714831,
+      "stop": 1792299719774
+    },
+    "actualUniqueIdentities": 159,
+    "sameNamesAsInitial": true,
+    "newCases": 45,
+    "existingCases": 114,
+    "newByClass": {
+      "VagCompleteSourceConversionTests": 17,
+      "AudioSourceInputBoundedAdmissionTests": 8,
+      "HeaderlessAudioCommandStreamingTests": 8,
+      "SpuStereoMusicDetectionStreamingTests": 12
+    },
+    "measurements": [
+      {
+        "name": "NeversoftMultitool.Tests.CLI.HeaderlessAudioCommandStreamingTests.ExtensionlessCommandAvoidsCompleteEncodedAndPcmAllocations",
+        "stdout": [
+          "Warmed extensionless CLI allocated 526,688 calling-thread managed bytes for 1,048,576 encoded bytes and 3,669,848 PCM bytes."
+        ]
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.SpuStereoMusicDetectionStreamingTests.StreamDetectorAllocationRemainsBelowEncodedPrefix",
+        "stdout": [
+          "Warmed stream detector allocated 130,120 managed calling-thread bytes while reading its 4,718,592-byte prefix."
+        ]
+      }
+    ],
+    "initial159PassPreserved": true,
+    "testOnlyRepair": "Two CA1861 constant-array repairs; literal oracles, cases, allocation ceilings and seven runtime sources unchanged."
+  },
+  "sourceCorrespondence": {
+    "path": "TestOutput/nmt-headerless-vag-streaming-20261017/source-correspondence-r3.json",
+    "sha256": "49445f0da3de9d8c5750cdc7a3812859b9788969ee9c36586c355b634a36600c",
+    "requiredOccurrences": 25,
+    "frozenFiles": 11,
+    "testDeploymentMatched": true,
+    "committedWorkingBytesMatch": true
+  },
+  "complexity": {
+    "scopedCallableRows": 92,
+    "groups": [
+      24,
+      38,
+      17,
+      3,
+      10
+    ],
+    "reviews": [
+      {
+        "path": "TestOutput/nmt-headerless-vag-streaming-20261017/root-complexity.json",
+        "sha256": "0846e8ba3b7aa0708dfe2177672fef4486aedb4ec0b37a631231a99bb63028a3"
+      },
+      {
+        "path": "TestOutput/nmt-headerless-vag-streaming-20261017/decoder-complexity-r4.json",
+        "sha256": "336af4bed3d3f32b8a8ec481b5e9e1c254f00c7cd970b1ef99a0da32fb41ba6d"
+      },
+      {
+        "path": "TestOutput/nmt-headerless-vag-streaming-20261017/ui-complexity-r3.json",
+        "sha256": "856e60bfa2769070c0d047b010b4683e58548216d1de03af94ec760cb0787313"
+      },
+      {
+        "path": "TestOutput/nmt-headerless-vag-streaming-20261017/detector-complexity.json",
+        "sha256": "755226beba4ab66b16445d63c332c220f08c7b4732c63afeced88b2c9b2c5fbc"
+      },
+      {
+        "path": "TestOutput/nmt-spu-stereo-detection-20261017/ui-test-source.json",
+        "sha256": "421d8fdef6e520c99a2d4b97b9ac927eda0ddcaca654dc7987aff03ff1b65f14"
+      }
+    ],
+    "compilerGeneratedInitializers": "Two fixed-size expected-name array initializers accounted separately; zero authored callables added by cleanup.",
+    "repositoryWideCoverage": false
+  },
+  "preservation": {
+    "inheritedStatusRecords": 312,
+    "statusByteExactAfterCommit": true,
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "protectedHashesMatched": 26,
+    "sharedInheritedHashesMatched": 4,
+    "readmeUnchanged": true,
+    "existingDeletionsRetained": true
+  },
+  "evidence": {
+    "directory": "TestOutput/nmt-headerless-vag-streaming-20261017",
+    "archive": "docs/validation/nmt-spu-source-streaming-20261018.zip",
+    "archiveSha256": "9a4be1b9ba37bcce04be12aa7cb8ef20a0699b0a3c9adde946e935fdc52e1d37",
+    "archiveBytes": 157519,
+    "entries": 43,
+    "fullReadback": true
+  },
+  "cleanup": {
+    "retiredClosedLogs": [
+      {
+        "path": "build-portable-tests-r2.log",
+        "bytes": 750915,
+        "sha256": "c1eacb1485f4a4bede720ea0bba81e83ee758e35b6e1a3e4fe6e7c454fc169dc"
+      },
+      {
+        "path": "run-tests-r2.log",
+        "bytes": 713,
+        "sha256": "756785393f2eeb96cef0006223a8ac9d1d6108e71aafc1bf7c0d2c7be9a370f8"
+      },
+      {
+        "path": "build-windows-r3.log",
+        "bytes": 221341,
+        "sha256": "6dbe74a56e37f0d6207c473295ce572ed3a468c61654870ee598a7751051f109"
+      },
+      {
+        "path": "build-portable-tests-r3.log",
+        "bytes": 505764,
+        "sha256": "26c01685843a8ecd547efc7705907ab500ceb9ce2d6783d02f1f216ddba4d4e1"
+      },
+      {
+        "path": "run-tests-r3.log",
+        "bytes": 712,
+        "sha256": "eb8ced86c55d934664f4429eed258d42be2fd8e6766f701e01e537cebe3b9047"
+      },
+      {
+        "path": "bind-source-r3.log",
+        "bytes": 66,
+        "sha256": "534eb696a0a4fd10fbf8c28f60d698192152e06a46ea3a5880489857028ce74f"
+      },
+      {
+        "path": "tests-r2.log",
+        "bytes": 1074,
+        "sha256": "2dffa0ddaa2aaf9de71375122bc2c3c09b7cccb1dbd8b743efb9bc613d009c83"
+      },
+      {
+        "path": "tests-r3.log",
+        "bytes": 1073,
+        "sha256": "c3461f72d6106f98606bd0e6c279002513f81006f99a90a12412b9563c264bc0"
+      }
+    ],
+    "retiredBytes": 1481658,
+    "archive": "docs/validation/nmt-spu-source-streaming-20261018.zip",
+    "archiveSha256": "9a4be1b9ba37bcce04be12aa7cb8ef20a0699b0a3c9adde946e935fdc52e1d37",
+    "archiveBytes": 157519,
+    "archiveEntries": 43,
+    "archiveFullReadback": true
+  },
+  "acceptance": {
+    "scopedImplementation": true,
+    "actualConsumerBuildsAndPortableCases": true,
+    "nativeGuiOrListening": false,
+    "realCodecArchiveCorpusParity": false,
+    "platformPublishes": false,
+    "allMilestonesOrRelease": false
+  }
+}

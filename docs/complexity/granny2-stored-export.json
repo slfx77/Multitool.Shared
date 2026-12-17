@@ -1,0 +1,309 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "643bd06d6bd61439b473b769dbb49869c1e935a8",
+  "sourceHashDefinition": "SHA256 of exact committed Git blob bytes. Changed containing sources invalidate affected reviews.",
+  "scope": "Only the eight changed/new production callables and all declarations in four new test files. Program-wide review and unchanged callables remain separate.",
+  "assumptions": "Immutable array/list indexing and fixed numeric primitives have constant cost. Cancellation, allocation/GC, exceptions and external callers are additional costs; no measured performance claim.",
+  "productionCallables": 8,
+  "testCallables": 22,
+  "callables": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmeticCertificate.cs",
+      "sha256": "68ee3a0c67d5a924559fbba4b30a351bad2123383fe737523889606d0f68bccf",
+      "member": "EncloseStoredWorlds",
+      "time": "O(N + F)",
+      "auxiliarySpace": "O(N + F)",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "behavior": "N source nodes; F destination factors. Iterative bounded forest traversal; no recursion or source-local reconstruction."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmeticCertificate.cs",
+      "sha256": "68ee3a0c67d5a924559fbba4b30a351bad2123383fe737523889606d0f68bccf",
+      "member": "EncloseStoredWorldNode",
+      "time": "O(f)",
+      "auxiliarySpace": "O(1) additional",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "behavior": "f factors for one node, bounded at 16; fixed 16-lane envelope operations."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDestinationNode.cs",
+      "sha256": "ff543624e8c07c3f743fc5c1b0ca2eec14b98cdff87752c42dd2c848cb2b905a",
+      "member": "SceneHierarchyDestinationNode",
+      "time": "O(f)",
+      "auxiliarySpace": "O(f)",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "behavior": "Copies 1 to 16 immutable factor references; parent graph is checked by the certificate."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionCertificate.cs",
+      "sha256": "3325e480f4235402b5e3d2647aa47d9c1f5aa2f593eab6dc9ed36c8244e35586",
+      "member": "PrepareStoredPalettes",
+      "time": "O(J)",
+      "auxiliarySpace": "O(J)",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "behavior": "J joints, bounded at 65536. Exact source stored palettes and separately computed destination matrices share a source reference."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseWorkspace.cs",
+      "sha256": "6c9f05652cee28bf9de1013984070df0e6c31212ac223b17ad4dba939b1e361b",
+      "member": "GetSkinMatrices",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "behavior": "Validates document skin index and borrows current published bank; no allocation, composition, or copy."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/SceneNormalEvaluator.cs",
+      "sha256": "3bbd6ecba20ae592e9d51eb2480a5189a58feca9ea3c8d924a5d192eb1ca74f2",
+      "member": "EvaluateCore",
+      "time": "O(J + D + V * (I + T))",
+      "auxiliarySpace": "O(1) additional",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "behavior": "J palette joints, D draws, V referenced vertices, I influences per vertex, T morph targets. Fixed preallocated workspace; version checks preserve transactional publication."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/SceneNormalEvaluator.cs",
+      "sha256": "3bbd6ecba20ae592e9d51eb2480a5189a58feca9ea3c8d924a5d192eb1ca74f2",
+      "member": "FillPalettes",
+      "time": "O(S + J)",
+      "auxiliarySpace": "O(1) additional",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "behavior": "S skins and J total joints. Copies each completed pose palette into existing scratch."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/SceneNormalEvaluator.cs",
+      "sha256": "3bbd6ecba20ae592e9d51eb2480a5189a58feca9ea3c8d924a5d192eb1ca74f2",
+      "member": "FillPalette",
+      "time": "O(Js)",
+      "auxiliarySpace": "O(1) additional",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "behavior": "Js joints for one skin. Ordinary path copies exact published values; camera-affected path retains prior presented-world multiplication."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyStoredWorldTests.cs",
+      "sha256": "07e22751d628615984c0d3adaed267e263c69962bc6df65228f16d432e81397f",
+      "member": "Granny2StoredWorldRemainsDistinctFromPublicComposite",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyStoredWorldTests.cs",
+      "sha256": "07e22751d628615984c0d3adaed267e263c69962bc6df65228f16d432e81397f",
+      "member": "NonidentityOutputChargesRoundedRootWithoutChangingStoredSource",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyStoredWorldTests.cs",
+      "sha256": "07e22751d628615984c0d3adaed267e263c69962bc6df65228f16d432e81397f",
+      "member": "HelpersAndForwardParentsEncloseOrdinaryDestinationSamples",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyStoredWorldTests.cs",
+      "sha256": "07e22751d628615984c0d3adaed267e263c69962bc6df65228f16d432e81397f",
+      "member": "OwnershipAndCancellationPreserveStoredInputs",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyStoredWorldTests.cs",
+      "sha256": "07e22751d628615984c0d3adaed267e263c69962bc6df65228f16d432e81397f",
+      "member": "InvalidSnapshotsGraphsAndBudgetsAreRejected",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyStoredWorldTests.cs",
+      "sha256": "07e22751d628615984c0d3adaed267e263c69962bc6df65228f16d432e81397f",
+      "member": "OverflowingDestinationChainHasNoFiniteCertificate",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyStoredWorldTests.cs",
+      "sha256": "07e22751d628615984c0d3adaed267e263c69962bc6df65228f16d432e81397f",
+      "member": "Envelope",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyStoredWorldTests.cs",
+      "sha256": "07e22751d628615984c0d3adaed267e263c69962bc6df65228f16d432e81397f",
+      "member": "AssertStoredSource",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyStoredWorldTests.cs",
+      "sha256": "07e22751d628615984c0d3adaed267e263c69962bc6df65228f16d432e81397f",
+      "member": "AssertContained",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyStoredWorldTests.cs",
+      "sha256": "07e22751d628615984c0d3adaed267e263c69962bc6df65228f16d432e81397f",
+      "member": "ExactProduct",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyStoredWorldTests.cs",
+      "sha256": "07e22751d628615984c0d3adaed267e263c69962bc6df65228f16d432e81397f",
+      "member": "Components",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredSkinPaletteTests.cs",
+      "sha256": "f574ac078a62d0572e8e5d09b7bcc74761692b276d1b80f90826ff5c78fa8c78",
+      "member": "OriginalStoredPaletteIsAuthoritativeAndOwned",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredSkinPaletteTests.cs",
+      "sha256": "f574ac078a62d0572e8e5d09b7bcc74761692b276d1b80f90826ff5c78fa8c78",
+      "member": "StoredPalettesEncloseWrittenWeightsAndOutput",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredSkinPaletteTests.cs",
+      "sha256": "f574ac078a62d0572e8e5d09b7bcc74761692b276d1b80f90826ff5c78fa8c78",
+      "member": "StoredLinearMapFeedsDirectionEvidence",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredSkinPaletteTests.cs",
+      "sha256": "f574ac078a62d0572e8e5d09b7bcc74761692b276d1b80f90826ff5c78fa8c78",
+      "member": "GrannyPaletteArithmeticRemainsTheSource",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredSkinPaletteTests.cs",
+      "sha256": "f574ac078a62d0572e8e5d09b7bcc74761692b276d1b80f90826ff5c78fa8c78",
+      "member": "InvalidStoredPaletteInputsAreRejected",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/ScenePoseWorkspaceSkinMatrixTests.cs",
+      "sha256": "4b0a50ca9f997b29c30313c368ebf51598f02d8d1cfabe5903fa0377cd07197c",
+      "member": "CompletePalettesKeepIndependentSkinAndJointOrder",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/ScenePoseWorkspaceSkinMatrixTests.cs",
+      "sha256": "4b0a50ca9f997b29c30313c368ebf51598f02d8d1cfabe5903fa0377cd07197c",
+      "member": "SkinRangeIsValidatedBeforePublishedPose",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/ScenePoseWorkspaceSkinMatrixTests.cs",
+      "sha256": "4b0a50ca9f997b29c30313c368ebf51598f02d8d1cfabe5903fa0377cd07197c",
+      "member": "Granny2PaletteUsesCurrentFrameArithmetic",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/ScenePoseWorkspaceSkinMatrixTests.cs",
+      "sha256": "4b0a50ca9f997b29c30313c368ebf51598f02d8d1cfabe5903fa0377cd07197c",
+      "member": "BorrowedViewSurvivesFailureAndCopySurvivesSuccessfulBankRecycling",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/ScenePoseWorkspaceSkinMatrixTests.cs",
+      "sha256": "4b0a50ca9f997b29c30313c368ebf51598f02d8d1cfabe5903fa0377cd07197c",
+      "member": "Bits",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SceneNormalStoredPaletteTests.cs",
+      "sha256": "e5af9fee7ee4dfdf16e40388df4497b685708c08ac707efb4252ea0fab635843",
+      "member": "NativePaletteControlsNormalsAndCancellationRetainsPublication",
+      "time": "O(N + F + J + V * I) for fixture construction and exercised calls; O(1) for fixed 16-lane helpers",
+      "auxiliarySpace": "O(N + F + J + V * I) for owned fixtures; O(1) for fixed-lane helpers",
+      "inputSizeVariables": "N nodes, F factors, J palette joints, V vertices, I slots; all are explicit bounded synthetic fixtures.",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "externalCosts": "xUnit assertions and output, allocation and GC, called production bounds. No file, GPU or native DLL access."
+    }
+  ],
+  "remaining": [
+    "Consumer pin adoption and actual GUI validation",
+    "Raw source deformer policy and independent static/animated writer integration",
+    "Complete program-wide complexity, analyzer and graph acceptance"
+  ],
+  "validation": "granny2-stored-palette-20261001.json; Full Core 39 and Media 41 current cases, with earlier 239 Core regression cases. No benchmark."
+}

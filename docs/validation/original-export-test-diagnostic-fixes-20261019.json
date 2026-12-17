@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-19",
+  "recordedUtc": "2026-10-20T00:56:27.904221+00:00",
+  "sourceCommit": "0cafc7515978e70141c48e11bc2498c1ec6eb482",
+  "scope": "Existing Original export tests only; runtime unchanged, no Media81 repetition or consumer/native qualification.",
+  "testSource": {
+    "path": "tests/Slfx77.Multitool.Core.Tests/OriginalAssetExportOperationTests.cs",
+    "sha256": "f875d6b7c5bf3e1fba4b1672119c4e400ba9c4193bae7325418bf2b81ecd2f0c"
+  },
+  "build": {
+    "warnings": 756,
+    "errors": 0,
+    "elapsed": "00:02:09.32",
+    "exitCode": 0,
+    "processId": 70740,
+    "processAbsent": true,
+    "timedOut": false,
+    "ownedTestDiagnostics": []
+  },
+  "tests": {
+    "methods": 26,
+    "cases": 33,
+    "summary": {
+      "tests": 33,
+      "passed": 33,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792457633484,
+      "stop": 1792457635354
+    },
+    "processId": 75072,
+    "exitCode": 0,
+    "processAbsent": true,
+    "leaseReleased": true,
+    "timedOut": false
+  },
+  "binding": {
+    "pePdbPairs": 3,
+    "sourceDocuments": 4,
+    "occurrences": 6,
+    "executedPayloadFilesMatched": 8,
+    "actualTestPayloadMatched": true
+  },
+  "diagnostics": {
+    "priorFileFindings": 13,
+    "priorS6966": 11,
+    "priorXUnit1030": 2,
+    "currentFileFindings": 0,
+    "repositoryWideDebtOpen": true
+  },
+  "preservedAdapterFailure": "The first passive binder imported a function with an empty dynamic PSScriptRoot. The separate SHA-checked bind-source-r2 adapter captures the actual preparation root; original binder/log and actual de6 freeze/build/test receipts remain unchanged. No compiler or tests repeated.",
+  "media81Repeated": false,
+  "receipts": {
+    "qualification-freeze.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\original-export-test-diagnostic-fixes-20261019\\qualification-freeze.json",
+      "sha256": "de6ac8c4590cb5272895ade3ab666dea1a6c460c39a4c2c2cd03c5a3b1ef28de"
+    },
+    "core-build.log.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\original-export-test-diagnostic-fixes-20261019\\core-build.log.json",
+      "sha256": "ac56a74636537af0fc307983915ac7b7cb6461195bdbdb4df604a2712f54f903"
+    },
+    "core-build.log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\original-export-test-diagnostic-fixes-20261019\\core-build.log",
+      "sha256": "6abc8bd7e7adad62fff28d090859b25df6a378511f004c9774b2da8247cb3b8c"
+    },
+    "core/case-result.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\original-export-test-diagnostic-fixes-20261019\\core\\case-result.json",
+      "sha256": "f8ee7d0ef30b5937e7a9042adde409140265216161c52dda153e6eb2f0561c87"
+    },
+    "core/cases.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\original-export-test-diagnostic-fixes-20261019\\core\\cases.json",
+      "sha256": "b6a4bf6d0018562bc65f890edaa039f5317840e6c9f8d2db797cbb81cb3aa616"
+    },
+    "bind-wrapper.log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\original-export-test-diagnostic-fixes-20261019\\bind-wrapper.log",
+      "sha256": "5e391eae2546db72b953a97132ab7a617defacc8fd7946aa60a93e519b813ca9"
+    },
+    "bind-source-r2.ps1": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\original-export-test-diagnostic-fixes-20261019\\bind-source-r2.ps1",
+      "sha256": "62932041b251a0c4ab65955c7da574d83b812fdd08de26f9d2174c3e48c5cac0"
+    },
+    "source-correspondence.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\original-export-test-diagnostic-fixes-20261019\\source-correspondence.json",
+      "sha256": "348927138bf1571ff97ca796018ca73c204e85d0aac6c31a4fdc6e12a9d7a3cf"
+    }
+  },
+  "notEstablished": [
+    "AWE source-last export adapter adoption.",
+    "Consumer GUI, native codecs/playback, performance, platform/publish or release acceptance."
+  ]
+}

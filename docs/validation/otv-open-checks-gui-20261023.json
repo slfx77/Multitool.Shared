@@ -1,0 +1,105 @@
+{
+  "schema": "otv-named-gui-acceptance-v1",
+  "recordedUtc": "2026-10-23T18:07:35.730610+00:00",
+  "applicationHead": "2c34a4e73b14a6c58c44f4c80e4a4fbf30d6fa36",
+  "qualifiedRuntimeCommit": "1ee5d01240409f383aa96643d53f34d5877f85b5",
+  "sharedPin": "22a374b7c464490f2f3b8395f37a1b083f869485",
+  "status": "NAMED_TWO_GAPS_ACCEPTED",
+  "implementationChanged": false,
+  "freshManagedTests": 0,
+  "freshBuilds": 0,
+  "exactChecks": [
+    {
+      "caption": "0:09 / 0:19",
+      "minimum": 0.0,
+      "rangeObservedUtc": "2026-10-23T18:04:55.8094688+00:00",
+      "sharedValue": 500.0,
+      "channels": 2,
+      "status": "PASS",
+      "captionToleranceSeconds": 1,
+      "sharedFraction": 0.5,
+      "limit": "Actual UIA numeric witnesses and caption only; no listening/codec/frame-performance or complete GUI claim.",
+      "nativeFractionTolerance": 0.05,
+      "name": "stereo-structured-numeric-halfseek",
+      "sharedFractionTolerance": 0.005,
+      "nativeFraction": 0.5,
+      "maximum": 1000.0,
+      "source": "C:\\dev\\Multitool\\OTWINRe\\Sample\\Oregon Trail CD\\OTWIN32\\LAND18.S"
+    },
+    {
+      "lastSharingFailure": null,
+      "fileAccess": "Read",
+      "path": "C:\\dev\\Multitool\\OTWINRe\\Sample\\Oregon Trail CD\\OTWIN32\\LOGO.M",
+      "fileShare": "None",
+      "limit": "Direct exclusive-open witness while exact replacement preview remains active. No write/delete/rename; no inference from hidden UI. Failure cannot identify an external holder or prove a product defect; no claim the source was previously locked or exact internal retirement order.",
+      "name": "old-original-exclusive-read-while-stereo-active",
+      "attempts": 1,
+      "replacement": {
+        "status": "Waveform: 2 channels",
+        "channels": 2,
+        "nativePreviewVisible": true,
+        "source": "C:\\dev\\Multitool\\OTWINRe\\Sample\\Oregon Trail CD\\OTWIN32\\LAND18.S",
+        "selected": true
+      },
+      "bytesRead": 0,
+      "status": "PASS",
+      "immediateDispose": true,
+      "maximumSeconds": 3
+    }
+  ],
+  "rootPixelReview": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\open-checks-r4\\root-visual-review-r4.json",
+    "sha256": "7ce65662a161d60d27c94d791ca73f24fbb96c54c42754f69eb44c3c169d9a38",
+    "bytes": 2065
+  },
+  "actualResult": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\open-checks-r4\\actual-r4\\result.json",
+    "sha256": "9c95ba62477d912d2451226133d0f560cb1371ffc1f79e35ab9d53e428d1628f",
+    "bytes": 16039
+  },
+  "actualActivation": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\open-checks-r4\\activation-r4\\result.json",
+    "sha256": "3710666fc4a8981481fecd8274ee199e87d9430b8af5acd2355e038813ca33c1",
+    "bytes": 528
+  },
+  "actualAdmission": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\open-checks-r4\\activation-r4\\admission.json",
+    "sha256": "525807b2f46a20043e26248c50a6c3d57a71fc77d4484c1e0357fc0a32f8899f",
+    "bytes": 357
+  },
+  "actualImage": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-current-gui-20261023\\open-checks-r4\\actual-r4\\01-otv-stereo-open-checks.png",
+    "sha256": "91520643914a9e9fb0e58d13806ef6b820ad19a0b499ceba00e2918d52dbc0ee",
+    "bytes": 135806
+  },
+  "pixelDisposition": "Actual two-channel waveform and shared stock seekbar are layered at the vertical center between channels; both waveform and native transport show half position with0:09/0:19 caption.",
+  "execution": {
+    "ownedLaunches": 1,
+    "capturedImages": 1,
+    "imageBytes": 135806,
+    "elapsedSeconds": 15.6143198,
+    "cliOwners": 9,
+    "normalReturnedUtc": "2026-10-23T18:04:58.5024907+00:00",
+    "allOwnedProcessesReadersReturned": true,
+    "sameThreadLeaseReleased": true,
+    "matchingHoldRemoved": true,
+    "forcedTerminationUsed": false,
+    "borrowedPickerHostTerminated": false
+  },
+  "historicalEvidence": {
+    "priorPartialReceipt": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\docs\\validation\\otv-current-gui-20261023.json",
+      "sha256": "7bec883650e80a706670f113176004a06fe18a69b9450071076245ab37742be6",
+      "bytes": 11242
+    },
+    "rawFlagsPreserved": "Original R2/R3 partial failures and raw R4 visualAcceptance=false/guiAccepted=false remain unchanged; root named pixel disposition is separate.",
+    "previouslyAcceptedMonoAndNavigation": "Referenced, not rerun."
+  },
+  "acceptanceLimits": [
+    "No listening, all-format codec availability, live source-retirement internal order, broad source-switch scenarios, full GUI/theme/accessibility/performance/platform/quality/release acceptance.",
+    "Prior R2/R3 partial failures remain historical; accepted mono/navigation evidence stays separately referenced and was not rerun."
+  ],
+  "overallApplicationAccepted": false,
+  "listeningAccepted": false,
+  "releaseReady": false
+}

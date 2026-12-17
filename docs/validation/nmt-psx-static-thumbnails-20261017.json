@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-17T18:41:30.923246+00:00",
+  "scope": "NMT M3/TB static PSX gallery thumbnail adoption; actual shared native capture and persistent cache. Not full migration, game fidelity or GUI acceptance.",
+  "sourceCommit": "011d0ede24d1ed4103b3dc5b6078d42727a74414",
+  "previousCommit": "11397c9bb5cc2a18ee2282c6702b490c9786b71b",
+  "exactSharedPin": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+  "sources": {
+    "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs": "c701f1c756c1c9a369fdab11ca5c7442fc5c1687a95e5c7681ecd9ff76d109b9"
+  },
+  "implementation": {
+    "admission": "Nonlevel, noncharacter PSX candidates reuse existing strict PSX v6 static, opaque, untextured, source-unlit preview admission.",
+    "nativeFactory": "Forward the prepared application draw route through both source-coordinate and ordinary independently leased thumbnail inputs.",
+    "recipe": "nmt-psx-v6-native-static-untextured-source-unlit-display-interpolation-v1;static-prop-front:-Z;up:+Y;lower-left;transparent",
+    "existingDdmPlacedDffRecipesUnchanged": true,
+    "framing": "Existing orthographic transparent prop front-lower-left capture; no actor portrait widening.",
+    "cache": "Existing per-application cache and 512 MiB default budget; a versioned PSX recipe separates shader results.",
+    "unchanged": "Shared runtime, consumer pin, CLI/export, compatibility rendering and source retirement code."
+  },
+  "builds": {
+    "configuration": "Windows Release; Full analyzers; isolated compilation; one node; locked/no restore; maintained coordinator default admission.",
+    "windows": {
+      "warnings": 293,
+      "errors": 0,
+      "elapsed": "00:03:44.07",
+      "execution": {
+        "command": [
+          "C:/Program Files/PowerShell/7/pwsh.exe",
+          "-NoProfile",
+          "-File",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-psx-static-thumbnails-20261017\\build-windows.ps1"
+        ],
+        "startedUtc": "2026-10-17T18:31:24.643239+00:00",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-17T18:35:11.843813+00:00",
+        "logSha256": "b3222bce7c8c25d6d2583136ddefbb7c07883aa4a8f40e15a0a21902e8d196e7"
+      }
+    },
+    "changedFileDiagnostics": [],
+    "knownDebt": "Existing dependency/analyzer warnings including NU1900 remain; no upgrade or suppression.",
+    "notRepeated": "Portable app and test producer are unchanged by this App-only delta; earlier 82-case adapter evidence remains source-bound, not rerun."
+  },
+  "actualProducerAcceptance": {
+    "passed": true,
+    "elapsedSeconds": 3.3178463,
+    "coldNativePng": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-psx-static-thumbnails-20261017\\results\\thumbnail.png",
+      "pngBytes": 2739,
+      "pngSha256": "c2cefb5f66d109d158a4b2b962e9dffb354b8fb852806d97b4dc00f1cf02e281",
+      "rgbaSha256": "a0ec3a21d66e48297cb36d0435f7245716cae977d83576778d6a6c1b42c87447",
+      "interiorCounts": [
+        767,
+        766
+      ],
+      "maxDisplayByteError": 0.57965087890625,
+      "transparentPixels": 62280,
+      "geometryOnlyInteriorSelection": true,
+      "framing": "actual CreateRequest.FrameCamera over literal fixture bounds"
+    },
+    "persistentCache": {
+      "persistentHit": true,
+      "newCacheOwner": true,
+      "secondCaptureCreated": false,
+      "persistentFiles": 5
+    },
+    "dynamicSourceDecline": {
+      "image": false,
+      "diagnostics": [
+        "Every emitted PSX v6 corner must be explicitly attributed as source-unlit; unknown and dynamic modes retain compatibility."
+      ],
+      "captureCreated": false,
+      "normalCount": 8,
+      "meshFlags": 4
+    },
+    "cancellation": {
+      "admissionOnly": true,
+      "cancellationPropagated": true,
+      "sourceGenerationCanceled": false,
+      "captureCreated": false,
+      "pendingInputs": 0
+    },
+    "obsoleteSnapshot": {
+      "admissionOnly": true,
+      "cancellationPropagated": true,
+      "sourceGenerationCanceled": true,
+      "captureCreated": false,
+      "pendingInputs": 0
+    },
+    "acquisition": {
+      "rows": [
+        {
+          "sourceCoordinates": false,
+          "withFactory": false,
+          "factoryInvocations": 0,
+          "sourceReleaseAttempts": 1
+        },
+        {
+          "sourceCoordinates": false,
+          "withFactory": true,
+          "factoryInvocations": 0,
+          "sourceReleaseAttempts": 1
+        },
+        {
+          "sourceCoordinates": true,
+          "withFactory": false,
+          "factoryInvocations": 0,
+          "sourceReleaseAttempts": 1
+        },
+        {
+          "sourceCoordinates": true,
+          "withFactory": true,
+          "factoryInvocations": 0,
+          "sourceReleaseAttempts": 1
+        }
+      ],
+      "scope": "Acquisition only; no DDM/DFF corpus or null-factory rendering claim"
+    },
+    "cleanup": [
+      {
+        "label": "positive after capture",
+        "pendingInputs": 0,
+        "captureCreated": true
+      },
+      {
+        "label": "first producer disposal",
+        "pendingInputs": 0,
+        "captureCreated": false
+      },
+      {
+        "label": "second producer persistent hit",
+        "pendingInputs": 0,
+        "captureCreated": false
+      },
+      {
+        "label": "second producer disposal",
+        "pendingInputs": 0,
+        "captureCreated": false
+      },
+      {
+        "label": "artwork gallery disposal",
+        "browserLeases": 0,
+        "sourceDisposed": true
+      },
+      {
+        "label": "dynamic after diagnostic",
+        "pendingInputs": 0,
+        "captureCreated": false
+      },
+      {
+        "label": "dynamic disposal",
+        "pendingInputs": 0,
+        "captureCreated": false
+      },
+      {
+        "label": "dynamic gallery disposal",
+        "browserLeases": 0,
+        "sourceDisposed": true
+      },
+      {
+        "label": "caller cancellation after cancellation",
+        "pendingInputs": 0,
+        "captureCreated": false
+      },
+      {
+        "label": "caller cancellation disposal",
+        "pendingInputs": 0,
+        "captureCreated": false
+      },
+      {
+        "label": "caller cancellation gallery disposal",
+        "browserLeases": 0,
+        "sourceDisposed": true
+      },
+      {
+        "label": "source replacement after cancellation",
+        "pendingInputs": 0,
+        "captureCreated": false
+      },
+      {
+        "label": "source replacement disposal",
+        "pendingInputs": 0,
+        "captureCreated": false
+      },
+      {
+        "label": "source replacement gallery disposal",
+        "browserLeases": 0,
+        "sourceDisposed": true
+      }
+    ],
+    "guiStarted": false,
+    "originalGameInputs": 0,
+    "execution": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-psx-static-thumbnails-20261017\\run-probe.ps1"
+      ],
+      "startedUtc": "2026-10-17T18:39:42.762594+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T18:39:51.621150+00:00",
+      "logSha256": "fca20a638419e5fe99a62d0293376426b263818d6e06c57ca63b5531d0e8273f"
+    },
+    "limit": "Cancellation/replacement checks are admission-only; no active GPU race, DDM/DFF corpus or original engine/raster claim."
+  },
+  "sourceCorrespondence": {
+    "count": 1,
+    "pePdbIdentityMatched": true,
+    "actualLoadedConsumerMatchesBoundAssembly": true,
+    "binding": {
+      "assemblySha256": "cc47d38e6cab4ae165b571cf976a449b077dffe824bfe92df73058547e0fcfd6",
+      "sources": {
+        "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs": {
+          "sha256": "c701f1c756c1c9a369fdab11ca5c7442fc5c1687a95e5c7681ecd9ff76d109b9",
+          "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs"
+        }
+      },
+      "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.pdb",
+      "pdbGuid": "816a9881-3d21-4ece-ac06-12262c861142",
+      "pdbSha256": "4a323a941369467069ba37cc1752286c0a88d58279b82a475789e89664af810d",
+      "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll"
+    },
+    "loadedAssemblies": [
+      {
+        "name": "NeversoftMultitool",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "sha256": "cc47d38e6cab4ae165b571cf976a449b077dffe824bfe92df73058547e0fcfd6",
+        "fromConsumerOutput": true
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "2fb4c6bde773d6aabd0d1f5c0ac582eccc7447e664bd7f61b2eb1d4783c9fc50",
+        "fromConsumerOutput": true
+      },
+      {
+        "name": "Slfx77.Multitool.Core",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "8b367274026cad8799f80ead4a2e34922fa9b18ef9e40b6e72be2a989d404e34",
+        "fromConsumerOutput": true
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI.Direct3D12",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "52f0bb782682c1290df46dbef2e35a2b1596b396afab1a25cd0f9fe2472b7a1b",
+        "fromConsumerOutput": true
+      },
+      {
+        "name": "Slfx77.Multitool.Media",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "sha256": "09f1ded3b0a774ab93807464caf5f665f3d963ee33bb42f51d603a9c210e930c",
+        "fromConsumerOutput": true
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI.Direct3D12.Shaders",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "sha256": "7c163a74f0714b870d14fc5a14bdb7eef4d8ae3886695c37088ac76ad28c0b85",
+        "fromConsumerOutput": true
+      }
+    ]
+  },
+  "preservation": {
+    "head": "011d0ede24d1ed4103b3dc5b6078d42727a74414",
+    "shared": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+    "inheritedExpandedStatusRecords": 312,
+    "protectedFileHashes": 26,
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "sourceHashes": {
+      "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs": "c701f1c756c1c9a369fdab11ca5c7442fc5c1687a95e5c7681ecd9ff76d109b9"
+    },
+    "consumerSubmoduleClean": true,
+    "preserved": true
+  },
+  "quality": {
+    "sourceReview": "One-file review found no blocking change. Three affected callable reviews are source-hashed; repository-wide coverage remains open.",
+    "complexityReview": "docs/complexity/nmt-psx-static-thumbnails-20261017.json"
+  },
+  "evidence": {
+    "directory": "TestOutput/nmt-psx-static-thumbnails-20261017",
+    "files": {
+      "baseline.json": "29f04a67c6241a43ea2863b18a39190965ab89015e1c01364b5f0af6f3636605",
+      "bind-source-execution.json": "70594b91812fa00adef24306671e01fefaaebde1dd9dfda3d94d3685d0cdedbd",
+      "bind-source.log.gz": "2fd010f6b6a076527ba6e1fd5b7f65e5833eb85744bc1734b28010d48b19048a",
+      "bind-source.ps1": "5839468e1f01624ff03129f16aef9ce90ad7c7708359e724a901bfea5190a8bc",
+      "build-probe.ps1": "ac13320614273959e2029874cead93ba5ed52a78c0cca4e057063a39bc1d268e",
+      "build-windows.ps1": "e8aa7bc13df2349e882bd91b1809b09e1a5c673516387e86851e10dfb6dd0a96",
+      "check-preservation.py": "f9859a5799e662adedc13e0657d3a0d4200c2a02d4d788db1474e323bcddee0a",
+      "inherited-protected.json": "a57413ce6fbde74cefaf225e7ed6908ed4c1f1b3324a06720542d2d46b5c317f",
+      "postcommit-preservation.json": "d8fa1ce51bfc6d679979223ec2f034b1c77465c121e133e8827f7c031e63c36c",
+      "precommit-preservation.json": "1fffc69ccd1d2a9fefefb6a176c8b83ab6fe41f0e0f57183664be5242a8a8983",
+      "probe-execution.json": "9f31e483c70c73417c71a8ed1cc2647e59437149cb4f9dbc1eda5b88d89ad659",
+      "probe.log.gz": "545b59164997a9cb3262af8cbe25d4788334b3ae6d2f59b74f47c1845ecfd5e5",
+      "probe.stderr.log": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+      "probe.stdout.log": "62c702a1350248db49e27a62d89380cb8ecfb13bdbb73dc838fc430c48646384",
+      "Program.cs": "0d5fccb76afee1214f5a5be254e3c0568d982367247215808ffe82e1cb273157",
+      "run-phase.py": "7000acee97a77cebea119dc672e118d62680ee3888036c38a18380a318eee802",
+      "run-probe.ps1": "5da6ebf3976433c541259507263a3fb1a5f1c2adc3577e259431aae3566a30f8",
+      "source-correspondence.json": "73a983e31450b47ff8bd5a4787ac9218a13706dd9265af82becb0ad36f3db222",
+      "source.json": "5d982a6da4aa333ef750e4043572dac639d4475bb2f985a4afcfd338cef22faa",
+      "windows-execution.json": "3317ce4de586322b4c5d95a366114093fb2a7644a8d0ee9e63aed222057ccdc4",
+      "windows.log.gz": "0404e65d5e3c8efd3641a8a903bce60a06bc721d7c8266c18f7f6c84135d98e2",
+      "bin/compile.log": "708f3408d608e992c8761befd441e468bd8ae6a0e8b0e79f5eef5a48c3e166d6",
+      "bin/compiler.rsp": "cf30d326c0c168602348ee5c2f9229ac73a338a93c05fc1d9d15a5a691767e5d",
+      "bin/NmtPsxStaticThumbnailProbe.dll": "b82f6d7bf5e482a023d3b9f2e314269103af5ce5e034606d8551478e1820f27a",
+      "bin/NmtPsxStaticThumbnailProbe.runtimeconfig.json": "d5a96ef35d02f4050f1e74690d4617f10aff6a667822205c4020a42d764fa804",
+      "results/receipt.json": "4afceff2601ea9464ba15f5edecfa01d7cee3a6ac87ec993e84ec237872ec67e",
+      "results/thumbnail.png": "c2cefb5f66d109d158a4b2b962e9dffb354b8fb852806d97b4dc00f1cf02e281",
+      "results/cache/.configuration": "36f81f336e8dfdc6aff56186b1b2eb4c138bc7d39590afb787f7dee048e31908",
+      "results/cache/.lease": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "results/inputs/dynamic/synthetic-v6-static.PSX": "4d35c038dc12346aff5bebfaeddc4c9f6a6c1bcc5dba34469bbbb29734376b15",
+      "results/inputs/static/synthetic-v6-static.PSX": "b96f68e738518abc2ed3043c4dbf49a18527993292e5a2051b2aff99a4a16e66",
+      "results/cache/00/.lease": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "results/cache/00/.state": "717d30320dd156befd94cf46ee9b02763177f55519b8a0dff46793db71394702",
+      "results/cache/00/c041cb649640e3b8f5c349256bdc83c8a00e92ea8e686f0017c97c10372086ba.thumb": "6186317e201798c18367bf7d827ec00b01d5c20f01eed6f3302a7555556a5d14"
+    }
+  },
+  "remaining": [
+    "Textured, dynamically lit, skinned, animated, native-effect and other PSX revisions.",
+    "Actual GUI interaction, real-game appearance and engine/raster correspondence.",
+    "All remaining M1-M6 migration, release, quality, platform and licensing obligations."
+  ]
+}

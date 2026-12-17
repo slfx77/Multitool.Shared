@@ -1,0 +1,111 @@
+{
+  "component": "OTV shared Data catalog and metadata presentation",
+  "date": "2026-10-13",
+  "base": "10ec7c9ff221bbd4f956dff4a702827eb05c8446",
+  "shared_pin": "15601f485f127168fd977e191800b4b88430a880",
+  "source_sha256": {
+    "src/OregonTrailViewer/App/Controls/CatalogTableView.xaml": "401bb35f9fa019077331b1a1cf2ce80de3036087573a93abacea7a298dec15e7",
+    "src/OregonTrailViewer/App/Controls/CatalogTableView.xaml.cs": "1140d3faf5a44c3e9da220dea82cf9f399a9f0a8129e7964d47d2aa67559b40d",
+    "src/OregonTrailViewer/App/MainWindow.Data.cs": "2e83eed3e6adb7511d4a6df9a5173445358f20a82bdf4eac1c11698b464716de",
+    "src/OregonTrailViewer/App/MainWindow.Extraction.cs": "e727119cdc10446420659646551d94418ccc29cad1e2bc9ca44ea07d356a7113",
+    "src/OregonTrailViewer/App/MainWindow.xaml.cs": "9a8d51c8ad2ee20efde654fa7bbbad16abec0ca85bf8ef601b12a4bfb101bdf1",
+    "src/OregonTrailViewer/Core/Presentation/CatalogDocumentPreparation.cs": "68e1364bedaa9b4e06364d618dca3a1cb93bbf571a46b24adce9ddf80d9f7fd4",
+    "src/OregonTrailViewer/Resources/en-US.json": "65bb844f09692393d1f52d1fb45dd2ad040e6a88f1ede47112c0242449212ff8",
+    "tests/OregonTrailViewer.Tests/Core/CatalogDocumentPreparationTests.cs": "4750a0c19f6356da432f72c00daab4f365672b9400c2099062640c29d1b8ee1d"
+  },
+  "payload_sha256": {
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": "d8fb14781771cdc691a4eb53c40e9392a867062ded9026d8693e53dbb2a288f7",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": "831ee69ffac0fbed4c7f7fb9c90e47f3c221400139c837d57b679618ab259a22",
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": "82f760d3b7eb06bbac67a090855dc4d680129c9abc15b33f960b48315179b13a"
+  },
+  "checkpoint": "b1df10ff4b3f75ea5a66b9e03f0a25a213559e97",
+  "committed_source_matches_qualified_source": true,
+  "implementation": "Original catalog entries use Shared BrowserFilterToolbar, BrowserFilterController and FileTableBehavior; application template exposes identity, kind and invariant bytes. Logical preview/extraction selection survives filtering/sorting by reference and rejects retired entries. StructuredDetailsView presents localized metadata labels and the exact original JSON. Existing source, reader, extraction and localization owners remain; no Shared runtime or pin change.",
+  "validation": {
+    "profile": "Release/Full isolated maintained coordinator, existing locked graph --no-restore",
+    "portable_initial": {
+      "warnings": 10,
+      "errors": 0,
+      "seconds": 25.93
+    },
+    "portable_final": {
+      "warnings": 6,
+      "errors": 0,
+      "seconds": 12.65
+    },
+    "windows_initial": {
+      "warnings": 26,
+      "errors": 0,
+      "seconds": 63.06
+    },
+    "windows_code_successor": {
+      "warnings": 24,
+      "errors": 0,
+      "seconds": 45.21
+    },
+    "windows_final": {
+      "warnings": 21,
+      "errors": 0,
+      "seconds": 58.37
+    },
+    "repaired_findings": "Four new test allocation diagnostics; two code diagnostics; three WMC1506 findings fixed by explicit OneTime binding of immutable catalog values. Original assertions unchanged.",
+    "introduced_findings_remaining": 0,
+    "tests": {
+      "tests": 25,
+      "passed": 25,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791896763068,
+      "stop": 1791896763729
+    },
+    "test_classes": {
+      "CatalogDocumentPreparationTests": 4,
+      "CatalogContentPreparationTests": 8,
+      "AssetExtractionOperationTests": 6,
+      "LiveLocalizationTests": 7
+    },
+    "post_build_review": "No actionable defect in scoped source/selection, lifecycle, compiled bindings, localization, theming or accessibility review. Static review does not establish native interaction.",
+    "native": "Not run; Bethesda owns desktop/cycle13/shutdown observation."
+  },
+  "remaining": [
+    "Native search/sort and hidden-selection preview/extraction continuity; source replacement and row recycling.",
+    "Header/row alignment, horizontal extent, resizing/DPI, keyboard and screen-reader behavior.",
+    "Metadata/JSON copy, themes and immediate language changes.",
+    "Other OTV workflow gaps, Shared fidelity, global quality/licensing and platform/release readiness remain open."
+  ],
+  "logs": [
+    {
+      "path": "TestOutput/otv-catalog-presentation-20261013/portable.log.gz",
+      "original_bytes": 77282,
+      "compressed_bytes": 6643,
+      "original_sha256": "5e3d83f13fe72c2d7f80dea2b95a3c47d3ed16eafe7984d985ded68b4cff5c0a"
+    },
+    {
+      "path": "TestOutput/otv-catalog-presentation-20261013/portable-final.log.gz",
+      "original_bytes": 44187,
+      "compressed_bytes": 4868,
+      "original_sha256": "60851b406cb70800d1927a921d39f3640e09de5027e01d9d0a78b6c51def63e1"
+    },
+    {
+      "path": "TestOutput/otv-catalog-presentation-20261013/windows.log.gz",
+      "original_bytes": 207109,
+      "compressed_bytes": 17717,
+      "original_sha256": "018e664f4e089f8d669e82e59d7182bdf9b0402b46ce982dadc387eea02c82c3"
+    },
+    {
+      "path": "TestOutput/otv-catalog-presentation-20261013/windows-final.log.gz",
+      "original_bytes": 204755,
+      "compressed_bytes": 17169,
+      "original_sha256": "7e03e7f93f636430584f09c34afcd2f809b758321120a1c580d58f470ebb6062"
+    },
+    {
+      "path": "TestOutput/otv-catalog-presentation-20261013/windows-bindings.log.gz",
+      "original_bytes": 203181,
+      "compressed_bytes": 17010,
+      "original_sha256": "43c4b48be7146a5138b2baa94fe6a9437625479685f8b857f00258ef85bc8e94"
+    }
+  ]
+}

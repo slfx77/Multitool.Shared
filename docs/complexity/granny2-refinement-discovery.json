@@ -1,0 +1,47 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Discover genuine failed singleton comparisons throughout the current emitted-key partition before spending adaptive proof work on a candidate that already needs repair. This scheduling change does not supply accepted evidence or resolve independent source/destination interval correlation.",
+  "hashDefinition": "Exact full-file SHA-256 and byte length. Any file edit invalidates every review row for that file. Inline callbacks are included with their explicitly named enclosing callable.",
+  "costVariables": {
+    "E": "Emitted transform/morph key visits used to construct the existing sorted partition, capped by the existing 1048576-visit admission.",
+    "K": "Distinct emitted intervals visited by discovery, each contributing at most three representable interior probes.",
+    "R": "New eligible requested keys in one discovery batch, capped at 64; unsuccessful probes do not consume this request cap.",
+    "G": "One complete existing singleton or interval geometry certificate: native clock and source-store evaluation, destination hierarchy and palettes, and all drawn vertex position/normal comparisons with their charged caches and temporary storage.",
+    "T,L": "Repairable native track count and largest ordered track key count for missing-key eligibility; normal-owner eligibility has its existing independent charged traversal.",
+    "W,H": "Adaptive proof attempts and maximum pending split depth, governed by the original stored-Float32 splitting and cumulative source-work/geometry limits.",
+    "A": "Test assertion, collection comparison and failure-diagnostic costs."
+  },
+  "executionStatus": "Source review only. Parent owns the serialized Media build, focused tests and actual saved-readback/timeout probes. No throughput improvement or full-clip completion is claimed from these source reviews.",
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RefinementDiscovery.cs",
+      "sourceSha256": "8235e08c15c59bb785a9109dbfc35b1817dbb73425e3f89e54b39aa264411355",
+      "sourceBytes": 4510,
+      "callables": ["Collect(IEnumerable<(float First, float Last)>, Func<float, bool>, Action<int>, CancellationToken)", "Visit(float, Func<float, bool>, Action<int>, CancellationToken)"],
+      "time": "O(K) scheduler work plus at most 3K external certificate/eligibility callbacks and enumeration costs. A successful request count of 64 stops enumeration immediately, but the number of passing probes is bounded by the caller's partition/work limits rather than by 64.",
+      "auxiliarySpace": "O(1) helper state. The caller owns its existing partition, at most 64 requested keys and all G storage; this is not a total conversion-memory bound.",
+      "assumptionsAndExternalCosts": "Each interval is finite, nonnegative, ordered and nonoverlapping. Strict interior Float32 splits keep midpoint and quarter probes distinct from each other and from adjacent interval endpoints; unrepresentable interiors are skipped. Enumeration/visit work is charged before callback execution, with cancellation checked before and after callbacks. A partial nonempty batch returns after its scan instead of waiting for 64 failed points. The callback's true result means one new eligible request, not proof admission. Exceptions, including untyped NotSupportedException budgets or arithmetic refusals, propagate unchanged. The helper never updates accepted-window counters or retains source samples.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationConversion.cs",
+      "sourceSha256": "53e3d0be6b232836de88f0a97547529e78d9cf94d4a8ece47bce2dc6bfc9e253",
+      "sourceBytes": 21721,
+      "callables": ["MeasureClip(ModelGlbPlan, ModelDocument, ModelGltfAnimationMap, ModelGltfGranny2StaticEvidence, ModelGltfGranny2NormalCorrection, int, int, IReadOnlyList<ModelGltfGrannySrtTrack>, SortedSet<float>, CancellationToken)", "MeasureClip discovery callback passed to ModelGltfGranny2RefinementDiscovery.Collect"],
+      "time": "Per candidate, O(E log E) partition construction plus at most 3K*(G + T log L + existing normal-owner eligibility). A repair-free candidate then executes the unchanged O(E log E + W*G) complete adaptive proof; rebuilding the partition and its key-visit charges are intentional in this bounded first implementation. Repairs retain the existing cumulative budgets across candidates rather than resetting work.",
+      "auxiliarySpace": "O(E + R + H) partition/request/pending metadata plus existing G source, destination, palette and geometry storage. Discovery adds no retained source snapshot or independent allocation allowance.",
+      "assumptionsAndExternalCosts": "Discovery calls exactly the existing singleton admission profile and missing-key policy using the original clip identity, emitted candidate and authoritative native stores. Only a finite over-limit/null certificate result reaches RequestKey; unsupported, malformed, canceled or exhausted-budget work is never interpreted as a repair request. The caller discards provisional maxima whenever keys are present, resamples and rebuilds the candidate, and retries the complete original clip. No discovery result is accumulated or counted as an accepted window. A zero-request scan is not completion: the unchanged whole-clip adaptive proof remains mandatory. Earlier singleton queries can expose an existing unsupported-arithmetic or resource refusal earlier and add budget cost to candidates that need no repair; untyped NotSupportedException prevents a safe blanket fallback catch. The optional singleton point-contraction implementation retains its existing internal fallback. This review does not assert that all finite-precision interval certificates are monotone under narrowing or that every previously affordable candidate has identical resource admission. Tolerances, full-clip extent, source arithmetic and final evidence requirements are unchanged.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RefinementDiscoveryTests.cs",
+      "sourceSha256": "8dd9fd240499f5212919cdcdbd7d7de20e9f0fa82f469c7ffd764c01820e3ee8",
+      "sourceBytes": 4580,
+      "callables": ["PartialBatchVisitsMidpointsAndQuartersWithoutClaimingCoverage()", "FullBatchStopsBeforeRemainingCandidateWork()", "AdjacentStoredTimesHaveOnlyRepresentableInteriorProbes()", "BudgetCertificateAndCancellationFailuresPropagate()", "Windows(Action)"],
+      "time": "O(K + P + A) for fixed fixtures of at most 22 intervals and 64 probes; distinct/comparison assertions traverse the recorded bounded probe list. Failure fixtures terminate before later work can execute.",
+      "auxiliarySpace": "O(P) recorded probes/assertion state, at most 64 values, plus bounded framework diagnostics.",
+      "assumptionsAndExternalCosts": "Four executed cases check exact midpoint/quarter order, partial-batch completion, exact cumulative scheduler charges, immediate 64-request termination, no read beyond the required partial final interval, adjacent stored-time behavior, unchanged budget/certificate exception identity, cancellation identity and malformed ordering. These are scheduler behavior tests, not substitute geometry certificates or saved-file readback. Existing production certificate/readback tests and the actual quadratic/sparse fixtures remain separate acceptance evidence.",
+      "status": "source-reviewed; execution recorded separately"
+    }
+  ]
+}

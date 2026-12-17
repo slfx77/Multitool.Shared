@@ -1,0 +1,48 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "date": "2026-10-05",
+  "scope": "Only changed last-refusal diagnostic callables and its maintained lifecycle test; earlier hierarchy-progress.json entries remain historical. No numerical certificate, traversal policy, allowance, or work-budget changes.",
+  "sourceHashDefinition": "Exact working-file UTF-8 bytes; callable includes declaration through final closing brace. Later source edits invalidate affected rows.",
+  "callableCount": 3,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "callable": "ModelGltfHierarchyProgress.Refined(string)",
+      "sourceSha256": "dc41bb4770d51214499303b9a7f0835ce1f3aa8686335decf7633d095b2c5988",
+      "callableSha256": "a69cb4aad4c02325c18301234ab33483d8f4cb4c96cd0794e1a9d4b6c4ccb07b",
+      "startLine": 263,
+      "startByte": 14522,
+      "byteLength": 426,
+      "time": "O(min(R, 512)) including a bounded reason copy; scalar capture is O(1)",
+      "auxiliarySpace": "O(min(R, 512)) retained reason text and O(1) scalar metadata",
+      "assumptionsAndExternalCosts": "R is reason length. A single planner owns the instance. Rejected prefix maxima are diagnostic only, overwritten on each refusal, and never become accepted geometry evidence.",
+      "reviewStatus": "source-reviewed; Full Media build passed and all 7 hierarchy-progress tests passed in the 26-case media-static suite; combined focused normal/progress suites passed 77 cases. Sparse AWE clip completion remains unresolved."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "callable": "ModelGltfHierarchyProgress.Attach",
+      "sourceSha256": "dc41bb4770d51214499303b9a7f0835ce1f3aa8686335decf7633d095b2c5988",
+      "callableSha256": "9a1fe3b2e53fb53bae91872e2cf1522d010408a30e8427a4d2c39c874c3c4604",
+      "startLine": 281,
+      "startByte": 15417,
+      "byteLength": 2359,
+      "time": "O(1) with fixed-size diagnostic arrays, dictionaries, and scalar counters",
+      "auxiliarySpace": "O(1) newly owned snapshot",
+      "assumptionsAndExternalCosts": "No key/vertex/interval history is retained. Dictionary allocation, timer reads and managed runtime costs are external. Existing exception object and cancellation remain unchanged.",
+      "reviewStatus": "source-reviewed; Full Media build passed and all 7 hierarchy-progress tests passed in the 26-case media-static suite; combined focused normal/progress suites passed 77 cases. Sparse AWE clip completion remains unresolved."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs",
+      "callable": "ModelGltfHierarchyProgressTests.NativeStageSnapshotOwnsCurrentGeometryAndCumulativeWork",
+      "sourceSha256": "e3efaae7e9c5542ca87b7703107f0a9e0e1ce2937cb93e05a6eb7ce9c8c51348",
+      "callableSha256": "26e86e1d6d1bb4b6221165012a921f65b04e295a2904a3a3e5f6db3bebc73a1e",
+      "startLine": 144,
+      "startByte": 7148,
+      "byteLength": 3545,
+      "time": "O(1) fixed diagnostic lifecycle fixture",
+      "auxiliarySpace": "O(1) three bounded snapshots and fixed assertions",
+      "assumptionsAndExternalCosts": "Simulates finite geometry rejection followed by next-window cancellation and structural refusal; verifies retained last rejection, current-value reset, independent snapshots and cumulative work. xUnit/runtime costs are external.",
+      "reviewStatus": "source-reviewed; Full Media build passed and all 7 hierarchy-progress tests passed in the 26-case media-static suite; combined focused normal/progress suites passed 77 cases. Sparse AWE clip completion remains unresolved."
+    }
+  ]
+}

@@ -1,0 +1,318 @@
+// SPDX-License-Identifier: 0BSD
+
+using System.Diagnostics.CodeAnalysis;
+using System.Numerics;
+using Slfx77.Multitool.Core.Models.Export;
+
+namespace Slfx77.Multitool.Media.Blender;
+
+/// <summary>Owns conditional Blender armature runtime matrices for one synchronized output window.</summary>
+/// <remarks>
+///     These are actual pose-channel deformation matrices, not ideal joint-world/inverse-bind products.
+///     The caller must establish the input matrix ranges, their shared window, joint identities and inverse
+///     evaluation. Finite matrices alone do not establish that upstream evidence. Preparation copies only
+///     the palette reference array because matrix envelopes are immutable; no mesh or source lane is copied.
+/// </remarks>
+internal sealed class BlendArmatureDestinationPalette
+{
+    internal const int MaximumJoints = 65_536;
+    private readonly BlendMatrixEnvelope[] _channels;
+    private readonly Action<int>? _chargeWork;
+    private readonly BlendArmatureInputPointBounds? _inputPointBounds;
+    private readonly bool _modifierContraction;
+    private readonly BlendArmatureChannelPointBounds?[]? _pointBounds;
+
+    /// <summary>Retains a completely validated, privately owned palette array and its object-space factors.</summary>
+    private BlendArmatureDestinationPalette(BlendMatrixEnvelope[] channels,
+        BlendMatrixEnvelope targetToArmature, BlendMatrixEnvelope armatureToTarget,
+        BlendArmatureChannelPointBounds?[]? pointBounds = null, Action<int>? chargeWork = null,
+        BlendArmatureInputPointBounds? inputPointBounds = null, bool modifierContraction = false)
+    {
+        _channels = channels;
+        _pointBounds = pointBounds;
+        _chargeWork = chargeWork;
+        _inputPointBounds = inputPointBounds;
+        _modifierContraction = modifierContraction;
+        Channels = Array.AsReadOnly(channels);
+        TargetToArmature = targetToArmature;
+        ArmatureToTarget = armatureToTarget;
+    }
+
+    /// <summary>Actual stored pose-channel chan_mat ranges in exact skin joint order.</summary>
+    internal IReadOnlyList<BlendMatrixEnvelope> Channels { get; }
+
+    /// <summary>Actual inverse of ArmatureToTarget as evaluated by Blender's modifier setup.</summary>
+    internal BlendMatrixEnvelope TargetToArmature { get; }
+
+    /// <summary>Actual mesh-world inverse multiplied by armature world, including both evaluation errors.</summary>
+    internal BlendMatrixEnvelope ArmatureToTarget { get; }
+
+    /// <summary>Whether optional position witnesses are attached; checking this never traverses the joint domain.</summary>
+    internal bool HasPositionContractions =>
+        _pointBounds is not null || _inputPointBounds is not null || _modifierContraction;
+
+    /// <summary>Conservative retained bytes including every channel envelope even when the caller also retains it.</summary>
+    internal long RetainedBytes => 1024L + Channels.Count * 512L +
+                                   (_pointBounds is null
+                                       ? 0
+                                       : Channels.Count * BlendArmatureChannelPointBounds.RetainedBytes) +
+                                   (_inputPointBounds is null
+                                       ? 0
+                                       : BlendArmatureInputPointBounds.RetainedBytes +
+                                         _inputPointBounds.AdditionalRetainedBytes +
+                                         BlendMatrixInverseWitness.RetainedBytes);
+
+    /// <summary>Retains optional point witnesses only for the exact privately owned runtime channels.</summary>
+    internal BlendArmatureDestinationPalette WithPointBounds(BlendArmatureChannelPointBounds?[] pointBounds,
+        Action<int>? chargeWork, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(pointBounds);
+        token.ThrowIfCancellationRequested();
+        if (pointBounds.Length != _channels.Length)
+        {
+            throw new ArgumentException("Point witnesses must cover the same original channel domain.",
+                nameof(pointBounds));
+        }
+
+        for (var joint = 0; joint < pointBounds.Length; joint++)
+        {
+            token.ThrowIfCancellationRequested();
+            if (pointBounds[joint] is { } point && !ReferenceEquals(point.Channel, _channels[joint]))
+            {
+                throw new ArgumentException("A point witness belongs to its exact original runtime channel.",
+                    nameof(pointBounds));
+            }
+        }
+
+        return new BlendArmatureDestinationPalette(_channels, TargetToArmature, ArmatureToTarget,
+            (BlendArmatureChannelPointBounds?[])pointBounds.Clone(), chargeWork);
+    }
+
+    /// <summary>Attaches an input witness only after its measured channels and modifier factors match this exact palette.</summary>
+    internal BlendArmatureDestinationPalette WithInputPointBounds(BlendArmatureInputPointBounds proof,
+        Action<int>? chargeWork, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(proof);
+        proof.RequirePalette(this, token);
+        return new BlendArmatureDestinationPalette(_channels, TargetToArmature, ArmatureToTarget,
+            _pointBounds, chargeWork, proof);
+    }
+
+    /// <summary>Attaches the shared-coefficient modifier contraction to a palette without the measured input proof.</summary>
+    /// <param name="chargeWork">Persistent accounting charged one item before each query with positive groups.</param>
+    /// <param name="token">Cancels before publication.</param>
+    /// <returns>The same channels, factors, owners and point witnesses with the contraction attached.</returns>
+    /// <exception cref="InvalidOperationException">The palette already carries an input or modifier contraction.</exception>
+    /// <remarks>Later WithPointBounds and WithInputPointBounds results drop it, as they drop the input proof.</remarks>
+    internal BlendArmatureDestinationPalette WithModifierContraction(Action<int>? chargeWork, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (_inputPointBounds is not null || _modifierContraction)
+        {
+            throw new InvalidOperationException("A Blender palette carries at most one modifier input contraction.");
+        }
+
+        return new BlendArmatureDestinationPalette(_channels, TargetToArmature, ArmatureToTarget,
+            _pointBounds, chargeWork, null, true);
+    }
+
+    /// <summary>Rebinds completed immutable channels and point factors to this query's work owner.</summary>
+    /// <remarks>
+    ///     The constant-size wrapper retains no earlier token/observer closure and does not mutate cached
+    ///     evidence. Every later point and modifier contraction still charges the current persistent ledger.
+    /// </remarks>
+    internal BlendArmatureDestinationPalette WithWorkOwner(Action<int> chargeWork, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(chargeWork);
+        token.ThrowIfCancellationRequested();
+        return new BlendArmatureDestinationPalette(_channels, TargetToArmature, ArmatureToTarget,
+            _pointBounds, chargeWork, _inputPointBounds, _modifierContraction);
+    }
+
+    /// <summary>Charges before an optional input contraction; refusal and cancellation never become numerical fallback.</summary>
+    /// <param name="position">The emitted stored mesh position.</param>
+    /// <param name="groups">The groups of the enclosure that called this method.</param>
+    /// <param name="input">That enclosure's armature-space input point.</param>
+    /// <param name="images">That enclosure's refined channel image for each group slot.</param>
+    /// <param name="destination">The completed original output, narrowed in place.</param>
+    /// <param name="diagnostic">The attached contraction's evidence, or null when none ran.</param>
+    /// <param name="token">Cancels charging, the contraction and publication.</param>
+    [SuppressMessage("Sonar", "S107", Justification =
+        "Fixed spans from the calling enclosure keep both input contractions allocation-free.")]
+    internal void RefineInputPosition(Vector3 position, ReadOnlySpan<BlendNativeSkinGroup> groups,
+        ReadOnlySpan<SceneClockInterval> input, ReadOnlySpan<SceneClockInterval> images,
+        Span<SceneClockInterval> destination, out BlendArmatureInputPointDiagnostic? diagnostic,
+        CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        diagnostic = null;
+        var positiveGroups = BlendArmatureInputPointBounds.PositiveGroupCount(groups);
+        if (positiveGroups == 0)
+        {
+            return;
+        }
+
+        if (_inputPointBounds is { } proof)
+        {
+            _chargeWork?.Invoke(checked(positiveGroups * proof.QueryWorkItems));
+            token.ThrowIfCancellationRequested();
+            proof.Refine(position, groups, destination, out var completed, token);
+            diagnostic = completed;
+        }
+        else if (_modifierContraction)
+        {
+            _chargeWork?.Invoke(1);
+            token.ThrowIfCancellationRequested();
+            BlendArmatureModifierContraction.Refine(position, groups, input, images, ArmatureToTarget, destination,
+                out var completed, token);
+            diagnostic = completed;
+        }
+    }
+
+    /// <summary>
+    ///     Charges before optional fixed-size contraction; budget and cancellation failures cannot become numerical
+    ///     fallbacks.
+    /// </summary>
+    internal void RefinePoint(int joint, ReadOnlySpan<SceneClockInterval> point,
+        Span<SceneClockInterval> destination, CancellationToken token)
+    {
+        RefinePoint(joint, point, destination, out _, token);
+    }
+
+    /// <summary>Retains optional evidence presence and existing scalar stage operands for bounded failure diagnosis.</summary>
+    internal void RefinePoint(int joint, ReadOnlySpan<SceneClockInterval> point,
+        Span<SceneClockInterval> destination, out BlendArmaturePointDiagnostic diagnostic, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (_pointBounds?[joint] is not { } proof)
+        {
+            var context = BlendArmaturePointDiagnostic.Start(point, destination);
+            token.ThrowIfCancellationRequested();
+            diagnostic = context;
+            return;
+        }
+
+        _chargeWork?.Invoke(proof.QueryWorkItems);
+        token.ThrowIfCancellationRequested();
+        proof.Refine(point, destination, out diagnostic, token);
+    }
+
+    /// <summary>Copies and validates already established runtime channel and object-space ranges.</summary>
+    /// <param name="channels">Actual stored chan_mat ranges; one to 65,536 skin joints.</param>
+    /// <param name="targetToArmature">The actual modifier inverse of armatureToTarget, not an algebraic cancellation.</param>
+    /// <param name="armatureToTarget">The actual modifier mesh-inverse/armature-world product.</param>
+    /// <param name="token">Cancels bounded validation before the owner is published.</param>
+    /// <returns>An immutable conditional destination owner, without an upstream palette or source proof.</returns>
+    internal static BlendArmatureDestinationPalette FromRuntimeMatrices(
+        IReadOnlyList<SceneAffineMatrixEnvelope> channels, SceneAffineMatrixEnvelope targetToArmature,
+        SceneAffineMatrixEnvelope armatureToTarget, CancellationToken token)
+    {
+        return FromRuntimeMatrices(ConvertAffine(channels, token), BlendMatrixEnvelope.FromAffine(targetToArmature),
+            BlendMatrixEnvelope.FromAffine(armatureToTarget), token);
+    }
+
+    /// <summary>Retains all sixteen actual runtime lanes, including inverse roundoff and explicit singular fallbacks.</summary>
+    internal static BlendArmatureDestinationPalette FromRuntimeMatrices(
+        IReadOnlyList<BlendMatrixEnvelope> channels, BlendMatrixEnvelope targetToArmature,
+        BlendMatrixEnvelope armatureToTarget, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(channels);
+        token.ThrowIfCancellationRequested();
+        if (channels.Count is < 1 or > MaximumJoints)
+        {
+            throw new NotSupportedException("A Blender armature palette requires one to 65,536 joints.");
+        }
+
+        BlendArmatureDestinationArithmetic.Validate(targetToArmature, token);
+        BlendArmatureDestinationArithmetic.Validate(armatureToTarget, token);
+        var copy = new BlendMatrixEnvelope[channels.Count];
+        for (var joint = 0; joint < copy.Length; joint++)
+        {
+            token.ThrowIfCancellationRequested();
+            var channel = channels[joint];
+            BlendArmatureDestinationArithmetic.Validate(channel, token);
+            copy[joint] = channel;
+        }
+
+        token.ThrowIfCancellationRequested();
+        return new BlendArmatureDestinationPalette(copy, targetToArmature, armatureToTarget);
+    }
+
+    /// <summary>Composes actual WORLD/REPLACE constraint targets into stored pose and deformation matrices.</summary>
+    /// <param name="helperWorlds">Actual evaluated helper target worlds in exact joint order.</param>
+    /// <param name="inverseBoneRests">Actual Blender inverses of stored edit-bone arm_mat in the same order.</param>
+    /// <param name="armatureWorldInverse">Actual evaluated armature world_to_object; its inversion is independently admitted.</param>
+    /// <param name="targetToArmature">Actual modifier target-to-armature inverse range.</param>
+    /// <param name="armatureToTarget">Actual modifier armature-to-target product range.</param>
+    /// <param name="token">Cancels bounded validation and composition before publication.</param>
+    /// <returns>Stored chan_mat bounds conditional on every supplied actual-runtime factor.</returns>
+    /// <remarks>
+    ///     Blender 5.1.1 constraint.cc copies the WORLD/REPLACE target, then stores pose as inverse-armature
+    ///     times target. armature_update.cc stores chan_mat as pose times inverse-rest. Row-vector order
+    ///     reverses those products. This does not derive helper placement, edit-bone storage, or any inverse.
+    /// </remarks>
+    internal static BlendArmatureDestinationPalette FromConstraintTargets(
+        IReadOnlyList<SceneAffineMatrixEnvelope> helperWorlds,
+        IReadOnlyList<SceneAffineMatrixEnvelope> inverseBoneRests,
+        SceneAffineMatrixEnvelope armatureWorldInverse, SceneAffineMatrixEnvelope targetToArmature,
+        SceneAffineMatrixEnvelope armatureToTarget, CancellationToken token)
+    {
+        return FromConstraintTargets(ConvertAffine(helperWorlds, token), ConvertAffine(inverseBoneRests, token),
+            BlendMatrixEnvelope.FromAffine(armatureWorldInverse), BlendMatrixEnvelope.FromAffine(targetToArmature),
+            BlendMatrixEnvelope.FromAffine(armatureToTarget), token);
+    }
+
+    /// <summary>Composes full runtime constraint and inverse matrices without silently normalizing their affine border.</summary>
+    internal static BlendArmatureDestinationPalette FromConstraintTargets(
+        IReadOnlyList<BlendMatrixEnvelope> helperWorlds, IReadOnlyList<BlendMatrixEnvelope> inverseBoneRests,
+        BlendMatrixEnvelope armatureWorldInverse, BlendMatrixEnvelope targetToArmature,
+        BlendMatrixEnvelope armatureToTarget, CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(helperWorlds);
+        ArgumentNullException.ThrowIfNull(inverseBoneRests);
+        token.ThrowIfCancellationRequested();
+        if (helperWorlds.Count is < 1 or > MaximumJoints || inverseBoneRests.Count != helperWorlds.Count)
+        {
+            throw new NotSupportedException(
+                "Blender constraint targets require matching bounded joint and inverse-rest domains.");
+        }
+
+        BlendArmatureDestinationArithmetic.Validate(armatureWorldInverse, token);
+        BlendArmatureDestinationArithmetic.Validate(targetToArmature, token);
+        BlendArmatureDestinationArithmetic.Validate(armatureToTarget, token);
+        var channels = new BlendMatrixEnvelope[helperWorlds.Count];
+        for (var joint = 0; joint < channels.Length; joint++)
+        {
+            token.ThrowIfCancellationRequested();
+            BlendArmatureDestinationArithmetic.Validate(helperWorlds[joint], token);
+            BlendArmatureDestinationArithmetic.Validate(inverseBoneRests[joint], token);
+            var pose = BlendArmatureDestinationArithmetic.Product(helperWorlds[joint], armatureWorldInverse, token);
+            channels[joint] = BlendArmatureDestinationArithmetic.Product(inverseBoneRests[joint], pose, token);
+        }
+
+        token.ThrowIfCancellationRequested();
+        return new BlendArmatureDestinationPalette(channels, targetToArmature, armatureToTarget);
+    }
+
+    /// <summary>Adapts a bounded affine input palette to complete runtime lanes without asserting inverse border exactness.</summary>
+    private static BlendMatrixEnvelope[] ConvertAffine(IReadOnlyList<SceneAffineMatrixEnvelope> matrices,
+        CancellationToken token)
+    {
+        ArgumentNullException.ThrowIfNull(matrices);
+        token.ThrowIfCancellationRequested();
+        if (matrices.Count is < 1 or > MaximumJoints)
+        {
+            throw new NotSupportedException("A Blender armature palette requires one to 65,536 joints.");
+        }
+
+        var result = new BlendMatrixEnvelope[matrices.Count];
+        for (var index = 0; index < result.Length; index++)
+        {
+            token.ThrowIfCancellationRequested();
+            BlendArmatureDestinationArithmetic.Validate(matrices[index], token);
+            result[index] = BlendMatrixEnvelope.FromAffine(matrices[index]);
+        }
+
+        return result;
+    }
+}

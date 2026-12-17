@@ -16,18 +16,57 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="../../src/Slfx77.Multitool.Media.Blender/Slfx77.Multitool.Media.Blender.csproj"
+                      GlobalPropertiesToRemove="TargetFramework;TargetFrameworks;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishSingleFile" />
     <ProjectReference Include="../../src/Slfx77.Multitool.WinUI/Slfx77.Multitool.WinUI.csproj"
-                      AdditionalProperties="TargetFramework=net10.0-windows10.0.19041.0;TargetFrameworks=;RuntimeIdentifier=;RuntimeIdentifiers=;SelfContained=false;PublishSingleFile=false"
+                      AdditionalProperties="TargetFramework=net10.0-windows10.0.19041.0;TargetFrameworks=;RuntimeIdentifier=;SelfContained=false;PublishSingleFile=false"
                       GlobalPropertiesToRemove="TargetFramework;TargetFrameworks;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishSingleFile" />
     <ProjectReference Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Slfx77.Multitool.WinUI.Direct3D12.csproj"
-                      AdditionalProperties="TargetFramework=net10.0-windows10.0.19041.0;TargetFrameworks=;RuntimeIdentifier=;RuntimeIdentifiers=;SelfContained=false;PublishSingleFile=false"
+                      AdditionalProperties="TargetFramework=net10.0-windows10.0.19041.0;TargetFrameworks=;RuntimeIdentifier=;SelfContained=false;PublishSingleFile=false"
                       GlobalPropertiesToRemove="TargetFramework;TargetFrameworks;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishSingleFile" />
     <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="MeltySynth" />
+    <ProjectReference Include="../Slfx77.Multitool.NativeRendering.Sample/Slfx77.Multitool.NativeRendering.Sample.csproj"
+                      AdditionalProperties="TargetFramework=net10.0-windows10.0.19041.0;TargetFrameworks=;RuntimeIdentifier=;SelfContained=false;PublishSingleFile=false"
+                      GlobalPropertiesToRemove="TargetFramework;TargetFrameworks;RuntimeIdentifier;RuntimeIdentifiers;SelfContained;PublishSingleFile" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+  </ItemGroup>
+  <!-- The optional gallery can exercise the Viewer's own DLS converter. Keep the libraries
+       and standalone builds independent of the application checkout. -->
+  <PropertyGroup Condition="'$(OregonViewerCore)' != ''">
+    <DefineConstants>$(DefineConstants);GALLERY_OREGON_DLS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(OregonViewerCore)' != ''">
+    <Compile Include="$(OregonViewerCore)/Dls/*.cs" Link="OregonViewer/Dls/%(Filename)%(Extension)" />
+    <Compile Include="$(OregonViewerCore)/Sf2/Sf2Model.cs;$(OregonViewerCore)/Sf2/Sf2Writer.cs"
+             Link="OregonViewer/Sf2/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Assets/NativeScenePipeline/*" />
+    <EmbeddedResource Include="Assets/Samples/north-shore.json" LogicalName="DocumentArchive" />
+    <EmbeddedResource Include="Assets/Samples/travels-saves.json" LogicalName="TravelsSaveExamples" />
+    <EmbeddedResource Include="Assets/Samples/actor-inventory.json" LogicalName="ActorInventorySample" />
+    <EmbeddedResource Include="Assets/Samples/actors.json" LogicalName="ActorSampleRecords" />
+    <EmbeddedResource Include="Assets/Samples/hair-colors.json" LogicalName="RecordHairColors" />
+    <EmbeddedResource Include="Assets/Samples/record-tables.json" LogicalName="RecordTables" />
+    <EmbeddedResource Include="Assets/Samples/record-links.json.gz" LogicalName="RecordLinks" />
+    <EmbeddedResource Include="Assets/Samples/bethesda-dialogue.json" LogicalName="BethesdaDialogue" />
+    <EmbeddedResource Include="Assets/Samples/mobile-dialogue.json" LogicalName="MobileDialogue" />
+    <EmbeddedResource Include="Assets/Samples/neversoft-rigs.json" LogicalName="NeversoftRigs" />
+    <EmbeddedResource Include="Assets/Samples/thug2-layouts.json" LogicalName="Thug2Layouts" />
+    <EmbeddedResource Include="Assets/Samples/bethesda-diagnostics.json" LogicalName="BethesdaDiagnostics" />
+    <EmbeddedResource Include="Assets/Samples/explore.json" LogicalName="ExploreExamples" />
+    <EmbeddedResource Include="Assets/Samples/panels.json" LogicalName="ExplorePanels" />
+    <EmbeddedResource Include="Assets/Samples/maps.json" LogicalName="ExploreMaps" />
+    <EmbeddedResource Include="Assets/Samples/world-category-colors.json" LogicalName="WorldCategoryColors" />
+    <EmbeddedResource Include="Assets/Samples/new-vegas-performance.json" LogicalName="NewVegasPerformance" />
+    <EmbeddedResource Include="Assets/Samples/operation-samples.json" LogicalName="OperationFixtures" />
     <None Update="Rendering/NOTICE.md;Rendering/LICENSE.BMT.txt;Rendering/LICENSE.Vortice.txt;Rendering/LICENSE.SharpGen.txt;Rendering/LICENSE.Vortice.Mathematics.txt"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Beside Shared's neutral pack: the component probe's programs and the referenced sample's. -->
+    <ShaderPackInventory Include="control-gallery;native-rendering-sample" />
+  </ItemGroup>
+  <Import Project="../../build/Multitool.ShaderPack.targets" />
 </Project>

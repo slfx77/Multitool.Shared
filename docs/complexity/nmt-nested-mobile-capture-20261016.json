@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "scope": "25 new/changed or documentation-updated C# callables across the five claimed NMT files; not repository-wide review coverage.",
+  "inputVariables": {
+    "A": "encoded nested container bytes",
+    "D,D1,D2": "decoded selected member bytes",
+    "S": "stored selected member bytes",
+    "E": "catalog entry count",
+    "P": "total relevant name/path characters",
+    "B": "fixed 64 KiB copy buffer",
+    "C": "existing codec workspace",
+    "R": "retained resource prerequisites"
+  },
+  "assumptions": [
+    "Expected amortized dictionary lookup is used where stated.",
+    "Source I/O latency, lock waiting, callbacks and resource closure have no wall-clock bound; they are explicit external costs.",
+    "Selected unchanged parser/codec costs are composed as T_parser/T_codec rather than falsely certified linear here.",
+    "Synthetic writers have exactly two members and small Int32-sized extents; their whole arrays are fixture costs, not production streaming.",
+    "Lambda bodies are charged to their containing callable. No local function or explicit accessor is introduced.",
+    "Compiler-generated auto accessors are accounted separately; the four-byte static test payload initializer is O(1).",
+    "Any change to a listed physical source hash invalidates its entries until rechecked."
+  ],
+  "callableCount": 25,
+  "callables": [
+    {
+      "id": "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs::TryOpenNested(ArchiveEntry,CancellationToken)",
+      "file": "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs",
+      "declarationLine": 68,
+      "sourceSha256": "b507e0bad1ec0156244391703c09bfce1f461757fd6e844b128a1b914f78a118",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "T_selected_backend(A,E,P) + T_retirement(R) + O(P+E) expected indexed lookup",
+      "auxiliarySpace": "Worst retained array fallback O(A+D+E+P); added mobile route O(B+E+P) memory and O(A) private disk",
+      "externalCosts": "Caller-supplied parent ReadEntry/OpenRead, selected codec/parser and retirement costs are composed explicitly; arbitrary custom backends have no local bound."
+    },
+    {
+      "id": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs::constructor",
+      "file": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "declarationLine": 38,
+      "sourceSha256": "684440c1359f58cf915c4b9707042c169919d0643972661deedd504fbf1842d2",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) new state; borrows the existing O(E+P) catalog",
+      "externalCosts": "Base constructor installs fixed lazy indexes; input holders and entry list are already prepared."
+    },
+    {
+      "id": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs::OpenNested",
+      "file": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "declarationLine": 180,
+      "sourceSha256": "684440c1359f58cf915c4b9707042c169919d0643972661deedd504fbf1842d2",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "O(A+P) + T_selected_parser(A,E,P) + T_retirement(R)",
+      "auxiliarySpace": "O(B+E+P) plus parser workspace; O(A) private disk",
+      "externalCosts": "Original opening, file I/O, format metadata parsing and retryable resource closure. No complete mobile payload array is requested."
+    },
+    {
+      "id": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs::DetectCapturedType",
+      "file": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "declarationLine": 249,
+      "sourceSha256": "684440c1359f58cf915c4b9707042c169919d0643972661deedd504fbf1842d2",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "O(P) plus fixed-size PRE probe",
+      "auxiliarySpace": "O(1)",
+      "externalCosts": "PRE header probe and source property reads; mobile content validation belongs to the subsequent unchanged stream parser."
+    },
+    {
+      "id": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs::TakeNestedInput",
+      "file": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "declarationLine": 312,
+      "sourceSha256": "684440c1359f58cf915c4b9707042c169919d0643972661deedd504fbf1842d2",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "O(1) success; T_retirement(R) on construction failure",
+      "auxiliarySpace": "O(1) success; O(R) retained failure prerequisites",
+      "externalCosts": "Stream capability/property access and existing snapshot-holder construction/retirement."
+    },
+    {
+      "id": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs::OpenRead",
+      "file": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "declarationLine": 369,
+      "sourceSha256": "684440c1359f58cf915c4b9707042c169919d0643972661deedd504fbf1842d2",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "O(S+D+P) + T_codec(S,D) + T_retirement(R)",
+      "auxiliarySpace": "O(B+C+P) codec/copy and diagnostic working memory; O(D) private member disk",
+      "externalCosts": "Serialized preparation, file I/O, existing PRE/PKR/DEFLATE implementations and snapshot retirement. Callers own returned cursors."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileParentFileSystem.cs::primary constructor",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileParentFileSystem.cs",
+      "declarationLine": 13,
+      "sourceSha256": "f3ba0ceccc8130f6ae8f4d71f35f30811dbab5fb84ae4bc57c3ef5f142f6f86a",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) new state; retains caller entry/factory references",
+      "externalCosts": "Existing base constructor; no payload copying."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileParentFileSystem.cs::ReadEntry",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileParentFileSystem.cs",
+      "declarationLine": 27,
+      "sourceSha256": "f3ba0ceccc8130f6ae8f4d71f35f30811dbab5fb84ae4bc57c3ef5f142f6f86a",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "externalCosts": "Creates the deterministic refusal exception; production must use the stream route."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileParentFileSystem.cs::OpenRead",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileParentFileSystem.cs",
+      "declarationLine": 31,
+      "sourceSha256": "f3ba0ceccc8130f6ae8f4d71f35f30811dbab5fb84ae4bc57c3ef5f142f6f86a",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "O(E) + T_open",
+      "auxiliarySpace": "O(1) excluding returned stream",
+      "externalCosts": "xUnit membership assertion and supplied fixture cursor factory."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileParentFileSystem.cs::Dispose",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileParentFileSystem.cs",
+      "declarationLine": 41,
+      "sourceSha256": "f3ba0ceccc8130f6ae8f4d71f35f30811dbab5fb84ae4bc57c3ef5f142f6f86a",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "O(1) + T_base_dispose",
+      "auxiliarySpace": "O(1)",
+      "externalCosts": "Existing parent cleanup; does not own the separately transferred input cursor."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputFixture.cs::Payload",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputFixture.cs",
+      "declarationLine": 16,
+      "sourceSha256": "96942bde5cae299d08799bc71eda73bc1694887964d97722b4c9674d68210e24",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "O(D), D fixed at 81939 bytes",
+      "auxiliarySpace": "O(D)",
+      "externalCosts": "Deterministically seeded Random.NextBytes; no cryptographic or production use."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputFixture.cs::Entry",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputFixture.cs",
+      "declarationLine": 28,
+      "sourceSha256": "96942bde5cae299d08799bc71eda73bc1694887964d97722b4c9674d68210e24",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "externalCosts": "Fixed three-case descriptor construction."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputFixture.cs::Package",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputFixture.cs",
+      "declarationLine": 48,
+      "sourceSha256": "96942bde5cae299d08799bc71eda73bc1694887964d97722b4c9674d68210e24",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "O(1) + T_selected_fixture_writer",
+      "auxiliarySpace": "Writer output/workspace as recorded below",
+      "externalCosts": "Dispatches exactly one independent synthetic format writer."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputFixture.cs::Resource",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputFixture.cs",
+      "declarationLine": 61,
+      "sourceSha256": "96942bde5cae299d08799bc71eda73bc1694887964d97722b4c9674d68210e24",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "O(D1+D2)",
+      "auxiliarySpace": "O(A)",
+      "externalCosts": "Two fixed big-endian records and linear body copies; fixture extents are small and fit Int32."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputFixture.cs::Zodiac",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputFixture.cs",
+      "declarationLine": 81,
+      "sourceSha256": "96942bde5cae299d08799bc71eda73bc1694887964d97722b4c9674d68210e24",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "O(D1+D2+P)",
+      "auxiliarySpace": "O(A+P)",
+      "externalCosts": "Two fixed native path records; MemoryStream.ToArray duplicates the small synthetic container."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputFixture.cs::Dtrz",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputFixture.cs",
+      "declarationLine": 108,
+      "sourceSha256": "96942bde5cae299d08799bc71eda73bc1694887964d97722b4c9674d68210e24",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "O(D1+D2+A+P) + T_deflate(D1+D2)",
+      "auxiliarySpace": "O(A+D1+D2+C)",
+      "externalCosts": "Two framework DEFLATE encodes and synthetic MemoryStream copies; this fixture intentionally materializes small test data."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs::BoundedCapturePreservesExactOccurrenceAndIndependentMembers",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs",
+      "declarationLine": 22,
+      "sourceSha256": "5d6f3770aa7a59dd61ce76627a31d34b963908c1e88d487c8602da5a4735f54a",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "T_fixture + T_legacy_parser + T_new_parser + O(A+D1+D2+E+P) + T_codec",
+      "auxiliarySpace": "O(A+D1+D2+E+P+C) memory; O(A+D1+D2) temporary disk",
+      "externalCosts": "Checks both old metadata and independently chosen payloads, source closure and post-retirement seeks. E=2."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs::CancellationDuringCaptureRetainsTokenAndClosesOriginal",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs",
+      "declarationLine": 83,
+      "sourceSha256": "5d6f3770aa7a59dd61ce76627a31d34b963908c1e88d487c8602da5a4735f54a",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "T_fixture + O(B) capture prefix + T_cancellation + T_retirement",
+      "auxiliarySpace": "O(A+B+C) memory; at most O(A) transient disk",
+      "externalCosts": "Cancellation occurs after one fragmented successful source read; test fixture construction still authors the complete input."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs::MarkedCloseFailureEscapesAndRetiresOnRetry",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs",
+      "declarationLine": 107,
+      "sourceSha256": "5d6f3770aa7a59dd61ce76627a31d34b963908c1e88d487c8602da5a4735f54a",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "T_fixture + O(A) capture + T_retirement twice",
+      "auxiliarySpace": "O(A+B+C+R) memory; O(A) private disk until retry",
+      "externalCosts": "Two explicit original-close attempts, no parent reopen, using existing marked owner."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs::MalformedCompleteInputRetiresOriginalBeforeReturningNull",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs",
+      "declarationLine": 138,
+      "sourceSha256": "5d6f3770aa7a59dd61ce76627a31d34b963908c1e88d487c8602da5a4735f54a",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "T_fixture + O(A) capture + T_rejecting_parser + T_retirement",
+      "auxiliarySpace": "O(A+B+C) fixture/working memory; O(A) transient disk",
+      "externalCosts": "The first four native bytes are invalidated; capture still completes before grammar refusal."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs::ReadFailureRetiresOriginalAndReturnsNull",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs",
+      "declarationLine": 159,
+      "sourceSha256": "5d6f3770aa7a59dd61ce76627a31d34b963908c1e88d487c8602da5a4735f54a",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "T_fixture + O(B) captured prefix + T_retirement",
+      "auxiliarySpace": "O(A+B+C) memory; at most O(A) transient disk",
+      "externalCosts": "Original I/O fails at the configured 4093-byte position; no partial child is published."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs::NestingAndCancellationGatesDoNotOpenInput",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs",
+      "declarationLine": 182,
+      "sourceSha256": "5d6f3770aa7a59dd61ce76627a31d34b963908c1e88d487c8602da5a4735f54a",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "externalCosts": "Fixed single descriptor, no source factory invocation or payload allocation."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs::InvalidResourceNameStillRejectsValidResourceBytes",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs",
+      "declarationLine": 203,
+      "sourceSha256": "5d6f3770aa7a59dd61ce76627a31d34b963908c1e88d487c8602da5a4735f54a",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "T_fixture + O(A+P) capture/name gate + T_retirement",
+      "auxiliarySpace": "O(A+B) memory; O(A) transient disk",
+      "externalCosts": "Five explicit disallowed names; the content is otherwise valid and completely consumed."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs::DtrzDecodedLengthMismatchRetainsFailureAndOtherMembers",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs",
+      "declarationLine": 222,
+      "sourceSha256": "5d6f3770aa7a59dd61ce76627a31d34b963908c1e88d487c8602da5a4735f54a",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "T_fixture + T_metadata + O(A+S+D1+D2) + T_codec + T_retirement",
+      "auxiliarySpace": "O(A+D1+D2+C) memory; O(A+D1+D2) transient disk",
+      "externalCosts": "Compares original exact-size failure and verifies subsequent member usability; synthetic E=2 and tiny payloads."
+    },
+    {
+      "id": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs::Describe",
+      "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedMobileCapturedInputTests.cs",
+      "declarationLine": 249,
+      "sourceSha256": "5d6f3770aa7a59dd61ce76627a31d34b963908c1e88d487c8602da5a4735f54a",
+      "status": "reviewed-under-stated-assumptions",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "externalCosts": "Returns value fields and a borrowed immutable path reference; does not copy payloads."
+    }
+  ],
+  "remaining": "Unchanged methods retain prior review obligations. Shared Python/PowerShell tooling cost coverage and global M6 callable/graph/analyzer/licensing/platform/release coverage remain open.",
+  "revisionNote": "Adds diagnostic path-character costs to OpenRead; no source or build change. Original local v1 remains."
+}

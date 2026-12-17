@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "scope": "Five already-reviewed GS/DDS adapter callables bound to actual committed consumer source; global alias declares no runtime callable",
+  "consumerCommit": "2fdf03c175f81f4cc6d17ee3d949f7398c6a1485",
+  "sharedPin": "7edfc41c33b9e375cb78991fe5b44e146783720c",
+  "source": {
+    "src/NeversoftMultitool/Core/OperationCoordinator.cs": "bcefc18c739d079a2159a26c8a8ffcc7aa5565e32f9847ea86b35b10dc1531c6",
+    "tests/NeversoftMultitool.Tests/Core/OperationCoordinatorTests.cs": null,
+    "src/NeversoftMultitool/Core/Formats/Texture/Ps2/Ps2GsVram.PixelFormats.cs": "ff7bb64888cf9e767f37ede274e1d521e89a97de65f50cca89b65cbff8406904",
+    "src/NeversoftMultitool/Core/Formats/Texture/Ps2/Ps2GsVramTables.cs": "3d5d70efc713f42905f98031325e02cd9864e8557ef49263dc166dad8a7100c9",
+    "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b"
+  },
+  "historicalReviews": "docs/complexity/shared-common-processing-20261015.json",
+  "reviews": [
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Texture/Ps2/Ps2GsVram.PixelFormats.cs",
+      "sourceScope": "unapplied consumer draft",
+      "physicalBindingPath": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Texture\\Ps2\\Ps2GsVram.PixelFormats.cs",
+      "line": 43,
+      "endLine": 47,
+      "callable": "GetWordAddressPSMCT16",
+      "fileSha256": "ff7bb64888cf9e767f37ede274e1d521e89a97de65f50cca89b65cbff8406904",
+      "lfNormalizedFileSha256": "45068b0b7dc1f4dcdb7ebc90a54c9f87892ad6aee343882aa0531dc695bd81a5",
+      "lfNormalizedCallableSha256": "56bbddb4c927756442d348210c6cd0faf1aa12afa98e2f510c7b48810575cddc",
+      "historicalSpan": {
+        "review": "TestOutput/ps2-gs-addressing-draft-20261015/complexity.json#/callables/1",
+        "sha256": "56bbddb4c927756442d348210c6cd0faf1aa12afa98e2f510c7b48810575cddc",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Actual committed consumer source; prior reviewed candidate bytes exactly match final adapter",
+      "analysis": {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/Core/Formats/Texture/Ps2/Ps2GsVram.PixelFormats.cs",
+        "name": "GetWordAddressPSMCT16",
+        "line": 43,
+        "endLine": 47,
+        "sourceSha256": "ff7bb64888cf9e767f37ede274e1d521e89a97de65f50cca89b65cbff8406904",
+        "lfNormalizedSourceSha256": "45068b0b7dc1f4dcdb7ebc90a54c9f87892ad6aee343882aa0531dc695bd81a5",
+        "lfNormalizedCallableSha256": "56bbddb4c927756442d348210c6cd0faf1aa12afa98e2f510c7b48810575cddc",
+        "time": "O(1) fixed integer operations/table lookups; no iteration proportional to coordinates, dimensions or table length.",
+        "auxiliarySpace": "O(1) per invocation; ReadOnlySpan borrows the original table. Shared static initialization owns two32-entry int arrays (256payload bytes plus runtime headers), once per type.",
+        "assumptionsAndExternalCosts": "No VRAM allocation/access, source I/O, GPU, cancellation, scheduling or callbacks. Existing unchecked arithmetic and caller bounds remain; runtime initialization/index/exception costs are separate. Actual callers provide unchanged32-entry internal arrays.",
+        "xmlDocumentation": "Current domain, params, result and unchecked/index behavior documented.",
+        "reviewStatus": "Draft source-reviewed; uncompiled/unexecuted"
+      },
+      "consumerCommit": "2fdf03c175f81f4cc6d17ee3d949f7398c6a1485"
+    },
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+      "sourceScope": "unapplied consumer draft",
+      "physicalBindingPath": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\BinaryIO\\DdsWriter.cs",
+      "line": 23,
+      "endLine": 55,
+      "callable": "public static void WriteDds(string outputPath, int width, int height, ColorFormat format, ushort[] pixelData)",
+      "fileSha256": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b",
+      "lfNormalizedFileSha256": "53b7016719f97dcd6199dc2d51cfa01e655a20a12757f45f64f25522e5ca57ab",
+      "lfNormalizedCallableSha256": "14ece91d7c59f753b9a06bd37e42cea3576f1965838a61939af9f862bd1353d9",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/8",
+        "sha256": "14ece91d7c59f753b9a06bd37e42cea3576f1965838a61939af9f862bd1353d9",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Actual committed consumer source; prior reviewed candidate bytes exactly match final adapter",
+      "analysis": {
+        "repository": "consumer",
+        "path": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+        "callable": "public static void WriteDds(string outputPath, int width, int height, ColorFormat format, ushort[] pixelData)",
+        "line": 23,
+        "sourceSha256": "14ece91d7c59f753b9a06bd37e42cea3576f1965838a61939af9f862bd1353d9",
+        "fileSha256": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b",
+        "inputVariables": "N=borrowed packed words; K=caller-provided mip count; N_i=words in level i",
+        "time": "O(K + sum N_i) for K mip levels; single surface K=1",
+        "auxiliarySpace": "O(min(65536,2*max N_i)) serialization memory plus existing path/file state; supplied mip arrays remain borrowed",
+        "assumptions": "Synchronous serialized writes and immutable borrowed input for the call; low-level header intentionally preserves unchecked words without chain admission. Format selection is finite.",
+        "externalCosts": "Directory/file creation, bounded Stream.Write and final caller-owned stream disposal; storage may block or fail and resource-exhaustion timing is not promised.",
+        "reviewStatus": "Source-reviewed unapplied draft; build/test/analyzer and actual consumer qualification pending"
+      },
+      "consumerCommit": "2fdf03c175f81f4cc6d17ee3d949f7398c6a1485"
+    },
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+      "sourceScope": "unapplied consumer draft",
+      "physicalBindingPath": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\BinaryIO\\DdsWriter.cs",
+      "line": 65,
+      "endLine": 81,
+      "callable": "public static void WriteDds(string outputPath, ColorFormat format, PvrMipChain mipChain)",
+      "fileSha256": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b",
+      "lfNormalizedFileSha256": "53b7016719f97dcd6199dc2d51cfa01e655a20a12757f45f64f25522e5ca57ab",
+      "lfNormalizedCallableSha256": "357cc5a2ebd761483df4491c6346056dd6a38b7472d423f6fcd708b9c6b9a658",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/9",
+        "sha256": "357cc5a2ebd761483df4491c6346056dd6a38b7472d423f6fcd708b9c6b9a658",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Actual committed consumer source; prior reviewed candidate bytes exactly match final adapter",
+      "analysis": {
+        "repository": "consumer",
+        "path": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+        "callable": "public static void WriteDds(string outputPath, ColorFormat format, PvrMipChain mipChain)",
+        "line": 65,
+        "sourceSha256": "357cc5a2ebd761483df4491c6346056dd6a38b7472d423f6fcd708b9c6b9a658",
+        "fileSha256": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b",
+        "inputVariables": "N=borrowed packed words; K=caller-provided mip count; N_i=words in level i",
+        "time": "O(K + sum N_i) for K mip levels; single surface K=1",
+        "auxiliarySpace": "O(min(65536,2*max N_i)) serialization memory plus existing path/file state; supplied mip arrays remain borrowed",
+        "assumptions": "Synchronous serialized writes and immutable borrowed input for the call; low-level header intentionally preserves unchecked words without chain admission. Format selection is finite.",
+        "externalCosts": "Directory/file creation, bounded Stream.Write and final caller-owned stream disposal; storage may block or fail and resource-exhaustion timing is not promised.",
+        "reviewStatus": "Source-reviewed unapplied draft; build/test/analyzer and actual consumer qualification pending"
+      },
+      "consumerCommit": "2fdf03c175f81f4cc6d17ee3d949f7398c6a1485"
+    },
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+      "sourceScope": "unapplied consumer draft",
+      "physicalBindingPath": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\BinaryIO\\DdsWriter.cs",
+      "line": 87,
+      "endLine": 88,
+      "callable": "private static void WritePixelData(Stream output, ushort[] pixelData)",
+      "fileSha256": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b",
+      "lfNormalizedFileSha256": "53b7016719f97dcd6199dc2d51cfa01e655a20a12757f45f64f25522e5ca57ab",
+      "lfNormalizedCallableSha256": "610cff265698e547861546ade3288dfc0b31f28fc762f63da164fbb24bd5b8b0",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/10",
+        "sha256": "610cff265698e547861546ade3288dfc0b31f28fc762f63da164fbb24bd5b8b0",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Actual committed consumer source; prior reviewed candidate bytes exactly match final adapter",
+      "analysis": {
+        "repository": "consumer",
+        "path": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+        "callable": "private static void WritePixelData(Stream output, ushort[] pixelData)",
+        "line": 87,
+        "sourceSha256": "610cff265698e547861546ade3288dfc0b31f28fc762f63da164fbb24bd5b8b0",
+        "fileSha256": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b",
+        "inputVariables": "N=borrowed packed words; K=caller-provided mip count; N_i=words in level i",
+        "time": "O(N) packed words and destination writes",
+        "auxiliarySpace": "O(min(65536,2*N)) heap output buffer; borrowed input and stream, no whole payload copy",
+        "assumptions": "Synchronous serialized writes and immutable borrowed input for the call; low-level header intentionally preserves unchecked words without chain admission. Format selection is finite.",
+        "externalCosts": "Directory/file creation, bounded Stream.Write and final caller-owned stream disposal; storage may block or fail and resource-exhaustion timing is not promised.",
+        "reviewStatus": "Source-reviewed unapplied draft; build/test/analyzer and actual consumer qualification pending"
+      },
+      "consumerCommit": "2fdf03c175f81f4cc6d17ee3d949f7398c6a1485"
+    },
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+      "sourceScope": "unapplied consumer draft",
+      "physicalBindingPath": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\BinaryIO\\DdsWriter.cs",
+      "line": 93,
+      "endLine": 100,
+      "callable": "private static DdsPacked16Format GetSharedFormat(ColorFormat format)",
+      "fileSha256": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b",
+      "lfNormalizedFileSha256": "53b7016719f97dcd6199dc2d51cfa01e655a20a12757f45f64f25522e5ca57ab",
+      "lfNormalizedCallableSha256": "b3255587ea541c5d3bcb3b0c9628a1db04bab41a89f28d9cb9ced7ed5b9fa5c2",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/11",
+        "sha256": "b3255587ea541c5d3bcb3b0c9628a1db04bab41a89f28d9cb9ced7ed5b9fa5c2",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Actual committed consumer source; prior reviewed candidate bytes exactly match final adapter",
+      "analysis": {
+        "repository": "consumer",
+        "path": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+        "callable": "private static DdsPacked16Format GetSharedFormat(ColorFormat format)",
+        "line": 93,
+        "sourceSha256": "b3255587ea541c5d3bcb3b0c9628a1db04bab41a89f28d9cb9ced7ed5b9fa5c2",
+        "fileSha256": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b",
+        "inputVariables": "N=borrowed packed words; K=caller-provided mip count; N_i=words in level i",
+        "time": "O(1), fixed128/148-byte header or constant mask mapping",
+        "auxiliarySpace": "O(1), fixed borrowed header or128-byte stack window",
+        "assumptions": "Synchronous serialized writes and immutable borrowed input for the call; low-level header intentionally preserves unchecked words without chain admission. Format selection is finite.",
+        "externalCosts": "Directory/file creation, bounded Stream.Write and final caller-owned stream disposal; storage may block or fail and resource-exhaustion timing is not promised.",
+        "reviewStatus": "Source-reviewed unapplied draft; build/test/analyzer and actual consumer qualification pending"
+      },
+      "consumerCommit": "2fdf03c175f81f4cc6d17ee3d949f7398c6a1485"
+    }
+  ],
+  "qualification": {
+    "portableWarnings": 1458,
+    "windowsWarnings": 502,
+    "errors": 0,
+    "testsPassed": 70,
+    "scopedFindings": []
+  },
+  "limits": "No complete-file/repository callable or independent hardware/native/platform acceptance claim. Core coordinator bodies/tests are already reviewed and qualified in Shared."
+}

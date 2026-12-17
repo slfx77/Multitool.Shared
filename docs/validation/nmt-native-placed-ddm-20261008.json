@@ -1,0 +1,158 @@
+{
+  "component": "NMT native static placed-DDM Levels",
+  "recordedUtc": "2026-10-09T00:39:41.3702669Z",
+  "applicationCommit": "17030f26c1e3b638143d1aa0686369df30d550bc",
+  "sharedPin": "1129b70e4d9da79c0a468e4a4625141642508093",
+  "sharedRuntimeChanged": false,
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/App/MainWindow.xaml.cs",
+      "sha256": "c509220c841f53a63c7ea0d8e6c59469abc1d8a1e19ef7a7059acd78d8fa3d78"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml",
+      "sha256": "55900300af68619c92f9faebd95ef9436973e3f3998fb676198b46fdc20d48ca"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs",
+      "sha256": "22c56e8991fe00360f86e091dcbafd0c6ea9ca7fe368686ab217c642f672e16a"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs",
+      "sha256": "a1388ce61a4d2b619e80d73eb6f72a99aaac73a873ad5a07a00276bdf07ee359"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabPreview.cs",
+      "sha256": "e7ff5226e3d334f1cc7815afcf319b6ea5ca8fd61ac50d2b4b9d1435cb5b0bd7"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshPreviewResult.cs",
+      "sha256": "4423632f887f2d180dc06c1b48bac89fbbf78fe45affa102cce632340ba828c4"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/NativeLevelPreview.cs",
+      "sha256": "d17f971cc05a5c88b9b1d54799f7b5ede3c4852ba3fe02bd80b35ea19d8601ad"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmNeutralSceneAdapter.cs",
+      "sha256": "241f14b570d0c247b1b7ffdb44f206c7259e8998c8a887c3917fc6f48eb3bcdc"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmWorldDocumentSource.cs",
+      "sha256": "7d96a94bc67962feb5072f7afa027714752acfc8b4244df21af501a5428bdf7d"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdmWorldDocumentSourceTests.cs",
+      "sha256": "3b315117d465b6d73a5ecdd51186dde33ee5aa01e5c45a86db8c3cb2e164956c"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdmPlacedNativePreviewTests.cs",
+      "sha256": "b7a8baa19783cbd8d40b44daacbdd21fade04924461b77b7b199bf8194baff48"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdmWorldTestFixture.cs",
+      "sha256": "07c3c6fe60caf8eee335e673490fdc6137e65371471e3b259ad983f39e9bf27c"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdmWorldTestOwner.cs",
+      "sha256": "c855abd970d5631e61459c1a9e33ab77f42e5f6670b16b29f31f827f54d19f6c"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 31940096,
+      "sha256": "c0d877a9968e444f3be9f88a8dbc585a6a36d4aa55c1b2dc63e1e58d251dbdf9"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "bytes": 9225728,
+      "sha256": "13317fb785ca9ea3306ca7bd500e613c18c2b47cd640c99f1b60053cbeb47471"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33172480,
+      "sha256": "ba56c39fb0dfe9067fd46fe6dd5051a298df5ea566eeef712ef2e4483b813476"
+    }
+  ],
+  "builds": [
+    {
+      "log": "ddm-world-windows-routing.msbuild.txt",
+      "errors": 0,
+      "warnings": 344,
+      "profile": "Full",
+      "elapsed": "00:02:53.33",
+      "name": "Windows Release"
+    },
+    {
+      "log": "ddm-world-portable-routing.msbuild.txt",
+      "errors": 0,
+      "warnings": 314,
+      "profile": "Full",
+      "elapsed": "00:01:54.96",
+      "name": "Portable test-project Release incremental"
+    }
+  ],
+  "tests": {
+    "failed": 0,
+    "passed": 60,
+    "explicitNotRun": 1,
+    "log": "ddm-world-tests-routing.txt"
+  },
+  "gui": [
+    {
+      "status": "PASS",
+      "name": "Select original earth.DDM in actual Maps route"
+    },
+    {
+      "status": "PASS",
+      "name": "Native viewport mounted for original earth.DDM"
+    },
+    {
+      "status": "PASS",
+      "name": "Shared camera framing command works"
+    },
+    {
+      "status": "PASS",
+      "name": "Settings round trip retains native scene and collapsed file list"
+    },
+    {
+      "status": "PASS",
+      "name": "Reopen list preserves search and export check independently of preview"
+    },
+    {
+      "status": "PASS",
+      "name": "Unsupported ranked-pass xbcontrl retains compatibility rendering"
+    }
+  ],
+  "retirement": {
+    "stderrBytes": 0,
+    "exitCode": null,
+    "exited": true,
+    "closeRequested": true
+  },
+  "images": [
+    "nmt-native-earth.png",
+    "nmt-level-controller-wide.png"
+  ],
+  "fixtureReceipts": [
+    "ddm-world-real-admission.earth.json",
+    "ddm-world-real-admission.json",
+    "ddm-world-real-admission.bboombox.json",
+    "ddm-world-real-admission.mboombox.json",
+    "ddm-world-real-admission.sboombox.json"
+  ],
+  "evidenceRoot": "C:/dev/Multitool/Multitool.Shared/TestOutput/world-viewer-20261008",
+  "discardedRedundantScreenshotBytes": 312977,
+  "open": [
+    "Foreground pointer picking/source reveal",
+    "Loaded source replacement and lazy PNG capture",
+    "Ranked material passes, sky, visibility, animated and skinned worlds",
+    "Full GUI/fidelity/performance/quality/platform/release gates"
+  ],
+  "notes": [
+    "Initial build and UI automation setup failures retained; see Markdown receipt",
+    "Final optional reselection did not select Earth; final screenshot correctly labels compatibility controller",
+    "Original staging and unrelated edits preserved; no source/payload copies, WSL or publication"
+  ]
+}

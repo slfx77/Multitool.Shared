@@ -1,0 +1,186 @@
+{
+  "schema": "callable-review-v1",
+  "date": "2026-10-06",
+  "runtimeCommit": "d9e3ec54d3ce5a8a081e96a33e6e1d0a63f338ba",
+  "status": "component-tests-pass-consumer-build-pass-retail-cancelled",
+  "scope": "Bound optional preliminary singleton checks by actual callback count, independent of whether checks request repairs. Full adaptive certification is unchanged.",
+  "rationale": "Real Reporter runs spent about105-106s in geometry while preliminary discovery limited only failed requests. The preceding bounded normal-map cache demonstrated no real gain and was withdrawn at9c472dcb. This smaller change prevents a long all-pass preliminary scan without weakening final acceptance.",
+  "hashDefinition": "Full-file SHA256 binds changed callables. Later source edits invalidate affected rows. Build/tests ran against final source before its commit, with assembly hashes in run.json.",
+  "validation": {
+    "consumer": {
+      "sharedPin": "d9e3ec54d3ce5a8a081e96a33e6e1d0a63f338ba",
+      "application": "1f6341d7f7c09ca3f8a3a629cf0177b6e646b2ad",
+      "status": "candidate-build-pass-retail-cancelled-not-adopted",
+      "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30",
+      "build": {
+        "errors": 0,
+        "profile": "Full",
+        "elapsed": "00:02:35.02",
+        "newProductionDiagnostics": 0,
+        "warnings": 563
+      },
+      "retail": {
+        "outcome": "cooperative-cancellation",
+        "exitCode": 1,
+        "peakWorkingSetBytes": 128884736,
+        "publicationSucceeded": false,
+        "watchdogKilled": false,
+        "cancellationRequested": true,
+        "elapsedSeconds": 122.1064517,
+        "hierarchyProgress": {
+          "attempts": 599,
+          "sourceWork": 847650,
+          "sourceWorkByStage": {
+            "partition": 31758,
+            "refinement": 79146,
+            "locals": 0,
+            "geometry": 448469,
+            "source": 80125,
+            "destination": 122846,
+            "palette": 27720,
+            "other": 57586
+          },
+          "acceptedWindows": 1,
+          "refinedAttempts": 135,
+          "requestedKeys": 63,
+          "refinementPasses": 1,
+          "clip": 0,
+          "window": [
+            3E-45,
+            3E-45
+          ],
+          "pendingSiblings": 134,
+          "stage": "destination",
+          "node": null,
+          "primitive": null,
+          "vertex": null,
+          "visitedVertices": 408047,
+          "declinedPositionBound": null,
+          "declinedNormalDegrees": null,
+          "declinedRawNormalLengthChange": null,
+          "nativePosition": null,
+          "nativeNormal": null,
+          "localMilliseconds": 0,
+          "geometryMilliseconds": 95197.6839,
+          "sourceMilliseconds": 605.3083,
+          "destinationMilliseconds": 14084.52,
+          "paletteMilliseconds": 4545.2801,
+          "otherMilliseconds": 1328.2908,
+          "lastRefusal": "Native geometry window exceeds its fixed allowance.",
+          "lastAcceptedClip": -1,
+          "lastAcceptedWindow": null,
+          "lastRefusedClip": 0,
+          "lastRefusedWindow": [
+            0,
+            6E-45
+          ],
+          "lastRefusedNode": null,
+          "lastRefusedVertex": null,
+          "lastRefusedBound": null,
+          "lastRefusedPositionBound": 0.001976943235614708,
+          "lastRefusedNormalDegrees": 0.0016811042727487909,
+          "lastRefusedRawNormalLengthChange": 0.00021194340370211953,
+          "lastRefusedNativeNormal": {
+            "idealDirectionErrorDegrees": 0.0013002076631441289,
+            "destinationArithmeticErrorDegrees": 0.00038089660960466187,
+            "maximumErrorDegrees": 0.0016811042727487909,
+            "node": 42,
+            "primitive": 0,
+            "vertex": 132
+          }
+        },
+        "fidelityVerified": false
+      },
+      "observation": "Preliminary discovery now yields to complete adaptive certification:135 refined attempts, compared with0 in the two preceding runs. The final recorded refused interval[0,6E-45] has position bound0.001976943235614708 over0.0005 and normal0.0016811042727487909 degrees under0.1. This is a proof-bound refusal, not a measured visual defect. Full conversion still did not finish within120s.",
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.dll",
+          "bytes": 2235392,
+          "sha256": "27635e4a769d4eb5e01c64d248809d7a54da6b3d3e12aed260d32d5a710aef62"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "bytes": 2392064,
+          "sha256": "85a8747b69a4633381e1f62feb2f4b52c7ba04102c41d2b9d069c39b67f7a828"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "bytes": 1454080,
+          "sha256": "9c3132e259be88b837df0153f729806a29f59387d08a491b9760dc46f44537f2"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+          "bytes": 100352,
+          "sha256": "4180693c9110228ad8b29b747ac38608dfa3c5ab8712354756d41237a8477777"
+        }
+      ],
+      "evidence": [
+        {
+          "path": "TestOutput/native-normal-adoption-20261005/build26.log",
+          "sha256": "56c116d89fa3121a9af6ae7643f9b68bc68d2885dac824b354216551d387b3bb"
+        },
+        {
+          "path": "TestOutput/native-export-integration-20261005/retail-native-d9e3ec54/progress.json",
+          "sha256": "55b71661e32c754445af3077a78894a02a7ecf89579c13b1e418502de1036753"
+        },
+        {
+          "path": "TestOutput/native-export-integration-20261005/retail-native-d9e3ec54/process.json",
+          "sha256": "854dba01ece5faf1ead456bd1bd94a8d24d4b40ffaa2004c087e2694c8ce194d"
+        }
+      ],
+      "next": "Isolate the near-zero source/destination position enclosure at[0,6E-45], including written interpolation and source clock/subnormal behavior. Compare singleton and interval attribution before changing arithmetic; retain original position/normal limits and require complete saved output/readback."
+    },
+    "tests": {
+      "newCases": 3,
+      "consoleSeconds": 5.362,
+      "failed": 0,
+      "skipped": 0,
+      "run": "TestOutput/native-motion-images-20261005/discovery-probe-cap-tests1/run.json",
+      "passed": 46,
+      "results": "TestOutput/native-motion-images-20261005/discovery-probe-cap-tests1/tests.xml",
+      "scope": "Discovery, represented-key preflight, emitted interval partition, saved-GLB normal correction and motion preparation."
+    },
+    "build": {
+      "seconds": 90.63,
+      "log": "TestOutput/native-motion-images-20261005/discovery-probe-cap-build1.log",
+      "errors": 0,
+      "warnings": 698,
+      "profile": "Full",
+      "newChangedFileDiagnostics": 0
+    }
+  },
+  "preserved": [
+    "All complete final proof windows and fixed position/normal allowances",
+    "Original source sampling, clocks, prepared/written identity and source leases",
+    "Existing request batch, work, memory and cancellation limits",
+    "GLB channels, texture payloads and output conventions"
+  ],
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RefinementDiscovery.cs",
+      "callables": [
+        "Collect"
+      ],
+      "inputSizeVariables": "K visited emitted intervals and P external singleton-certificate cost.",
+      "time": "O(K + min(3K,64)*P), with work charged before each actual visit and probe. Adjacent Float32 endpoints require no proof callback.",
+      "auxiliarySpace": "O(1); one additional probe counter, no new sample or geometry cache.",
+      "assumptionsAndExternalCosts": "This is optional repair discovery only. Returning zero requests still executes the unchanged complete adaptive clip proof. At most64 failed repair requests remain; cancellation and callback/resource errors propagate, including the final allowed probe.",
+      "sourceSha256": "9578bdefa8548f84fd63ea2c953efa2672c12a9d2805817e962ba3eb3dbea026",
+      "status": "source-reviewed-component-tests-pass"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RefinementDiscoveryTests.cs",
+      "callables": [
+        "PassingAndMixedProbesStopAtTheIndependentWorkCap",
+        "CancellationInsideLastAllowedProbePreventsCompletedDiscovery",
+        "new assertion/callback delegates"
+      ],
+      "inputSizeVariables": "P=64 fixed probes, K=22 visited intervals in each new case.",
+      "time": "O(P) expected hash behavior for distinct-probe assertions, O(P squared) worst case; all subject callback and charge work is bounded.",
+      "auxiliarySpace": "O(P) captured probe list and distinct-query set; O(1) other state.",
+      "assumptionsAndExternalCosts": "Existing four cases unchanged. Three new cases show all-pass and mixed partial batches stop before the generator sentinel, and cancellation inside the64th callback prevents successful return.",
+      "sourceSha256": "7b184c6b4cedb1a387b5dcd59b1ebb79a705e5e5b32e21c02ade0209572e1ad6",
+      "status": "source-reviewed-component-tests-pass"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "date": "2026-10-06",
+  "baseCommit": "b8e178bd2ffd17872e0a8fe9832e840ab6718fc4",
+  "scope": "Destination path cancellation:3 changed/new production callables and12 authored test methods/callbacks.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "sha256": "1fe22197d7c8d76d880c81b0d4c1e288b3b95da55e7ebf93e9628cabba0cd428"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyDestinationPathTests.cs",
+      "sha256": "3ab6eec555c06d298db7cdc0fdd9b9ed7657318d84dc32d0eaeaf16346b79ae1"
+    }
+  ],
+  "assumptions": [
+    "For each admitted destination edge D_i=L_i D_parent+E_i, the qualified local array separately bounds E_i.",
+    "q0 D0=qcut Dcut+sum(qi Ei): completed point images may be compared directly, while every strict-descendant execution loss remains nonnegative.",
+    "Original unsigned traversal, finite admission, same output owners and cancellation remain mandatory; legacy locals stop further optional path traversal.",
+    "No source change, reordered runtime execution, reduced error threshold or changed budget/timeout."
+  ],
+  "reviews": [
+    {
+      "callables": [
+        "TryEnclose(point,output,errors,cutDepths,token)"
+      ],
+      "inputs": "D ancestor depth capped at256; fixed four-lane query",
+      "time": "O(D)",
+      "auxiliarySpace": "O(1); added four Bound values and three doubles in fixed stack scratch, with no retained storage or per-vertex heap",
+      "assumptions": "Existing traversal performs every required charge and cancellation check; direct cuts precede current-node rounding."
+    },
+    {
+      "callables": [
+        "AccumulateLocal",
+        "RefineDestinationPath"
+      ],
+      "inputs": "Fixed4x3 affine dot and three output lanes",
+      "time": "O(1) per visit",
+      "auxiliarySpace": "O(1); helper uses four Bound values on stack",
+      "assumptions": "Reuses independently calculated rounding; optional transform failure/nonfinite difference retains original candidates. Final root loss is charged separately."
+    },
+    {
+      "callables": [
+        "AncestorRuntimeCutCancelsAcrossDifferentReferences",
+        "CompletedLegacyAncestorMayEndButNotExtendQualifiedPath",
+        "AvailablePathCannotBypassOriginalAdmissionOrCancellation",
+        "AvailablePathCannotBypassOriginalAdmissionOrCancellation assertion lambda",
+        "CreateNodes",
+        "LegacyParent",
+        "Contributions",
+        "Shear",
+        "Output",
+        "Uniform",
+        "Point",
+        "Envelope"
+      ],
+      "inputs": "Fixed two-node fixtures; three independently executed parent scales",
+      "time": "O(1) for these fixtures",
+      "auxiliarySpace": "O(1) fixed fixture arrays",
+      "assumptions": "Four production theory variants and two facts; strict legacy baseline distinguishes lost cancellation. Runtime containment, nonzero helper rounding, output-root losses and unchanged sentinels are asserted."
+    }
+  ],
+  "externalCosts": "Interval arithmetic, stack allocation, immutable reference access, cancellation dispatch, and test framework assertions. No I/O in reviewed callables. Extra fixed arithmetic is not a measured speed improvement.",
+  "validation": "Full Core build758 warnings/0errors, zero changed-file diagnostics;190 focused cases pass, including6 new cases. Candidate AWE Full build19 passed563 warnings/0errors in3:30.40, with zero SceneHierarchyPointComparison.cs diagnostics. Hashed evidence and runtime payload: docs/validation/granny2-destination-paths-20261006.json.",
+  "consumer": {
+    "sharedPin": "8fd52929a10e0939282dadbd3cb678a44812f145",
+    "application": "e9672318c23c8e27495913b5b81b7716bc1d68f3",
+    "retail": "16.5588603 seconds,126844928 peak working-set bytes,262507 source work,70 attempts,64 requested keys and1 refinement pass. Prior initial-key refusal clears, but represented repaired sample at clip0/t0.00020833335,node42/vertex161 refuses with conservative position bound0.0005059094854534485 above0.0005. No publication, cancellation or watchdog kill; no measured displacement or full-clip/performance success.",
+    "remaining": "No other consumer checks; candidate not adopted. Animation/static/Windows and saved-readback acceptance are not claimed.",
+    "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30"
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-16",
+  "component": "Shared native camera-control activity and NMT adoption",
+  "status": "Shared implementation and compiled consumer adoption committed; actual GUI acceptance remains open.",
+  "sharedSourceCommit": "a8aced2f1daaeadb87a89e6f631c9843e041a5d9",
+  "consumerCommit": "c740a110a415d4ed6cba0b0440bef4c365c799fa",
+  "consumerSharedPin": "a8aced2f1daaeadb87a89e6f631c9843e041a5d9",
+  "physicalCanonicalSourceSha256": {
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCameraControls.cs": "1e05201ad97e4f3aeb3ed4fdc9e648ebdbe5dea64101c43f93a830f9fff48873",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs": "7397dfb3d70b16175e8c4a1cd522e18259677c3bdcbbb3a9f6ab8abb5aad3474",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneMapCoordinator.cs": "5d8f284239d074880cdbc41a86dfac5c423c71a7b3fb10c6cd08f2405e7427d6",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/NativeWorldScenePresenter.cs": "9ee9a0ccf9d0a3169d1a0f4f4f5480b79f0227578c04bca2d0c4fd3cbce75016"
+  },
+  "committedBlobSha256": {
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCameraControls.cs": "1e05201ad97e4f3aeb3ed4fdc9e648ebdbe5dea64101c43f93a830f9fff48873",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs": "7397dfb3d70b16175e8c4a1cd522e18259677c3bdcbbb3a9f6ab8abb5aad3474",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneMapCoordinator.cs": "5d8f284239d074880cdbc41a86dfac5c423c71a7b3fb10c6cd08f2405e7427d6",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/NativeWorldScenePresenter.cs": "9ee9a0ccf9d0a3169d1a0f4f4f5480b79f0227578c04bca2d0c4fd3cbce75016"
+  },
+  "behavior": [
+    "The same retained native camera controls now gate commands by presentation activity independently of source validity. Deactivation closes the native mode dropdown and Views/authored submenu cascade before callbacks can issue commands.",
+    "Checked mode/lens/authored-camera state, source binding, borrowed input, camera pose and localization remain retained. Hidden language refresh does not activate controls or issue input commands.",
+    "Both shared scene and world presenters forward activity; the existing map coordinator applies effective3Dvisibility on navigation,2D/3D switching, recovery and source reset, guarded during disposal.",
+    "Source clearing closes both native popups; delayed callbacks while inactive are ignored before stale-source handling. Existing input/source identities remain authoritative."
+  ],
+  "builds": {
+    "sharedNative": {
+      "exitCode": 0,
+      "finishedUtc": "2026-10-16T07:35:19.7453517Z",
+      "startedUtc": "2026-10-16T07:34:58.0878019Z",
+      "warnings": 112,
+      "errors": 0,
+      "msbuildTime": "00:00:19.37",
+      "analyzers": "Full",
+      "configuration": "Release",
+      "isolated": true,
+      "restore": false,
+      "guiLaunched": false,
+      "referencesBuilt": false
+    },
+    "consumerWindows": {
+      "exitCode": 0,
+      "finishedUtc": "2026-10-16T07:46:56.7618140Z",
+      "startedUtc": "2026-10-16T07:39:14.6296239Z",
+      "warnings": 1036,
+      "errors": 0,
+      "msbuildTime": "00:07:08.54",
+      "analyzers": "Full",
+      "configuration": "Release",
+      "isolated": true,
+      "restore": false,
+      "guiLaunched": false,
+      "referencesBuilt": true
+    }
+  },
+  "diagnostics": {
+    "sharedWarnings": 112,
+    "consumerGraphWarnings": 1036,
+    "touchedFileUniqueSharedFindings": 6,
+    "addedLineSharedFindings": 0,
+    "qualification": "Existing findings on unchanged lines remain debt; aggregate consumer count includes the freshly rebuilt reference graph and is not comparable to prior app-only288 warnings. No global diagnostic clearance.",
+    "manualWinUIReview": "After successful build; no actionable issue found. Existing native controls, IDs, localization, theming and ownership retained. Curated skill-specific analyzer injection is not claimed."
+  },
+  "sourceCorrespondence": {
+    "canonical": {
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneCameraControls.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneCameraControls.cs",
+        "sha256": "1e05201ad97e4f3aeb3ed4fdc9e648ebdbe5dea64101c43f93a830f9fff48873"
+      },
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneMapCoordinator.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneMapCoordinator.cs",
+        "sha256": "5d8f284239d074880cdbc41a86dfac5c423c71a7b3fb10c6cd08f2405e7427d6"
+      },
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeScenePresenter.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeScenePresenter.cs",
+        "sha256": "7397dfb3d70b16175e8c4a1cd522e18259677c3bdcbbb3a9f6ab8abb5aad3474"
+      },
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Worlds\\NativeWorldScenePresenter.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Worlds\\NativeWorldScenePresenter.cs",
+        "sha256": "9ee9a0ccf9d0a3169d1a0f4f4f5480b79f0227578c04bca2d0c4fd3cbce75016"
+      }
+    },
+    "consumer": {
+      "sources": {
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneMapCoordinator.cs": {
+          "sha256": "5d8f284239d074880cdbc41a86dfac5c423c71a7b3fb10c6cd08f2405e7427d6",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneMapCoordinator.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Worlds\\NativeWorldScenePresenter.cs": {
+          "sha256": "9ee9a0ccf9d0a3169d1a0f4f4f5480b79f0227578c04bca2d0c4fd3cbce75016",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Worlds\\NativeWorldScenePresenter.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneCameraControls.cs": {
+          "sha256": "1e05201ad97e4f3aeb3ed4fdc9e648ebdbe5dea64101c43f93a830f9fff48873",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneCameraControls.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeScenePresenter.cs": {
+          "sha256": "7397dfb3d70b16175e8c4a1cd522e18259677c3bdcbbb3a9f6ab8abb5aad3474",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeScenePresenter.cs"
+        }
+      },
+      "deployments": {
+        "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/SharpGLTF.Core.dll": {
+          "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.dll",
+          "sha256": "7757128eb3f0fff1a7375309776a728bee7bbcacc3d3322ba1eb49b07550df5d"
+        },
+        "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll": {
+          "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.dll",
+          "sha256": "4be5ce76280d1bb409b24151951212bd6f2e80122eaaa54481dc28c641bc08d4"
+        }
+      }
+    },
+    "meaning": "Four actual compiled source hashes checked in both checkouts; deployed native and patched SharpGLTF.Core DLLs match their actual Release producers. Cross-checkout physical line endings are bound separately and committed code agrees after CRLF/LF normalization."
+  },
+  "portableEvidence": {
+    "oldPin": "692e6ace083050b91669a2fe545e95e06aa1a151",
+    "newPin": "a8aced2f1daaeadb87a89e6f631c9843e041a5d9",
+    "changedRuntimePaths": [
+      "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCameraControls.cs",
+      "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneMapCoordinator.cs",
+      "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePresenter.cs",
+      "src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/NativeWorldScenePresenter.cs"
+    ],
+    "projectPackageLockChanges": [],
+    "portableRuntimeChanged": false,
+    "scope": "Normal source/project graph only; prior portable build evidence is reused, not re-executed.",
+    "priorReceipt": "docs/validation/nmt-physical-deflate-capture-20261016.json",
+    "qualification": "Portable runtime and complete project/package/lock inputs are unchanged between pins. Prior portable build is reused as source-corresponding evidence; not re-executed, not a Linux/publish claim."
+  },
+  "tests": {
+    "newTests": 0,
+    "guiRun": false,
+    "reason": "Reversible native-control event wiring is compiled/reviewed. No implementation-mirroring test or substitute UI framework was introduced; real event parity remains explicitly deferred."
+  },
+  "complexity": {
+    "path": "docs/complexity/native-camera-controls-activity-20261016.json",
+    "changedCallableRows": 12,
+    "scope": "Only changed/new callables; UI/map/render/input/framework costs remain explicit external terms. No global complexity or peak-performance proof."
+  },
+  "initialFailure": {
+    "receipt": "native-build-v1.log",
+    "cause": "The first wrapper invocation passed quoted array text as one MSBuild property name. Rejected before Csc; corrected immutable runner uses structured module arguments. No runtime source correction or repeated successful application build."
+  },
+  "preservation": {
+    "commit": "c740a110a415d4ed6cba0b0440bef4c365c799fa",
+    "sharedPin": "a8aced2f1daaeadb87a89e6f631c9843e041a5d9",
+    "stagedDeletionsPreserved": true,
+    "readmePreserved": true,
+    "pinClean": true
+  },
+  "cleanup": {
+    "temporaryPayloadCopies": 0,
+    "newClonesWorktreesBackups": 0,
+    "wslStarted": false,
+    "publication": false,
+    "normalApplicationOutputsRetained": true
+  },
+  "deferredAcceptance": [
+    "Open Views/authored submenu and mode dropdown, deactivate and verify native dismissal and command suppression.",
+    "Reactivate and verify unchanged source, camera pose, mode and authored placement identity; inspector-only collapse must leave central preview active.",
+    "Replace/cancel sources while inactive; verify stale authored rows cannot become active.",
+    "Switch3D\u21922D\u21923D and navigate away/return while2D isselected; verifyeffective3Dactivity.",
+    "Change language while inactive; verify selection retention and unopened-menu captions.",
+    "Rapid native invocation/deactivation/reactivation and arbitrary reentrant presenter activation remain unproven; current handlers have no production popup-close observer introducing that hypothetical path."
+  ],
+  "remaining": [
+    "Other consumers retain their pins; actual GUI was not used after owner Escape.",
+    "Whole M1-M6/TB1-TB6, global diagnostics/graphs/callable coverage, fidelity, licensing and platform/release readiness remain open."
+  ],
+  "evidence": [
+    {
+      "path": "TestOutput/native-camera-controls-activity-20261016/baseline.json",
+      "sha256": "5453a9316cfd497fc47fc2035338197aa46ec375be1c4155624c0de9fcb02ce5"
+    },
+    {
+      "path": "TestOutput/native-camera-controls-activity-20261016/source-commit.json",
+      "sha256": "3543407c9b1895aab29bd6be77bc2676ae60bd6d1226efdd0f395adda5d0496b"
+    },
+    {
+      "path": "TestOutput/native-camera-controls-activity-20261016/consumer-baseline.json",
+      "sha256": "6b7d55efcf39dabea6652bce47e93f0c4eec2e12d514dc8a41ef02f15cd27d51"
+    },
+    {
+      "path": "TestOutput/native-camera-controls-activity-20261016/consumer-commit.json",
+      "sha256": "19adee1086762d425b299838ea3be0ed57f42e0c36a3bd91194faae98f6a28ef"
+    },
+    {
+      "path": "TestOutput/native-camera-controls-activity-20261016/candidate-source-v1.json",
+      "sha256": "aa4e134d260da7f45db8be21e3cc7692aef3068fc6910ea556bcf331a22140fe"
+    },
+    {
+      "path": "TestOutput/native-camera-controls-activity-20261016/native-build-v1.log",
+      "sha256": "fd56155fbd79a5e73378732313e4190612741e5c49ece2a2f6a916c2798ec883"
+    },
+    {
+      "path": "TestOutput/native-camera-controls-activity-20261016/native-build-v2.log",
+      "sha256": "bc3c53d3c52440737aa25ac1f10320f0cc62a3c46fbfccbdcdf89adf92bb5ca5"
+    },
+    {
+      "path": "TestOutput/native-camera-controls-activity-20261016/nmt-windows-build-v1.log",
+      "sha256": "a28674c27150061d6e279354115244509c714936b6e83d029b4705b946aed192"
+    },
+    {
+      "path": "TestOutput/native-camera-controls-activity-20261016/pin-runtime-diff.json",
+      "sha256": "959adf51e4674e2a445ed25ba47227900467e33761da24c807e53f2b2907ac58"
+    },
+    {
+      "path": "TestOutput/native-camera-controls-activity-20261016/native-source-correspondence.json",
+      "sha256": "1b3fb26d6580ba9e6eaefe609e1d57a53ace27aabcbaa3bc26d418fa76d41397"
+    },
+    {
+      "path": "TestOutput/native-camera-controls-activity-20261016/consumer-source-correspondence.json",
+      "sha256": "b6d75f8c1e4b1d7c85a653bb3f922ed014f3e69762bcc918f38f4f05a3827e91"
+    },
+    {
+      "path": "TestOutput/native-camera-controls-activity-20261016/scoped-review-v1.json",
+      "sha256": "b24a8cb73930bbb04b1e5a8da991b59d9ee807f76af512a86097690fdfe92203"
+    }
+  ]
+}

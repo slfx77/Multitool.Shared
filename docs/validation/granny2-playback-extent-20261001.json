@@ -1,0 +1,256 @@
+{
+  "schema": "granny2-playback-extent-validation-v1",
+  "date": "2026-10-01",
+  "sourceCommit": "05833529c2d4f76d6bc87fd9618a60c68e6cc8c4",
+  "scope": "Core and Blender share candidate matrix source extents, including original raw Granny 2 knots; authored duration and clock precedence retained. Complete raw writer refusal remains.",
+  "runs": [
+    {
+      "name": "Granny2PlaybackWindow01",
+      "sourceCommit": "05833529c2d4f76d6bc87fd9618a60c68e6cc8c4",
+      "files": {
+        "executed-script.ps1": {
+          "path": "TestOutput/archive-waveform-20260914/Granny2PlaybackWindow01/executed-script.ps1",
+          "bytes": 4622,
+          "sha256": "56306307d42b602b9373bb5dc1a55553568b8b63fb8bd146e7b68ee3b616e9cc"
+        },
+        "result.json": {
+          "path": "TestOutput/archive-waveform-20260914/Granny2PlaybackWindow01/result.json",
+          "bytes": 2270,
+          "sha256": "4359ff2ba6be29e0938f38c82142ba66b384fd2203ea5cb4ac37ac0890ebbf28"
+        },
+        "stderr.txt": {
+          "path": "TestOutput/archive-waveform-20260914/Granny2PlaybackWindow01/stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout.txt": {
+          "path": "TestOutput/archive-waveform-20260914/Granny2PlaybackWindow01/stdout.txt",
+          "bytes": 301422,
+          "sha256": "dbcfce001fcbb55411ed8ea328d6e140cf6051332f6df3a148ea6137862ae01b"
+        }
+      },
+      "warningsByBuild": [
+        197,
+        313
+      ],
+      "errorsByBuild": [
+        0,
+        0
+      ],
+      "tests": {
+        "total": 58,
+        "failed": 0,
+        "succeeded": 58,
+        "skipped": 0
+      },
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "0A7E22191A62D84EDCE77C123E6BBC5A407B39EE1A6C3AC0B6F7B1C194E9B4E2",
+          "version": "0.1.0-preview.20260910.1+05833529c2d4f76d6bc87fd9618a60c68e6cc8c4"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "6C57C50B0955BF1C4C785385E8BF11AB10124ED4ECE480E65094FB61A3D77A3E",
+          "version": "0.1.0-preview.20260910.1+05833529c2d4f76d6bc87fd9618a60c68e6cc8c4"
+        }
+      ],
+      "sourceUnchanged": true,
+      "finishedUtc": "2026-10-01T19:05:00.7738159Z"
+    },
+    {
+      "name": "Granny2PlaybackBlender01",
+      "sourceCommit": "05833529c2d4f76d6bc87fd9618a60c68e6cc8c4",
+      "files": {
+        "executed-script.ps1": {
+          "path": "TestOutput/archive-waveform-20260914/Granny2PlaybackBlender01/executed-script.ps1",
+          "bytes": 5209,
+          "sha256": "6406a6c91bb23b29f8ddb2656bfad42e9bf448f9b74e636baaa33e5b6d4c3dbf"
+        },
+        "result.json": {
+          "path": "TestOutput/archive-waveform-20260914/Granny2PlaybackBlender01/result.json",
+          "bytes": 2594,
+          "sha256": "d66a680ece5c5e88a41a99f6ba2a4b0e97bc978ad359dbb3cf8a6219c2036eef"
+        },
+        "stderr.txt": {
+          "path": "TestOutput/archive-waveform-20260914/Granny2PlaybackBlender01/stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stdout.txt": {
+          "path": "TestOutput/archive-waveform-20260914/Granny2PlaybackBlender01/stdout.txt",
+          "bytes": 143645,
+          "sha256": "47f3aa58b97f0bf769970614dff40567c89403b1b433ed36cd6b31903fad607e"
+        }
+      },
+      "warningsByBuild": [
+        109,
+        112
+      ],
+      "errorsByBuild": [
+        0,
+        0
+      ],
+      "tests": {
+        "total": 50,
+        "failed": 0,
+        "succeeded": 50,
+        "skipped": 0
+      },
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "5B8ECE5A31EEB7E11F39DF8169D1461C003BAF66090DBA1909B9A8D8E996A567",
+          "version": "0.1.0-preview.20260910.1+05833529c2d4f76d6bc87fd9618a60c68e6cc8c4"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.Tests.dll",
+          "sha256": "B35E07CCD5DEB5CCB051A83E3FBFD34E85FCF7E703E8F5F78EC4BB36DC4B9C56",
+          "version": "0.1.0-preview.20260910.1+05833529c2d4f76d6bc87fd9618a60c68e6cc8c4"
+        }
+      ],
+      "sourceUnchanged": true,
+      "finishedUtc": "2026-10-01T19:06:18.3282252Z"
+    }
+  ],
+  "newExecutedCases": {
+    "core": 9,
+    "blender": 8
+  },
+  "consumerPinsChanged": false,
+  "quality": {
+    "newActionableFindings": 0,
+    "existingWarningsRetained": true,
+    "review": "Independent compatibility read and focused consumer tests; no repeated build required."
+  },
+  "callableReview": {
+    "status": "Changed production methods and complete new test classes reviewed; source changes invalidate this scope.",
+    "sourceHashMethod": "SHA256 of Git blob bytes",
+    "files": [
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneClockConversion.cs",
+        "gitBlob": "aad76a411a2380913f54b368ad577eaddfac994e",
+        "sourceSha256": "b7315f6a83315b8167e9c2bf12d20f2ded1b587eefef1670937aac28129897ef"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/BlendAnimationAdmission.cs",
+        "gitBlob": "7688299786c2a58a7996465eeaa4cc0f54bb0c0b",
+        "sourceSha256": "8eb6186a9547a09e4ecbbf05f2af08728421b92b8c0434e646d2b0e247adeca4"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2PlaybackWindowTests.cs",
+        "gitBlob": "36c57b304e4ecbf5b1909ee78e9f0b2b97b3f6b9",
+        "sourceSha256": "bbfb3fc669e15d631d9396d61e8e34aa2e908076b82fa5b91954089388375008"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendGranny2DurationTests.cs",
+        "gitBlob": "576ba29229e879b2db4828ef0d8c6b1b36125cf5",
+        "sourceSha256": "2890ecae14bff71b97e56fb9d43c0d0040c84fad49d550cd6d1983d8f6f2edc0"
+      }
+    ],
+    "production": [
+      {
+        "file": "SceneClockConversion.cs",
+        "callables": [
+          "PlaybackWindow",
+          "PlaybackWindow.periods.TrueForAll lambda"
+        ],
+        "time": "O(T + 64*P)",
+        "auxiliarySpace": "O(P)",
+        "inputs": "T all clip tracks, P repeating clocks; Euler axes have fixed width three.",
+        "notes": "Fixed at-most-64 common-period candidates; original clock math remains external."
+      },
+      {
+        "file": "SceneClockConversion.cs",
+        "callables": [
+          "MatrixSourceExtent",
+          "Granny2SourceStop"
+        ],
+        "time": "O(1)",
+        "auxiliarySpace": "O(1)",
+        "notes": "Immutable source endpoint access; three native scale rows share knots."
+      },
+      {
+        "file": "SceneClockConversion.cs",
+        "callables": [
+          "AccumulateWindow"
+        ],
+        "time": "O(1) amortized, O(P) worst case when the existing period list grows",
+        "auxiliarySpace": "O(P) during list growth"
+      },
+      {
+        "file": "BlendAnimationAdmission.cs",
+        "callables": [
+          "Duration"
+        ],
+        "time": "O(T + 64*P) including delegated clock discovery/window calculation",
+        "auxiliarySpace": "O(P) for clocked path; O(1) live scratch unclocked, with O(E) total tiny array allocation for existing E Euler tracks"
+      }
+    ],
+    "tests": [
+      {
+        "file": "SceneGranny2PlaybackWindowTests.cs",
+        "methods": [
+          "IndependentChannelsContributeTheirTerminalKnots",
+          "ConstantAndAbsentSourcesHaveZeroExtent",
+          "ExplicitClocksOverrideRawExtentsAndAuthoredDuration",
+          "CandidateExtentDoesNotAdmitOutsideChannelDomains",
+          "MixedMatrixPoliciesRetainExistingExtents",
+          "RawExtentExtendsTheExistingRepeatingWindow",
+          "NullAndCanceledRequestsRemainExplicit",
+          "Source",
+          "ScaleRows"
+        ],
+        "lambdaLines": [
+          108,
+          110,
+          177,
+          178,
+          180,
+          182
+        ],
+        "time": "O(1) fixture sizes; helpers use bounded two-key sources and at most four nodes/two clips. Shared source partition loops use existing explicit budgets <= 8.",
+        "auxiliarySpace": "O(1) bounded fixture arrays. One Blender test owns and disposes a temporary directory via existing BlendTestTree.",
+        "externalCosts": "Framework assertions, existing model validation, clock math and filesystem temporary-tree lifecycle. No Blender process or media capture."
+      },
+      {
+        "file": "BlendGranny2DurationTests.cs",
+        "methods": [
+          "UnclockedRawChannelsContributeTheirOriginalExtents",
+          "AuthoredDurationKeepsItsExistingPrecedence",
+          "RawTrackClockRetainsItsDeclaredPeriod",
+          "ResolvedDurationDoesNotAdmitRawWriterOrDropNeighborClip",
+          "CanceledExtentTraversalPreservesTheSource",
+          "Source",
+          "Clock"
+        ],
+        "lambdaLines": [
+          28,
+          30,
+          82,
+          85,
+          103
+        ],
+        "time": "O(1) fixture sizes; helpers use bounded two-key sources and at most four nodes/two clips. Shared source partition loops use existing explicit budgets <= 8.",
+        "auxiliarySpace": "O(1) bounded fixture arrays. One Blender test owns and disposes a temporary directory via existing BlendTestTree.",
+        "externalCosts": "Framework assertions, existing model validation, clock math and filesystem temporary-tree lifecycle. No Blender process or media capture."
+      }
+    ],
+    "generated": "Default test/closure constructors and framework-generated test invocation are accounted separately; no imported implementation is reclassified as authored.",
+    "limits": "This is a component review, not repository-wide callable or analyzer completion."
+  },
+  "remaining": [
+    "Document-aware mixed native/ordinary world bounds and exact rigid palette attachment behavior",
+    "Complete playback/source-domain and transform-definedness integration",
+    "Actual emitted destination factor callbacks with position/normal bounds",
+    "Independent animated GLB/Blender conversion and application/render/release acceptance"
+  ],
+  "storage": {
+    "runArtifactBytes": 459762,
+    "payloadCopies": 0,
+    "backups": 0,
+    "newCheckouts": 0,
+    "bytesDeleted": 0,
+    "policy": "Existing output directories reused; prior rejected obsolete-output deletion not retried."
+  }
+}

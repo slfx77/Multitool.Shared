@@ -1,0 +1,146 @@
+{
+  "date": "2026-10-07",
+  "status": "native-gallery-and-focused-awe-interaction-passed",
+  "sourceCommit": "527e35331689dd86a28b6c4bdca481e01dc31449",
+  "scope": "Retain an already current native details mount across delayed Unloaded and repeated identical DataContext notifications; bounded opt-in lifecycle diagnostics.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Documents/StructuredDetailsView.xaml.cs",
+      "sha256": "253C5A924F78D129F15FDEEE40024F73D60A8B2506D9ECD0BEE75F467B34E3F9"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Documents/StructuredDetailRow.cs",
+      "sha256": "B8BF5186569DB24E5D4F6CCCE966555F52B0CD15A8C1F2EA83E29B603482E6DB"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Documents/StructuredDetailsRowView.cs",
+      "sha256": "2228DDFF7EEF4BFDBAD15D7EF4A01271AFE4DBAA5AAB00E297E4139C8398B17E"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/NativeDialogueProbeWindow.cs",
+      "sha256": "C54E3F6D6DB875BEDD5FADB63513A4D61FA4ACB6FA62638A71A736FFD236BBCC"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PresentationActivity.cs",
+      "sha256": "2A23DA4568C3138360399A7FB23E846D1CA9BAF03FCD0E7AB85BFF247EEA00EA"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaPreview.cs",
+      "sha256": "851E5AAFEE3531C2B802E27D1B719B653C839E181E77DD04E404BEE72D7C8924"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/NativeVideoLayout.cs",
+      "sha256": "8E14835D81E4225292BBBE1D5CFF842B897C7D53D066B76BD4269D4840A171A1"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/PlaybackTimelinePresentation.cs",
+      "sha256": "7D95354ECE154EDF4AC12D132ADF26BB85388A3CBF2E08F36018935E8D73D5E7"
+    }
+  ],
+  "payload": [
+    {
+      "file": "Slfx77.Multitool.ControlGallery.dll",
+      "sha256": "B8D90937A4ABB4077BFD5C8F70B3AB01D8E32915B2BD05DB2B21725C711638C9"
+    },
+    {
+      "file": "Slfx77.Multitool.WinUI.dll",
+      "sha256": "5E47680E894084D686C4549262792977862FFA21E63078933759BBC26C0C533F"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "8A5F646EA4441537753C865276750B838A7F044B9ADB336586936CE0F6E9DF3D"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.dll",
+      "sha256": "DC152D3C4F5752D06BC6A999EEA86BCD8AB70B11B2F3A7040072146E1BBCF55F"
+    }
+  ],
+  "diagnosis": [
+    "Probe9 n55 observed Unloaded while the exact current row remained IsLoaded=true; unconditional content removal reset paused playback from2s to0.",
+    "Repeated notifications of the exact same row also detached and remounted content. Changed/null contexts and real unload still release it.",
+    "Probe10 metadata retention passed. Its next failure was a test selector invoking a pooled inactive link with a stale label. Probe11 qualifies current container, row/item identity and visible loaded ancestry; target/count/retirement assertions unchanged."
+  ],
+  "builds": [
+    {
+      "errors": 0,
+      "seconds": 168.24,
+      "warnings": 481,
+      "profile": "Full",
+      "path": "TestOutput/awe-seek-hint-20261007/workflow-gallery-build11.log"
+    },
+    {
+      "errors": 0,
+      "seconds": 107.19,
+      "warnings": 268,
+      "profile": "Full",
+      "path": "TestOutput/awe-seek-hint-20261007/workflow-gallery-build12.log"
+    }
+  ],
+  "tests": {
+    "initial": "TestOutput/awe-seek-hint-20261007/workflow-probe9",
+    "intermediate": "TestOutput/awe-seek-hint-20261007/workflow-probe10",
+    "final": "TestOutput/awe-seek-hint-20261007/workflow-probe11",
+    "passed": 18,
+    "failed": 0,
+    "processExitCode": 0,
+    "released": true,
+    "windowClosed": true,
+    "traceEnvironment": {
+      "structuredRows": null,
+      "timeline": null
+    },
+    "manifestSha256": "E5254AB026D1A5169DA6F1A4F722E3ADE2A1BC4D991EA12C838A1E7751764022",
+    "receiptSha256": "1E773D597CFED4825A8A94994160DF91F4EF71E085CF2F1BDD6A694D3E861265"
+  },
+  "limits": [
+    "18 named gallery checks plus7 actual AWE interaction checks are focused acceptance, not complete application migration",
+    "No new animation, broad platform, clean recursive publish or release acceptance; accepted consumer gitlink remains unchanged",
+    "Existing build warnings remain; no throughput or all-input fidelity claim"
+  ],
+  "consumer": {
+    "workingShared": "527e35331689dd86a28b6c4bdca481e01dc31449",
+    "runtime": "TestOutput/awe-seek-hint-20261007/runtime11",
+    "check": "TestOutput/awe-seek-hint-20261007/timestamp-scroll4",
+    "passed": 7,
+    "failed": 0,
+    "checks": [
+      "ready-paused",
+      "hover-scroll-1",
+      "hover-scroll-2",
+      "keyboard-seek",
+      "native-thumb-drag",
+      "scroll-retains-playing-clock",
+      "departure-reset-return-hover"
+    ],
+    "cleanupFailures": [],
+    "runtimeManifestSha256": "066893391BD84921B78350668EAE6FEEBD6EB905060BEF279331357468F493D9",
+    "resultSha256": "B913D5A4265A6792D8711DE5955BE5DAD640DA97EBD0D5E9FE9B8D67716C282D",
+    "harnessSha256": "258F355DB5087A595D676352CFE1928392665B28FD988B7922A684B273052D95",
+    "pointerEvidence": {
+      "enters": 11,
+      "exits": 11,
+      "opens": 11,
+      "delivery": "SendInput move to measured native peer center; GetCursorPos agrees within1px. SDK root bridge returned by FromPoint is not used as exact-thumb proof.",
+      "nativeThumbs": "All7 target observations found one visible native Thumb in2 RawView nodes; no fallback or truncation"
+    },
+    "screenshotsReviewed": [
+      "TestOutput/awe-seek-hint-20261007/timestamp-scroll4/after-native-drag.png"
+    ],
+    "closed": {
+      "pid": 14764,
+      "startedUtc": "2026-10-07T12:57:30.3928362Z",
+      "alreadyExited": false,
+      "closedNormally": true,
+      "exitCode": null,
+      "closeRequested": true,
+      "finishedUtc": "2026-10-07T12:58:29.1949838Z"
+    },
+    "previousFailedChecks": [
+      "TestOutput/awe-seek-hint-20261007/timestamp-scroll2",
+      "TestOutput/awe-seek-hint-20261007/timestamp-scroll3"
+    ],
+    "correction": "Earlier SetCursorPos runs produced no native PointerEntered/Exited events. A first visible tooltip could be keyboard-focus activation, so those runs did not prove pointer hover. The same application DLLs pass with delivered SendInput and measured native-thumb targeting. No additional runtime pointer change or handled-events workaround was made.",
+    "launchCheckout": "63fc13a0a2026056f1e85060d729f1b6f4843647",
+    "sourceCorrespondence": "Windows build1 at AWE c07393d with the exact OMT runtime bytes later committed as00e5b9e. Launch checkout63fc13a adds receipts only. All6 launcher-recorded executable/config/library hashes match runtimes9 and11; source hashes are in each launch manifest."
+  }
+}

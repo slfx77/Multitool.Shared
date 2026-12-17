@@ -1,0 +1,2519 @@
+{
+  "schema": "multitool-route-inventory-v1",
+  "application": "AweMultitool",
+  "sourceCommit": "8e0aadc8d4690b6257564651eedeb07504abeeb1",
+  "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+  "method": "Static registration and body review; command spellings/options extracted and checked against all CLI factories. Hashes bind this inventory, not runtime acceptance.",
+  "coverage": {
+    "registeredCliCommands": 17,
+    "cliSubcommands": 0,
+    "unregisteredCliFactories": 0,
+    "mountedPanes": 8,
+    "settingsPanes": 1,
+    "sourceCommands": 3,
+    "auxiliaryFiles": 55,
+    "unresolvedProductRegistrations": 0,
+    "folderPaneXamlBindings": 72,
+    "folderPaneContextualSubpanes": 13,
+    "retainedViewerXamlBindings": 11,
+    "guiActionDispositionPaneCount": 8
+  },
+  "routes": [
+    {
+      "id": "cli.archive-browse",
+      "route": "archive-browse",
+      "kind": "registered-cli-command",
+      "entry": "src/AweMultitool/CLI/ArchiveBrowseCommand.cs",
+      "family": "browser",
+      "adapter": "Exact InstallShield record identity and original export JSON",
+      "migration": "Already delegates original export to Shared; retain occurrence identity and partial failures",
+      "options": [
+        [
+          "--entry"
+        ],
+        [
+          "-o",
+          "--output"
+        ]
+      ],
+      "requirements": [
+        "M1.1",
+        "M1.3",
+        "M1.4",
+        "M3.5",
+        "TB1",
+        "TB2",
+        "TB3",
+        "TB5",
+        "TB6"
+      ],
+      "implementation": "Existing executable command; shared use varies by operation",
+      "consumerIntegration": "Partial; see migration disposition",
+      "acceptance": "Historical evidence only; final command compatibility/build/publish gate open"
+    },
+    {
+      "id": "cli.archive",
+      "route": "archive",
+      "kind": "registered-cli-command",
+      "entry": "src/AweMultitool/CLI/ArchiveCommand.cs",
+      "family": "operations",
+      "adapter": "InstallShield/OMT/disc archive interpretation; extraction paths and collision policy",
+      "migration": "Streamed source extraction, progress and per-item outcomes",
+      "options": [
+        [
+          "-o",
+          "--output"
+        ],
+        [
+          "-v",
+          "--verbose"
+        ]
+      ],
+      "requirements": [
+        "M3.5",
+        "M2.2"
+      ],
+      "implementation": "Existing executable command; shared use varies by operation",
+      "consumerIntegration": "Partial; see migration disposition",
+      "acceptance": "Historical evidence only; final command compatibility/build/publish gate open"
+    },
+    {
+      "id": "cli.ase",
+      "route": "ase",
+      "kind": "registered-cli-command",
+      "entry": "src/AweMultitool/CLI/AseCommand.cs",
+      "family": "scenes",
+      "adapter": "ASE parsing, companions, group and additive effect interpretation",
+      "migration": "Shared exporter/native host; native admission currently only opaque/unlit",
+      "options": [
+        [
+          "-o",
+          "--output"
+        ],
+        [
+          "--no-textures"
+        ],
+        [
+          "-v",
+          "--verbose"
+        ],
+        [
+          "-g",
+          "--groups"
+        ]
+      ],
+      "requirements": [
+        "M2.1",
+        "M3.1",
+        "M3.5",
+        "TB6"
+      ],
+      "implementation": "Existing executable command; shared use varies by operation",
+      "consumerIntegration": "Partial; see migration disposition",
+      "acceptance": "Historical evidence only; final command compatibility/build/publish gate open"
+    },
+    {
+      "id": "cli.audio",
+      "route": "audio",
+      "kind": "registered-cli-command",
+      "entry": "src/AweMultitool/CLI/AudioCommand.cs",
+      "family": "media",
+      "adapter": "WAVE/OMT sounds, loops and metadata",
+      "migration": "Bounded PCM sources, Shared transport and executable export; preserve list-only mode",
+      "options": [
+        [
+          "-o",
+          "--output"
+        ],
+        [
+          "-l",
+          "--list"
+        ],
+        [
+          "-m",
+          "--metadata"
+        ]
+      ],
+      "requirements": [
+        "M2.2",
+        "M3.1",
+        "TB1",
+        "TB2",
+        "TB3",
+        "TB5",
+        "TB6"
+      ],
+      "implementation": "Existing executable command; shared use varies by operation",
+      "consumerIntegration": "Partial; see migration disposition",
+      "acceptance": "Historical evidence only; final command compatibility/build/publish gate open"
+    },
+    {
+      "id": "cli.canvas",
+      "route": "canvas",
+      "kind": "registered-cli-command",
+      "entry": "src/AweMultitool/CLI/CanvasCommand.cs",
+      "family": "images",
+      "adapter": "Loose/OMT image decoding, generations and companions",
+      "migration": "Shared image conversion/export; preserve nullable loose mode and filename collisions",
+      "options": [
+        [
+          "-o",
+          "--output"
+        ],
+        [
+          "-v",
+          "--verbose"
+        ],
+        [
+          "-l",
+          "--loose"
+        ]
+      ],
+      "requirements": [
+        "M2.2",
+        "M3.1",
+        "TB1",
+        "TB2",
+        "TB3",
+        "TB6"
+      ],
+      "implementation": "Existing executable command; shared use varies by operation",
+      "consumerIntegration": "Partial; see migration disposition",
+      "acceptance": "Historical evidence only; final command compatibility/build/publish gate open"
+    },
+    {
+      "id": "cli.capture",
+      "route": "capture",
+      "kind": "registered-cli-command",
+      "entry": "src/AweMultitool/CLI/CaptureCommand.cs",
+      "family": "scenes",
+      "adapter": "Source scene preparation, camera/layer/animation capture options",
+      "migration": "Preserve existing Windows browser capture until native offscreen parity; explicit platform requirements",
+      "options": [
+        [
+          "-o",
+          "--output"
+        ],
+        [
+          "--camera-x"
+        ],
+        [
+          "--camera-y"
+        ],
+        [
+          "--camera-z"
+        ],
+        [
+          "--yaw"
+        ],
+        [
+          "--pitch"
+        ],
+        [
+          "--fov"
+        ],
+        [
+          "--width"
+        ],
+        [
+          "--height"
+        ],
+        [
+          "--collision"
+        ],
+        [
+          "--no-entities"
+        ],
+        [
+          "--story"
+        ],
+        [
+          "--icons"
+        ],
+        [
+          "--scenario"
+        ],
+        [
+          "--shape-id"
+        ],
+        [
+          "-a",
+          "--animate"
+        ],
+        [
+          "--animation"
+        ],
+        [
+          "--animation-time"
+        ],
+        [
+          "--force"
+        ]
+      ],
+      "requirements": [
+        "M2.1",
+        "M3.1",
+        "M3.5",
+        "TB6"
+      ],
+      "implementation": "Existing executable command; shared use varies by operation",
+      "consumerIntegration": "Partial; see migration disposition",
+      "acceptance": "Historical evidence only; final command compatibility/build/publish gate open"
+    },
+    {
+      "id": "cli.carve",
+      "route": "carve",
+      "kind": "registered-cli-command",
+      "entry": "src/AweMultitool/CLI/CarveCommand.cs",
+      "family": "recovery",
+      "adapter": "OMT free-space scanning, carved kind, silence inclusion and deduplication",
+      "migration": "Independent input/output job; preserve list-only and recovery evidence",
+      "options": [
+        [
+          "-o",
+          "--output"
+        ],
+        [
+          "-l",
+          "--list"
+        ],
+        [
+          "-k",
+          "--kind"
+        ],
+        [
+          "-a",
+          "--all"
+        ]
+      ],
+      "requirements": [
+        "M1.2",
+        "M2.6",
+        "M3.5"
+      ],
+      "implementation": "Existing executable command; shared use varies by operation",
+      "consumerIntegration": "Partial; see migration disposition",
+      "acceptance": "Historical evidence only; final command compatibility/build/publish gate open"
+    },
+    {
+      "id": "cli.dialogue-audio",
+      "route": "dialogue-audio",
+      "kind": "registered-cli-command",
+      "entry": "src/AweMultitool/CLI/DialogueAudioCommand.cs",
+      "family": "dialogue",
+      "adapter": "Scene-relative row identities, missing/ambiguous voice binding",
+      "migration": "Existing verified resolver retained; native clock and shared dialogue presentation",
+      "options": [
+        [
+          "--row"
+        ],
+        [
+          "-o",
+          "--output"
+        ]
+      ],
+      "requirements": [
+        "M4.5",
+        "M5.1"
+      ],
+      "implementation": "Existing executable command; shared use varies by operation",
+      "consumerIntegration": "Partial; see migration disposition",
+      "acceptance": "Historical evidence only; final command compatibility/build/publish gate open"
+    },
+    {
+      "id": "cli.entity",
+      "route": "entity",
+      "kind": "registered-cli-command",
+      "entry": "src/AweMultitool/CLI/EntityCommand.cs",
+      "family": "maps",
+      "adapter": "Generation-4 level, class descriptions, scripts and grid interpretation",
+      "migration": "Portable map/property documents; preserve text/JSON/grid outputs",
+      "options": [
+        [
+          "-o",
+          "--output"
+        ],
+        [
+          "-j",
+          "--json"
+        ],
+        [
+          "-g",
+          "--grid"
+        ],
+        [
+          "-v",
+          "--verbose"
+        ]
+      ],
+      "requirements": [
+        "M2.1",
+        "M3.1",
+        "M3.5"
+      ],
+      "implementation": "Existing executable command; shared use varies by operation",
+      "consumerIntegration": "Partial; see migration disposition",
+      "acceptance": "Historical evidence only; final command compatibility/build/publish gate open"
+    },
+    {
+      "id": "cli.fix",
+      "route": "fix",
+      "kind": "registered-cli-command",
+      "entry": "src/AweMultitool/CLI/FixCommand.cs",
+      "family": "recovery",
+      "adapter": "Game patch verification, CD/launcher changes, supplied wrappers/hooks and restore",
+      "migration": "Independent game-folder operation; preserve dry-run/force/backups and supplied third-party inputs",
+      "options": [
+        [
+          "--cd-check"
+        ],
+        [
+          "--launcher"
+        ],
+        [
+          "--ddrawcompat"
+        ],
+        [
+          "--jimmyhook"
+        ],
+        [
+          "--restore"
+        ],
+        [
+          "--dry-run"
+        ],
+        [
+          "--force"
+        ]
+      ],
+      "requirements": [
+        "M1.2",
+        "M2.6",
+        "M3.5"
+      ],
+      "implementation": "Existing executable command; shared use varies by operation",
+      "consumerIntegration": "Partial; see migration disposition",
+      "acceptance": "Historical evidence only; final command compatibility/build/publish gate open"
+    },
+    {
+      "id": "cli.gam",
+      "route": "gam",
+      "kind": "registered-cli-command",
+      "entry": "src/AweMultitool/CLI/GamCommand.cs",
+      "family": "structured",
+      "adapter": "Entity placement and class filtering",
+      "migration": "Portable properties and unchanged JSON export",
+      "options": [
+        [
+          "-j",
+          "--json"
+        ],
+        [
+          "-c",
+          "--class"
+        ],
+        [
+          "-v",
+          "--verbose"
+        ]
+      ],
+      "requirements": [
+        "M3.1",
+        "M3.5",
+        "M4.2"
+      ],
+      "implementation": "Existing executable command; shared use varies by operation",
+      "consumerIntegration": "Partial; see migration disposition",
+      "acceptance": "Historical evidence only; final command compatibility/build/publish gate open"
+    },
+    {
+      "id": "cli.granny",
+      "route": "granny",
+      "kind": "registered-cli-command",
+      "entry": "src/AweMultitool/CLI/GrannyCommand.cs",
+      "family": "scenes",
+      "adapter": "Granny 1/2, texture roots and explicit skeletal animation",
+      "migration": "Preserve full skin/animation fidelity before native replacement",
+      "options": [
+        [
+          "-o",
+          "--output"
+        ],
+        [
+          "--textures"
+        ],
+        [
+          "-a",
+          "--animate"
+        ],
+        [
+          "--animation"
+        ],
+        [
+          "-v",
+          "--verbose"
+        ]
+      ],
+      "requirements": [
+        "M2.1",
+        "M3.1",
+        "M3.5",
+        "TB6"
+      ],
+      "implementation": "Existing executable command; shared use varies by operation",
+      "consumerIntegration": "Partial; see migration disposition",
+      "acceptance": "Historical evidence only; final command compatibility/build/publish gate open"
+    },
+    {
+      "id": "cli.mesh",
+      "route": "mesh",
+      "kind": "registered-cli-command",
+      "entry": "src/AweMultitool/CLI/MeshCommand.cs",
+      "family": "scenes",
+      "adapter": "OMT scene/prop composition, split/collision/entity/icon/scenario options",
+      "migration": "Shared normalized export with fidelity admission; preserve hierarchy/materials",
+      "options": [
+        [
+          "-o",
+          "--output"
+        ],
+        [
+          "-s",
+          "--split"
+        ],
+        [
+          "-c",
+          "--collision"
+        ],
+        [
+          "--no-entities"
+        ],
+        [
+          "--icons"
+        ],
+        [
+          "--scenario"
+        ],
+        [
+          "-v",
+          "--verbose"
+        ]
+      ],
+      "requirements": [
+        "M2.1",
+        "M3.1",
+        "M3.5",
+        "TB6"
+      ],
+      "implementation": "Existing executable command; shared use varies by operation",
+      "consumerIntegration": "Partial; see migration disposition",
+      "acceptance": "Historical evidence only; final command compatibility/build/publish gate open"
+    },
+    {
+      "id": "cli.omt",
+      "route": "omt",
+      "kind": "registered-cli-command",
+      "entry": "src/AweMultitool/CLI/OmtCommand.cs",
+      "family": "structured",
+      "adapter": "OMT structural inspection and optional record listing",
+      "migration": "Shared property/text presentation; preserve CLI layout",
+      "options": [
+        [
+          "-l",
+          "--list"
+        ]
+      ],
+      "requirements": [
+        "M3.1",
+        "M3.5",
+        "M4.2"
+      ],
+      "implementation": "Existing executable command; shared use varies by operation",
+      "consumerIntegration": "Partial; see migration disposition",
+      "acceptance": "Historical evidence only; final command compatibility/build/publish gate open"
+    },
+    {
+      "id": "cli.preferences",
+      "route": "preferences",
+      "kind": "registered-cli-command",
+      "entry": "src/AweMultitool/CLI/PreferencesCommand.cs",
+      "family": "shell",
+      "adapter": "Application settings location and legacy migration identity",
+      "migration": "Already Shared settings implementation; retain theme/language CLI values",
+      "options": [
+        [
+          "--theme"
+        ],
+        [
+          "--language"
+        ]
+      ],
+      "requirements": [
+        "M4.1",
+        "M4.2"
+      ],
+      "implementation": "Existing executable command; shared use varies by operation",
+      "consumerIntegration": "Partial; see migration disposition",
+      "acceptance": "Historical evidence only; final command compatibility/build/publish gate open"
+    },
+    {
+      "id": "cli.scene",
+      "route": "scene",
+      "kind": "registered-cli-command",
+      "entry": "src/AweMultitool/CLI/SceneCommand.cs",
+      "family": "maps",
+      "adapter": "Scene/chapter structure, grid/depth ordering and render interpretation",
+      "migration": "Portable layers/properties plus shared native 2D presentation; preserve text/JSON/grid/render modes",
+      "options": [
+        [
+          "-o",
+          "--output"
+        ],
+        [
+          "-j",
+          "--json"
+        ],
+        [
+          "-g",
+          "--grid"
+        ],
+        [
+          "-r",
+          "--render"
+        ],
+        [
+          "--depth-smallest-front"
+        ],
+        [
+          "-v",
+          "--verbose"
+        ]
+      ],
+      "requirements": [
+        "M2.1",
+        "M3.1",
+        "M3.5"
+      ],
+      "implementation": "Existing executable command; shared use varies by operation",
+      "consumerIntegration": "Partial; see migration disposition",
+      "acceptance": "Historical evidence only; final command compatibility/build/publish gate open"
+    },
+    {
+      "id": "cli.script",
+      "route": "script",
+      "kind": "registered-cli-command",
+      "entry": "src/AweMultitool/CLI/ScriptCommand.cs",
+      "family": "structured",
+      "adapter": "Script grammar and dialogue table interpretation",
+      "migration": "Shared tables/text; retain individual text, TSV and JSON workflows",
+      "options": [
+        [
+          "-o",
+          "--output"
+        ],
+        [
+          "-t",
+          "--tsv"
+        ],
+        [
+          "-j",
+          "--json"
+        ],
+        [
+          "-d",
+          "--dialogue"
+        ],
+        [
+          "-v",
+          "--verbose"
+        ]
+      ],
+      "requirements": [
+        "M3.1",
+        "M3.5",
+        "M4.2"
+      ],
+      "implementation": "Existing executable command; shared use varies by operation",
+      "consumerIntegration": "Partial; see migration disposition",
+      "acceptance": "Historical evidence only; final command compatibility/build/publish gate open"
+    },
+    {
+      "id": "gui.data.scripts",
+      "route": "data.scripts",
+      "kind": "mounted-pane",
+      "entries": [
+        "src/AweMultitool/App/Tabs/ScriptsTab.Audio.cs",
+        "src/AweMultitool/App/Tabs/ScriptsTab.Details.cs",
+        "src/AweMultitool/App/Tabs/ScriptsTab.Export.cs",
+        "src/AweMultitool/App/Tabs/ScriptsTab.xaml",
+        "src/AweMultitool/App/Tabs/ScriptsTab.xaml.cs"
+      ],
+      "family": "structured",
+      "adapter": "Script grammar, dialogue rows and voice binding",
+      "layout": "file/node/detail; shared dialogue playback with source lease",
+      "requirements": [
+        "M3.1",
+        "M3.5",
+        "M4.2"
+      ],
+      "ownership": "Window ExploreWorkspace/BrowserSession; seven folder panes use SharedFolderBinding and app-owned BrowserSourceLoad. Archive explicitly receives workspace/localization/cache.",
+      "implementation": "Preserved application pane with selected Shared controls",
+      "consumerIntegration": "Partial; persistent pane and exact source ownership must survive extraction",
+      "acceptance": "Archive browser/waveform and Models pilot have scoped native evidence; complete workflow/fidelity acceptance open",
+      "guiActions": {
+        "target": "Native structured tables/text and contextual export/dialogue controls; application script grammar and voice resolution remain adapters.",
+        "subpanes": [
+          "DetailsPanelItem",
+          "ExportPanelItem"
+        ],
+        "dispositions": [
+          "File and node selection, text search and Back navigation retain current traversal/filter state.",
+          "Details and Export subpanes are retained; details may contain properties, decoded text and verified dialogue-audio/native playback.",
+          "Export selected/all writes level JSON and table text while retaining source-relative paths; current export captures parsed data and has no cancel button. Shared-job cancellation needs explicit implementation, not an invented existing action."
+        ],
+        "xamlBindings": [
+          {
+            "control": "BrowseButton",
+            "event": "Click",
+            "handler": "Browse_Click",
+            "disposition": "Collapsed legacy folder picker; shared SourceToolbar is the active navigation path. Preserve until removing superseded code deliberately."
+          },
+          {
+            "control": "FileList",
+            "event": "SelectionChanged",
+            "handler": "FileList_SelectionChanged"
+          },
+          {
+            "control": "BackButton",
+            "event": "Click",
+            "handler": "Back_Click"
+          },
+          {
+            "control": "FilterBox",
+            "event": "TextChanged",
+            "handler": "Filter_TextChanged"
+          },
+          {
+            "control": "ItemList",
+            "event": "SelectionChanged",
+            "handler": "ItemList_SelectionChanged"
+          },
+          {
+            "control": "PanelSelector",
+            "event": "SelectionChanged",
+            "handler": "PanelSelector_SelectionChanged"
+          },
+          {
+            "control": "ExportSelectedButton",
+            "event": "Click",
+            "handler": "ExportSelected_Click"
+          },
+          {
+            "control": "ExportAllButton",
+            "event": "Click",
+            "handler": "ExportAll_Click"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gui.maps.levels",
+      "route": "maps.levels",
+      "kind": "mounted-pane",
+      "entries": [
+        "src/AweMultitool/App/Tabs/LevelsTab.xaml",
+        "src/AweMultitool/App/Tabs/LevelsTab.xaml.cs"
+      ],
+      "family": "scenes",
+      "adapter": "OMT world/entity/layers and collision",
+      "layout": "file/list/application WebView2 ModelViewerControl; native renderer adoption remains pending",
+      "requirements": [
+        "M2.1",
+        "M3.1",
+        "M3.5",
+        "TB6"
+      ],
+      "ownership": "Window ExploreWorkspace/BrowserSession; seven folder panes use SharedFolderBinding and app-owned BrowserSourceLoad. Archive explicitly receives workspace/localization/cache.",
+      "implementation": "Preserved application pane with selected Shared controls",
+      "consumerIntegration": "Partial; persistent pane and exact source ownership must survive extraction",
+      "acceptance": "No current shared-native Levels rendering acceptance. Preserve current WebView2/GLB rendering until material, geometry, placement, camera and lifecycle parity passes.",
+      "currentShared": "Shared shell, source lifetime and styles; the current viewport is application-owned ModelViewerControl/WebView2, not NativeSceneView.",
+      "guiActions": {
+        "target": "Shared native scene host/camera/layer composition after actual rendering parity; current application WebView viewer remains supported.",
+        "subpanes": [],
+        "dispositions": [
+          "Level selection refills story choices; story and sprites/icons/collision toggles regenerate scene with camera-preservation behavior.",
+          "No separate Details/Export SelectorBar or native inspection panel is mounted by LevelsTab. Existing viewer supplies its own camera/wireframe/animation controls."
+        ],
+        "xamlBindings": [
+          {
+            "control": "BrowseButton",
+            "event": "Click",
+            "handler": "Browse_Click",
+            "disposition": "Collapsed legacy folder picker; shared SourceToolbar is the active navigation path. Preserve until removing superseded code deliberately."
+          },
+          {
+            "control": "SpritesCheckBox",
+            "event": "Checked",
+            "handler": "Layers_Changed"
+          },
+          {
+            "control": "SpritesCheckBox",
+            "event": "Unchecked",
+            "handler": "Layers_Changed"
+          },
+          {
+            "control": "IconsCheckBox",
+            "event": "Checked",
+            "handler": "Layers_Changed"
+          },
+          {
+            "control": "IconsCheckBox",
+            "event": "Unchecked",
+            "handler": "Layers_Changed"
+          },
+          {
+            "control": "CollisionCheckBox",
+            "event": "Checked",
+            "handler": "Layers_Changed"
+          },
+          {
+            "control": "CollisionCheckBox",
+            "event": "Unchecked",
+            "handler": "Layers_Changed"
+          },
+          {
+            "control": "StoryCombo",
+            "event": "SelectionChanged",
+            "handler": "Story_Changed"
+          },
+          {
+            "control": "LevelList",
+            "event": "SelectionChanged",
+            "handler": "LevelList_SelectionChanged"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gui.maps.scenes",
+      "route": "maps.scenes",
+      "kind": "mounted-pane",
+      "entries": [
+        "src/AweMultitool/App/Tabs/ScenesTab.Details.cs",
+        "src/AweMultitool/App/Tabs/ScenesTab.Export.cs",
+        "src/AweMultitool/App/Tabs/ScenesTab.Layers.cs",
+        "src/AweMultitool/App/Tabs/ScenesTab.xaml",
+        "src/AweMultitool/App/Tabs/ScenesTab.xaml.cs"
+      ],
+      "family": "maps",
+      "adapter": "Scene/chapter structure and depth",
+      "layout": "file/layer/detail/export panels; application raster rendering into shared ImagePreviewControl",
+      "requirements": [
+        "M2.1",
+        "M3.1",
+        "M3.5"
+      ],
+      "ownership": "Window ExploreWorkspace/BrowserSession; seven folder panes use SharedFolderBinding and app-owned BrowserSourceLoad. Archive explicitly receives workspace/localization/cache.",
+      "implementation": "Preserved application pane with selected Shared controls",
+      "consumerIntegration": "Partial; persistent pane and exact source ownership must survive extraction",
+      "acceptance": "Archive browser/waveform and Models pilot have scoped native evidence; complete workflow/fidelity acceptance open",
+      "currentShared": "ImagePreviewControl is shared; map document, layer/grid interpretation and raster preparation are still application-owned. No shared coordinate-aware map viewer is claimed.",
+      "guiActions": {
+        "target": "Shared native raster/layer/property composition and executable exports; OMT scene/chapter/depth interpretation stays in adapters.",
+        "subpanes": [
+          "DetailsPanelItem",
+          "LayersPanelItem",
+          "ExportPanelItem"
+        ],
+        "dispositions": [
+          "Details, Layers and Export subpanes; details retain missing-layer diagnostics.",
+          "Background visibility, show all/hide all and individual layer checkboxes rerender existing source data.",
+          "Export selected/all plus cancel remain contextual actions; shared ImagePreviewControl displays the raster result, not a shared semantic map document."
+        ],
+        "xamlBindings": [
+          {
+            "control": "BrowseButton",
+            "event": "Click",
+            "handler": "Browse_Click",
+            "disposition": "Collapsed legacy folder picker; shared SourceToolbar is the active navigation path. Preserve until removing superseded code deliberately."
+          },
+          {
+            "control": "FileList",
+            "event": "SelectionChanged",
+            "handler": "FileList_SelectionChanged"
+          },
+          {
+            "control": "PanelSelector",
+            "event": "SelectionChanged",
+            "handler": "PanelSelector_SelectionChanged"
+          },
+          {
+            "control": "BackgroundCheckBox",
+            "event": "Checked",
+            "handler": "Background_Changed"
+          },
+          {
+            "control": "BackgroundCheckBox",
+            "event": "Unchecked",
+            "handler": "Background_Changed"
+          },
+          {
+            "control": "ShowAllLayersButton",
+            "event": "Click",
+            "handler": "ShowAllLayers_Click"
+          },
+          {
+            "control": "HideAllLayersButton",
+            "event": "Click",
+            "handler": "HideAllLayers_Click"
+          },
+          {
+            "control": "CheckBox",
+            "event": "Click",
+            "handler": "Layer_Changed"
+          },
+          {
+            "control": "ExportSelectedButton",
+            "event": "Click",
+            "handler": "ExportSelected_Click"
+          },
+          {
+            "control": "ExportAllButton",
+            "event": "Click",
+            "handler": "ExportAll_Click"
+          },
+          {
+            "control": "CancelExportButton",
+            "event": "Click",
+            "handler": "CancelExport_Click",
+            "disposition": "Conditionally shown by existing selection/job state; not an absent command."
+          }
+        ]
+      }
+    },
+    {
+      "id": "gui.maps.grids",
+      "route": "maps.grids",
+      "kind": "mounted-pane",
+      "entries": [
+        "src/AweMultitool/App/Tabs/Gen4Tab.Details.cs",
+        "src/AweMultitool/App/Tabs/Gen4Tab.Export.cs",
+        "src/AweMultitool/App/Tabs/Gen4Tab.xaml",
+        "src/AweMultitool/App/Tabs/Gen4Tab.xaml.cs"
+      ],
+      "family": "maps",
+      "adapter": "Generation-4 levels, classes and grid cells",
+      "layout": "file/detail/export panels; application grid raster rendering into shared ImagePreviewControl",
+      "requirements": [
+        "M2.1",
+        "M3.1",
+        "M3.5"
+      ],
+      "ownership": "Window ExploreWorkspace/BrowserSession; seven folder panes use SharedFolderBinding and app-owned BrowserSourceLoad. Archive explicitly receives workspace/localization/cache.",
+      "implementation": "Preserved application pane with selected Shared controls",
+      "consumerIntegration": "Partial; persistent pane and exact source ownership must survive extraction",
+      "acceptance": "Archive browser/waveform and Models pilot have scoped native evidence; complete workflow/fidelity acceptance open",
+      "currentShared": "ImagePreviewControl is shared; map document, layer/grid interpretation and raster preparation are still application-owned. No shared coordinate-aware map viewer is claimed.",
+      "guiActions": {
+        "target": "Shared native raster/property presentation and executable export; generation-4 level/class/grid interpretation remains adapter-owned.",
+        "subpanes": [
+          "DetailsPanelItem",
+          "ExportPanelItem"
+        ],
+        "dispositions": [
+          "File selection, object-marker checkbox and Details/Export subpanes remain.",
+          "Export selected/all and cancel retain their current outputs. Shared ImagePreviewControl displays an application-rendered grid raster."
+        ],
+        "xamlBindings": [
+          {
+            "control": "BrowseButton",
+            "event": "Click",
+            "handler": "Browse_Click",
+            "disposition": "Collapsed legacy folder picker; shared SourceToolbar is the active navigation path. Preserve until removing superseded code deliberately."
+          },
+          {
+            "control": "ObjectMarkersCheckBox",
+            "event": "Checked",
+            "handler": "ObjectMarkers_Changed"
+          },
+          {
+            "control": "ObjectMarkersCheckBox",
+            "event": "Unchecked",
+            "handler": "ObjectMarkers_Changed"
+          },
+          {
+            "control": "FileList",
+            "event": "SelectionChanged",
+            "handler": "FileList_SelectionChanged"
+          },
+          {
+            "control": "PanelSelector",
+            "event": "SelectionChanged",
+            "handler": "PanelSelector_SelectionChanged"
+          },
+          {
+            "control": "ExportSelectedButton",
+            "event": "Click",
+            "handler": "ExportSelected_Click"
+          },
+          {
+            "control": "ExportAllButton",
+            "event": "Click",
+            "handler": "ExportAll_Click"
+          },
+          {
+            "control": "CancelExportButton",
+            "event": "Click",
+            "handler": "CancelExport_Click",
+            "disposition": "Conditionally shown by existing selection/job state; not an absent command."
+          }
+        ]
+      }
+    },
+    {
+      "id": "gui.assets.models",
+      "route": "assets.models",
+      "kind": "mounted-pane",
+      "entries": [
+        "src/AweMultitool/App/Tabs/ModelsTab.xaml",
+        "src/AweMultitool/App/Tabs/ModelsTab.xaml.cs"
+      ],
+      "family": "scenes",
+      "adapter": "ASE/Granny source normalization and animation",
+      "layout": "file/model/inspector; native opaque-unlit ASE pilot",
+      "requirements": [
+        "M2.1",
+        "M3.1",
+        "M3.5",
+        "TB6"
+      ],
+      "ownership": "Window ExploreWorkspace/BrowserSession; seven folder panes use SharedFolderBinding and app-owned BrowserSourceLoad. Archive explicitly receives workspace/localization/cache.",
+      "implementation": "Preserved application pane with selected Shared controls",
+      "consumerIntegration": "Partial; persistent pane and exact source ownership must survive extraction",
+      "acceptance": "Archive browser/waveform and Models pilot have scoped native evidence; complete workflow/fidelity acceptance open",
+      "guiActions": {
+        "target": "Shared native scene/inspection host with explicit admission; preserve local rich viewer and full export/animation behavior until parity.",
+        "subpanes": [
+          "DetailsPanelItem",
+          "ExportPanelItem"
+        ],
+        "dispositions": [
+          "Visible Open model picker accepts .grn/.gr2/.glb (ASE uses folder/parity routes) and replaces only this pane catalog after canceling its folder scan. It is not a source-toolbar alias; workflow-context injection must preserve this explicit-file mode.",
+          "Search/model selection, Details/Export subpanes, collision inclusion and format-specific animation selection remain.",
+          "Choose/Clear explicit GR2 clip and own animation selection retain skeletal behavior; they are not completed by opaque/unlit native ASE rendering.",
+          "Export GLB, textures and all are distinct actions; no export cancel button currently appears. NativeSceneView/inspection is admitted ASE pilot only; local WebView fallback remains."
+        ],
+        "xamlBindings": [
+          {
+            "control": "BrowseButton",
+            "event": "Click",
+            "handler": "Browse_Click",
+            "disposition": "Collapsed legacy folder picker; shared SourceToolbar is the active navigation path. Preserve until removing superseded code deliberately."
+          },
+          {
+            "control": "Button",
+            "event": "Click",
+            "handler": "OpenModel_Click"
+          },
+          {
+            "control": "FilterBox",
+            "event": "TextChanged",
+            "handler": "Filter_TextChanged"
+          },
+          {
+            "control": "ModelList",
+            "event": "SelectionChanged",
+            "handler": "ModelList_SelectionChanged"
+          },
+          {
+            "control": "PanelSelector",
+            "event": "SelectionChanged",
+            "handler": "PanelSelector_SelectionChanged"
+          },
+          {
+            "control": "AnimationCombo",
+            "event": "SelectionChanged",
+            "handler": "Animation_SelectionChanged"
+          },
+          {
+            "control": "Button",
+            "event": "Click",
+            "handler": "ChooseAnimation_Click"
+          },
+          {
+            "control": "ClearAnimationButton",
+            "event": "Click",
+            "handler": "ClearAnimation_Click",
+            "disposition": "Conditionally shown by existing selection/job state; not an absent command."
+          },
+          {
+            "control": "CollisionCheckBox",
+            "event": "Checked",
+            "handler": "Collision_Changed"
+          },
+          {
+            "control": "CollisionCheckBox",
+            "event": "Unchecked",
+            "handler": "Collision_Changed"
+          },
+          {
+            "control": "ExportGlbButton",
+            "event": "Click",
+            "handler": "ExportGlb_Click"
+          },
+          {
+            "control": "ExportTexturesButton",
+            "event": "Click",
+            "handler": "ExportTextures_Click"
+          },
+          {
+            "control": "ExportAllButton",
+            "event": "Click",
+            "handler": "ExportAll_Click"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gui.assets.textures",
+      "route": "assets.textures",
+      "kind": "mounted-pane",
+      "entries": [
+        "src/AweMultitool/App/Tabs/TexturesTab.Export.cs",
+        "src/AweMultitool/App/Tabs/TexturesTab.xaml",
+        "src/AweMultitool/App/Tabs/TexturesTab.xaml.cs"
+      ],
+      "family": "images",
+      "adapter": "Texture variants, mip/frame/palette interpretation",
+      "layout": "shared gallery/filter/image; remaining pane composition",
+      "requirements": [
+        "M2.2",
+        "M3.1",
+        "TB1",
+        "TB2",
+        "TB3",
+        "TB6"
+      ],
+      "ownership": "Window ExploreWorkspace/BrowserSession; seven folder panes use SharedFolderBinding and app-owned BrowserSourceLoad. Archive explicitly receives workspace/localization/cache.",
+      "implementation": "Preserved application pane with selected Shared controls",
+      "consumerIntegration": "Partial; persistent pane and exact source ownership must survive extraction",
+      "acceptance": "Archive browser/waveform and Models pilot have scoped native evidence; complete workflow/fidelity acceptance open",
+      "guiActions": {
+        "target": "Shared browser/gallery/filter/image implementations plus contextual export and cache controls; game decoding remains adapter-owned.",
+        "subpanes": [
+          "DetailsPanelItem",
+          "ExportPanelItem"
+        ],
+        "dispositions": [
+          "Source selection, recovered-content inclusion, search/List-Thumbnail, depth/size/transparency filters and clear-thumbnail-cache remain distinct actions.",
+          "Details/Export subpanes and selected/shown/all exports plus cancel preserve current subset semantics. ExportContainerButton is bound to ExportShown_Click; do not relabel its actual selection behavior.",
+          "Shared image zoom/filter/pan presentation remains; retaining it does not complete decoder/export orchestration extraction."
+        ],
+        "xamlBindings": [
+          {
+            "control": "BrowseButton",
+            "event": "Click",
+            "handler": "Browse_Click",
+            "disposition": "Collapsed legacy folder picker; shared SourceToolbar is the active navigation path. Preserve until removing superseded code deliberately."
+          },
+          {
+            "control": "RecoveredCheckBox",
+            "event": "Checked",
+            "handler": "Recovered_Changed"
+          },
+          {
+            "control": "RecoveredCheckBox",
+            "event": "Unchecked",
+            "handler": "Recovered_Changed"
+          },
+          {
+            "control": "SourceList",
+            "event": "SelectionChanged",
+            "handler": "SourceList_SelectionChanged"
+          },
+          {
+            "control": "DepthFilter",
+            "event": "SelectionChanged",
+            "handler": "Filter_Changed"
+          },
+          {
+            "control": "SizeFilter",
+            "event": "SelectionChanged",
+            "handler": "Filter_Changed"
+          },
+          {
+            "control": "TransparentOnly",
+            "event": "Checked",
+            "handler": "Filter_Changed"
+          },
+          {
+            "control": "TransparentOnly",
+            "event": "Unchecked",
+            "handler": "Filter_Changed"
+          },
+          {
+            "control": "ClearThumbnailCacheButton",
+            "event": "Click",
+            "handler": "ClearThumbnailCache_Click"
+          },
+          {
+            "control": "PanelSelector",
+            "event": "SelectionChanged",
+            "handler": "PanelSelector_SelectionChanged"
+          },
+          {
+            "control": "ExportSelectedButton",
+            "event": "Click",
+            "handler": "ExportSelected_Click"
+          },
+          {
+            "control": "ExportContainerButton",
+            "event": "Click",
+            "handler": "ExportShown_Click"
+          },
+          {
+            "control": "ExportAllButton",
+            "event": "Click",
+            "handler": "ExportAll_Click"
+          },
+          {
+            "control": "CancelExportButton",
+            "event": "Click",
+            "handler": "CancelExport_Click",
+            "disposition": "Conditionally shown by existing selection/job state; not an absent command."
+          }
+        ],
+        "programmaticRegistrations": [
+          "Gallery.SelectionChanged -> Gallery_SelectionChanged",
+          "SearchToolbar.SearchChanged -> Filter_TextChanged",
+          "SearchToolbar.Bind with BrowserViewSettings retains List/Thumbnail preference"
+        ]
+      }
+    },
+    {
+      "id": "gui.assets.audio",
+      "route": "assets.audio",
+      "kind": "mounted-pane",
+      "entries": [
+        "src/AweMultitool/App/Tabs/AudioTab.Details.cs",
+        "src/AweMultitool/App/Tabs/AudioTab.Export.cs",
+        "src/AweMultitool/App/Tabs/AudioTab.xaml",
+        "src/AweMultitool/App/Tabs/AudioTab.xaml.cs"
+      ],
+      "family": "media",
+      "adapter": "Loose and OMT audio groups/loops",
+      "layout": "shared grouped gallery/native session/waveform",
+      "requirements": [
+        "M2.2",
+        "M3.1",
+        "TB1",
+        "TB2",
+        "TB3",
+        "TB5",
+        "TB6"
+      ],
+      "ownership": "Window ExploreWorkspace/BrowserSession; seven folder panes use SharedFolderBinding and app-owned BrowserSourceLoad. Archive explicitly receives workspace/localization/cache.",
+      "implementation": "Preserved application pane with selected Shared controls",
+      "consumerIntegration": "Partial; persistent pane and exact source ownership must survive extraction",
+      "acceptance": "Archive browser/waveform and Models pilot have scoped native evidence; complete workflow/fidelity acceptance open",
+      "guiActions": {
+        "target": "Shared grouped browser, NativeMediaSession/transport/waveform plus contextual metadata/export; OMT grouping/loop rules stay in adapters.",
+        "subpanes": [
+          "DetailsPanelItem",
+          "ExportPanelItem"
+        ],
+        "dispositions": [
+          "Recovered-content inclusion, shared search/List-Thumbnail and sound selection remain.",
+          "Loop playback toggle and Details/Export subpanes preserve loop/cue/credit metadata.",
+          "Export selected/container/all and cancel are separate captured-output scopes. Audio waveform source wiring exists, but current Archive waveform acceptance must not be relabeled as AudioTab native acceptance."
+        ],
+        "xamlBindings": [
+          {
+            "control": "BrowseButton",
+            "event": "Click",
+            "handler": "Browse_Click",
+            "disposition": "Collapsed legacy folder picker; shared SourceToolbar is the active navigation path. Preserve until removing superseded code deliberately."
+          },
+          {
+            "control": "RecoveredCheckBox",
+            "event": "Checked",
+            "handler": "Recovered_Changed"
+          },
+          {
+            "control": "RecoveredCheckBox",
+            "event": "Unchecked",
+            "handler": "Recovered_Changed"
+          },
+          {
+            "control": "LoopButton",
+            "event": "Click",
+            "handler": "Loop_Click"
+          },
+          {
+            "control": "PanelSelector",
+            "event": "SelectionChanged",
+            "handler": "PanelSelector_SelectionChanged"
+          },
+          {
+            "control": "ExportSelectedButton",
+            "event": "Click",
+            "handler": "ExportSelected_Click"
+          },
+          {
+            "control": "ExportContainerButton",
+            "event": "Click",
+            "handler": "ExportContainer_Click"
+          },
+          {
+            "control": "ExportAllButton",
+            "event": "Click",
+            "handler": "ExportAll_Click"
+          },
+          {
+            "control": "CancelExportButton",
+            "event": "Click",
+            "handler": "CancelExport_Click",
+            "disposition": "Conditionally shown by existing selection/job state; not an absent command."
+          }
+        ],
+        "programmaticRegistrations": [
+          "SoundList.SelectionChanged -> SoundList_SelectionChanged",
+          "SearchToolbar.SearchChanged -> Filter_TextChanged",
+          "SearchToolbar.Bind with BrowserViewSettings retains grouped List/Thumbnail preference"
+        ]
+      }
+    },
+    {
+      "id": "gui.archive",
+      "route": "archive",
+      "kind": "mounted-pane",
+      "entries": [
+        "src/AweMultitool/App/Tabs/ArchiveTab.cs"
+      ],
+      "family": "browser",
+      "adapter": "InstallShield occurrence identities, category and metadata",
+      "layout": "one retained pane serving Data catalog and Assets previews; Maps unavailable",
+      "requirements": [
+        "M1.1",
+        "M1.3",
+        "M1.4",
+        "M3.5",
+        "TB1",
+        "TB2",
+        "TB3",
+        "TB5",
+        "TB6"
+      ],
+      "ownership": "Window ExploreWorkspace/BrowserSession; seven folder panes use SharedFolderBinding and app-owned BrowserSourceLoad. Archive explicitly receives workspace/localization/cache.",
+      "implementation": "Preserved application pane with selected Shared controls",
+      "consumerIntegration": "Partial; persistent pane and exact source ownership must survive extraction",
+      "acceptance": "Archive browser/waveform and Models pilot have scoped native evidence; complete workflow/fidelity acceptance open",
+      "guiActions": {
+        "target": "Retain current shared browser/filter/checks/image/NativeMediaSession/export implementation while finishing common workspace composition.",
+        "subpanes": [
+          "Same retained pane used for Data and Assets; source type controls view availability"
+        ],
+        "dispositions": [
+          "Search, List/Thumbnail switching, readable-limit and export-name-conflict filters retain focused preview and hidden export checks.",
+          "Checkbox selection, Select visible, Clear selection, Export originals and Cancel export remain independently owned controls.",
+          "Image and WAVE/native-waveform previews remain source-bound; current operation exports exact original cabinet occurrence bytes.",
+          "Data/Assets reuse is not two independently constructed archive browsers."
+        ],
+        "programmaticRegistrations": [
+          "Archive.FilterToolbar SearchChanged -> OnSearchChanged",
+          "Archive.Filter.Readable / Archive.Filter.Renamed Checked/Unchecked -> OnFilterChanged",
+          "Archive.Entries.SelectionChanged -> OnSelectionChanged",
+          "Archive.SelectVisible -> CheckVisible",
+          "Archive.ClearSelection -> selection.Checks.Clear",
+          "Archive.Export -> ExportAsync",
+          "Archive.CancelExport -> export cancellation"
+        ]
+      }
+    },
+    {
+      "id": "gui.settings",
+      "route": "settings",
+      "kind": "mounted-settings",
+      "family": "shell",
+      "adapter": "Application location, catalog and migration identity",
+      "requirements": [
+        "M4.1",
+        "M4.2"
+      ],
+      "implementation": "ThemeLanguageSettings in ApplicationShell",
+      "consumerIntegration": "Adopted; full localization extraction open",
+      "acceptance": "Startup/settings interaction verified; complete strings/DPI/keyboard gates remain"
+    },
+    {
+      "id": "gui.explore",
+      "route": "explore",
+      "kind": "navigation-container",
+      "children": [
+        "data",
+        "maps",
+        "assets"
+      ],
+      "implementation": "Shared ExploreShell; archive makes Maps unavailable",
+      "requirements": [
+        "M1.1",
+        "M3.1"
+      ]
+    },
+    {
+      "id": "gui.source",
+      "route": "source",
+      "kind": "source-commands",
+      "commands": [
+        "Source.OpenFolder",
+        "Source.OpenArchive",
+        "Source.Refresh"
+      ],
+      "implementation": "Shared SourceToolbar -> existing ExploreWorkspace",
+      "adapter": "Folder or InstallShield HDR/CAB opening; refresh produces new generation",
+      "requirements": [
+        "M1.1",
+        "M1.4"
+      ]
+    },
+    {
+      "id": "launch.gui",
+      "route": "bare existing folder/archive or no CLI argument",
+      "kind": "launch",
+      "entry": "src/AweMultitool/GuiEntryPoint.cs",
+      "adapter": "Windows GUI only; first existing path becomes StartupSource; normal shutdown exit 0",
+      "requirements": [
+        "M3.1",
+        "R2"
+      ]
+    },
+    {
+      "id": "launch.cli",
+      "route": "-n / --no-gui / recognized command",
+      "kind": "launch",
+      "entry": "src/AweMultitool/Program.cs",
+      "adapter": "Registered command names use case-insensitive CLI detection; archive-browse/dialogue-audio suppress banner for JSON; portable always CLI",
+      "requirements": [
+        "M3.5",
+        "R2"
+      ]
+    },
+    {
+      "id": "diagnostic.viewer-parity",
+      "route": "--viewer-parity",
+      "kind": "diagnostic",
+      "entry": "src/AweMultitool/Core/CommandLine/ViewerParityOptions.cs",
+      "adapter": "First argument only; native Windows Models evidence route; malformed/portable usage exits 1, startup failure exits 1; interactive exit 0 is not parity",
+      "requirements": [
+        "M2.1",
+        "M3.1",
+        "R2"
+      ]
+    }
+  ],
+  "auxiliaryWorkflows": [
+    {
+      "path": "tools/ghidra/neutron/run_import.ps1",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/ghidra/run_import.ps1",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/ghidra/sync_scripts.ps1",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/oracle/BinkOracle/Program.cs",
+      "disposition": "development-only oracle; supplied proprietary x86 runtime, never shipped",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/oracle/Granny2Oracle/Program.cs",
+      "disposition": "development-only oracle; supplied proprietary x86 runtime, never shipped",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/_paths.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/cd-check-patch.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/disasm.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/extract-ase-classes.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/extract-gam-classes.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/fix-class-textures.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/attr.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/build-gam-classes-jn2.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/jn2lib.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/jn2paths.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/mk.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/omtdir.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/rt.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s10_finish.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s11_span.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s1_survey.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s2.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s4.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s5_factory.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s6_rtti.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s7_art.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s8_final.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s9_corpus_art.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/shapes.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/spritecensus.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/sweep.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/wiring.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/mark-editor-classes.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/pe.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/probe_activate.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/probe_cdcheck.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/probe_check.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/probe_ctor.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/probe_dik.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/probe_display.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/probe_exe.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/probe_gates.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/probe_imports.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/probe_initdisplay.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/probe_input.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/probe_res.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/probe_res2.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/probe_strings.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/probe_wndproc.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/scene-record-table.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/reverse-engineering/strings.py",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/scripts/build.ps1",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/scripts/test-archive-smoke.ps1",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/scripts/test-dialogue-smoke.ps1",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    },
+    {
+      "path": "tools/scripts/test-explore-smoke.ps1",
+      "disposition": "build/fixture/research helper; retain separately, not a GUI destination",
+      "requirements": [
+        "M0.3",
+        "M6.2",
+        "M6.4",
+        "M6.6"
+      ]
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "src/AweMultitool/App.xaml.cs",
+      "sha256": "6585e62196922f8b671f51da2834a6b2e9774def97c0607bae3d86a7515fc77a"
+    },
+    {
+      "path": "src/AweMultitool/App/Controls/ModelViewerControl.xaml",
+      "sha256": "19879c6743c1bc00c498a4f37f8baec9222561f1995881cf3535a7f656bdd859"
+    },
+    {
+      "path": "src/AweMultitool/App/Controls/ModelViewerControl.xaml.cs",
+      "sha256": "94edb3e95083fe8480636c85b4d66939b942d84e162cccd0ad666ee901bee83c"
+    },
+    {
+      "path": "src/AweMultitool/App/Helpers/SharedFolderBinding.cs",
+      "sha256": "40efebe8f94b97178f65a3d0f8dd4738ad27aaaa12f6009562353dd816b3be96"
+    },
+    {
+      "path": "src/AweMultitool/App/MainWindow.xaml",
+      "sha256": "02d62d64c0c6bf893dd4f80cca93064ec0b2615fa598bf80cd95aa2a6bd04db0"
+    },
+    {
+      "path": "src/AweMultitool/App/MainWindow.xaml.cs",
+      "sha256": "aa8e0abf2e7cfcf0cc46035366da14bcd5b2a868f404321ea0ec8e757f744943"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "sha256": "f87563a0492201e8c87cbaa41f74a6682d7e15fe771a3606cf77addded3f3218"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/AudioTab.Details.cs",
+      "sha256": "509ebedaad7d0ee27b9f7ae8b27d10f696fc0c2bdeefba68489a69630778bab7"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/AudioTab.Export.cs",
+      "sha256": "954bb51cbb712ed08e98d796eae756babfdff4de67849c8d33ce16fae6820e06"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/AudioTab.xaml",
+      "sha256": "4820b33681243c7c9974813662b132a90889c6513ddfe83fabe028cd7ca4976d"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/AudioTab.xaml.cs",
+      "sha256": "c9413419d2b7dcc5e7a9ab2c860a22b4682af3c0106d614712bb887b0dfc4bfb"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/Gen4Tab.Details.cs",
+      "sha256": "8f9b2e49dc60fb613bf30f8efce3257acd9a0e8255a8e907ae8983846684dd52"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/Gen4Tab.Export.cs",
+      "sha256": "b089053b4ede3a6e96875824e21cdb622e37795eefc36d59fe7db1a9d57e2e9f"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/Gen4Tab.xaml",
+      "sha256": "af7bc788bf5a0eaa6f5e65831981979828f7e5a3b686e879bbd7090774a601b9"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/Gen4Tab.xaml.cs",
+      "sha256": "3fcb32803dd9991aac4354c12b5800cd9a64bf3d9b6a5151e6c28656a0c7c5dc"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/LevelsTab.xaml",
+      "sha256": "52a8e4115babf754748fdd6d21f5ba61c9870539bcc974b832bed3a817f28ea8"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/LevelsTab.xaml.cs",
+      "sha256": "3f257658baee55dba4a41b1c16615d270e527367519a893f8e6737e0aa9707d2"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ModelsTab.xaml",
+      "sha256": "b581de9e7a7d438ff7c4705dcbddb3001a93c946a2aa5239818142e615e7bc39"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ModelsTab.xaml.cs",
+      "sha256": "598d5685eb2866cc33b312a572ffc22b9945ab529a7aa8b05f41bb2e46667b6c"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ScenesTab.Details.cs",
+      "sha256": "526bb470c46073154d7a36d7b2a799e75013e8698e949efbdad606fc5e7bfb10"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ScenesTab.Export.cs",
+      "sha256": "343fa519774380e1f83fa708f6a928697743f90476fc29ea0d70d5989765de53"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ScenesTab.Layers.cs",
+      "sha256": "cdf979c802e79a2253a61e08caa2bb34b89aa4e3dafe7d6fdb3651d68833d923"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ScenesTab.xaml",
+      "sha256": "cf38fd451de67aa8ff2ebeb2aee472c0b73c76a5678e4664dc93025ecfb7608b"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ScenesTab.xaml.cs",
+      "sha256": "cf9a336c66cc051dedb21e7765b766e4842c0f3bfd52bf05d3e159a6bdac99c2"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ScriptsTab.Audio.cs",
+      "sha256": "24c1363782348167c5b2f4c82b0ed248d4d0f44189ace88a231a59b1e0ba59f0"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ScriptsTab.Details.cs",
+      "sha256": "11552e170c815ad6e1945c93b423d641a66ee930b162abc7d933e7dc917815e9"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ScriptsTab.Export.cs",
+      "sha256": "2fde7d0e349f7d41af91d8dffe533bbfee4fa92e0e4a45ff0394879cbfdba00f"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ScriptsTab.xaml",
+      "sha256": "99d66c444d51079e21f2bd06d19c4bcf46f0c447db09e6025478eda78698f033"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ScriptsTab.xaml.cs",
+      "sha256": "65b7257125aa9ef3e336fc47f8ac6cf2278bb81865bc6d14fea4df6eb026ca12"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/TexturesTab.Export.cs",
+      "sha256": "14484e74ea73ff54a8a5f38a8b312e81965e4fd14fb1bfbd11dce8a2c9acad56"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/TexturesTab.xaml",
+      "sha256": "78d32278be041c42e7190efd8e28e040befed705c6791e6b8fcc6424faf49737"
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/TexturesTab.xaml.cs",
+      "sha256": "24f619b463b27bd7bcdf08d85646ba7c3c78b2af5147134e2ccce20f85e6b564"
+    },
+    {
+      "path": "src/AweMultitool/CLI/ArchiveBrowseCommand.cs",
+      "sha256": "27f98af0b86213816c077dad9013c8e501485d87893259ffde2c03683ede7f00"
+    },
+    {
+      "path": "src/AweMultitool/CLI/ArchiveCommand.cs",
+      "sha256": "818d1434b094177fdae7fcdd72914714c49860b644ccd62fe7e87779abd3fffd"
+    },
+    {
+      "path": "src/AweMultitool/CLI/AseCommand.cs",
+      "sha256": "0a8bb2810707b4365f1f545d24a12a36cedb1856c550945c5c321ae672ceedc2"
+    },
+    {
+      "path": "src/AweMultitool/CLI/AudioCommand.cs",
+      "sha256": "7294af575e1e402ec2008b81988009383c1f25c85e000edf39c476da1cdc0eaa"
+    },
+    {
+      "path": "src/AweMultitool/CLI/CanvasCommand.cs",
+      "sha256": "6fc25d27d56e0c9db9cb7642da8196ebe6e5d4d6b1efce9b99033abb067bcb69"
+    },
+    {
+      "path": "src/AweMultitool/CLI/CaptureCommand.cs",
+      "sha256": "47db84c2957b6c8b16a5d8c36220723fbf5190f9f3b1a279856aa3ef36911b70"
+    },
+    {
+      "path": "src/AweMultitool/CLI/CarveCommand.cs",
+      "sha256": "706ff3aca82400c2664ba3ae1f3a2849ed576c2f2e77c4981e320a585527697e"
+    },
+    {
+      "path": "src/AweMultitool/CLI/DialogueAudioCommand.cs",
+      "sha256": "7ce1c6c58882d7b8fd5086bbc66fdbd9e23ff9a46470561fdac2c27bf41e600a"
+    },
+    {
+      "path": "src/AweMultitool/CLI/EntityCommand.cs",
+      "sha256": "d5e46fd364f1420764deeb708afa65fc1de7ad1fd6ec9fbca1756cb8d1b76208"
+    },
+    {
+      "path": "src/AweMultitool/CLI/FixCommand.cs",
+      "sha256": "755088f6141c84c198ee7bbf6f38bbd81a5ff5bae6afeef62f6a479e78df3cbc"
+    },
+    {
+      "path": "src/AweMultitool/CLI/GamCommand.cs",
+      "sha256": "09676c3f3518e907606cd91032b88b374c131172f691f5ef8e3a13cd52a5f099"
+    },
+    {
+      "path": "src/AweMultitool/CLI/GrannyCommand.cs",
+      "sha256": "f78654eb2e8d0dc92fb31cf33027f3363af1bb0be061e999a82ebdfa5183cc29"
+    },
+    {
+      "path": "src/AweMultitool/CLI/MeshCommand.cs",
+      "sha256": "5719db6eacf9b2e9cbbb4e5583d5630b9fd9ca0d2d943329fd22b0d62dfef2f1"
+    },
+    {
+      "path": "src/AweMultitool/CLI/OmtCommand.cs",
+      "sha256": "d7721af2c88043bbc77579855afbbcdc4bcccf411f008cbbce569dfad9c43c28"
+    },
+    {
+      "path": "src/AweMultitool/CLI/PreferencesCommand.cs",
+      "sha256": "1625cb4703c4b4dbe35497503532bc225143bf5ce8aa197535af4b7a789c6163"
+    },
+    {
+      "path": "src/AweMultitool/CLI/SceneCommand.cs",
+      "sha256": "46bb9c350b84b6e00d49f2d5340fce585ea062f144af97209bd41479845d7ca1"
+    },
+    {
+      "path": "src/AweMultitool/CLI/ScriptCommand.cs",
+      "sha256": "a341109be80c800ac220dec49224f254285a0f572111afe5e20457848c332bb1"
+    },
+    {
+      "path": "src/AweMultitool/Core/Browsing/BrowserSourceLoad.cs",
+      "sha256": "f207b0fd2e65c236fa121be487f49e5d08eb63344b42c1c31d29eb0bbeb8dcc4"
+    },
+    {
+      "path": "src/AweMultitool/Core/Browsing/ExploreWorkspace.cs",
+      "sha256": "b23cfe19958450b6667baaf7e770048cc4406e4aeb29a7cc4ebd2e6591bad2f2"
+    },
+    {
+      "path": "src/AweMultitool/Core/CommandLine/ViewerParityOptions.cs",
+      "sha256": "3611ccc29cd27c92395867933e6e65df9b826ab510a0e714c5799a670626904e"
+    },
+    {
+      "path": "src/AweMultitool/GuiEntryPoint.cs",
+      "sha256": "2a96f9893b999bfc446be44bee02479319388ac83af9d62093f60302aaeb97e3"
+    },
+    {
+      "path": "src/AweMultitool/Program.cs",
+      "sha256": "31ccd4791932050ed813c9bf77f53b58c122a18fa5a33a59e0bef7048eeededf"
+    },
+    {
+      "path": "tools/ghidra/neutron/run_import.ps1",
+      "sha256": "dfba5822d75f2eededfdf22292e902a7f4fbca091bb77580c34ba5b0f290e455"
+    },
+    {
+      "path": "tools/ghidra/run_import.ps1",
+      "sha256": "5812dd00b0a2cda29b2ba8e1bb1a07d0f715d5bcf485aef89307aabf9884677b"
+    },
+    {
+      "path": "tools/ghidra/sync_scripts.ps1",
+      "sha256": "53d93f81111eb89123b52b63acc33f352f9b4b4907ec9941db65dfad802404d5"
+    },
+    {
+      "path": "tools/oracle/BinkOracle/Program.cs",
+      "sha256": "1ee73021d2eade74f49427d51c7182dae64b94cadfdcc9eadd6bdc0d96bb01e9"
+    },
+    {
+      "path": "tools/oracle/Granny2Oracle/Program.cs",
+      "sha256": "0971885cbf51c9b94fdbafdeb8b9ae507634dcd0d84212ecb7340df24837b16d"
+    },
+    {
+      "path": "tools/reverse-engineering/_paths.py",
+      "sha256": "559a3b448249097eb747c9d2b6e191d3de1b0b683e78793a608ebda853f67adf"
+    },
+    {
+      "path": "tools/reverse-engineering/cd-check-patch.py",
+      "sha256": "698f1b2308aad5da2787687f97efc962e0419806e64e89f02461598677752564"
+    },
+    {
+      "path": "tools/reverse-engineering/disasm.py",
+      "sha256": "13bd6d75c80245373871da89096acc5233ff287a01efdc5062f38e8b17d54050"
+    },
+    {
+      "path": "tools/reverse-engineering/extract-ase-classes.py",
+      "sha256": "78b2f8be151e394fec31b445a0a8b6da493e95fb0a09e1010015ef967d7c26ec"
+    },
+    {
+      "path": "tools/reverse-engineering/extract-gam-classes.py",
+      "sha256": "ec729c12cd0dd1f9ff8de3259e2b2ecd13f9e5102c1015ff47c6ed4c72a8d7e3"
+    },
+    {
+      "path": "tools/reverse-engineering/fix-class-textures.py",
+      "sha256": "3f5ab62e6952dd5ebef5c36ebfc31798ee13dc5e5dfffe3cf7251e8e3bf6b5d0"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/attr.py",
+      "sha256": "c74aa533d2c7752347c5b89dfa3a64426ec2cf513062b463d0104ebd7904bd17"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/build-gam-classes-jn2.py",
+      "sha256": "59711e880fa9b4411d8cb43a53c2481555c6dd4d22f7ab7c97339cdea4bfd7d7"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/jn2lib.py",
+      "sha256": "10b612eb7b750e9bb4fe583aa276031fdb1d779c1c824b57a53544de84e9bbdc"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/jn2paths.py",
+      "sha256": "72cf25f9b30e53fa03c0fad9c9a5eeec0e19d84ad8e4ed72a5d699feb0b23d04"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/mk.py",
+      "sha256": "d5324097f867640c7dabadefccd373d6e447c1e80e3cc5bd8ae0e5a75bf49480"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/omtdir.py",
+      "sha256": "ecab52f0acbad514dcc81429f8176fbf4408c9b91fa64a589aabfadb5c4a0c76"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/rt.py",
+      "sha256": "9eb5cd1866d6b01f936bc2a31fb5d76b66b94e702a5ef0e6618f6a9ba9e1ebf9"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s10_finish.py",
+      "sha256": "851ea8530a2b4c3420b2f62d206af051a51b7275e10876949e551cf1a6ef1432"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s11_span.py",
+      "sha256": "e90e4fd488fdec2b063bc086b20f988c628c0cd012e2338ad4926acf031b7297"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s1_survey.py",
+      "sha256": "005a05f319d1cbe38637c6f466c09e5a7a8d2d10b53580ad1ab72a1a175ad3c6"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s2.py",
+      "sha256": "95daf69acde2a9c53a1d5a11b69082bb65478655f0d0eb20e18c8cf8d9aa0004"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s4.py",
+      "sha256": "b15fadeafff6171f1bcdcdbf474fa014a8323710167f52e06c08ae49ef6ebb1c"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s5_factory.py",
+      "sha256": "8d84f2f8f8d63b62dc5cd35039c261534fe65751d9fe79f7fc4124c2beeb392f"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s6_rtti.py",
+      "sha256": "0e9d4ddd9d009afb144ce2b8edb4c10eef334d7286b6fe74b58651b042ecb32e"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s7_art.py",
+      "sha256": "989fc168e90c9f43225867e439e988bc2ae1468c574abe2c91164e57387e6e78"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s8_final.py",
+      "sha256": "d4405d5b3c64d197def66c7099f4e81bda258637a2b7c2bb304cabcf1a32382c"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/s9_corpus_art.py",
+      "sha256": "46df9a32a1e6640e815a6fa04430eb6eb8b1998b8f04ccd3edf0f8c85e2b9729"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/shapes.py",
+      "sha256": "a0a0556071deeab08b8ad25ceb7847588b7a41a637efab6500ab55aac9f69c2f"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/spritecensus.py",
+      "sha256": "c3e196e1f69a4646b61243bdfcebe7ca5b8028b7c721ec35c7da23a9cf7c3e15"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/sweep.py",
+      "sha256": "8eef47009a8529161fc63eba80f3a6c7f982485ca1865fec78761f97ae87affb"
+    },
+    {
+      "path": "tools/reverse-engineering/jn2/wiring.py",
+      "sha256": "6bf69a90ad36a4bd3162cacac8d44635838e41ee74c6c2af16d749d092330ede"
+    },
+    {
+      "path": "tools/reverse-engineering/mark-editor-classes.py",
+      "sha256": "7e042f0f16e74051d210aa2e809d817ae5b35387e898080e7fa62963cf0d1a3c"
+    },
+    {
+      "path": "tools/reverse-engineering/pe.py",
+      "sha256": "66fa9378adc968c2c7496bda5c35f828eb94d831d9b23dccd236d22fb9f37707"
+    },
+    {
+      "path": "tools/reverse-engineering/probe_activate.py",
+      "sha256": "25b1fb21b47cf10aff2d0bbea23558c16cbb0f2e8d8f2d62ca1309c0568873ab"
+    },
+    {
+      "path": "tools/reverse-engineering/probe_cdcheck.py",
+      "sha256": "cd5646a5546b0ecc0519390292231f158b147a93e74d313cb861016bab5d4c77"
+    },
+    {
+      "path": "tools/reverse-engineering/probe_check.py",
+      "sha256": "00310d3553cef42bf93994d077f42d67a56b3aae3b23ccf4b514b564f9f540a4"
+    },
+    {
+      "path": "tools/reverse-engineering/probe_ctor.py",
+      "sha256": "89cfde9e9719c1607be171218b691bb9da7eb4c9dfc2444123947291577e8495"
+    },
+    {
+      "path": "tools/reverse-engineering/probe_dik.py",
+      "sha256": "f6c8f531d818678227e8f511d8efe4bd60f39e8a98b7b558fe5a86eb0c5ec349"
+    },
+    {
+      "path": "tools/reverse-engineering/probe_display.py",
+      "sha256": "e24923380e97920e28bdaeb5bc0312351dadcc39acbe24daa21c07b00414f109"
+    },
+    {
+      "path": "tools/reverse-engineering/probe_exe.py",
+      "sha256": "aa0f442d174930aabb52fe087b07cb7173d32a7a0f7b09cb96e4601f893154b9"
+    },
+    {
+      "path": "tools/reverse-engineering/probe_gates.py",
+      "sha256": "cff43098c841dbf3c1c873f6fb9dcef4e3f88c3ac9edbaa17a8279114e234c08"
+    },
+    {
+      "path": "tools/reverse-engineering/probe_imports.py",
+      "sha256": "a36c9e990360d4a9194d5318f99b1793097b33822da2919d80eedab2ad0e5ac7"
+    },
+    {
+      "path": "tools/reverse-engineering/probe_initdisplay.py",
+      "sha256": "d0ebfe99cca3aa0981451d14610b4e62d8ba1a08dc68151ff80ae96bc26b7f2e"
+    },
+    {
+      "path": "tools/reverse-engineering/probe_input.py",
+      "sha256": "ced2d70b017f46ee82cb3e30f4c01da77eb2d590b0a7edf8a3385cd917d5c308"
+    },
+    {
+      "path": "tools/reverse-engineering/probe_res.py",
+      "sha256": "d51bbc3eee1d094db4a7f6df1bdab481eeea39419ae8e483243a4d93b92e7892"
+    },
+    {
+      "path": "tools/reverse-engineering/probe_res2.py",
+      "sha256": "d27d357f7da5ec51d4f735992bfaf02541a33453ca27ab745088ad6ee7f1b158"
+    },
+    {
+      "path": "tools/reverse-engineering/probe_strings.py",
+      "sha256": "1b0192bb6e1d9134f2c553b2742ba82b25dba163c5f1d5470a69795a405d2f75"
+    },
+    {
+      "path": "tools/reverse-engineering/probe_wndproc.py",
+      "sha256": "6b07b0e5094e2bbb27140eca77b93e15515bdc9754a73ed850967dfdc5eb1814"
+    },
+    {
+      "path": "tools/reverse-engineering/scene-record-table.py",
+      "sha256": "523b7dbf8c3ab53280d7efd8038c6d73b68e8d4a37d1f8723374405dfcab493a"
+    },
+    {
+      "path": "tools/reverse-engineering/strings.py",
+      "sha256": "33395c17a017e2c8233e312da3b264189666c765dc6f4257c0ef51933598e181"
+    },
+    {
+      "path": "tools/scripts/build.ps1",
+      "sha256": "330c6baec49933e2533e641d3163c182c72262a5c208f6933794a4de49f404c6"
+    },
+    {
+      "path": "tools/scripts/test-archive-smoke.ps1",
+      "sha256": "acf34c987582a49c90980c53ce317c5b979d4fcd04243b495121c1b99db819d4"
+    },
+    {
+      "path": "tools/scripts/test-dialogue-smoke.ps1",
+      "sha256": "96f4ae9d0fabe909d280a1d443c14ea294dc77d96795cf0b3999b72f13abc4f9"
+    },
+    {
+      "path": "tools/scripts/test-explore-smoke.ps1",
+      "sha256": "5a8d2aa19a94725cff647d92beb6ff4d84f30b36dfb7171f2cb1f37060e623a0"
+    }
+  ],
+  "evidence": [
+    "docs/gui-startup-20260914.md",
+    "docs/awt-source-load-20260914.md",
+    "docs/awt-archive-browser-20260914.md",
+    "docs/archive-waveforms-20260914.md"
+  ],
+  "remaining": [
+    "Shared workflow context and persistent registration",
+    "Whole-payload cabinet/image preparation",
+    "Full rich native rendering and offscreen capture",
+    "Shared 2D/structured presentation",
+    "Current recursive publish/platform/CLI parity and quality gates"
+  ],
+  "retainedViewerActions": {
+    "users": [
+      "gui.maps.levels",
+      "gui.assets.models fallback"
+    ],
+    "entry": "src/AweMultitool/App/Controls/ModelViewerControl.xaml",
+    "implementation": "Application ModelViewerControl hosts WebView2 and mesh-viewer.html; this is not the Shared NativeSceneView control.",
+    "actions": [
+      "front/back/left/right/top/bottom named views",
+      "orbit/fly/walk modes",
+      "wireframe toggle",
+      "animation toggle when supported"
+    ],
+    "xamlBindings": [
+      {
+        "control": "MenuFlyoutItem",
+        "event": "Click",
+        "handler": "ViewPreset_Click",
+        "tag": "front"
+      },
+      {
+        "control": "MenuFlyoutItem",
+        "event": "Click",
+        "handler": "ViewPreset_Click",
+        "tag": "back"
+      },
+      {
+        "control": "MenuFlyoutItem",
+        "event": "Click",
+        "handler": "ViewPreset_Click",
+        "tag": "left"
+      },
+      {
+        "control": "MenuFlyoutItem",
+        "event": "Click",
+        "handler": "ViewPreset_Click",
+        "tag": "right"
+      },
+      {
+        "control": "MenuFlyoutItem",
+        "event": "Click",
+        "handler": "ViewPreset_Click",
+        "tag": "top"
+      },
+      {
+        "control": "MenuFlyoutItem",
+        "event": "Click",
+        "handler": "ViewPreset_Click",
+        "tag": "bottom"
+      },
+      {
+        "control": "OrbitModeButton",
+        "event": "Click",
+        "handler": "Mode_Click",
+        "tag": "orbit"
+      },
+      {
+        "control": "FlyModeButton",
+        "event": "Click",
+        "handler": "Mode_Click",
+        "tag": "fly"
+      },
+      {
+        "control": "WalkModeButton",
+        "event": "Click",
+        "handler": "Mode_Click",
+        "tag": "walk"
+      },
+      {
+        "control": "WireframeButton",
+        "event": "Click",
+        "handler": "Wireframe_Click",
+        "tag": null
+      },
+      {
+        "control": "AnimateButton",
+        "event": "Click",
+        "handler": "Animate_Click",
+        "tag": null
+      }
+    ],
+    "disposition": "Preserve these and embedded-viewer keyboard behavior until shared native camera/material/deformation parity. This bounded review maps native host registrations, not every JavaScript key branch."
+  },
+  "independentGuiReview": {
+    "reviewedUtc": "2026-09-14T07:58:59.842209+00:00",
+    "reviewer": "/root/gui_startup_routes",
+    "sourceCommit": "8e0aadc8d4690b6257564651eedeb07504abeeb1",
+    "priorInventorySha256": "97a164c6db246400ec12dc93351cc81a0f9e1fc8daf4ed114dc6c66359f119b4",
+    "scope": "Seven folder-pane XAML action registrations, contextual subpanes, Archive programmatic commands and retained ModelViewer host controls; source-only, no SDK/GUI execution.",
+    "corrections": [
+      "Levels has application WebView2 rendering, not the native pilot.",
+      "Scenes/Grids use shared image presentation around app-rendered rasters, not a shared map viewer.",
+      "Direct model opening, animation, contextual exports, recovered/layer choices and cache actions are now explicit dispositions.",
+      "Removed actor-portrait requirement TB4 from six generic browser/image/audio routes."
+    ],
+    "requirementQualification": "TB4 was removed from generic image/audio/archive routes: none is an actor-appearance or portrait workflow. Accepted future portraits remain in the overall design. Archive native acceptance does not establish AudioTab/other-pane behavior.",
+    "limits": [
+      "Registration coverage is not complete rendering/operation/lifecycle parity.",
+      "No full analyzer, JavaScript input or CLI parser audit was added.",
+      "shared-workflow-design.md remains unchanged by this reviewer."
+    ]
+  }
+}

@@ -1,0 +1,755 @@
+{
+  "component": "OTV shared native MIDI playback and bounded synthesis",
+  "date": "2026-10-13",
+  "application": "C:\\dev\\Multitool\\OTWINRe",
+  "base": "e2108e461344b49748e36e01c269e7a00054692d",
+  "checkpoint": "330bf0ebdacaacb8405ae50768bb4ed4b49a34b9",
+  "shared_base": "206d76290d1e19424f518f04a018fa1c4104f2d5",
+  "shared_pin": "bb4f49dd6c0ca9631eba6629595fa6deda9e51f4",
+  "implementation": "MIDI uses the existing Shared native player, transport, clock, waveform and retirement owners. Separate MCI session/player removed. Shared owns transactional bounded replay seeking and the single WAVE writer; OTV retains MeltySynth 2.4.1 MIDI/SF2/DLS interpretation and fresh synthesis cursors. No dependency versions changed.",
+  "integration": "Default admission remains Windows-first with OTV synthesis fallback. An explicit SF2/DLS choice uses Shared CreateDecodedAsync so a platform codec cannot override the selected bank. Prepared files and original snapshot leases survive through native retirement. Independent waveform cursors reuse the exact admitted bank; content hashes and synthesis/adapter identity distinguish cached analysis. Batch conversion captures bank paths without freezing their bytes across all items.",
+  "source_sha256": {
+    "application": {
+      "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml": "4e3d217d2e110e2aed09e7f78dd95a00cc944f610ecaf9dde1b097e3b462ac8f",
+      "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": "711814caa39c5397ba21f55ac5882b8051de8831baffbe2b6b7ee51a10e7e922",
+      "src/OregonTrailViewer/App/Pages/BatchConverterPage.Midi.cs": "ffa3815b0c3fcc234a840b2e3b11491fa34a748e2d4a280c2129ca721345b774",
+      "src/OregonTrailViewer/Core/Playback/MidiPcmSource.cs": "a66387fa133a72cee5c2c7ceb3592c09859e3a6c5f61e578dab41722da47b118",
+      "src/OregonTrailViewer/Core/Playback/MidiSynthesisInput.cs": "9dfe39fbbfd072a92c1fc8c1ad44a30d83ba723b1160428dcdd2f40daa4f8b38",
+      "src/OregonTrailViewer/Core/Playback/OregonMidiDecoderProvider.cs": "14d5988ab0c18322b31596b2d3dd8840c582a0aaa83ae7fb825e841b695037b1",
+      "src/OregonTrailViewer/Core/Playback/ScanMidiPreparation.cs": "a89303402db19c16e577dbbf1ab15046ade6e94ea229e276c996017bdf9384df",
+      "src/OregonTrailViewer/Core/Converters/MidiToWavConverter.cs": "2ac2f8be06a3473588a0dd7c429ec353148c96aad0674a4a22c4fbdb6d6ab1b4",
+      "src/OregonTrailViewer/Resources/en-US.json": "495d746f6f660e0cc595eea88285dfd154515d92848a9e5a2a931ba436411535",
+      "tests/OregonTrailViewer.Tests/Core/MidiPlaybackFixture.cs": "76b18280cd0783efdbf1ea7791f8f40244f097891de1aa8d439ca8271e03acfc",
+      "tests/OregonTrailViewer.Tests/Core/MidiPlaybackPreparationTests.cs": "fb267a2f5433dc0cc5aa8e1748e2094664f343af105456e036e3bded229d81c0"
+    },
+    "shared": {
+      "src/Slfx77.Multitool.Media/Audio/ReplayAudioSource.cs": "fa00bcf0ff39a1a54f9b5b4febbc0aa40dc51a225e047f7cf4830c43e03e16f5",
+      "src/Slfx77.Multitool.Media/Audio/PcmDecodedMediaDecoder.cs": "6cc67c81f0b1d4cf0c1b840b3fb602fb9a1243802f0a23a80affda7684b2efd2",
+      "src/Slfx77.Multitool.Media/Audio/WaveExporter.cs": "d0187adeeb2e4c902c161b964967c475eb1c9ae3a1c149c014787e32c48e154c",
+      "src/Slfx77.Multitool.Media/Audio/Pcm16Quantization.cs": "af053e8c56ba0d8045af81057795f704d013d50ddbb984232d305badd84badb7",
+      "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaInput.cs": "1095a1c8857730b64c27642b7a2e5fcda0b1d43f7ea50db57dbe2f8a6ade3d61",
+      "tests/Slfx77.Multitool.Media.Tests/ReplayAudioSourceTests.cs": "956afdc64217e322eb3eca3ad7030867c30b3749a5949b431d7a14ebb62cac49",
+      "tests/Slfx77.Multitool.Media.Tests/ReplayAudioTestSource.cs": "57667dec7dc59590ededb60c6918fa6a822e73c58cb8355b5b03edb1ee75161d",
+      "tests/Slfx77.Multitool.Media.Tests/WaveQuantizationTests.cs": "9da47f530d030877e07f6d3ddb783f94c59e78189df46a121629e09ddd0524c4",
+      "tests/Slfx77.Multitool.Media.Tests/WaveQuantizationTestSource.cs": "05870bbfd6ef459d65a5f2f38c31d99ee8eb371237eb902e53086c3fce77c9bb",
+      "tests/Slfx77.Multitool.Media.Tests/WaveQuantizationTestStream.cs": "73f65e91f84d5a18b0d50ab4ff5940cc10ed808247c8465b62a20f665ed2aa10"
+    }
+  },
+  "source_verification": {
+    "qualified_source_artifact": {
+      "artifact": "TestOutput/otv-midi-20261013/qualified-source.json",
+      "sha256": "00b14e1de0a1e48d56618c1fa545a7617f37018bf52f85fc40f9af5db0728950",
+      "bytes": 3281
+    },
+    "qualified_raw_hashes_match": true,
+    "committed_content_matches_after_crlf_to_lf_normalization": true,
+    "normalized_sha256": {
+      "shared": {
+        "src/Slfx77.Multitool.Media/Audio/ReplayAudioSource.cs": "fa00bcf0ff39a1a54f9b5b4febbc0aa40dc51a225e047f7cf4830c43e03e16f5",
+        "src/Slfx77.Multitool.Media/Audio/PcmDecodedMediaDecoder.cs": "6cc67c81f0b1d4cf0c1b840b3fb602fb9a1243802f0a23a80affda7684b2efd2",
+        "src/Slfx77.Multitool.Media/Audio/WaveExporter.cs": "d0187adeeb2e4c902c161b964967c475eb1c9ae3a1c149c014787e32c48e154c",
+        "src/Slfx77.Multitool.Media/Audio/Pcm16Quantization.cs": "af053e8c56ba0d8045af81057795f704d013d50ddbb984232d305badd84badb7",
+        "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaInput.cs": "460cb05fcadeafbc76317c3d06d449dbb87b7bcbc909c67096b6c0d71361c204",
+        "tests/Slfx77.Multitool.Media.Tests/ReplayAudioSourceTests.cs": "8e76d1845df47e0d6bfd956d8a27a18b49fa7bff38db9806a421aa81b9399d2d",
+        "tests/Slfx77.Multitool.Media.Tests/ReplayAudioTestSource.cs": "57667dec7dc59590ededb60c6918fa6a822e73c58cb8355b5b03edb1ee75161d",
+        "tests/Slfx77.Multitool.Media.Tests/WaveQuantizationTests.cs": "9da47f530d030877e07f6d3ddb783f94c59e78189df46a121629e09ddd0524c4",
+        "tests/Slfx77.Multitool.Media.Tests/WaveQuantizationTestSource.cs": "05870bbfd6ef459d65a5f2f38c31d99ee8eb371237eb902e53086c3fce77c9bb",
+        "tests/Slfx77.Multitool.Media.Tests/WaveQuantizationTestStream.cs": "73f65e91f84d5a18b0d50ab4ff5940cc10ed808247c8465b62a20f665ed2aa10"
+      },
+      "application": {
+        "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml": "a449f1e952dc8e0d801c41e933e69a1d9e4e5083ac8ef01a8a7689be8400aadf",
+        "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": "7ed84a4a90681d80f36967227f56ebaea4c7713168eb6078de9ae7b6d582b1c3",
+        "src/OregonTrailViewer/App/Pages/BatchConverterPage.Midi.cs": "2a445b8f523718dd5c04651626b81f0e5ebdc7be2e7f240609373efeed48f43b",
+        "src/OregonTrailViewer/Core/Playback/MidiPcmSource.cs": "a66387fa133a72cee5c2c7ceb3592c09859e3a6c5f61e578dab41722da47b118",
+        "src/OregonTrailViewer/Core/Playback/MidiSynthesisInput.cs": "28c48a43712c92d0d1070aaa0d2f3b937fae1f40450b66b1db170dde156d8b3a",
+        "src/OregonTrailViewer/Core/Playback/OregonMidiDecoderProvider.cs": "14d5988ab0c18322b31596b2d3dd8840c582a0aaa83ae7fb825e841b695037b1",
+        "src/OregonTrailViewer/Core/Playback/ScanMidiPreparation.cs": "a89303402db19c16e577dbbf1ab15046ade6e94ea229e276c996017bdf9384df",
+        "src/OregonTrailViewer/Core/Converters/MidiToWavConverter.cs": "2fc5a81ac3f4d630180e1ec61e032a0bc9cbabf39df4a74e18c601fd07ae3a4a",
+        "src/OregonTrailViewer/Resources/en-US.json": "a262644068913d23a07e76d3e1162daf11fca375164fec3c58c35cac2fda2ee5",
+        "tests/OregonTrailViewer.Tests/Core/MidiPlaybackFixture.cs": "76b18280cd0783efdbf1ea7791f8f40244f097891de1aa8d439ca8271e03acfc",
+        "tests/OregonTrailViewer.Tests/Core/MidiPlaybackPreparationTests.cs": "d26b9a3d669af8b1fbbfde26bfeda19e7732a8439da75631bf71f2e5b7dab163"
+      }
+    },
+    "application_manifest_head_note": "qualified-source.json was captured before the application commit and therefore records base e2108e46; all eleven captured files match committed 330bf0e content after line-ending normalization.",
+    "gitlink_matches_shared_commit": true,
+    "working_submodule_matches_shared_commit": true,
+    "deleted_from_worktree_and_commit": [
+      "src/OregonTrailViewer/App/Playback/MidiPlaybackSession.cs",
+      "src/OregonTrailViewer/Core/McidiPlayer.cs"
+    ],
+    "foundation_document": {
+      "path": "docs/foundation-midi-20261013.md",
+      "sha256": "e736a9c10982503a1d838d2cd63607786f244c745b7e6a4002456ffec37fa349",
+      "bytes": 2803,
+      "committed_content_matches": true
+    }
+  },
+  "build_profile": "Release, Full, locked existing dependency graph, maintained coordinator; Shared WinUI x64 and OTV Windows win-x64. No GUI or WSL was used by this validation batch.",
+  "builds": {
+    "shared-portable.log": {
+      "log": "TestOutput/otv-midi-20261013/shared-portable.log.gz",
+      "qualified": false,
+      "raw_sha256": "c3dfb618a0b796f518812dd32412726e5f5a0a18e2072fec25a08cea4bfdfd2e",
+      "raw_bytes": 646488,
+      "warnings": 689,
+      "errors": 0,
+      "elapsed": "00:01:15.46",
+      "unique_diagnostic_codes": {
+        "SYSLIB1225": 8,
+        "S4136": 5,
+        "S3398": 1,
+        "S3236": 19,
+        "S3427": 1,
+        "S3358": 158,
+        "S2234": 1,
+        "S1244": 115,
+        "S108": 7,
+        "S3877": 11,
+        "S3267": 38,
+        "RCS1075": 1,
+        "S1854": 1,
+        "S2201": 1,
+        "S127": 2,
+        "S6618": 42,
+        "S4456": 5,
+        "S3217": 1,
+        "S3973": 34,
+        "S1121": 7,
+        "S8969": 15,
+        "S1994": 4,
+        "S1172": 1,
+        "S6966": 33,
+        "CS1584": 14,
+        "CS1658": 14,
+        "CS0649": 11,
+        "CS1711": 1,
+        "CS1573": 1,
+        "RCS1194": 1,
+        "S1144": 1,
+        "S8949": 9,
+        "RCS1242": 3,
+        "S3928": 8,
+        "S1066": 1,
+        "CA1068": 1,
+        "S1075": 2,
+        "S5034": 23,
+        "xUnit1051": 60,
+        "CA1861": 22,
+        "CA1859": 1,
+        "S3415": 3,
+        "xUnit2013": 1,
+        "S2681": 1
+      },
+      "changed_file_findings": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Audio\\WaveExporter.cs(84,65): warning S3236: Remove this argument from the method call; it hides the caller information. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Audio\\ReplayAudioSource.cs(68,57): warning S8969: Remove this null-forgiving operator; the compiler already knows this expression is not null here. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\ReplayAudioSourceTests.cs(28,22): warning CA1861: Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861) [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\ReplayAudioSourceTests.cs(128,70): warning S108: Either remove or fill this block of code. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\ReplayAudioSourceTests.cs(237,53): warning S5034: Refactor this 'ValueTask' usage to consume it only once. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\ReplayAudioSourceTests.cs(285,13): warning S5034: Refactor this 'ValueTask' usage to consume it only once. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]"
+      ],
+      "gzip_bytes": 48980,
+      "gzip_sha256": "85da45cb2c80938ab9ee0d765e0843cc19c0c3eade98963db6bb42900f07129e",
+      "roundtrip_bytes_equal": true,
+      "roundtrip_sha256_equal": true
+    },
+    "shared-portable-final.log": {
+      "log": "TestOutput/otv-midi-20261013/shared-portable-final.log.gz",
+      "qualified": false,
+      "raw_sha256": "e11af5b76b684b1a7d2f9d59408e5c7aa0f24aaf85d416cbdcd03f3adfd68516",
+      "raw_bytes": 380193,
+      "warnings": 453,
+      "errors": 0,
+      "elapsed": "00:00:38.81",
+      "unique_diagnostic_codes": {
+        "S4136": 4,
+        "RCS1194": 1,
+        "S1144": 1,
+        "S8949": 9,
+        "S3358": 109,
+        "S3267": 25,
+        "S3236": 5,
+        "S6618": 30,
+        "S1994": 2,
+        "S6966": 32,
+        "S108": 1,
+        "RCS1242": 3,
+        "S3973": 29,
+        "S4456": 1,
+        "S3928": 8,
+        "S1244": 53,
+        "S1066": 1,
+        "S127": 1,
+        "S1121": 6,
+        "CA1068": 1,
+        "S8969": 11,
+        "S1075": 2,
+        "S5034": 23,
+        "xUnit1051": 60,
+        "S3877": 8,
+        "CA1861": 21,
+        "S2681": 1,
+        "xUnit2013": 1,
+        "CA1859": 1,
+        "S3415": 3
+      },
+      "changed_file_findings": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\ReplayAudioSourceTests.cs(242,32): warning S5034: Refactor this 'ValueTask' usage to consume it only once. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\ReplayAudioSourceTests.cs(290,32): warning S5034: Refactor this 'ValueTask' usage to consume it only once. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]"
+      ],
+      "gzip_bytes": 26727,
+      "gzip_sha256": "dd6b04b37c10ba59aaf2a56351e7268bb3f3c0afa88c65b92de58597a8be9a6b",
+      "roundtrip_bytes_equal": true,
+      "roundtrip_sha256_equal": true
+    },
+    "shared-test-exceptions.log": {
+      "log": "TestOutput/otv-midi-20261013/shared-test-exceptions.log.gz",
+      "qualified": true,
+      "raw_sha256": "a8934fb42357c0879c458f993b8a8c49c164a09a70c424acb104fa48980d35ca",
+      "raw_bytes": 224327,
+      "warnings": 250,
+      "errors": 0,
+      "elapsed": "00:00:26.58",
+      "unique_diagnostic_codes": {
+        "S4136": 1,
+        "S5034": 21,
+        "S6966": 29,
+        "xUnit1051": 60,
+        "S1121": 3,
+        "S3973": 19,
+        "S3877": 8,
+        "S3358": 51,
+        "CA1861": 21,
+        "S1244": 8,
+        "S8969": 9,
+        "S6618": 4,
+        "S3928": 7,
+        "CA1859": 1,
+        "xUnit2013": 1,
+        "S2681": 1,
+        "S1994": 1,
+        "S3415": 3,
+        "S8949": 2
+      },
+      "changed_file_findings": [],
+      "gzip_bytes": 14452,
+      "gzip_sha256": "9204cf54aa9bbd4a53f3698d6e658903c404fc999802a2f6e3ea0469d6a21fea",
+      "roundtrip_bytes_equal": true,
+      "roundtrip_sha256_equal": true
+    },
+    "shared-windows.log": {
+      "log": "TestOutput/otv-midi-20261013/shared-windows.log.gz",
+      "qualified": true,
+      "raw_sha256": "1b7a9a7b3aaa9d7bde498e0cba998fec803ef9f626c6d3c1cab18d0b2437d65a",
+      "raw_bytes": 627948,
+      "warnings": 537,
+      "errors": 0,
+      "elapsed": "00:01:38.85",
+      "unique_diagnostic_codes": {
+        "SYSLIB1225": 8,
+        "S4136": 4,
+        "S3398": 1,
+        "S3236": 20,
+        "S3358": 115,
+        "S3427": 3,
+        "S2234": 1,
+        "RCS1075": 3,
+        "S3877": 4,
+        "S108": 16,
+        "S3267": 48,
+        "S1244": 112,
+        "S3217": 4,
+        "S6618": 50,
+        "S4456": 5,
+        "S2201": 1,
+        "S127": 2,
+        "S1121": 4,
+        "S8969": 7,
+        "S1854": 7,
+        "S3973": 17,
+        "S1994": 3,
+        "S1172": 1,
+        "S6966": 7,
+        "CS1584": 14,
+        "CS1658": 14,
+        "CS0649": 11,
+        "CS1711": 1,
+        "CS1573": 1,
+        "RCS1194": 3,
+        "S1144": 1,
+        "S8949": 20,
+        "RCS1242": 3,
+        "S3928": 1,
+        "S1066": 1,
+        "CA1068": 1,
+        "S1075": 5,
+        "S3264": 1,
+        "S1450": 1,
+        "S6640": 13,
+        "S4581": 2,
+        "S3963": 1
+      },
+      "changed_file_findings": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Playback\\WindowsFirstMediaInput.cs(156,13): warning S1854: Remove this useless assignment to local variable 'retained'. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Playback\\WindowsFirstMediaInput.cs(154,13): warning S1854: Remove this useless assignment to local variable 'retained'. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Playback\\WindowsFirstMediaInput.cs(214,13): warning S1854: Remove this useless assignment to local variable 'retained'. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Playback\\WindowsFirstMediaInput.cs(212,13): warning S1854: Remove this useless assignment to local variable 'retained'. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]"
+      ],
+      "gzip_bytes": 53737,
+      "gzip_sha256": "3cf2f57ace32f05bbec13f6168aa12b2f44ed730f29a9b0793f9fe148e4b5d04",
+      "roundtrip_bytes_equal": true,
+      "roundtrip_sha256_equal": true
+    },
+    "otv-portable.log": {
+      "log": "TestOutput/otv-midi-20261013/otv-portable.log.gz",
+      "qualified": false,
+      "raw_sha256": "39e5bd141a63426465a506ae4593f06179900be77b5ae9514cc70c9f2a448961",
+      "raw_bytes": 528400,
+      "warnings": 448,
+      "errors": 0,
+      "elapsed": "00:00:57.57",
+      "unique_diagnostic_codes": {
+        "NU1902": 2,
+        "NU1903": 3,
+        "SYSLIB1225": 8,
+        "S4136": 4,
+        "S3398": 1,
+        "S3236": 18,
+        "S3358": 107,
+        "S2234": 1,
+        "RCS1075": 1,
+        "S3877": 3,
+        "S3267": 38,
+        "S108": 6,
+        "S3427": 1,
+        "S1244": 114,
+        "S3217": 1,
+        "S6618": 38,
+        "S2201": 1,
+        "S127": 2,
+        "S1854": 1,
+        "S4456": 5,
+        "S3973": 15,
+        "S1121": 4,
+        "S8969": 5,
+        "S1994": 3,
+        "S1172": 1,
+        "S6966": 4,
+        "CS1584": 14,
+        "CS1658": 14,
+        "CS0649": 11,
+        "CS1711": 1,
+        "CS1573": 1,
+        "RCS1194": 1,
+        "S1144": 1,
+        "S8949": 7,
+        "RCS1242": 3,
+        "S3928": 1,
+        "S1066": 1,
+        "CA1068": 1,
+        "S1075": 2,
+        "CA2012": 1,
+        "xUnit1051": 1,
+        "S5034": 1
+      },
+      "changed_file_findings": [
+        "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\Core\\Converters\\MidiToWavConverter.cs(94,13): warning CA2012: ValueTask instances should not have their result directly accessed unless the instance has already completed. Unlike Tasks, calling Result or GetAwaiter().GetResult() on a ValueTask is not guaranteed to block until the operation completes. If you can't simply await the instance, consider first checking its IsCompleted property (or asserting it's true if you know that to be the case). (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2012) [C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\OregonTrailViewer.csproj::TargetFramework=net10.0]",
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\MidiPlaybackPreparationTests.cs(30,56): warning S1244: Do not check floating point inequality with exact values, use a range instead. (https://rules.sonarsource.com/csharp/RSPEC-1244) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]",
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\MidiPlaybackPreparationTests.cs(35,93): warning S1244: Do not check floating point inequality with exact values, use a range instead. (https://rules.sonarsource.com/csharp/RSPEC-1244) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]",
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\MidiPlaybackPreparationTests.cs(53,52): warning S1244: Do not check floating point inequality with exact values, use a range instead. (https://rules.sonarsource.com/csharp/RSPEC-1244) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]",
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\MidiPlaybackPreparationTests.cs(80,92): warning S1244: Do not check floating point inequality with exact values, use a range instead. (https://rules.sonarsource.com/csharp/RSPEC-1244) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]",
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\MidiPlaybackPreparationTests.cs(152,89): warning S1244: Do not check floating point inequality with exact values, use a range instead. (https://rules.sonarsource.com/csharp/RSPEC-1244) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]",
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\MidiPlaybackPreparationTests.cs(136,62): warning S1244: Do not check floating point inequality with exact values, use a range instead. (https://rules.sonarsource.com/csharp/RSPEC-1244) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]",
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\MidiPlaybackPreparationTests.cs(180,28): warning S5034: Refactor this 'ValueTask' usage to consume it only once. (https://rules.sonarsource.com/csharp/RSPEC-5034) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]",
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\MidiPlaybackPreparationTests.cs(201,93): warning S1244: Do not check floating point inequality with exact values, use a range instead. (https://rules.sonarsource.com/csharp/RSPEC-1244) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]"
+      ],
+      "gzip_bytes": 44144,
+      "gzip_sha256": "2019c349cc7e42aeb40366be85460cfd2ae562dc73ea45e09e587c5bb514ab35",
+      "roundtrip_bytes_equal": true,
+      "roundtrip_sha256_equal": true
+    },
+    "otv-portable-final.log": {
+      "log": "TestOutput/otv-midi-20261013/otv-portable-final.log.gz",
+      "qualified": false,
+      "raw_sha256": "adfece7a6a8c1dbaa9759d49f0ec77b50ff97e9a1c52e8b761d4c6e0ebef54b7",
+      "raw_bytes": 73985,
+      "warnings": 8,
+      "errors": 0,
+      "elapsed": "00:00:18.35",
+      "unique_diagnostic_codes": {
+        "NU1902": 2,
+        "NU1903": 3,
+        "xUnit1051": 1,
+        "S5034": 2
+      },
+      "changed_file_findings": [
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\MidiPlaybackPreparationTests.cs(180,28): warning S5034: Refactor this 'ValueTask' usage to consume it only once. (https://rules.sonarsource.com/csharp/RSPEC-5034) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]",
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\MidiPlaybackPreparationTests.cs(228,66): warning S5034: Refactor this 'ValueTask' usage to consume it only once. (https://rules.sonarsource.com/csharp/RSPEC-5034) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]"
+      ],
+      "gzip_bytes": 5939,
+      "gzip_sha256": "fc000d167ce0146faf431122854af406373ab94de594066f73b649ec2e010c15",
+      "roundtrip_bytes_equal": true,
+      "roundtrip_sha256_equal": true
+    },
+    "otv-portable-qualified.log": {
+      "log": "TestOutput/otv-midi-20261013/otv-portable-qualified.log.gz",
+      "qualified": true,
+      "raw_sha256": "d6faf3407c004618438be5777720adbd81c3668887779323d47845de5a3f1f3b",
+      "raw_bytes": 43682,
+      "warnings": 6,
+      "errors": 0,
+      "elapsed": "00:00:13.81",
+      "unique_diagnostic_codes": {
+        "NU1902": 2,
+        "NU1903": 3,
+        "xUnit1051": 1
+      },
+      "changed_file_findings": [],
+      "gzip_bytes": 4741,
+      "gzip_sha256": "12fdaf8a30ba3f94d9824b19ef59cf8f7ecf71ad0794d4e267d184bb1c2202dc",
+      "roundtrip_bytes_equal": true,
+      "roundtrip_sha256_equal": true
+    },
+    "otv-windows.log": {
+      "log": "TestOutput/otv-midi-20261013/otv-windows.log.gz",
+      "qualified": true,
+      "raw_sha256": "fe35bdc052340c2080c2e7200794424f47734ff38bef1fbde033b6145c1e08e3",
+      "raw_bytes": 366408,
+      "warnings": 125,
+      "errors": 0,
+      "elapsed": "00:01:25.11",
+      "unique_diagnostic_codes": {
+        "NU1902": 4,
+        "NU1903": 6,
+        "S1450": 1,
+        "S3264": 1,
+        "S6640": 13,
+        "RCS1194": 2,
+        "S3973": 2,
+        "S3427": 2,
+        "S1244": 5,
+        "S3267": 10,
+        "S3358": 8,
+        "S1075": 3,
+        "S3217": 3,
+        "S1854": 6,
+        "S8949": 13,
+        "S108": 10,
+        "RCS1075": 2,
+        "S4581": 2,
+        "S8969": 2,
+        "S6618": 12,
+        "S3877": 1,
+        "S3963": 1,
+        "S6966": 3,
+        "S3236": 2
+      },
+      "changed_file_findings": [
+        "C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Playback\\WindowsFirstMediaInput.cs(156,13): warning S1854: Remove this useless assignment to local variable 'retained'. [C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]",
+        "C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Playback\\WindowsFirstMediaInput.cs(154,13): warning S1854: Remove this useless assignment to local variable 'retained'. [C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]",
+        "C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Playback\\WindowsFirstMediaInput.cs(214,13): warning S1854: Remove this useless assignment to local variable 'retained'. [C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]",
+        "C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Playback\\WindowsFirstMediaInput.cs(212,13): warning S1854: Remove this useless assignment to local variable 'retained'. [C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]"
+      ],
+      "gzip_bytes": 33439,
+      "gzip_sha256": "9e77a3b10c2efb264c9b48cd65ceff13d13be9c11737e323dbcecfbb0c1b3481",
+      "roundtrip_bytes_equal": true,
+      "roundtrip_sha256_equal": true
+    }
+  },
+  "tests": {
+    "shared": {
+      "artifact": "TestOutput/otv-midi-20261013/shared-qualified.ctrf.json",
+      "sha256": "9b82591947c8183801c209f4360923a9b82b167997a12e47860ccfa47795d104",
+      "bytes": 25669,
+      "summary": {
+        "tests": 44,
+        "passed": 44,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791885220047,
+        "stop": 1791885220319
+      },
+      "classes": {
+        "Slfx77.Multitool.Media.Tests.WaveQuantizationTests": 7,
+        "Slfx77.Multitool.Media.Tests.PcmDecodedMediaDecoderTests": 15,
+        "Slfx77.Multitool.Media.Tests.ReplayAudioSourceTests": 22
+      },
+      "failures": []
+    },
+    "application": {
+      "artifact": "TestOutput/otv-midi-20261013/otv-qualified.ctrf.json",
+      "sha256": "0b2b3e228cee729f2b742661994ed5dd0f829817c96a4f0f0615f7ee09e5db30",
+      "bytes": 8395,
+      "summary": {
+        "tests": 13,
+        "passed": 13,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791886028327,
+        "stop": 1791886029097
+      },
+      "classes": {
+        "OregonTrailViewer.Tests.Core.MidiPlaybackPreparationTests": 9,
+        "OregonTrailViewer.Tests.Core.MidiStreamingTests": 4
+      },
+      "failures": []
+    },
+    "new_shared_cases": 29,
+    "new_application_cases": 9,
+    "original_application_streaming_cases_unchanged": 4,
+    "history": {
+      "otv-focused-final.ctrf.json": {
+        "artifact": "TestOutput/otv-midi-20261013/otv-focused-final.ctrf.json",
+        "sha256": "593dd6bc4826aa3bdb2f265f34ee1626970e05637a7b53b5ee17726ca8b3291d",
+        "bytes": 8397,
+        "summary": {
+          "tests": 13,
+          "passed": 13,
+          "failed": 0,
+          "pending": 0,
+          "skipped": 0,
+          "other": 0,
+          "suites": 1,
+          "start": 1791885568478,
+          "stop": 1791885569200
+        },
+        "classes": {
+          "OregonTrailViewer.Tests.Core.MidiStreamingTests": 4,
+          "OregonTrailViewer.Tests.Core.MidiPlaybackPreparationTests": 9
+        },
+        "failures": []
+      },
+      "otv-focused.ctrf.json": {
+        "artifact": "TestOutput/otv-midi-20261013/otv-focused.ctrf.json",
+        "sha256": "a9e88bea5132019c3587686dcabd6dec75213d950a2a6567758d8c22fcbd0e40",
+        "bytes": 12611,
+        "summary": {
+          "tests": 13,
+          "passed": 11,
+          "failed": 2,
+          "pending": 0,
+          "skipped": 0,
+          "other": 0,
+          "suites": 1,
+          "start": 1791885447330,
+          "stop": 1791885448728
+        },
+        "classes": {
+          "OregonTrailViewer.Tests.Core.MidiStreamingTests": 4,
+          "OregonTrailViewer.Tests.Core.MidiPlaybackPreparationTests": 9
+        },
+        "failures": [
+          {
+            "name": "OregonTrailViewer.Tests.Core.MidiStreamingTests.WriteWave_CancellationStopsBeforeTheNextBlock",
+            "message": "Assert.Throws() Failure: Exception type was not an exact match\r\nExpected: typeof(System.OperationCanceledException)\r\nActual:   typeof(System.Threading.Tasks.TaskCanceledException)\r\n---- System.Threading.Tasks.TaskCanceledException : A task was canceled."
+          },
+          {
+            "name": "OregonTrailViewer.Tests.Core.MidiPlaybackPreparationTests.MalformedAdmittedContentReportsFailure(malformedBank: False)",
+            "message": "Assert.ThrowsAny() Failure: Exception type was not compatible\r\nExpected: typeof(System.IO.IOException)\r\nActual:   typeof(System.IO.InvalidDataException)\r\n---- System.IO.InvalidDataException : The chunk type must be 'MTrk', but was ''."
+          }
+        ]
+      },
+      "otv-qualified.ctrf.json": {
+        "artifact": "TestOutput/otv-midi-20261013/otv-qualified.ctrf.json",
+        "sha256": "0b2b3e228cee729f2b742661994ed5dd0f829817c96a4f0f0615f7ee09e5db30",
+        "bytes": 8395,
+        "summary": {
+          "tests": 13,
+          "passed": 13,
+          "failed": 0,
+          "pending": 0,
+          "skipped": 0,
+          "other": 0,
+          "suites": 1,
+          "start": 1791886028327,
+          "stop": 1791886029097
+        },
+        "classes": {
+          "OregonTrailViewer.Tests.Core.MidiPlaybackPreparationTests": 9,
+          "OregonTrailViewer.Tests.Core.MidiStreamingTests": 4
+        },
+        "failures": []
+      },
+      "shared-focused-final.ctrf.json": {
+        "artifact": "TestOutput/otv-midi-20261013/shared-focused-final.ctrf.json",
+        "sha256": "425441e53f4b7c91ddb4ab00debe3c90c8563b23666dac8f5404a03d9aa70aca",
+        "bytes": 25669,
+        "summary": {
+          "tests": 44,
+          "passed": 44,
+          "failed": 0,
+          "pending": 0,
+          "skipped": 0,
+          "other": 0,
+          "suites": 1,
+          "start": 1791884957188,
+          "stop": 1791884957436
+        },
+        "classes": {
+          "Slfx77.Multitool.Media.Tests.PcmDecodedMediaDecoderTests": 15,
+          "Slfx77.Multitool.Media.Tests.ReplayAudioSourceTests": 22,
+          "Slfx77.Multitool.Media.Tests.WaveQuantizationTests": 7
+        },
+        "failures": []
+      },
+      "shared-focused.ctrf.json": {
+        "artifact": "TestOutput/otv-midi-20261013/shared-focused.ctrf.json",
+        "sha256": "c9f1cbe38aa38d72ed22f1d339e02c19d48e16292233d53aa4abe1161dbe41fb",
+        "bytes": 31981,
+        "summary": {
+          "tests": 44,
+          "passed": 40,
+          "failed": 4,
+          "pending": 0,
+          "skipped": 0,
+          "other": 0,
+          "suites": 1,
+          "start": 1791884768814,
+          "stop": 1791884769213
+        },
+        "classes": {
+          "Slfx77.Multitool.Media.Tests.ReplayAudioSourceTests": 22,
+          "Slfx77.Multitool.Media.Tests.PcmDecodedMediaDecoderTests": 15,
+          "Slfx77.Multitool.Media.Tests.WaveQuantizationTests": 7
+        },
+        "failures": [
+          {
+            "name": "Slfx77.Multitool.Media.Tests.WaveQuantizationTests.KnownLengthForwardOnlyOutputBoundsEveryRead",
+            "message": "System.NotSupportedException : Specified method is not supported."
+          },
+          {
+            "name": "Slfx77.Multitool.Media.Tests.WaveQuantizationTests.CancellationDuringReadStopsBeforeNextBlock",
+            "message": "Assert.ThrowsAny() Failure: Exception type was not compatible\r\nExpected: typeof(System.OperationCanceledException)\r\nActual:   typeof(System.NotSupportedException)\r\n---- System.NotSupportedException : Specified method is not supported."
+          },
+          {
+            "name": "Slfx77.Multitool.Media.Tests.WaveQuantizationTests.KnownLengthPrematureEndRejectsTruncatedPayload",
+            "message": "Assert.Throws() Failure: Exception type was not an exact match\r\nExpected: typeof(System.IO.EndOfStreamException)\r\nActual:   typeof(System.NotSupportedException)\r\n---- System.NotSupportedException : Specified method is not supported."
+          },
+          {
+            "name": "Slfx77.Multitool.Media.Tests.WaveQuantizationTests.ExplicitTruncationRetainsHistoricalSamples(knownLength: True)",
+            "message": "System.NotSupportedException : Specified method is not supported."
+          }
+        ]
+      },
+      "shared-qualified.ctrf.json": {
+        "artifact": "TestOutput/otv-midi-20261013/shared-qualified.ctrf.json",
+        "sha256": "9b82591947c8183801c209f4360923a9b82b167997a12e47860ccfa47795d104",
+        "bytes": 25669,
+        "summary": {
+          "tests": 44,
+          "passed": 44,
+          "failed": 0,
+          "pending": 0,
+          "skipped": 0,
+          "other": 0,
+          "suites": 1,
+          "start": 1791885220047,
+          "stop": 1791885220319
+        },
+        "classes": {
+          "Slfx77.Multitool.Media.Tests.WaveQuantizationTests": 7,
+          "Slfx77.Multitool.Media.Tests.PcmDecodedMediaDecoderTests": 15,
+          "Slfx77.Multitool.Media.Tests.ReplayAudioSourceTests": 22
+        },
+        "failures": []
+      }
+    }
+  },
+  "payloads": {
+    "shared": {
+      "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll": {
+        "sha256": "955ba1f7bfa2d4bc5ba21b4077bb854a7069c83284cfe169124a6916cc92d45d",
+        "bytes": 2693632
+      },
+      "src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll": {
+        "sha256": "596c79ca986be4b48bc6f2f3f006fa053141074ae8d97d52b9d43c4dd576558d",
+        "bytes": 125952
+      },
+      "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll": {
+        "sha256": "71ef3904213f93e9ac725b61d984bf989da080c7d2184a789e0474c6c0d10959",
+        "bytes": 1554944
+      },
+      "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll": {
+        "sha256": "2a9b003d78220b4e9a4a4b54552475a53aa4dbe9cfb926c52b7a9b17bca09c5c",
+        "bytes": 3769856
+      },
+      "src/Slfx77.Multitool.WinUI/bin/x64/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll": {
+        "sha256": "0d88f977aef1552073a92b7d0e2231ea6ef388f51cf18747f998ca517bcdc74e",
+        "bytes": 1092096
+      }
+    },
+    "application": {
+      "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": {
+        "sha256": "d540e97b517a26384e8e72f26cfad556a5d49597596bf229ab98f05c8f73e710",
+        "bytes": 254976
+      },
+      "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": {
+        "sha256": "b49efc42bfbfecceaa45364b33aaebd4320b6fbafc58d2716e141e5fa1ee6ee0",
+        "bytes": 239104
+      },
+      "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": {
+        "sha256": "f935a0798ed888eaaf296cad05d4825a2a4d2374f78bb2c0aff89f58b2fb7105",
+        "bytes": 540672
+      },
+      "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/App/Pages/BatchConverterPage.xbf": {
+        "sha256": "c794a0e9b615052ab992018405e8e20dd90ac41e6d5c2ac82f929334d5452cee",
+        "bytes": 10603
+      },
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll": {
+        "sha256": "56009f3e6044ec14bd484eccd426c2c78f5b1fc9a0a0b1d87c8911ff689dd39f",
+        "bytes": 1554944
+      },
+      "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll": {
+        "sha256": "8c984009ce7a733170a5c29407281b4489fe084eaac7a4cca82af3e9e775b6bf",
+        "bytes": 1092608
+      }
+    }
+  },
+  "evidence": {
+    "candidate-source.json": {
+      "artifact": "TestOutput/otv-midi-20261013/candidate-source.json",
+      "sha256": "e82797881fc39e16e02c5c92e956ba02666884c64226bd3842fae5225a34ef14",
+      "bytes": 3074
+    },
+    "qualified-source.json": {
+      "artifact": "TestOutput/otv-midi-20261013/qualified-source.json",
+      "sha256": "00b14e1de0a1e48d56618c1fa545a7617f37018bf52f85fc40f9af5db0728950",
+      "bytes": 3281
+    }
+  },
+  "review": {
+    "winui": "Scoped post-build reviews of Shared CreateDecodedAsync and the OTV MIDI page/XAML integration found no actionable introduced findings. Existing Shared localization/native-pane ownership was retained. Native interaction acceptance is separate and remains queued.",
+    "initial_failures_and_fixes": [
+      "Initial Shared focused cohort: 40 passed, 4 failed. A forward-only test fixture inherited MemoryStream but overrode Length, breaking MemoryStream capacity growth. Replaced it with a Stream wrapper around independent MemoryStream storage; assertions unchanged. Qualified successor: 44 passed, 0 failed, 0 skipped.",
+      "Initial OTV cohort: 11 passed, 2 failed. The shared async writer surfaced TaskCanceledException through the synchronous converter; the wrapper now rethrows the historical OperationCanceledException with the caller token. Malformed MIDI test incorrectly expected IOException; it now asserts the original InvalidDataException while truncated bank asserts EndOfStreamException. Qualified successor: 13 passed, 0 failed, 0 skipped.",
+      "Scoped review repaired cached canceled MIDI admission so pending work drains and live siblings may retry; cancellation checks now separate hashing, DLS parsing and conversion.",
+      "New analyzer findings were resolved before qualified builds: WaveExporter S3236 parameter naming, ReplayAudioSource unnecessary null-forgiving operator, test constant/assertion/ValueTask-consumption findings, and MIDI test floating-point comparisons. Terminal qualified logs retain existing diagnostics."
+    ],
+    "diagnostics": "Qualified Shared portable reports 250 warnings/0 errors and no changed-file findings. Shared WinUI reports 537/0; four S1854 findings in WindowsFirstMediaInput are in unchanged ownership handoffs, not the new delegating entrypoint. OTV portable reports 6/0: five existing NU1902/NU1903 ImageSharp 3.1.12 audit findings and unchanged ScanThumbnailProducerTests xUnit1051. OTV Windows reports 125/0, including existing inherited Shared diagnostics, with no introduced actionable MIDI/page findings. This is not a zero-warning or repository-wide clean claim.",
+    "costs": "Rendering and WAVE output use blocks of at most 4096 frames and O(block frames * channels) scratch storage independent of duration. Replay seek time is O(target frames) synthesis, not indexed seeking, and only adopts a fresh cursor after reaching the requested position. Full waveform generation still scans its extent. Preview admission caps encoded MIDI at 16 MiB and banks at 512 MiB, but MeltySynth and DLS parsing allocate complete decoded structures; these are not total-memory bounds. Synchronous parsers are canceled around stage boundaries, not internally. The historical default-bank cache remains; identity hashes actual admitted bytes. Whole rendered audio is not retained by replay. Full per-callable complexity, native timing and total allocation coverage remain open."
+  },
+  "pending": [
+    "Native audible playback, pause/seek/scrub timing and waveform presentation acceptance",
+    "Keyboard/accessibility, live localization, theme/DPI and replacement/navigation checks",
+    "Raw text/hex paging, remaining executable-operation adoption and original embedded-resource buffering",
+    "Broader repository quality, licensing, platform and release/publish gates"
+  ],
+  "preserved": [
+    "Original MIDI/SF2/DLS interpretation and MeltySynth dependency version",
+    "Historical conversion quantization, no-tail duration, cancellation exception, stream ownership and output conventions",
+    "Four original MIDI streaming tests and existing staged-output cleanup",
+    "Inherited unrelated app/source/docs/license/script work and peer-owned repositories"
+  ],
+  "storage": {
+    "raw_log_bytes": 2891431,
+    "compressed_log_bytes": 232159,
+    "log_files": 8,
+    "policy": "Only these eight terminal logs in the exact otv-midi-20261013 batch were compressed. Decompressed bytes and SHA-256 matched originals before removing verified originals. CTRF and source-hash evidence retained; payloads hashed in place without copies or backups."
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "schema": "component-validation-v1",
+  "dateUtc": "2026-10-05 13:54:55 UTC",
+  "component": "Borrowed single-surface RGBA HALF DDS source view",
+  "headBefore": "932368e0c803e9ad9a593306ce93af62fc1eacef",
+  "peerCommit": "e9a03e80fc78b1845e551dc142506aab5a39558d",
+  "prospectiveTree": "ba259d3cd85aa9440156dd9366eb91e337b064aa",
+  "files": [
+    "docs/dds-rgba-half-surface.md",
+    "src/Slfx77.Multitool.Media/Images/DdsRgbaHalfStorage.cs",
+    "src/Slfx77.Multitool.Media/Images/DdsRgbaHalfSurface.cs",
+    "tests/Slfx77.Multitool.Media.Tests/Images/DdsRgbaHalfSurfaceTests.cs"
+  ],
+  "peerTreeDifferences": [
+    "INTER-SESSION.md",
+    "WORKING-STATE.md",
+    "docs/validation/half-encoder-integration-20261005.json"
+  ],
+  "checkpointSha256": "008a0b9696e8901689607d4a596bf04c037f1715327b0d2ba790c996bc0ccdbf",
+  "sourceSnapshotSha256": "e972ee7d6817b626fc71e9fe016cc3fb7a4d2ad645ea2956dc7590ab73bb694f",
+  "sourceFilesVerified": 2213,
+  "retainedPayloadsVerified": [
+    {
+      "assembly": "Slfx77.Multitool.Media.Tests",
+      "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\adopted-plan-20261005\\half-dds-retained-payloads\\Slfx77.Multitool.Media.Tests.dll",
+      "sha256": "541c594210c65b834f303b9745d9105d128735308c23c9253a3bef3880494112"
+    },
+    {
+      "assembly": "Slfx77.Multitool.Media",
+      "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\adopted-plan-20261005\\half-dds-retained-payloads\\Slfx77.Multitool.Media.dll",
+      "sha256": "95889beee6f42eb995a631a9cdf46a29875b6639843e7bc91f579a684ab7debe"
+    },
+    {
+      "assembly": "Slfx77.Multitool.Core",
+      "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\adopted-plan-20261005\\half-dds-retained-payloads\\Slfx77.Multitool.Core.dll",
+      "sha256": "34d3cfdb038c0997d2cc940d19554b542bb01fa34bc91a9ea8eff6833156d7f0"
+    },
+    {
+      "assembly": "Slfx77.Multitool.Media.Processing",
+      "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\adopted-plan-20261005\\half-dds-retained-payloads\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "2d15f01dc56d9fa5109f3256d0e67fa9940d163620fb5e41af8aa4f3c03ff474"
+    }
+  ],
+  "receiptHashesVerified": {
+    "half-dds-build-full-1/build-result.json": "f1242aae98a343f89137e486be862f20274c74f6d4fb417abda8ea866e6fccf1",
+    "half-dds-build-full-1/build.stdout.log": "7b8fe4d31d95e207fdb2f5cca4fe9598451581060e5ab2f142e9da4e4fd4f453",
+    "half-dds-focused-1/receipt.json": "67ddea95f71e602087441719c2a88bacc0583b4be9940e3016576b92966b5fc7",
+    "half-dds-focused-1/payloads.json": "eba605b56655aa1f801c94b6d2bfbae4cb3b271b04e1583c9cf6cfb9e14d5f2b",
+    "half-dds-neighbors-1/receipt.json": "c7a077e7203b0a28efd51c5b98905f4893a01c475287711c52cfbd6ad96121c8",
+    "half-dds-neighbors-2/receipt.json": "158764d677b7892c67cd380b03a0f6553f82e6a13fcc365c738121065847ec80",
+    "half-dds-retained-payloads/receipt.json": "8c26df068e5af817fdf89413840d45efa3d0b77b96dadf54701b0325ce455e12"
+  },
+  "tests": [
+    {
+      "name": "half-dds-focused-1",
+      "passed": 75,
+      "skipped": 0,
+      "junitSha256": "364968a3575f85b879f2350768217b659998f5945c8804907edda4e52471935b",
+      "classes": {
+        "Slfx77.Multitool.Media.Tests.Images.DdsRgbaHalfSurfaceTests": 75
+      },
+      "consumerFilesVerified": 27
+    },
+    {
+      "name": "half-dds-neighbors-2",
+      "passed": 170,
+      "skipped": 0,
+      "junitSha256": "d8d7fde09415599b8d6769628d3abe5c721298e94944d7b4730ab4af130ae95e",
+      "classes": {
+        "Slfx77.Multitool.Media.Tests.DdsRgba16DecodeTests": 19,
+        "Slfx77.Multitool.Media.Tests.Images.OpenExrHalfEncoderTests": 37,
+        "Slfx77.Multitool.Media.Tests.DdsImageDecoderTests": 86,
+        "Slfx77.Multitool.Media.Tests.DdsMipChainTests": 20,
+        "Slfx77.Multitool.Media.Tests.DdsRgba16AdmissionTests": 8
+      },
+      "consumerFilesVerified": 27
+    }
+  ],
+  "totalPassingCases": 245,
+  "classSetsDisjoint": true,
+  "warnings": 697,
+  "errors": 0,
+  "sourceCommitEolNormalizationVerified": true,
+  "currentProducerDrift": [],
+  "historicalMissingClassRun": {
+    "executedCases": 37,
+    "missingClasses": [
+      "Slfx77.Multitool.Media.Tests.Images.DdsImageDecoderTests",
+      "Slfx77.Multitool.Media.Tests.Images.DdsMipChainTests",
+      "Slfx77.Multitool.Media.Tests.Images.DdsRgba16AdmissionTests",
+      "Slfx77.Multitool.Media.Tests.Images.DdsRgba16DecodeTests"
+    ],
+    "includedInPassingTotal": false
+  },
+  "mergeCommit": "cd2718b906e1b6a01f59169a394f86931e0622d5",
+  "dirtyPathsPreserved": {
+    "INTER-SESSION.md": "5b2586e1922c01e2616af78f1c30c1b3f3e0172351b09c48a50ef59110365ff3",
+    "WORKING-STATE.md": "35bfe87a4fb4feaee452a984e826d53d05c37a1d5af8a6173d5ea098a281b1b4",
+    "docs/bethesda-session-handoff.md": "b8b1bbd948346bc12fedcf48495324e7b6d77e562be5044e1aa840c263fa5099",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt": null,
+    "src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2",
+    "src/Slfx77.Multitool.WinUI/packages.lock.json": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348",
+    "tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c"
+  },
+  "indexEmpty": true,
+  "verification": {
+    "freshFoundationBuildOrTests": false,
+    "method": "Final four-file comparison with the reviewed proposal; live committed-blob/EOL and 2,213-file source-manifest checks; build log/receipt/JUnit hashes; exact retained and current producer/consumer binaries. Merged runtime/test/build inputs equal the tested peer; only coordination/evidence documents differ.",
+    "receiptRoot": "C:/dev/Multitool/BethesdaMultitool/TestOutput/adopted-plan-20261005",
+    "warningNote": "697 is the retained aggregate baseline, not clean analyzer acceptance. The saved log has zero errors and no AD0001/AD0002 analyzer-exception codes.",
+    "testNote": "The earlier neighbor run executed only 37 encoder cases because four namespace filters were wrong. Its missing-class failure remains preserved and excluded; the corrected 170-case run supplies neighbor acceptance."
+  },
+  "consumerPinsMoved": false,
+  "limits": [
+    "This view borrows input ownership and preserves raw declarations and HALF words; adapters must retain the owner/lease and prove descriptor/provenance agreement.",
+    "Unsupported layouts are not fully decoded/validated, do not qualify as malformed solely by being unsupported, and are never silently flattened to one surface.",
+    "Actual BMT source-bound fallback generation/adoption, retail/material sampling and native rendering remain unverified by these managed checks.",
+    "The encoder's separate synthetic saved-file qualification does not automatically qualify a new source adapter or every layout.",
+    "Other numeric formats/layouts, complete T4/T5, R1/R2/reusable preparation and the full six-milestone program remain open."
+  ]
+}

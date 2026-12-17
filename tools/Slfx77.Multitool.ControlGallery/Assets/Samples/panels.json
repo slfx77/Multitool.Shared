@@ -1,0 +1,2096 @@
+{
+ "scripts/t2": [
+  {
+   "label": "PIER.TRG",
+   "columns": [
+    "#",
+    "Type",
+    "Summary"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "0",
+      "Start",
+      "Player start · Pier"
+     ],
+     "title": "Start",
+     "subtitle": "Neversoft · TRG sample · PIER.TRG",
+     "fields": [
+      [
+       "#",
+       "0"
+      ],
+      [
+       "Type",
+       "Start"
+      ],
+      [
+       "Summary",
+       "Player start · Pier"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "1",
+      "Restart",
+      "Halfpipe"
+     ],
+     "title": "Restart",
+     "subtitle": "Neversoft · TRG sample · PIER.TRG",
+     "fields": [
+      [
+       "#",
+       "1"
+      ],
+      [
+       "Type",
+       "Restart"
+      ],
+      [
+       "Summary",
+       "Halfpipe"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "2",
+      "Rail",
+      "Pier rail"
+     ],
+     "title": "Rail",
+     "subtitle": "Neversoft · TRG sample · PIER.TRG",
+     "fields": [
+      [
+       "#",
+       "2"
+      ],
+      [
+       "Type",
+       "Rail"
+      ],
+      [
+       "Summary",
+       "Pier rail"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "3",
+      "Trigger",
+      "Boathouse doors"
+     ],
+     "title": "Trigger",
+     "subtitle": "Neversoft · TRG sample · PIER.TRG",
+     "fields": [
+      [
+       "#",
+       "3"
+      ],
+      [
+       "Type",
+       "Trigger"
+      ],
+      [
+       "Summary",
+       "Boathouse doors"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "4",
+      "Path",
+      "Outside ramp"
+     ],
+     "title": "Path",
+     "subtitle": "Neversoft · TRG sample · PIER.TRG",
+     "fields": [
+      [
+       "#",
+       "4"
+      ],
+      [
+       "Type",
+       "Path"
+      ],
+      [
+       "Summary",
+       "Outside ramp"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "5",
+      "Restart",
+      "Landing stage"
+     ],
+     "title": "Restart",
+     "subtitle": "Neversoft · TRG sample · PIER.TRG",
+     "fields": [
+      [
+       "#",
+       "5"
+      ],
+      [
+       "Type",
+       "Restart"
+      ],
+      [
+       "Summary",
+       "Landing stage"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "6",
+      "End",
+      "End of node list"
+     ],
+     "title": "End",
+     "subtitle": "Neversoft · TRG sample · PIER.TRG",
+     "fields": [
+      [
+       "#",
+       "6"
+      ],
+      [
+       "Type",
+       "End"
+      ],
+      [
+       "Summary",
+       "End of node list"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Pier.qb",
+   "columns": [
+    "#",
+    "Type",
+    "Summary"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "0",
+      "Section",
+      "Level initialization"
+     ],
+     "title": "Section",
+     "subtitle": "Neversoft · QB sample · Pier.qb",
+     "fields": [
+      [
+       "#",
+       "0"
+      ],
+      [
+       "Type",
+       "Section"
+      ],
+      [
+       "Summary",
+       "Level initialization"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "1",
+      "Name",
+      "pier_start"
+     ],
+     "title": "Name",
+     "subtitle": "Neversoft · QB sample · Pier.qb",
+     "fields": [
+      [
+       "#",
+       "1"
+      ],
+      [
+       "Type",
+       "Name"
+      ],
+      [
+       "Summary",
+       "pier_start"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "2",
+      "Array",
+      "Restart points"
+     ],
+     "title": "Array",
+     "subtitle": "Neversoft · QB sample · Pier.qb",
+     "fields": [
+      [
+       "#",
+       "2"
+      ],
+      [
+       "Type",
+       "Array"
+      ],
+      [
+       "Summary",
+       "Restart points"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "3",
+      "Structure",
+      "Level properties"
+     ],
+     "title": "Structure",
+     "subtitle": "Neversoft · QB sample · Pier.qb",
+     "fields": [
+      [
+       "#",
+       "3"
+      ],
+      [
+       "Type",
+       "Structure"
+      ],
+      [
+       "Summary",
+       "Level properties"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "4",
+      "Script",
+      "Initialize environment"
+     ],
+     "title": "Script",
+     "subtitle": "Neversoft · QB sample · Pier.qb",
+     "fields": [
+      [
+       "#",
+       "4"
+      ],
+      [
+       "Type",
+       "Script"
+      ],
+      [
+       "Summary",
+       "Initialize environment"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "scripts/jimmy": [
+  {
+   "label": "Workshop",
+   "columns": [
+    "#",
+    "Type",
+    "Summary"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "0",
+      "Scene",
+      "Enter workshop"
+     ],
+     "title": "Scene",
+     "subtitle": "AWE · OMT sample · Workshop",
+     "fields": [
+      [
+       "#",
+       "0"
+      ],
+      [
+       "Type",
+       "Scene"
+      ],
+      [
+       "Summary",
+       "Enter workshop"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "1",
+      "Actor",
+      "Ada Reed"
+     ],
+     "title": "Actor",
+     "subtitle": "AWE · OMT sample · Workshop",
+     "fields": [
+      [
+       "#",
+       "1"
+      ],
+      [
+       "Type",
+       "Actor"
+      ],
+      [
+       "Summary",
+       "Ada Reed"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "2",
+      "Camera",
+      "Look toward console"
+     ],
+     "title": "Camera",
+     "subtitle": "AWE · OMT sample · Workshop",
+     "fields": [
+      [
+       "#",
+       "2"
+      ],
+      [
+       "Type",
+       "Camera"
+      ],
+      [
+       "Summary",
+       "Look toward console"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "3",
+      "Dialogue",
+      "Inspect the console"
+     ],
+     "title": "Dialogue",
+     "subtitle": "AWE · OMT sample · Workshop",
+     "fields": [
+      [
+       "#",
+       "3"
+      ],
+      [
+       "Type",
+       "Dialogue"
+      ],
+      [
+       "Summary",
+       "Inspect the console"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "4",
+      "Animation",
+      "Idle"
+     ],
+     "title": "Animation",
+     "subtitle": "AWE · OMT sample · Workshop",
+     "fields": [
+      [
+       "#",
+       "4"
+      ],
+      [
+       "Type",
+       "Animation"
+      ],
+      [
+       "Summary",
+       "Idle"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "5",
+      "Trigger",
+      "Go to exit"
+     ],
+     "title": "Trigger",
+     "subtitle": "AWE · OMT sample · Workshop",
+     "fields": [
+      [
+       "#",
+       "5"
+      ],
+      [
+       "Type",
+       "Trigger"
+      ],
+      [
+       "Summary",
+       "Go to exit"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "6",
+      "Diagnostic",
+      "Reference unavailable in sample"
+     ],
+     "title": "Diagnostic",
+     "subtitle": "AWE · OMT sample · Workshop",
+     "fields": [
+      [
+       "#",
+       "6"
+      ],
+      [
+       "Type",
+       "Diagnostic"
+      ],
+      [
+       "Summary",
+       "Reference unavailable in sample"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Signal room",
+   "columns": [
+    "#",
+    "Type",
+    "Summary"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "0",
+      "Scene",
+      "Opening view"
+     ],
+     "title": "Scene",
+     "subtitle": "AWE · OMT sample · Signal room",
+     "fields": [
+      [
+       "#",
+       "0"
+      ],
+      [
+       "Type",
+       "Scene"
+      ],
+      [
+       "Summary",
+       "Opening view"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "1",
+      "Animation",
+      "Idle"
+     ],
+     "title": "Animation",
+     "subtitle": "AWE · OMT sample · Signal room",
+     "fields": [
+      [
+       "#",
+       "1"
+      ],
+      [
+       "Type",
+       "Animation"
+      ],
+      [
+       "Summary",
+       "Idle"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "2",
+      "Audio",
+      "Ambient loop"
+     ],
+     "title": "Audio",
+     "subtitle": "AWE · OMT sample · Signal room",
+     "fields": [
+      [
+       "#",
+       "2"
+      ],
+      [
+       "Type",
+       "Audio"
+      ],
+      [
+       "Summary",
+       "Ambient loop"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "3",
+      "Transition",
+      "Next scene"
+     ],
+     "title": "Transition",
+     "subtitle": "AWE · OMT sample · Signal room",
+     "fields": [
+      [
+       "#",
+       "3"
+      ],
+      [
+       "Type",
+       "Transition"
+      ],
+      [
+       "Summary",
+       "Next scene"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "archive/nv": [
+  {
+   "label": "Fallout - Meshes.bsa",
+   "columns": [
+    "Name",
+    "Kind",
+    "Size",
+    "Folder"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "lantern01.nif",
+      "Mesh",
+      "78 KiB",
+      "Clutter"
+     ],
+     "title": "lantern01.nif",
+     "subtitle": "Bethesda · BSA sample · Fallout - Meshes.bsa",
+     "fields": [
+      [
+       "Name",
+       "lantern01.nif"
+      ],
+      [
+       "Kind",
+       "Mesh"
+      ],
+      [
+       "Size",
+       "78 KiB"
+      ],
+      [
+       "Folder",
+       "Clutter"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "compass02.nif",
+      "Mesh",
+      "28 KiB",
+      "Clutter"
+     ],
+     "title": "compass02.nif",
+     "subtitle": "Bethesda · BSA sample · Fallout - Meshes.bsa",
+     "fields": [
+      [
+       "Name",
+       "compass02.nif"
+      ],
+      [
+       "Kind",
+       "Mesh"
+      ],
+      [
+       "Size",
+       "28 KiB"
+      ],
+      [
+       "Folder",
+       "Clutter"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "ticketmachine.nif",
+      "Mesh",
+      "109 KiB",
+      "Clutter"
+     ],
+     "title": "ticketmachine.nif",
+     "subtitle": "Bethesda · BSA sample · Fallout - Meshes.bsa",
+     "fields": [
+      [
+       "Name",
+       "ticketmachine.nif"
+      ],
+      [
+       "Kind",
+       "Mesh"
+      ],
+      [
+       "Size",
+       "109 KiB"
+      ],
+      [
+       "Folder",
+       "Clutter"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Fallout - Textures.bsa",
+   "columns": [
+    "Name",
+    "Kind",
+    "Size",
+    "Folder"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "lighthouse_01_n.dds",
+      "Texture",
+      "85 KiB",
+      "Architecture"
+     ],
+     "title": "lighthouse_01_n.dds",
+     "subtitle": "Bethesda · BSA sample · Fallout - Textures.bsa",
+     "fields": [
+      [
+       "Name",
+       "lighthouse_01_n.dds"
+      ],
+      [
+       "Kind",
+       "Texture"
+      ],
+      [
+       "Size",
+       "85 KiB"
+      ],
+      [
+       "Folder",
+       "Architecture"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "harborsign-large01.dds",
+      "Texture",
+      "683 KiB",
+      "Signs"
+     ],
+     "title": "harborsign-large01.dds",
+     "subtitle": "Bethesda · BSA sample · Fallout - Textures.bsa",
+     "fields": [
+      [
+       "Name",
+       "harborsign-large01.dds"
+      ],
+      [
+       "Kind",
+       "Texture"
+      ],
+      [
+       "Size",
+       "683 KiB"
+      ],
+      [
+       "Folder",
+       "Signs"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "ferrytimetable.dds",
+      "Texture",
+      "171 KiB",
+      "Signs"
+     ],
+     "title": "ferrytimetable.dds",
+     "subtitle": "Bethesda · BSA sample · Fallout - Textures.bsa",
+     "fields": [
+      [
+       "Name",
+       "ferrytimetable.dds"
+      ],
+      [
+       "Kind",
+       "Texture"
+      ],
+      [
+       "Size",
+       "171 KiB"
+      ],
+      [
+       "Folder",
+       "Signs"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "archive/t2": [
+  {
+   "label": "Levels.wad",
+   "columns": [
+    "Name",
+    "Kind",
+    "Size",
+    "Folder"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "PIER.PSX",
+      "Level",
+      "1.6 MiB",
+      "Pier"
+     ],
+     "title": "PIER.PSX",
+     "subtitle": "Neversoft · WAD sample · Levels.wad",
+     "fields": [
+      [
+       "Name",
+       "PIER.PSX"
+      ],
+      [
+       "Kind",
+       "Level"
+      ],
+      [
+       "Size",
+       "1.6 MiB"
+      ],
+      [
+       "Folder",
+       "Pier"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "PIER.TRG",
+      "Script",
+      "23 KiB",
+      "Pier"
+     ],
+     "title": "PIER.TRG",
+     "subtitle": "Neversoft · WAD sample · Levels.wad",
+     "fields": [
+      [
+       "Name",
+       "PIER.TRG"
+      ],
+      [
+       "Kind",
+       "Script"
+      ],
+      [
+       "Size",
+       "23 KiB"
+      ],
+      [
+       "Folder",
+       "Pier"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "PIER.TEX",
+      "Texture",
+      "840 KiB",
+      "Pier"
+     ],
+     "title": "PIER.TEX",
+     "subtitle": "Neversoft · WAD sample · Levels.wad",
+     "fields": [
+      [
+       "Name",
+       "PIER.TEX"
+      ],
+      [
+       "Kind",
+       "Texture"
+      ],
+      [
+       "Size",
+       "840 KiB"
+      ],
+      [
+       "Folder",
+       "Pier"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "MILL.PSX",
+      "Level",
+      "1.8 MiB",
+      "Mill"
+     ],
+     "title": "MILL.PSX",
+     "subtitle": "Neversoft · WAD sample · Levels.wad",
+     "fields": [
+      [
+       "Name",
+       "MILL.PSX"
+      ],
+      [
+       "Kind",
+       "Level"
+      ],
+      [
+       "Size",
+       "1.8 MiB"
+      ],
+      [
+       "Folder",
+       "Mill"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Audio.wad",
+   "columns": [
+    "Name",
+    "Kind",
+    "Size",
+    "Folder"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "roll.vag",
+      "Audio",
+      "48 KiB",
+      "Skating"
+     ],
+     "title": "roll.vag",
+     "subtitle": "Neversoft · WAD sample · Audio.wad",
+     "fields": [
+      [
+       "Name",
+       "roll.vag"
+      ],
+      [
+       "Kind",
+       "Audio"
+      ],
+      [
+       "Size",
+       "48 KiB"
+      ],
+      [
+       "Folder",
+       "Skating"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "landing.vag",
+      "Audio",
+      "20 KiB",
+      "Skating"
+     ],
+     "title": "landing.vag",
+     "subtitle": "Neversoft · WAD sample · Audio.wad",
+     "fields": [
+      [
+       "Name",
+       "landing.vag"
+      ],
+      [
+       "Kind",
+       "Audio"
+      ],
+      [
+       "Size",
+       "20 KiB"
+      ],
+      [
+       "Folder",
+       "Skating"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "reports/ot": [
+  {
+   "label": "Original assets",
+   "columns": [
+    "File",
+    "Type",
+    "Source"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "trail_map.png",
+      "Map",
+      "OREGON32.DLL"
+     ],
+     "title": "trail_map.png",
+     "subtitle": "Oregon Trail · CSV sample · Original assets",
+     "fields": [
+      [
+       "File",
+       "trail_map.png"
+      ],
+      [
+       "Type",
+       "Map"
+      ],
+      [
+       "Source",
+       "OREGON32.DLL"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "travel_frame_0.png",
+      "Travel",
+      "OREGON32.DLL"
+     ],
+     "title": "travel_frame_0.png",
+     "subtitle": "Oregon Trail · CSV sample · Original assets",
+     "fields": [
+      [
+       "File",
+       "travel_frame_0.png"
+      ],
+      [
+       "Type",
+       "Travel"
+      ],
+      [
+       "Source",
+       "OREGON32.DLL"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "location_01.png",
+      "Landmark",
+      "OREGON32.DLL"
+     ],
+     "title": "location_01.png",
+     "subtitle": "Oregon Trail · CSV sample · Original assets",
+     "fields": [
+      [
+       "File",
+       "location_01.png"
+      ],
+      [
+       "Type",
+       "Landmark"
+      ],
+      [
+       "Source",
+       "OREGON32.DLL"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "guidebook_illustration_00.png",
+      "Guidebook",
+      "OREGON32.DLL"
+     ],
+     "title": "guidebook_illustration_00.png",
+     "subtitle": "Oregon Trail · CSV sample · Original assets",
+     "fields": [
+      [
+       "File",
+       "guidebook_illustration_00.png"
+      ],
+      [
+       "Type",
+       "Guidebook"
+      ],
+      [
+       "Source",
+       "OREGON32.DLL"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Resource summary",
+   "columns": [
+    "Category",
+    "Included",
+    "Group"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "Maps",
+      "1",
+      "Route"
+     ],
+     "title": "Maps",
+     "subtitle": "Oregon Trail · CSV sample · Resource summary",
+     "fields": [
+      [
+       "Category",
+       "Maps"
+      ],
+      [
+       "Included",
+       "1"
+      ],
+      [
+       "Group",
+       "Route"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Travel frames",
+      "5",
+      "Travel"
+     ],
+     "title": "Travel frames",
+     "subtitle": "Oregon Trail · CSV sample · Resource summary",
+     "fields": [
+      [
+       "Category",
+       "Travel frames"
+      ],
+      [
+       "Included",
+       "5"
+      ],
+      [
+       "Group",
+       "Travel"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Hunting grounds",
+      "10",
+      "Hunting"
+     ],
+     "title": "Hunting grounds",
+     "subtitle": "Oregon Trail · CSV sample · Resource summary",
+     "fields": [
+      [
+       "Category",
+       "Hunting grounds"
+      ],
+      [
+       "Included",
+       "10"
+      ],
+      [
+       "Group",
+       "Hunting"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Guidebook illustrations",
+      "9",
+      "Documents"
+     ],
+     "title": "Guidebook illustrations",
+     "subtitle": "Oregon Trail · CSV sample · Resource summary",
+     "fields": [
+      [
+       "Category",
+       "Guidebook illustrations"
+      ],
+      [
+       "Included",
+       "9"
+      ],
+      [
+       "Group",
+       "Documents"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "recovery/nv": [
+  {
+   "label": "Snapshot 01",
+   "columns": [
+    "Source offset",
+    "Kind",
+    "Size",
+    "State"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "0x00024000",
+      "DDS",
+      "48 KiB",
+      "Complete"
+     ],
+     "title": "0x00024000",
+     "subtitle": "Bethesda · dump sample · Snapshot 01",
+     "fields": [
+      [
+       "Source offset",
+       "0x00024000"
+      ],
+      [
+       "Kind",
+       "DDS"
+      ],
+      [
+       "Size",
+       "48 KiB"
+      ],
+      [
+       "State",
+       "Complete"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "0x0003A100",
+      "NIF",
+      "86 KiB",
+      "Partial"
+     ],
+     "title": "0x0003A100",
+     "subtitle": "Bethesda · dump sample · Snapshot 01",
+     "fields": [
+      [
+       "Source offset",
+       "0x0003A100"
+      ],
+      [
+       "Kind",
+       "NIF"
+      ],
+      [
+       "Size",
+       "86 KiB"
+      ],
+      [
+       "State",
+       "Partial"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "0x00061000",
+      "WAVE",
+      "12 KiB",
+      "Complete"
+     ],
+     "title": "0x00061000",
+     "subtitle": "Bethesda · dump sample · Snapshot 01",
+     "fields": [
+      [
+       "Source offset",
+       "0x00061000"
+      ],
+      [
+       "Kind",
+       "WAVE"
+      ],
+      [
+       "Size",
+       "12 KiB"
+      ],
+      [
+       "State",
+       "Complete"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Snapshot 02",
+   "columns": [
+    "Source offset",
+    "Kind",
+    "Size",
+    "State"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "0x00012000",
+      "DDS",
+      "56 KiB",
+      "Complete"
+     ],
+     "title": "0x00012000",
+     "subtitle": "Second sample · Snapshot 02",
+     "fields": [
+      [
+       "Source offset",
+       "0x00012000"
+      ],
+      [
+       "Kind",
+       "DDS"
+      ],
+      [
+       "Size",
+       "56 KiB"
+      ],
+      [
+       "State",
+       "Complete"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "0x00030140",
+      "Audio",
+      "9 KiB",
+      "Partial"
+     ],
+     "title": "0x00030140",
+     "subtitle": "Second sample · Snapshot 02",
+     "fields": [
+      [
+       "Source offset",
+       "0x00030140"
+      ],
+      [
+       "Kind",
+       "Audio"
+      ],
+      [
+       "Size",
+       "9 KiB"
+      ],
+      [
+       "State",
+       "Partial"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "recovery/jimmy": [
+  {
+   "label": "Snapshot 01",
+   "columns": [
+    "Source offset",
+    "Kind",
+    "Size",
+    "State"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "0x00024000",
+      "OMT",
+      "48 KiB",
+      "Complete"
+     ],
+     "title": "0x00024000",
+     "subtitle": "AWE · scan sample · Snapshot 01",
+     "fields": [
+      [
+       "Source offset",
+       "0x00024000"
+      ],
+      [
+       "Kind",
+       "OMT"
+      ],
+      [
+       "Size",
+       "48 KiB"
+      ],
+      [
+       "State",
+       "Complete"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "0x0003A100",
+      "Texture",
+      "86 KiB",
+      "Partial"
+     ],
+     "title": "0x0003A100",
+     "subtitle": "AWE · scan sample · Snapshot 01",
+     "fields": [
+      [
+       "Source offset",
+       "0x0003A100"
+      ],
+      [
+       "Kind",
+       "Texture"
+      ],
+      [
+       "Size",
+       "86 KiB"
+      ],
+      [
+       "State",
+       "Partial"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "0x00061000",
+      "Audio",
+      "12 KiB",
+      "Complete"
+     ],
+     "title": "0x00061000",
+     "subtitle": "AWE · scan sample · Snapshot 01",
+     "fields": [
+      [
+       "Source offset",
+       "0x00061000"
+      ],
+      [
+       "Kind",
+       "Audio"
+      ],
+      [
+       "Size",
+       "12 KiB"
+      ],
+      [
+       "State",
+       "Complete"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Snapshot 02",
+   "columns": [
+    "Source offset",
+    "Kind",
+    "Size",
+    "State"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "0x00012000",
+      "OMT",
+      "56 KiB",
+      "Complete"
+     ],
+     "title": "0x00012000",
+     "subtitle": "Second sample · Snapshot 02",
+     "fields": [
+      [
+       "Source offset",
+       "0x00012000"
+      ],
+      [
+       "Kind",
+       "OMT"
+      ],
+      [
+       "Size",
+       "56 KiB"
+      ],
+      [
+       "State",
+       "Complete"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "0x00030140",
+      "Audio",
+      "9 KiB",
+      "Partial"
+     ],
+     "title": "0x00030140",
+     "subtitle": "Second sample · Snapshot 02",
+     "fields": [
+      [
+       "Source offset",
+       "0x00030140"
+      ],
+      [
+       "Kind",
+       "Audio"
+      ],
+      [
+       "Size",
+       "9 KiB"
+      ],
+      [
+       "State",
+       "Partial"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "hash/t2": [
+  {
+   "label": "Unresolved",
+   "columns": [
+    "Hash",
+    "Candidate",
+    "Source"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "0x82E774BD",
+      "pier_start",
+      "Script"
+     ],
+     "title": "0x82E774BD",
+     "subtitle": "Neversoft · example candidates · Unresolved",
+     "fields": [
+      [
+       "Hash",
+       "0x82E774BD"
+      ],
+      [
+       "Candidate",
+       "pier_start"
+      ],
+      [
+       "Source",
+       "Script"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "0x76ADD81C",
+      "boathouse_door",
+      "Trigger"
+     ],
+     "title": "0x76ADD81C",
+     "subtitle": "Neversoft · example candidates · Unresolved",
+     "fields": [
+      [
+       "Hash",
+       "0x76ADD81C"
+      ],
+      [
+       "Candidate",
+       "boathouse_door"
+      ],
+      [
+       "Source",
+       "Trigger"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "0x793BB4C9",
+      "level_ambient",
+      "Audio"
+     ],
+     "title": "0x793BB4C9",
+     "subtitle": "Neversoft · example candidates · Unresolved",
+     "fields": [
+      [
+       "Hash",
+       "0x793BB4C9"
+      ],
+      [
+       "Candidate",
+       "level_ambient"
+      ],
+      [
+       "Source",
+       "Audio"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Reviewed",
+   "columns": [
+    "Hash",
+    "Candidate",
+    "Source"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "0x772E564B",
+      "level_name",
+      "Script"
+     ],
+     "title": "0x772E564B",
+     "subtitle": "Neversoft · example decisions · Reviewed",
+     "fields": [
+      [
+       "Hash",
+       "0x772E564B"
+      ],
+      [
+       "Candidate",
+       "level_name"
+      ],
+      [
+       "Source",
+       "Script"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "unused/nv": [
+  {
+   "label": "Voice · cut lines",
+   "columns": [
+    "File",
+    "Voice type",
+    "Line ID",
+    "Size"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "narrowcharthead_00c0184c_1.ogg",
+      "paintedchartpier",
+      "00C0184C",
+      "95 KB"
+     ],
+     "title": "narrowcharthead_00c0184c_1.ogg",
+     "subtitle": "FalloutNV.esm · Voice · cut lines",
+     "fields": [
+      [
+       "File",
+       "narrowcharthead_00c0184c_1.ogg"
+      ],
+      [
+       "Voice type",
+       "paintedchartpier"
+      ],
+      [
+       "Line ID",
+       "00C0184C"
+      ],
+      [
+       "Size",
+       "95 KB"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "rustedshutterreach_00c01853_1.ogg",
+      "paintedchartpier",
+      "00C01853",
+      "39 KB"
+     ],
+     "title": "rustedshutterreach_00c01853_1.ogg",
+     "subtitle": "FalloutNV.esm · Voice · cut lines",
+     "fields": [
+      [
+       "File",
+       "rustedshutterreach_00c01853_1.ogg"
+      ],
+      [
+       "Voice type",
+       "paintedchartpier"
+      ],
+      [
+       "Line ID",
+       "00C01853"
+      ],
+      [
+       "Size",
+       "39 KB"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "narrowcompasscove01_00c0185a_1.ogg",
+      "paintedchartpier",
+      "00C0185A",
+      "62 KB"
+     ],
+     "title": "narrowcompasscove01_00c0185a_1.ogg",
+     "subtitle": "FalloutNV.esm · Voice · cut lines",
+     "fields": [
+      [
+       "File",
+       "narrowcompasscove01_00c0185a_1.ogg"
+      ],
+      [
+       "Voice type",
+       "paintedchartpier"
+      ],
+      [
+       "Line ID",
+       "00C0185A"
+      ],
+      [
+       "Size",
+       "62 KB"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "narrowcompasscove01_00c0185a_2.ogg",
+      "paintedchartpier",
+      "00C0185A",
+      "44 KB"
+     ],
+     "title": "narrowcompasscove01_00c0185a_2.ogg",
+     "subtitle": "FalloutNV.esm · Voice · cut lines",
+     "fields": [
+      [
+       "File",
+       "narrowcompasscove01_00c0185a_2.ogg"
+      ],
+      [
+       "Voice type",
+       "paintedchartpier"
+      ],
+      [
+       "Line ID",
+       "00C0185A"
+      ],
+      [
+       "Size",
+       "44 KB"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "narrowcompasscove01_00c0185a_3.ogg",
+      "paintedchartpier",
+      "00C0185A",
+      "25 KB"
+     ],
+     "title": "narrowcompasscove01_00c0185a_3.ogg",
+     "subtitle": "FalloutNV.esm · Voice · cut lines",
+     "fields": [
+      [
+       "File",
+       "narrowcompasscove01_00c0185a_3.ogg"
+      ],
+      [
+       "Voice type",
+       "paintedchartpier"
+      ],
+      [
+       "Line ID",
+       "00C0185A"
+      ],
+      [
+       "Size",
+       "25 KB"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "woodensatchelcove_00c01861_1.ogg",
+      "paintedchartpier",
+      "00C01861",
+      "36 KB"
+     ],
+     "title": "woodensatchelcove_00c01861_1.ogg",
+     "subtitle": "FalloutNV.esm · Voice · cut lines",
+     "fields": [
+      [
+       "File",
+       "woodensatchelcove_00c01861_1.ogg"
+      ],
+      [
+       "Voice type",
+       "paintedchartpier"
+      ],
+      [
+       "Line ID",
+       "00C01861"
+      ],
+      [
+       "Size",
+       "36 KB"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "coppermalletmill_00c01868_1.ogg",
+      "paintedchartpier",
+      "00C01868",
+      "89 KB"
+     ],
+     "title": "coppermalletmill_00c01868_1.ogg",
+     "subtitle": "FalloutNV.esm · Voice · cut lines",
+     "fields": [
+      [
+       "File",
+       "coppermalletmill_00c01868_1.ogg"
+      ],
+      [
+       "Voice type",
+       "paintedchartpier"
+      ],
+      [
+       "Line ID",
+       "00C01868"
+      ],
+      [
+       "Size",
+       "89 KB"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "birchkettleridge01_00c0186f_1.ogg",
+      "paintedchartpier",
+      "00C0186F",
+      "28 KB"
+     ],
+     "title": "birchkettleridge01_00c0186f_1.ogg",
+     "subtitle": "FalloutNV.esm · Voice · cut lines",
+     "fields": [
+      [
+       "File",
+       "birchkettleridge01_00c0186f_1.ogg"
+      ],
+      [
+       "Voice type",
+       "paintedchartpier"
+      ],
+      [
+       "Line ID",
+       "00C0186F"
+      ],
+      [
+       "Size",
+       "28 KB"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "woodenshutterweir_00c01876_1.ogg",
+      "northernlampcove",
+      "00C01876",
+      "21 KB"
+     ],
+     "title": "woodenshutterweir_00c01876_1.ogg",
+     "subtitle": "FalloutNV.esm · Voice · cut lines",
+     "fields": [
+      [
+       "File",
+       "woodenshutterweir_00c01876_1.ogg"
+      ],
+      [
+       "Voice type",
+       "northernlampcove"
+      ],
+      [
+       "Line ID",
+       "00C01876"
+      ],
+      [
+       "Size",
+       "21 KB"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "woodensatchelcove_00c0187d_1.ogg",
+      "quietbracketlanding",
+      "00C0187D",
+      "10 KB"
+     ],
+     "title": "woodensatchelcove_00c0187d_1.ogg",
+     "subtitle": "FalloutNV.esm · Voice · cut lines",
+     "fields": [
+      [
+       "File",
+       "woodensatchelcove_00c0187d_1.ogg"
+      ],
+      [
+       "Voice type",
+       "quietbracketlanding"
+      ],
+      [
+       "Line ID",
+       "00C0187D"
+      ],
+      [
+       "Size",
+       "10 KB"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "woodensatchelcove_00c01884_1.ogg",
+      "quietbracketlanding",
+      "00C01884",
+      "18 KB"
+     ],
+     "title": "woodensatchelcove_00c01884_1.ogg",
+     "subtitle": "FalloutNV.esm · Voice · cut lines",
+     "fields": [
+      [
+       "File",
+       "woodensatchelcove_00c01884_1.ogg"
+      ],
+      [
+       "Voice type",
+       "quietbracketlanding"
+      ],
+      [
+       "Line ID",
+       "00C01884"
+      ],
+      [
+       "Size",
+       "18 KB"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "woodensatchelcove_00c0188b_1.ogg",
+      "quietbracketlanding",
+      "00C0188B",
+      "23 KB"
+     ],
+     "title": "woodensatchelcove_00c0188b_1.ogg",
+     "subtitle": "FalloutNV.esm · Voice · cut lines",
+     "fields": [
+      [
+       "File",
+       "woodensatchelcove_00c0188b_1.ogg"
+      ],
+      [
+       "Voice type",
+       "quietbracketlanding"
+      ],
+      [
+       "Line ID",
+       "00C0188B"
+      ],
+      [
+       "Size",
+       "23 KB"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "granitetillerorchard_00c01892_1.ogg",
+      "quietbrackethead",
+      "00C01892",
+      "10 KB"
+     ],
+     "title": "granitetillerorchard_00c01892_1.ogg",
+     "subtitle": "FalloutNV.esm · Voice · cut lines",
+     "fields": [
+      [
+       "File",
+       "granitetillerorchard_00c01892_1.ogg"
+      ],
+      [
+       "Voice type",
+       "quietbrackethead"
+      ],
+      [
+       "Line ID",
+       "00C01892"
+      ],
+      [
+       "Size",
+       "10 KB"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "granitetillerorchard_00c01899_1.ogg",
+      "quietbrackethead",
+      "00C01899",
+      "22 KB"
+     ],
+     "title": "granitetillerorchard_00c01899_1.ogg",
+     "subtitle": "FalloutNV.esm · Voice · cut lines",
+     "fields": [
+      [
+       "File",
+       "granitetillerorchard_00c01899_1.ogg"
+      ],
+      [
+       "Voice type",
+       "quietbrackethead"
+      ],
+      [
+       "Line ID",
+       "00C01899"
+      ],
+      [
+       "Size",
+       "22 KB"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "granitetillerorchard_00c018a0_1.ogg",
+      "quietbrackethead",
+      "00C018A0",
+      "24 KB"
+     ],
+     "title": "granitetillerorchard_00c018a0_1.ogg",
+     "subtitle": "FalloutNV.esm · Voice · cut lines",
+     "fields": [
+      [
+       "File",
+       "granitetillerorchard_00c018a0_1.ogg"
+      ],
+      [
+       "Voice type",
+       "quietbrackethead"
+      ],
+      [
+       "Line ID",
+       "00C018A0"
+      ],
+      [
+       "Size",
+       "24 KB"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "granitetillerorchard_00c018a7_1.ogg",
+      "quietbrackethead",
+      "00C018A7",
+      "31 KB"
+     ],
+     "title": "granitetillerorchard_00c018a7_1.ogg",
+     "subtitle": "FalloutNV.esm · Voice · cut lines",
+     "fields": [
+      [
+       "File",
+       "granitetillerorchard_00c018a7_1.ogg"
+      ],
+      [
+       "Voice type",
+       "quietbrackethead"
+      ],
+      [
+       "Line ID",
+       "00C018A7"
+      ],
+      [
+       "Size",
+       "31 KB"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "woodensatchelcove_00c018ae_1.ogg",
+      "polishedpulleyweir01",
+      "00C018AE",
+      "39 KB"
+     ],
+     "title": "woodensatchelcove_00c018ae_1.ogg",
+     "subtitle": "FalloutNV.esm · Voice · cut lines",
+     "fields": [
+      [
+       "File",
+       "woodensatchelcove_00c018ae_1.ogg"
+      ],
+      [
+       "Voice type",
+       "polishedpulleyweir01"
+      ],
+      [
+       "Line ID",
+       "00C018AE"
+      ],
+      [
+       "Size",
+       "39 KB"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

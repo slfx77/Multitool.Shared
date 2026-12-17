@@ -1,0 +1,2173 @@
+{
+  "component": "Archive, texture and bitmap executable registry adoption and retained bitmap cleanup",
+  "date": "2026-10-11",
+  "requirements": [
+    "M3 executable operations and owned input retirement",
+    "M2 actual consumer builds",
+    "M6 scoped callable and WinUI review"
+  ],
+  "source": {
+    "commit": "f008e41facbb6ded41dfd99f999270624a87f92e",
+    "buildBaseCommit": "89dc6a3efebd5638b08b651451f63cd998789d3e",
+    "sharedPin": "d9f9aec5b95a963504adb1a23f8ea981fdb08e57",
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Archives/ArchiveExtractionOperations.cs",
+        "sha256": "562d3795dbfabbe3c3fbdbf64d20fc09b6859746bc62faa559a907997e8cbf9e"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Archives/ArchiveFormatExtractionOperation.cs",
+        "sha256": "0a665f108717f4411a25590058c74d56f294c837ff51e3d00dbbeeb8bf85db81"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Texture/TextureExtractionOperations.cs",
+        "sha256": "c3ee83032e9726342efa081d7b59f175edf659326e34c33d60c5b604e9b3d301"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Texture/TextureFormatExtractionOperation.cs",
+        "sha256": "8b14611ba1397e75a1ae3b891d53cdbac6853905d2e78c915e7c6417d302580c"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapConversionOperations.cs",
+        "sha256": "2fe6f2d09b48389e01e8d03c98aec3944bd8f3ce837b5dfdc7dbe89433b2b7aa"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapConversionFailurePolicy.cs",
+        "sha256": "d55e4d71014f27fe95b553e6d76b34ead875efab55bdcce9817b2be65c893231"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapConversion.cs",
+        "sha256": "fa5ad99eb12359225717d000c437a50ab6146f39da7512dc0da48e103dd38390"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapConversionRequest.cs",
+        "sha256": "d785a5c34a3d4bbe127b9a2e92c585eaaa7eaf57c00a2358d476e8e8604095b2"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapConversionOutcome.cs",
+        "sha256": "13cad638b555110708dd5fff12cb6ced85606c9d6d1dd068df4601629716cbb4"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapConversionOperation.cs",
+        "sha256": "27fe24cbd484524a6b2251cafea8ad4f001d5e14f9a26c21f76a57ae02c8e70f"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/ApplicationOperations.cs",
+        "sha256": "ebda969055eead67674c9325fe2e8c9b72064822058b7ba9b012f9b9c7871d8f"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/ArchiveCommand.cs",
+        "sha256": "0ce403faf871723dc76e4687fef926b40aa2f9f99bcec397fa5233b3e59017a8"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/PsxCommand.cs",
+        "sha256": "55b99c9f7720e89ab11aaf57a6a44f675a056333b37651952281498e1ad2e806"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/NgcTexCommand.cs",
+        "sha256": "221f08038988d2d2a87fc849aa44c1a2fc64d253f95ce3338559814e2fd6cd28"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/RleCommand.cs",
+        "sha256": "c59c93e71e5580a504bc90ae428de13a3b56fa0a62e1b963608e2b406beacf6a"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs",
+        "sha256": "e19d99638387ae0ffffe682f6d11459038849e9968fdab4400b260509c4c4e23"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/TextureTabTextureOperations.cs",
+        "sha256": "13c55e5ec94afd2113a6892672b0bbbd21a5e412cb8df3d3d78054b456979a6e"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTabConversionOperation.cs",
+        "sha256": "9052dae47f0352272b95cf5b02e28ef2195316bf1fb58eb22250e7036f944264"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs",
+        "sha256": "d68fa10e87b0804672192fd6a264a2d12f76153124a20fb7ff38fc700a82329d"
+      },
+      {
+        "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+        "sha256": "3acb066264c7b3ebd623c3495dc31a0f5c15df0234c7301f1befa5d806c5cc10"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/ArchiveExtractionOperationTests.cs",
+        "sha256": "1d7604652567417de46b1486cc2852d6c7e1bd8a70654a802863a3e262122998"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Texture/TextureExtractionOperationTests.cs",
+        "sha256": "a060c5c13a5e92244d62fc63ff7fb2ce7883e0314d637626f2ebe213c2f7ad82"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Rle/BitmapConversionOperationTests.cs",
+        "sha256": "2a39474641b2fdfade7044a3a5ac5d090ee2c254698e755d34e55c5dec139a42"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Rle/BitmapConversionTests.cs",
+        "sha256": "5bc4c4aea0c0d3e252a4d8f1b0e91d9ba7a731f1f02d23d2853c3a13b1ec18ca"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/RleCommandTests.cs",
+        "sha256": "931e45a2f7f06d906a1bf0a81d107297bebbdfcd144c4ab27a627c0bd5ff3edb"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/CapabilitiesCommandTests.cs",
+        "sha256": "7a7887d8ccad559d9d5326b746e27d4130340a8df16359d1a6e00913a9d714b5"
+      }
+    ],
+    "locks": [
+      {
+        "path": "src/NeversoftMultitool/packages.lock.json",
+        "sha256": "09af5773a40f3173114ccaaef756132bbaf5368c8b8269ddae0cf5b240725fa0"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/packages.lock.json",
+        "sha256": "109848538cca160e4c6b43366404120f31c00c22b2263820f065ce9e6a193ebc"
+      },
+      {
+        "path": "tools/research/gbc/windows-level-route-oracle/packages.lock.json",
+        "sha256": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a"
+      },
+      {
+        "path": "tools/validation/video-browser-retirement-probe/packages.lock.json",
+        "sha256": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+      }
+    ],
+    "consumerArtifacts": [
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33589248,
+        "sha256": "783b5d4d8aa3114ae080a4319582f75bd16e67e9bbbce33d71583a96f5490342"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "bytes": 32160256,
+        "sha256": "95acc1c1bb17eb652f6c6cf43f814c1c42553c0f231f96d971e93b9d89b760e2"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "bytes": 10750976,
+        "sha256": "c7c87a56c5460c53d3bda992c4197186e513267a4e3db0b0971c99ced309ab11"
+      }
+    ],
+    "binding": "Frozen runtime inputs and corrected test inputs match their validated builds and committed blobs; exact unchanged clean Shared pin. No clean-checkout, publish or native interaction claim."
+  },
+  "implementation": "Seventeen archive, fifteen texture and one bitmap operation compose through existing Shared capability execution. Actual GUI/CLI callers delegate to existing handlers; conditional PAK/Disc/NextGen paths retain legacy dispatch. Bitmap returns scalar dimensions and retained cleanup owners; request-local cancellation observation survives Shared cooperative cancellation. Failed inner inputs retire before original source lease after complete worker/presentation drain, with explicit retry. GUI expected failures remain recoverable and CLI original exceptions propagate.",
+  "initialFindingCorrected": "Initial Full build S6966 on the new ZIP fixture Open call repaired with OpenAsync and the test token; tests-only Full rebuild qualifies final test source. Initial Windows S1854 dead lease assignment removed; Windows-only Full rebuild qualifies final native source. Portable runtime is unchanged.",
+  "compatibility": "Existing names, options, naming plans, counts, output pixels, progress, token boundaries, companions and archive borrowing remain. CLI bitmap verbose dimensions/autodetection/mip counts and fail-stop errors stay. All21 preceding capability descriptors/schema/help are unchanged;33 additive entries report54 total. Companion metadata is invariant requirements, not universal codec or current availability.",
+  "builds": {
+    "portable": {
+      "exitCode": 0,
+      "seconds": 247.94053600000916,
+      "warnings": 928,
+      "errors": 0,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Texture\\TextureExtractionOperationTests.cs(60,43): warning S6966: Await OpenAsync instead. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+      ],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "d9cfe7f2b00f449e205efc39e7ee0cb9bf6215c10241365d127126e696b862ca"
+    },
+    "tests-final": {
+      "exitCode": 0,
+      "seconds": 123.71795369999018,
+      "warnings": 620,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "9c456f08955fcaf7a03545f6fb45ce833d3995e03a63f87a0d9dcd79c3499c5b"
+    },
+    "windows": {
+      "exitCode": 0,
+      "seconds": 209.62087290000636,
+      "warnings": 333,
+      "errors": 0,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\BitmapConverterTab.xaml.cs(756,17): warning S1854: Remove this useless assignment to local variable 'lease'. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+      ],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "9bdc6b06912e6dcc5e72e007a609145982bb5a62826698b46690cdd202a5cece"
+    },
+    "windows-final": {
+      "exitCode": 0,
+      "seconds": 209.86322220001603,
+      "warnings": 332,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "5a0b21491ee7df34e417a6a46bac28376f4b76aeba8bc257e1105b9ecff5bdee"
+    }
+  },
+  "testRun": {
+    "receipt": {
+      "exitCode": 0,
+      "seconds": 8.31403930002125,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "36a50eecbb11f84aaf705be56771b74f9b87c03c9342ac258a69f0a43feb73f3"
+    },
+    "summary": {
+      "tests": 110,
+      "passed": 109,
+      "failed": 0,
+      "pending": 1,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791766577992,
+      "stop": 1791766581308
+    },
+    "newCases": 21,
+    "introducedCases": [
+      "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests.ConditionalPakRetainsLegacyMissingInputFailure",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests.RegisteredZipPreservesRetainedLeasePayloadsAndProgress",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests.RegisteredWadDeclaresAndRequiresItsHedCompanion",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests.RegisteredZipRejectsForeignFormatBeforeAccess(canceled: False)",
+      "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests.RegisteredZipRejectsForeignFormatBeforeAccess(canceled: True)",
+      "NeversoftMultitool.Tests.Core.Formats.Texture.TextureExtractionOperationTests.RegisteredImagePreservesOccurrencePixelsAndBorrowedOwner(createSubdirectories: True)",
+      "NeversoftMultitool.Tests.Core.Formats.Texture.TextureExtractionOperationTests.RegisteredPsxPreservesFileStreamAndDdsOptions",
+      "NeversoftMultitool.Tests.Core.Formats.Texture.TextureExtractionOperationTests.ConditionalNextGenRetainsLegacyMissingInputFailure",
+      "NeversoftMultitool.Tests.Core.Formats.Texture.TextureExtractionOperationTests.RegisteredImageRejectsForeignFormatBeforeSourceAccess(canceled: True)",
+      "NeversoftMultitool.Tests.Core.Formats.Texture.TextureExtractionOperationTests.RegisteredImageRejectsForeignFormatBeforeSourceAccess(canceled: False)",
+      "NeversoftMultitool.Tests.Core.Formats.Texture.TextureExtractionOperationTests.RegisteredImagePreservesOccurrencePixelsAndBorrowedOwner(createSubdirectories: False)",
+      "NeversoftMultitool.Tests.Core.Formats.Rle.BitmapConversionOperationTests.Registry_ExplicitFailurePolicyPreservesOriginalIoException",
+      "NeversoftMultitool.Tests.Core.Formats.Rle.BitmapConversionOperationTests.Registry_ConvertsOriginalSourceAndReportsScalarDimensions",
+      "NeversoftMultitool.Tests.Core.Formats.Rle.BitmapConversionOperationTests.OwningJob_CancellationCapturesMarkedInputBeforeItsExceptionIsConsumed",
+      "NeversoftMultitool.Tests.Core.Formats.Rle.BitmapConversionOperationTests.Registry_MarkedCancellationKeepsOriginalExceptionAndRetirement",
+      "NeversoftMultitool.Tests.Core.Formats.Rle.BitmapConversionOperationTests.Registry_RecoveredFailureRetainsOrderedRetryBeforeSourceRelease",
+      "NeversoftMultitool.Tests.Core.Formats.Rle.BitmapConversionTests.PreserveCancellation_KeepsOriginalMarkersAndCachedSnapshotOwner(matchingToken: True)",
+      "NeversoftMultitool.Tests.Core.Formats.Rle.BitmapConversionTests.PreserveCancellation_KeepsOriginalMarkersAndCachedSnapshotOwner(matchingToken: False)",
+      "NeversoftMultitool.Tests.CLI.RleCommandTests.ExecuteWithInputRetirement_PreservesPrimaryFailureAndRetryableOwner(cleanupFailures: 0)",
+      "NeversoftMultitool.Tests.CLI.RleCommandTests.Execute_RegisteredBitmapKeepsVerboseDimensionsAndOutput",
+      "NeversoftMultitool.Tests.CLI.RleCommandTests.ExecuteWithInputRetirement_PreservesPrimaryFailureAndRetryableOwner(cleanupFailures: 1)"
+    ],
+    "corpusSpot": {
+      "receipt": {
+        "exitCode": 0,
+        "seconds": 5.726708000001963,
+        "warnings": null,
+        "errors": null,
+        "scopedDiagnostics": [],
+        "inputsUnchanged": true,
+        "locksUnchanged": true,
+        "preservation": {
+          "sharedHead": true,
+          "nmtHead": true,
+          "sharedIndex": true,
+          "nmtIndex": true,
+          "sharedReadme": true,
+          "nmtReadme": true,
+          "peerSuffix": true,
+          "pin": true,
+          "cleanSubmodule": true
+        },
+        "logSha256": "c8840f4d78c061bc7302a352e418f75f5b8bfc3823439f91b72c7351f38bbc92"
+      },
+      "summary": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791766826112,
+        "stop": 1791766828218
+      },
+      "test": {
+        "name": "NeversoftMultitool.Tests.CLI.RleCommandTests.Execute_InPlaceMipTiff_DoesNotOverwriteAuthoredMipNamedPng",
+        "status": "passed",
+        "duration": 1918,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\CLI\\RleCommandTests.cs",
+        "line": 203,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3d95873e03cdd18d02ae41525f762750ab31c4975c126a4dded1f81ba92e7f0c",
+          "NeversoftMultitool.Tests.CLI.RleCommandTests",
+          "Execute_InPlaceMipTiff_DoesNotOverwriteAuthoredMipNamedPng"
+        ],
+        "start": 1791766826262,
+        "stop": 1791766828197,
+        "extra": {
+          "id": "d4adb09a30b0496e1cb65c3a06d870aab88528a0abc328cef15cced5b6834144",
+          "collection": "3d95873e03cdd18d02ae41525f762750ab31c4975c126a4dded1f81ba92e7f0c",
+          "type": "NeversoftMultitool.Tests.CLI.RleCommandTests",
+          "method": "Execute_InPlaceMipTiff_DoesNotOverwriteAuthoredMipNamedPng"
+        }
+      }
+    },
+    "completedUniqueCases": 110,
+    "scope": "Affected archive/texture/bitmap operations, original format and CLI regressions, retirement/cancellation and capability report."
+  },
+  "cliSmoke": {
+    "cases": [
+      {
+        "platform": "portable",
+        "artifact": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "artifactSha256": "95acc1c1bb17eb652f6c6cf43f814c1c42553c0f231f96d971e93b9d89b760e2",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 8772,
+            "stdoutSha256": "6e62465d34f883c7545e74044a98971e29403502b9eaa090d7a4e15259dabbc7",
+            "stderrBytes": 0,
+            "report": {
+              "schemaVersion": 1,
+              "operations": [
+                {
+                  "id": "archive.extract.bon",
+                  "displayNameKey": "Archive.Extract.Bon",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.compressed-pre",
+                  "displayNameKey": "Archive.Extract.CompressedPre",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.cut",
+                  "displayNameKey": "Archive.Extract.Cut",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.ddx",
+                  "displayNameKey": "Archive.Extract.Ddx",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.dtrz",
+                  "displayNameKey": "Archive.Extract.Dtrz",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.gba",
+                  "displayNameKey": "Archive.Extract.Gba",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.gob",
+                  "displayNameKey": "Archive.Extract.Gob",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "gfc-companion"
+                  ]
+                },
+                {
+                  "id": "archive.extract.j2me-resource",
+                  "displayNameKey": "Archive.Extract.J2meResource",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.jamdat",
+                  "displayNameKey": "Archive.Extract.Jamdat",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.jar",
+                  "displayNameKey": "Archive.Extract.Jar",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.n64",
+                  "displayNameKey": "Archive.Extract.N64",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.nds",
+                  "displayNameKey": "Archive.Extract.Nds",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.pkr",
+                  "displayNameKey": "Archive.Extract.Pkr",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.pre",
+                  "displayNameKey": "Archive.Extract.Pre",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.wad",
+                  "displayNameKey": "Archive.Extract.Wad",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "hed-companion"
+                  ]
+                },
+                {
+                  "id": "archive.extract.zip",
+                  "displayNameKey": "Archive.Extract.Zip",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.zodiac",
+                  "displayNameKey": "Archive.Extract.Zodiac",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.adx",
+                  "displayNameKey": "Audio.Convert.ADX",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.dsp",
+                  "displayNameKey": "Audio.Convert.DSP",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.hwas",
+                  "displayNameKey": "Audio.Convert.HWAS",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.kat",
+                  "displayNameKey": "Audio.Convert.KAT",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.kvag",
+                  "displayNameKey": "Audio.Convert.KVAG",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.ota",
+                  "displayNameKey": "Audio.Convert.OTA",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.pcm",
+                  "displayNameKey": "Audio.Convert.PCM",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.pss",
+                  "displayNameKey": "Audio.Convert.PSS",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.seq",
+                  "displayNameKey": "Audio.Convert.SEQ",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "vab-companion"
+                  ]
+                },
+                {
+                  "id": "audio.convert.smaf",
+                  "displayNameKey": "Audio.Convert.SMAF",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.snd",
+                  "displayNameKey": "Audio.Convert.SND",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.strm",
+                  "displayNameKey": "Audio.Convert.STRM",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.swav",
+                  "displayNameKey": "Audio.Convert.SWAV",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.vab",
+                  "displayNameKey": "Audio.Convert.VAB",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.vag",
+                  "displayNameKey": "Audio.Convert.VAG",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.xa",
+                  "displayNameKey": "Audio.Convert.XA",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.zodiac-sfx",
+                  "displayNameKey": "Audio.Convert.ZodiacSfx",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.copy.wav",
+                  "displayNameKey": "Audio.Copy.WAV",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "bitmap.convert",
+                  "displayNameKey": "Bitmap.Convert",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "script.export",
+                  "displayNameKey": "Script.Export",
+                  "mediaKinds": [
+                    "script"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "script.export.batch",
+                  "displayNameKey": "Script.ExportBatch",
+                  "mediaKinds": [
+                    "script"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.fnt",
+                  "displayNameKey": "Texture.Extract.Fnt",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.gba-image",
+                  "displayNameKey": "Texture.Extract.GbaImage",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.gbc-images",
+                  "displayNameKey": "Texture.Extract.GbcImages",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.infospace-images",
+                  "displayNameKey": "Texture.Extract.InfospaceImages",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.n64-tex",
+                  "displayNameKey": "Texture.Extract.N64Tex",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.nds-texture-bank",
+                  "displayNameKey": "Texture.Extract.NdsTextureBank",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "nds-texture-companions"
+                  ]
+                },
+                {
+                  "id": "texture.extract.ngc-tex",
+                  "displayNameKey": "Texture.Extract.NgcTex",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.ps2-tex",
+                  "displayNameKey": "Texture.Extract.Ps2Tex",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.ps3-img",
+                  "displayNameKey": "Texture.Extract.Ps3Img",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "ps3-vram-companion"
+                  ]
+                },
+                {
+                  "id": "texture.extract.psx",
+                  "displayNameKey": "Texture.Extract.Psx",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.pvr",
+                  "displayNameKey": "Texture.Extract.Pvr",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.standard-image",
+                  "displayNameKey": "Texture.Extract.StandardImage",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.thps4-pc-dat-img",
+                  "displayNameKey": "Texture.Extract.Thps4PcDatImg",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.xbx-img",
+                  "displayNameKey": "Texture.Extract.XbxImg",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.xbx-tex",
+                  "displayNameKey": "Texture.Extract.XbxTex",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "video.convert.batch",
+                  "displayNameKey": "Video.Convert",
+                  "mediaKinds": [
+                    "video"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "ffmpeg"
+                  ]
+                }
+              ]
+            },
+            "original21Preserved": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          }
+        ]
+      },
+      {
+        "platform": "windows",
+        "artifact": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "artifactSha256": "783b5d4d8aa3114ae080a4319582f75bd16e67e9bbbce33d71583a96f5490342",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 8772,
+            "stdoutSha256": "6e62465d34f883c7545e74044a98971e29403502b9eaa090d7a4e15259dabbc7",
+            "stderrBytes": 0,
+            "report": {
+              "schemaVersion": 1,
+              "operations": [
+                {
+                  "id": "archive.extract.bon",
+                  "displayNameKey": "Archive.Extract.Bon",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.compressed-pre",
+                  "displayNameKey": "Archive.Extract.CompressedPre",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.cut",
+                  "displayNameKey": "Archive.Extract.Cut",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.ddx",
+                  "displayNameKey": "Archive.Extract.Ddx",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.dtrz",
+                  "displayNameKey": "Archive.Extract.Dtrz",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.gba",
+                  "displayNameKey": "Archive.Extract.Gba",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.gob",
+                  "displayNameKey": "Archive.Extract.Gob",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "gfc-companion"
+                  ]
+                },
+                {
+                  "id": "archive.extract.j2me-resource",
+                  "displayNameKey": "Archive.Extract.J2meResource",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.jamdat",
+                  "displayNameKey": "Archive.Extract.Jamdat",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.jar",
+                  "displayNameKey": "Archive.Extract.Jar",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.n64",
+                  "displayNameKey": "Archive.Extract.N64",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.nds",
+                  "displayNameKey": "Archive.Extract.Nds",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.pkr",
+                  "displayNameKey": "Archive.Extract.Pkr",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.pre",
+                  "displayNameKey": "Archive.Extract.Pre",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.wad",
+                  "displayNameKey": "Archive.Extract.Wad",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "hed-companion"
+                  ]
+                },
+                {
+                  "id": "archive.extract.zip",
+                  "displayNameKey": "Archive.Extract.Zip",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "archive.extract.zodiac",
+                  "displayNameKey": "Archive.Extract.Zodiac",
+                  "mediaKinds": [
+                    "archive"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.adx",
+                  "displayNameKey": "Audio.Convert.ADX",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.dsp",
+                  "displayNameKey": "Audio.Convert.DSP",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.hwas",
+                  "displayNameKey": "Audio.Convert.HWAS",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.kat",
+                  "displayNameKey": "Audio.Convert.KAT",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.kvag",
+                  "displayNameKey": "Audio.Convert.KVAG",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.ota",
+                  "displayNameKey": "Audio.Convert.OTA",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.pcm",
+                  "displayNameKey": "Audio.Convert.PCM",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.pss",
+                  "displayNameKey": "Audio.Convert.PSS",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.seq",
+                  "displayNameKey": "Audio.Convert.SEQ",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "vab-companion"
+                  ]
+                },
+                {
+                  "id": "audio.convert.smaf",
+                  "displayNameKey": "Audio.Convert.SMAF",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.snd",
+                  "displayNameKey": "Audio.Convert.SND",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.strm",
+                  "displayNameKey": "Audio.Convert.STRM",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.swav",
+                  "displayNameKey": "Audio.Convert.SWAV",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.vab",
+                  "displayNameKey": "Audio.Convert.VAB",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.vag",
+                  "displayNameKey": "Audio.Convert.VAG",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.xa",
+                  "displayNameKey": "Audio.Convert.XA",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.zodiac-sfx",
+                  "displayNameKey": "Audio.Convert.ZodiacSfx",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.copy.wav",
+                  "displayNameKey": "Audio.Copy.WAV",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "bitmap.convert",
+                  "displayNameKey": "Bitmap.Convert",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "script.export",
+                  "displayNameKey": "Script.Export",
+                  "mediaKinds": [
+                    "script"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "script.export.batch",
+                  "displayNameKey": "Script.ExportBatch",
+                  "mediaKinds": [
+                    "script"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.fnt",
+                  "displayNameKey": "Texture.Extract.Fnt",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.gba-image",
+                  "displayNameKey": "Texture.Extract.GbaImage",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.gbc-images",
+                  "displayNameKey": "Texture.Extract.GbcImages",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.infospace-images",
+                  "displayNameKey": "Texture.Extract.InfospaceImages",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.n64-tex",
+                  "displayNameKey": "Texture.Extract.N64Tex",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.nds-texture-bank",
+                  "displayNameKey": "Texture.Extract.NdsTextureBank",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "nds-texture-companions"
+                  ]
+                },
+                {
+                  "id": "texture.extract.ngc-tex",
+                  "displayNameKey": "Texture.Extract.NgcTex",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.ps2-tex",
+                  "displayNameKey": "Texture.Extract.Ps2Tex",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.ps3-img",
+                  "displayNameKey": "Texture.Extract.Ps3Img",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "ps3-vram-companion"
+                  ]
+                },
+                {
+                  "id": "texture.extract.psx",
+                  "displayNameKey": "Texture.Extract.Psx",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.pvr",
+                  "displayNameKey": "Texture.Extract.Pvr",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.standard-image",
+                  "displayNameKey": "Texture.Extract.StandardImage",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.thps4-pc-dat-img",
+                  "displayNameKey": "Texture.Extract.Thps4PcDatImg",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.xbx-img",
+                  "displayNameKey": "Texture.Extract.XbxImg",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "texture.extract.xbx-tex",
+                  "displayNameKey": "Texture.Extract.XbxTex",
+                  "mediaKinds": [
+                    "image"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "video.convert.batch",
+                  "displayNameKey": "Video.Convert",
+                  "mediaKinds": [
+                    "video"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "ffmpeg"
+                  ]
+                }
+              ]
+            },
+            "original21Preserved": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          }
+        ]
+      }
+    ],
+    "processing": [
+      {
+        "name": "bitmap",
+        "exitCode": 0,
+        "stdout": "  _   _                                               __   _     \r\n | \\ | |   ___  __   __   ___   _ __   ___    ___    / _| | |_   \r\n |  \\| |  / _ \\ \\ \\ / /  / _ \\ | '__| / __|  / _ \\  | |_  | __|  \r\n | |\\  | |  __/  \\ V /  |  __/ | |    \\__ \\ | (_) | |  _| | |_   \r\n |_| \\_|  \\___|   \\_/    \\___| |_|    |___/  \\___/  |_|    \\__|  \r\n                                                                 \r\n  __  __           _   _     _   _                     _ \r\n |  \\/  |  _   _  | | | |_  (_) | |_    ___     ___   | |\r\n | |\\/| | | | | | | | | __| | | | __|  / _ \\   / _ \\  | |\r\n | |  | | | |_| | | | | |_  | | | |_  | (_) | | (_) | | |\r\n |_|  |_|  \\__,_| |_|  \\__| |_|  \\__|  \\___/   \\___/  |_|\r\n                                                         \r\nNeversoft Game Data Extraction Utilities - CLI Mode\r\n\r\nFound 1 bitmap file(s), width=auto\r\n  tiny.bmp: 1x1\r\nConverted 1/1 files in 0.63s\r\n",
+        "stderrBytes": 0,
+        "outputSha256": "d3d70e47011809b3ab5f9bcd49f78981e6122d889e020b4a01bc4d03705ffd58",
+        "outputBytes": 91
+      },
+      {
+        "name": "archive",
+        "exitCode": 0,
+        "stdout": "  _   _                                               __   _     \r\n | \\ | |   ___  __   __   ___   _ __   ___    ___    / _| | |_   \r\n |  \\| |  / _ \\ \\ \\ / /  / _ \\ | '__| / __|  / _ \\  | |_  | __|  \r\n | |\\  | |  __/  \\ V /  |  __/ | |    \\__ \\ | (_) | |  _| | |_   \r\n |_| \\_|  \\___|   \\_/    \\___| |_|    |___/  \\___/  |_|    \\__|  \r\n                                                                 \r\n  __  __           _   _     _   _                     _ \r\n |  \\/  |  _   _  | | | |_  (_) | |_    ___     ___   | |\r\n | |\\/| | | | | | | | | __| | | | __|  / _ \\   / _ \\  | |\r\n | |  | | | |_| | | | | |_  | | | |_  | (_) | | (_) | | |\r\n |_|  |_|  \\__,_| |_|  \\__| |_|  \\__|  \\___/   \\___/  |_|\r\n                                                         \r\nNeversoft Game Data Extraction Utilities - CLI Mode\r\n\r\nQTex ZIP archive detected\r\nFound 1 files\r\nExtracted 1 files in 0.07s\r\n",
+        "stderrBytes": 0,
+        "outputSha256": "9b5732a2150f56c247d0252374f3d257d9b868d07ce4836cf372f7a6340d8265"
+      }
+    ],
+    "desktopInteraction": false,
+    "publication": false
+  },
+  "review": {
+    "sourceHashes": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Archives/ArchiveExtractionOperations.cs",
+        "sha256": "562d3795dbfabbe3c3fbdbf64d20fc09b6859746bc62faa559a907997e8cbf9e"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Archives/ArchiveFormatExtractionOperation.cs",
+        "sha256": "0a665f108717f4411a25590058c74d56f294c837ff51e3d00dbbeeb8bf85db81"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Texture/TextureExtractionOperations.cs",
+        "sha256": "c3ee83032e9726342efa081d7b59f175edf659326e34c33d60c5b604e9b3d301"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Texture/TextureFormatExtractionOperation.cs",
+        "sha256": "8b14611ba1397e75a1ae3b891d53cdbac6853905d2e78c915e7c6417d302580c"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapConversionOperations.cs",
+        "sha256": "2fe6f2d09b48389e01e8d03c98aec3944bd8f3ce837b5dfdc7dbe89433b2b7aa"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapConversionFailurePolicy.cs",
+        "sha256": "d55e4d71014f27fe95b553e6d76b34ead875efab55bdcce9817b2be65c893231"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapConversion.cs",
+        "sha256": "fa5ad99eb12359225717d000c437a50ab6146f39da7512dc0da48e103dd38390"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapConversionRequest.cs",
+        "sha256": "d785a5c34a3d4bbe127b9a2e92c585eaaa7eaf57c00a2358d476e8e8604095b2"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapConversionOutcome.cs",
+        "sha256": "13cad638b555110708dd5fff12cb6ced85606c9d6d1dd068df4601629716cbb4"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapConversionOperation.cs",
+        "sha256": "27fe24cbd484524a6b2251cafea8ad4f001d5e14f9a26c21f76a57ae02c8e70f"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/ApplicationOperations.cs",
+        "sha256": "ebda969055eead67674c9325fe2e8c9b72064822058b7ba9b012f9b9c7871d8f"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/ArchiveCommand.cs",
+        "sha256": "0ce403faf871723dc76e4687fef926b40aa2f9f99bcec397fa5233b3e59017a8"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/PsxCommand.cs",
+        "sha256": "55b99c9f7720e89ab11aaf57a6a44f675a056333b37651952281498e1ad2e806"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/NgcTexCommand.cs",
+        "sha256": "221f08038988d2d2a87fc849aa44c1a2fc64d253f95ce3338559814e2fd6cd28"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/RleCommand.cs",
+        "sha256": "c59c93e71e5580a504bc90ae428de13a3b56fa0a62e1b963608e2b406beacf6a"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs",
+        "sha256": "e19d99638387ae0ffffe682f6d11459038849e9968fdab4400b260509c4c4e23"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/TextureTabTextureOperations.cs",
+        "sha256": "13c55e5ec94afd2113a6892672b0bbbd21a5e412cb8df3d3d78054b456979a6e"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTabConversionOperation.cs",
+        "sha256": "9052dae47f0352272b95cf5b02e28ef2195316bf1fb58eb22250e7036f944264"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs",
+        "sha256": "d68fa10e87b0804672192fd6a264a2d12f76153124a20fb7ff38fc700a82329d"
+      },
+      {
+        "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+        "sha256": "3acb066264c7b3ebd623c3495dc31a0f5c15df0234c7301f1befa5d806c5cc10"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/ArchiveExtractionOperationTests.cs",
+        "sha256": "1d7604652567417de46b1486cc2852d6c7e1bd8a70654a802863a3e262122998"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Texture/TextureExtractionOperationTests.cs",
+        "sha256": "a060c5c13a5e92244d62fc63ff7fb2ce7883e0314d637626f2ebe213c2f7ad82"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Rle/BitmapConversionOperationTests.cs",
+        "sha256": "2a39474641b2fdfade7044a3a5ac5d090ee2c254698e755d34e55c5dec139a42"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Rle/BitmapConversionTests.cs",
+        "sha256": "5bc4c4aea0c0d3e252a4d8f1b0e91d9ba7a731f1f02d23d2853c3a13b1ec18ca"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/RleCommandTests.cs",
+        "sha256": "931e45a2f7f06d906a1bf0a81d107297bebbdfcd144c4ab27a627c0bd5ff3edb"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/CapabilitiesCommandTests.cs",
+        "sha256": "7a7887d8ccad559d9d5326b746e27d4130340a8df16359d1a6e00913a9d714b5"
+      }
+    ],
+    "scope": "Frozen changed component after final Windows compilation and before commit; existing broader debt remains open.",
+    "winui": {
+      "issues": [],
+      "checks": [
+        "Archive and bitmap work remains on Task.Run; texture stays in existing workers. No synchronous registry work moved onto the native UI thread.",
+        "GUI retains original lease through worker/presentation drain; all results and cancellation observation keep failed owners before source; retries only remove successful owners.",
+        "No new XAML/control/binding/style/theme/keyboard layout; existing navigation/selection/localization/preview ownership unchanged. Native interaction is not established by this review.",
+        "Thirty-three domain caption keys use existing catalog; machine identifiers and serialized schema remain invariant.",
+        "No new shell execution, path deletion or credentials. Original output planning, source/companion admission and output safety remain."
+      ]
+    },
+    "portable": {
+      "issues": [],
+      "checks": [
+        "Factory metadata is privately immutable;17 archive/15 texture routes admit format before delegating unchanged request/token. Conditional dispatch stays legacy.",
+        "Bitmap outcome retains scalar metadata and failed owner only; GUI recovery and CLI propagation explicit, unchanged original failure policy.",
+        "Command-scoped retirement retains failed owners before next input admission, no global singleton.",
+        "Original descriptors/help preserved by both actual CLI payloads; synthetic real rle/archive outputs and unchanged sources qualify processing."
+      ]
+    },
+    "callableReview": {
+      "status": "Scoped new/modified implementation reviewed; full callable inventory, analyzers/graphs/platform/native acceptance remain open.",
+      "bounds": [
+        {
+          "families": [
+            "ArchiveExtractionOperations.Register/Execute/RegisterFormat",
+            "TextureExtractionOperations.Register/Execute/RegisterFormat",
+            "format-adapter constructors/ExecuteAsync",
+            "ApplicationOperations.Create",
+            "BitmapConversionOperations.Register/Execute/ExecuteAsync"
+          ],
+          "inputVariables": "K fixed registered route count; T_handler/M_handler existing reader/export cost.",
+          "time": "O(K) registry composition/lookup plus delegated T_handler; K is bounded by the declared format table.",
+          "auxiliarySpace": "O(K) registrations or O(1) matching registration plus delegated M_handler.",
+          "assumptions": "Expected hash-registry cost; format tables fixed; no input discovery during registration."
+        },
+        {
+          "families": [
+            "BitmapConversion.GetRetirement/PreserveCancellation",
+            "BitmapConversionOperation.ExecuteAsync/RetainCancellationRetirement",
+            "RleCommand.ExecuteWithInputRetirement/RetryPendingRetirementsAsync"
+          ],
+          "inputVariables": "F known failure links; R marked resources; D error Data entries; J pending owners; conversion/disposal external costs.",
+          "time": "O(F+R) projection, O(D) cancellation copy, O(J) retry admission plus external conversion and disposal.",
+          "auxiliarySpace": "O(F+R+D+J) retained references, markers and failure bookkeeping; decoded arrays remain external kernel cost.",
+          "assumptions": "Reference hash deduplication; fixed known marker groups; owner disposal may fail and retry, no time bound asserted for external I/O."
+        },
+        {
+          "families": [
+            "BitmapConverterTab.ConvertAsync/RetireFailedJobOwnersAsync",
+            "BitmapConverterTabConversionOperation.ExecuteAsync",
+            "RleCommand.Create/Execute"
+          ],
+          "inputVariables": "N listed files; M selected items; J retained owners; existing output planner, conversion, progress, presentation and disposal costs.",
+          "time": "O(N+M+J) orchestration plus existing planner/conversion/presentation/disposal costs; original synchronous codec limits retained.",
+          "auxiliarySpace": "O(N+M+J) plans/results/retained references plus existing decoder memory; one pixel result at a time.",
+          "assumptions": "Exclusive sequential worker; cancellation collector written before awaited drain; native callbacks remain external cost."
+        }
+      ],
+      "documentation": "New authored APIs, helpers and policies have behavior/parameter/return XML documentation; generated record members are distinct from authored bodies. No independent non-GUI partial type added."
+    }
+  },
+  "preservation": {
+    "nmtIndex": true,
+    "sharedIndex": true,
+    "nmtReadme": true,
+    "sharedReadme": true,
+    "peerSuffix": true,
+    "cleanRecordedPin": true,
+    "locks": true
+  },
+  "storage": {
+    "closedLogs": [
+      {
+        "path": "TestOutput/nmt-extraction-bitmap-registry-20261011/corpus-spot.log.gz",
+        "originalBytes": 507,
+        "gzipBytes": 332,
+        "uncompressedSha256": "c8840f4d78c061bc7302a352e418f75f5b8bfc3823439f91b72c7351f38bbc92"
+      },
+      {
+        "path": "TestOutput/nmt-extraction-bitmap-registry-20261011/corpus-spot.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-extraction-bitmap-registry-20261011/focused.log.gz",
+        "originalBytes": 4018,
+        "gzipBytes": 1234,
+        "uncompressedSha256": "36a50eecbb11f84aaf705be56771b74f9b87c03c9342ac258a69f0a43feb73f3"
+      },
+      {
+        "path": "TestOutput/nmt-extraction-bitmap-registry-20261011/focused.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-extraction-bitmap-registry-20261011/portable.log.gz",
+        "originalBytes": 742612,
+        "gzipBytes": 25192,
+        "uncompressedSha256": "d9cfe7f2b00f449e205efc39e7ee0cb9bf6215c10241365d127126e696b862ca"
+      },
+      {
+        "path": "TestOutput/nmt-extraction-bitmap-registry-20261011/portable.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-extraction-bitmap-registry-20261011/tests-final.log.gz",
+        "originalBytes": 499702,
+        "gzipBytes": 14984,
+        "uncompressedSha256": "9c456f08955fcaf7a03545f6fb45ce833d3995e03a63f87a0d9dcd79c3499c5b"
+      },
+      {
+        "path": "TestOutput/nmt-extraction-bitmap-registry-20261011/tests-final.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-extraction-bitmap-registry-20261011/windows-final.log.gz",
+        "originalBytes": 241016,
+        "gzipBytes": 8729,
+        "uncompressedSha256": "5a0b21491ee7df34e417a6a46bac28376f4b76aeba8bc257e1105b9ecff5bdee"
+      },
+      {
+        "path": "TestOutput/nmt-extraction-bitmap-registry-20261011/windows-final.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-extraction-bitmap-registry-20261011/windows.log.gz",
+        "originalBytes": 241636,
+        "gzipBytes": 8600,
+        "uncompressedSha256": "9bdc6b06912e6dcc5e72e007a609145982bb5a62826698b46690cdd202a5cece"
+      },
+      {
+        "path": "TestOutput/nmt-extraction-bitmap-registry-20261011/windows.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "originalBytes": 1729491,
+    "gzipBytes": 59191,
+    "payloadCopies": 0
+  },
+  "acceptance": {
+    "implementation": "Actual executable registrations, callers and bitmap ownership committed",
+    "consumerIntegration": "Focused portable tests, Windows compile and actual CLI payload checks",
+    "open": [
+      "Native pane export/source replacement/cancellation/cleanup retry interaction.",
+      "Conditional operation registration, decoder whole-payload buffering and uneven mid-decode cancellation limits.",
+      "Global diagnostics, licensing, full fidelity/platform publishes and full M1-M6/TB1-TB6."
+    ]
+  }
+}

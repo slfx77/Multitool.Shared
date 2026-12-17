@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<UserControl
+    x:Class="Slfx77.Multitool.WinUI.Browsing.BrowserFilterToolbar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:browsing="using:Slfx77.Multitool.WinUI.Browsing"
+    MinWidth="0">
+    <Grid MinWidth="0">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="0" />
+            <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <!--  Every toolbar control is 32 high at 100% text size, as BMT's Assets toolbar (AssetBrowserTab.xaml:209); the
+              search box and Filters keep MinHeight 32 so they grow with Windows text scaling instead of clipping.  -->
+        <TextBox x:Name="SearchBox" MinWidth="0"
+                 VerticalAlignment="Center"
+                 AutomationProperties.AutomationId="Browser.Search"
+                 TextChanged="OnSearchTextChanged" />
+        <Grid x:Name="Commands" Grid.Column="1" Margin="8,0,0,0"
+              RowSpacing="8" VerticalAlignment="Center">
+            <browsing:BrowserViewSelector x:Name="ViewSelector"
+                                          HorizontalAlignment="Left" VerticalAlignment="Center" />
+            <StackPanel x:Name="SelectionCommands" Orientation="Horizontal" Spacing="4"
+                        HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed">
+                <Button x:Name="SelectAllButton" MinWidth="0" Width="36" Height="32" Padding="0"
+                        Click="OnSelectAllClick" AutomationProperties.AutomationId="Browser.SelectAll">
+                    <FontIcon Glyph="&#xE8B3;" FontSize="16" />
+                </Button>
+                <Button x:Name="SelectNoneButton" MinWidth="0" Width="36" Height="32" Padding="0"
+                        Click="OnSelectNoneClick" AutomationProperties.AutomationId="Browser.SelectNone">
+                    <FontIcon Glyph="&#xE8E6;" FontSize="16" />
+                </Button>
+            </StackPanel>
+            <DropDownButton x:Name="ActionsButton"
+                            MinWidth="0" MinHeight="0" Height="32" Padding="8,0" HorizontalAlignment="Left" VerticalAlignment="Center"
+                            Visibility="Collapsed"
+                            AutomationProperties.AutomationId="Browser.Actions">
+                <SymbolIcon Symbol="More" />
+                <DropDownButton.Flyout>
+                    <Flyout x:Name="ActionsFlyout">
+                        <StackPanel MinWidth="0" MaxWidth="320" Spacing="8">
+                            <TextBlock x:Name="ActionsHeading" TextWrapping="Wrap"
+                                       Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <ContentControl x:Name="ActionsHost" MinWidth="0" MaxWidth="320"
+                                            HorizontalContentAlignment="Stretch" />
+                        </StackPanel>
+                    </Flyout>
+                </DropDownButton.Flyout>
+            </DropDownButton>
+            <!--  BMT's Assets sort menu (AssetBrowserTab.xaml:209-216), which lets Thumbnail mode sort without a
+                  header; the shared table fills it when it opens.  -->
+            <DropDownButton x:Name="SortButton"
+                            MinWidth="0" MinHeight="0" Height="32" Padding="8,0"
+                            HorizontalAlignment="Left" VerticalAlignment="Center" Visibility="Collapsed"
+                            AutomationProperties.AutomationId="Browser.Sort">
+                <FontIcon Glyph="&#xE8CB;" FontSize="16" />
+                <DropDownButton.Flyout>
+                    <MenuFlyout x:Name="SortMenu" Opening="OnSortMenuOpening" />
+                </DropDownButton.Flyout>
+            </DropDownButton>
+            <DropDownButton x:Name="FiltersButton"
+                            MinWidth="0" MinHeight="32" Padding="8,0"
+                            HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed"
+                            AutomationProperties.AutomationId="Browser.Filters">
+                <FontIcon Glyph="&#xE71C;" FontSize="16" />
+                <DropDownButton.Flyout>
+                    <Flyout x:Name="FiltersFlyout">
+                        <StackPanel MinWidth="0" MaxWidth="320" Spacing="8">
+                            <TextBlock x:Name="FiltersHeading" TextWrapping="Wrap"
+                                       Style="{StaticResource BodyStrongTextBlockStyle}" />
+                            <ContentControl x:Name="FiltersHost" MinWidth="0"
+                                            HorizontalContentAlignment="Stretch" />
+                        </StackPanel>
+                    </Flyout>
+                </DropDownButton.Flyout>
+            </DropDownButton>
+        </Grid>
+    </Grid>
+</UserControl>

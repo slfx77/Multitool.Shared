@@ -10,7 +10,7 @@ internal static class SceneInspectionGalleryInputs
 {
     /// <summary>Creates two overlapping original-node placements of one mesh and an actual overflow clip.</summary>
     /// <returns>The immutable document shared by two separately owned source inputs.</returns>
-    internal static SceneDocument CreateDocument() => new("native-inspection-gallery", "same",
+    internal static ModelDocument CreateDocument() => new("native-inspection-gallery", "same",
         [new SceneDefinition("same", [1, 3])],
         [new SceneNode("same", Matrix4x4.Identity),
          new SceneNode("same", new SceneTrs(Vector3.Zero, Quaternion.Identity, Vector3.One), meshIndex: 0),

@@ -1,0 +1,195 @@
+{
+  "scope": "NMT VID parent duration metadata through existing source owner; full M1-M6/TB1-TB6 remains active",
+  "baseline": {
+    "mailboxSha256": "563b5b21e8de4192b17611281fb4d3011343fa275c8380a83defbbff3168bd1b",
+    "sharedHead": "25e2de87a46bf81360f8ab1bae8881bb5d105ff3",
+    "nmtHead": "7c1b52f1e506c46b1ec0e856019e3f21e4a1d70d",
+    "paths": [
+      "src/NeversoftMultitool/Core/Formats/Vid1/Vid1AudioExtractor.cs",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Vid1SourceMetadataTests.cs"
+    ],
+    "staged": "D\ttools/corpus/SampleGenerator/SampleGeneratorBuildOperations.cs\nD\ttools/corpus/SampleGenerator/SampleGeneratorDiscOperations.cs\nD\ttools/corpus/SampleGenerator/SampleGeneratorTypes.cs\nD\ttools/corpus/SampleGenerator/SampleGeneratorXboxIsoOperations.cs\n"
+  },
+  "runtimeCommit": "03d1f9c0e8e9ff6925e91949e8c1366c4ec62ef0",
+  "sharedPin": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+  "builds": [
+    {
+      "mode": "portable",
+      "seconds": 327.6795261,
+      "exitCode": 0,
+      "project": "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "sharedPinBefore": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+      "warnings": 931,
+      "errors": 0,
+      "scopedFindings": []
+    },
+    {
+      "mode": "windows",
+      "seconds": 315.6868616,
+      "exitCode": 0,
+      "project": "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "sharedPinBefore": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+      "warnings": 338,
+      "errors": 0,
+      "scopedFindings": []
+    }
+  ],
+  "focusedTests": {
+    "exitCode": 0,
+    "seconds": 6.1163427,
+    "command": [
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.Vid1SourceMetadataTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.AudioDurationProbeTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.Vid1AudioExtractorStreamingTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.Vid1AudioExtractorTests",
+      "--filter-class",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.Vid1AudioExtractorChunkValidationTests"
+    ],
+    "testDllSha256": "27c8f6b3c837051f0b4cae4200e76b34d9b05e8c339bebbb8883ba9b0275ebf2"
+  },
+  "passed": 43,
+  "newCases": 13,
+  "explicitNotRun": 6,
+  "committedSourceCorrespondence": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1AudioExtractor.cs",
+      "workingSha256": "b7b274950d9b913ef416cc4890f7bcf46cbc5fe30e67799da0be352e78282bbf",
+      "gitBlobSha256": "e428353be683a802665bf49657b1c079ca270d20adca6e4b4ac42bb616f749c0"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs",
+      "workingSha256": "fdb7b96e6cfd11a08950506c6519ff65ccd13502dde0bcc29b6afd4d61604e7d",
+      "gitBlobSha256": "f5a72e3ea214e0149440f370fabba548083a53cc3c60b812c09551bbd689cc6c"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "workingSha256": "44bfa1b8be2031f39457738009f3b8a01a6534c67aeed88b174150b672f83260",
+      "gitBlobSha256": "8e26b0ecd6172460dbc44d31b4d43b9687f2b96697b664cf910e90b59761fed9"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Vid1SourceMetadataTests.cs",
+      "workingSha256": "0664952492045694c85b6ecc30d4a8964568f4468440aae6d1b2854a37e1b140",
+      "gitBlobSha256": "0664952492045694c85b6ecc30d4a8964568f4468440aae6d1b2854a37e1b140"
+    }
+  ],
+  "lockedInputs": 29,
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "bytes": 32019456,
+      "sha256": "4cbd3c85a144901605988273cfe13d607552cf32e638f9082019225827d02457"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "bytes": 2659840,
+      "sha256": "b45b0934166b80d64b4929b8572ac26ca83f7d33a6c457464aa8c71b6362780f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "bytes": 33293312,
+      "sha256": "83e4df602e63ea9d87f920190966011840321c4400d741ac5e1c65333e70bf22"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "bytes": 2658816,
+      "sha256": "6e402af3787da97d0fe911048877cf491784bf6954cf29f351d114aa5b6280ca"
+    }
+  ],
+  "stagedPreserved": true,
+  "cleanup": [
+    {
+      "path": "portable-build-attempt1.log",
+      "sha256": "696f407f2f3b25a7f4161e1bc6c6b6a2a3dc675e1ec4506347612a260efef742",
+      "originalBytes": 743008,
+      "compressedBytes": 24191
+    },
+    {
+      "path": "portable-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "compressedBytes": 20
+    },
+    {
+      "path": "portable-tests-attempt1.log",
+      "sha256": "ba1b142e3e9291ece0125c1f0052e0722f7caae028b6f075cf6cf0d7e89d3ffc",
+      "originalBytes": 1369,
+      "compressedBytes": 405
+    },
+    {
+      "path": "portable-tests-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "compressedBytes": 20
+    },
+    {
+      "path": "windows-build-attempt1.log",
+      "sha256": "468b062689cf9862eea76769592c1104ac5c191bfcd8550022a6bb1d1a493c73",
+      "originalBytes": 248182,
+      "compressedBytes": 9999
+    },
+    {
+      "path": "windows-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "originalBytes": 0,
+      "compressedBytes": 20
+    },
+    {
+      "path": "claim-draft.md",
+      "sha256": "97b7685d1c44d68ec26531cbd356ff6102ea62dc6343038851f413d0a715007b",
+      "originalBytes": 799415,
+      "compressedBytes": 0
+    }
+  ],
+  "bytesFreed": 1757319,
+  "review": "Scoped independent runtime/GUI metadata review passed; malformed numeric-overflow parity repaired before builds",
+  "limitations": [
+    "Inherited dirty files and staged deletions remain; these are scoped build and commit checks, not clean recursive builds.",
+    "Synthetic source metadata evidence does not establish real codec/audio fidelity, GUI interaction or source replacement.",
+    "Six explicit original-corpus tests not run; no GUI, WSL, Linux/macOS, publish or release checks.",
+    "OpenRead providers falling back to ReadBytes may still internally buffer; forward inputs use disk snapshots; the existing VID scanner metadata allocations remain unchanged.",
+    "Seekable metadata skips compressed audio packet bodies; forward-only snapshot reads the remaining source through a bounded buffer. Existing playback/export/parser and byte/path APIs remain."
+  ]
+}

@@ -4,8 +4,8 @@ namespace Slfx77.Multitool.Core.Localization;
 /// <remarks>The presentation owner serializes access; this state never changes process cultures or owns source operations.</remarks>
 public sealed class DisplayMessageState
 {
-    private Func<IStringCatalog, string>? _render;
     private string? _last;
+    private Func<IStringCatalog, string>? _render;
 
     /// <summary>Whether a retained message still owns the displayed property.</summary>
     public bool IsActive { get; private set; }
@@ -34,11 +34,17 @@ public sealed class DisplayMessageState
     /// <param name="value">The externally observed property text.</param>
     public void Observe(string? value)
     {
-        if (!string.Equals(value, _last, StringComparison.Ordinal)) IsActive = false;
+        if (!string.Equals(value, _last, StringComparison.Ordinal))
+        {
+            IsActive = false;
+        }
     }
 
     /// <summary>Releases ownership explicitly, including when raw data equals the former translation.</summary>
-    public void Clear() => IsActive = false;
+    public void Clear()
+    {
+        IsActive = false;
+    }
 
     /// <summary>Formats an active message and records the exact value the UI will assign.</summary>
     /// <param name="catalog">One immutable display catalog snapshot.</param>
@@ -47,7 +53,11 @@ public sealed class DisplayMessageState
     public string Render(IStringCatalog catalog)
     {
         ArgumentNullException.ThrowIfNull(catalog);
-        if (!IsActive || _render is null) throw new InvalidOperationException("The display message no longer owns this property.");
+        if (!IsActive || _render is null)
+        {
+            throw new InvalidOperationException("The display message no longer owns this property.");
+        }
+
         _last = _render(catalog);
         return _last;
     }
@@ -56,5 +66,8 @@ public sealed class DisplayMessageState
     /// <param name="catalog">The requested display or invariant comparison catalog.</param>
     /// <param name="fallback">The value for a property that has never had a formatter.</param>
     /// <returns>The retained caption or fallback.</returns>
-    public string Resolve(IStringCatalog catalog, string fallback) => _render?.Invoke(catalog) ?? fallback;
+    public string Resolve(IStringCatalog catalog, string fallback)
+    {
+        return _render?.Invoke(catalog) ?? fallback;
+    }
 }

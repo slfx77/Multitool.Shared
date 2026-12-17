@@ -1,0 +1,337 @@
+{
+  "date": "2026-10-11",
+  "component": "Ordinary DDM scoped DDX companion preparation",
+  "implementation": "Existing bounded owning snapshot, requested first-wins DDS arrays and independently owned complete catalog",
+  "consumerIntegration": "Production MeshModelParser ordinary DDM path; existing native, GLB and Blender prepared-document consumers",
+  "acceptance": "73 focused Windows-host portable checks including eight new cases and actual GLB pixel readback after loose/archive input closure",
+  "sourceCommit": "d229f6ccc802398d8cc5744494a9f0c7329f98a5",
+  "parent": "dab86496db5fffae91fb3482cb1a82d15a4ad830",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshModelParser.cs",
+      "sha256": "059f65d695868b16a0d71bc25f72b71dc18838f30b8a6faa0362d5cc3ead30a1",
+      "gitBlobSHA256": "170965668bbaeea5337e8a42de0afd6b1f474a60a0ab0338f5c51ba7359357ce",
+      "buildBytesMatchCommittedContent": true,
+      "portableCompiled": true,
+      "windowsCompiled": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmNativeSource.cs",
+      "sha256": "60a3a644012311454730091e542990ed07daa0e4231bdd6fcee7fca3e8a4ac0a",
+      "gitBlobSHA256": "1d870e1389b114eff415c809415c7a3b6e0b07507cd4555457b492dcc7098176",
+      "buildBytesMatchCommittedContent": true,
+      "portableCompiled": true,
+      "windowsCompiled": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdxCompanionTextureCache.cs",
+      "sha256": "7110c9daa59f1f4d4798d99c4a5833c0a3e4db60ec58bf56d7b8abf7b18cf8ae",
+      "gitBlobSHA256": "7110c9daa59f1f4d4798d99c4a5833c0a3e4db60ec58bf56d7b8abf7b18cf8ae",
+      "buildBytesMatchCommittedContent": true,
+      "portableCompiled": true,
+      "windowsCompiled": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdxPlacedCompanionTests.cs",
+      "sha256": "05792b2f0dcf69108c77a43358998a3842dc1943745dafaab370ea417401c461",
+      "gitBlobSHA256": "05792b2f0dcf69108c77a43358998a3842dc1943745dafaab370ea417401c461",
+      "buildBytesMatchCommittedContent": true,
+      "portableCompiled": true,
+      "windowsCompiled": false
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdxOrdinaryCompanionTests.cs",
+      "sha256": "9a2854aa9eb1012e392372b09d106f6139ebe2c8045299272a48bf307c187432",
+      "gitBlobSHA256": "9a2854aa9eb1012e392372b09d106f6139ebe2c8045299272a48bf307c187432",
+      "buildBytesMatchCommittedContent": true,
+      "portableCompiled": true,
+      "windowsCompiled": false
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DdxOrdinaryCompanionFixture.cs",
+      "sha256": "aab4985e446f8537cc9f68694f9cb1bdbcb94a38f549327a6467307deb2abfcf",
+      "gitBlobSHA256": "aab4985e446f8537cc9f68694f9cb1bdbcb94a38f549327a6467307deb2abfcf",
+      "buildBytesMatchCommittedContent": true,
+      "portableCompiled": true,
+      "windowsCompiled": false
+    }
+  ],
+  "inheritedIndexAndReadmePreserved": true,
+  "sharedPinUnchanged": true,
+  "canonicalSharedBaseline": "9c62d0678e2d889bfab5667346e158e1dcd84e1f",
+  "exactSharedPin": "7f043f9a6e3964c86db6611feeb21b2505978022",
+  "sharedRuntimeChanged": false,
+  "sourceReceipt": "TestOutput/nmt-ordinary-ddm-snapshot-20261011/committed-source.json",
+  "builds": [
+    {
+      "receipt": "TestOutput/nmt-ordinary-ddm-snapshot-20261011/NmtPortableRuntimeFull.json",
+      "configuration": "Release",
+      "analyzerProfile": "Full",
+      "exitCode": 0,
+      "warnings": 314,
+      "errors": 0,
+      "seconds": 258.3132688,
+      "inputsUnchanged": true,
+      "referencesUnchanged": true,
+      "dependencyProjectsRebuilt": false,
+      "payloads": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0\\NeversoftMultitool.dll",
+          "sha256": "24a3e6f4d29658ec71cb5c8eaee54a4f9533c75003124b37baca688b48a9141b"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "f28059c87b7a8d51120bab9632c235a88c0ecfcccab23f0596a38540a1e0005c"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "f8c2edce0d731a3033e82cd17d0cf53bf970ea7dbd10448b574a7a2368a23880"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "34e02678b50b75eb2db7f89f86991295ede0f14e200b4bd5e4a758095057dd95"
+        }
+      ],
+      "qualifiedReferences": []
+    },
+    {
+      "receipt": "TestOutput/nmt-ordinary-ddm-snapshot-20261011/NmtWindowsFull.json",
+      "configuration": "Release",
+      "analyzerProfile": "Full",
+      "exitCode": 0,
+      "warnings": 334,
+      "errors": 0,
+      "seconds": 283.1751477,
+      "inputsUnchanged": true,
+      "referencesUnchanged": true,
+      "dependencyProjectsRebuilt": false,
+      "payloads": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+          "sha256": "c1b46949ba919101081bc00358d8928e702f8c6c0ee00a3c6ae7cc37d1138aee"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+          "sha256": "f28059c87b7a8d51120bab9632c235a88c0ecfcccab23f0596a38540a1e0005c"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+          "sha256": "f8c2edce0d731a3033e82cd17d0cf53bf970ea7dbd10448b574a7a2368a23880"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "34e02678b50b75eb2db7f89f86991295ede0f14e200b4bd5e4a758095057dd95"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+          "sha256": "597b19b695a29056f79b24a8554a7f4ef98627f0095ed13b7442a48b9434af3d"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+          "sha256": "0d334c45e2083644fcdcc822552495fbb36bd01077b260a4522212c687f31c4b"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+          "sha256": "e40c0fd778b4b2c1533b61e58f542dedbda7207323d17f6843be6953d952bbf4"
+        }
+      ],
+      "qualifiedReferences": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+          "sha256": "f28059c87b7a8d51120bab9632c235a88c0ecfcccab23f0596a38540a1e0005c"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+          "sha256": "f8c2edce0d731a3033e82cd17d0cf53bf970ea7dbd10448b574a7a2368a23880"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "34e02678b50b75eb2db7f89f86991295ede0f14e200b4bd5e4a758095057dd95"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+          "sha256": "597b19b695a29056f79b24a8554a7f4ef98627f0095ed13b7442a48b9434af3d"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+          "sha256": "0d334c45e2083644fcdcc822552495fbb36bd01077b260a4522212c687f31c4b"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+          "sha256": "e40c0fd778b4b2c1533b61e58f542dedbda7207323d17f6843be6953d952bbf4"
+        }
+      ]
+    },
+    {
+      "receipt": "TestOutput/nmt-ordinary-ddm-snapshot-20261011/NmtPortableTestsFullFinal.json",
+      "configuration": "Release",
+      "analyzerProfile": "Full",
+      "exitCode": 0,
+      "warnings": 620,
+      "errors": 0,
+      "seconds": 184.6194927,
+      "inputsUnchanged": true,
+      "referencesUnchanged": true,
+      "dependencyProjectsRebuilt": false,
+      "payloads": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\NeversoftMultitool.dll",
+          "sha256": "24a3e6f4d29658ec71cb5c8eaee54a4f9533c75003124b37baca688b48a9141b"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+          "sha256": "8d3c3f920aa5a0c3570a9025cf7d91c2685741c756c89328a5474ee88e5fb330"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "f28059c87b7a8d51120bab9632c235a88c0ecfcccab23f0596a38540a1e0005c"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "f8c2edce0d731a3033e82cd17d0cf53bf970ea7dbd10448b574a7a2368a23880"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "34e02678b50b75eb2db7f89f86991295ede0f14e200b4bd5e4a758095057dd95"
+        }
+      ],
+      "qualifiedReferences": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0\\NeversoftMultitool.dll",
+          "sha256": "24a3e6f4d29658ec71cb5c8eaee54a4f9533c75003124b37baca688b48a9141b"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "f28059c87b7a8d51120bab9632c235a88c0ecfcccab23f0596a38540a1e0005c"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "f8c2edce0d731a3033e82cd17d0cf53bf970ea7dbd10448b574a7a2368a23880"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "34e02678b50b75eb2db7f89f86991295ede0f14e200b4bd5e4a758095057dd95"
+        }
+      ]
+    }
+  ],
+  "tests": {
+    "groups": [
+      {
+        "name": "OrdinaryDdx",
+        "failed": 0,
+        "succeeded": 8,
+        "skipped": 0,
+        "total": 8,
+        "seconds": 6.0480934,
+        "payload": "8d3c3f920aa5a0c3570a9025cf7d91c2685741c756c89328a5474ee88e5fb330"
+      },
+      {
+        "name": "PlacedDdx",
+        "failed": 0,
+        "succeeded": 16,
+        "skipped": 0,
+        "total": 16,
+        "seconds": 3.4675138,
+        "payload": "8d3c3f920aa5a0c3570a9025cf7d91c2685741c756c89328a5474ee88e5fb330"
+      },
+      {
+        "name": "LooseDdx",
+        "failed": 0,
+        "succeeded": 6,
+        "skipped": 0,
+        "total": 6,
+        "seconds": 2.7670305,
+        "payload": "8d3c3f920aa5a0c3570a9025cf7d91c2685741c756c89328a5474ee88e5fb330"
+      },
+      {
+        "name": "DdmMaterials",
+        "failed": 0,
+        "succeeded": 2,
+        "skipped": 0,
+        "total": 2,
+        "seconds": 2.8699841,
+        "payload": "8d3c3f920aa5a0c3570a9025cf7d91c2685741c756c89328a5474ee88e5fb330"
+      },
+      {
+        "name": "DdmNative",
+        "failed": 0,
+        "succeeded": 24,
+        "skipped": 0,
+        "total": 24,
+        "seconds": 3.4605393,
+        "payload": "8d3c3f920aa5a0c3570a9025cf7d91c2685741c756c89328a5474ee88e5fb330"
+      },
+      {
+        "name": "Identity",
+        "failed": 0,
+        "succeeded": 10,
+        "skipped": 0,
+        "total": 10,
+        "seconds": 2.8232561,
+        "payload": "8d3c3f920aa5a0c3570a9025cf7d91c2685741c756c89328a5474ee88e5fb330"
+      },
+      {
+        "name": "DdmObserved",
+        "failed": 0,
+        "succeeded": 7,
+        "skipped": 0,
+        "total": 7,
+        "seconds": 3.414864,
+        "payload": "8d3c3f920aa5a0c3570a9025cf7d91c2685741c756c89328a5474ee88e5fb330"
+      }
+    ],
+    "total": 73,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 8,
+    "limit": "Portable Windows-host checks; no native framebuffer or Linux/macOS execution"
+  },
+  "diagnostics": {
+    "introducedScopedSignatures": 0,
+    "finalChangedFileSignatures": 0,
+    "limit": "Existing repository warning debt remains; Full profiles do not include every unavailable analyzer"
+  },
+  "initialCorrections": [
+    {
+      "receipt": "TestOutput/nmt-ordinary-ddm-snapshot-20261011/NmtPortableTestsFull.json",
+      "result": "Failed on ambiguous Image import; new overload-order finding also observed"
+    },
+    {
+      "receipt": "TestOutput/nmt-ordinary-ddm-snapshot-20261011/NmtPortableTestsFullRepaired.json",
+      "result": "Build passed with new overload-order finding; fixture reordered before final gate"
+    }
+  ],
+  "contractChange": {
+    "old": "DdmNativeSource.DdxTextures",
+    "new": "DdmNativeSource.DdxTextureNames",
+    "deliberateSourceApiChange": true,
+    "existingProductionReaderOfOldProperty": false,
+    "missingCatalog": null,
+    "presentEmptyCatalog": [],
+    "usedTextures": "Prepared document owns decoded PNG bytes"
+  },
+  "memoryBoundaries": [
+    "Shared snapshot memory scratch/spill is bounded; total snapshot maximum remains long.MaxValue",
+    "Requested DDS arrays accumulate until preparation scope retires",
+    "Primary DDM bytes, parsed geometry, catalog and required decoded images remain allocated",
+    "Custom/thumbnail-observed sources retain complete encoded byte fallback"
+  ],
+  "preservation": {
+    "inheritedStagingAndReadmePreserved": true,
+    "exactPinUnchanged": true,
+    "peerRenderingClaimsUntouched": true,
+    "noPublication": true
+  },
+  "openAcceptance": [
+    "Mesh failure-marker transfer into preview, thumbnail and export source retirement before normalization",
+    "Native rendered pixels, replacement/shutdown and full private-corpus fidelity",
+    "Storage/disposal fault injection and total-memory/performance qualification",
+    "Synchronous geometry/DDS loops do not check cancellation internally",
+    "Clean recursive publishes, Linux binaries and applicable macOS checks",
+    "Remaining M1-M6/TB1-TB6 consumer, fidelity, quality and licensing work"
+  ],
+  "previousComponentEvidence": "docs/validation/nmt-dff-thumbnail-companions-20261011.json",
+  "testCountNote": "This cohort overlaps previous component anchors; counts are not summed as distinct tests",
+  "closedLogPolicy": "Only closed owned logs are compressed losslessly with verified readback; original receipts are unchanged"
+}

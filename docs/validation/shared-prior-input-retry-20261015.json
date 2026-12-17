@@ -1,0 +1,65 @@
+{
+  "date": "2026-10-15",
+  "status": "Shared API implemented and focused qualification passed; consumer adoption pending",
+  "baselineCommit": "aebddef44bd717a4ec2866cd482a13b4a3fa6aa2",
+  "sourceSha256": {
+    "src/Slfx77.Multitool.Core/Workflows/RetainedWorkflowOperation.cs": "0ff6c332f0dd24aa42006c15ac01b69dc2808e97cb032a379ee6b7aebd7d0008",
+    "tests/Slfx77.Multitool.Core.Tests/RetainedWorkflowInputRetryTests.cs": "f4265909f00ae197eb2322a169d51feeaa977cb4798e5c3e906ea39b580e4fb9",
+    "tests/Slfx77.Multitool.Core.Tests/RetainedWorkflowRetryFailureIdentityTests.cs": "dab413e3ea39c3323a3cc3c2782c8fbdcfb6831de4790b60e93624e5bda68106",
+    "docs/retained-workflow-operation.md": "5a340a53001c4e7ce6aadf96e7d35073131502bb124285574e962c47aadbebab"
+  },
+  "lockSha256": {
+    "src/Slfx77.Multitool.Core/packages.lock.json": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e",
+    "src/Slfx77.Multitool.Media/packages.lock.json": "725d91da97e6b3ff65c09aa657351f60bbef3af69661838f5386a3f890627177",
+    "tests/Slfx77.Multitool.Core.Tests/packages.lock.json": "eaac4c9f2c117a74baa2f5da5248035043ba61477849713cd330cc122540da58"
+  },
+  "builds": {
+    "core-successor": {
+      "exitCode": 0,
+      "name": "core-successor",
+      "startedUtc": "2026-10-15T06:45:49.0716483+00:00",
+      "finishedUtc": "2026-10-15T06:48:14.2739833+00:00",
+      "emittedWarnings": 187,
+      "errors": 0,
+      "changedFileFindings": []
+    },
+    "tests-successor-build": {
+      "exitCode": 0,
+      "name": "tests-successor-build",
+      "startedUtc": "2026-10-15T06:48:15.1532504+00:00",
+      "finishedUtc": "2026-10-15T06:51:41.9885466+00:00",
+      "emittedWarnings": 331,
+      "errors": 0,
+      "changedFileFindings": []
+    }
+  },
+  "tests": {
+    "tests": 68,
+    "passed": 68,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792047106505,
+    "stop": 1792047106767
+  },
+  "newCases": 6,
+  "evidence": "TestOutput/shared-prior-input-retry-20261015",
+  "changes": [
+    "Legacy action-local exact source factories preserve existing reporting and busy rejection.",
+    "Public prior-input retry works during idle, active, reset and retirement; joins prepublished cleanup and visits late retained owners on drain.",
+    "Same-workflow direct retry errors preserve exact AggregateException/current causes without projecting old prerequisites onto a new source. Foreign errors retain normal projection.",
+    "Pending cleanup fences admission; successful snapshot references are cleared."
+  ],
+  "history": [
+    "Initial candidate:66 passes, Core187/test332 warnings,0errors.",
+    "Review found direct escaped-retry projection could duplicate prior ownership; two regressions and scoped identity correction added.",
+    "Final:68passes,Core187/test331warnings,0errors/no changed-file findings; only new S8969 removed."
+  ],
+  "limits": [
+    "Core/tests-only Full builds reused unchanged qualified Media and locked restore assets.",
+    "No clean recursive restore, consumer/native interaction, platform/publish, broad diagnostic clearance or overall milestone acceptance.",
+    "Arbitrary caller-wrapped retry/processing errors retain caller projection policy; capture original processing errors before normalization."
+  ]
+}

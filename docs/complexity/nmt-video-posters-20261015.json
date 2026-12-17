@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "title": "NMT VideoBrowserThumbnailProducer: complete scoped callable complexity review",
+  "status": "scoped source reviewed; named consumer source committed and Windows build qualified; native acceptance remains separate",
+  "scope": "Only the new VideoBrowserThumbnailProducer.cs: constructor and all five authored methods. Five nested anonymous functions are explicitly charged to their enclosing constructor/method. No other callable inventory or implementation edits.",
+  "basis": "Frozen committed NMT 273acb45f5bbf11e0e396266b5427a69e089ed7e; exact Shared 81a19e968e4cfad2d42aaa89cb7e30a056f447ff. Current source/payload correspondence is in docs/validation/nmt-video-posters-20261015.json.",
+  "schemaBasis": [
+    "docs/complexity/nmt-table-extraction-v1.json",
+    "docs/complexity/bmt-tool-browser-adoption-20261013.json"
+  ],
+  "hashDefinition": "Whole-file hashes cover physical bytes and LF-normalized UTF-8. Callable hashes cover LF-normalized declaration lines through their closing brace inclusive, including indentation but excluding adjacent XML/trivia. Any changed file invalidates this scoped review; nested callable bodies are part of their enclosing hash.",
+  "sources": [
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserThumbnailProducer.cs",
+      "sourceSHA256": "9e41a66ca594c881720f7b255e5e6107bdb681ebd92f91a9abca5f49784a105e",
+      "workingTreeSourceSha256": "9e41a66ca594c881720f7b255e5e6107bdb681ebd92f91a9abca5f49784a105e",
+      "lfNormalizedSourceSha256": "9f02a4b42f2fd2198cbdabb17d35f99d8bfd3840e475d42c4321639887eb56d1",
+      "length": 12087
+    }
+  ],
+  "variables": {
+    "B": "Actual encoded input bytes. Archive staging requires an exactly declared size between 0 and 512 MiB; loose files are not bounded by that staging ceiling.",
+    "L": "Combined path, filename and result-metadata text length retained/normalized by this adapter.",
+    "P": "Returned fitted RGBA pixel count, at most pixels squared after successful Shared fitting/admission; not a bound on decoder/native intermediates.",
+    "F": "Distinct nodes in the original/aggregate failure graph visited by retirement projection.",
+    "E": "AggregateException edges encountered while collecting the failure graph.",
+    "R": "All visited marked resource/list occurrences, including duplicates across the fixed retirement stages.",
+    "U": "Distinct retained resource identities after deduplication, at most R.",
+    "A": "Maximum cost-sized Exception.Data entry count for the fixed string-key lookup; default dictionary implementations need not offer O(1) lookup.",
+    "Q": "Concurrent not-yet-completed ProduceAsync callers, including semaphore waiters. Bounded by the loader contract, not by this class.",
+    "X": "Characters produced by complete exception formatting and trace callbacks.",
+    "External": "Named staging/source backend, Windows/native or FFmpeg/application decode, cache, scheduler, lease and retirement costs. These include their own live storage and cancellation latency."
+  },
+  "assumptions": [
+    "Produce is invoked only by the existing bounded dedicated thumbnail loader; no UI thread is blocked. Snapshot/lease identity and source-linked cancellation token remain valid throughout the worker.",
+    "The caller drains all thumbnail workers before disposing this producer/source; otherwise disposal intentionally waits without an independent timeout or cancellation mechanism.",
+    "External source, decoder, cache and retirement implementations may retain buffers or block. Returned poster dimensions and a 512 MiB staging ceiling are not native decode-memory bounds.",
+    "Bounds describe managed adapter work/live references, separately named disk and external costs; they do not measure process RSS, peak commit, delayed GC, driver or filesystem caches."
+  ],
+  "externalCosts": [
+    {
+      "name": "T_stage/S_stage",
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioPlaybackPreparation.cs",
+      "time": "O(B) exact copying/EOF validation plus source open/read/close and temporary-file I/O.",
+      "auxiliarySpace": "Bounded copy/file state plus arbitrary source OpenRead backend allocation; O(B) temporary disk.",
+      "assumptionsAndExternalCosts": "B<=512 MiB is enforced before this call for this adapter. Original compressed/archive backends may still materialize input or parent state internally.",
+      "sourceSHA256": "9a36fa7decb148f85bcb01645513211ee1359a0b224f2310e7b76970c4e657bb"
+    },
+    {
+      "name": "T_native/fallback, T_cache and associated space",
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaThumbnail.cs",
+      "time": "Native probe/capture; only unsupported-codec failures select the ordered fallback. Cache hashing may read O(B) input; decoding/preroll, provider discovery and pruning are external.",
+      "auxiliarySpace": "P fitted output plus external full-resolution surfaces, codec/process/driver memory and cache buffers/index. A one-sample retained-session queue does not cap native decode memory.",
+      "assumptionsAndExternalCosts": "Shared takes transferred input ownership even on unsupported/canceled admission and drains input/session before release. No whole-video transcode or interactive playback is requested by this adapter.",
+      "sourceSHA256": "d759f135b8d005a75e03624e98596ecf0f466144f764bf6f09f146172ba17cbc"
+    },
+    {
+      "name": "T_project/S_project",
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Media/MediaInputRetirement.cs",
+      "time": "Expected O(F*A+E+R) first traversal under shared retirement lock; collision-sensitive conservative bound stated per callable.",
+      "auxiliarySpace": "O(F+U) reference collections/owner wrappers; resources remain external.",
+      "assumptionsAndExternalCosts": "Fixed stage count and keys here; caller publishes markers before projection. Cached owner lookup does not repeat traversal.",
+      "sourceSHA256": "f59d8bc534d357ac229d47147d02dbb8d9e4439040c7f9acfeaf5b5ff7233023"
+    }
+  ],
+  "callableCount": 6,
+  "nestedAnonymousFunctionCount": 5,
+  "callables": [
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserThumbnailProducer.cs",
+      "line": 55,
+      "name": "VideoBrowserThumbnailProducer",
+      "kind": "constructor_declaration",
+      "workingTreeSourceSha256": "9e41a66ca594c881720f7b255e5e6107bdb681ebd92f91a9abca5f49784a105e",
+      "lfNormalizedSourceSha256": "9f02a4b42f2fd2198cbdabb17d35f99d8bfd3840e475d42c4321639887eb56d1",
+      "lfNormalizedCallableSha256": "202e1ce7d6626237a3b8d1d57c0679db8bcb2f17bdef77803fa3f30505ee0d86",
+      "inputSizeVariables": [],
+      "time": "O(1) fixed local initialization; no source bytes, cache scan or codec work.",
+      "auxiliarySpace": "O(1) objects/delegates and borrowed references; no input-sized clone.",
+      "assumptionsAndExternalCosts": "Retains snapshot/cache/provider references and creates one semaphore and retained-operation owner. Three callbacks are charged here: two no-ops and assignment of one original Exception reference are O(1) per invocation, excluding later error graph liveness. The fixed retirement-stage/message initializers are accounted separately.",
+      "nestedAnonymousFunctionsChargedHere": 3,
+      "xmlDocumentation": "Adjacent XML summaries and applicable parameters/results/ownership limitations re-attested against the exact successor declaration; no XML edits.",
+      "reviewStatus": "successor scoped-source-reviewed; algorithms/costs/limits unchanged; parent owns final build/payload binding and native acceptance"
+    },
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserThumbnailProducer.cs",
+      "line": 71,
+      "name": "Produce",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "9e41a66ca594c881720f7b255e5e6107bdb681ebd92f91a9abca5f49784a105e",
+      "lfNormalizedSourceSha256": "9f02a4b42f2fd2198cbdabb17d35f99d8bfd3840e475d42c4321639887eb56d1",
+      "lfNormalizedCallableSha256": "6527fc6528b58856b887b47c99e6a54513a5d8058201d9a139132ca7cc6b629a",
+      "inputSizeVariables": [
+        "B",
+        "L",
+        "P",
+        "F",
+        "E",
+        "R",
+        "Q",
+        "X",
+        "External"
+      ],
+      "time": "T_ProduceAsync + T_trace(X); synchronously waits for completion, including queue, codec, cache and retirement latency.",
+      "auxiliarySpace": "S_ProduceAsync + O(X) diagnostic formatting/trace-sink storage; returned pixels are charged below.",
+      "assumptionsAndExternalCosts": "Runs only on a non-UI dedicated thumbnail worker. ConfigureAwait(false) avoids synchronization-context capture; it does not bound wall time. Cancellation escapes unchanged; other errors synchronously format/log the complete exception and return its message as fallback metadata. Trace listeners are arbitrary external callbacks and can allocate/block. No player/UI dispatcher is driven here.",
+      "nestedAnonymousFunctionsChargedHere": 0,
+      "xmlDocumentation": "Adjacent XML summaries and applicable parameters/results/ownership limitations re-attested against the exact successor declaration; no XML edits.",
+      "reviewStatus": "successor scoped-source-reviewed; algorithms/costs/limits unchanged; parent owns final build/payload binding and native acceptance"
+    },
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserThumbnailProducer.cs",
+      "line": 88,
+      "name": "ProduceAsync",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "9e41a66ca594c881720f7b255e5e6107bdb681ebd92f91a9abca5f49784a105e",
+      "lfNormalizedSourceSha256": "9f02a4b42f2fd2198cbdabb17d35f99d8bfd3840e475d42c4321639887eb56d1",
+      "lfNormalizedCallableSha256": "fced77546138d9ba4cbfd9991653ac53bd996afb4eac033b885833c1c6b387f7",
+      "inputSizeVariables": [
+        "B",
+        "L",
+        "P",
+        "F",
+        "E",
+        "R",
+        "Q",
+        "External"
+      ],
+      "time": "O(1) local orchestration + W_gate + T_ReadPrepared + T_lease + T_project + T_retire.",
+      "auxiliarySpace": "O(1) local closures/state per invocation + S_ReadPrepared + S_project + S_retire; O(Q) aggregate waiting call state/references.",
+      "assumptionsAndExternalCosts": "One semaphore permits one preparation/decoder operation at a time, but this class itself does not cap queued callers; the documented bounded loader must bound Q. The two nested callbacks are charged here: source factory acquires the exact source lease in T_lease; action callback delegates ReadPreparedAsync and records/rethrows the original failure. Shared retained operation owns source-last cleanup. A retained snapshot/source lease can keep a much larger existing archive/source graph alive without cloning it. Marked cleanup or a different factory/release/projection failure closes later preparation admission until disposal. Token cancels gate admission and is passed onward; semaphore scheduling, I/O and external native cancellation impose no whole-call time bound.",
+      "nestedAnonymousFunctionsChargedHere": 2,
+      "xmlDocumentation": "Adjacent XML summaries and applicable parameters/results/ownership limitations re-attested against the exact successor declaration; no XML edits.",
+      "reviewStatus": "successor scoped-source-reviewed; algorithms/costs/limits unchanged; parent owns final build/payload binding and native acceptance"
+    },
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserThumbnailProducer.cs",
+      "line": 130,
+      "name": "ReadPreparedAsync",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "9e41a66ca594c881720f7b255e5e6107bdb681ebd92f91a9abca5f49784a105e",
+      "lfNormalizedSourceSha256": "9f02a4b42f2fd2198cbdabb17d35f99d8bfd3840e475d42c4321639887eb56d1",
+      "lfNormalizedCallableSha256": "b882a55c10bb77b3fc24e3519b3b338ffa70d03f0a1dc462c1435c6dba34ce1d",
+      "inputSizeVariables": [
+        "B",
+        "L",
+        "P",
+        "F",
+        "E",
+        "R",
+        "External"
+      ],
+      "time": "O(L) local path/result work + optional T_stage(B) + T_admission + T_native/fallback + T_cache + T_retire.",
+      "auxiliarySpace": "O(L + P) local result/path storage + fixed stream/owner state + S_stage + S_admission + S_native/fallback + S_cache + S_retire.",
+      "assumptionsAndExternalCosts": "Nonphysical input must be an ArchiveAssetSource with known 0..512 MiB entry size. Existing preparation copies exact B bytes and closes its original cursor with bounded copy workspace; disk staging is O(B). Loose files have no local copy/size cap here. FileShare.Read guards protect ordinary Windows mutation during admission/capture. Ownership transfers exactly once before Shared ReadAsync, including failure paths; guard/prepared cleanup precedes the original source lease. Shared cache may hash all B bytes even on a hit and may decode/cache more than once after native unsupported fallback. P describes only returned fitted RGBA pixels, not source frames, reference pictures, codec surfaces, process buffers or native/driver allocations. Windows native probing and optional FFmpeg/application providers have explicit opaque memory/time costs, including preroll/replay and cache index/prune work. Cancellation is cooperative at awaited/bounded boundaries; malformed input and source/cleanup errors retain their existing normalization/marker rules.",
+      "nestedAnonymousFunctionsChargedHere": 0,
+      "xmlDocumentation": "Adjacent XML summaries and applicable parameters/results/ownership limitations re-attested against the exact successor declaration; no XML edits.",
+      "reviewStatus": "successor scoped-source-reviewed; algorithms/costs/limits unchanged; parent owns final build/payload binding and native acceptance"
+    },
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserThumbnailProducer.cs",
+      "line": 193,
+      "name": "ProjectFailure",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "9e41a66ca594c881720f7b255e5e6107bdb681ebd92f91a9abca5f49784a105e",
+      "lfNormalizedSourceSha256": "9f02a4b42f2fd2198cbdabb17d35f99d8bfd3840e475d42c4321639887eb56d1",
+      "lfNormalizedCallableSha256": "31aa3354b3eccdb83f0d9c85936a572062001f23edb22381ca778e4c59d36bae",
+      "inputSizeVariables": [
+        "F",
+        "E",
+        "R",
+        "U",
+        "A",
+        "External"
+      ],
+      "time": "Expected O(F*A + E + R) on first projection plus marker/list callback costs and lock wait; cached owner O(A) lookup. Conservative collision-sensitive bound is O(F*A + (F+E)*F + R*U).",
+      "auxiliarySpace": "O(F + U) traversal/hash/list/owner references on first projection; cached lookup O(1) local space. Retained resources/native state are external.",
+      "assumptionsAndExternalCosts": "Two constant marker stages and zero preparation-link keys are passed to existing MediaInputRetirement. It visits each AggregateException node once by identity and deduplicates resources by reference; repeated marker occurrences contribute R. Exception.Data lookup is charged as O(A), not assumed hash-constant; reference HashSet operations are expected/amortized and collision worst cases are explicit. Projection performs no resource cleanup. Cache attaches the owner to the original error; failure graphs/resources remain live until retained cleanup succeeds. Markers must be fully published before this call; later additions do not revise cached projection. Any projection failure conservatively closes preparation admission. The collision bound charges every aggregate-edge visited-set lookup against up to F nodes and every resource occurrence against up to U retained identities.",
+      "nestedAnonymousFunctionsChargedHere": 0,
+      "xmlDocumentation": "Adjacent XML summaries and applicable parameters/results/ownership limitations re-attested against the exact successor declaration; no XML edits.",
+      "reviewStatus": "successor scoped-source-reviewed; algorithms/costs/limits unchanged; parent owns final build/payload binding and native acceptance"
+    },
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserThumbnailProducer.cs",
+      "line": 206,
+      "name": "DisposeAsync",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "9e41a66ca594c881720f7b255e5e6107bdb681ebd92f91a9abca5f49784a105e",
+      "lfNormalizedSourceSha256": "9f02a4b42f2fd2198cbdabb17d35f99d8bfd3840e475d42c4321639887eb56d1",
+      "lfNormalizedCallableSha256": "6c0f32005a0cc2411884035abfc157aa22104b698e752eae291aa55deeb80be1",
+      "inputSizeVariables": [
+        "F",
+        "E",
+        "R",
+        "U",
+        "Q",
+        "External"
+      ],
+      "time": "O(1) local state + W_gate + T_active/pending + T_retire(U), including external resource shutdown/retry.",
+      "auxiliarySpace": "O(1) local async state plus retained-operation cleanup/diagnostic storage and existing failed resource graph.",
+      "assumptionsAndExternalCosts": "Sets volatile stopping before waiting; queued ProduceAsync calls reject after acquiring the gate. Wait uses CancellationToken.None and does not itself cancel an active worker. Documented loader must cancel/drain workers before disposal; otherwise native/I/O delay may make waiting unbounded. Shared disposal retries failed children before source release; successful releases are not rerun. Repeated calls can retry still-owned failure state. Semaphore is released in finally and remains reusable for repeated retirement attempts; no GUI pump or native lifecycle evidence is inferred.",
+      "nestedAnonymousFunctionsChargedHere": 0,
+      "xmlDocumentation": "Adjacent XML summaries and applicable parameters/results/ownership limitations re-attested against the exact successor declaration; no XML edits.",
+      "reviewStatus": "successor scoped-source-reviewed; algorithms/costs/limits unchanged; parent owns final build/payload binding and native acceptance"
+    }
+  ],
+  "constructionAccounting": "Instance field initialization creates one semaphore and fixed fields. Static initialization creates two constant retirement stages and seven fixed messages; O(1) with respect to source/media dimensions. The three constructor lambdas and two ProduceAsync lambdas are charged above.",
+  "generatedAccounting": [
+    "Async state-machine MoveNext/dispose/awaiter members are generated and charged to authored async methods; no compiler-ID census is claimed.",
+    "Implicit static initialization and constant fields are not separate authored callable bodies. No authored explicit accessor, operator or local function exists in this file."
+  ],
+  "warnings": [],
+  "limits": [
+    "No new source defect was established by this bounded review; this is not a whole-dependency correctness proof.",
+    "No builds, tests, GUI, native decoder run, measurements or maintained ledger updates were performed. Root owns post-build adoption of this draft.",
+    "Inspection of three narrow dependency boundaries supplies external costs, not separate complete callable reviews or a guarantee that a particular DLL consumed those files."
+  ],
+  "nmtCommit": "273acb45f5bbf11e0e396266b5427a69e089ed7e"
+}

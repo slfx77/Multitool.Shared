@@ -1,0 +1,327 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "ccb705acf0581a400bd57ac76bc6945b1bb90d44",
+  "status": "Shared compiler and portable-test qualification passed; native interaction and consumer adoption untested.",
+  "scope": "Exactly10 Shared source paths. Optional immutable property children and bounded ordinal-path state use a stock typed WinUI TreeView; ordinary flat inspectors retain the existing ListView path and shared localization/source ownership.",
+  "source": {
+    "src/Slfx77.Multitool.Core/Documents/DocumentProperty.cs": "862e72bb99a2096e77d3bb19ce217eb578d612c7ba88264e0392ece62ab0af06",
+    "src/Slfx77.Multitool.Core/Documents/DocumentPropertyTree.cs": "bfee6b3286c257d31182e8700d46f77fc4f77694fa8fb2c133ebc3907abcd233",
+    "src/Slfx77.Multitool.Core/Documents/DocumentPropertyTreeRow.cs": "9d27060adf274a2c0f67ecfa2bbeb932c72bfdf948d8c9bb91af4efaed0f95e4",
+    "src/Slfx77.Multitool.Core/Documents/DocumentSection.cs": "ccdaef94da6a06a17693430d2aa070aa104b43c23ec13e73805de5dc5d67d4e1",
+    "src/Slfx77.Multitool.Core/Documents/StructuredDocument.cs": "6d1856e3a69f78638a4a6722b209ee9ec679c2127c1a2592570a8084b759004c",
+    "src/Slfx77.Multitool.WinUI/Documents/StructuredDetailRow.cs": "903e92a4ed2adb1dccc039dc7faf94646828b8e33836ae425856de53f37b1c09",
+    "src/Slfx77.Multitool.WinUI/Documents/StructuredDetailsRowView.cs": "b12f5f57294544a8fb11be4a59696ca3e2a548aebecb4f32af7900324860e18e",
+    "src/Slfx77.Multitool.WinUI/Documents/StructuredDetailsView.xaml": "f2320da7d7555d7d1dfbcb76022339fd2495492165c6f122aabd66926180d729",
+    "src/Slfx77.Multitool.WinUI/Documents/StructuredDetailsView.xaml.cs": "2d6134ee542b59c4ad1bb2d35fb9d7927a800af0c658529c316d43cde2e11786",
+    "tests/Slfx77.Multitool.Core.Tests/DocumentPropertyTreeTests.cs": "db566071136ea42210d421d8f67d033d3768c7d735deb8c98a8ed5951d364638"
+  },
+  "sourceManifest": {
+    "path": "TestOutput/structured-property-tree-20261015/qualification-successor/consumer-source.json",
+    "sha256": "1c9cdc23ddcb62d9d457fdd6871cde6d96a575624872055a3048d5f3e6e03d84"
+  },
+  "postBuildReview": {
+    "path": "TestOutput/structured-property-tree-20261015/post-build-review-successor.json",
+    "sha256": "70d9662e480f52ab86703f450de0a2aef544d6c176a35b682175664142c509c2"
+  },
+  "complexity": {
+    "path": "docs/complexity/structured-property-tree-20261015.json",
+    "sha256": "0a6d4ba122aa45753dea8d988f4fdd83d0bb0212c0de51581e7d70f27deac176"
+  },
+  "frozenInputs": {
+    "count": 2541,
+    "digest": "d2390ef9291f6726c9e5151240b71ff03939e50d7f06c0b12637250a6a306463",
+    "sourceManifestRecordsFrozenClosure": true,
+    "finalGuard": "Coordinator reported unchanged2541-input closure at terminal exit0; reviewer separately rechecked all10 physical source hashes. See post-build review for attribution."
+  },
+  "buildConfiguration": {
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "restoreLockedMode": true,
+    "noRestore": true,
+    "isolated": true,
+    "maxNodes": 1,
+    "portableFramework": "net10.0",
+    "windowsFramework": "net10.0-windows10.0.19041.0"
+  },
+  "builds": {
+    "initialPortable": {
+      "exitCode": 0,
+      "warnings": 764,
+      "errors": 0,
+      "scopedUniqueDiagnostics": 1,
+      "buildProjectReferences": true,
+      "startedUtc": "2026-10-15T21:36:53.6691112-05:00",
+      "finishedUtc": "2026-10-15T21:41:53.6047795-05:00",
+      "command": {
+        "path": "TestOutput/structured-property-tree-20261015/portable-tests-build-command.json",
+        "sha256": "7596e41289e91f3b86527730bd2ffe68339edcd87f704038b55c1b582d65ce3b"
+      },
+      "log": {
+        "path": "TestOutput/structured-property-tree-20261015/portable-tests-build.log",
+        "sha256": "5d302570c999ba49b137337309856454fd5ecba36c737dd141a28d2cd4b23274"
+      },
+      "step": {
+        "path": "TestOutput/structured-property-tree-20261015/portable-tests-build-step.json",
+        "sha256": "dc33aa881e796e76b77747bbfa25c1fc9e71c6261f2e2bbd65e5e54cec575b0f"
+      }
+    },
+    "initialWinUI": {
+      "exitCode": 0,
+      "warnings": 113,
+      "errors": 0,
+      "scopedUniqueDiagnostics": 2,
+      "buildProjectReferences": true,
+      "startedUtc": "2026-10-15T21:42:02.8538855-05:00",
+      "finishedUtc": "2026-10-15T21:43:03.7293593-05:00",
+      "command": {
+        "path": "TestOutput/structured-property-tree-20261015/windows-winui-build-command.json",
+        "sha256": "eef0d07f6cc6a7ba1abba0ef6d5d92196dbb93c5ffde284ca409428019ac4ea1"
+      },
+      "log": {
+        "path": "TestOutput/structured-property-tree-20261015/windows-winui-build.log",
+        "sha256": "54ffb2993307f67b914bc3afd24c7efd63fa65681b200b5c7e71aa1554746892"
+      },
+      "step": {
+        "path": "TestOutput/structured-property-tree-20261015/windows-winui-build-step.json",
+        "sha256": "2bee1e0d8b2884837cdb7e174c829060d2eeb30fa9ef8098da1922e6b22e0ccf"
+      }
+    },
+    "finalPortable": {
+      "exitCode": 0,
+      "warnings": 331,
+      "errors": 0,
+      "scopedUniqueDiagnostics": 0,
+      "buildProjectReferences": false,
+      "startedUtc": "2026-10-15T21:47:24.7625025-05:00",
+      "finishedUtc": "2026-10-15T21:48:14.9277144-05:00",
+      "command": {
+        "path": "TestOutput/structured-property-tree-20261015/qualification-successor/portable-tests-build-command.json",
+        "sha256": "ab6f086536845feb197ab7d98df813926aea5bcad600ff21e3e851e00931e250"
+      },
+      "log": {
+        "path": "TestOutput/structured-property-tree-20261015/qualification-successor/portable-tests-build.log",
+        "sha256": "f2f87bf1cf78a4070dfea59ee24d7f2154e984addc70400e4bcb9c417116a63d"
+      },
+      "step": {
+        "path": "TestOutput/structured-property-tree-20261015/qualification-successor/portable-tests-build-step.json",
+        "sha256": "a57f11ca4a116f4195e277bc041daef0d7ab69a394c6e305378264d2fe45f368"
+      }
+    },
+    "finalWinUI": {
+      "exitCode": 0,
+      "warnings": 111,
+      "errors": 0,
+      "scopedUniqueDiagnostics": 0,
+      "buildProjectReferences": false,
+      "startedUtc": "2026-10-15T21:48:20.5160021-05:00",
+      "finishedUtc": "2026-10-15T21:49:01.8685864-05:00",
+      "command": {
+        "path": "TestOutput/structured-property-tree-20261015/qualification-successor/windows-winui-build-command.json",
+        "sha256": "da3a3220fa69f554f98d831c973b375359bc5295ac2c4221d428e42758ab7b73"
+      },
+      "log": {
+        "path": "TestOutput/structured-property-tree-20261015/qualification-successor/windows-winui-build.log",
+        "sha256": "5d283d5a0268a31413a5c8407277c6edfba2a421ed38f5d237993a13b72cbab5"
+      },
+      "step": {
+        "path": "TestOutput/structured-property-tree-20261015/qualification-successor/windows-winui-build-step.json",
+        "sha256": "80bc10cdd4a77eb1b4e91474af94a12f37eaf7e55dc6dc3b6d375e8a02b3cead"
+      }
+    }
+  },
+  "tests": {
+    "distinctPassed": 27,
+    "newPropertyTreeCases": 10,
+    "unchangedStructuredDocumentCases": 5,
+    "unchangedDocumentSectionCases": 12,
+    "initial": {
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "result": {
+        "path": "TestOutput/structured-property-tree-20261015/tests.json",
+        "sha256": "f879f91d91be7d12af459d88ba9fb91c9f9e258d415d903bda130eb10870a67f"
+      },
+      "command": {
+        "path": "TestOutput/structured-property-tree-20261015/tests-command.json",
+        "sha256": "a65e72903adce65bd1c6f8fe08b2c7bad2ca6bef2376ab41ecc8b6832af5011d"
+      },
+      "step": {
+        "path": "TestOutput/structured-property-tree-20261015/tests-step.json",
+        "sha256": "0a0ad53ca6170911ee317888a8ae248e468f441e3b9b4a64a6847c15560f5ab0"
+      }
+    },
+    "final": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "repeatsInitialPropertyTreeCases": 10,
+      "result": {
+        "path": "TestOutput/structured-property-tree-20261015/qualification-successor/tests.json",
+        "sha256": "ff4f95f29122d78d95dd5a9e05d13f16766204cf01e0110a5e88acb2a9fb91a0"
+      },
+      "command": {
+        "path": "TestOutput/structured-property-tree-20261015/qualification-successor/tests-command.json",
+        "sha256": "0556328c3c242bc7aafc5031f30cbedbbb7202651eaa95070f25ca5d3550b315"
+      },
+      "step": {
+        "path": "TestOutput/structured-property-tree-20261015/qualification-successor/tests-step.json",
+        "sha256": "1539807b8724f78b4e06fa162bf36cdaea02d7e6478cdc3764508238a288e570"
+      }
+    }
+  },
+  "narrowRepairs": [
+    {
+      "diagnostic": "S2190",
+      "path": "tests/Slfx77.Multitool.Core.Tests/DocumentPropertyTreeTests.cs",
+      "line": 84,
+      "resolution": "Disable/restore only around deliberately infinite Children iterator. The constructor must stop consumption at65536 and dispose it; finite input would weaken this test."
+    },
+    {
+      "diagnostic": "S3358",
+      "path": "src/Slfx77.Multitool.WinUI/Documents/StructuredDetailsRowView.cs",
+      "line": 70,
+      "resolution": "Explicit if/else retains exact tree property-path and flat role/index automation IDs."
+    },
+    {
+      "diagnostic": "S3267",
+      "path": "src/Slfx77.Multitool.WinUI/Documents/StructuredDetailsView.xaml.cs",
+      "line": 459,
+      "resolution": "Enumerate current.Values directly; row order/membership semantics are unchanged."
+    }
+  ],
+  "introducedScopedDiagnostics": [],
+  "coreBinaryIdentity": {
+    "verifiedUtc": "2026-10-16T02:57:13.3214848Z",
+    "allProducerAndDeployedPairsByteIdentical": true,
+    "files": [
+      {
+        "path": "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "sha256": "4ee36898f89b7a81bcdfee2d41c8736ccfbcb5dc47b354f85527a3ab51ac9877",
+        "bytes": 2938368,
+        "lastWriteTimeUtc": "2026-10-16T02:37:40.7529570Z"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+        "sha256": "390b07833a0010033b2a668e41e161092672229f7b1d40a71faea8a434215d4b",
+        "bytes": 1193216,
+        "lastWriteTimeUtc": "2026-10-16T02:37:40.3796579Z"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "sha256": "4ee36898f89b7a81bcdfee2d41c8736ccfbcb5dc47b354f85527a3ab51ac9877",
+        "bytes": 2938368,
+        "lastWriteTimeUtc": "2026-10-16T02:37:40.7529570Z"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+        "sha256": "390b07833a0010033b2a668e41e161092672229f7b1d40a71faea8a434215d4b",
+        "bytes": 1193216,
+        "lastWriteTimeUtc": "2026-10-16T02:37:40.3796579Z"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.Core.dll",
+        "sha256": "4ee36898f89b7a81bcdfee2d41c8736ccfbcb5dc47b354f85527a3ab51ac9877",
+        "bytes": 2938368,
+        "lastWriteTimeUtc": "2026-10-16T02:37:40.7529570Z"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.Core.pdb",
+        "sha256": "390b07833a0010033b2a668e41e161092672229f7b1d40a71faea8a434215d4b",
+        "bytes": 1193216,
+        "lastWriteTimeUtc": "2026-10-16T02:37:40.3796579Z"
+      }
+    ],
+    "dllPortablePdbDebugIdentity": [
+      {
+        "guid": "0290093f-2fda-4cf2-bdd7-cbfff1ef7408",
+        "stamp": 3361027912,
+        "age": 1,
+        "pdbGuid": "0290093f-2fda-4cf2-bdd7-cbfff1ef7408",
+        "pdbStamp": 3361027912,
+        "match": true
+      }
+    ],
+    "portablePdbScopedSourceChecksums": [
+      {
+        "path": "src/Slfx77.Multitool.Core/Documents/DocumentProperty.cs",
+        "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+        "sha256": "862e72bb99a2096e77d3bb19ce217eb578d612c7ba88264e0392ece62ab0af06",
+        "matchesCurrentSource": true
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Documents/DocumentPropertyTree.cs",
+        "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+        "sha256": "bfee6b3286c257d31182e8700d46f77fc4f77694fa8fb2c133ebc3907abcd233",
+        "matchesCurrentSource": true
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Documents/DocumentPropertyTreeRow.cs",
+        "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+        "sha256": "9d27060adf274a2c0f67ecfa2bbeb932c72bfdf948d8c9bb91af4efaed0f95e4",
+        "matchesCurrentSource": true
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Documents/DocumentSection.cs",
+        "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+        "sha256": "ccdaef94da6a06a17693430d2aa070aa104b43c23ec13e73805de5dc5d67d4e1",
+        "matchesCurrentSource": true
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Documents/StructuredDocument.cs",
+        "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+        "sha256": "6d1856e3a69f78638a4a6722b209ee9ec679c2127c1a2592570a8084b759004c",
+        "matchesCurrentSource": true
+      }
+    ],
+    "basis": "Initial builds produced Core; successor commands set BuildProjectReferences=false. Core source is unchanged between manifests. Producer DLL/PDB, test-deployed pair and WinUI-deployed pair have identical hashes; DLL/PDB debug identities and all5 scoped Core source checksums match.",
+    "limit": "File/source identity verified without a rebuild; runtime module-load tracing was not captured."
+  },
+  "preservedInitialEvidence": {
+    "sourceManifest": {
+      "path": "TestOutput/structured-property-tree-20261015/source.json",
+      "sha256": "85f8cf3a0b8b1480bebe4fbfdc52ae545eb68cb82ca8d2e1f0d3ee0a4bd46271"
+    },
+    "physicalManifest": {
+      "path": "TestOutput/structured-property-tree-20261015/consumer-source.json",
+      "sha256": "aacfdb8b0891a09dcf1b5ca06c3b655e0bde412f58492aecaa34829984214679"
+    },
+    "sourceReview": {
+      "path": "TestOutput/structured-property-tree-20261015/source-review.json",
+      "sha256": "41d1fda18988bf208606f24e6dd2a1eb13d52c38e3ccc7e177fc5c17beb4ddb6"
+    },
+    "postBuildReview": {
+      "path": "TestOutput/structured-property-tree-20261015/post-build-review-initial.json",
+      "sha256": "51aff6902d25273170606d1dff0d3b0046fe858d2eb91dd7f392a24ce51370eb"
+    },
+    "complexity": {
+      "path": "TestOutput/structured-property-tree-20261015/complexity.json",
+      "sha256": "1bb0a4d5e254bb0d45352fca80095cc0d34be24122c64e876b72a1b4143774ee"
+    }
+  },
+  "limits": [
+    "No native UI interaction: live TreeView realization/virtualization, keyboard/focus, copy/link activation, UIA/Narrator, DPI/theme/high contrast and stale native callbacks remain untested.",
+    "No NMT or other consumer adoption/build/test qualification, exact consumer pin, publish or runtime acceptance is claimed.",
+    "Remaining analyzer/dependency warnings remain outside this scoped clearance. Warning totals differ with reference rebuild scope and are not repository-wide debt removal.",
+    "Property occurrence bound65536 and depth32 are admission limits, not display-text byte caps. Structural sibling edits may be quadratic; native performance is unmeasured."
+  ],
+  "receiptExecution": {
+    "sourceEdits": false,
+    "newBuilds": false,
+    "newTests": false,
+    "gui": false,
+    "pin": false,
+    "commit": false,
+    "writes": [
+      "docs/validation/structured-property-tree-20261015.json",
+      "docs/complexity/structured-property-tree-20261015.json"
+    ]
+  },
+  "implementationCommit": "692e6ace083050b91669a2fe545e95e06aa1a151",
+  "terminalLogStorage": {
+    "index": "TestOutput/structured-property-tree-20261015/shared-evidence-compression.json",
+    "scope": "Three terminal Shared build logs are losslessly gzip-compressed; logical original hashes remain valid. NMT live evidence is untouched.",
+    "originalBytes": 708683,
+    "storedBytes": 45186
+  }
+}

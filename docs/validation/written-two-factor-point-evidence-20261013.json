@@ -1,0 +1,140 @@
+{
+  "recordedUtc": "2026-10-14T00:03:54.914754+00:00",
+  "scope": "Optional exactly-two-factor written TRS point evidence in Core; no Media production changes.",
+  "source": {
+    "schema": 1,
+    "frozenUtc": "2026-10-13T23:59:12.7082106Z",
+    "repository": "C:/dev/Multitool/Multitool.Shared",
+    "baseCommit": "a98492c456c720829368c463f39d360f590a27ad",
+    "scope": "Two-factor written TRS point evidence; reviewed candidate, qualification pending",
+    "sources": [
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsFactorPointEvidence.cs",
+        "bytes": 9239,
+        "sha256": "7647d684426480b29aeadcbf8cf413fbfffc58b604ad319ca51081684c9aeee6"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmeticCertificate.cs",
+        "bytes": 31132,
+        "sha256": "696a030ac77cf7c9bed73bbef947df5fe747ab82ac2879569aae1c7901041026"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+        "bytes": 84062,
+        "sha256": "26affa651c60ade793e41c602184e27ddd194217d602998793ddef71a502d4c8"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsFactorPointEvidenceTests.cs",
+        "bytes": 10467,
+        "sha256": "cb5a1432d95588e5ded62c356dbfb2ed42137144b553f9b2151e4950dcee890d"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsPointEvidenceTests.cs",
+        "bytes": 24927,
+        "sha256": "46c9a33827915d6c4066dc3c1a0b698a4b9a59707446312a3fcd18e8a0fa7923"
+      }
+    ],
+    "expectedTests": {
+      "media": 48,
+      "core": 75
+    },
+    "inheritedChangesExcluded": true
+  },
+  "qualification": {
+    "core": {
+      "warnings": 764,
+      "errors": 0,
+      "passed": 75,
+      "skipped": 0,
+      "buildElapsed": "00:01:21.14"
+    },
+    "media": {
+      "warnings": 260,
+      "errors": 0,
+      "passed": 48,
+      "skipped": 0,
+      "buildElapsed": "00:00:28.37"
+    },
+    "newTests": 6,
+    "scopedDiagnostics": [],
+    "wholeRepositoryDiagnosticsCleared": false,
+    "sourceHashesUnchanged": true
+  },
+  "acceptance": {
+    "consumerAdopted": false,
+    "reporterRechecked": false,
+    "completeConversionAccepted": false
+  },
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\two-factor-trs-point-20261013\\source.json",
+      "bytes": 1484,
+      "sha256": "cc80ada8ad074327382dca700dfeab6632d84bac6b2e85935a19c3d28c82f489"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\two-factor-trs-point-20261013\\core-callables.md",
+      "bytes": 9245,
+      "sha256": "d55444370c3aef6e9477ae4efd6187d73e2f021831fe9ed860cb1751d93224f2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\two-factor-trs-point-20261013\\qualify.ps1",
+      "bytes": 3750,
+      "sha256": "3096ec901d9b5b6a2bb939e4d57a7cc7c02b67d4aae83479c3d71ef1a5be68a7"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\two-factor-trs-point-20261013\\phases.jsonl",
+      "bytes": 330,
+      "sha256": "1c1220e17701210286a17eff518a4452162091ed949547abbc7894646a127f8a"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\two-factor-trs-point-20261013\\core-build-command.json",
+      "bytes": 479,
+      "sha256": "53bf0407ad668cee2e994bc777b087cc9c3eb2e4d01634d8dc6d029c22358e90"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\two-factor-trs-point-20261013\\core-build.log",
+      "bytes": 448909,
+      "sha256": "2bac74ba9b12423491a80e6bf0a46a3c82c459338ebcc9a2ce52c1b297b0021c"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\two-factor-trs-point-20261013\\core-tests-command.json",
+      "bytes": 1240,
+      "sha256": "468569415e7329d44a67f00fd08db046ee86f7e96d2c75202f59dc69fc36dc94"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\two-factor-trs-point-20261013\\core-tests.json",
+      "bytes": 49293,
+      "sha256": "b074b66d5ddfe23df1b6bc34d68b375e0c81e0911a2351cb91223b350e075146"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\two-factor-trs-point-20261013\\core-tests.log",
+      "bytes": 476,
+      "sha256": "8e9b94e5fd492bc415676891d8250357a80b35e49430f5afc4a62210eb582c73"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\two-factor-trs-point-20261013\\media-build-command.json",
+      "bytes": 481,
+      "sha256": "3ce2531bf6f599f922b025cac63c541a857f0695b928717653f7fe83d4542940"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\two-factor-trs-point-20261013\\media-build.log",
+      "bytes": 182516,
+      "sha256": "7f01ddc48b1c883962539effa948fd14cc11a6703144613ebfeaa021dc2deaed"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\two-factor-trs-point-20261013\\media-tests-command.json",
+      "bytes": 1154,
+      "sha256": "36da245f73cab2fb690af4cb97a640d1987407fe95b6aed8ea2b9a29326c00aa"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\two-factor-trs-point-20261013\\media-tests.json",
+      "bytes": 32322,
+      "sha256": "e5bd38796a1c2b95d9441e96298c8a3c3c30a29fc7722eacd9ab89c2e4ead5b1"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\two-factor-trs-point-20261013\\media-tests.log",
+      "bytes": 479,
+      "sha256": "aa0fe3a147958029f3784bec1addf7c2c5cc321d1d1789a77ea4ac650f6133a6"
+    }
+  ]
+}

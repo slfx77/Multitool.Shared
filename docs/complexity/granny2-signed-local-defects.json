@@ -1,0 +1,129 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "date": "2026-10-06",
+  "baseCommit": "459813f7082c2a7206586acac35760431873ccc1",
+  "scope": "Ten changed/new production callables, thirteen authored methods and one assertion lambda in SignedLocalDefectTests, plus the one changed SignedDestinationCutTests method. Unchanged callables/callbacks, compiler-generated members and broader export behavior are outside this review.",
+  "sourceHashDefinition": "Exact working-tree file-byte SHA-256 and length, including checkout newlines. Review source keys resolve to the files below; any containing-file edit invalidates its rows. baseCommit identifies the starting checkpoint, not committed coverage of these bytes.",
+  "callableCount": 25,
+  "productionCallableCount": 10,
+  "testCallableCount": 15,
+  "newTestCases": 11,
+  "sources": {
+    "point": { "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs", "sourceSha256": "7c6221f03b20cd9e4afe0b80ec3f1980f61470b8d841d4a2852f9cd4816d5c14", "sourceBytes": 33460 },
+    "certificate": { "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmeticCertificate.cs", "sourceSha256": "5a42bd6fb41c40e166dfebf67416163c3c9036fa5bc2875c159b0cf4bc329747", "sourceBytes": 30926 },
+    "localTests": { "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchySignedLocalDefectTests.cs", "sourceSha256": "e2d2a0aabd3345bdb57a593e0816a107d77cc09fada3722f8a1605d8e2292afd", "sourceBytes": 15027 },
+    "cutTests": { "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchySignedDestinationCutTests.cs", "sourceSha256": "27ac7e85adb33d96c8c2e4c6f2105d7c6f013f2a6341e752bfea072fb012e08b", "sourceBytes": 13468 }
+  },
+  "inputs": {
+    "D": "Optional recurrence depth, bounded by MaximumDepth = 256.",
+    "F": "Admitted destination factors in the current node.",
+    "N": "Retained hierarchy nodes; every matrix has sixteen components and every result has three axes.",
+    "tests": "Fixed fixtures with at most two hierarchy nodes, three stored parent-scale samples and three copy/fallback records; static field initializers are not authored callables."
+  },
+  "invariants": [
+    "For a destination node, C = L*S_parent - S is a signed local reference defect and R independently bounds rounding from the actual completed factor execution over actual parent operands. No rounding bound is obtained by subtracting error bounds.",
+    "The optional mode adds one bool and reuses the existing sixteen-double array for R only after every original contribution reconstructs exactly as outward Sum(abs(C), R). Immutable local/reference/output/parent owners are already retained. Invalid optional rounding or any exact reconstruction mismatch preserves the original contribution-array meaning.",
+    "Queries retain the entire original unsigned accumulator and traversal. Qualified rows reconstruct its original contributions and charge them in the original order. A separate candidate contracts signed C within each local point dot, then adds unsigned executed rounding and the preceding refined prefix. It cannot cancel separate rounding, ancestor losses or root/output costs.",
+    "All original owner, parent-chain, depth, finite and cancellation checks remain. Original unsigned finiteness is mandatory before publication even when refined candidates are finite. Nonfinite optional candidates retain the prior row charges; caller outputs remain untouched on failure/cancellation. Legacy factory calls preserve their contribution semantics, including mixed legacy/qualified chains and both immutable copy paths.",
+    "Queries remain O(D) with fixed stack scratch: one additional three-double refined span, no per-query heap or vertex cache. Preparation retains O(N) evidence without another per-node matrix/array. Additional constant-factor arithmetic is not a demonstrated speed improvement."
+  ],
+  "commonExternalCosts": "Interval/outward-arithmetic kernels, collection indexing, allocation/GC, cancellation and exception dispatch are external primitive costs. Test rows additionally incur xUnit assertions/diagnostics and fixed System.Numerics execution. Reviewed callables perform no file/network I/O.",
+  "validation": {
+    "status": "Source-reviewed; Full Core build and 184 focused cases passed before the final non-executable S1244 pragma. Candidate AWE Full build18 compiled the final source with zero changed Core diagnostics; retail export refused without publication.",
+    "build": { "profile": "Full", "warnings": 759, "errors": 0, "elapsed": "00:02:15.96", "log": "TestOutput/native-motion-images-20261005/signed-local-defect-build1.log", "scope": "Pre-final-pragma source; one S1244 finding on proof-required exact reconstruction equality is addressed by the final narrow justified pragma." },
+    "tests": { "passed": 184, "failed": 0, "skipped": 0, "testSeconds": 7.018, "runnerSeconds": 10.4395692, "scope": "Includes eleven new cases and the changed existing case, before the non-executable pragma; counts/timing confirmed by the coordinating agent." },
+    "receipt": "docs/validation/granny2-signed-local-defects-20261006.json",
+    "consumer": {
+      "sharedPin": "0fae107f82728cb1dd1dd246517755782dd59597",
+      "application": "6b806a5baf59c5f6b7b6a270fd98afc82a944d6e",
+      "build": "Full build18: 563 warnings, zero errors, 00:04:14.20; zero path(line,column): warning/error diagnostics for the two changed Core files.",
+      "retail": "12.0325714 seconds; represented initial key at node42/vertex199 has conservative position bound0.0005026058708414 above0.0005. Exit1, no output, no cancellation and no watchdog kill. Prior first-refusal vertex157 is distinct; these bounds do not establish a like-for-like improvement or measured displacement.",
+      "evidence": "Consumer payload and evidence hashes are recorded in the linked validation receipt; all four live runtime DLLs matched progress.json.",
+      "remaining": "No animation/static/Windows rerun after retail refusal; candidate not adopted.",
+      "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30"
+    },
+    "acceptance": "Candidate build passed but retail refused. Accepted consumer pin remains703e34e6; no full-clip, saved-readback, release or performance acceptance claimed."
+  },
+  "reviews": [
+    {
+      "source": "point",
+      "callables": ["SceneHierarchyPointComparison(SceneAffineMatrixEnvelope, SceneHierarchyPointComparison?, SceneHierarchyOutputTransform?, ReadOnlySpan<double>, SceneAffineMatrixEnvelope?, bool)", "SceneHierarchyPointComparison(SceneHierarchyPointComparison, ReadOnlySpan<double>, SceneAffineMatrixEnvelope?)"],
+      "inputs": "Admitted fixed-size contribution/roundoff or complete-comparison span and immutable same-phase owners.",
+      "time": "O(1) each; copies sixteen doubles and fixed scalar/reference fields, including the mode flag.",
+      "auxiliarySpace": "O(1) each; existing record plus one fixed array. Clone shares the original local array/chain and preserves its qualified mode.",
+      "assumptionsAndExternalCosts": "Private callers establish the payload meaning and admission. No ancestor copy occurs; caller spans are copied, while immutable owners are borrowed. Allocation/GC and fixed copy costs are external."
+    },
+    {
+      "source": "point",
+      "callables": ["TryCreateDestination(SceneAffineMatrixEnvelope, SceneAffineMatrixEnvelope, SceneHierarchyNodeError?, SceneHierarchyOutputTransform?, ReadOnlySpan<double>)", "TryCreateDestination(SceneAffineMatrixEnvelope, SceneAffineMatrixEnvelope, SceneHierarchyNodeError?, SceneHierarchyOutputTransform?, ReadOnlySpan<double>, ReadOnlySpan<double>)"],
+      "inputs": "Matching destination/reference/local/parent/output owners, sixteen original contributions and empty or sixteen separate rounding bounds.",
+      "time": "O(1); legacy overload delegates with empty rounding; admission and qualification scan fixed component counts.",
+      "auxiliarySpace": "O(1); one record and one copied sixteen-double array for either original contributions or qualified R.",
+      "assumptionsAndExternalCosts": "Original parent/depth/owner and finite nonnegative zero-border contribution checks precede optional qualification. Invalid original evidence still declines the recurrence; invalid optional separation retains legacy semantics. Calls fixed qualification/constructor kernels without traversing ancestors."
+    },
+    {
+      "source": "point",
+      "callables": ["QualifiesLocalRoundoff(SceneAffineMatrixEnvelope, SceneAffineMatrixEnvelope, SceneAffineMatrixEnvelope?, ReadOnlySpan<double>, ReadOnlySpan<double>)", "LocalReferenceDefect(SceneAffineMatrixEnvelope, SceneAffineMatrixEnvelope, SceneAffineMatrixEnvelope?, int, int)"],
+      "inputs": "Admitted original contributions, candidate R, immutable local/current/parent or ideal-output reference images and fixed row/axis indices.",
+      "time": "O(1); qualification checks sixteen lanes, invoking at most twelve fixed four-product defect reconstructions.",
+      "auxiliarySpace": "O(1); scalar/interval locals, no matrix-node allocation.",
+      "assumptionsAndExternalCosts": "Qualification requires finite nonnegative R, exact zero affine border, finite defect and exact equality with every original outward component sum. LocalReferenceDefect preserves ExactProduct's four products and ascending additions including zero terms; an untransformed root uses its local component directly. Same immutable inputs make later reconstruction reproduce the original unsigned charges. Fixed numerical kernels are external; qualification does not prove the producer's separately executed rounding premise."
+    },
+    {
+      "source": "point",
+      "callables": ["TryEnclose(ReadOnlySpan<Bound>, SceneHierarchyOutputTransform?, Span<double>, Span<int>, CancellationToken)", "AccumulateLocal(ReadOnlySpan<Bound>, Span<double>, Span<double>)", "Publish(ReadOnlySpan<double>, ReadOnlySpan<double>, ReadOnlySpan<double>, ReadOnlySpan<int>, Span<double>, Span<int>, CancellationToken)"],
+      "inputs": "Four finite point intervals with exact homogeneous one, matching output, three result/accumulator lanes, optional three cut-depth lanes and bounded same-phase chain.",
+      "time": "TryEnclose O(D); AccumulateLocal O(1) per node with three axes by four rows and fixed reconstruction; Publish O(1).",
+      "auxiliarySpace": "O(1); original fixed scratch plus one three-double refined span and scalar local-dot/rounding state. No query heap allocation.",
+      "assumptionsAndExternalCosts": "Every original row charge still reaches the mandatory unsigned accumulator. Refined rows first retain old losses, then optionally minimize with prefix + abs(signed local dot) + separately summed rounding. Completed cuts use this independently bounded refined prefix. Point transforms, full chain and terminal root charges still execute; both accumulators receive root losses. Publication first requires all original axes finite and cancellation clear, then selects full/refined/cut minima; cut depths report only a strictly winning completed cut. Optional nonfinite arithmetic cannot waive original admission. Interval kernels and unchanged cut/transform helpers are external fixed-step costs."
+    },
+    {
+      "source": "certificate",
+      "callables": ["DestinationPointComparison(SceneAffineMatrixEnvelope, SceneHierarchyDestinationNode, SceneHierarchyNodeError?, SceneHierarchyOutputTransform?, Scalar[], CancellationToken)"],
+      "inputs": "F original destination factors, already completed actual-factor arithmetic, authoritative current/parent/output references and optional completed parent recurrence.",
+      "time": "O(F) exact local folding plus fixed original-contribution/R preparation and qualification.",
+      "auxiliarySpace": "O(1) live fixed-size matrices; one added sixteen-double stack span. O(F) transient allocations across existing fold kernels; retained per-node allocation unchanged.",
+      "assumptionsAndExternalCosts": "Original matrix admission precedes this optional helper. Copies completed[lane].Error as independent R while retaining the original contribution calculation; zero-border lanes stay zero. Parent matching/depth and cancellation remain mandatory. Existing NotSupportedException fallback declines optional recurrence without relaxing original matrix evidence. ExactProduct, envelope construction, factory qualification and GC are external costs."
+    },
+    {
+      "source": "localTests",
+      "callables": ["ProductionHierarchyContractsLocalDefectsAndKeepsHelperAndRootLosses(bool, bool)", "RoundingAndRootLossSurviveLocalCancellationAndCopies(bool)", "SignedLocalDefectsRetainIntervalUncertainty(bool)", "MixedDestinationRecordsKeepTheLegacyParentLoss()"],
+      "inputs": "Nine cases: four helper/output combinations, two copy/root cases, two point/local uncertainty cases and one mixed-chain case.",
+      "time": "O(1) per fixed case; depth at most two, fixed matrix/vector execution, three sample/copy visits and bounded assertions.",
+      "auxiliarySpace": "O(1); fixed matrices, records, sixteen-/four-/three-lane arrays and assertion data.",
+      "assumptionsAndExternalCosts": "Production cases compare actual stored Matrix4x4/Vector3 execution with bounds and require nonzero helper rounding plus root loss. Copy cases mutate both caller arrays after construction and require R/root preservation through both attachment clones. Uncertainty cases require 1.25/1.5 rather than center cancellation; mixed mode retains legacy parent loss for expected .875. Explicit legacy completed-cut comparison remains above .9. These fixed samples are regression checks, not full-domain proof; production kernels, framework diagnostics and allocation are external."
+    },
+    {
+      "source": "localTests",
+      "callables": ["MismatchedRoundingFallsBackToOriginalContributions()", "OriginalTraversalAndCancellationRemainMandatory()"],
+      "inputs": "Two fixed cases covering mismatched/invalid optional R, invalid original contributions, owner mismatch, pre-cancellation and original unsigned overflow.",
+      "time": "O(1); bounded factory/query variants and three fallback comparisons.",
+      "auxiliarySpace": "O(1); fixed records, matrices, result sentinels and disposable cancellation source.",
+      "assumptionsAndExternalCosts": "Mismatch, wrong length and NaN R must reproduce the legacy 3.375 result; infinite original contributions still reject construction. Foreign output/cancellation/overflow must preserve 7,8,9 despite finite signed cancellation. Assertion, exception and production-query costs are external; the cancellation callback is separately counted below."
+    },
+    {
+      "source": "localTests",
+      "callables": ["Contributions(SceneAffineMatrixEnvelope, SceneAffineMatrixEnvelope, SceneHierarchyNodeError?, SceneHierarchyOutputTransform?, double[])", "CancellationLocal()", "Output()", "BroadRuntime()", "Uniform(double)", "Point()", "Envelope(Matrix4x4)"],
+      "inputs": "Fixed matrix/vector dimensions, scalar fixture values and at most one supplied parent/output reference.",
+      "time": "O(1) each; at most fixed matrix multiplication or sixteen-lane initialization, no ancestor walk.",
+      "auxiliarySpace": "O(1) each; fixed arrays/envelopes/output record.",
+      "assumptionsAndExternalCosts": "Contributions reproduces unchanged original preparation with production ExactProduct; other helpers create explicit opposing defects, independent .125 root loss, loose complete images, zero-border bounds and the fixed point. This constructs test premises rather than independently proving production enclosure soundness. Fixed numerical constructors and allocation are external."
+    },
+    {
+      "source": "localTests",
+      "callables": ["OriginalTraversalAndCancellationRemainMandatory: Assert.Throws<OperationCanceledException> lambda"],
+      "inputs": "Captured fixed recurrence, caller sentinels and pre-canceled token.",
+      "time": "O(1) for the pre-canceled path; general delegated query is O(D).",
+      "auxiliarySpace": "O(1); bounded closure/delegate and fixed Point array.",
+      "assumptionsAndExternalCosts": "Invokes the real query and propagates cancellation to the assertion; the enclosing method checks token identity and unchanged caller lanes. Delegate, point allocation and exception/framework costs are external."
+    },
+    {
+      "source": "cutTests",
+      "callables": ["SourceWorldCertificateAttachesSignedDestinationImages()"],
+      "inputs": "One fixed source-world reference/runtime pair and explicit legacy component-only recurrence.",
+      "time": "O(1); fixed preparation, two one-node queries and assertions.",
+      "auxiliarySpace": "O(1); fixed matrices, original-component baseline and three-lane results.",
+      "assumptionsAndExternalCosts": "Preserves signed near-zero versus original unsigned near-two assertions. The baseline now explicitly calls the legacy destination factory because cloning correctly preserves qualified local mode. Existing unchanged assertion lambdas are outside changed-callable scope. xUnit, matrix execution, allocation and production costs are external."
+    }
+  ]
+}

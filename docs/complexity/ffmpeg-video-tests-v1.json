@@ -1,0 +1,865 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-09-13T21:26:42.003519+00:00",
+  "baseCommit": "d73979f137ab32e1fa69480dd7de1383dec49b41",
+  "scope": "Three new Shared Media test files only. Source-corresponding probe/PAM/parser and command-construction checks, not child-process execution, corpus validation or GUI adoption.",
+  "sources": [
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "length": 9031,
+      "workingTreeSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "candidateGitBlob": "62c046bbec840baf94ab8a5458617da3e6481a08",
+      "parserFlags": [],
+      "parserLimitation": "Zero-width identifier flags occur for valid empty collection expressions; no compiler or generated-binding validation."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "length": 6599,
+      "workingTreeSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "lfNormalizedSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "candidateGitBlob": "584f15c5056dac762cb5a8248778141d6c1fbf98",
+      "parserFlags": [],
+      "parserLimitation": "Zero-width identifier flags occur for valid empty collection expressions; no compiler or generated-binding validation."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoPosterCommandTests.cs",
+      "length": 3806,
+      "workingTreeSha256": "b45ab6dbbaa0ecf77da1e40d6d82f641b4aecda0f12a067dab46912aaa7906c3",
+      "lfNormalizedSourceSha256": "b45ab6dbbaa0ecf77da1e40d6d82f641b4aecda0f12a067dab46912aaa7906c3",
+      "candidateGitBlob": "d0ce19d9d168d8a6b6872dd2fdb9c3d8cbb896f2",
+      "parserFlags": [],
+      "parserLimitation": "Zero-width identifier flags occur for valid empty collection expressions; no compiler or generated-binding validation."
+    }
+  ],
+  "callableCount": 41,
+  "testHelperCallableCount": 41,
+  "productionCallableCount": 0,
+  "callables": [
+    {
+      "name": "SelectedStreamIdentityDimensionsAndDurationRemainExact",
+      "kind": "method_declaration",
+      "line": 11,
+      "lfNormalizedCallableSha256": "7bdd9e6c370d8573ce211a0afc091a650cce4da9823b52dbe2f2d22b0d3cfe70",
+      "bodySha256": "2f63509887a2af00083ea103f81d935e6361bfd72049a2af08d84331cf3cea0b",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "UnknownStreamDurationUsesContainerFallback",
+      "kind": "method_declaration",
+      "line": 28,
+      "lfNormalizedCallableSha256": "ead84101d2c0994c9892482ced4f8dcd44fd903590c548451d9adb8a91cc0564",
+      "bodySha256": "dc915507c7f0ff9714130f85f1444b42b762fe1e95646665d02ed4539f58c0e2",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "KnownZeroDoesNotBecomeAnUnknownDuration",
+      "kind": "method_declaration",
+      "line": 41,
+      "lfNormalizedCallableSha256": "1297f8788610ad1644ae4d7f4a15d57d09c0918e2c1242f5483b7d735839249a",
+      "bodySha256": "c6b778d92a74376953818dcb26e9223d39c6da236e3ab0b4ae7a25cf22d9ed16",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "DurationUsesExactTickBounds",
+      "kind": "method_declaration",
+      "line": 51,
+      "lfNormalizedCallableSha256": "aba9b8e412361d7cc3136044ff740d9edc288425c46ecdf60df848950ef94b3c",
+      "bodySha256": "56e7c343db220215dba62447e48380ca5291e6c922a0865e58b3d890f63c63cd",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "InvalidEnvelopeOrSelectedStreamIsRejected",
+      "kind": "method_declaration",
+      "line": 67,
+      "lfNormalizedCallableSha256": "976034b3107ae4cb707baecefd9d34a3c6a10b18d85078b08c80bb1e7c8e937e",
+      "bodySha256": "4cbe38b58d071f4b54ea1ef099cd3e1da460e1e5e0b0053384b2770ed339094d",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "lambda@83",
+      "kind": "lambda_expression",
+      "line": 83,
+      "lfNormalizedCallableSha256": "013f383b77d9dda156e936e9500ae376daf69564b7254d79f3d8d7d7b7f95948",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "InvalidDurationIsRejected",
+      "kind": "method_declaration",
+      "line": 88,
+      "lfNormalizedCallableSha256": "e54b563a6a7fad12f959de8a1303a7f481adf1eb9d46df91fb861bc140651b9f",
+      "bodySha256": "f422e79feeb4bfe0bac8094104f273e295890ac8de5f32440a01ff412fdedef2",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "lambda@100",
+      "kind": "lambda_expression",
+      "line": 100,
+      "lfNormalizedCallableSha256": "d9802dd357faa2d27755dc33a251de01ee9096cb91ffc5b68f27144c60f126f5",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "DurationTextBudgetRejectsExcessEvenWhenMagnitudeIsZero",
+      "kind": "method_declaration",
+      "line": 104,
+      "lfNormalizedCallableSha256": "0d9913d95a64838f790f6011491a572ac12713f1acc8cfeeecd123220fc0ab4c",
+      "bodySha256": "c523aad8333c02108b3d1d47beb7ebb9448f92b59e73cde970c3fc4b19e9a979",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "lambda@109",
+      "kind": "lambda_expression",
+      "line": 109,
+      "lfNormalizedCallableSha256": "af3dddab07e3544dd815aaca30249bede342a65850ba6b5282e80c04e6fbab84",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "MalformedContainerDurationDoesNotHideBehindStreamPriority",
+      "kind": "method_declaration",
+      "line": 114,
+      "lfNormalizedCallableSha256": "90fdb8b2a0d3ad504cd31bf53a3d05ffb00d0a88ce90c21e4d45338ca3298bbf",
+      "bodySha256": "2734df5f18e514907888a07fd45e2cc30a7c271fa0377423210f6225ed780061",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "lambda@117",
+      "kind": "lambda_expression",
+      "line": 117,
+      "lfNormalizedCallableSha256": "7807d69a024e439d08c5fa29377a284e3826fbe73728be0afe2e730717de803e",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "lambda@119",
+      "kind": "lambda_expression",
+      "line": 119,
+      "lfNormalizedCallableSha256": "c440fc8951c0e4a0927cba58eabe2f2ac1359a4a27f659d4d0f041eab95f95f9",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "lambda@122",
+      "kind": "lambda_expression",
+      "line": 122,
+      "lfNormalizedCallableSha256": "ff3d8426592e30cf3cb40d49bd0606ebad965e88ff78f2130010b780e03b11f7",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "JsonByteAndDepthBudgetsAreInclusive",
+      "kind": "method_declaration",
+      "line": 126,
+      "lfNormalizedCallableSha256": "b99c46d9fb9dcdef2a05c4dda08236efece5567b2e0fe21e021701bc662caa61",
+      "bodySha256": "43642f049c6d9cca01f44935de2212cd2380b54975e09ec5137704e7c3cf4a01",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "lambda@131",
+      "kind": "lambda_expression",
+      "line": 131,
+      "lfNormalizedCallableSha256": "f8af9c73f0d95c674e83cadfe40c22a6b0c8b8f8d48c2b1af89d6b050929349a",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "lambda@132",
+      "kind": "lambda_expression",
+      "line": 132,
+      "lfNormalizedCallableSha256": "9c0e82a22415d8fdf66590fd0d336133747d39de1994f19dace3609af4f503ac",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "lambda@133",
+      "kind": "lambda_expression",
+      "line": 133,
+      "lfNormalizedCallableSha256": "c914caa35f6c0d516b51de2d7bc888973a4e677a86ec176a2e3890bc1e75b0ca",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "lambda@137",
+      "kind": "lambda_expression",
+      "line": 137,
+      "lfNormalizedCallableSha256": "28e37713fd9a121d08a4e22702c3cd7ec766150d6b27f073d72a91b0664a6f84",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "CancellationPreservesTheCallerIdentity",
+      "kind": "method_declaration",
+      "line": 141,
+      "lfNormalizedCallableSha256": "fd82ae0447aef2f336974ecdc112a1ab6a0a69e0b12b7f23a63e63d3c023cce6",
+      "bodySha256": "ae1465a8dc76fc76d00c4e9f473f791da525e36d41a4059331dfb454bf61d0f9",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "lambda@146",
+      "kind": "lambda_expression",
+      "line": 146,
+      "lfNormalizedCallableSha256": "ee822688af96428253aeda7fd67a2c4569874dd23f81e151475b044f46f93e73",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "lambda@153",
+      "kind": "lambda_expression",
+      "line": 153,
+      "lfNormalizedCallableSha256": "fa6b6976f741358d06310b566e11cd775ad90bc963a5f7f79e2c98e7d362f2bb",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J + D_cost) + X",
+      "auxiliarySpace": "O(J + D_space) + X",
+      "assumptionsAndExternalCosts": "Includes UTF-8 fixture construction, bounded JsonDocument parsing and a fixed number of scans for known properties, plus assertions. Admitted J<=65536 and depth<=8; rejection includes a 65537-byte fixture. Exact duration text has at most 64 characters; D_cost/D_space expose managed BigInteger parsing/arithmetic and decimal-grammar work rather than treating it as invisible constant time. The corrected duration parser uses at most 64 mantissa digits and bounds powers before allocating them. Cancellation uses the retained memory manager hook, not a timing race; X includes its callbacks and test/framework/runtime work. Logical source dimensions do not allocate image pixels."
+    },
+    {
+      "name": "Metadata",
+      "kind": "method_declaration",
+      "line": 162,
+      "lfNormalizedCallableSha256": "eda14f0d849fd56a332e1b71fb7a93b0e391c95d41a9372a5186eaa1c97d127d",
+      "bodySha256": "747d5058d71d8ad289a86a4bd5fcdd39be3575bfa51ca4706f094265ad5fd660",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "lfNormalizedSourceSha256": "62c036146c896933c6b01a7364dc29e3019b672eb8f768eeef7925d4a6080c13",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(J)",
+      "auxiliarySpace": "O(J)",
+      "assumptionsAndExternalCosts": "Concatenates a fixed envelope with independently supplied stream/container fragments and UTF-8 encodes J bytes. The fixture does not call a production parser or JSON serializer to construct expected metadata."
+    },
+    {
+      "name": "PixelsAndSelfDescribedDimensionsSurviveInputMutation",
+      "kind": "method_declaration",
+      "line": 14,
+      "lfNormalizedCallableSha256": "d20e9f1d2c6a20af4683481cf4a4dc67ded62d9f0aa026488c09730ab40d00cb",
+      "bodySha256": "93b3d300274e1b161bffb407974cbd4a7715850bc1238d1403b5fe3275ae31e5",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "lfNormalizedSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(H + P) + Map + X",
+      "auxiliarySpace": "O(H + P) + X",
+      "assumptionsAndExternalCosts": "Includes fixture header encoding, fixed-field parsing, bounded line scans, input mutation/concatenation, validation and an owned pixel copy only for admitted output. H is near or below the 1024-byte header cap (one 1025-byte rejected case); P<=16 physical pixel bytes except a second-image rejection that repeats its small header too. Claimed width int.MaxValue has no matching allocation. Map exposes Dictionary hashing/comparison/collision costs: expected linear in header characters; a conservative adversarial bound is quadratic in total header characters, always capped by 1024 for production parsing. X includes xUnit and the retained cancellation memory manager. This scope runs no decoder or native renderer."
+    },
+    {
+      "name": "PayloadMustContainExactlyOneCompleteImage",
+      "kind": "method_declaration",
+      "line": 30,
+      "lfNormalizedCallableSha256": "98fee019e4426ceb0e49e76314ec3e79ca6a149571f4cd04f167b4d8f1cf876e",
+      "bodySha256": "1ea54cef3c9a4516eb98a9e8622aec8e9e0af8b3ad921fa781030d79a49ee932",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "lfNormalizedSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(H + P) + Map + X",
+      "auxiliarySpace": "O(H + P) + X",
+      "assumptionsAndExternalCosts": "Includes fixture header encoding, fixed-field parsing, bounded line scans, input mutation/concatenation, validation and an owned pixel copy only for admitted output. H is near or below the 1024-byte header cap (one 1025-byte rejected case); P<=16 physical pixel bytes except a second-image rejection that repeats its small header too. Claimed width int.MaxValue has no matching allocation. Map exposes Dictionary hashing/comparison/collision costs: expected linear in header characters; a conservative adversarial bound is quadratic in total header characters, always capped by 1024 for production parsing. X includes xUnit and the retained cancellation memory manager. This scope runs no decoder or native renderer."
+    },
+    {
+      "name": "lambda@43",
+      "kind": "lambda_expression",
+      "line": 43,
+      "lfNormalizedCallableSha256": "1863e6c35b896a67502687fc34ef1973fa883b14611840316fd4b9f2a5dd4bc1",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "lfNormalizedSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(H + P) + Map + X",
+      "auxiliarySpace": "O(H + P) + X",
+      "assumptionsAndExternalCosts": "Includes fixture header encoding, fixed-field parsing, bounded line scans, input mutation/concatenation, validation and an owned pixel copy only for admitted output. H is near or below the 1024-byte header cap (one 1025-byte rejected case); P<=16 physical pixel bytes except a second-image rejection that repeats its small header too. Claimed width int.MaxValue has no matching allocation. Map exposes Dictionary hashing/comparison/collision costs: expected linear in header characters; a conservative adversarial bound is quadratic in total header characters, always capped by 1024 for production parsing. X includes xUnit and the retained cancellation memory manager. This scope runs no decoder or native renderer."
+    },
+    {
+      "name": "InvalidProfileIsRejected",
+      "kind": "method_declaration",
+      "line": 48,
+      "lfNormalizedCallableSha256": "c731cc030b7898639dc7e1372060fbd6372f000d959befb7d325e67e1ec9eee0",
+      "bodySha256": "18f2b395fb61c9aad10d9dda2bfc5cecb171122d653db48dbedd67410b564922",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "lfNormalizedSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(H + P) + Map + X",
+      "auxiliarySpace": "O(H + P) + X",
+      "assumptionsAndExternalCosts": "Includes fixture header encoding, fixed-field parsing, bounded line scans, input mutation/concatenation, validation and an owned pixel copy only for admitted output. H is near or below the 1024-byte header cap (one 1025-byte rejected case); P<=16 physical pixel bytes except a second-image rejection that repeats its small header too. Claimed width int.MaxValue has no matching allocation. Map exposes Dictionary hashing/comparison/collision costs: expected linear in header characters; a conservative adversarial bound is quadratic in total header characters, always capped by 1024 for production parsing. X includes xUnit and the retained cancellation memory manager. This scope runs no decoder or native renderer."
+    },
+    {
+      "name": "lambda@61",
+      "kind": "lambda_expression",
+      "line": 61,
+      "lfNormalizedCallableSha256": "1e212833704ae12bf2f09cd23e4cd7a320b2c620ed6d6bea017f1039d369cd32",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "lfNormalizedSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(H + P) + Map + X",
+      "auxiliarySpace": "O(H + P) + X",
+      "assumptionsAndExternalCosts": "Includes fixture header encoding, fixed-field parsing, bounded line scans, input mutation/concatenation, validation and an owned pixel copy only for admitted output. H is near or below the 1024-byte header cap (one 1025-byte rejected case); P<=16 physical pixel bytes except a second-image rejection that repeats its small header too. Claimed width int.MaxValue has no matching allocation. Map exposes Dictionary hashing/comparison/collision costs: expected linear in header characters; a conservative adversarial bound is quadratic in total header characters, always capped by 1024 for production parsing. X includes xUnit and the retained cancellation memory manager. This scope runs no decoder or native renderer."
+    },
+    {
+      "name": "DimensionAdmissionPrecedesClaimedPixelStorage",
+      "kind": "method_declaration",
+      "line": 65,
+      "lfNormalizedCallableSha256": "8430ed427ec1aea76c41427c3d95a56878d873f64d8768d304246590c2e0b230",
+      "bodySha256": "f10ab514e9aa99fa5dc9beefc9a865569295f98f7ca2a1515c57c437baeb12fb",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "lfNormalizedSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(H + P) + Map + X",
+      "auxiliarySpace": "O(H + P) + X",
+      "assumptionsAndExternalCosts": "Includes fixture header encoding, fixed-field parsing, bounded line scans, input mutation/concatenation, validation and an owned pixel copy only for admitted output. H is near or below the 1024-byte header cap (one 1025-byte rejected case); P<=16 physical pixel bytes except a second-image rejection that repeats its small header too. Claimed width int.MaxValue has no matching allocation. Map exposes Dictionary hashing/comparison/collision costs: expected linear in header characters; a conservative adversarial bound is quadratic in total header characters, always capped by 1024 for production parsing. X includes xUnit and the retained cancellation memory manager. This scope runs no decoder or native renderer."
+    },
+    {
+      "name": "lambda@68",
+      "kind": "lambda_expression",
+      "line": 68,
+      "lfNormalizedCallableSha256": "3cc6324d6f124447b6cd897d1b4aa4f04ea118a952637715ecc824789df5ac8f",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "lfNormalizedSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(H + P) + Map + X",
+      "auxiliarySpace": "O(H + P) + X",
+      "assumptionsAndExternalCosts": "Includes fixture header encoding, fixed-field parsing, bounded line scans, input mutation/concatenation, validation and an owned pixel copy only for admitted output. H is near or below the 1024-byte header cap (one 1025-byte rejected case); P<=16 physical pixel bytes except a second-image rejection that repeats its small header too. Claimed width int.MaxValue has no matching allocation. Map exposes Dictionary hashing/comparison/collision costs: expected linear in header characters; a conservative adversarial bound is quadratic in total header characters, always capped by 1024 for production parsing. X includes xUnit and the retained cancellation memory manager. This scope runs no decoder or native renderer."
+    },
+    {
+      "name": "lambda@70",
+      "kind": "lambda_expression",
+      "line": 70,
+      "lfNormalizedCallableSha256": "bcd05a6b13c7a32251bff50d15495d85167959ede187b956bb8e307a35c012c3",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "lfNormalizedSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(H + P) + Map + X",
+      "auxiliarySpace": "O(H + P) + X",
+      "assumptionsAndExternalCosts": "Includes fixture header encoding, fixed-field parsing, bounded line scans, input mutation/concatenation, validation and an owned pixel copy only for admitted output. H is near or below the 1024-byte header cap (one 1025-byte rejected case); P<=16 physical pixel bytes except a second-image rejection that repeats its small header too. Claimed width int.MaxValue has no matching allocation. Map exposes Dictionary hashing/comparison/collision costs: expected linear in header characters; a conservative adversarial bound is quadratic in total header characters, always capped by 1024 for production parsing. X includes xUnit and the retained cancellation memory manager. This scope runs no decoder or native renderer."
+    },
+    {
+      "name": "lambda@72",
+      "kind": "lambda_expression",
+      "line": 72,
+      "lfNormalizedCallableSha256": "ad2b2c9a62452055f6f5bdc5eda63f61b257fb96973defe41a9fb7d48fd0ad87",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "lfNormalizedSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(H + P) + Map + X",
+      "auxiliarySpace": "O(H + P) + X",
+      "assumptionsAndExternalCosts": "Includes fixture header encoding, fixed-field parsing, bounded line scans, input mutation/concatenation, validation and an owned pixel copy only for admitted output. H is near or below the 1024-byte header cap (one 1025-byte rejected case); P<=16 physical pixel bytes except a second-image rejection that repeats its small header too. Claimed width int.MaxValue has no matching allocation. Map exposes Dictionary hashing/comparison/collision costs: expected linear in header characters; a conservative adversarial bound is quadratic in total header characters, always capped by 1024 for production parsing. X includes xUnit and the retained cancellation memory manager. This scope runs no decoder or native renderer."
+    },
+    {
+      "name": "lambda@74",
+      "kind": "lambda_expression",
+      "line": 74,
+      "lfNormalizedCallableSha256": "e424d3f8a7f2954c5a31d1fb8a64493b7542711acfcdc0a7ab5171317708e42b",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "lfNormalizedSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(H + P) + Map + X",
+      "auxiliarySpace": "O(H + P) + X",
+      "assumptionsAndExternalCosts": "Includes fixture header encoding, fixed-field parsing, bounded line scans, input mutation/concatenation, validation and an owned pixel copy only for admitted output. H is near or below the 1024-byte header cap (one 1025-byte rejected case); P<=16 physical pixel bytes except a second-image rejection that repeats its small header too. Claimed width int.MaxValue has no matching allocation. Map exposes Dictionary hashing/comparison/collision costs: expected linear in header characters; a conservative adversarial bound is quadratic in total header characters, always capped by 1024 for production parsing. X includes xUnit and the retained cancellation memory manager. This scope runs no decoder or native renderer."
+    },
+    {
+      "name": "HeaderByteLimitIsInclusive",
+      "kind": "method_declaration",
+      "line": 78,
+      "lfNormalizedCallableSha256": "b286f2fcdf889f6e0356df807038c149003d4b31a064bf9b6444b88931aaf0fd",
+      "bodySha256": "c86e04531160cfa1b0dcdd0c7eb8d83b3d19b81ccf2451f7e39fb2ee18bd4feb",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "lfNormalizedSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(H + P) + Map + X",
+      "auxiliarySpace": "O(H + P) + X",
+      "assumptionsAndExternalCosts": "Includes fixture header encoding, fixed-field parsing, bounded line scans, input mutation/concatenation, validation and an owned pixel copy only for admitted output. H is near or below the 1024-byte header cap (one 1025-byte rejected case); P<=16 physical pixel bytes except a second-image rejection that repeats its small header too. Claimed width int.MaxValue has no matching allocation. Map exposes Dictionary hashing/comparison/collision costs: expected linear in header characters; a conservative adversarial bound is quadratic in total header characters, always capped by 1024 for production parsing. X includes xUnit and the retained cancellation memory manager. This scope runs no decoder or native renderer."
+    },
+    {
+      "name": "lambda@86",
+      "kind": "lambda_expression",
+      "line": 86,
+      "lfNormalizedCallableSha256": "7d9d9ee1a112d785b293b2e33be37cb4037cf96c36e11257f77fab72db5d22e0",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "lfNormalizedSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(H + P) + Map + X",
+      "auxiliarySpace": "O(H + P) + X",
+      "assumptionsAndExternalCosts": "Includes fixture header encoding, fixed-field parsing, bounded line scans, input mutation/concatenation, validation and an owned pixel copy only for admitted output. H is near or below the 1024-byte header cap (one 1025-byte rejected case); P<=16 physical pixel bytes except a second-image rejection that repeats its small header too. Claimed width int.MaxValue has no matching allocation. Map exposes Dictionary hashing/comparison/collision costs: expected linear in header characters; a conservative adversarial bound is quadratic in total header characters, always capped by 1024 for production parsing. X includes xUnit and the retained cancellation memory manager. This scope runs no decoder or native renderer."
+    },
+    {
+      "name": "CancellationPreventsPublishingPixels",
+      "kind": "method_declaration",
+      "line": 90,
+      "lfNormalizedCallableSha256": "6695384cfce53e4593af3fde3b7b6d1f2b57e5d2ac3eab26675f9c880178afac",
+      "bodySha256": "01747d7755d38df8838e60b1d92225272b65effa76097d5296ab4bc00da02e8d",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "lfNormalizedSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(H + P) + Map + X",
+      "auxiliarySpace": "O(H + P) + X",
+      "assumptionsAndExternalCosts": "Includes fixture header encoding, fixed-field parsing, bounded line scans, input mutation/concatenation, validation and an owned pixel copy only for admitted output. H is near or below the 1024-byte header cap (one 1025-byte rejected case); P<=16 physical pixel bytes except a second-image rejection that repeats its small header too. Claimed width int.MaxValue has no matching allocation. Map exposes Dictionary hashing/comparison/collision costs: expected linear in header characters; a conservative adversarial bound is quadratic in total header characters, always capped by 1024 for production parsing. X includes xUnit and the retained cancellation memory manager. This scope runs no decoder or native renderer."
+    },
+    {
+      "name": "lambda@95",
+      "kind": "lambda_expression",
+      "line": 95,
+      "lfNormalizedCallableSha256": "db5cf0668885c93fee046c51df4729200d755eb54e97b53a3ef539ab52cd216d",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "lfNormalizedSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(H + P) + Map + X",
+      "auxiliarySpace": "O(H + P) + X",
+      "assumptionsAndExternalCosts": "Includes fixture header encoding, fixed-field parsing, bounded line scans, input mutation/concatenation, validation and an owned pixel copy only for admitted output. H is near or below the 1024-byte header cap (one 1025-byte rejected case); P<=16 physical pixel bytes except a second-image rejection that repeats its small header too. Claimed width int.MaxValue has no matching allocation. Map exposes Dictionary hashing/comparison/collision costs: expected linear in header characters; a conservative adversarial bound is quadratic in total header characters, always capped by 1024 for production parsing. X includes xUnit and the retained cancellation memory manager. This scope runs no decoder or native renderer."
+    },
+    {
+      "name": "lambda@102",
+      "kind": "lambda_expression",
+      "line": 102,
+      "lfNormalizedCallableSha256": "b98760e004cdb0f63f3cbef7eb98b72d9e46fad4536fddd8b656b14168a74d7b",
+      "bodySha256": null,
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "lfNormalizedSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(H + P) + Map + X",
+      "auxiliarySpace": "O(H + P) + X",
+      "assumptionsAndExternalCosts": "Includes fixture header encoding, fixed-field parsing, bounded line scans, input mutation/concatenation, validation and an owned pixel copy only for admitted output. H is near or below the 1024-byte header cap (one 1025-byte rejected case); P<=16 physical pixel bytes except a second-image rejection that repeats its small header too. Claimed width int.MaxValue has no matching allocation. Map exposes Dictionary hashing/comparison/collision costs: expected linear in header characters; a conservative adversarial bound is quadratic in total header characters, always capped by 1024 for production parsing. X includes xUnit and the retained cancellation memory manager. This scope runs no decoder or native renderer."
+    },
+    {
+      "name": "Frame",
+      "kind": "method_declaration",
+      "line": 112,
+      "lfNormalizedCallableSha256": "0916590a43af7ba8eed26770936cba920f6ae07dc99be5478ca10effb724c199",
+      "bodySha256": "93eb106b9d5b217040d6c2b6a923309ef5813139397fe0f4d6632a8669a9136b",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "lfNormalizedSourceSha256": "feb7ee995c572ade6025321ae45991ecfd4e2763bcefe5cec49c02857192f9b1",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(H + P)",
+      "auxiliarySpace": "O(H + P)",
+      "assumptionsAndExternalCosts": "Encodes H independently authored UTF-8 header bytes, allocates one complete fixture and copies P supplied pixel bytes. The header buffer is separately allocated and charged. Invalid header/extent fixtures intentionally remain synthetic rather than invoking an encoder."
+    },
+    {
+      "name": "SeekUsesTheAcceptedRecipeWithoutInventingAnUnknownPosition",
+      "kind": "method_declaration",
+      "line": 13,
+      "lfNormalizedCallableSha256": "60c4180c4342140029e5eeea36ab7d818ebf0ea5aa1f37702edab7d32e8d4984",
+      "bodySha256": "023b8a4a210313f9b7d92776074232293b72d6e6945fb5cf27eb76940c829b45",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoPosterCommandTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "b45ab6dbbaa0ecf77da1e40d6d82f641b4aecda0f12a067dab46912aaa7906c3",
+      "lfNormalizedSourceSha256": "b45ab6dbbaa0ecf77da1e40d6d82f641b4aecda0f12a067dab46912aaa7906c3",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(L + C) + X",
+      "auxiliarySpace": "O(L + C) + X",
+      "assumptionsAndExternalCosts": "Builds a fixed-count literal argument list, scans/copies it a fixed number of times and compares paths, whole-microsecond seek text and bounded filter strings. Target ticks floor to microseconds before invariant serialization. L is total supplied path/culture-text length; C is total argument characters. Path.GetFullPath, CultureInfo lookup/restore, runtime allocation and xUnit work are external X. No executable discovery, filesystem publication or child launch occurs. Command evidence cannot establish actual FFmpeg frame selection, native time-base quantization, container-relative timeline, SAR or autorotation parity."
+    },
+    {
+      "name": "PathsRemainLiteralAndDisplayOptionsSurviveNonEnglishCulture",
+      "kind": "method_declaration",
+      "line": 43,
+      "lfNormalizedCallableSha256": "2daee5a5c687468280e59f207b87534fa07a4962925cbdc3097cfd974f9c293c",
+      "bodySha256": "9f1791e35550cecfeda669183b0444d2870f19bc98e159b117ca1de91b541442",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoPosterCommandTests.cs",
+      "sourceKind": "maintained test/helper",
+      "workingTreeSourceSha256": "b45ab6dbbaa0ecf77da1e40d6d82f641b4aecda0f12a067dab46912aaa7906c3",
+      "lfNormalizedSourceSha256": "b45ab6dbbaa0ecf77da1e40d6d82f641b4aecda0f12a067dab46912aaa7906c3",
+      "reviewStatus": "Source reviewed; compilation and runtime execution UNRUN",
+      "time": "O(L + C) + X",
+      "auxiliarySpace": "O(L + C) + X",
+      "assumptionsAndExternalCosts": "Builds a fixed-count literal argument list, scans/copies it a fixed number of times and compares paths, whole-microsecond seek text and bounded filter strings. Target ticks floor to microseconds before invariant serialization. L is total supplied path/culture-text length; C is total argument characters. Path.GetFullPath, CultureInfo lookup/restore, runtime allocation and xUnit work are external X. No executable discovery, filesystem publication or child launch occurs. Command evidence cannot establish actual FFmpeg frame selection, native time-base quantization, container-relative timeline, SAR or autorotation parity."
+    }
+  ],
+  "expandedTests": [
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoProbeTests.cs",
+      "facts": 6,
+      "inlineCases": 32,
+      "authoredCallables": 23
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/PamVideoPosterDecoderTests.cs",
+      "facts": 3,
+      "inlineCases": 15,
+      "authoredCallables": 16
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Video/FfmpegVideoPosterCommandTests.cs",
+      "facts": 1,
+      "inlineCases": 6,
+      "authoredCallables": 2
+    }
+  ],
+  "variables": {
+    "J": "Total UTF-8 JSON fixture bytes; production admits at most 65536.",
+    "H": "Total fixture/header characters or UTF-8 bytes; production header reads are capped at 1024.",
+    "P": "Physical fixture pixel bytes, independent of malicious declared dimensions.",
+    "L": "Total supplied path and culture-text length.",
+    "C": "Total command argument characters; argument count is fixed.",
+    "D_cost": "Exact-duration lexical and BigInteger external arithmetic cost on at most 64 mantissa characters.",
+    "D_space": "Exact-duration arithmetic scratch on bounded mantissa and power magnitudes.",
+    "Map": "External Dictionary hash/comparison/collision cost; conservative quadratic header-character bound.",
+    "X": "External runtime, assertion, path/culture lookup, callback and memory-manager work."
+  },
+  "assumptions": [
+    "Tests construct independent JSON/header/pixel expectations and use production methods to parse them. No production codec is duplicated in fixture construction.",
+    "The existing VideoPosterTestMemory remains unchanged and supplies deterministic cancellation on borrowed memory access; it is reused rather than copied.",
+    "Implicit constructors, generated theory discovery and compiler-generated members are accounted separately; every explicit test/helper method and assertion lambda is counted.",
+    "CurrentCulture changes are restored in finally and this test does not await across the changed execution context.",
+    "No allocation benchmark or native-memory bound is claimed. Header rejection tests cannot by themselves prove every internal allocation path.",
+    "The existing test project targets net10.0 and the separate friend-assembly declaration grants access to internal parsers; compiler/binding confirmation remains outstanding."
+  ],
+  "behavioralEvidence": [
+    "Probe: 0/1 selected streams; actual stream index; inclusive 16 Mi-pixel coded area; exact duration priority, unknown/zero semantics and decimal/exponent tick flooring.",
+    "Probe malformed inputs: duplicate identities/durations, wrong types, invalid dimensions, 64 KiB/depth8 bounds, numeric-text64 bounds, negative underflow and representable tick edges.",
+    "PAM: exact P7/eight-bit RGBA profile, owned bytes after source mutation, nonsquare self-described dimensions, 1024-byte header edge, separate caller bounds, malformed headers and exact single-image payload.",
+    "Cancellation: original caller tokens before validation and after custom memory access; no scheduler or timing dependence.",
+    "Command: known timed default versus unknown/zero first frame, positive duration whose tenth rounds to zero, absolute stream map, output-side seek after flooring ticks to integer microseconds and six-digit invariant text, literal special-character path, non-English culture and retained display-transform options."
+  ],
+  "precisionFinding": {
+    "initialDefect": "Decimal.TryParse can round a long positive fraction across a tick boundary or underflow a negative nonzero value to zero.",
+    "resolution": "Root replaced numeric conversion with bounded lexical decimal/exponent parsing and exact integer floor-to-ticks. Tests retain the reported values, exponent extremes and long.MaxValue boundary including fractional remainder.",
+    "status": "Source-reviewed implementation and authored regression cases; actual runtime confirmation UNRUN."
+  },
+  "validation": {
+    "newCases": 63,
+    "newCaseStatus": "UNRUN",
+    "syntax": "Three C# test files parse with no tree-sitter flags; their XML documentation blocks are well formed. No compiler or binding validation.",
+    "sdkInvocationsByThisWorker": 0,
+    "nativeMediaProcessesByThisWorker": 0,
+    "previousMediaTestsUnchanged": [
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterFixture.cs",
+        "preservedGitBlob": "171d6df949fb7b7264a9c1909569e1391f4ce471"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterTests.cs",
+        "preservedGitBlob": "720909d7106023dacd8763e729f87419fac1d541"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/GltfExporterTests.cs",
+        "preservedGitBlob": "0d273374ac2695f8683d07ebb571e95b92049f8e"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/PixelBuffersTests.cs",
+        "preservedGitBlob": "d7d2eeafc2e7fff08b10f089941d27b433fdf52e"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Processes/LICENSE.NMT.md",
+        "preservedGitBlob": "af39f60f8289b488d98ead5cf03519264e9313d0"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessFixture.cs",
+        "preservedGitBlob": "56bd54a5e0272bb7c6e2ba52f5b0514922e27499"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessOptionsTests.cs",
+        "preservedGitBlob": "1724bce24789b1c1d355133a00a1b05567d0f54f"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessRunnerTests.cs",
+        "preservedGitBlob": "699d4e5f5b638120e62a376a6ae5a67dc587a460"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Processes/NOTICE.md",
+        "preservedGitBlob": "d0c15dc7b62f4bafa42655d674265f8d1c1a6830"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SceneAnimationFidelityTests.cs",
+        "preservedGitBlob": "48ff3d0a10306535ed579e0ab04e1ceb9b24915e"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SceneGltfBuilderTests.cs",
+        "preservedGitBlob": "236bf9d804799ec22e7d4396aece4179d590cb0b"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SceneGltfTangentTests.cs",
+        "preservedGitBlob": "a3d1cc168f3e94774d895d7098922259a02b303b"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SceneMaterialMapsTests.cs",
+        "preservedGitBlob": "3706b24d486d2fc40a884867f59ab06e39daee1d"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SceneMatrixExportFidelityTests.cs",
+        "preservedGitBlob": "6fe9a20daf5a8576fb8fd52dab4b0eeff47182b7"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SceneNormalNumericTests.cs",
+        "preservedGitBlob": "35005bd7956f01e50483347b7eb4bfce21c42028"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SceneNormalPublicationTests.cs",
+        "preservedGitBlob": "f2d557a175c06faf1996d5f566aa288c17c198d1"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SceneNormalTestScenes.cs",
+        "preservedGitBlob": "45c97c5a28f484365a07096f5ffdadc64b0e9763"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SceneSampleCancellationTests.cs",
+        "preservedGitBlob": "dbb2f4e39c278499792aa10061568268bc65a0a1"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SceneSampleTestScenes.cs",
+        "preservedGitBlob": "8d37661abf77d9a198c040c4b67eab923098ceb6"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SceneSampleTests.cs",
+        "preservedGitBlob": "16ab4856b4793bb8848d4311e773cd4d06f6bd29"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SceneSkinFidelityTests.cs",
+        "preservedGitBlob": "ab2b9a6cec0080f5c5ffd555ddcb9610c56e5c22"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/SharpGltfValidationPatchTests.cs",
+        "preservedGitBlob": "6bc742cc5ed33fa921c8b81f8c296f8f31a2ab5c"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+        "preservedGitBlob": "a05cb49f3225a8ef34d6403f95acd335fa988751"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterCachePolicyTests.cs",
+        "preservedGitBlob": "8b4c7b80f1169ed07ee5530ce76fd21b49320abd"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterCancellationTests.cs",
+        "preservedGitBlob": "6c4806de5efcb2e78a03eadf42cdb407ddf2b668"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterDefaultCancellationTests.cs",
+        "preservedGitBlob": "65c5aeff788a0f2f8efb2e842f20b6f343407d71"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterDefaultSelectionTests.cs",
+        "preservedGitBlob": "8a9a2b60cce9cf2cf56a8e54ac4c481fc381a615"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterDefaultTestSource.cs",
+        "preservedGitBlob": "94d03821335810400cfaba6d35d3cdf79ed4d212"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterDefaultValidationTests.cs",
+        "preservedGitBlob": "90905910bfdecb81a9171021f33f9b07abe3eb11"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterOwnershipTests.cs",
+        "preservedGitBlob": "e44be28de723be251de63b92835c8b43a23bb0e8"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterPositionTests.cs",
+        "preservedGitBlob": "8a982b02b052604403f6afe7e796ebe9f570c38d"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterSamplingTests.cs",
+        "preservedGitBlob": "1fc0200e5816bc470fecbd48c3dccf141f101345"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterTestMemory.cs",
+        "preservedGitBlob": "5c8169e19e4b07f0a7dd18eaadaf69ccee35c3f8"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterTestSource.cs",
+        "preservedGitBlob": "c5df8141eb1832bdfbc0a7bf4a73deb530496802"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterValidationTests.cs",
+        "preservedGitBlob": "75ad08f0327f9cf72101bae6f429535097be97b4"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/packages.lock.json",
+        "preservedGitBlob": "ea6dbb30cbbfd530ebed7e4a2350c3f0399041be"
+      }
+    ],
+    "gaps": [
+      "Compile and run the exact committed Shared/NMT test payload through the maintained coordinator.",
+      "Validate external FFmpeg availability and actual probe/frame exit behavior, native frame-time-base quantization, container-relative timeline, sample aspect ratio, autorotation and final pixels with fixtures; no at-or-after-frame guarantee is claimed.",
+      "Run GUI thumbnail/cancellation/source-replacement acceptance; command construction is not rendered-output evidence.",
+      "Persistent external-decoder identity remains separate and unresolved; these tests do not authorize a persistent cache key."
+    ]
+  }
+}

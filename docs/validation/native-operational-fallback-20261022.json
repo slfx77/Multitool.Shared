@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-22",
+  "status": "PASSED_FOCUSED_REPAIR",
+  "headAtExecution": "20e91061d5bca55e3a59834f6917142c7e5145b5",
+  "scope": "Preserve failed Win32 operational errors at the native unsupported-codec boundary; retain Media Foundation capability fallback.",
+  "sourceFiles": {
+    "src/Slfx77.Multitool.WinUI/Playback/NativeMediaUnsupportedException.cs": "67f99c14c5f2041d7d3b23cdac5523e584d7ccf35e775dec1203e42069595984",
+    "tests/Slfx77.Multitool.Core.Tests/NativeMediaUnsupportedTests.cs": "e8dcf0383342ab3e2fdde652158166ac6fa7f96a1d749ef192fde491fadab6b5"
+  },
+  "reviewSha256AtExecution": "6671a5537bd2cc165d3f2cc818db232f6df30dea596f4aed6bb3dc8e6cdc9a5b",
+  "currentReviewSha256": "56ca3d5192e4b5c31dfa62ee9e6d41155b4ebb7dda297e7e6561e713b6aaead2",
+  "builds": {
+    "winui": {
+      "mode": "Retained actual R5 Full compile; no repeat",
+      "warnings": 107,
+      "errors": 0,
+      "elapsed": "00:02:33.45",
+      "changedSourceWarnings": 0,
+      "historicalRecorderFailurePreserved": true
+    },
+    "tests": {
+      "mode": "One new Core.Tests Full build; references=false; locked/noRestore",
+      "warnings": 324,
+      "errors": 0,
+      "elapsed": "00:02:05.41",
+      "changedSourceWarnings": 0,
+      "rawCompilerReceiptRequiresSeparateExternalCaptureQualification": true
+    }
+  },
+  "tests": {
+    "passed": 71,
+    "failed": 0,
+    "skipped": 0,
+    "methods": 20,
+    "newCases": 25,
+    "newMethods": 2
+  },
+  "binding": {
+    "accepted": true,
+    "sourcePdbBound": true,
+    "qualifiedCases": 71,
+    "qualifiedMethods": 20,
+    "selectedAuthoredDocuments": 4,
+    "sourceOccurrences": 5,
+    "newTestPePdbPairs": 1,
+    "retainedWindowsPePdbPairs": 1,
+    "newWindowsSourceBindings": 1
+  },
+  "retirement": {
+    "normalExit": 0,
+    "elapsedSeconds": 175.569,
+    "timedOut": false,
+    "killed": false,
+    "logsDrained": true,
+    "testLeaseReleased": true,
+    "cleanupFailures": []
+  },
+  "evidence": {
+    "qualification-freeze.json": {
+      "path": "TestOutput/native-media-operational-fallback-20261022/qualification-r6/qualification-freeze.json",
+      "sha256": "98ec672e888c254e7f35a485e3870da88a01b84ceaf960e5d74d5a507b33c44c"
+    },
+    "root-release.json": {
+      "path": "TestOutput/native-media-operational-fallback-20261022/qualification-r6/root-release.json",
+      "sha256": "fe53fa196e581af3041df00e1a2fd2e172614a4b484904bbe2f1399db0646137"
+    },
+    "supervised-run-all-result.json": {
+      "path": "TestOutput/native-media-operational-fallback-20261022/qualification-r6/supervised-run-all-result.json",
+      "sha256": "65a1a2607f6d085efed013158ffe1a6338206808df9e832371d28c3a547f1d6c"
+    },
+    "tests-build-execution.json": {
+      "path": "TestOutput/native-media-operational-fallback-20261022/qualification-r6/tests-build-execution.json",
+      "sha256": "d76801887f833fbf9956b3c160338a3d506a15e6a1c17a76f023fec24d955a3d"
+    },
+    "tests-build-qualification.json": {
+      "path": "TestOutput/native-media-operational-fallback-20261022/qualification-r6/tests-build-qualification.json",
+      "sha256": "827b4b74346fb2842951ff369cf70cedf66dd3fd276965ccf434940aca4118ba"
+    },
+    "case-result.json": {
+      "path": "TestOutput/native-media-operational-fallback-20261022/qualification-r6/case-result.json",
+      "sha256": "11dad9f7935b3c7d1bdcbcbbab0956ed4cebdf9acfcd427779114ec2c77e33f1"
+    },
+    "source-correspondence.json": {
+      "path": "TestOutput/native-media-operational-fallback-20261022/qualification-r6/source-correspondence.json",
+      "sha256": "c982973964418ddfa6e66e3f49028f7e72e12f756292c994f03179fa4c8db813"
+    },
+    "winui-retention-qualification.json": {
+      "path": "TestOutput/native-media-operational-fallback-20261022/qualification-r6/winui-retention-qualification.json",
+      "sha256": "9b99a52785845aba0a20a830742bf787c789af099d9f21a779dd5eb0e4aad78f"
+    }
+  },
+  "limits": [
+    "No consumer pin changed.",
+    "No installed-Windows-codec, native playback, GUI or application-wide parity acceptance.",
+    "Existing324test/107WinUI warnings remain diagnostic debt; changed-source warnings are zero.",
+    "R4 pre-SDK failure and R5 recorder failure remain immutable historical outcomes.",
+    "No advanced rendering, D1, TileOutset or peer BMT source is qualified by this repair."
+  ]
+}

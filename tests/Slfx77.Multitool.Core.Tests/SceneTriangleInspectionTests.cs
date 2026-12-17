@@ -10,6 +10,21 @@ namespace Slfx77.Multitool.Core.Tests;
 /// <summary>Independent scalar geometry, exact occurrence identity and bounded provider admission tests.</summary>
 public sealed class SceneTriangleInspectionTests
 {
+    /// <summary>Authored zero-near and infinite-far lenses retain exact geometric hit admission.</summary>
+    /// <param name="perspective">Whether to exercise the infinite-far perspective case.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AuthoredClipDomainsRemainInspectable(bool perspective)
+    {
+        var depth = perspective ? 1_000_000f : 0f;
+        var (_, pose) = Rest(Scene([Triangle(depth)]));
+        var lens = perspective ? CameraLens.AuthoredPerspective(1, 1) : CameraLens.AuthoredOrthographic(-2, 2, 0, 4);
+        var frame = new CameraFrame(new CameraPose(Vector3.Zero, -Vector3.UnitZ, Vector3.UnitY), lens, 1);
+        var result = Assert.Single(Query(Provider(pose), pose, frame.CreateRay(new Vector2(.5f, .5f))));
+        Assert.Equal((double)depth, result.Distance);
+    }
+
     /// <summary>Admits exact near/far contacts but rejects their adjacent Float32 planes and behind-eye geometry.</summary>
     [Fact]
     public void ClosedClipIntervalDoesNotExpandToAdjacentPlanes()
@@ -24,7 +39,10 @@ public sealed class SceneTriangleInspectionTests
                 Assert.Equal((double)depth, hit.Distance);
                 Assert.Equal(new Vector3(0, 0, -depth), hit.Position);
             }
-            else Assert.Empty(results);
+            else
+            {
+                Assert.Empty(results);
+            }
         }
     }
 
@@ -57,8 +75,14 @@ public sealed class SceneTriangleInspectionTests
     {
         var (_, pose) = Rest(Scene([Triangle()]));
         var results = Query(Provider(pose), pose, Ray(x, y));
-        if (expected) Assert.Equal(new Vector3(x, y, -2), Assert.Single(results).Position);
-        else Assert.Empty(results);
+        if (expected)
+        {
+            Assert.Equal(new Vector3(x, y, -2), Assert.Single(results).Position);
+        }
+        else
+        {
+            Assert.Empty(results);
+        }
     }
 
     /// <summary>Parallel, coplanar and degenerate triangles do not fabricate a unique geometric hit.</summary>
@@ -71,9 +95,9 @@ public sealed class SceneTriangleInspectionTests
     {
         Vector3[] points = kind switch
         {
-            "parallel" => [new(-1, 1, -1), new(1, 1, -1), new(0, 1, -3)],
-            "coplanar" => [new(-1, 0, -1), new(1, 0, -1), new(0, 0, -3)],
-            _ => [new(0, 0, -2), new(1, 0, -2), new(2, 0, -2)]
+            "parallel" => [new Vector3(-1, 1, -1), new Vector3(1, 1, -1), new Vector3(0, 1, -3)],
+            "coplanar" => [new Vector3(-1, 0, -1), new Vector3(1, 0, -1), new Vector3(0, 0, -3)],
+            _ => [new Vector3(0, 0, -2), new Vector3(1, 0, -2), new Vector3(2, 0, -2)]
         };
         var (_, pose) = Rest(Scene([new ScenePrimitive("same", points.Select(Vertex), [0, 1, 2])]));
         Assert.Empty(Query(Provider(pose), pose));
@@ -147,13 +171,26 @@ public sealed class SceneTriangleInspectionTests
     [Fact]
     public void SharedMeshPlacementsRetainDeeperCandidatesAndStableDistanceTies()
     {
-        var (_, pose) = Rest(Scene([Triangle()], [Matrix4x4.CreateTranslation(0, 0, -1), Matrix4x4.Identity, Matrix4x4.Identity]));
+        var (_, pose) = Rest(Scene([Triangle()],
+            [Matrix4x4.CreateTranslation(0, 0, -1), Matrix4x4.Identity, Matrix4x4.Identity]));
         var provider = Provider(pose);
         var results = Query(provider, pose);
         Assert.Collection(results,
-            first => { Assert.Equal(1, provider.GetNodeIndex(first.Target)); Assert.Equal(2d, first.Distance); },
-            second => { Assert.Equal(2, provider.GetNodeIndex(second.Target)); Assert.Equal(2d, second.Distance); },
-            third => { Assert.Equal(0, provider.GetNodeIndex(third.Target)); Assert.Equal(3d, third.Distance); });
+            first =>
+            {
+                Assert.Equal(1, provider.GetNodeIndex(first.Target));
+                Assert.Equal(2d, first.Distance);
+            },
+            second =>
+            {
+                Assert.Equal(2, provider.GetNodeIndex(second.Target));
+                Assert.Equal(2d, second.Distance);
+            },
+            third =>
+            {
+                Assert.Equal(0, provider.GetNodeIndex(third.Target));
+                Assert.Equal(3d, third.Distance);
+            });
         Assert.NotEqual(results[0].Target, results[1].Target);
         Assert.Same(provider.Document, results[0].Target.Domain.CatalogIdentity);
     }
@@ -163,9 +200,9 @@ public sealed class SceneTriangleInspectionTests
     public void OrderedIndex65536SurvivesAndUnreferencedVerticesDoNotParticipate()
     {
         var vertices = Enumerable.Repeat(Vertex(new Vector3(float.MaxValue)), 65538).ToArray();
-        vertices[65536] = Vertex(new(-1, -1, -2));
-        vertices[0] = Vertex(new(1, -1, -2));
-        vertices[65537] = Vertex(new(0, 1, -2));
+        vertices[65536] = Vertex(new Vector3(-1, -1, -2));
+        vertices[0] = Vertex(new Vector3(1, -1, -2));
+        vertices[65537] = Vertex(new Vector3(0, 1, -2));
         var primitive = new ScenePrimitive("same", vertices, [65536, 0, 65537]);
         var (_, pose) = Rest(Scene([primitive]));
         var hit = Assert.Single(Query(Provider(pose), pose));
@@ -205,7 +242,8 @@ public sealed class SceneTriangleInspectionTests
         Assert.Equal(1, selection.SelectedTarget!.OccurrenceIndex);
         Assert.Equal(0, selection.HistoryCount);
         var results = Query(provider, pose, faces: InspectionTriangleFaces.Front);
-        Assert.True(selection.TryApply(token, results, InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(token, results, InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
         Assert.Equal(0, selection.SelectedTarget!.OccurrenceIndex);
         Assert.Equal(1, selection.HistoryCount);
     }
@@ -214,22 +252,32 @@ public sealed class SceneTriangleInspectionTests
     [Fact]
     public void ExactDomainDocumentAndSceneAreRequiredEvenWhenNumbersAndNamesMatch()
     {
-        var source = new SceneDocument("fixture", "same", [new SceneDefinition("same", [0]), new SceneDefinition("same", [0])],
+        var source = new ModelDocument("fixture", "same",
+            [new SceneDefinition("same", [0]), new SceneDefinition("same", [0])],
             [new SceneNode("same", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("same", [Triangle()])]);
         var (evaluator, pose) = Rest(source);
         var sourceMarker = new object();
         var limits = new SceneTriangleInspectionLimits(1, 1, 1, 1);
-        var provider = new SceneTriangleInspectionProvider(sourceMarker, 7, pose, limits, TestContext.Current.CancellationToken);
-        var secondProvider = new SceneTriangleInspectionProvider(sourceMarker, 7, pose, limits, TestContext.Current.CancellationToken);
+        var provider =
+            new SceneTriangleInspectionProvider(sourceMarker, 7, pose, limits, TestContext.Current.CancellationToken);
+        var secondProvider =
+            new SceneTriangleInspectionProvider(sourceMarker, 7, pose, limits, TestContext.Current.CancellationToken);
         var otherScene = evaluator.CreateWorkspace(1, TestContext.Current.CancellationToken);
         evaluator.EvaluateRest(otherScene, TestContext.Current.CancellationToken);
         var (_, otherDocument) = Rest(Scene([Triangle()]));
         foreach (var request in new[]
+                 {
+                     new SceneTriangleInspectionRequest(secondProvider.Domain, pose, pose.Version, Ray(),
+                         InspectionTriangleFaces.Both),
+                     new SceneTriangleInspectionRequest(provider.Domain, otherScene, otherScene.Version, Ray(),
+                         InspectionTriangleFaces.Both),
+                     new SceneTriangleInspectionRequest(provider.Domain, otherDocument, otherDocument.Version, Ray(),
+                         InspectionTriangleFaces.Both)
+                 })
         {
-            new SceneTriangleInspectionRequest(secondProvider.Domain, pose, pose.Version, Ray(), InspectionTriangleFaces.Both),
-            new SceneTriangleInspectionRequest(provider.Domain, otherScene, otherScene.Version, Ray(), InspectionTriangleFaces.Both),
-            new SceneTriangleInspectionRequest(provider.Domain, otherDocument, otherDocument.Version, Ray(), InspectionTriangleFaces.Both)
-        }) Assert.Throws<ArgumentException>(() => provider.Query(request, TestContext.Current.CancellationToken));
+            Assert.Throws<ArgumentException>(() => provider.Query(request, TestContext.Current.CancellationToken));
+        }
+
         Assert.Throws<ArgumentException>(() => provider.GetNodeIndex(new InspectionTarget(secondProvider.Domain, 0)));
         Assert.Single(Query(provider, pose));
     }
@@ -238,11 +286,12 @@ public sealed class SceneTriangleInspectionTests
     [Fact]
     public void CancellationAndEmptyUnpopulatedStateDoNotFabricateResults()
     {
-        var source = new SceneDocument("fixture", "empty", [new SceneDefinition("same", [])], [], []);
+        var source = new ModelDocument("fixture", "empty", [new SceneDefinition("same", [])], [], []);
         var evaluator = new ScenePoseEvaluator(source, TestContext.Current.CancellationToken);
         var pose = evaluator.CreateWorkspace(0, TestContext.Current.CancellationToken);
         var limits = new SceneTriangleInspectionLimits(0, 0, 0, 0);
-        Assert.Throws<OperationCanceledException>(() => new SceneTriangleInspectionProvider(new object(), 0, pose, limits, new CancellationToken(true)));
+        Assert.Throws<OperationCanceledException>(() =>
+            new SceneTriangleInspectionProvider(new object(), 0, pose, limits, new CancellationToken(true)));
         var provider = Provider(pose, limits);
         var request = new SceneTriangleInspectionRequest(provider.Domain, pose, 1, Ray(), InspectionTriangleFaces.Both);
         Assert.Throws<InvalidOperationException>(() => provider.Query(request, TestContext.Current.CancellationToken));
@@ -264,16 +313,20 @@ public sealed class SceneTriangleInspectionTests
         Assert.Throws<NotSupportedException>(() => ((IList<InspectionResult>)results).Clear());
         foreach (var expected in new[] { 0, 1, 0 })
         {
-            Assert.True(selection.TryApply(selection.BeginQuery(), Query(provider, pose), InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+            Assert.True(selection.TryApply(selection.BeginQuery(), Query(provider, pose),
+                InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
             Assert.Equal(expected, provider.GetNodeIndex(selection.SelectedTarget!));
         }
+
         var pending = selection.BeginQuery();
         var replacement = Provider(pose);
         selection.Bind(replacement.Domain);
-        Assert.False(selection.TryApply(pending, results, InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.False(selection.TryApply(pending, results, InspectionMissBehavior.RetainSelection,
+            TestContext.Current.CancellationToken));
         Assert.Null(selection.SelectedTarget);
         Assert.Equal(0, selection.HistoryCount);
-        Assert.True(selection.TryApply(selection.BeginQuery(), Query(replacement, pose), InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
+        Assert.True(selection.TryApply(selection.BeginQuery(), Query(replacement, pose),
+            InspectionMissBehavior.RetainSelection, TestContext.Current.CancellationToken));
         Assert.NotEqual(results[0].Target, selection.SelectedTarget);
     }
 }

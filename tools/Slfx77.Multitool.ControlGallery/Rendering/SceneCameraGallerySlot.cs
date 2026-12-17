@@ -37,7 +37,7 @@ internal sealed class SceneCameraGallerySlot : IAsyncDisposable
     private bool _mounted = true;
     private bool _wide;
     private Task? _shutdown;
-    private SceneDocument? _inspectionDocument;
+    private ModelDocument? _inspectionDocument;
     private NativeSceneAppearance? _inspectionAppearance;
 
     /// <summary>Registers actual public control/input ownership before any source factory or native surface starts.</summary>
@@ -86,7 +86,7 @@ internal sealed class SceneCameraGallerySlot : IAsyncDisposable
     /// <summary>Sets the explicit shared immutable source/appearance for the separate inspection route before opening.</summary>
     /// <param name="document">One document deliberately reused by both first requests.</param>
     /// <param name="appearance">One appearance deliberately reused by both first requests.</param>
-    internal void ConfigureInspectionSource(SceneDocument document, NativeSceneAppearance appearance)
+    internal void ConfigureInspectionSource(ModelDocument document, NativeSceneAppearance appearance)
     {
         if (Perspective || _sources.Count != 0 || _inspectionDocument is not null)
             throw new InvalidOperationException("Inspection source policy must be configured once before opening orthographic slots.");

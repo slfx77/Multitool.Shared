@@ -1,0 +1,119 @@
+{
+  "component": "OTV shared Data text and hex inspection",
+  "date": "2026-10-13",
+  "application": "C:\\dev\\Multitool\\OTWINRe",
+  "base": "330bf0ebdacaacb8405ae50768bb4ed4b49a34b9",
+  "checkpoint": "a728edb277e6c8ba4f310568b10586c63c7af277",
+  "shared_pin": "bb4f49dd6c0ca9631eba6629595fa6deda9e51f4",
+  "implementation": "Data uses Shared AssetContentView/AssetContentReader for original loose files and PE/NE resources, including unknown resource types. Shared provides bounded text/hex pages, encoding, offsets, search and cancellation. Existing metadata JSON remains expandable; the shared two-pane layout retains session-only width/collapse state.",
+  "integration": "Exact catalog-object membership and an independent source lease protect worker admission. Source/selection replacement rejects stale preparation; Shared cancels reads while retaining owners through drain. Unsubmitted owners remain retryable and window retirement drains factories/readers before source/localization cleanup. Navigation and language changes retain reader/page/search/panel state; hidden views stop current read/search work.",
+  "source_sha256": {
+    "src/OregonTrailViewer/App/MainWindow.xaml.cs": "d242067a770faa698ebc3a9d6e61726753d6d942f70d270c66b79d66c2c1d33b",
+    "src/OregonTrailViewer/App/MainWindow.Data.cs": "d227d5bbf96011d62a0909e0c7a10b1aca123c3d067685c321b6aa5e94677039",
+    "src/OregonTrailViewer/Core/Presentation/CatalogContentPreparation.cs": "50df147c0f06e2e12883f0667c99f3b74c188f680dcbdeafb3a80f7e0ae9f71e",
+    "tests/OregonTrailViewer.Tests/Core/CatalogContentPreparationTests.cs": "ae1280f3f657b8cc30affd5769ca0fd206901f38b93ef6bc1185139ce7440fc7"
+  },
+  "source_verification": {
+    "qualified_manifest": "TestOutput/otv-content-20261013/qualified-source.json",
+    "qualified_manifest_sha256": "c0fe79f7645e778b21d511ae2a0cb80973a8a5b7563f405785fccd0f14103502",
+    "all_four_raw_hashes_match": true,
+    "all_four_committed_contents_match_after_crlf_to_lf_normalization": true,
+    "committed_and_working_shared_pin_match": true,
+    "portable_adapter_and_tests_unchanged_after_pass": true,
+    "handoff": "docs/foundation-content-20261013.md",
+    "handoff_sha256": "cd672dc32d168fe5fbb599620496108ebed25c35eaed7085168dd41a8b881ff5"
+  },
+  "build_profile": "Release/Full, existing locked dependencies. Initial Windows used -p:Platform=x64; qualified successor used project-default output with existing PlatformTarget x64. No extra build/test/GUI run for this receipt.",
+  "builds": {
+    "portable.log": {
+      "log": "TestOutput/otv-content-20261013/portable.log.gz",
+      "qualified": true,
+      "warnings": 6,
+      "errors": 0,
+      "elapsed": "00:00:18.07",
+      "raw_sha256": "06f25896a3262d61317c4d1ebad1471441a1cbe8a3aeb697cc1dad94144279d4",
+      "raw_bytes": 73104,
+      "gzip_sha256": "e9ba0db9f3d0095e31019c4dd6e040c20615c70fe6cf517b013f6308b16c79bd",
+      "gzip_bytes": 5935,
+      "roundtrip_bytes_and_sha256_equal": true
+    },
+    "windows.log": {
+      "log": "TestOutput/otv-content-20261013/windows.log.gz",
+      "qualified": false,
+      "warnings": 559,
+      "errors": 0,
+      "elapsed": "00:01:57.30",
+      "raw_sha256": "28504dd3edfa47e78c4e500ef20382d090bd9a0d6b45115c33f73cf63c9dad11",
+      "raw_bytes": 1058186,
+      "gzip_sha256": "61ca06a13bd78cd6fe188926e405602150f26727513e0d7920c70f8d7e504007",
+      "gzip_bytes": 81125,
+      "roundtrip_bytes_and_sha256_equal": true
+    },
+    "windows-final.log": {
+      "log": "TestOutput/otv-content-20261013/windows-final.log.gz",
+      "qualified": true,
+      "warnings": 21,
+      "errors": 0,
+      "elapsed": "00:00:56.04",
+      "raw_sha256": "69ba89465e3db3af43b22477928b02cc396ba9ae497ffa465314a5cc342db1ee",
+      "raw_bytes": 239986,
+      "gzip_sha256": "2e99432815a0a2942f018ad3ae321ac17d3fa3e1e302b5d1963011153ea40bf4",
+      "gzip_bytes": 22343,
+      "roundtrip_bytes_and_sha256_equal": true
+    }
+  },
+  "tests": {
+    "artifact": "TestOutput/otv-content-20261013/focused.ctrf.json",
+    "sha256": "2b7092a784f91becce76c1a1f1414a864f4b9de113bacc7fdab3d39d8de4deda",
+    "bytes": 7465,
+    "passed": 11,
+    "failed": 0,
+    "skipped": 0,
+    "classes": {
+      "CatalogContentPreparationTests": 8,
+      "ExploreWorkspaceTests": 3
+    },
+    "scope": "Eight new catalog adapter cases plus three unchanged ExploreWorkspace cases; GUI-only findings were repaired after this pass without changing portable adapter/test code."
+  },
+  "payloads": {
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": {
+      "sha256": "15cbad0a3dffb6959fcdc3a6d699d9fbed697a28f6680ccad85f712a9b3e484f",
+      "bytes": 259584
+    },
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": {
+      "sha256": "da852481bd9ddfb265379781d9fb5463d1dc3de5f265c0f68cabe71676c2a89a",
+      "bytes": 550912
+    },
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": {
+      "sha256": "4909895e92c9c2162be2b4121e22b2bd40826f9e8a6e18e98dbec23243f9dfd3",
+      "bytes": 262656
+    }
+  },
+  "review": {
+    "winui": "Scoped post-build review, including the final CancelAsync/WhenAll disposal changes, reported no actionable introduced findings. Native interaction acceptance remains queued.",
+    "diagnostics": "Initial Windows build passed 559 warnings/0 errors, including new MainWindow.Data S108 empty cancellation catch and S6966 synchronous cancellation during async retirement; both repaired. Final portable 6/0 and Windows 21/0 have no changed-file findings. Existing ImageSharp NU1902/NU1903 audit warnings and portable unchanged thumbnail-test xUnit1051 remain; this is not a repository-wide zero-warning claim.",
+    "costs": "For N catalog entries, factory membership and original source Open lookup are each O(N). Shared bounds page/search buffers; original embedded extraction retains whole-module M and resource R buffering. Legacy source paths reopen lazily before first read rather than retaining an immutable file snapshot from catalog scan. Synchronous original-source opening/extraction is worker-owned with cancellation around legacy boundaries, not inside the parser. Native layout timing and full per-callable complexity coverage remain unmeasured."
+  },
+  "pending": [
+    "Native layout/DPI, keyboard, screen-reader, theme/language, selection-race, navigation and close-during-read acceptance",
+    "Remaining conversion-job adoption, original embedded M/R buffering and full quality/platform/release gates"
+  ],
+  "preserved": [
+    "Named/numeric PE/NE identity, resource language, original bytes and NE allocation padding",
+    "Conversion checks, decoded previews, CLI/output behavior, exact Shared pin and inherited unrelated work"
+  ],
+  "storage": {
+    "raw_log_bytes": 1371276,
+    "compressed_log_bytes": 109403,
+    "log_files": 3,
+    "policy": "Three exact-batch terminal logs compressed with byte/hash roundtrip before deleting only verified originals. CTRF and both source-hash manifests retained. Default payloads hashed in place; no payload copies, backups or directory deletion.",
+    "redundant_output_cleanup": {
+      "state": "blocked; not removed",
+      "artifact": "TestOutput/otv-content-20261013/redundant-output-inventory.json",
+      "sha256": "11e1f6141e332ea616893b6d159100c3a1e60452d479836882883a13d702051b",
+      "directories": 8,
+      "bytes_remaining": 318887644,
+      "reason": "Root reports tool policy rejected both the guarded directory-removal command and the separately verified literal-path removal. No alternate route was attempted by the receipt task. Initial Platform=x64 outputs remain; qualified default outputs and three verified compressed logs are retained."
+    }
+  }
+}

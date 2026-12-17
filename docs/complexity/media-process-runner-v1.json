@@ -1,0 +1,390 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-09-13T20:52:10.426402+00:00",
+  "baseCommit": "800e8da4ef26c57edfc54019dca57cf04b2c6d3d",
+  "scope": "Five Shared production files: eleven explicit methods/constructors plus three lambdas. Automatic accessors, implicit constructors and compiler state machines are generated code, accounted separately. New process tests have their own review; this is not complete quality or FFmpeg-poster acceptance.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Processes/MediaProcessOptions.cs",
+      "length": 2757,
+      "workingTreeSha256": "b2a5ae440e0c1a837a07ba540525543ef3e1bd779cb15ae8bdaf34a01d4a4769",
+      "lfNormalizedSourceSha256": "b2a5ae440e0c1a837a07ba540525543ef3e1bd779cb15ae8bdaf34a01d4a4769",
+      "candidateGitBlob": "87c1f59b808756abcf4022fbbd39f7f0a4c8345a",
+      "parserFlags": [],
+      "parserLimitation": "Zero-width identifier flags occur for valid empty collection expressions; no compiler or generated-binding validation."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Processes/MediaProcessResult.cs",
+      "length": 1332,
+      "workingTreeSha256": "b00e7c8398082454343b91ee67993acdefd11d187c39f9f56a325b5b654a20fe",
+      "lfNormalizedSourceSha256": "b00e7c8398082454343b91ee67993acdefd11d187c39f9f56a325b5b654a20fe",
+      "candidateGitBlob": "c427e2ee0fdff58c5ff97e6ab639fdb6e1388a84",
+      "parserFlags": [],
+      "parserLimitation": "Zero-width identifier flags occur for valid empty collection expressions; no compiler or generated-binding validation."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Processes/ProcessDiagnosticBuffer.cs",
+      "length": 2469,
+      "workingTreeSha256": "ea5cc402fb4f6d9a6b037310c402808ced6724690517dc058449e81b5fc2b5ff",
+      "lfNormalizedSourceSha256": "ea5cc402fb4f6d9a6b037310c402808ced6724690517dc058449e81b5fc2b5ff",
+      "candidateGitBlob": "f4e5e1dbd28da1ff55486ddc82e654e031f0493e",
+      "parserFlags": [],
+      "parserLimitation": "Zero-width identifier flags occur for valid empty collection expressions; no compiler or generated-binding validation."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Processes/ProcessStandardOutput.cs",
+      "length": 2098,
+      "workingTreeSha256": "115e4b0bc52174cbab6d1fafba48bc390f4c188a8564c014d5b2d66e0568a099",
+      "lfNormalizedSourceSha256": "115e4b0bc52174cbab6d1fafba48bc390f4c188a8564c014d5b2d66e0568a099",
+      "candidateGitBlob": "d916bc66dca6b827465e86e76106f4638a412840",
+      "parserFlags": [],
+      "parserLimitation": "Zero-width identifier flags occur for valid empty collection expressions; no compiler or generated-binding validation."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Processes/MediaProcessRunner.cs",
+      "length": 10568,
+      "workingTreeSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "lfNormalizedSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "candidateGitBlob": "b22b43d6b6d57d7cf99e891428646e462b1fe95a",
+      "parserFlags": [],
+      "parserLimitation": "Zero-width identifier flags occur for valid empty collection expressions; no compiler or generated-binding validation."
+    }
+  ],
+  "callables": [
+    {
+      "name": "MediaProcessOptions",
+      "kind": "constructor_declaration",
+      "line": 18,
+      "lfNormalizedCallableSha256": "52cc295308741920d49c456ac2001900f8166afb123c2fd4c8dcc78e0f0ce7aa",
+      "bodySha256": "483a302ed7ce803694181e54aaf886d8965d75bec8738a7088a4c4c90cc12646",
+      "path": "src/Slfx77.Multitool.Media/Processes/MediaProcessOptions.cs",
+      "workingTreeSourceSha256": "b2a5ae440e0c1a837a07ba540525543ef3e1bd779cb15ae8bdaf34a01d4a4769",
+      "lfNormalizedSourceSha256": "b2a5ae440e0c1a837a07ba540525543ef3e1bd779cb15ae8bdaf34a01d4a4769",
+      "reviewStatus": "source-reviewed; SDK build and runtime validation UNRUN",
+      "time": "O(min(L, 128))",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "The string reference is not copied. Null and length checks precede whitespace scanning; accepted labels contain at most 128 UTF-16 characters. Scalar byte/grace bounds are constant-size checks. Caller construction of a raw long string remains external."
+    },
+    {
+      "name": "MediaProcessResult",
+      "kind": "constructor_declaration",
+      "line": 10,
+      "lfNormalizedCallableSha256": "76faa9ab4014277aa3218b9b6e13a9ec8c09f4d85984a30437ad7e40a859582f",
+      "bodySha256": "f49589a35c8660dae748701cf7ac8f3843d21cd3c649a8748ea63c505ff9369a",
+      "path": "src/Slfx77.Multitool.Media/Processes/MediaProcessResult.cs",
+      "workingTreeSourceSha256": "b00e7c8398082454343b91ee67993acdefd11d187c39f9f56a325b5b654a20fe",
+      "lfNormalizedSourceSha256": "b00e7c8398082454343b91ee67993acdefd11d187c39f9f56a325b5b654a20fe",
+      "reviewStatus": "source-reviewed; SDK build and runtime validation UNRUN",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Copies a fixed number of scalars and retained references; the result takes exclusive ownership of an existing output array without cloning it."
+    },
+    {
+      "name": "Append",
+      "kind": "method_declaration",
+      "line": 18,
+      "lfNormalizedCallableSha256": "93e54839ffdd75f87f9530b452e24e81b52a516866158d59d8f3b34a5aa39c9a",
+      "bodySha256": "976619049366ad7b07e0a961ae6316507f6fa369fe8308b3b379b8a745391ff4",
+      "path": "src/Slfx77.Multitool.Media/Processes/ProcessDiagnosticBuffer.cs",
+      "workingTreeSourceSha256": "ea5cc402fb4f6d9a6b037310c402808ced6724690517dc058449e81b5fc2b5ff",
+      "lfNormalizedSourceSha256": "ea5cc402fb4f6d9a6b037310c402808ced6724690517dc058449e81b5fc2b5ff",
+      "reviewStatus": "source-reviewed; SDK build and runtime validation UNRUN",
+      "time": "O(E_chunk) + H",
+      "auxiliarySpace": "O(C_err) retained; O(1) new state once buffers exist",
+      "assumptionsAndExternalCosts": "Copies all received characters into the same bounded prefix/ring algorithm. Current drain fragments contain at most 4096 characters. The head and suffix each retain at most 524288 characters; StringBuilder capacity and one ring allocation are bounded constant multiples of C_err. H includes lock contention and managed allocation."
+    },
+    {
+      "name": "GetText",
+      "kind": "method_declaration",
+      "line": 41,
+      "lfNormalizedCallableSha256": "3315851e4c8f59e979714a6269a764f50c1b3636ef03d885c9f5bf1592cf7463",
+      "bodySha256": "83f4f9b1ce307db8a112506de22cd38683827fdd305b79796963bc356065fb6c",
+      "path": "src/Slfx77.Multitool.Media/Processes/ProcessDiagnosticBuffer.cs",
+      "workingTreeSourceSha256": "ea5cc402fb4f6d9a6b037310c402808ced6724690517dc058449e81b5fc2b5ff",
+      "lfNormalizedSourceSha256": "ea5cc402fb4f6d9a6b037310c402808ced6724690517dc058449e81b5fc2b5ff",
+      "reviewStatus": "source-reviewed; SDK build and runtime validation UNRUN",
+      "time": "O(min(E, C_err)) + H",
+      "auxiliarySpace": "O(min(E, C_err)) + H",
+      "assumptionsAndExternalCosts": "Snapshots prefix and circular suffix with the unchanged omission marker. Multiple bounded StringBuilder/string copies are included. Assumes total diagnostic characters fit signed long; existing cumulative-count overflow behavior is unchanged. Numeric formatting retains current-culture behavior rather than introducing localization changes."
+    },
+    {
+      "name": "CaptureAsync",
+      "kind": "method_declaration",
+      "line": 13,
+      "lfNormalizedCallableSha256": "eb911030779ecf33ffcf8eb5469cc58d823860eb4e94e927dd8517d8b07c65d0",
+      "bodySha256": "1df350e17392a304f4ccdfaca94b05003aa162eb454d32f281e6c5cabe733c0b",
+      "path": "src/Slfx77.Multitool.Media/Processes/ProcessStandardOutput.cs",
+      "workingTreeSourceSha256": "115e4b0bc52174cbab6d1fafba48bc390f4c188a8564c014d5b2d66e0568a099",
+      "lfNormalizedSourceSha256": "115e4b0bc52174cbab6d1fafba48bc390f4c188a8564c014d5b2d66e0568a099",
+      "reviewStatus": "source-reviewed; SDK build and runtime validation UNRUN",
+      "time": "O(min(B, C_out + 1)) + IO",
+      "auxiliarySpace": "O(C_out + min(B, C_out)) + O(min(65536, C_out + 1)) + IO",
+      "assumptionsAndExternalCosts": "Reads at most the remaining byte budget plus one overflow witness. Capture capacity grows geometrically but is clamped to the configured cap; final ToArray creates the independently owned exact-length result. Peak valid storage can approach twice the cap plus the scratch buffer. Overflow is an error, not a truncated result. Read cancellation is checked before and after every bounded asynchronous read; storage latency and cancellation delivery are external IO."
+    },
+    {
+      "name": "RunAsync",
+      "kind": "method_declaration",
+      "line": 25,
+      "lfNormalizedCallableSha256": "f8c1dfcdb0b86605261cdda79d850142f81c17661e9033e4109ec581f75e51ba",
+      "bodySha256": "3818d716d1855133343cf8c3c5e209c2411412cb2b7986cd6980b075e07d8f00",
+      "path": "src/Slfx77.Multitool.Media/Processes/MediaProcessRunner.cs",
+      "workingTreeSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "lfNormalizedSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "reviewStatus": "source-reviewed; SDK build and runtime validation UNRUN",
+      "time": "O(E + min(B, C_out + 1) + C_err) + IO + P + H",
+      "auxiliarySpace": "O(C_err + C_out + min(B, C_out)) + IO + P + H",
+      "assumptionsAndExternalCosts": "C_out is zero for stderr-only operation. At most two drains and one parent-exit task are retained. CPU time includes output copies, geometric capture growth, diagnostic snapshots and bounded labels. P exposes executable startup, argument/environment processing, native decoder CPU/memory, parent exit, process-tree signaling and process disposal; none is claimed constant or bounded by captured output. Quiet execution has no overall deadline. First output EOF or parent exit starts configured grace. A separate failure signal monitors every drain fault throughout grace. Cleanup waits up to two seconds for parent exit and up to two seconds per active drain; runtime kill/dispose costs remain external, so this is not an unconditional wall-clock bound for every OS/runtime. Caller cancellation identity is preserved; no input/output file ownership or orphan discovery is added."
+    },
+    {
+      "name": "RunAsync/lambda@37",
+      "kind": "lambda_expression",
+      "containingCallable": "RunAsync",
+      "line": 37,
+      "lfNormalizedCallableSha256": "e4b01d18a2704ba55d121473cca427a3a74d4d4c39d75cdf43babed0ba6fa6f7",
+      "bodySha256": "1880b6ee4d1e6cbf9a2740a5d737d05560745158fd9418cad4db0d9c0ca0edbc",
+      "path": "src/Slfx77.Multitool.Media/Processes/MediaProcessRunner.cs",
+      "workingTreeSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "lfNormalizedSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "reviewStatus": "source-reviewed; SDK build and runtime validation UNRUN",
+      "time": "O(1) + H",
+      "auxiliarySpace": "O(1) + H",
+      "assumptionsAndExternalCosts": "Signals parent exit or observes a retained task exception without scanning processes or payloads. Task continuation scheduling and task exception access are external H."
+    },
+    {
+      "name": "ValidateStartInfo",
+      "kind": "method_declaration",
+      "line": 127,
+      "lfNormalizedCallableSha256": "3793616025faafeed04753e4c69c87d54d66f987c586481d02ef61b88129e15e",
+      "bodySha256": "f4dcb30793f597ff220d2b4769739ce9706895cb049d54481f6af56efe4ced37",
+      "path": "src/Slfx77.Multitool.Media/Processes/MediaProcessRunner.cs",
+      "workingTreeSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "lfNormalizedSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "reviewStatus": "source-reviewed; SDK build and runtime validation UNRUN",
+      "time": "O(1) + H",
+      "auxiliarySpace": "O(1) + H",
+      "assumptionsAndExternalCosts": "Checks a fixed set of ProcessStartInfo flags against immutable capture admission. Diagnostic names are capped at 128 characters; errors preserve the old stderr-only Audio wording. Runtime property access and exception construction are H."
+    },
+    {
+      "name": "DrainStandardErrorAsync",
+      "kind": "method_declaration",
+      "line": 141,
+      "lfNormalizedCallableSha256": "bcbd0175ec8503e731a5bb053c28605f40edd4ec5a9d43d2f1f9685f1a525852",
+      "bodySha256": "e0106ad3db4ba8a9a3c7cbcaee0acbc3cedfe46f5a4d19baa0afec734b8636e6",
+      "path": "src/Slfx77.Multitool.Media/Processes/MediaProcessRunner.cs",
+      "workingTreeSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "lfNormalizedSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "reviewStatus": "source-reviewed; SDK build and runtime validation UNRUN",
+      "time": "O(E) + IO + H",
+      "auxiliarySpace": "O(C_err + 4096) + IO + H",
+      "assumptionsAndExternalCosts": "Reads decoded characters through one 4096-character buffer and continues draining after retention fills. StreamReader encoding, decoding failure, pipe latency, cancellation and diagnostic lock contention are explicit IO/H. No line or whole-payload string is accumulated."
+    },
+    {
+      "name": "MonitorPipeFailure",
+      "kind": "method_declaration",
+      "line": 156,
+      "lfNormalizedCallableSha256": "cc43a927ae6f37e325828586ee9604fae58a64ced75014e7f3f1e0cb298ef548",
+      "bodySha256": "a317e0ac050678857c9dfaf7cc01296007f91599b4f6f382035849ff68e03e4a",
+      "path": "src/Slfx77.Multitool.Media/Processes/MediaProcessRunner.cs",
+      "workingTreeSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "lfNormalizedSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "reviewStatus": "source-reviewed; SDK build and runtime validation UNRUN",
+      "time": "O(1) registration + O(X) callback + H",
+      "auxiliarySpace": "O(1) registration + O(X) callback + H",
+      "assumptionsAndExternalCosts": "Registers one bounded continuation per output drain. Callback costs are reviewed separately; OnlyOnFaulted skips successful completion. Both initial completion and grace phases observe failure independently of other held pipes."
+    },
+    {
+      "name": "MonitorPipeFailure/lambda@158",
+      "kind": "lambda_expression",
+      "containingCallable": "MonitorPipeFailure",
+      "line": 158,
+      "lfNormalizedCallableSha256": "4d5a331600b5f9c0e225df69e50ce9e1522f51b1d425ae9bc95fdf52afd0485c",
+      "bodySha256": "62e8dc09c4264505a7d8b1c612ceeb700c3fcb0f19f1f43bc6464acc2d0914b8",
+      "path": "src/Slfx77.Multitool.Media/Processes/MediaProcessRunner.cs",
+      "workingTreeSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "lfNormalizedSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "reviewStatus": "source-reviewed; SDK build and runtime validation UNRUN",
+      "time": "O(X) + H",
+      "auxiliarySpace": "O(X) + H",
+      "assumptionsAndExternalCosts": "Reads the already completed drain exception and publishes its inner exception collection to one first-failure signal. X is exception count; task continuation scheduling and exception propagation are H. The source has at most two active output drains."
+    },
+    {
+      "name": "CloseReader",
+      "kind": "method_declaration",
+      "line": 165,
+      "lfNormalizedCallableSha256": "21609c937e52218df7adda894a20ad54fa7c69d3ca7356e79e12200a9f787a62",
+      "bodySha256": "afce231b48a8595088ac0d61125e30f058aa93f5df7abc6ed218e923555dffd5",
+      "path": "src/Slfx77.Multitool.Media/Processes/MediaProcessRunner.cs",
+      "workingTreeSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "lfNormalizedSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "reviewStatus": "source-reviewed; SDK build and runtime validation UNRUN",
+      "time": "O(1) authored work + IO",
+      "auxiliarySpace": "O(1) authored state + IO",
+      "assumptionsAndExternalCosts": "Disposes only a runner-owned read end. Native pipe closing and decoder teardown are external IO. The caller original failure survives IOException/ObjectDisposedException cleanup failures."
+    },
+    {
+      "name": "ObserveLaterFault",
+      "kind": "method_declaration",
+      "line": 176,
+      "lfNormalizedCallableSha256": "9f6cad62215b073b3294e9c71c3caaf8c477c8b79cc35668c4d5c339d587435e",
+      "bodySha256": "44093d5018fb2ab9a2584a338f16cbb940418781796b0978a24a45378aab88ee",
+      "path": "src/Slfx77.Multitool.Media/Processes/MediaProcessRunner.cs",
+      "workingTreeSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "lfNormalizedSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "reviewStatus": "source-reviewed; SDK build and runtime validation UNRUN",
+      "time": "O(1) registration + H",
+      "auxiliarySpace": "O(1) registration + H",
+      "assumptionsAndExternalCosts": "Registers fault observation for a task that may settle after cleanup. It does not force task termination; runtime continuations and exception access are H."
+    },
+    {
+      "name": "ObserveLaterFault/lambda@178",
+      "kind": "lambda_expression",
+      "containingCallable": "ObserveLaterFault",
+      "line": 178,
+      "lfNormalizedCallableSha256": "6d5e9373ac85996310483a959406eff493d59886659e3452915fbbfd6503c23a",
+      "bodySha256": "ed435665ad5c10d9460a772c26f0fff57c1000f760402f466d71e419c04a76c3",
+      "path": "src/Slfx77.Multitool.Media/Processes/MediaProcessRunner.cs",
+      "workingTreeSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "lfNormalizedSourceSha256": "694b4d5ad87c5f768a909674dce5c4d97cc2309bc93b04cfafee5d78d63bc09b",
+      "reviewStatus": "source-reviewed; SDK build and runtime validation UNRUN",
+      "time": "O(1) + H",
+      "auxiliarySpace": "O(1) + H",
+      "assumptionsAndExternalCosts": "Signals parent exit or observes a retained task exception without scanning processes or payloads. Task continuation scheduling and task exception access are external H."
+    }
+  ],
+  "callableCount": 14,
+  "explicitMethodConstructorCount": 11,
+  "lambdaCount": 3,
+  "variables": {
+    "E": "Total decoded stderr characters, assumed <= long.MaxValue for the preserved cumulative counter.",
+    "E_chunk": "Characters passed to one diagnostic append.",
+    "B": "Child stdout bytes emitted before completion or failure.",
+    "C_err": "1048576 retained stderr characters, excluding the numeric omission marker.",
+    "C_out": "Explicit capture budget in bytes, 1..67108864; zero denotes no capture in aggregate bounds.",
+    "L": "Diagnostic label UTF-16 length; labels above 128 are rejected before whitespace scanning.",
+    "X": "Exception collection length in a fault continuation.",
+    "IO": "Runtime pipe reads/decoding/closing and cancellation delivery, with external OS latency.",
+    "P": "Process startup, arguments, environment, native computation/resources, tree kill and disposal.",
+    "H": "Managed allocation, locking, scheduling, continuation/exception propagation and retained culture formatting."
+  },
+  "donor": {
+    "repositoryCommit": "c86fbe08a0ff0ea9e5a5a09ea10e389577e2ac96",
+    "sourceSha256": "3d47054c7273d96707c4b2c83c309419dbd22a552ac800af04b9d22a19b8c023",
+    "callables": [
+      {
+        "name": "RunAsync",
+        "kind": "method_declaration",
+        "line": 16,
+        "lfNormalizedCallableSha256": "21bb46b79ec639694c729b903ece059e78307e2a83e93d94e0c7e9d4fc95e0b6",
+        "bodySha256": "9557d14a342009dc559ad974984e4b9dd0be5d8f45dc0fb5cca5d4299db5c515",
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioProcessRunner.cs",
+        "lfNormalizedSourceSha256": "3d47054c7273d96707c4b2c83c309419dbd22a552ac800af04b9d22a19b8c023",
+        "status": "Baseline donor callable; mapped below, not an unchanged current implementation claim."
+      },
+      {
+        "name": "RunAsync/lambda@41",
+        "kind": "lambda_expression",
+        "containingCallable": "RunAsync",
+        "line": 41,
+        "lfNormalizedCallableSha256": "e4b01d18a2704ba55d121473cca427a3a74d4d4c39d75cdf43babed0ba6fa6f7",
+        "bodySha256": "1880b6ee4d1e6cbf9a2740a5d737d05560745158fd9418cad4db0d9c0ca0edbc",
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioProcessRunner.cs",
+        "lfNormalizedSourceSha256": "3d47054c7273d96707c4b2c83c309419dbd22a552ac800af04b9d22a19b8c023",
+        "status": "Baseline donor callable; mapped below, not an unchanged current implementation claim."
+      },
+      {
+        "name": "DrainStandardErrorAsync",
+        "kind": "method_declaration",
+        "line": 153,
+        "lfNormalizedCallableSha256": "88ca1342423990a8c315102530f5f2d0a853eecf66bd962b6c716716ed705e3e",
+        "bodySha256": "69752ec9857318f1759bd74c5f01a32a09266bd421eac37dd673e3b01644b293",
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioProcessRunner.cs",
+        "lfNormalizedSourceSha256": "3d47054c7273d96707c4b2c83c309419dbd22a552ac800af04b9d22a19b8c023",
+        "status": "Baseline donor callable; mapped below, not an unchanged current implementation claim."
+      },
+      {
+        "name": "ObserveLaterFault",
+        "kind": "method_declaration",
+        "line": 171,
+        "lfNormalizedCallableSha256": "9f6cad62215b073b3294e9c71c3caaf8c477c8b79cc35668c4d5c339d587435e",
+        "bodySha256": "44093d5018fb2ab9a2584a338f16cbb940418781796b0978a24a45378aab88ee",
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioProcessRunner.cs",
+        "lfNormalizedSourceSha256": "3d47054c7273d96707c4b2c83c309419dbd22a552ac800af04b9d22a19b8c023",
+        "status": "Baseline donor callable; mapped below, not an unchanged current implementation claim."
+      },
+      {
+        "name": "ObserveLaterFault/lambda@173",
+        "kind": "lambda_expression",
+        "containingCallable": "ObserveLaterFault",
+        "line": 173,
+        "lfNormalizedCallableSha256": "6d5e9373ac85996310483a959406eff493d59886659e3452915fbbfd6503c23a",
+        "bodySha256": "ed435665ad5c10d9460a772c26f0fff57c1000f760402f466d71e419c04a76c3",
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioProcessRunner.cs",
+        "lfNormalizedSourceSha256": "3d47054c7273d96707c4b2c83c309419dbd22a552ac800af04b9d22a19b8c023",
+        "status": "Baseline donor callable; mapped below, not an unchanged current implementation claim."
+      },
+      {
+        "name": "Append",
+        "kind": "method_declaration",
+        "line": 188,
+        "lfNormalizedCallableSha256": "c2c998644ecdfa015789ec55595e61b0773d81ee78c2031cf72dd9a3389d6e85",
+        "bodySha256": "201f854897dcf89d148c326289635630504a4d99cb7b90dfff143fb1b1106c21",
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioProcessRunner.cs",
+        "lfNormalizedSourceSha256": "3d47054c7273d96707c4b2c83c309419dbd22a552ac800af04b9d22a19b8c023",
+        "status": "Baseline donor callable; mapped below, not an unchanged current implementation claim."
+      },
+      {
+        "name": "GetText",
+        "kind": "method_declaration",
+        "line": 213,
+        "lfNormalizedCallableSha256": "8172412b426e08b0afc13b5fa01d921418c7af1d7c73e95b2e5bf73c2bd6724f",
+        "bodySha256": "247b6a1d11d55ac374b1ec8af96434224875e7ea5b08b12b36fe024f9ea3ab59",
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioProcessRunner.cs",
+        "lfNormalizedSourceSha256": "3d47054c7273d96707c4b2c83c309419dbd22a552ac800af04b9d22a19b8c023",
+        "status": "Baseline donor callable; mapped below, not an unchanged current implementation claim."
+      }
+    ]
+  },
+  "correspondence": [
+    "Original Audio cancellation/null/settings/grace validation remains in the NMT compatibility wrapper in the same order. The shared profile is immutable and opts into no stdout capture for Audio.",
+    "The original process Exited event/TCS and HasExited race check remain independent of output pipe EOF. Quiet encoding still has no whole-operation deadline.",
+    "The original single stderr drain becomes one of at most two active drains. First output EOF or parent exit starts grace. A first-failure signal now also interrupts grace if the other pipe fails, without waiting for Task.WhenAll to settle a held peer.",
+    "DrainStandardErrorAsync retains its 4096-character reads, continue-draining behavior and StreamReader error semantics. ProcessDiagnosticBuffer preserves prefix/ring copy order, 1 Mi-character budget and exact omission marker.",
+    "Caller cancellation is normalized back to its original token. Cleanup cancels linked IO, signals only the owned live tree, closes owned read ends, bounds drain waits and observes late faults. Exited-parent descendants are not rediscovered by name or reused PID.",
+    "Audio diagnostic labels reconstruct the original startup/settings/timeout wording. Native exit codes are returned unchanged; Stdout bytes are never parsed or treated as successful media by this runner."
+  ],
+  "ownership": {
+    "process": "Runner owns the exact launched parent and its still-live tree.",
+    "pipes": "Runner owns stderr and any explicitly redirected stdout read ends.",
+    "inputAndOutputFiles": "Caller-owned; never created, removed or published by the runner.",
+    "standardOutput": "Owned exact-length array exposed through ReadOnlyMemory; logical limit does not promise one-copy peak memory.",
+    "configuration": "Options are immutable. Caller must not mutate ProcessStartInfo during invocation."
+  },
+  "provenance": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Processes/LICENSE.NMT.md",
+      "length": 1417,
+      "workingTreeSha256": "2c4a9350923688430b9cf0c4426747babb8a49c1ae1be15fde032114ab72a617",
+      "lfNormalizedSourceSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "candidateGitBlob": "af39f60f8289b488d98ead5cf03519264e9313d0"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Processes/NOTICE.md",
+      "length": 1334,
+      "workingTreeSha256": "69da457252e30192529d36d8e9a21229494c7b61d5d706539a5daa7bee5b12f3",
+      "lfNormalizedSourceSha256": "69da457252e30192529d36d8e9a21229494c7b61d5d706539a5daa7bee5b12f3",
+      "candidateGitBlob": "3a6c990207b39dea47487f68eecc2dcd1eac9152"
+    }
+  ],
+  "validation": {
+    "treeSitterFlags": 0,
+    "actualSdkInvocations": 0,
+    "runtimeStatus": "UNRUN",
+    "existingSharedTrackedTestsUnchanged": true,
+    "gaps": [
+      "Run new shared process tests plus unchanged NMT runner/converter regressions on supported Windows and Linux hosts.",
+      "Verify consumer build using the exact recorded shared commit.",
+      "FFmpeg poster integration still requires owned seekable input or verified stdin support, decoder identity, JSON/media validation and actual corpus fixtures. Redirected stdin is rejected.",
+      "No unconditional process-resource or wall-clock bound is claimed for external native work, arbitrary runtime disposal or orphan descendants."
+    ]
+  }
+}

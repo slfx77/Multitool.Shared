@@ -1,0 +1,234 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "28acb2bd7179cdd4df67d993867cc829299b8cfc",
+  "status": "investigation-complete-not-adopted",
+  "scope": "Temporary internal signed-result API and real Reporter-chain probe; production API and two added tests reverted to base after the measured gain did not clear the gate.",
+  "contract": [
+    "The signed interval is relative to the exact-real sum of actual unflushed stored operands; inherited source-reference error remains caller-owned.",
+    "The optional output starts null and is published only after the existing signed traversal completes. It retains all raw/fused, stored and DAZ/FTZ alternatives and is not truncated to the unsigned scalar minimum.",
+    "Existing overloads delegate and discard the nullable result. Scalar arithmetic, finite admission, source references, raw scratch semantics, work limits and tolerances are unchanged. This component does not attach signed matrices to hierarchy records or contract signed point paths."
+  ],
+  "callables": [
+    {
+      "source": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDotArithmetic.cs",
+      "names": [
+        "Enclose(Scalar[], Scalar[], int, int, bool)",
+        "Enclose(Scalar[], Scalar[], int, int, bool, out SceneClockInterval?)",
+        "Enclose(ReadOnlySpan<Scalar>, ReadOnlySpan<Scalar>, bool)",
+        "EncloseWithinCells(Scalar[], Scalar[], int, int, out SceneClockInterval?)"
+      ],
+      "inputs": "Two sixteen-lane matrix operands and a valid row/column, or two four-lane spans; existing stored-operand premises apply.",
+      "time": "O(1): delegation plus four operand copies for the matrix overload, followed by the same bounded dot traversal.",
+      "auxiliaryStorage": "O(1): matrix adapter uses two four-Scalar stack spans; nullable value result adds no retained object or heap allocation.",
+      "externalCosts": "None; no I/O, additional traversal or second product enumeration."
+    },
+    {
+      "source": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDotArithmetic.cs",
+      "names": [
+        "Enclose(ReadOnlySpan<Scalar>, ReadOnlySpan<Scalar>, bool, out SceneClockInterval?)"
+      ],
+      "inputs": "Exactly four stored operands per side; invalid lengths retain infinity and a null signed result.",
+      "time": "O(1): existing sixteen-subset dynamic program and fixed partitions; each eligible leaf retains the existing maximum sixty-four stored-product pairs. The API adds only nullable initialization and completed-result assignment.",
+      "auxiliaryStorage": "O(1): existing sixteen-entry sum, unsigned-error and zero tables, plus optional sixteen-entry signed table on the stack. No new retained table.",
+      "externalCosts": "None. Optional failure leaves the original scalar fallback; complete Float32 product overflow is not made admissible."
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyRoundingCellTests.cs",
+      "names": [
+        "SignedDotResultRetainsBiasWithoutChangingScalarBound",
+        "OverflowingDotLeavesSignedResultUnavailable"
+      ],
+      "inputs": "Fixed exact stored operands: BitIncrement(1) squared, and opposite finite Float32 maxima multiplied by two.",
+      "time": "O(1): two bounded dot evaluations and fixed assertions per case.",
+      "auxiliaryStorage": "O(1): existing Matrices helper creates two sixteen-Scalar arrays from two four-float fixture arrays; assertion/runner storage is external.",
+      "externalCosts": "xUnit execution only. The first case checks independently computed negative store bias, raw zero, and unchanged scalar magnitude; the second checks unchanged infinity and absent signed evidence."
+    }
+  ],
+  "callableCoverage": "All new or changed authored callables in the two-file diff are listed; no constructors, explicit accessors, lambdas, enum or property declarations changed.",
+  "build": {
+    "status": "passed",
+    "profile": "Full",
+    "framework": "net10.0",
+    "warnings": 758,
+    "errors": 0,
+    "elapsed": "00:01:51.32",
+    "changedFileDiagnostics": 0,
+    "diagnosticScope": "SceneHierarchyDotArithmetic.cs and SceneHierarchyRoundingCellTests.cs; filename(line,column): warning/error matches only."
+  },
+  "tests": {
+    "status": "passed",
+    "total": 231,
+    "retainedCases": 229,
+    "newCases": 2,
+    "passed": 231,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 7.46,
+    "runnerSeconds": 13.3586136,
+    "xmlAggregateSeconds": 4.318,
+    "filters": [
+      "*SceneHierarchy*",
+      "*SceneSkinPosition*",
+      "*SceneSkinPalette*",
+      "*SceneGranny2MotionComparisonTests",
+      "*SceneSkinStoredDotArithmeticTests"
+    ]
+  },
+  "payload": [
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "bytes": 2393088,
+      "sha256": "6d0b9b2fde0f4efb80cc60d986244d7fcc68838df7031e224faf9e3f039c0bde"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.dll",
+      "bytes": 1451520,
+      "sha256": "31280d444dfa25f56056889aa72a724105f2b0da9348ff6eda429a6bdf060517"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.Tests.dll",
+      "bytes": 4325888,
+      "sha256": "944469325f17f37a6ef4aaabfb9b2dfca1371673b5537f455a2ffeeb23b5d745"
+    }
+  ],
+  "payloadVerification": "Recorded build/test hashes matched at execution; source subsequently restored to base. These payloads include the temporary API and are diagnostic, not an adopted consumer build.",
+  "evidence": [
+    {
+      "path": "TestOutput/native-motion-images-20261005/signed-dot-api-build1.log",
+      "sha256": "b264fc6649dc9a098fd3f98ad39542ccf5f2eef889b6cd314faa6ff61ce0e062"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/signed-dot-api-tests1/tests.xml",
+      "sha256": "0a03d69c74a4a24db4279cc855ac13036632c687df46aa1840561887a981bb91"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/signed-dot-api-tests1/tests.log",
+      "sha256": "ceadc4ca906974ebb97b0b1ec412fa268d67b4d04b4dc48021c7e9bb7eb38e05"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/signed-dot-api-tests1/run.json",
+      "sha256": "894ad16b39f05263db01b65f84fa37e844b9b59410b6a7b0876e4e9c997016a6"
+    },
+    {
+      "sha256": "45043ee1de867529fb5c183325285316cb1db667aacbcf1d9b18899ce2ee497c",
+      "path": "TestOutput/signed-local-probe-20261006/signed-result-api.patch"
+    },
+    {
+      "sha256": "4f1e0c4d26a6d3ca07050f7a59cdd6ebc188cfedc4e615b583db6d4b384f3bce",
+      "path": "TestOutput/signed-local-probe-20261006/probe-01/run.json"
+    },
+    {
+      "sha256": "5bc5446dac75b5a84eabb5f13ec6803a98d30ad4cdf55139143c2216dddd3cbd",
+      "path": "TestOutput/signed-local-probe-20261006/probe-02/run.json"
+    },
+    {
+      "sha256": "4b0c9a46b4e127b398dd99c64d5e63bcb88b8fdde7ddb06dd24448e03393d074",
+      "path": "TestOutput/signed-local-probe-20261006/probe-02/probe.json"
+    },
+    {
+      "sha256": "f9e1200bf80ba7cdc1aab123df23e21be5f19a0882e2004250001d01d1f60b30",
+      "path": "TestOutput/signed-local-probe-20261006/probe-02/analysis.json"
+    }
+  ],
+  "probe": {
+    "result": {
+      "scope": "readback of passed probe; unchanged palette/point/reference terms recomposed outward, not production acceptance",
+      "probe": "probe-02/probe.json",
+      "oldBound": 0.0005030968122623574,
+      "newHierarchy": [
+        0.00017899327259869683,
+        0.00032344840812897994,
+        0.00012495391969450677
+      ],
+      "recomposedAxes": [
+        {
+          "axis": 0,
+          "hierarchy": 0.00017899327259869686,
+          "destination": 0.0002453949064379904,
+          "sourceDifferencePlusDestination": 0.00025876484865444726
+        },
+        {
+          "axis": 1,
+          "hierarchy": 0.00032344840812898,
+          "destination": 0.00038911799444705673,
+          "sourceDifferencePlusDestination": 0.0004053295634516107
+        },
+        {
+          "axis": 2,
+          "hierarchy": 0.0001249539196945068,
+          "destination": 0.0001413187682846582,
+          "sourceDifferencePlusDestination": 0.0001418580405568291
+        }
+      ],
+      "recomposedBound": 0.0005013731201187948,
+      "limit": 0.0005,
+      "stillOverLimit": true,
+      "yPrefixTranslationRows": 0.00014850630973826785,
+      "yPrefixOriginal": 0.0002026778100183133,
+      "yTranslationFraction": 0.7327211090590001,
+      "chainNodes": 14,
+      "elapsedSeconds": 13.175565,
+      "peakWorkingSetBytes": 121982976,
+      "ySignedPrefix": [
+        -0.0002019816307139996,
+        0.00020177152235835186
+      ],
+      "firstFourYTranslationSymmetric": [
+        {
+          "depth": 0,
+          "originalNode": 41,
+          "localR": 2.2947788295368843E-05,
+          "signed": [
+            -2.2947788295368843E-05,
+            2.2947788295368843E-05
+          ]
+        },
+        {
+          "depth": 1,
+          "originalNode": 40,
+          "localR": 2.3126602343381853E-05,
+          "signed": [
+            -2.3126602343381853E-05,
+            2.3126602343381853E-05
+          ]
+        },
+        {
+          "depth": 2,
+          "originalNode": 39,
+          "localR": 2.336502077326944E-05,
+          "signed": [
+            -2.336502077326944E-05,
+            2.336502077326944E-05
+          ]
+        },
+        {
+          "depth": 3,
+          "originalNode": 35,
+          "localR": 2.3841857927919852E-05,
+          "signed": [
+            -2.3841857927919852E-05,
+            2.3841857927919852E-05
+          ]
+        }
+      ]
+    },
+    "firstAttempt": "probe-01 reproduced the refusal but stopped at a strict attribution equality guard; probe-02 applies the same outward unit-weight product as production before comparing. Neither production arithmetic nor equality was relaxed.",
+    "status": "completed",
+    "payload": "Current Core diagnostic payload loaded with existing AWE payload. Exact old refusal, attributed baseline, per-helper local radii and runtime matrices reproduced before interpreting signed results. Not consumer adoption.",
+    "source": "Actual Reporter model and production-lowered candidate"
+  },
+  "priorEvidence": "docs/validation/granny2-signed-dot-defects-20261006.json retains the prior ace259f2 consumer refusal and links earlier failures; those receipts are unchanged.",
+  "acceptance": "No new conversion, performance, publication or adoption claim. Original tolerance0.0005, admission/work/timeout limits and accepted AWE pin703e34e6 remain unchanged.",
+  "testedSources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDotArithmetic.cs",
+      "sha256": "a71faf87a6fe4662536a76bc4aa1f032cd1ba99fa61fa7b7dbf6ce2546ee0781"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyRoundingCellTests.cs",
+      "sha256": "53146b1aab36671fe43bae85a279cb6983069e0e477ac54375a2c9e633909b33"
+    }
+  ],
+  "decision": "Do not retain per-node signed matrices or this API for a 0.34% bound reduction that still refuses the clip. Existing production runtime remains unchanged; a failed conservative upper bound does not prove a trajectory defect."
+}

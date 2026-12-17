@@ -5,12 +5,71 @@
     <PackageLicenseExpression>0BSD AND MIT</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Slfx77.Multitool.Core.Tests" />
+    <InternalsVisibleTo Include="Slfx77.Multitool.Media.Blender" />
     <EmbeddedResource Include="Resources/en-US.json" />
   </ItemGroup>
   <ItemGroup>
-    <None Update="Inspection/NOTICE.md;Inspection/LICENSE.BMT.txt" Pack="true"
+    <None Update="Lifetime/NOTICE.md" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/Lifetime/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/Lifetime/%(Filename)%(Extension)" />
+    <None Update="Concurrency/NOTICE.md" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/Concurrency/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/Concurrency/%(Filename)%(Extension)" />
+    <None Update="Models/NOTICE.md" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/Models/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/Models/%(Filename)%(Extension)" />
+    <None Update="IO/NOTICE.md" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/IO/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/IO/%(Filename)%(Extension)" />
+    <None Update="Browsing/NOTICE.md" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/Browsing/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/Browsing/%(Filename)%(Extension)" />
+    <None Update="Presentation/NOTICE.md" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/Presentation/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/Presentation/%(Filename)%(Extension)" />
+    <None Update="Inspection/NOTICE.md" Pack="true"
           PackagePath="notices/Slfx77.Multitool.Core/Inspection/%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.Core/Inspection/%(Filename)%(Extension)" />
+    <None Update="Operations/NOTICE.md" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/Operations/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/Operations/%(Filename)%(Extension)" />
+    <None Update="Settings/NOTICE.md" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/Settings/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/Settings/%(Filename)%(Extension)" />
+    <None Update="Layout/NOTICE.md" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/Layout/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/Layout/%(Filename)%(Extension)" />
+    <None Update="Tables/NOTICE.md" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/Tables/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/Tables/%(Filename)%(Extension)" />
+    <None Update="Navigation/NOTICE.md" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/Navigation/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/Navigation/%(Filename)%(Extension)" />
+    <None Update="Records/NOTICE.md" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/Records/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/Records/%(Filename)%(Extension)" />
+    <None Update="Documents/Hex/NOTICE.md" Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/Documents/Hex/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/Documents/Hex/%(Filename)%(Extension)" />
+    <None Update="Models/SceneGranny.NOTICE.md;Models/SceneGamebryo.NOTICE.md;Models/ScenePaletteLight.NOTICE.md;Models/ScenePs1Gpu.NOTICE.md"
+          Pack="true"
+          PackagePath="notices/Slfx77.Multitool.Core/Models/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Core/Models/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

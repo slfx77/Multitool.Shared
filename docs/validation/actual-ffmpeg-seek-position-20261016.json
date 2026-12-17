@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T10:25:51.423387+00:00",
+  "component": "Actual FFmpeg seek clock and covering video alignment",
+  "sharedRuntimeCommit": "5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429",
+  "milestones": [
+    "M3",
+    "M6-scoped-only"
+  ],
+  "implementation": "committed canonical Shared",
+  "consumerIntegration": "primary NMT deliberately checked out exact runtime5ee33b3c; coherent LZSS consumer build pending, other pins unchanged",
+  "acceptance": "portable actual-decoder and composition evidence; native GUI/platform/release acceptance remains open",
+  "behavior": [
+    "Retain existing ceiling-to-complete-PCM-frame skip policy; report the retained PCM frame timestamp.",
+    "Advance video after establishing the actual audio anchor, including when rounding crosses the old video frame endpoint.",
+    "Preserve common requested clock across selected audio leading/trailing gaps and EOF; preserve video-only held-frame behavior.",
+    "Preserve source selection, cancellation, replay and existing process/source ownership; no new clock."
+  ],
+  "build": {
+    "profile": "Full isolated Release, locked existing assets, no restore",
+    "warnings": [
+      700
+    ],
+    "errors": [
+      0
+    ],
+    "elapsed": [
+      "00:01:12.20"
+    ],
+    "introducedScopedFindings": 0,
+    "inheritedScopedWarnings": [
+      "S3267 existing admission loop",
+      "S6966 existing test cancellation"
+    ]
+  },
+  "tests": {
+    "summary": {
+      "tests": 43,
+      "passed": 43,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792146120059,
+      "stop": 1792146129616
+    },
+    "distinctPassed": 43,
+    "newExplicitCases": 7,
+    "report": "TestOutput/actual-audio-seek-20261016/shared-seek-tests-v1.json",
+    "oracles": [
+      "44.1kHz seek1tick returns sample1 at226ticks; seeking226ticks again retains sample1.",
+      "8kHz source seek23000001ticks returns frame1401 at23001250ticks.",
+      "Seek22499999ticks rounds to22500000; retained video is green at2250ms, not the expired red frame.",
+      "Leading stereo gap at2300ms and mono EOF at2500/2600ms preserve the requested video clock.",
+      "Two actual typed FFmpeg components under Shared Combined align to22500000ticks with PCM frame1000 and green video.",
+      "Existing GIF400ms covering-frame behavior and coordinated/alternate/cancellation cases remain."
+    ]
+  },
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Playback/FfmpegMediaDecoder.cs",
+      "physicalSha256": "5e2781fc1f3e6302ca45d1046a237c61481f579e475f1ec5a25f29111fe3fbf1",
+      "committedBlobSha256": "5e2781fc1f3e6302ca45d1046a237c61481f579e475f1ec5a25f29111fe3fbf1",
+      "normalizedSourceMatches": true
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/FfmpegMediaDecoderTests.cs",
+      "physicalSha256": "1a6733902297362d92f7c0d644c388169c82f236d4bc487bf2071e4c34a894f0",
+      "committedBlobSha256": "1a6733902297362d92f7c0d644c388169c82f236d4bc487bf2071e4c34a894f0",
+      "normalizedSourceMatches": true
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/FfmpegMediaDecoderSelectionTests.cs",
+      "physicalSha256": "82ef561690651fc5b0bc9b8a98af59f1a45391ec236f2e5c0f2f1ffb3368b606",
+      "committedBlobSha256": "82ef561690651fc5b0bc9b8a98af59f1a45391ec236f2e5c0f2f1ffb3368b606",
+      "normalizedSourceMatches": true
+    }
+  ],
+  "pdb": {
+    "groups": 2,
+    "executableSourceBindings": 3,
+    "actualMediaTestDeploymentMatchesProducer": true,
+    "evidence": "TestOutput/actual-audio-seek-20261016/source-correspondence.json"
+  },
+  "complexity": {
+    "seek": "O(replayed audio/video data) time with existing bounded track/process buffers and O(1) new scalar state; external decoder/process/I/O costs additional.",
+    "reviewStatus": "Affected algorithm reviewed; complete source-hashed per-callable quality program remains open."
+  },
+  "psmfBoundary": "Raw AU PTS and header presentation bounds do not establish decoder priming/sample-zero mapping. Direct private-ATRAC playback remains open; no co-start/RIFF trim inference was applied.",
+  "previousRetirementEvidence": "docs/validation/psmf-bounded-extraction-process-retirement-20261016.json",
+  "logs": [
+    {
+      "path": "TestOutput/actual-audio-seek-20261016/shared-media-build-v1.log.gz",
+      "logicalSha256": "d5f18d4eeb7efd59962b77184e7ab1d0f4a3516c77f166f6f5af561b815e97a7",
+      "logicalBytes": 434199,
+      "storedBytes": 23752
+    },
+    {
+      "path": "TestOutput/actual-audio-seek-20261016/shared-seek-tests-v1.log.gz",
+      "logicalSha256": "d20ab81946ea6222a889c1dcb79ab2405ae395f11abf6e4aebcd78fbd72d677a",
+      "logicalBytes": 1070,
+      "storedBytes": 514
+    }
+  ],
+  "openGaps": [
+    "NMT consumer build/processing qualification after remaining LZSS work.",
+    "Native player interaction, seeking under source replacement and other platform/release gates.",
+    "PSMF private-audio presentation/priming and complete descendant lifecycle tracking.",
+    "All remaining M1-M6/TB1-TB6 implementation, integration, quality, licensing and release obligations."
+  ]
+}

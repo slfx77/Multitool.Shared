@@ -15,9 +15,15 @@ Applications do not need a second `XamlControlsResources` instance.
 | --- | --- |
 | `MultitoolCardBorderStyle` | Section containers; applications may retain their existing padding |
 | `MultitoolIoTextBoxStyle` | Workflow path fields, based on `DefaultTextBoxStyle` |
+| `MultitoolIoSectionGridStyle`, `MultitoolIoLabelStyle` | Spacing and label alignment for file input and output fields |
+| `MultitoolTabHeaderStackPanelStyle`, `MultitoolTabSubtitleStyle` | Tab headings and their theme-aware subtitles |
+| `MultitoolColumnHeaderGridStyle`, `MultitoolListItemRowGridStyle` | Column headers and row spacing for file listings |
+| `MultitoolSelectButtonsPanelStyle` | Horizontal button groups for checking and clearing selections |
 | `MultitoolContentDialogStyle` | Derived dialogs, based on `DefaultContentDialogStyle` |
 | `MultitoolColumnSplitterStyle` | Eight-pixel column gap, vertical native grip |
 | `MultitoolRowSplitterStyle` | Eight-pixel row gap, horizontal native grip |
+| `MultitoolSceneOverlayScrimBrush` | The scene preview's overlay strips (Statistics and controls help): 60% black (`#99000000`) in Dark and Light, the window color in high contrast; strip text and chevrons use the dark theme |
+| `MultitoolSceneOverlayStripStyle` | A `Border` on that scrim; its theme resource setter follows a theme change, which a brush read once in code would not |
 
 Keyed control styles inherit their native default styles. Omitting inheritance
 can discard corner radii and other defaults even when a fallback template still

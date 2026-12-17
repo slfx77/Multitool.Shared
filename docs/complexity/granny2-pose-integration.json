@@ -1,0 +1,366 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "49444333e54b2e69f160b0dcffc6498525bc3fea",
+  "productionOriginCommit": "612a5ede79ecc71f2a15e5939e9e5ad964ff9958",
+  "scope": "Changed/new authored Core callables and maintained delegates listed below, plus two changed declarations and two new test groups. Source review covers the GR2 integration branches and ownership/complexity stated per row, not every historical method in these files. Auto-properties and compiler/source-generated members are excluded. Media changes are outside this record.",
+  "sourceHashDefinition": "SHA256 of exact committed Git blob bytes at sourceCommit, without checkout newline conversion. All listed production bytes originate at productionOriginCommit; the integration test file includes test-only correction 49444333. Containing-source changes invalidate affected entries.",
+  "productionCallableCount": 33,
+  "newTestCases": 41,
+  "reviewStatus": "scoped-production-source-reviewed; individual-test-callable-review-pending",
+  "buildStatus": "Full Core/tests completed at 49444333: 197/313 warnings, zero errors. One new exact-one S1244 admission warning is documented as intentional; no new test-file finding.",
+  "testStatus": "420 focused cases pass, zero failures/skips; 41 new source and pose integration cases. Tests02 reuses both completed Core01 binaries after correcting only the runner filter.",
+  "benchmarkStatus": "pending",
+  "validationScope": "Core source and integrated disconnected-root pose checks only; no consumer, full hierarchy/palette/deformation, writer output, GUI or release acceptance.",
+  "sharedAssumptions": {
+    "symbols": "N nodes; E child references; A retained animation channels; K traversed key/control payload; P/Q/S translation/rotation/scale control counts; J total palette slots; M morph-weight lanes; L layers; A_L active-layer channel visits. Immutable source lists support constant-time count/index access.",
+    "costs": "Fixed 3/4/9/16-lane arithmetic is O(1); selected numerical helpers, collection allocation/GC, JSON processing, callbacks and cancellation/exception machinery are external. Complexity is source-based, not a timing or allocation benchmark.",
+    "ownership": "Explicit precision and component bits persist without decomposition or extra normalization. Source domains are not clamped. Frame arrays are optional, budgeted in both private banks, reset from immutable source, and published only with complete successful poses. Unsupported native blending/conversion remains refused.",
+    "reviewLimits": "Tests are inventoried by committed file and declared case groups only; individual test methods, helpers and assertion lambdas have not been fully reviewed for this record. Unchanged full-method numerical proofs and generated serializers are not newly qualified."
+  },
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneGranny2Frame.cs",
+      "callable": "SceneGranny2Frame(SceneGrannySrt, SceneGranny2TransformComponents, SceneGranny2Precision)",
+      "sourceSha256": "c85d75b5170a2637917567dbc8d7984a9d27979564916e48ac70c7fa2814dd8d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed finite frame, three-bit component mask and explicit precision validation; default transform is invalid.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneGranny2Frame.cs",
+      "callable": "Validate(in SceneGranny2Frame, string)",
+      "sourceSha256": "c85d75b5170a2637917567dbc8d7984a9d27979564916e48ac70c7fa2814dd8d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Checks the complete frame, including components unused by a dispatch path; exception dispatch is external.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneGranny2Frame.cs",
+      "callable": "ToLocalMatrix(CancellationToken)",
+      "sourceSha256": "c85d75b5170a2637917567dbc8d7984a9d27979564916e48ac70c7fa2814dd8d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Delegates to the existing fixed-size public composite helper; no quaternion normalization or host-dispatch inference.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneGranny2Frame.cs",
+      "callable": "ComposeWorld(Matrix4x4, CancellationToken)",
+      "sourceSha256": "c85d75b5170a2637917567dbc8d7984a9d27979564916e48ac70c7fa2814dd8d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Delegates to existing checked native component dispatch with finite affine parent; no palette or deformation operation.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneGranny2SrtCurve.cs",
+      "callable": "SceneGranny2SrtCurve(SceneGrannySrt, SceneGrannyCurve?, SceneGrannyCurve?, IEnumerable<SceneGrannyCurve>?, SceneGranny2Precision, SceneGranny2Precision, CancellationToken)",
+      "sourceSha256": "23c4d0da2d989ad7d47074f558b52ffa1219b58fae4e385fa598c742e8a231a3",
+      "time": "O(S) for fixed three scale rows; O(1) endpoint mode work",
+      "auxiliarySpace": "O(1) retained row references",
+      "assumptionsAndExternalCosts": "Immutable curve payloads are shared. Original first/last quaternion controls or identity determine binding mode; binding and sampling precisions remain distinct. A present all-absent track is admitted.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneGranny2SrtCurve.cs",
+      "callable": "SampleFrame(double, CancellationToken)",
+      "sourceSha256": "23c4d0da2d989ad7d47074f558b52ffa1219b58fae4e385fa598c742e8a231a3",
+      "time": "O(log(P+1)+log(Q+1)+log(S+1))",
+      "auxiliarySpace": "O(1) fixed nine-lane scratch",
+      "assumptionsAndExternalCosts": "Finite double time is explicitly stored as Float32; each present source domain is enforced without clamping. Existing numeric/quaternion samplers, unit contribution and native finalizer remain separate; Sample additionally invokes the fixed composite helper.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneGranny2SrtCurve.cs",
+      "callable": "Sample(double, CancellationToken)",
+      "sourceSha256": "23c4d0da2d989ad7d47074f558b52ffa1219b58fae4e385fa598c742e8a231a3",
+      "time": "O(log(P+1)+log(Q+1)+log(S+1))",
+      "auxiliarySpace": "O(1) fixed nine-lane scratch",
+      "assumptionsAndExternalCosts": "Finite double time is explicitly stored as Float32; each present source domain is enforced without clamping. Existing numeric/quaternion samplers, unit contribution and native finalizer remain separate; Sample additionally invokes the fixed composite helper.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneGrannyScaleRows.cs",
+      "callable": "Own(IEnumerable<SceneGrannyCurve>?, CancellationToken)",
+      "sourceSha256": "67a7c50dd623a79b6eae91c5819917925b9a3879ac311027794a5dc759dd0059",
+      "time": "O(S); at most four yielded row references",
+      "auxiliarySpace": "O(1), at most three retained references",
+      "assumptionsAndExternalCosts": "Exactly copied former GR1 OwnRows body: null/empty allowed; nonempty rows require width three, common degree/count and identical knot bits. Generic duration/selection are not compared. User enumerable MoveNext/Dispose costs are external and cannot be time-bounded here.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneGranny1SrtCurve.cs",
+      "callable": "SceneGranny1SrtCurve(SceneGrannySrt, SceneGrannyCurve?, SceneGrannyCurve?, IEnumerable<SceneGrannyCurve>?, CancellationToken)",
+      "sourceSha256": "6c5dfc57435e0be171ad828e277e9ad642c3e3a520daaaba0ee98613bd90a5de",
+      "time": "O(S) plus fixed mapping arithmetic",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Only row-helper delegation changed; extracted body was compared with the prior committed body and is identical. GR1 all-absent rejection, mapping, domain summary and cancellation remain unchanged.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneMatrixTrack.cs",
+      "callable": "SceneMatrixTrack(int, SceneGranny2SrtCurve, SceneAnimationClock?, SceneAnimationTrackSourcePolicy?)",
+      "sourceSha256": "a3ce1605239a1387f71fd7372a72fa7b7126b7ab54be0481372875964454117d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Retains immutable typed source and policy references, empty key arrays and distinct interpolation identity.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneMatrixTrack.cs",
+      "callable": "SceneMatrixTrack(SceneMatrixTrack, int)",
+      "sourceSha256": "a3ce1605239a1387f71fd7372a72fa7b7126b7ab54be0481372875964454117d",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Remapping shares immutable source/key/clock/evidence references, including the new GR2 source.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneMatrixCurve.cs",
+      "callable": "Sample(float, CancellationToken)",
+      "sourceSha256": "89ccc70f29b7debc23afc5d243b6c1e8a9698d32f8550eaf63b6fff767ea99a3",
+      "time": "O(log(P+1)+log(Q+1)+log(S+1)) for the added GR2 branch",
+      "auxiliarySpace": "O(1) for the GR2 branch",
+      "assumptionsAndExternalCosts": "New dispatch calls the retained typed source before ordinary key access. Historical non-GR2 branches are not revalidated.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneNode.cs",
+      "callable": "SceneNode(string, SceneGranny2Frame, IEnumerable<int>?, int?, string?, int?, SceneNodePresentation?, IEnumerable<float>?, int?)",
+      "sourceSha256": "aa38d9556a21112dd2dd4b1734e073170f98dd213e28b63dc390e2fab91875e1",
+      "time": "O(C+W+X) through existing ownership constructor; fixed matrix work",
+      "auxiliarySpace": "O(C+W+X) owned node payload",
+      "assumptionsAndExternalCosts": "C is child count, W morph-weight count and X metadata size. Retains the validated raw frame in addition to its public composite; LocalTrs stays absent. Collection enumeration and JSON parsing are external costs.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneNodeSourceValidation.cs",
+      "callable": "Validate(ModelDocument, bool, CancellationToken, bool)",
+      "sourceSha256": "1813364cb48b4b4ebfa7f1326acfa7d250352741dd2b8c3524a079a2428a49a8",
+      "time": "O(N) plus existing source-presentation validation",
+      "auxiliarySpace": "O(1) incremental space",
+      "assumptionsAndExternalCosts": "Added constant per-node rejection of simultaneous GR2 frame and nonstandard world policy. Entire-file historical interpretation rules are not revalidated.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneAnimationValidation.cs",
+      "callable": "Validate(ModelDocument, int[], CancellationToken)",
+      "sourceSha256": "16e4ea5bdba813041c80ab7f1afc092da1ea3d8278c52cf64e3b2716a52a7e51",
+      "time": "O(N+A+K) plus nested channel validation",
+      "auxiliarySpace": "O(A) per-clip target sets",
+      "assumptionsAndExternalCosts": "Added constant per-matrix-track typed-node/source correspondence check; ordinary components/bases still require LocalTrs. K covers traversed retained key payload; nested curve/property validators are external.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneAnimationValidation.cs",
+      "callable": "ValidateMatrixTrack(SceneMatrixTrack, bool, CancellationToken)",
+      "sourceSha256": "16e4ea5bdba813041c80ab7f1afc092da1ea3d8278c52cf64e3b2716a52a7e51",
+      "time": "O(1) for the GR2 branch; existing keyed paths O(K)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Typed GR2 source must have matching interpolation, no GR1 source, no ordinary keys and zero generic duration. Source constructor already owns and validates channels.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs",
+      "callable": "ScenePoseEvaluator(ModelDocument, CancellationToken)",
+      "sourceSha256": "751b136a9fde89e1fbd241682019e2a32559b31664c34408afec0107398f2f2a",
+      "time": "O(N+E+A) plus complete document validation and curve preparation",
+      "auxiliarySpace": "O(N+A) traversal and sampler references",
+      "assumptionsAndExternalCosts": "Adds one constant-time nullable-frame presence check during existing node traversal. All typed tracks require typed nodes before workspace allocation.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs",
+      "callable": "BaseBufferBytes(int, CancellationToken)",
+      "sourceSha256": "751b136a9fde89e1fbd241682019e2a32559b31664c34408afec0107398f2f2a",
+      "time": "O(N+number of skins) plus property budgeting",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Checked arithmetic adds exactly two N-element nullable-frame payloads using Unsafe.SizeOf<SceneGranny2Frame?>; object headers and allocator overhead remain outside the existing numeric payload budget.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs",
+      "callable": "Reset(ScenePoseState, CancellationToken)",
+      "sourceSha256": "751b136a9fde89e1fbd241682019e2a32559b31664c34408afec0107398f2f2a",
+      "time": "O(N+M) plus property reset",
+      "auxiliarySpace": "O(1) beyond retained banks",
+      "assumptionsAndExternalCosts": "Every working frame slot receives its source rest frame or null, including after prior cancellation/failure. M is total per-node morph-weight payload.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs",
+      "callable": "ApplyClip(ScenePoseState, int, float, CancellationToken)",
+      "sourceSha256": "751b136a9fde89e1fbd241682019e2a32559b31664c34408afec0107398f2f2a",
+      "time": "O(A) plus channel sampling and output-lane costs",
+      "auxiliarySpace": "O(1) incremental scratch",
+      "assumptionsAndExternalCosts": "Added GR2 branch samples one complete frame, stores it and its public composite in the unpublished bank; clocks remain existing external mappings.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs",
+      "callable": "ComposeWorlds(ScenePoseState, CancellationToken)",
+      "sourceSha256": "751b136a9fde89e1fbd241682019e2a32559b31664c34408afec0107398f2f2a",
+      "time": "O(N+J)",
+      "auxiliarySpace": "O(1) beyond retained banks",
+      "assumptionsAndExternalCosts": "Iterative parent-before-child order. GR2 frames use their checked world helper even at roots with explicit identity parent; other nodes keep existing composition. J is total skin palette slots; existing inverse-bind products remain independent, with no new native skinning claim.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseLayerValidation.cs",
+      "callable": "Validate(ModelDocument, IReadOnlyList<SceneAnimationLayer>, Span<byte>, CancellationToken)",
+      "sourceSha256": "a32eeb78b810934a7994faa6ede7cdc5abe41c8e9b81080f191091a306580149",
+      "time": "O(N+L+A_L)",
+      "auxiliarySpace": "O(1) beyond caller-owned N-byte target span",
+      "assumptionsAndExternalCosts": "Clears target span, skips zero weights and admits GR2 only at exactly weight one with no other transform contribution to that node. A_L counts transform ownership entries across active layers; no source sampling occurs.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseLayerValidation.cs",
+      "callable": "MarkTarget(Span<byte>, int, byte)",
+      "sourceSha256": "a32eeb78b810934a7994faa6ede7cdc5abe41c8e9b81080f191091a306580149",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Rejects a later contribution to an already claimed GR2 target before generic ownership bits can merge.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseLayerMixer.cs",
+      "callable": "Apply(ModelDocument, SceneMatrixCurve[][], ScenePoseState, CancellationToken)",
+      "sourceSha256": "b2d3c42dd8a8dd2c29a842157163e029b1acac72104ac2ae52a9aeccf2857007",
+      "time": "O(N+L+A_L+M) plus independent channel sampling/mixing",
+      "auxiliarySpace": "O(1) beyond preallocated pose scratch",
+      "assumptionsAndExternalCosts": "The admitted GR2 branch writes frame/composite directly and sets matrix weight one; generic underweight rest blending does not run on it. Full mixer internals outside this changed branch are not broadly revalidated.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseState.cs",
+      "callable": "ScenePoseState(ModelDocument, IReadOnlyList<ScenePoseInstance>, int, bool, bool, bool, bool, bool, CancellationToken)",
+      "sourceSha256": "3148c0954eb6328f00f8f032681f9efbae7409796760f49362a5566e60d85ec2",
+      "time": "O(B+D) allocation/initialization",
+      "auxiliarySpace": "O(B+D) retained bank payload",
+      "assumptionsAndExternalCosts": "B is budgeted numeric payload, D array/list domain headers. New nullable-frame array has N slots only when requested; existing allocator/zeroing/GC and property-state preparation are external.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseWorkspace.cs",
+      "callable": "ScenePoseWorkspace(ScenePoseEvaluator, int, ScenePoseInstance[], long, int, CancellationToken)",
+      "sourceSha256": "83ddf45e5493bf8ae1d3922f52cc37695c37dc7b4e52808144c4b5ff39284292",
+      "time": "O(B+D) through two state constructors",
+      "auxiliarySpace": "O(B+D) retained two-bank payload",
+      "assumptionsAndExternalCosts": "Both banks receive the same frame-presence decision used by budgeting. Existing publication swaps only a completed bank; no mutable cross-evaluation source cache is added.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePresentationWorkspace.cs",
+      "callable": "ValidateEffects(CancellationToken)",
+      "sourceSha256": "e69dc1094a84fc768f98f13d1e21e4c46632dda3d65291f37362f9f7b31af68f",
+      "time": "O(N+A+K+primitive visits) plus existing effect analysis",
+      "auxiliarySpace": "O(N) temporary flags",
+      "assumptionsAndExternalCosts": "Rest preflight now uses raw GR2 frame world dispatch in traversal order. Existing PreservesBasis refuses the new interpolation, avoiding accidental admission through empty ordinary keys. Billboard/source-scale analysis remains an external cost.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePresentationWorkspace.cs",
+      "callable": "ValidateEffects: static node => node.Billboard?.SourceScale is not null",
+      "sourceSha256": "e69dc1094a84fc768f98f13d1e21e4c46632dda3d65291f37362f9f7b31af68f",
+      "time": "O(1) per invocation, at most N invocations",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Maintained Any predicate controls existing source-scale analysis; no new numerical policy.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Composition/ModelCompositionBuilder.cs",
+      "callable": "Node(SceneNode, ModelCompositionMap)",
+      "sourceSha256": "f16f4956b746615f7df0d9408eee4a6b9a5727ceb929340edc723f87bab807b8",
+      "time": "O(C+W+X) plus presentation cloning",
+      "auxiliarySpace": "O(C+W+X) result ownership",
+      "assumptionsAndExternalCosts": "Changed GR2 clone branch retains raw frame and instance fields while remapping indices. Existing metadata parsing, collection ownership and presentation cloning are external.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Composition/ModelCompositionBuilder.cs",
+      "callable": "Node: index => map.NodeOffset + index",
+      "sourceSha256": "f16f4956b746615f7df0d9408eee4a6b9a5727ceb929340edc723f87bab807b8",
+      "time": "O(1) per child, C invocations when copied",
+      "auxiliarySpace": "O(1) closure",
+      "assumptionsAndExternalCosts": "Maintained child-index remapping delegate; the destination constructor consumes the sequence.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinLaneDisplacement.cs",
+      "callable": "PoseProxy(ModelDocument, CancellationToken)",
+      "sourceSha256": "75ed64e598af42e5960eb3012e835dfe6d782dc05fab243df8bb8d628f774564",
+      "time": "O(N+E+A+J+primitive/morph domains) plus existing proxy construction",
+      "auxiliarySpace": "O(N+E+A+J+primitive/morph domains)",
+      "assumptionsAndExternalCosts": "Added constant per-node branch retains raw GR2 frames in the reduced geometry proxy. Proxy nodes copy children/weights; fixed three-vertex placeholders do not copy source geometry. Broader displacement certification is outside this review.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinLaneDisplacement.cs",
+      "callable": "PoseProxy: static clip => clip.PropertyTracks.Count != 0",
+      "sourceSha256": "75ed64e598af42e5960eb3012e835dfe6d782dc05fab243df8bb8d628f774564",
+      "time": "O(1) per invocation, at most clip count invocations",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Maintained property-presence predicate; full downstream proxy policy is not newly qualified.",
+      "reviewStatus": "source-reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneMatrixComponentConversion.cs",
+      "callable": "ConvertWindow(SceneMatrixTrack, float, float, bool, CancellationToken)",
+      "sourceSha256": "e463e46799ab7a9b7a32b8754a8a61bcb200eace1d13cb92a448362fe0f8744e",
+      "time": "O(1) for new GR2 refusal before sampler/key work",
+      "auxiliarySpace": "O(1) for new GR2 refusal",
+      "assumptionsAndExternalCosts": "Only early typed-source/interpolation refusal is reviewed. Historical ordinary conversion bounds and polynomial certification are not revalidated by this record.",
+      "reviewStatus": "source-reviewed"
+    }
+  ],
+  "declarations": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneMatrixInterpolation.cs",
+      "sourceSha256": "e324a276b228e843b85211f7c9e71473f359e951812f0c95769e42d9fd29e566",
+      "reviewStatus": "declaration-reviewed",
+      "notes": "Adds Granny2Srt policy identity; declaration only, no authored callable."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Inspection/Dump/ModelDumpJsonContext.cs",
+      "sourceSha256": "30a172593ee0c40762c8427a0e3efb19d04f0fc1648e1d2a5142fc9ecace5cbf",
+      "reviewStatus": "declaration-reviewed",
+      "notes": "Adds SceneGranny2Frame and SceneGranny2SrtCurve source-generation registrations. Serialization traverses retained output payload; generated code/runtime serializer are external and not re-audited."
+    }
+  ],
+  "testGroups": [
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2SrtCurveTests.cs",
+      "sourceSha256": "79a651c6737b591b06e9a2dac880b811adabb5919e11d072882cfe493fba0511",
+      "testMethodCount": 14,
+      "declaredCaseCount": 31,
+      "reviewStatus": "group-inventoried; individual method and assertion-delegate complexity review pending",
+      "timeAndSpace": "Fixed bounded fixtures; production calls, JSON serialization, assertions and allocation are external. No full corpus loop is introduced.",
+      "validationStatus": "pending"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2PoseIntegrationTests.cs",
+      "sourceSha256": "13b6f071c37872ecc1398475087ba50cdb25631afddc9df6b73c605072230156",
+      "testMethodCount": 8,
+      "declaredCaseCount": 10,
+      "reviewStatus": "group-inventoried; individual method and assertion-delegate complexity review pending",
+      "timeAndSpace": "Fixed bounded fixtures; production calls, JSON serialization, assertions and allocation are external. No full corpus loop is introduced.",
+      "validationStatus": "pending"
+    }
+  ],
+  "nativeComparisonStatus": "756 complete source frames and 1512 actual evaluator local/root matrices match all 37044 retained native lanes. Original parented hierarchy and skinning remain open.",
+  "diagnosticExceptions": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseLayerValidation.cs",
+      "line": 51,
+      "rule": "S1244",
+      "status": "intentional-exact-admission; warning retained",
+      "reason": "Only exactly one full-weight native transform contribution is implemented. A tolerance would admit unsupported partial/overweight blending. Nonfinite weights are rejected first. Tests exercise full, zero, partial and repeated positive layers."
+    }
+  ],
+  "validationEvidence": [
+    "docs/validation/granny2-pose-integration-20261001.json"
+  ]
+}

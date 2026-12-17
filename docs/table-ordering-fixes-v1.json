@@ -1,0 +1,389 @@
+{
+  "schema": "portable-table-repairs-v1",
+  "createdUtc": "2026-09-13T04:12:13.844445+00:00",
+  "state": {
+    "head": "f280ba08e1eab8fa01a354ca34b611248216061d",
+    "indexSha256": "35625efa45f9fd28f56330963a5445c4f3361b9637cd9092ea099bb36ddf30e7"
+  },
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/DisplayValueComparer.cs",
+      "workingTreeSha256": "53b1bbf29ce9e09a19dd108b9f106a872b619c73973e07b98fbca13eca199a6c",
+      "lfNormalizedSha256": "53b1bbf29ce9e09a19dd108b9f106a872b619c73973e07b98fbca13eca199a6c",
+      "candidateGitBlob": "38272df3ae6b5ce77ade8e315a4aefd9f0e74f58",
+      "baseGitBlobSha256": "d97fcc46cec59607007761085e52b8925abd2f23f87d77455e897a38d2b6ae64"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "workingTreeSha256": "3e946f24ee5f5c81f9e07cad40ba570fc7021c301669ce362de57c69f5648821",
+      "lfNormalizedSha256": "3e946f24ee5f5c81f9e07cad40ba570fc7021c301669ce362de57c69f5648821",
+      "candidateGitBlob": "74d9ded440466de7545176418376d473ef1cf959",
+      "baseGitBlobSha256": "96be1a7ccfa5d5ee0440cf8d500c9fe9b57d09e05953661259f13622ead976f9"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/TablePropertyValue.cs",
+      "workingTreeSha256": "6f07a9269e9ae4cc5466652442b26695e75a6099b14ced8c59b76877a0f222a5",
+      "lfNormalizedSha256": "6f07a9269e9ae4cc5466652442b26695e75a6099b14ced8c59b76877a0f222a5",
+      "candidateGitBlob": "8abe54026b1dd416eae4bd62262d71ad66f29137",
+      "baseGitBlobSha256": "45f8fb36defd29011dd2e4814dbe2665bad4c43118ea898e2539a1a9c68652f7"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/DisplayStringKind.cs",
+      "workingTreeSha256": "1a0d896f0d14a421e2e34aff5061f630540aeeedf961b940f028d018b8536f1d",
+      "lfNormalizedSha256": "1a0d896f0d14a421e2e34aff5061f630540aeeedf961b940f028d018b8536f1d",
+      "candidateGitBlob": "c3e1c2422a0d92d456e2c9f258021fae11d5a8dd",
+      "baseGitBlobSha256": null
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableStringDomainTests.cs",
+      "workingTreeSha256": "25ecd3302b83eea3858c91c69e103726617b3c49bab78d0a303b38b12ae3803e",
+      "lfNormalizedSha256": "25ecd3302b83eea3858c91c69e103726617b3c49bab78d0a303b38b12ae3803e",
+      "candidateGitBlob": "74a7575ce645c2b6222284c07826c53731c29807",
+      "baseGitBlobSha256": null
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTablePathNotificationTests.cs",
+      "workingTreeSha256": "d8d3c59042ce02c0253ca511d67ec2475f658ff7e03e1f6417fcb968c4cd83ca",
+      "lfNormalizedSha256": "d8d3c59042ce02c0253ca511d67ec2475f658ff7e03e1f6417fcb968c4cd83ca",
+      "candidateGitBlob": "273a551587720aa69fbc8c3399bb2f927f942215",
+      "baseGitBlobSha256": null
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTablePathTestRow.cs",
+      "workingTreeSha256": "169c2d233b41dac206f860e5883efb9adda3fc70f70b0ee03e1bbd2c4c9043d2",
+      "lfNormalizedSha256": "169c2d233b41dac206f860e5883efb9adda3fc70f70b0ee03e1bbd2c4c9043d2",
+      "candidateGitBlob": "d9a8e6c1e212b6da6dcca92df2eee602ab848129",
+      "baseGitBlobSha256": null
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableReferenceIdentityTests.cs",
+      "workingTreeSha256": "01f086613a8c8f2cecf5389f91900210ae6f2495dd41c1a628d534b381921623",
+      "lfNormalizedSha256": "01f086613a8c8f2cecf5389f91900210ae6f2495dd41c1a628d534b381921623",
+      "candidateGitBlob": "8b4b7c0372c8ed5e68838cfddcb82c76acd19222",
+      "baseGitBlobSha256": null
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/ValueEqualSortedTableTestRow.cs",
+      "workingTreeSha256": "5d07388b0df310319ce8fd25f34f854e7dac609f8fda325c680b1a03a2c300d1",
+      "lfNormalizedSha256": "5d07388b0df310319ce8fd25f34f854e7dac609f8fda325c680b1a03a2c300d1",
+      "candidateGitBlob": "00264c416d1d4e5f09511007fb504bbddd282279",
+      "baseGitBlobSha256": null
+    }
+  ],
+  "preserved": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Tables/FileTableBehavior.cs",
+      "workingTreeSha256": "b1efa8b90abd8a14d1e0b58a4ccf72ed548fb6ad58132cc53e1f243c203fc217",
+      "baseGitBlobSha256": "b1efa8b90abd8a14d1e0b58a4ccf72ed548fb6ad58132cc53e1f243c203fc217"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Tables/HeaderRegistration.cs",
+      "workingTreeSha256": "44bdb91d495921cca73f7d709f5acc39cda0378691cee887639e09ef0300030a",
+      "baseGitBlobSha256": "44bdb91d495921cca73f7d709f5acc39cda0378691cee887639e09ef0300030a"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Tables/LICENSE.NMT.md",
+      "workingTreeSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "baseGitBlobSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Tables/NOTICE.md",
+      "workingTreeSha256": "7bbeeb0db65217946202b7833da25f565a1ec6c0097b33de75289d95da51fc38",
+      "baseGitBlobSha256": "7bbeeb0db65217946202b7833da25f565a1ec6c0097b33de75289d95da51fc38"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+      "workingTreeSha256": "2c9f592832278ed66ed8666c7c948b86dfba539d28f8bd5158cc09a0f41d3913",
+      "baseGitBlobSha256": "2c9f592832278ed66ed8666c7c948b86dfba539d28f8bd5158cc09a0f41d3913"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/NaturalStringComparerTests.cs",
+      "workingTreeSha256": "eaaf98a8defe9333c2e060bab8d6eab919f0f66f2c2dcdcfb9de73425c73bcb5",
+      "baseGitBlobSha256": "eaaf98a8defe9333c2e060bab8d6eab919f0f66f2c2dcdcfb9de73425c73bcb5"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableTestGroupRow.cs",
+      "workingTreeSha256": "5bb6279f6a06fcd36b4e42f04871c9cf402e6b72b2ad9cd61f060bb941d678ee",
+      "baseGitBlobSha256": "5bb6279f6a06fcd36b4e42f04871c9cf402e6b72b2ad9cd61f060bb941d678ee"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableTestQueue.cs",
+      "workingTreeSha256": "872718b6d2b93453a0de469ab02b74df1c3a70e420ddb80ec772004e03b445c6",
+      "baseGitBlobSha256": "872718b6d2b93453a0de469ab02b74df1c3a70e420ddb80ec772004e03b445c6"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableTestRow.cs",
+      "workingTreeSha256": "9855decac7f6dbb3d371f12ae92ac23d4abfa630031dd01f266ae2c80f0e17c9",
+      "baseGitBlobSha256": "9855decac7f6dbb3d371f12ae92ac23d4abfa630031dd01f266ae2c80f0e17c9"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableValueTests.cs",
+      "workingTreeSha256": "12927d791f08e6c0c13982516865a1ed7f372231f7a4ac59b815b2174b34a7b2",
+      "baseGitBlobSha256": "12927d791f08e6c0c13982516865a1ed7f372231f7a4ac59b815b2174b34a7b2"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewGroupingTests.cs",
+      "workingTreeSha256": "c05c47b21ba61747c2eb19ed7b56a5cf7f03d4454a71976f7e638d51c514216f",
+      "baseGitBlobSha256": "c05c47b21ba61747c2eb19ed7b56a5cf7f03d4454a71976f7e638d51c514216f"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewIdentityTests.cs",
+      "workingTreeSha256": "0ae66012efa755dfe153a35660b969a53f312a236e03eeb79273846634820a3e",
+      "baseGitBlobSha256": "0ae66012efa755dfe153a35660b969a53f312a236e03eeb79273846634820a3e"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewQueueTests.cs",
+      "workingTreeSha256": "53fa5fd8cd9e2d8a06af9786cf8bfabde248ca916c2b87e60a30f87679238436",
+      "baseGitBlobSha256": "53fa5fd8cd9e2d8a06af9786cf8bfabde248ca916c2b87e60a30f87679238436"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/NaturalStringComparer.cs",
+      "workingTreeSha256": "5c136430ca0e3c0523aa48d2ac00ca585bbd03b1ce45613e97d6d227454631bd",
+      "baseGitBlobSha256": "5c136430ca0e3c0523aa48d2ac00ca585bbd03b1ce45613e97d6d227454631bd"
+    }
+  ],
+  "bodyChanged": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/DisplayValueComparer.cs",
+      "name": "CompareStrings"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "Item_PropertyChanged"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "RefreshItemSubscriptions"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/TablePropertyValue.cs",
+      "name": "Get"
+    }
+  ],
+  "bodyUnchanged": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/DisplayValueComparer.cs",
+      "name": "Compare"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/DisplayValueComparer.cs",
+      "name": "TryParseDisplayDuration"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/DisplayValueComparer.cs",
+      "name": "TryParseByteSize"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "SortedTableView"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "Count"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "IsReadOnly"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "IsFixedSize"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "IsSynchronized"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "this.get"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "this.set"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "SetSort"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "SetRowFilter"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "Contains"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "IndexOf"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "CopyTo"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "GetEnumerator"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "Add"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "Clear"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "Insert"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "Remove"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "RemoveAt"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "Dispose"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "Source_CollectionChanged"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "QueueRebuild"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "Rebuild"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "ReconcileItems"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "BuildSortGroups"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "name": "IndexOfReference"
+    }
+  ],
+  "callableCount": 48,
+  "newTests": [
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableStringDomainTests.cs",
+      "name": "FormerComparisonCyclesHaveOneOrderForEveryPermutation",
+      "cases": 2,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableStringDomainTests.cs",
+      "name": "MixedDomainsRetainNaturalTextAndStableQuantityTies",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableStringDomainTests.cs",
+      "name": "MalformedFormattedCaptionsStayInTheTextDomain",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTablePathNotificationTests.cs",
+      "name": "NormalizedPathReordersAfterOrdinaryRootNotification",
+      "cases": 3,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTablePathNotificationTests.cs",
+      "name": "UnrelatedAndNestedNotificationsDoNotQueueButAllPropertiesDoes",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableReferenceIdentityTests.cs",
+      "name": "DistinctValueEqualRowsEachOwnOneSubscriptionAndRebuildOnRename",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableReferenceIdentityTests.cs",
+      "name": "EqualReplacementRetiresOldSubscriptionAndObservesNewSortChanges",
+      "cases": 1,
+      "executed": false
+    }
+  ],
+  "newCases": 10,
+  "testsExecuted": 0,
+  "sdkInvoked": false,
+  "syntaxObservations": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/DisplayValueComparer.cs",
+      "rootHasError": false,
+      "flags": []
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "rootHasError": true,
+      "flags": [
+        {
+          "line": 21,
+          "kind": "identifier",
+          "knownEmptyCollectionGrammarGap": true
+        },
+        {
+          "line": 376,
+          "kind": "identifier",
+          "knownEmptyCollectionGrammarGap": true
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/TablePropertyValue.cs",
+      "rootHasError": false,
+      "flags": []
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/DisplayStringKind.cs",
+      "rootHasError": false,
+      "flags": []
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableStringDomainTests.cs",
+      "rootHasError": false,
+      "flags": []
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTablePathNotificationTests.cs",
+      "rootHasError": false,
+      "flags": []
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTablePathTestRow.cs",
+      "rootHasError": false,
+      "flags": []
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableReferenceIdentityTests.cs",
+      "rootHasError": false,
+      "flags": []
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/ValueEqualSortedTableTestRow.cs",
+      "rootHasError": false,
+      "flags": []
+    }
+  ],
+  "syntaxLimit": "Tree-sitter only, including explicit valid empty-collection grammar gaps; not compilation.",
+  "complexitySha256": "d82715fe92a6a95fb24606d80d8bf112d7131235f9016f9136d1691eea3cd8b3",
+  "headIndexAndSourceHashesStable": true,
+  "scriptSha256": "e97213f0098627477cb05bde5686f03071c2b7dd0c524132dfc82a71c8f5c1e2",
+  "artifactReceiptPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\table-ordering-fixes-v1\\source-verification.json",
+  "artifactReceiptSha256": "ce120f96c30def5142d227ed3c1eae789ac2176e6705eee7a72c37395bc0a5da"
+}

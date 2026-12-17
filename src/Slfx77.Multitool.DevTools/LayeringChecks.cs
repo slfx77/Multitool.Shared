@@ -36,34 +36,44 @@ public static class LayeringChecks
     private static void Validate(LayeringPolicy policy)
     {
         if (policy.SchemaVersion != 1 || policy.Layers is null || policy.Layers.Length < 2)
+        {
             throw new InvalidDataException(
                 "Layering policy requires schemaVersion 1 and at least two layers ordered most general first.");
+        }
 
         var names = new HashSet<string>(StringComparer.Ordinal);
         foreach (var layer in policy.Layers)
         {
             if (string.IsNullOrWhiteSpace(layer.Name) || !names.Add(layer.Name))
+            {
                 throw new InvalidDataException(
                     $"Layering policy requires a unique nonempty layer name; found '{layer.Name}'.");
+            }
 
             if (layer.Paths is null or { Length: 0 } || layer.Paths.Any(string.IsNullOrWhiteSpace))
+            {
                 throw new InvalidDataException($"Layer {layer.Name} requires at least one nonempty path pattern.");
+            }
         }
 
         foreach (var allowance in policy.Allowances ?? [])
+        {
             if (string.IsNullOrWhiteSpace(allowance.From) || string.IsNullOrWhiteSpace(allowance.To)
                                                           || string.IsNullOrWhiteSpace(allowance.Reason))
+            {
                 throw new InvalidDataException(
                     "Every layering allowance requires a from pattern, a to pattern, and a recorded reason.");
+            }
+        }
     }
 
     /// <summary>Holds one judgement's accumulating state so no counter is threaded through an argument list.</summary>
     private sealed class Judgement
     {
+        private readonly int[] _allowanceUse;
+        private readonly LayerAllowance[] _allowances;
         private readonly Dictionary<string, LayerAssignment> _assignments = new(StringComparer.Ordinal);
         private readonly Dictionary<string, int> _census = new(StringComparer.Ordinal);
-        private readonly LayerAllowance[] _allowances;
-        private readonly int[] _allowanceUse;
         private readonly SourceInventory _inventory;
         private readonly List<string> _issues = [];
         private readonly Dictionary<string, string> _methodFiles = new(StringComparer.Ordinal);
@@ -90,11 +100,16 @@ public static class LayeringChecks
             MapTypeFiles();
             MapMethodFiles();
             ClassifyFiles();
-            foreach (var edge in _inventory.Edges) JudgeEdge(edge);
+            foreach (var edge in _inventory.Edges)
+            {
+                JudgeEdge(edge);
+            }
 
             ReportTypesSplitAcrossLayers();
             if (_policy.RequireEveryScopedFileClassified)
+            {
                 _issues.AddRange(_unclassified.Select(file => $"{file}: no layer claims this scoped file."));
+            }
 
             return new LayeringReport
             {
@@ -143,7 +158,10 @@ public static class LayeringChecks
         {
             foreach (var edge in _inventory.Edges)
             {
-                if (edge.Kind != "contains-type" || string.IsNullOrEmpty(edge.Detail)) continue;
+                if (edge.Kind != "contains-type" || string.IsNullOrEmpty(edge.Detail))
+                {
+                    continue;
+                }
 
                 if (!_typeFiles.TryGetValue(edge.To, out var files))
                 {
@@ -159,8 +177,12 @@ public static class LayeringChecks
         private void MapMethodFiles()
         {
             foreach (var method in _inventory.Methods)
+            {
                 if (!_methodFiles.TryAdd(method.Id, method.File))
+                {
                     Count("duplicateMethodIdentities");
+                }
+            }
         }
 
         /// <summary>Assigns every scoped file to a layer, collecting the ones no layer claims.</summary>
@@ -172,8 +194,14 @@ public static class LayeringChecks
                          .OrderBy(file => file, StringComparer.Ordinal))
             {
                 var assignment = Classify(file);
-                if (assignment is null) _unclassified.Add(file);
-                else _assignments[file] = assignment;
+                if (assignment is null)
+                {
+                    _unclassified.Add(file);
+                }
+                else
+                {
+                    _assignments[file] = assignment;
+                }
             }
         }
 
@@ -194,29 +222,39 @@ public static class LayeringChecks
             (string Layer, string Pattern, int Rank, int Depth)? best = null;
             var ambiguous = false;
             for (var rank = 0; rank < _policy.Layers.Length; rank++)
-            foreach (var pattern in _policy.Layers[rank].Paths)
             {
-                if (!PathGlob.IsMatch(pattern, file)) continue;
+                foreach (var pattern in _policy.Layers[rank].Paths)
+                {
+                    if (!PathGlob.IsMatch(pattern, file))
+                    {
+                        continue;
+                    }
 
-                // The more of a path a pattern spells out literally, the more specifically it claims that file,
-                // so a format directory beats the media category it sits inside without either being reordered.
-                var depth = PathGlob.LiteralDepth(pattern);
-                if (best is null || depth > best.Value.Depth)
-                {
-                    best = (_policy.Layers[rank].Name, pattern, rank, depth);
-                    ambiguous = false;
-                }
-                else if (depth == best.Value.Depth && rank != best.Value.Rank)
-                {
-                    ambiguous = true;
+                    // The more of a path a pattern spells out literally, the more specifically it claims that file,
+                    // so a format directory beats the media category it sits inside without either being reordered.
+                    var depth = PathGlob.LiteralDepth(pattern);
+                    if (best is null || depth > best.Value.Depth)
+                    {
+                        best = (_policy.Layers[rank].Name, pattern, rank, depth);
+                        ambiguous = false;
+                    }
+                    else if (depth == best.Value.Depth && rank != best.Value.Rank)
+                    {
+                        ambiguous = true;
+                    }
                 }
             }
 
-            if (best is null) return null;
+            if (best is null)
+            {
+                return null;
+            }
 
             if (ambiguous)
+            {
                 _issues.Add($"{file}: equally specific patterns in more than one layer claim this file; "
                             + $"the first declared layer '{best.Value.Layer}' was used.");
+            }
 
             return new LayerAssignment(file, best.Value.Layer, best.Value.Pattern, best.Value.Rank);
         }
@@ -230,25 +268,41 @@ public static class LayeringChecks
                 case "call":
                     Count("callEdges");
                     if (!_methodFiles.TryGetValue(edge.From, out var callerFile))
+                    {
                         Count("callEdgesWithoutAnAuthoredCaller");
+                    }
                     else if (_methodFiles.TryGetValue(edge.To, out var calleeFile))
+                    {
                         Judge(edge.Kind, edge.Resolution, callerFile, calleeFile, edge.From, edge.To);
+                    }
                     else if (edge.Resolution == "unresolved")
+                    {
                         Count("callEdgesTheAnalyzerCouldNotResolve");
+                    }
                     else
+                    {
                         Count("callEdgesLeavingAuthoredSource");
+                    }
 
                     break;
                 case "type-signature":
                     Count("typeSignatureEdges");
                     if (!_typeFiles.TryGetValue(edge.From, out var declaringFiles))
+                    {
                         Count("typeSignatureEdgesWithoutAnAuthoredDeclaration");
+                    }
                     else if (!_typeFiles.TryGetValue(edge.To, out var dependencyFiles))
+                    {
                         Count("typeSignatureEdgesLeavingAuthoredSource");
+                    }
                     else
+                    {
                         foreach (var declaringFile in declaringFiles.OrderBy(file => file, StringComparer.Ordinal))
                         foreach (var dependencyFile in dependencyFiles.OrderBy(file => file, StringComparer.Ordinal))
+                        {
                             Judge(edge.Kind, edge.Resolution, declaringFile, dependencyFile, edge.From, edge.To);
+                        }
+                    }
 
                     break;
                 default:
@@ -282,7 +336,10 @@ public static class LayeringChecks
 
             Count("dependenciesJudged");
             var rule = Rule(source, target);
-            if (rule is null) return;
+            if (rule is null)
+            {
+                return;
+            }
 
             var permitted = PermittingAllowance(fromFile, toFile);
             if (permitted >= 0)
@@ -310,7 +367,10 @@ public static class LayeringChecks
         private string? Rule(LayerAssignment source, LayerAssignment target)
         {
             // Depending on a more specific layer is the inversion this rule exists to name.
-            if (target.Rank > source.Rank) return "layer-order";
+            if (target.Rank > source.Rank)
+            {
+                return "layer-order";
+            }
 
             // Peers sit at one rank but are siblings; one game adapter reaching into another is a crossing the
             // rank comparison alone cannot see, so it is named separately and only where the layer asks for it.
@@ -328,9 +388,13 @@ public static class LayeringChecks
         private int PermittingAllowance(string fromFile, string toFile)
         {
             for (var index = 0; index < _allowances.Length; index++)
+            {
                 if (PathGlob.IsMatch(_allowances[index].From, fromFile)
                     && PathGlob.IsMatch(_allowances[index].To, toFile))
+                {
                     return index;
+                }
+            }
 
             return -1;
         }
@@ -342,8 +406,10 @@ public static class LayeringChecks
                          .Where(entry => entry.Value.Select(file => _assignments.GetValueOrDefault(file)?.Layer)
                              .Where(layer => layer is not null).Distinct(StringComparer.Ordinal).Count() > 1)
                          .OrderBy(entry => entry.Key, StringComparer.Ordinal))
+            {
                 _issues.Add($"{type.Key}: this type is declared across more than one layer, so its own layer is "
                             + "ambiguous and each dependency it carries was judged once from every declaring file.");
+            }
         }
     }
 }

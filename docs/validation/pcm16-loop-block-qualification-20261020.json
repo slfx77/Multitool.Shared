@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "scope": "Shared declared-count PCM16 sampler-loop block writer; exact retained-product portable qualification",
+  "status": "QUALIFIED_WITH_TWO_EXACT_TEST_EXCEPTIONS",
+  "qualifiedHead": "3d79c32fbeb7cee01ae9fde4e26ecf9de66f84f6",
+  "freezeSha256": "b595cbfbbb19bdc68523bad0c4f769667e4b83c9948e6cc61868b98c508a1314",
+  "flags": {
+    "accepted": true,
+    "functionalAccepted": true,
+    "sourceIdentityAccepted": true,
+    "sourceQualityAccepted": false,
+    "sourceQualityAcceptedWithExceptions": true,
+    "overallQualificationAccepted": true
+  },
+  "warningPolicy": {
+    "rawChangedSourceWarnings": 2,
+    "actionableChangedSourceWarnings": 0,
+    "exceptionCount": 2,
+    "blanketClearance": false,
+    "exceptions": [
+      {
+        "rule": "xUnit1051",
+        "path": "tests/Slfx77.Multitool.Core.Tests/Pcm16LoopBlockWaveExporterTests.cs",
+        "line": 250,
+        "column": 25,
+        "sourceSha256": "951634cd16e273f8b4bd765d49d005443aec74c8e9233aff2917e046f9e066f3",
+        "rationale": "Exact old five-argument untyped default source compatibility; empty synchronous blocks/MemoryStream and no async/background work."
+      },
+      {
+        "rule": "S3877",
+        "path": "tests/Slfx77.Multitool.Core.Tests/Pcm16LoopBlockWaveExporterTests.cs",
+        "line": 331,
+        "column": 60,
+        "sourceSha256": "951634cd16e273f8b4bd765d49d005443aec74c8e9233aff2917e046f9e066f3",
+        "rationale": "Deliberate independent IEnumerator.Dispose fault; test asserts original producer exception identity, both cleanup attempts and borrowed output ownership."
+      }
+    ]
+  },
+  "actualR3": {
+    "rebuilt": false,
+    "newCompilationPePdbPairs": 0,
+    "retainedProductsOrigin": "Actual R2 Media/Core.Tests Full outputs, unchanged in R3",
+    "cases": 43,
+    "methods": 28,
+    "passed": 43,
+    "failed": 0,
+    "skipped": 0,
+    "durationSeconds": 1.423,
+    "durationBasis": "cases.log displayed runner duration",
+    "exitCode": 0,
+    "timedOut": false,
+    "processAbsent": true,
+    "leaseReleased": true,
+    "passiveBinding": {
+      "uniqueDocuments": 4,
+      "sourceOccurrences": 5,
+      "boundRetainedTestPePdbPairs": 1,
+      "boundRetainedMediaProducerAndDeploymentPairs": 2,
+      "originalReceiptPairFieldMeaning": "newTestPePdbPairs/newMediaProducerDeployedPairs count newly bound pairs, not new compilation in R3",
+      "assembliesLoaded": false,
+      "sourcePdbBound": true,
+      "executionPayloadMatched": true
+    },
+    "preBindingReceipt": {
+      "functionalAccepted": true,
+      "sourceIdentityAccepted": false,
+      "sourceQualityAccepted": false,
+      "sourceQualityAcceptedWithExceptions": true,
+      "overallQualificationAccepted": false,
+      "accepted": false,
+      "immutable": true
+    },
+    "executedPayloadHashesFromActualReceipt": {
+      "Slfx77.Multitool.Core.Tests.dll": "9e8cd9c0e26035a6e8a063ec3dab384edce491a1be7125dc896e9f5f6f46dc6b",
+      "Slfx77.Multitool.Core.Tests.pdb": "e0f998a35ebee44e3969d496c71870b9f28bf759d2fd96bb3f7b37c5164ca2a5",
+      "Slfx77.Multitool.Core.dll": "c82ce4fcc272862b980b9a988dd46daf9705ad59ca2a8d9eecc84a7d0b6c8695",
+      "Slfx77.Multitool.Core.pdb": "8dac99ffa3729aacbd2476e0358802f4fc8e9c973f278d44362a3286aeca995b",
+      "Slfx77.Multitool.Media.dll": "a1157301a5e889ccea1803d07b700f053ecc5d456ffe8094c965f8635bc394e9",
+      "Slfx77.Multitool.Media.pdb": "df3ca7dccf66fa48df55d76e405a9f109762db7105c8b5b10bcdcf7e532f58d9",
+      "Slfx77.Multitool.Media.Processing.dll": "074e51b6cf2f00086099ec06359b76066b7f123d29884906651dac953de90999",
+      "Slfx77.Multitool.Media.Processing.pdb": "71e8e14ebddd41b25881e2318e315b6fa1136ee057b805a0492631ed1b3e3942"
+    }
+  },
+  "history": {
+    "R1": {
+      "mediaWarnings": 208,
+      "mediaErrors": 0,
+      "mediaBuildSeconds": 12.65,
+      "compiled": true,
+      "guardsPassed": true,
+      "sourceQualityAccepted": false,
+      "changedSourceWarnings": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Audio\\WaveExporter.cs(316,65): warning S3236: Remove this argument from the method call; it hides the caller information. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj]"
+      ],
+      "testBuild": "NOT_RUN",
+      "cases": "NOT_RUN",
+      "binding": "NOT_RUN",
+      "evidenceUnchanged": true
+    },
+    "R2": {
+      "media": {
+        "warnings": 207,
+        "errors": 0,
+        "elapsedSeconds": 13.64,
+        "elapsedBasis": "Actual media-build.log Time Elapsed 00:00:13.64",
+        "accepted": true,
+        "sourceQualityAccepted": true,
+        "changedSourceWarningCount": 0
+      },
+      "tests": {
+        "warnings": 324,
+        "errors": 0,
+        "elapsedSeconds": 51.7,
+        "compiled": true,
+        "guardsPassed": true,
+        "accepted": false,
+        "sourceQualityAccepted": false,
+        "changedSourceWarningCount": 2,
+        "changedSourceWarnings": [
+          "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Pcm16LoopBlockWaveExporterTests.cs(250,25): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]",
+          "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Pcm16LoopBlockWaveExporterTests.cs(331,60): warning S3877: Remove this 'throw' statement. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]"
+        ]
+      },
+      "cases": "NOT_RUN_IN_R2",
+      "binding": "NOT_RUN_IN_R2",
+      "evidenceUnchanged": true
+    }
+  },
+  "boundSourceHashes": {
+    "src/Slfx77.Multitool.Media/Audio/WaveExporter.cs": "e82cd8dc299c731acb8214cd0e9532f5acf9684f38c0175c12fe692e1e6efb6d",
+    "tests/Slfx77.Multitool.Core.Tests/Pcm16LoopBlockWaveExporterTests.cs": "951634cd16e273f8b4bd765d49d005443aec74c8e9233aff2917e046f9e066f3",
+    "tests/Slfx77.Multitool.Core.Tests/Pcm16BlockWaveExporterTests.cs": "b0e68a627fe8bac7c238c46df874062ff0b7dbabfcbd456952becdbdd8ca40f3",
+    "tests/Slfx77.Multitool.Core.Tests/ExactPcm16WaveExporterTests.cs": "bed94105d86614455d26cb53b770915c9bbfc6fc15d0e6cf2d08d64743b318bb"
+  },
+  "receipts": [
+    {
+      "path": "TestOutput/pcm16-loop-block-writer-20261020/qualification-r1/media-build.log.json",
+      "sha256": "bef8795ea29bc01ad82d55eff70c28438aae8451a1ecdba3892868d186837163"
+    },
+    {
+      "path": "TestOutput/pcm16-loop-block-writer-20261020/qualification-r1/media-build.log",
+      "sha256": "2e7fb502f9ccdd6b667ee5dd2985d5c6601d9f440daaf55bb4ab31e1f90b8a73"
+    },
+    {
+      "path": "TestOutput/pcm16-loop-block-writer-20261020/qualification-r2/qualification-freeze.json",
+      "sha256": "3772e7db3fa3201a47bdbec03bc7f12d480ff49f6f30be71c5b42c1f6482716b"
+    },
+    {
+      "path": "TestOutput/pcm16-loop-block-writer-20261020/qualification-r2/media-build.log.json",
+      "sha256": "678bb1ce7a43a182678e174727ab39602da5359bd4e21cbfe240f4b7fb80759b"
+    },
+    {
+      "path": "TestOutput/pcm16-loop-block-writer-20261020/qualification-r2/media-build.log",
+      "sha256": "8f5bb16bbe0a0527d39ff795172cced15fb5639615c03fd62ba224d138cf5cc4"
+    },
+    {
+      "path": "TestOutput/pcm16-loop-block-writer-20261020/qualification-r2/tests-build.log.json",
+      "sha256": "2055a093a4ee04b05ba3a326cdc24a9bcca6de482056811bf74439b7925c609c"
+    },
+    {
+      "path": "TestOutput/pcm16-loop-block-writer-20261020/qualification-r2/tests-build.log",
+      "sha256": "4e4ce4e173b114ced6a5208f98eae6a472711717bd455d38309aa4621836d98e"
+    },
+    {
+      "path": "TestOutput/pcm16-loop-block-writer-20261020/qualification-r3-retained/qualification-freeze.json",
+      "sha256": "b595cbfbbb19bdc68523bad0c4f769667e4b83c9948e6cc61868b98c508a1314"
+    },
+    {
+      "path": "TestOutput/pcm16-loop-block-writer-20261020/qualification-r3-retained/accepted-products.json",
+      "sha256": "ed703c4547a9362ec475553e4a658dfad9e9a178326b0fecd75bec83522b2bce"
+    },
+    {
+      "path": "TestOutput/pcm16-loop-block-writer-20261020/qualification-r3-retained/case-result.json",
+      "sha256": "5000a9575a0cd63f8d63e512f7013c8a8ae837d8025911af03694348ef46c1bc"
+    },
+    {
+      "path": "TestOutput/pcm16-loop-block-writer-20261020/qualification-r3-retained/cases.json",
+      "sha256": "3d00f34c71a7bc8ef671190aa158fafdd336d90c8338e6fd5fbd3c167d6f1483"
+    },
+    {
+      "path": "TestOutput/pcm16-loop-block-writer-20261020/qualification-r3-retained/cases.log",
+      "sha256": "0de42031df44618f7061726e3d0ba6acd961ddce0750ba2de0522c92f427b07e"
+    },
+    {
+      "path": "TestOutput/pcm16-loop-block-writer-20261020/qualification-r3-retained/source-correspondence.json",
+      "sha256": "7f48e40fd5f03c14dc8c3910ddcdc57f9d2717e22402d694fb1cf6e70c745845"
+    }
+  ],
+  "limits": [
+    "Core, Media.Processing and SharpGLTF remain retained dependency identities; no fresh dependency compilation or expanded source qualification.",
+    "Portable writer and exact focused tests only. No consumer pin/adoption, N64 sampler-loop route integration, loop playback, GUI/native or release claim.",
+    "Total warning counts remain visible. Overall acceptance uses exactly two source-bound intentional test exceptions; raw sourceQualityAccepted remains false.",
+    "Source note changes after execution do not replay or reseal historical source guards; M6/source/receipts/products remain unchanged."
+  ]
+}

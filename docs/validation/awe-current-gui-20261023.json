@@ -1,0 +1,144 @@
+{
+  "status": "NAMED_CURRENT_AWE_GUI_AND_ROOT_PIXEL_CHECKS_PASSED",
+  "applicationCommit": "d96115d8913dad0ffe0d8d4cab68cd2a8cac1db1",
+  "sharedPin": "a8c1b056685f29e8dfcc7379baa23f87bd3bae6d",
+  "qualifiedSourceProductReceipt": "source-product-qualification.json",
+  "qualifiedSourceProductSha256": "35c182620b6d276c32e351050f9999e03ff2ec69f5d8572ed8360d71b7fb1658",
+  "images": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-shared-refresh-20261023\\gui-prepared\\actual-r2\\01-waveform-centered.png",
+      "visualReview": "PENDING",
+      "sha256": "221e87bd8ee4223365c8fe96345f866db69bdbfe3716e6f5f01cbcfa631f9523",
+      "bytes": 153335,
+      "rootVisualReview": "PASS_NAMED_SCOPE"
+    },
+    {
+      "bytes": 251927,
+      "sha256": "cf19c40a77b492b83d84e7e0321a59e45e6aeee97ef32e56eadf5b0222b9afe5",
+      "visualReview": "PENDING",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-shared-refresh-20261023\\gui-prepared\\actual-r3\\02-bfbb-fresh-default-viewer.png",
+      "rootVisualReview": "PASS_NAMED_SCOPE"
+    },
+    {
+      "bytes": 206993,
+      "sha256": "d6495431d4ff9a6c9421e62bd40e17e18471fceadbbda4cd0998b48b85eb6fed",
+      "visualReview": "PENDING",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-shared-refresh-20261023\\gui-prepared\\actual-r3\\03-bfbb-gallery-and-viewer.png",
+      "rootVisualReview": "PASS_NAMED_SCOPE"
+    }
+  ],
+  "totalGuiPngBytes": 612255,
+  "audioObservations": [
+    {
+      "caption": "0:02 / 0:04",
+      "name": "mono-complete-half-seek-paused",
+      "sliderBounds": {
+        "x": 1180.0,
+        "y": 688.0,
+        "width": 445.0,
+        "height": 32.0
+      },
+      "statusText": "Waveform: 1 channels",
+      "position": 500.0,
+      "status": "PASS",
+      "plotBounds": "Not exposed by UIA; actual screenshot requires review."
+    },
+    {
+      "actualReturnPosition": 0.0,
+      "name": "audio-navigation-selection-and-paused-return",
+      "hiddenClockWhileAway": "Not observed",
+      "caption": "0:00 / 0:04",
+      "status": "PASS"
+    }
+  ],
+  "modelObservations": [
+    {
+      "camera": "No camera command issued; fresh owned process. Retained-camera provenance not exposed by UIA.",
+      "observed": {
+        "Models.Native.Viewport": {
+          "class": "NativeSceneView",
+          "offscreen": false,
+          "name": ""
+        },
+        "Models.Native.Statistics": {
+          "class": "NativeSceneOverlayStrip",
+          "offscreen": false,
+          "name": "Statistics"
+        },
+        "Models.Native.Statistics.Caption": {
+          "class": "TextBlock",
+          "offscreen": false,
+          "name": "SB_Model"
+        },
+        "Models.Native.Statistics.Values": {
+          "class": "TextBlock",
+          "offscreen": false,
+          "name": "1 nodes \u00b7 1,264 triangles \u00b7 1 textures"
+        },
+        "Models.Native.ControlsHelp": {
+          "class": "NativeSceneOverlayStrip",
+          "offscreen": false,
+          "name": "Controls help"
+        },
+        "Models.Native.ControlsHelp.Text": {
+          "class": "TextBlock",
+          "offscreen": false,
+          "name": "Drag to orbit or look; middle or right drag to pan. Click a scene part to inspect it."
+        }
+      },
+      "outfit": {
+        "name": "",
+        "id": "Models.Outfit.None"
+      },
+      "status": "PASS",
+      "name": "base-model-native-presentation"
+    },
+    {
+      "imageDelivery": "Image peer observed; actual image, loading/placeholder exclusion and facing remain pending pixel review.",
+      "cacheProvenance": "UNKNOWN; persistent cache was not cleared",
+      "outfit": {
+        "name": "",
+        "id": "Models.Outfit.None"
+      },
+      "status": "PASS",
+      "name": "gallery-base-selection"
+    }
+  ],
+  "visualFindings": [
+    "Mono slider track/thumb visibly overlay the waveform at its vertical center; halfseek thumb meets plot playhead.",
+    "Actual viewer visibly presents SpongeBob face/front in image-left three-quarter framing.",
+    "Actual gallery tile visibly presents the same original base face/front toward image-right; not a loading placeholder."
+  ],
+  "history": [
+    "Original R2 audio checks passed; its subsequent model selector used an inappropriate Audio group fallback and stopped before model capture. Raw partial receipt remains unchanged.",
+    "R3 only waits for the actual model leaf; it does not rerun passed audio, build or portable tests."
+  ],
+  "retirement": {
+    "totalOwnedAppProcesses": 3,
+    "normalExitObserved": true,
+    "allCliProcessesAndReadersTerminal": true,
+    "unresolvedDetachedLaunch": false,
+    "forceTerminationUsed": false,
+    "leasesReleased": true,
+    "matchingHoldsRemoved": true,
+    "originalDeadlineUtc": "2026-10-23T10:53:30.6319111+00:00",
+    "finishedBeforeOriginalDeadline": true
+  },
+  "rawEvidence": {
+    "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-shared-refresh-20261023\\gui-prepared\\actual-r2\\result.json": "99e9c9f3ad7511b4d77e4bce0a77bdab190bd1e29a59368776e032508bc5e3bb",
+    "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-shared-refresh-20261023\\gui-prepared\\actual-r3\\result.json": "8641dc11bd0531f22c906c52b267a44cb3446eef9d855b91aaabc1cef84fa028",
+    "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-shared-refresh-20261023\\gui-prepared\\activation-r2-result.json": "8af96a6bd3dbd66f015d78a1fd3249b3e110ed046d85c4ac2b1be2d64aca1922",
+    "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-shared-refresh-20261023\\gui-prepared\\activation-r3-result.json": "9a42ad1be15a72fb9bde3586bab75ebdd13860e0030937d0cf67bd861b99300d",
+    "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-shared-refresh-20261023\\gui-prepared\\root-audio-visual-review.json": "4bf8b9aafa0ce7c533028d115b17dce8709c3c643fc948bd3375ea303897cd89"
+  },
+  "namedGuiAccepted": true,
+  "wholeApplicationAccepted": false,
+  "limitations": [
+    "Exactly one original mono four-second MP3-in-WAVE and one BFBB original base model, no human listening or codec/corpus-wide claim.",
+    "Multichannel centering and NMT/OTV waveform consumers remain separate checks.",
+    "Persistent-cache hit/miss/invalidation provenance was not observed or purged; no cache qualification follows from the tile.",
+    "No camera command issued, but UIA does not expose retained-camera provenance. Cross-model/restored-camera acceptance remains open.",
+    "Bind/rest full-model character fallback; anatomy, authored gaze, idle animation, outfit4 and scroll residuals were not qualified.",
+    "No animated GLB/Blender export, other game/domain/routes, quality/platform/distribution or whole-application completion claim."
+  ]
+}

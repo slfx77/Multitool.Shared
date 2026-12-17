@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: 0BSD -->
+<UserControl
+    x:Class="Slfx77.Multitool.WinUI.Browsing.BrowserLocationChips"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Slfx77.Multitool.WinUI.Browsing"
+    HorizontalContentAlignment="Stretch" MinWidth="0"
+    AutomationProperties.AutomationId="Browser.ChildLocations">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="LocationGlyphBrush" Color="#DFB76E"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="LocationGlyphBrush" Color="#85560F"/>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <SolidColorBrush x:Key="LocationGlyphBrush" Color="{ThemeResource SystemColorWindowTextColor}"/>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+            <DataTemplate x:Key="LocationLabel" x:DataType="local:BrowserLocationChoice">
+                <Grid ColumnSpacing="6" VerticalAlignment="Center" ToolTipService.ToolTip="{x:Bind Name}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <FontIcon Glyph="{x:Bind Glyph}" FontSize="15" VerticalAlignment="Center"
+                              Foreground="{ThemeResource LocationGlyphBrush}" AutomationProperties.AccessibilityView="Raw"/>
+                    <TextBlock Grid.Column="1" Text="{x:Bind Name}" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"/>
+                </Grid>
+            </DataTemplate>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid>
+        <StackPanel Orientation="Horizontal" Spacing="6" MinHeight="32">
+            <StackPanel x:Name="Chips" Orientation="Horizontal" Spacing="6"/>
+            <Button x:Name="More" MinHeight="32" Padding="6,4" AutomationProperties.AutomationId="Browser.MoreLocations">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                    <TextBlock x:Name="MoreLabel" FontSize="12" VerticalAlignment="Center"/>
+                    <FontIcon Glyph="&#xE70D;" FontSize="11" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button.Flyout>
+                    <Flyout x:Name="Popup" Placement="BottomEdgeAlignedRight">
+                        <Grid Width="290" RowSpacing="6">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <TextBox x:Name="Find" AutomationProperties.AutomationId="Browser.FindLocation"
+                                     TextChanged="OnSearch" KeyDown="OnSearchKeyDown"/>
+                            <ListView x:Name="Locations" Grid.Row="1" MaxHeight="300" SelectionMode="None"
+                                      IsItemClickEnabled="True" ItemClick="OnItemClick"
+                                      ItemTemplate="{StaticResource LocationLabel}"
+                                      AutomationProperties.AutomationId="Browser.LocationResults"/>
+                            <TextBlock x:Name="Empty" Grid.Row="1" Margin="5,8" TextWrapping="Wrap" Visibility="Collapsed"/>
+                        </Grid>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+        </StackPanel>
+    </Grid>
+</UserControl>

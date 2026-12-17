@@ -1,0 +1,324 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-16",
+  "component": "NMT bounded nested Deflate PAK/PAB",
+  "status": "Implementation and selected consumer qualification pass; remaining acceptance is explicit.",
+  "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+  "sourceCommit": "1c3274d00437558c74742701ad17bf745e0d760a",
+  "handoffCommit": "ca5c0ce67b7939856ce0593cc9f77fea96abd25a",
+  "sharedPin": "692e6ace083050b91669a2fe545e95e06aa1a151",
+  "focusedToolCommit": "46568b28c9a315f19b104e7276f26380dc4e8742",
+  "qualifiedPhysicalSource": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs": "5da22af0d5a8e6afd2b1edf4223ebc200a9179cc4810102b4d69849061421f2c",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/PakDeflateSnapshot.cs": "31b7aa563616e6c0a18f9f28e8d092cda0f7e027a98e89853530ebe194c3bd2d",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakDeflateCaptureTests.cs": "8c40de9b77e4f6cf7b474a77e91c9d6da2f5a131581c27d0fb610531b7e1d0ec",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/PakDeflateSnapshotTests.cs": "b294f8d6dd3f7c32b43c4a1e9a82eac694f4e3537e46a0881fefc24927c498ee",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs": "71382bca03bfe9e5208ed4afba86ca9c38bc46ad321bab722cc909c2b7e5526f"
+  },
+  "committedBlobSha256": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs": "94baa80042634be707ba3321f2ea9ad4fa43ffe5a05fbc81ae4a4c5517d90ac1",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/PakDeflateSnapshot.cs": "31b7aa563616e6c0a18f9f28e8d092cda0f7e027a98e89853530ebe194c3bd2d",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakDeflateCaptureTests.cs": "8c40de9b77e4f6cf7b474a77e91c9d6da2f5a131581c27d0fb610531b7e1d0ec",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/PakDeflateSnapshotTests.cs": "b294f8d6dd3f7c32b43c4a1e9a82eac694f4e3537e46a0881fefc24927c498ee",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs": "c01fe7b24603d85d67b9c62b73852c4d30e646ef049e8a3376dcb3f0a32cdf87"
+  },
+  "sourceCorrespondence": "Actual portable/native runtime PDBs and final focused test PDB match all five physical sources. Committed blobs are byte-equivalent after CRLF/LF normalization.",
+  "behavior": [
+    "Nested raw and Deflate-wrapped PAK/PAB share existing capture, ownership and PAK parser implementations; no container-sized array is requested on the successful Deflate route.",
+    "Original complete source cursors close before decoding. Encoded temporary captures retire after decoded table admission; independent requested member streams survive child/parent retirement.",
+    "Exact primary occurrence, first same-directory companion, size gate, catalog names/order/ranges and member arrays remain. Malformed companion Deflate still rejects the child.",
+    "LZSS keeps the existing weak-array and original-parent reload behavior. Its rejected Deflate probe now uses a complete encoded capture, retired before legacy fallback.",
+    "The original Deflate weak-reload test is replaced by immutable captured-source coverage; the equivalent weak-reload and codec-switch checks continue on LZSS."
+  ],
+  "builds": {
+    "portable": {
+      "restore": false,
+      "referencesBuilt": false,
+      "guiLaunched": false,
+      "startedUtc": "2026-10-16T06:46:04.6413927Z",
+      "elapsedSeconds": 169.4146675,
+      "configuration": "Release",
+      "analyzers": "Full",
+      "exitCode": 0,
+      "framework": "net10.0",
+      "isolated": true,
+      "warnings": 311,
+      "errors": 0,
+      "msbuildSeconds": 163.07,
+      "changedRuntimeFileDiagnostics": 0
+    },
+    "windows": {
+      "exitCode": 0,
+      "elapsedSeconds": 255.5002669,
+      "isolated": true,
+      "configuration": "Release",
+      "framework": "net10.0-windows10.0.19041.0",
+      "startedUtc": "2026-10-16T06:55:53.4779511Z",
+      "restore": false,
+      "analyzers": "Full",
+      "referencesBuilt": false,
+      "guiLaunched": false,
+      "warnings": 288,
+      "errors": 0,
+      "msbuildSeconds": 253.52,
+      "changedRuntimeFileDiagnostics": 0
+    },
+    "focusedTests": {
+      "testOnlyChange": "Use an actual empty raw Deflate block and add two lambda braces",
+      "scope": "focused",
+      "exitCode": 0,
+      "applicationBuildRepeated": false,
+      "fullSuite": false,
+      "elapsedSeconds": 11.5991096,
+      "startedUtc": "2026-10-16T06:54:44.3202587Z",
+      "warnings": 6,
+      "errors": 0,
+      "msbuildSeconds": 6.93,
+      "changedTestFileDiagnostics": 0,
+      "warningScope": "Two existing subset-linked CA1812 findings and four cached NU1900 notices."
+    }
+  },
+  "tests": {
+    "passed": 21,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 17,
+    "classes": {
+      "helper": {
+        "tests": 13,
+        "passed": 13,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792133698017,
+        "stop": 1792133699641
+      },
+      "capture": {
+        "tests": 4,
+        "passed": 4,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792133700451,
+        "stop": 1792133700853
+      },
+      "legacy": {
+        "tests": 4,
+        "passed": 4,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792133701932,
+        "stop": 1792133702301
+      }
+    },
+    "plannerCases": 43,
+    "plannerExecution": "Delegated Python unittest run; SDK not invoked. Source/class/helper order, cardinality and rejection checked."
+  },
+  "preservedFailures": [
+    "Initial focused compile had four integration-test formatting findings; successor exposed two braces findings, all repaired without runtime edits.",
+    "Initial helper run passed12/13; the empty fixture encoded no Deflate block, so opaque tail became codec input. Explicit03 00 empty block fixes the fixture; all21 final cases pass.",
+    "Initial read-only PDB probe named an unavailable extension type; direct MetadataReaderProvider.GetMetadataReader succeeded. No source/build change resulted."
+  ],
+  "payload": {
+    "runtimeSources": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\CapturedArchiveFileSystem.cs",
+        "pdbSha256": "5da22af0d5a8e6afd2b1edf4223ebc200a9179cc4810102b4d69849061421f2c",
+        "matches": true,
+        "sourceSha256": "5da22af0d5a8e6afd2b1edf4223ebc200a9179cc4810102b4d69849061421f2c"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\PakDeflateSnapshot.cs",
+        "pdbSha256": "31b7aa563616e6c0a18f9f28e8d092cda0f7e027a98e89853530ebe194c3bd2d",
+        "matches": true,
+        "sourceSha256": "31b7aa563616e6c0a18f9f28e8d092cda0f7e027a98e89853530ebe194c3bd2d"
+      }
+    ],
+    "testSources": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\NestedPakDeflateCaptureTests.cs",
+        "pdbSha256": "8c40de9b77e4f6cf7b474a77e91c9d6da2f5a131581c27d0fb610531b7e1d0ec",
+        "matches": true,
+        "sourceSha256": "8c40de9b77e4f6cf7b474a77e91c9d6da2f5a131581c27d0fb610531b7e1d0ec"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\NestedPakWrappedCoordinateTests.cs",
+        "pdbSha256": "71382bca03bfe9e5208ed4afba86ca9c38bc46ad321bab722cc909c2b7e5526f",
+        "matches": true,
+        "sourceSha256": "71382bca03bfe9e5208ed4afba86ca9c38bc46ad321bab722cc909c2b7e5526f"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\PakDeflateSnapshotTests.cs",
+        "pdbSha256": "b294f8d6dd3f7c32b43c4a1e9a82eac694f4e3537e46a0881fefc24927c498ee",
+        "matches": true,
+        "sourceSha256": "b294f8d6dd3f7c32b43c4a1e9a82eac694f4e3537e46a0881fefc24927c498ee"
+      }
+    ],
+    "payload": [
+      {
+        "sha256": "9b12862b4746197b3f133593bdd8eb6acd1850e6af1af252ed8b061e822d03de",
+        "name": "NeversoftMultitool.dll",
+        "length": 32354304
+      },
+      {
+        "sha256": "fdf266b97fdd2e64df0255a090d5c0f405a966208fdb7f066614aca59267e594",
+        "name": "NeversoftMultitool.pdb",
+        "length": 6788208
+      },
+      {
+        "sha256": "db0622c60c99129f7c81e4c246fc3b6e1e704c01b70e41a29a4a09f1aa14cf09",
+        "name": "NeversoftMultitool.Tests.dll",
+        "length": 61440
+      },
+      {
+        "sha256": "5364e49cf0f86b57b443bc28b8118be5cb5a4fda93a4854e867eef6797b00802",
+        "name": "NeversoftMultitool.Tests.pdb",
+        "length": 26908
+      }
+    ],
+    "producerMatches": true
+  },
+  "nativePayload": {
+    "guiLaunched": false,
+    "dllSha256": "7a7ffcf4af0b47478bf1c9f45637b89e8cdc1cc9db7e8c2dec7c53be08ca3c27",
+    "sourceDocuments": [
+      {
+        "sha256": "5da22af0d5a8e6afd2b1edf4223ebc200a9179cc4810102b4d69849061421f2c",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\CapturedArchiveFileSystem.cs",
+        "matches": true
+      },
+      {
+        "sha256": "31b7aa563616e6c0a18f9f28e8d092cda0f7e027a98e89853530ebe194c3bd2d",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\PakDeflateSnapshot.cs",
+        "matches": true
+      }
+    ],
+    "scopedDiagnostics": [],
+    "pdbSha256": "25ab137aae146bfb0ab2f539136152b4256d720291eb4ce3a2876fa4baa6a3dd"
+  },
+  "cleanup": {
+    "removedBytes": 72408377.0,
+    "removedFiles": 171,
+    "exitCode": 0,
+    "workspaceAbsent": true
+  },
+  "earlierFocusedWorkspacesRemoved": true,
+  "noRoutineBackupsClonesPayloadCopiesOrWsl": true,
+  "callableReview": {
+    "path": "docs/complexity/nmt-nested-deflate-capture-20261016.json",
+    "count": 30,
+    "scope": "Scoped new/changed authored callable bodies and changed legacy theory admission only; not repository-wide review or unchanged parser/codec certification."
+  },
+  "preservation": {
+    "stagedDeletions": [
+      "D\ttools/corpus/SampleGenerator/SampleGeneratorBuildOperations.cs",
+      "D\ttools/corpus/SampleGenerator/SampleGeneratorDiscOperations.cs",
+      "D\ttools/corpus/SampleGenerator/SampleGeneratorTypes.cs",
+      "D\ttools/corpus/SampleGenerator/SampleGeneratorXboxIsoOperations.cs"
+    ],
+    "readmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "locksAndPinUnchanged": true,
+    "inheritedTestsResearchAndToolsNotPromoted": true
+  },
+  "evidenceRoot": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-nested-deflate-20261016",
+  "evidence": [
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/baseline.json",
+      "sha256": "49c44370db4d3bbd2607c7a796f0bf1042c129c9314914068772545eca11d330"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/candidate-source-v1.json",
+      "sha256": "0f8f9aa73eaf95b5f41d1c0b9177dd410cd0bf3eb47e327f9d10a6b8ce48bf45"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/candidate-source-v3.json",
+      "sha256": "f42bf9d2ba6c710b727a2204e618b4afcb66a6a07b08d51db10cfe4b10c0cbc2"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/source-commit.json",
+      "sha256": "4a1136ae7bbebddf6f82fc73f966da9832df23aed76a6ebe310e07e17d919487"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/portable-app-v1.json",
+      "sha256": "b79b316f374350a71aa0f4822c9b664c2870dba43b1e9a9a5e9bcf92562842f8"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/portable-app-v1.log",
+      "sha256": "0b2126eb2d53fcb4914361cace6bf88802164b85ce077f32a3fa0993c60c9ef7"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/source-and-payload-v3.json",
+      "sha256": "eca5fe30d61db04d3b043cdc4a4f9c7686f62ebb42b0664c7c8462ae95522bda"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/focused-build-v1.json",
+      "sha256": "4408982f0cb56587d52aea0a129c1e5c371113888a3f6009d8ac8edcb933e609"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/focused-build-v2.json",
+      "sha256": "abce0fb37d030dcadd8137d7655162a8ef5bbe246b17c5b798d182d1ee32e7de"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/focused-build-v3.json",
+      "sha256": "9862ddfc381eb4182f30ebf402d664cec801e7703ec874ffa6acf8165684a992"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/focused-build-v3.log",
+      "sha256": "08ebdcf2908ea3927527499cd5a9606a641d0fd08d43644f5eef2ace0623783e"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/tests-helper-v1.json",
+      "sha256": "20427efc9cb83cb3b54bdeff3eed06150224b930817729e0eee8afaf12207c23"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/tests-helper-v2.json",
+      "sha256": "991ecdf2595cf81352efd2b914b7300462dcc6cb4c0bd78824ff1e2e80211893"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/tests-capture-v2.json",
+      "sha256": "f50827a2d8066a4664641b587f7ccdfd6ae682cb95dd6581189efec6a2a98315"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/tests-legacy-v2.json",
+      "sha256": "95eed17ebae1e2a2f402f81f044374a9ec9de7acbe0664a136dee2b8a2b3c6d5"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/tests-steps-v2.json",
+      "sha256": "e962bc9483cd88cab25fcb942a43a0bd2d4f9d321647f1c055452412490bf429"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/windows-app-v1.json",
+      "sha256": "cb0c826edc5e8e6f519cb2a607ce660613983af9a7097a9a1137026826581849"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/windows-app-v1.log",
+      "sha256": "00214d5ee39380834a7ec75422ad12f21ed0b29152801aff0cf126853022e7b2"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/windows-source-v1.json",
+      "sha256": "7b17b1fd59f4ca14ef6b9c884f766cfb1aedbc9b0eca9610430acfaa29807c97"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/cleanup-v3.json",
+      "sha256": "ebff1657e32dc48085b776fb41a2cbf32ca312a29a652cde82566332dad19afe"
+    },
+    {
+      "path": "TestOutput/nmt-nested-deflate-20261016/callable-reviews-v1.json",
+      "sha256": "0b9eb25b802744f82834a7d67036cd82b830f74f2c2b8a5f9175100b1457a3af"
+    }
+  ],
+  "remaining": [
+    "Physical wrapped PAK preparation still retains decoded arrays; LZSS buffering remains explicit.",
+    "Decoded temporary disk is proportional to output; source metadata and requested member arrays still allocate.",
+    "Actual Array.MaxLength boundary is unexercised; no giant fixture was created.",
+    "No GUI after physical Escape, private-corpus sweep, clean recursive build, full suite, platform binary check or publish.",
+    "All wider M1-M6/TB1-TB6, fidelity, diagnostics, graphs, callable coverage, licensing and release gates remain open."
+  ]
+}

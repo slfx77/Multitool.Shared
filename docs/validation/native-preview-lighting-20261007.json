@@ -1,0 +1,120 @@
+{
+  "date": "2026-10-07",
+  "component": "Default native preview illumination and recovered Shape inspection",
+  "implementationCommit": "c72d882dee23e7758339034c2b127da8d16e72fb",
+  "consumerCandidate": "9bfc195d38c50d34e7620caeabaa92b2c76be4f2",
+  "candidateParent": "527e35331689dd86a28b6c4bdca481e01dc31449",
+  "aweCommit": "0461ac0a20ce21b69e174c29ccd74c9f3ff68df9",
+  "acceptedAweGitlink": "703e34e6089a500eb846f3cd637383177f502b30",
+  "implementation": "NativeScenePresenter default ambient 1 plus directional intensity 1 saturated white Lambert surfaces. Ambient .2 plus .75 directional intensity leaves headroom. Direction (-.4,.8,-.6) lights the default isometric viewing octant. Explicitly unlit materials bypass illumination. Authored geometry, normals and materials are unchanged.",
+  "sourceCorrespondence": "The consumer candidate is the identical NativeScenePresenter Git blob from canonical c72d882d, applied to the preceding working consumer commit; no consumer submodule source edit or broader canonical adoption.",
+  "runtime": {
+    "path": "TestOutput/awe-recovery-shape-20261007/runtime5/process.json",
+    "sha256": "D275D85741869C48108971030903E35C46769D06E68731BB67A04FAD60F7CC18"
+  },
+  "assemblies": [
+    {
+      "file": "AweMultitool.dll",
+      "sha256": "CA25688622BDEBB349AA0470277407E7C2E0DB5F7C0C6763674AF96A967E23E9"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "C6F2ECB10469AD0A8A0F7F75DE48081473A678BCBCA9AAD48D820A1018F1930A"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.dll",
+      "sha256": "79DEDB2747E359FA81CB442DE81CB8C1D339C2867C5C8E12E909B79995251F84"
+    },
+    {
+      "file": "Slfx77.Multitool.WinUI.dll",
+      "sha256": "0945E483A46BF5DBDB7881E33DBC50479B32901701804B3B08D366258828DEF8"
+    },
+    {
+      "file": "Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "4BAE7DD8B08F597D52DA49FF822EEA281DBF15DCBA5E09231C6BCEB31A4E48AF"
+    }
+  ],
+  "windows": {
+    "profile": "Full",
+    "warnings": 0,
+    "errors": 0,
+    "seconds": 130.06,
+    "log": {
+      "path": "TestOutput/awe-recovery-shape-20261007/files-windows-build2.log",
+      "sha256": "949E31EE6FC4A119CF1AE9FF15D1368A0DEF66017E91F8BAF9ED0BD5D1C5FBFB"
+    },
+    "scope": "Final incremental application build; preceding initial build had214 aggregate warnings and zero errors. Two new GUI cleanup diagnostics were corrected before this build."
+  },
+  "actualGui": {
+    "result": {
+      "path": "TestOutput/awe-recovery-shape-20261007/check-picking3/result.json",
+      "sha256": "D730CBC5C21DADF959EB62752D052357963CC62FA84B6EC6FD78DE30F4193339"
+    },
+    "passed": 2,
+    "failed": 0,
+    "cleanupFailures": [],
+    "inspection": {
+      "summary": "shape_00000200",
+      "identity": "Request 1 · generation 1 · scene 0 · node 0 · occurrence 0",
+      "source": "shape_00000200 · source: C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-recovery-shape-20261007\\fixture-v2\\mixed.omt",
+      "evidence": "Rasterized triangle hit · primitive 0 · triangle 2 · distance 2.181 document units",
+      "error": "",
+      "selected": true
+    },
+    "wireframeRetainsOccurrence": true,
+    "selectedScreenshot": {
+      "path": "TestOutput/awe-recovery-shape-20261007/check-picking3/01-selected-shape.png",
+      "sha256": "6E8DA62C39602001801C32B9FD9D2C3A5499E61DE6BE18310C7C6E8D484B4D50"
+    },
+    "wireframeScreenshot": {
+      "path": "TestOutput/awe-recovery-shape-20261007/check-picking3/02-selected-wireframe.png",
+      "sha256": "99A51C6DBEADD7D218470C508087840883359867E28826B01D63E6EB506F16BD"
+    },
+    "unselectedScreenshot": {
+      "path": "TestOutput/awe-recovery-shape-20261007/check-picking3/03-unselected-lit.png",
+      "sha256": "AB848D387124C5653DE7F2B0F39126BE37C2A50F82943DDE435FF3A4FA482F3E"
+    },
+    "rootVisualReview": "Reviewed the actual unselected, selected and wireframe screenshots. The corrected fixture shows distinct shaded faces, highlighting and triangle edges. The inspector identifies the selected source occurrence; exact hit evidence is recorded at the original click, and cleared when the presentation changes.",
+    "shutdown": {
+      "pid": 39924,
+      "startedUtc": "2026-10-07T14:20:29.0345700Z",
+      "closeRequested": true,
+      "closedNormally": true,
+      "finishedUtc": "2026-10-07T14:22:22.3814135Z"
+    }
+  },
+  "fixture": {
+    "manifest": {
+      "path": "TestOutput/awe-recovery-shape-20261007/fixtures-v2.json",
+      "sha256": "A46477441FDA76A4D7C3D8320484EC48FFC3AEE8B48E2A156C2E373FA96E477F"
+    },
+    "sourceSha256": "cee4d46d9b94f8d8fbf6fd0af9ea2c88af8c035ecc192c63a9cb5e97bf662470",
+    "shapeSha256": "b8526c48ffac9534d68efdb6979ff566aad39dc57edbb0e3591ca252b52e134a",
+    "shapeOffset": 512,
+    "shapeBytes": 890,
+    "triangles": 12,
+    "correction": "The original synthetic fixture used counter-clockwise source faces although OMT expects clockwise. Reflecting Z while retaining that incorrect order produced back faces whose normals were flipped for double-sided shading. All visible faces then received only ambient light. V2 reverses each source quad, preserves outward normals and validates all12 emitted triangles before/after the coordinate reflection. No runtime renderer or parser change was made for the fixture.",
+    "generator": {
+      "path": "TestOutput/awe-recovery-shape-20261007/make-fixture-v2.py",
+      "sha256": "F1E57369414408A9946609822E1FDC23BFC6D905BFB32C591D3DF06D9294F39E"
+    },
+    "originalManifest": {
+      "path": "TestOutput/awe-recovery-shape-20261007/fixtures.json",
+      "sha256": "EB6032E7DBEE82DF21E40765E6E64948A9FC47761647AABF4C93FAD02FACAFE1"
+    },
+    "originalPick": {
+      "path": "TestOutput/awe-recovery-shape-20261007/check-picking2/result.json",
+      "sha256": "163143D2875F6812B28C7287121D2EAA2D762F1976540D07F7728E1DEA54BDC9"
+    }
+  },
+  "retainedFailures": [
+    "check-picking1 refused input at an opaque same-process DesktopChildSiteBridge UIA boundary. check-picking2 guards the real foreground window/pointer/process and verifies actual triangle evidence; no hit assertion was relaxed.",
+    "Original black captures remain. Earlier check2 image01 was black, but images02/03 show the UI/cube and04 shows Canvas. The previous all-black summary was incorrect.",
+    "The original fixture remains usable for range/lifecycle and selected-occurrence evidence, but its incorrect winding disqualifies it as lighting evidence."
+  ],
+  "limitations": [
+    "Synthetic recovered geometry only; original materials, textures and visibility remain unresolved and are disclosed.",
+    "The compact viewport layout still needs improvement. No broad native-renderer, retail material, animation, publication or release acceptance.",
+    "Source readbacks and camera/wireframe copies retain exact lighting; this receipt does not claim new automated capture-roundtrip coverage."
+  ]
+}

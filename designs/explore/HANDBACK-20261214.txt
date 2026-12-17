@@ -1,0 +1,86 @@
+MULTITOOL DESIGN HANDBACK    14 DEC 2026    dialogue-claude
+
+Claude owns the next concept pass. Use a private artifact with reviewed inputs.
+Keep production apps, Foundation and releases paused. No host UI or builds.
+Iterate in the browser first. Carry accepted layouts to Shared Gallery before app adoption.
+Keep Shared styling everywhere and reuse layouts across two or more apps.
+
+All paths below start at C:/dev/Multitool.
+Live private v17    https://multitool-screen-review.shadyrice1024.chatgpt.site
+Site source         sites/multitool-screen-review-live @ 728a90085b432049bbd420b7b543b73a982e9edf
+Media source        sites/multitool-design-review @ 3c4522e3479e6efcf923ed1954c32b0cd946becc
+Shared (S)          Multitool.Shared/designs/explore on main
+Private notes (Q)   Multitool.Shared/TestOutput/design-review-20261212/claude-board-audit
+
+S/site-revision.txt pins the older media source. Use the live checkout for current demo code.
+Shared f6292300 was AWE Audio. The Oregon commit alongside this file contains the v17 design.
+Start with S/VIEW-MATRIX.md and S/DESIGN-HANDOFF.md. The 58 detailed demos have
+141 alternate states. The 17 CLI proposals are separate. Native captures are older.
+v17 closes findings 1 and 2 in Q/board-audit-20261214.txt. At The Dalles the game
+starts rafting or continues overland. Only fort visits change the four drawn routes.
+
+NEXT
+Remove the separate Dialogue Lines order selector per owner. Keep BMT's initial
+story order where available and normal column sorting. Preserve CSV and selection.
+Check Q/new-vegas-lines-20261214.json before linking Lines to Records and Assets.
+It maps every source row to the actual INFO, response number and voice path.
+Use response numbers from TRDT. Eight lines repeat. Keep original audio private.
+Then review KF selection in Actors and Model Tools, Unused Content and playback speed.
+AWE Audio uses measured peaks and simulated time. Do not claim native parity.
+Keep source paths aligned, square tabs, acrylic, one-pixel draggable dividers and
+the single right map rail. Test at 1280 x 1440. See S/README.md for screen details.
+
+FEEDBACK
+Q/feedback-export-20261214.json is a local snapshot only. Keep it out of Git and
+artifacts. The live worker writes /api/feedback to DB.feedback independently of
+the desktop. Leave the deployment and DB intact. Re-read D1 after returning and
+merge by id. New notes do not automatically reach Claude. Chat rulings are separate.
+
+REGENERATION
+All 36 public/demo/models folders follow. Paths are under the media source's
+scripts/ unless prefixed S/. These are entry points checked on disk, not a claim
+that one command reproduces the entire published set. Read each script's inputs.
+Run the appropriate exporter inside Windows Sandbox. Some need the
+original game, a prepared build, a capture or a checked conversion. Start with the
+smallest relevant subset. Keep private inputs and derived media local.
+awe-actor-art         export-awe-actor-art.py
+awe-actors            export-awe-actors.ps1 + convert-awe-actor-alternates.py
+awe-archive           export-awe-water.ps1
+awe-cabinet           export-awe-cabinet.py
+awe-chapters          export-awe-chapters.ps1
+awe-folder-data       export-awe-folder-data.py + export-awe-install-data.py
+awe-folder-dialogue   export-awe-folder-dialogue.py
+awe-media             export-awe-media.py
+awe-recovery          export-awe-recovery.py
+awe-scripts           export-awe-scripts.py + export-dialogue-audio.py
+awe-worlds            export-awe-worlds.ps1 + export-awe-room.ps1
+bethesda-archives     export-bethesda-archives.py + extend-bethesda-archives.mjs
+bethesda-ddx          export-bethesda-ddx.py
+bethesda-files        export-bethesda-files.py + export-load-order.py + export-bethesda-mixed.py
+bethesda-repack       S/collect-repack-samples.py
+bethesda-world        export-bethesda-world.py
+daggerfall-books      daggerfall-books/export.mjs
+dialogue-views        export-dialogue-views.py + export-dialogue-tables.mjs
+neversoft-data        export-neversoft-overview.ps1
+neversoft-files       export-neversoft-files.py + S/index-neversoft-keys.py
+neversoft-gba         neversoft-gba/prepare.cjs
+neversoft-gbc         prepare-gbc-maps.py
+neversoft-levels      neversoft-levels/export_hangar.py
+neversoft-mesh        neversoft-mesh/Export.csproj
+neversoft-mesh-art    package-neversoft-mesh-art.py + package-checked-exports.py
+neversoft-mesh-discovery  neversoft-mesh-discovery/Audit.csproj + S/collect-skater-clips.py
+neversoft-scripts     export-neversoft-scripts.py
+neversoft-worldzone   S/hosted/worldzone.mjs
+oblivion-mobile       oblivion-maps/prepare.py
+oregon-assets         export-oregon-assets.py + export-oregon-audio.py + export-oregon-executable.py + export-oregon-midi.py + export-oregon-dls.py
+oregon-guidebook      oregon-guidebook/Export.csproj
+oregon-trail          oregon-trail/Export.csproj
+oregon-trail-art      export-oregon-trail-art.py
+record-links          export-record-links.py + export-record-tables.mjs
+reports               export-reports.py + export-oregon-reports.ps1
+travels-maps          S/collect-travels-maps.mjs + S/collect-zone-maps.mjs
+
+For loose models see export-workspace.py, export-review.py, export-thug2-layouts.py,
+export-bethesda-tools.py, S/collect-neversoft-rigs.mjs and S/collect-travels-saves.mjs.
+Original boards live in Multitool.Shared/TestOutput/foundation-handoffs/viewer-concepts-20261210.
+The live checkout's scripts/prepare.mjs packs a Site. It does not regenerate game data.

@@ -1,0 +1,142 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "status": "focused-correctness-passed-consumer-throughput-open",
+  "baseCommit": "536c0bf2b50602571016b5e2871120e599e178df",
+  "changes": [
+    "Intersect completed stored-normal direction comparisons with an outward acute cross/dot bound, retaining old domain failures and separate execution arithmetic.",
+    "Retain constant-space attribution of largest native normal error and its source identity in interrupted proof diagnostics."
+  ],
+  "source": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportArithmetic.cs",
+      "sha256": "7ed52f2b3f851b2ac13274e9ddc32eb683f7806615be3f4feaab65f2dccc63ee"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "sha256": "efa324e57fa4347bb68c8ddb5036078e7b95b73671a7ea9385ec680b7fb2efa2"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+      "sha256": "0ad051503f7f21e95117fa95307a3de77c0eb11c8f633a7b8c35396195af4ed8"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredNormalAcuteAngleTests.cs",
+      "sha256": "5953689c106c526e4c9d5bb65246e66ca49842f161e693e6ee340dc49579c660"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs",
+      "sha256": "e92175a63ca55896aa13213ff1cfc1e085b356b98637cb40b43679afdc9dea92"
+    }
+  ],
+  "reviews": [
+    {
+      "path": "docs/complexity/native-normal-direction-bounds.json",
+      "sha256": "00207fe4997a18e2dfea0565b7209e82848044c0346365098fd722574dd7d7e4"
+    }
+  ],
+  "builds": [
+    {
+      "name": "core-build1",
+      "warnings": 758,
+      "errors": 0,
+      "elapsed": "00:03:19.30",
+      "evidence": {
+        "path": "TestOutput/native-direction-bounds-20261005/core-build1.log",
+        "sha256": "3695dde630e8de28f59fca7b0a3ca8d8365946cc85e0ea3198e668134032c510"
+      }
+    },
+    {
+      "name": "media-build1",
+      "warnings": 254,
+      "errors": 6,
+      "elapsed": "00:00:50.33",
+      "evidence": {
+        "path": "TestOutput/native-direction-bounds-20261005/media-build1.log",
+        "sha256": "bc39920187042d258b2157abeb9406f0ade29311f5db905845bcadf20f8c6f3d"
+      }
+    },
+    {
+      "name": "media-runtime2",
+      "warnings": 202,
+      "errors": 0,
+      "elapsed": "00:00:28.53",
+      "evidence": {
+        "path": "TestOutput/native-direction-bounds-20261005/media-runtime2.log",
+        "sha256": "6329fa8f068b649dbf515a4e8df4741f96341c038038f0497aefb588a966c2bd"
+      }
+    },
+    {
+      "name": "media-tests2",
+      "warnings": 254,
+      "errors": 0,
+      "elapsed": "00:00:49.99",
+      "evidence": {
+        "path": "TestOutput/native-direction-bounds-20261005/media-tests2.log",
+        "sha256": "41aa369bc9483b1dc04bb1b743c3275841f38663a7bc97e42969ec298e80f597"
+      }
+    }
+  ],
+  "tests": [
+    {
+      "name": "core2",
+      "passed": 61,
+      "failed": 0,
+      "skipped": 0,
+      "classes": [
+        "Slfx77.Multitool.Core.Tests.SceneDirectionTransportCertificateTests",
+        "Slfx77.Multitool.Core.Tests.SceneStoredDestinationNormalRangeCertificateTests",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalAcuteAngleTests",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalCertificateTests",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalPairCertificateTests",
+        "Slfx77.Multitool.Core.Tests.SceneStoredNormalRangeCertificateTests"
+      ],
+      "seconds": "1.116",
+      "evidence": {
+        "path": "TestOutput/native-direction-bounds-20261005/core2/tests.xml",
+        "sha256": "c81d83f214a8135c257c59ab61e22355b1fbffd5a78e909fdccde2a1fddfb0fe"
+      }
+    },
+    {
+      "name": "media1",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "classes": [
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2NormalCorrectionTests",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbGranny2StaticTests",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGlbZeroNormalTests",
+        "Slfx77.Multitool.Media.Tests.Models.ModelGltfHierarchyProgressTests"
+      ],
+      "seconds": "11.279",
+      "evidence": {
+        "path": "TestOutput/native-direction-bounds-20261005/media1/tests.xml",
+        "sha256": "3dc7fdd1eac0ec20a6605b4218f4381c684aa37bc1e2792084e45eb8b40cb525"
+      }
+    }
+  ],
+  "priorAttempts": [
+    {
+      "path": "TestOutput/native-direction-bounds-20261005/core1/tests.log",
+      "outcome": "runner rejected unsupported report flags; zero cases; exit5"
+    },
+    {
+      "path": "TestOutput/native-direction-bounds-20261005/media-build1.log",
+      "outcome": "six missing-method errors from stale intermediate Media assembly compiled before diagnostic edits; exact library rebuilt with frozen source before tests"
+    }
+  ],
+  "payload": [
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "sha256": "f3d3a1fcbc023044e2c9c3bfb702159fc073fd1383d27465349f9364187a55e0"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+      "sha256": "c7e2f53e091ffedda8431f3429a60ae21261705cf4e07bba68949757a9dbe361"
+    }
+  ],
+  "remaining": [
+    "Actual AWE quadratic and sparse-root conversion throughput and saved-file acceptance remain open.",
+    "No rendered output, GUI, multi-joint normal correction, platform matrix or full-program completion claim."
+  ]
+}

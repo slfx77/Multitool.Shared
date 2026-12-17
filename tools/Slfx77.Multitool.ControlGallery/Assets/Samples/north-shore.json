@@ -1,0 +1,260 @@
+{
+  "folder": "North Shore Archive",
+  "files": [
+    {
+      "id": "guide",
+      "name": "North Shore.pdf",
+      "type": "PDF",
+      "size": "2.8 MB",
+      "modes": [
+        "Pages",
+        "Text",
+        "Images",
+        "Structure"
+      ],
+      "title": "1996 visitor guide"
+    },
+    {
+      "id": "stops",
+      "name": "Stations.db",
+      "type": "Database",
+      "size": "84 KB",
+      "modes": [
+        "Database",
+        "Structure"
+      ],
+      "title": "Station directory"
+    },
+    {
+      "id": "letters",
+      "name": "Field notes.txt",
+      "type": "Text",
+      "size": "4 KB",
+      "modes": [
+        "Text",
+        "Structure"
+      ],
+      "title": "Field notes"
+    },
+    {
+      "id": "cover",
+      "name": "Harbor view.png",
+      "type": "Image",
+      "size": "742 KB",
+      "modes": [
+        "Images",
+        "Structure"
+      ],
+      "title": "Harbor view"
+    },
+    {
+      "id": "sound",
+      "name": "Station bell.aiff",
+      "type": "Audio",
+      "size": "3.4 MB",
+      "modes": [
+        "Media",
+        "Structure"
+      ],
+      "title": "Station bell"
+    },
+    {
+      "id": "index",
+      "name": "Visitor index.html",
+      "type": "Web",
+      "size": "12 KB",
+      "modes": [
+        "Web",
+        "Text",
+        "Structure"
+      ],
+      "title": "Visitor index"
+    },
+    {
+      "id": "box",
+      "name": "Timetables.zip",
+      "type": "Archive",
+      "size": "128 KB",
+      "modes": [
+        "Structure"
+      ],
+      "title": "Timetables"
+    }
+  ],
+  "inside": [
+    {
+      "id": "summer",
+      "name": "Summer service.pdf",
+      "type": "PDF",
+      "size": "2.8 MB",
+      "modes": [
+        "Pages",
+        "Text",
+        "Images",
+        "Structure"
+      ],
+      "title": "Summer service"
+    },
+    {
+      "id": "changes",
+      "name": "Route changes.txt",
+      "type": "Text",
+      "size": "4 KB",
+      "modes": [
+        "Text",
+        "Structure"
+      ],
+      "title": "Route changes"
+    }
+  ],
+  "stops": [
+    [
+      "01",
+      "West Quay",
+      "08:10",
+      "Pier 2"
+    ],
+    [
+      "02",
+      "Pine Point",
+      "08:35",
+      "Platform 1"
+    ],
+    [
+      "03",
+      "North Light",
+      "09:05",
+      "Harbor"
+    ],
+    [
+      "04",
+      "Lake End",
+      "09:40",
+      "Terminus"
+    ]
+  ],
+  "chapters": [
+    "North Shore",
+    "Through the pines",
+    "The last ferry"
+  ],
+  "prose": [
+    "From West Quay the morning train follows the water. At Pine Point the track turns inland, then returns to the lake beneath North Light.",
+    "Between the second and third stops, a short footpath leads down to the old boathouse. Look for a wooden post at the edge of the trees.",
+    "The evening crossing leaves Lake End just before sunset. Ask the conductor for the connecting boat ticket before leaving the train."
+  ],
+  "profiles": [
+    "Automatic",
+    "CP932",
+    "Mac Japanese",
+    "Windows-1252",
+    "Mac Roman"
+  ],
+  "sections": {
+    "Records": [],
+    "Layout viewer": [],
+    "Fields": [
+      [
+        "No.",
+        "Number"
+      ],
+      [
+        "Station",
+        "Text"
+      ],
+      [
+        "Departure",
+        "Time"
+      ],
+      [
+        "Boarding",
+        "Text"
+      ]
+    ],
+    "Media": [
+      [
+        "Harbor view",
+        "Illustration · 520 × 282"
+      ]
+    ],
+    "Tables": [
+      [
+        "Stations",
+        "4 records"
+      ],
+      [
+        "Connections",
+        "2 records"
+      ]
+    ],
+    "Table occurrences": [
+      [
+        "Stops",
+        "Stations"
+      ],
+      [
+        "Transfers",
+        "Connections"
+      ]
+    ],
+    "Relationships": [
+      [
+        "Stops → Transfers",
+        "Station number"
+      ]
+    ],
+    "Value lists": [
+      [
+        "Boarding points",
+        "Pier 2, Platform 1, Harbor, Terminus"
+      ]
+    ],
+    "External files": [
+      [
+        "Summer service",
+        "Timetables.zip"
+      ]
+    ],
+    "Layouts": [
+      [
+        "Ticket",
+        "Station departure"
+      ]
+    ],
+    "Layout parts": [
+      [
+        "Ticket",
+        "Body"
+      ]
+    ],
+    "Layout objects": [
+      [
+        "Station",
+        "Text"
+      ],
+      [
+        "Departure",
+        "Time"
+      ]
+    ],
+    "Scripts": [
+      [
+        "Print ticket",
+        "Stored steps · Read only"
+      ]
+    ],
+    "Calculations": [
+      [
+        "Heading",
+        "Station & Departure"
+      ]
+    ],
+    "Print setup": [
+      [
+        "Ticket",
+        "Landscape"
+      ]
+    ]
+  },
+  "art": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 520 282\" role=\"img\" aria-label=\"Sun rising over pines and a still blue lake\"><rect width=\"520\" height=\"282\" fill=\"#f1c995\"/><circle cx=\"370\" cy=\"83\" r=\"57\" fill=\"#fff0c7\"/><path fill=\"#c18265\" d=\"M0 126 77 93 107 116 198 44 295 123 369 91 426 117 520 67V200H0Z\"/><path fill=\"#f9d8a3\" d=\"M153 81 198 44 233 72 205 64 192 74 193 61Z\"/><path fill=\"#48777c\" d=\"M0 86 78 130 130 113 169 149 246 122 307 147 396 102 520 143V212H0Z\"/><path fill=\"#296069\" d=\"M0 135 110 109 222 170 277 163 344 179 430 157 520 120V200H0Z\"/><path fill=\"#77ada7\" d=\"M0 183H520V282H0Z\"/><path stroke=\"#ede1b5\" stroke-width=\"4\" d=\"M325 190h80m-63 9h42m-60 10h66m-42 11h31m-51 10h35\"/><path fill=\"#163c40\" d=\"M0 157l72 -18 105 56 60 11H0zm520 -25-75 41-28 32H520z\"/><path fill=\"#163c40\" d=\"M-8 177.0000l12 -20 12 20z\"/><path fill=\"#163c40\" d=\"M6 182.0818l12 -63 12 63z\"/><path fill=\"#163c40\" d=\"M20 185.3884l12 -53 12 53z\"/><path fill=\"#163c40\" d=\"M34 185.7646l12 -43 12 43z\"/><path fill=\"#163c40\" d=\"M48 183.0792l12 -33 12 33z\"/><path fill=\"#163c40\" d=\"M62 178.2701l12 -23 12 23z\"/><path fill=\"#163c40\" d=\"M76 173.0173l12 -66 12 66z\"/><path fill=\"#163c40\" d=\"M90 169.1558l12 -56 12 56z\"/><path fill=\"#163c40\" d=\"M104 168.0345l12 -46 12 46z\"/><path fill=\"#163c40\" d=\"M118 170.0451l12 -36 12 36z\"/><path fill=\"#163c40\" d=\"M435 179.0000l12 -20 12 20z\"/><path fill=\"#163c40\" d=\"M449 184.0818l12 -63 12 63z\"/><path fill=\"#163c40\" d=\"M463 187.3884l12 -53 12 53z\"/><path fill=\"#163c40\" d=\"M477 187.7646l12 -43 12 43z\"/><path fill=\"#163c40\" d=\"M491 185.0792l12 -33 12 33z\"/><path fill=\"#163c40\" d=\"M505 180.2701l12 -23 12 23z\"/><path fill=\"#163c40\" d=\"M519 175.0173l12 -66 12 66z\"/><path fill=\"#102e32\" d=\"M0 220 55 227 176 264 270 282H0zm520 5-153 57h153z\"/><path fill=\"#102e32\" d=\"M-15 236.0000l12 -20 12 20z\"/><path fill=\"#102e32\" d=\"M-1 241.0818l12 -63 12 63z\"/><path fill=\"#102e32\" d=\"M13 244.3884l12 -53 12 53z\"/><path fill=\"#102e32\" d=\"M27 244.7646l12 -43 12 43z\"/><path fill=\"#102e32\" d=\"M41 242.0792l12 -33 12 33z\"/><path fill=\"#102e32\" d=\"M55 237.2701l12 -23 12 23z\"/><path fill=\"#102e32\" d=\"M69 232.0173l12 -66 12 66z\"/><path fill=\"#102e32\" d=\"M448 253.0000l12 -20 12 20z\"/><path fill=\"#102e32\" d=\"M462 258.0818l12 -63 12 63z\"/><path fill=\"#102e32\" d=\"M476 261.3884l12 -53 12 53z\"/><path fill=\"#102e32\" d=\"M490 261.7646l12 -43 12 43z\"/><path fill=\"#102e32\" d=\"M504 259.0792l12 -33 12 33z\"/><path fill=\"#102e32\" d=\"M518 254.2701l12 -23 12 23z\"/></svg>"
+}

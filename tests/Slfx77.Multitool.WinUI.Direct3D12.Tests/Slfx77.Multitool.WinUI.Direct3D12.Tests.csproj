@@ -9,34 +9,156 @@
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
+    <ProjectReference Include="../../src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/Slfx77.Multitool.WinUI.Direct3D12.Shaders.csproj" />
     <ProjectReference Include="../../src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!--
-      Direct3D12 targets net10.0-windows and links a GPU, so its own assembly cannot be referenced
-      from a portable test project. Of its 48 source files, 22 are portable and 26 are device-bound.
-      That split is measured by compiling, not by scanning usings: portability is a property of a
-      set rather than of a lone file, so it is the largest set that builds against Core and Media
-      alone, grown one file at a time. An earlier using-scan said 27/21 and was wrong. Six portable
-      files are covered by Slfx77.Multitool.WinUI.Tests, fifteen here, and NativeSceneInspectionSnapshot
-      is a positional record whose every member is compiler-generated, so a test over it would assert
-      the compiler. Files are listed one at a time rather than globbed, so adding a GPU dependency to
-      one of them breaks this build instead of silently pulling a device into a portable suite.
+      The renderer assembly targets Windows. This explicit source allowlist exercises its portable
+      policies against Core and Media without loading a GPU or Windows GUI runtime. An accidental
+      platform dependency in an included file must fail this build. Other portable policies are
+      covered by Slfx77.Multitool.WinUI.Tests; native behavior requires its separate rendering gates.
     -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePresentationNormals.cs" Link="Scenes/ScenePresentationNormals.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneWindingPolicy.cs" Link="Scenes/SceneWindingPolicy.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRigidOrientation.cs" Link="Scenes/SceneRigidOrientation.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAnimationAdmission.cs" Link="Scenes/NativeSceneAnimationAdmission.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAnimationPresence.cs" Link="Scenes/NativeSceneAnimationPresence.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAnimatedMaterialSource.cs" Link="Scenes/SceneAnimatedMaterialSource.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneRenderStateAdmission.cs" Link="Scenes/NativeSceneRenderStateAdmission.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneMaterialDrawState.cs" Link="Scenes/SceneMaterialDrawState.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDrawOrder.cs" Link="Scenes/SceneDrawOrder.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDrawPasses.cs" Link="Scenes/SceneDrawPasses.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneClipVolume.cs" Link="Scenes/SceneClipVolume.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneClipPlane.cs" Link="Scenes/SceneClipPlane.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionLocation.cs" Link="Scenes/SceneInspectionLocation.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionCandidate.cs" Link="Scenes/SceneInspectionCandidate.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionCandidates.cs" Link="Scenes/SceneInspectionCandidates.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneSelectionFraming.cs" Link="Scenes/SceneSelectionFraming.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionPixel.cs" Link="Scenes/SceneInspectionPixel.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRasterInspectionResults.cs" Link="Scenes/SceneRasterInspectionResults.cs" />
+    <!-- The whole-frame inspection capture's pixel decoding and step order are portable; its targets and pass need the renderer. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInspectionImage.cs" Link="Scenes/NativeSceneInspectionImage.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCollisionOverlay.cs" Link="Scenes/NativeSceneCollisionOverlay.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCollisionColorRun.cs" Link="Scenes/NativeSceneCollisionColorRun.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionFrameOrder.cs" Link="Scenes/SceneInspectionFrameOrder.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAuthoredMipAdmission.cs" Link="Scenes/SceneAuthoredMipAdmission.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneEncodedMipLevel.cs" Link="Scenes/SceneEncodedMipLevel.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePngAdmission.cs" Link="Scenes/ScenePngAdmission.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePngIdatStream.cs" Link="Scenes/ScenePngIdatStream.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneSkyProjection.cs" Link="Scenes/SceneSkyProjection.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderParameters.cs" Link="Scenes/SceneRenderParameters.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePipelineVariants.cs" Link="Scenes/ScenePipelineVariants.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneBlendStates.cs" Link="Scenes/SceneBlendStates.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderBudget.cs" Link="Scenes/SceneRenderBudget.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneLimits.cs" Link="Scenes/NativeSceneLimits.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneGpuVertex.cs" Link="Scenes/SceneGpuVertex.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneVertexLayout.cs" Link="Scenes/NativeSceneVertexLayout.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneTextureRole.cs" Link="Scenes/NativeSceneTextureRole.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneMaterialLayout.cs" Link="Scenes/NativeSceneMaterialLayout.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneUploadPacking.cs" Link="Scenes/SceneUploadPacking.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneGpuTextureCoordinates.cs" Link="Scenes/SceneGpuTextureCoordinates.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureCoordinateSelection.cs" Link="Scenes/SceneTextureCoordinateSelection.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureCoordinateChannel.cs" Link="Scenes/SceneTextureCoordinateChannel.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneShaderConstants.cs" Link="Scenes/SceneShaderConstants.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneViewDepthOffsetParameters.cs" Link="Scenes/SceneViewDepthOffsetParameters.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAppearance.cs" Link="Scenes/NativeSceneAppearance.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCaptureRequest.cs" Link="Scenes/NativeSceneCaptureRequest.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneThumbnailIdentity.cs" Link="Scenes/NativeSceneThumbnailIdentity.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneThumbnailStyle.cs" Link="Scenes/NativeSceneThumbnailStyle.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneThumbnailSubject.cs" Link="Scenes/NativeSceneThumbnailSubject.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCapturePixels.cs" Link="Scenes/NativeSceneCapturePixels.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCaptureResources.cs" Link="Scenes/NativeSceneCaptureResources.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCameraInputOptions.cs" Link="Scenes/NativeSceneCameraInputOptions.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneControlsHelp.cs" Link="Scenes/NativeSceneControlsHelp.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePreparationOptions.cs" Link="Scenes/NativeScenePreparationOptions.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDisplayFiltering.cs" Link="Scenes/NativeSceneDisplayFiltering.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDisplayFilteringReport.cs" Link="Scenes/NativeSceneDisplayFilteringReport.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCaptureResult.cs" Link="Scenes/NativeSceneCaptureResult.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs" Link="Scenes/SceneDisplaySampler.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexelWindows.cs" Link="Scenes/SceneTexelWindows.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplayMipAdmission.cs" Link="Scenes/SceneDisplayMipAdmission.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexturePlan.cs" Link="Scenes/SceneTexturePlan.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureAllocation.cs" Link="Scenes/SceneTextureAllocation.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureLevel.cs" Link="Scenes/SceneTextureLevel.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureMipAllocation.cs" Link="Scenes/SceneTextureMipAllocation.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/NativeWorldScenePresenterOptions.cs" Link="Worlds/NativeWorldScenePresenterOptions.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneCompositionOwner.cs" Link="Worlds/WorldSceneCompositionOwner.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneMaterialAdmission.cs" Link="Scenes/NativeSceneMaterialAdmission.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawOrderAdmission.cs" Link="Scenes/NativeSceneDrawOrderAdmission.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs" Link="Scenes/NativeSceneInput.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneSurfaceAnimation.cs" Link="Scenes/NativeSceneSurfaceAnimation.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneTextureDeclaration.cs" Link="Scenes/NativeSceneTextureDeclaration.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneTextureDeclarations.cs" Link="Scenes/NativeSceneTextureDeclarations.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureMipUsage.cs" Link="Scenes/SceneTextureMipUsage.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneColorDomain.cs" Link="Scenes/NativeSceneColorDomain.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDisplayBlends.cs" Link="Scenes/NativeSceneDisplayBlends.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneColorPolicy.cs" Link="Scenes/NativeSceneColorPolicy.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDepthFormat.cs" Link="Scenes/NativeSceneDepthFormat.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDepthPolicy.cs" Link="Scenes/NativeSceneDepthPolicy.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneBlendSubmission.cs" Link="Scenes/NativeSceneBlendSubmission.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawSchedule.cs" Link="Scenes/NativeSceneDrawSchedule.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawScheduleEntry.cs" Link="Scenes/NativeSceneDrawScheduleEntry.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneBlendFragmentPolicy.cs" Link="Scenes/SceneBlendFragmentPolicy.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/INativeSceneDrawRoute.cs" Link="Scenes/INativeSceneDrawRoute.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePrimitiveDrawRoute.cs" Link="Scenes/NativeScenePrimitiveDrawRoute.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneNormalPolicy.cs" Link="Scenes/NativeSceneNormalPolicy.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneVertexAttributeBinding.cs" Link="Scenes/NativeSceneVertexAttributeBinding.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAttributeVertexPacking.cs" Link="Scenes/SceneAttributeVertexPacking.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCleanupException.cs" Link="Scenes/NativeSceneCleanupException.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInputRetirement.cs" Link="Scenes/NativeSceneInputRetirement.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Direct3D12Trace.cs" Link="Direct3D12Trace.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneViewState.cs" Link="Scenes/NativeSceneViewState.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneViewSnapshot.cs" Link="Scenes/NativeSceneViewSnapshot.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCameraClickEventArgs.cs" Link="Scenes/NativeSceneCameraClickEventArgs.cs" />
+    <!-- The screen background pass's program policy, pipeline declarations and upload decisions are portable; its native owner needs the renderer. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneShaderCompiler.cs" Link="Scenes/SceneShaderCompiler.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneScreenBackgroundPipeline.cs" Link="Scenes/SceneScreenBackgroundPipeline.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneScreenBackgroundUploadState.cs" Link="Scenes/SceneScreenBackgroundUploadState.cs" />
+    <!-- The palette light route's plan, arena, constants, input layouts and pipeline declarations are portable; its native owner needs the renderer. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightRoutePlan.cs" Link="Scenes/ScenePaletteLightRoutePlan.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightLensEvaluation.cs" Link="Scenes/ScenePaletteLightLensEvaluation.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightGpuData.cs" Link="Scenes/ScenePaletteLightGpuData.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightInputLayout.cs" Link="Scenes/ScenePaletteLightInputLayout.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightPipelines.cs" Link="Scenes/ScenePaletteLightPipelines.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePaletteLightConstants.cs" Link="Scenes/ScenePaletteLightConstants.cs" />
+    <!-- The PS1 GPU route's plan, ordering records, constants, draw steps and pipeline declarations are portable; its native owner needs the renderer. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuRoutePlan.cs" Link="Scenes/ScenePs1GpuRoutePlan.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuOrderingRecords.cs" Link="Scenes/ScenePs1GpuOrderingRecords.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuConstants.cs" Link="Scenes/ScenePs1GpuConstants.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuDrawStep.cs" Link="Scenes/ScenePs1GpuDrawStep.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuPipelines.cs" Link="Scenes/ScenePs1GpuPipelines.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuEntries.cs" Link="Scenes/ScenePs1GpuEntries.cs" />
+    <!-- The corner source contract, its options and the corner streams' ring are portable too. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/INativeScenePs1CornerSource.cs" Link="Scenes/INativeScenePs1CornerSource.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1Corner.cs" Link="Scenes/ScenePs1Corner.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1CornerChannels.cs" Link="Scenes/ScenePs1CornerChannels.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1CornerFrame.cs" Link="Scenes/ScenePs1CornerFrame.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1CornerPlacement.cs" Link="Scenes/ScenePs1CornerPlacement.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1CornerStatistics.cs" Link="Scenes/ScenePs1CornerStatistics.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1CornerStreams.cs" Link="Scenes/ScenePs1CornerStreams.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1CornerTarget.cs" Link="Scenes/ScenePs1CornerTarget.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuRouteOptions.cs" Link="Scenes/ScenePs1GpuRouteOptions.cs" />
+    <!-- The world presenter's model loading, layer lowering and composition are portable Core policy; the presenter itself needs a window. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneModelComposer.cs" Link="Worlds/WorldSceneModelComposer.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneBackgroundCounter.cs" Link="Worlds/WorldSceneBackgroundCounter.cs" />
+    <!-- An adoption's shader and pipeline counts read only the shared compiler and a pipeline library; the renderer that takes them needs a window. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneResourceCounts.cs" Link="Scenes/NativeSceneResourceCounts.cs" />
+    <!--
+      The neutral programs under the renderer's manifest names, so SceneShaderCompiler.Inventory reads them here as the
+      renderer reads its own, and the call sites' lookups run against the pack the target writes beside these tests.
+    -->
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/Scene.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.Scene.hlsl" Link="Scenes/Shaders/Scene.hlsl" />
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/SceneScreenBackground.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.SceneScreenBackground.hlsl" Link="Scenes/Shaders/SceneScreenBackground.hlsl" />
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/ScenePaletteLight.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.ScenePaletteLight.hlsl" Link="Scenes/Shaders/ScenePaletteLight.hlsl" />
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/ScenePs1Gpu.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.ScenePs1Gpu.hlsl" Link="Scenes/Shaders/ScenePs1Gpu.hlsl" />
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/ScenePs1GpuDisplay.hlsl" LogicalName="Slfx77.Multitool.WinUI.Direct3D12.Scenes.ScenePs1GpuDisplay.hlsl" Link="Scenes/Shaders/ScenePs1GpuDisplay.hlsl" />
+    <!-- The pack tool's compile mapping and atomic writer, linked rather than referenced: the tool is an executable. -->
+    <Compile Include="../../tools/Slfx77.Multitool.ShaderPackTool/ShaderInventoryCompilation.cs" Link="ShaderPackTool/ShaderInventoryCompilation.cs" />
+    <Compile Include="../../tools/Slfx77.Multitool.ShaderPackTool/DxcCompilation.cs" Link="ShaderPackTool/DxcCompilation.cs" />
+    <Compile Include="../../tools/Slfx77.Multitool.ShaderPackTool/ShaderPackFile.cs" Link="ShaderPackTool/ShaderPackFile.cs" />
   </ItemGroup>
+  <!-- The linked DXC call needs the tool's DXC package and native libraries beside the tests. -->
+  <Import Project="../../tools/Slfx77.Multitool.ShaderPackTool/DxcNative.props" />
+  <Import Project="../../build/Multitool.ShaderPack.targets" />
 </Project>

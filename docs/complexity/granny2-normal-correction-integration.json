@@ -1,0 +1,101 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Destination-only Granny 2 normal correction, complete-clip refinement and source-bound geometry evidence. This is a scoped review of the changed callables, not completion of repository-wide quality or application fidelity acceptance.",
+  "hashDefinition": "Exact full-file SHA-256; any source edit invalidates every row for that file. Inline callbacks are included with their enclosing callable. New compiler-generated auto-accessors have no authored body.",
+  "costVariables": {
+    "N": "Original plus prepared node count; R is the number of corrected placements, R <= N.",
+    "J": "Total joint entries across every skin, including skins outside the selected empty sampling scene.",
+    "V,I,P": "Complete vertex, index and primitive counts in eligible distinct meshes; geometry evidence uses drawn placement multiplicity separately.",
+    "K,L": "Distinct correction keys and all visited input key entries for one clip; K <= 65536. Nine weight lanes per corrected placement/key are fixed.",
+    "C,T,F": "Original clip count, retained factor/track count and total retained factor-key storage.",
+    "D": "Document/list/metadata copy size, including child lists and JSON parsing; immutable geometry is shared except the explicit corrected primitive copies.",
+    "E,S": "External pose evaluator creation/validation and one complete rest/clip evaluation. S includes all node worlds, all palette joints and active channel/native-curve evaluation; an empty drawing scene removes vertex deformation, not hierarchy/palette evaluation.",
+    "W,H": "Cumulative attempted certificate windows and maximum pending subdivision depth, including abandoned refinement attempts.",
+    "G": "External complete geometry/hierarchy/source-arithmetic certificate cost, including influence caches, adaptive enclosure and every retained placement/vertex.",
+    "B": "External shared work-budget callback, cancellation and refusal cost. Memory reservations are conversion-owned, not whole-process RSS guarantees."
+  },
+  "executionStatus": "Source review of the repaired integration. Parent owns builds, tests, corpus conversion, image evidence and publication receipts; these rows do not claim those gates passed.",
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2NormalCorrection.cs",
+      "sourceSha256": "c533cdaaa7299f2c31846674a0e355113ec088aacd04cf5efad964127ce47ba0",
+      "callables": ["ModelGltfGranny2NormalCorrection(ModelGlbPlan, Action<int>, CancellationToken)", "RetainedBytes.get", "UpdateFactors(ModelGltfGrannySrtPlan, CancellationToken)", "ChargeBytes(long)", "SamplingWork(ModelDocument, CancellationToken)"],
+      "time": "Constructor O(C + T + source matrix-track metadata); UpdateFactors expected O(T); SamplingWork O(number of skins); getter and checked charge O(1)",
+      "auxiliarySpace": "Constructor/getter/charge/count O(1) beyond borrowed owners; UpdateFactors O(T) reference-identity set",
+      "assumptionsAndExternalCosts": "Original source/factors remain live. Replacement factor owners are counted once by reference beside original owners; Refine separately receives correction bytes. ChargeBytes is monotonic across failed/abandoned candidates and checks the existing 128 MiB allowance. SamplingWork includes all palette joints even for an empty selected scene; it is an admission work unit count, not a claim that channel sampling is constant. Matrix inversion is fixed-size and refuses a singular output transform.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2NormalCorrection.cs",
+      "sourceSha256": "c533cdaaa7299f2c31846674a0e355113ec088aacd04cf5efad964127ce47ba0",
+      "callables": ["Prepare(ModelDocument, ModelGltfAnimationMap, CancellationToken)", "CommonJoint(SceneMesh, CancellationToken)", "Workspace(ScenePoseEvaluator, CancellationToken)", "SamplingDocument(ModelDocument)", "WithMorphs(SceneNode, int, IEnumerable<float>)", "WithTargets(ScenePrimitive, IReadOnlyList<SceneMorphTarget>)", "Copy(ModelDocument, IEnumerable<SceneNode>, IEnumerable<SceneMesh>, IEnumerable<SceneAnimation>)"],
+      "time": "O(N + V + I + P + D) + two E/S preparations + the sum of WithClip costs + B; CommonJoint visits four slots per complete vertex once per distinct source mesh",
+      "auxiliarySpace": "O(N + V + I + P + D) plus evaluator/workspace storage and retained correction channels; nine-target construction is O(V), reviewed separately",
+      "assumptionsAndExternalCosts": "Only a full mesh domain with one identical byte-255 joint is eligible; no vertex/placement is omitted. CommonJoint results are cached by immutable source mesh, not rescanned per instance. Basis traversal is charged before execution. Corrected primitive construction reserves copied vertices/indices/metadata before the copying constructor, in addition to the separately charged nine-target arrays. Meshes shared with uncorrected nodes receive separate corrected owners. Workspace allocation receives the remaining shared budget and its reported BufferByteCount is retained in charges. Empty sampling scenes retain all original nodes, clips and skins. Scene constructors, metadata parsing, full evaluator validation and noninterruptible immutable copies are external linear costs; cancellation occurs at explicit boundaries.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2NormalCorrection.cs",
+      "sourceSha256": "c533cdaaa7299f2c31846674a0e355113ec088aacd04cf5efad964127ce47ba0",
+      "callables": ["WithClip(ModelDocument, ModelGltfAnimationMap, int, IReadOnlyList<float>, CancellationToken)", "AddTime(SortedSet<float>, float, float, CancellationToken)", "Weights(ModelDocument, ScenePoseWorkspace, int, int)", "CanRefine(int, float, CancellationToken)"],
+      "time": "WithClip O(L log(K+1) + K*(S + R) + R*K + D) + E + B; AddTime O(log(K+1)); Weights O(1) fixed matrices; CanRefine O(log(K+1)) + B",
+      "auxiliarySpace": "O(K + R*K + D) channel/tree/copy storage plus one destination pose owner; fixed nine-weight scratch per sampled node",
+      "assumptionsAndExternalCosts": "Every visit is charged and each distinct key reserves 128 bytes before insertion, including its final array entry. Completed weight values, immutable copies and pose banks reserve shared bytes; charges remain after refinement replaces a candidate. Samples come from the unchanged source clip and matching actual destination clip at identical stored times. All palette joints and nodes are charged for rest/key evaluation; full channel/native-curve evaluation remains external S. Complete original extent, existing transform keys, previous correction keys and new requested keys are retained. Only the selected clip is replaced; unrelated clips remain. Candidate coefficients are not fidelity evidence.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2NormalCorrection.cs",
+      "sourceSha256": "c533cdaaa7299f2c31846674a0e355113ec088aacd04cf5efad964127ce47ba0",
+      "callables": ["Owns(ModelDocument, int, ScenePrimitive)", "Enclose(ModelDocument, int, Vector3, int?, float, float, CancellationToken)"],
+      "time": "Owns O(primitives in node mesh); Enclose O(morph tracks in clip) identity check per call, plus O(K + crossed segments) on the first query for a node/window and O(1) normal arithmetic thereafter",
+      "auxiliarySpace": "O(R) fixed-nine-lane window cache; fixed-size per-vertex normal certificate scratch",
+      "assumptionsAndExternalCosts": "Requires the exact current document, primitive membership, corrected node and emitted track reference; names cannot establish ownership. Cache is replaced when clip/window changes and cleared on a new destination. Each first query validates the complete track, including keys outside the requested range. The normal-basis review describes binary32 interpolation/accumulation costs. These boxes describe actual destination stores; original source direction remains independently measured.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationConversion.cs",
+      "sourceSha256": "e93cf2480ca3b003ab1b404566674d2aeeddfe5c72016d77b2e11903ec4877b5",
+      "callables": ["ApplyCore(ModelGlbPlan, ModelDocument, ModelGltfAnimationMap, ModelGltfGranny2StaticEvidence, CancellationToken)", "MeasureClip(ModelGlbPlan, ModelDocument, ModelGltfAnimationMap, ModelGltfGranny2StaticEvidence, ModelGltfGranny2NormalCorrection, int, int, IReadOnlyList<ModelGltfGrannySrtTrack>, SortedSet<float>, CancellationToken)"],
+      "time": "Correction preparation + rest G + cumulative O(W*G + attempted native-track scans/refinement/destination rebuilding); refinement attempts share one persistent work allowance",
+      "auxiliarySpace": "Current/source factor and correction owners plus O(C) result rows, O(T) selected track references, O(H) pending windows and at most 64 requested keys per refinement batch",
+      "assumptionsAndExternalCosts": "No fixed iteration count is assumed for adaptive proof/refinement; work and memory refusals bound admitted execution. Every retained original geometry clip is visited. Normal correction precedes rest evidence and is reattached after transform refinement using retained old/new factor accounting. Failed-pass maxima are discarded when any new key is requested. Product admission refuses unprovable clips; only the existing internal diagnostic seam publishes explicitly unverified rows. Source-range, destination arithmetic and all geometry certificates are external G, not O(1) callbacks.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationConversion.cs",
+      "sourceSha256": "e93cf2480ca3b003ab1b404566674d2aeeddfe5c72016d77b2e11903ec4877b5",
+      "callables": ["RequestKey(IReadOnlyList<ModelGltfGrannySrtTrack>, float, SortedSet<float>, bool, CancellationToken)", "Partition(SceneAnimation, float, Action<int>, CancellationToken)", "Rows(int, ModelGltfGranny2GeometryWindow?, double)"],
+      "time": "RequestKey O(T log(K+1) + log(batch size)); Partition O(L log(L+1)) + B; Rows O(1) three fixed rows",
+      "auxiliarySpace": "RequestKey bounded batch entry; Partition O(distinct transform/morph key boundaries); Rows O(1)",
+      "assumptionsAndExternalCosts": "Partition includes emitted morph keys as well as transform keys across the complete exact original extent. Key visits share cumulative work charges and the existing 1,048,576 partition-visit refusal. A failed singleton must have an absent native transform or correction key before requesting another sample. Row wording separates zero-position generated normal morphs from unsupported authored morphs and rendered-pixel claims; normal amplitude remains a separately reported loss.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+      "sourceSha256": "48fa95f158cf5c837ec99c066a4472b7a3675bee6e41e931e2cfda17d23e8239",
+      "callables": ["MeasureGeometry(ModelDocument, ScenePoseWorkspace?, SceneSourcePoseEnclosure?, int?, bool, CancellationToken)"],
+      "time": "O(retained nodes + drawn placements + retained palette joints) + external hierarchy/palette/complete-geometry G",
+      "auxiliarySpace": "O(retained nodes + drawn placements + largest prepared palette) plus existing source-range and influence caches",
+      "assumptionsAndExternalCosts": "Passes the exact correction owner and original-to-prepared clip identity into the existing geometry visitor. Source worlds/palettes remain independently owned. Existing full placement traversal, skin grouping, hierarchy membership and written-skin correspondence are retained. Early finite over-limit admission returns no completed evidence. New auto-properties carry ownership only and introduce no second source sampler.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+      "sourceSha256": "e63bdf2d1b01f9efdca33785aaa7303e2264dc14f65ea4c23e7097bbe113f176",
+      "callables": ["VisitPrimitive(int, ScenePrimitive, ScenePrimitive, SceneSkinPositionPalette?, Matrix4x4[]?, ModelGltfSkinInfluenceCache?, ModelGltfGranny2RestPosition?, CancellationToken)"],
+      "time": "O(V*influences per vertex) plus complete source/destination position/direction G and correction Enclose costs; drawn instances repeat their own evidence",
+      "auxiliarySpace": "O(influences per vertex) reusable slot/positive-joint buffers plus external palette/cache and fixed normal-box scratch",
+      "assumptionsAndExternalCosts": "Only exact owner-produced morphs bypass the prior written-morph refusal. Original vertex positions, influence order, positive slots, complete raw byte arithmetic and source normal stores remain authoritative. The corrected path compares independently completed source stores with generated destination-local stores through the existing transport certificate; it never substitutes candidate normals as source. Per-window generated weight boxes are cached by owner; fixed per-vertex source boxes may allocate, but are not retained per vertex. Undefined/singular directions and incomplete geometry remain refusals.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtAnimation.cs",
+      "sourceSha256": "6f3e016c3ba6ae0037b1ac495880156a9bf8044e0b707f2fad3ca62101c91271",
+      "callables": ["Refine(ModelGltfGrannySrtPlan, ModelDocument, int, IReadOnlyList<float>, CancellationToken, Action<int>?, ModelGltfGrannySrtPlan?, long)", "BaseBytes(ModelDocument, CancellationToken)", "FactorBytes(ModelGltfAnimatedAffineResult)"],
+      "time": "Refine O(C + T + source metadata + merged-key visits) plus existing native resampling/adaptive affine factorization; BaseBytes O(C + matrix tracks + curve-row metadata), FactorBytes O(1) collection counts",
+      "auxiliarySpace": "O(T) identity/replacement owners plus merged keys and new factor/channel buffers, admitted beside current and original retained factors",
+      "assumptionsAndExternalCosts": "Additional correction storage is validated nonnegative and included before factor preparation. Reference identity avoids double-counting the same factor owner while retaining distinct original/replacement owners. BaseBytes counts complete raw controls using collection counts, not only the current clip window; FactorBytes includes emitted helper copies and chord buffers. Existing native source sampling, key merge, invariant-track qualification and adaptive factorization retain their cancellation/work/storage policies and are not constant-time operations. Visibility changes to BaseBytes/FactorBytes introduce no new data owner.",
+      "status": "source-reviewed; execution recorded separately"
+    }
+  ]
+}

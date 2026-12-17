@@ -1,0 +1,1236 @@
+{
+  "component": "Owning late-native final-decoder-decline preparation",
+  "canonicalSharedSource": "1f9b8f5a8e7676454d008740d0d55b0880830576",
+  "nmtSource": "b5230addb25d42f063f90055d9a6d592f8c33eeb",
+  "previousSharedPin": "82fec37ad6433abe22a6d59a1dfa1e75e9fcd445",
+  "sharedPin": "3a0ea1e2cd9fa22a9356cd8e8e14375d64225877",
+  "runtimePaths": [
+    "src/Slfx77.Multitool.WinUI/Playback/NativeMediaFallbackSelection.cs",
+    "src/Slfx77.Multitool.WinUI/Playback/NativeMediaFinalDeclineContext.cs",
+    "src/Slfx77.Multitool.WinUI/Playback/NativeMediaFinalDeclineRecovery.cs",
+    "src/Slfx77.Multitool.WinUI/Playback/PreparedMediaFallbackRequest.cs",
+    "src/Slfx77.Multitool.WinUI/Playback/PreparedMediaInput.cs",
+    "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaInput.cs"
+  ],
+  "controllerPath": "src/NeversoftMultitool/App/Tabs/VideoConverterTabPreviewController.cs",
+  "controllerBuiltSha256": "8eb2e119aca8d9016f97732748d3e405ecd06f48f1d82b90292f09c8f157f0df",
+  "controllerCommittedSha256": "ce355de272acf0c3d58125354420e4874eada9b9bd1f0f08a709bcd15d93059d",
+  "sharedBuild": {
+    "sourceCommit": "1f9b8f5a8e7676454d008740d0d55b0880830576",
+    "sourceParent": "e2d6d0ef5bf750746e9163934ce6683dbe2890cc",
+    "paths": [
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaFallbackSelection.cs",
+        "builtSha256": "9f486904a6cdbd89882618dca668fe6d03682fa48118c8c439cd31c81318f8b1",
+        "committedSha256": "5c8bc7cee6ab5a3aa1dd96f9b0b3bf128beedc0b281b7efe87a352d86f2a3afe",
+        "normalizedEqual": true
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaFinalDeclineContext.cs",
+        "builtSha256": "9d12487b63d51900628ed56e62bf67e1e5fcba34966bb231494ab3999bb938be",
+        "committedSha256": "3b06f4210839495fe041695def4f1a4e06c16a2d1f95a46a1e1855deb82a3a73",
+        "normalizedEqual": true
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaFinalDeclineRecovery.cs",
+        "builtSha256": "2dbf68b3d43f18dc33b01b93a41638d98a99d8eed8727fc1a54742f874682314",
+        "committedSha256": "ba18c6c163709c690a0b9de0a7035889c494dc531ef436e6451644e774503680",
+        "normalizedEqual": true
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Playback/PreparedMediaFallbackRequest.cs",
+        "builtSha256": "c14c43f7818be944e3fa4dd67e0c9d18dc34ccac94b9d24fca81c7d9a669189f",
+        "committedSha256": "bbc5b5dd8ce604f0165351b96035d9a819868ee970645bd78e2fbf3922498de7",
+        "normalizedEqual": true
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Playback/PreparedMediaInput.cs",
+        "builtSha256": "e849ac6e82768ec245501e95da48bb44771648e6afb85faec362c9a22829f54c",
+        "committedSha256": "6dc9c14df9aa58f75af369d9265c160876661e529b3a4e1dce55fb6581765f77",
+        "normalizedEqual": true
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaInput.cs",
+        "builtSha256": "85f21476c5fd466d03cd72cc054856f5e93ef37b49449d7d36d16147fc004687",
+        "committedSha256": "73167c0200a8f682cecebd621b6c39ce15d01cf6c81759cd5e8f96f28e816b7c",
+        "normalizedEqual": true
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+        "builtSha256": "9818135bf322fac8e29e6b37fafd1559d29374f46f1ee6c2fe7b2b8ee79bf3db",
+        "committedSha256": "476a53da2bf5e6ed68011e1d6612436008aef9b9f4973592de087c1abcdaa55b",
+        "normalizedEqual": true
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/HeadlessMediaAdmissionProbe.cs",
+        "builtSha256": "567d58b1dcc1488c2e71c02642bd8587aca7b5222f9ae8dc05327325048e9392",
+        "committedSha256": "2ae114db12cdc7e8fd5e030ae80d071b76faeea628491be0cecf0631f64516bb",
+        "normalizedEqual": true
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/NativeMediaFinalDeclineProbe.cs",
+        "builtSha256": "fbe6d3a9384ee62267bd7cf5c18fce0df6304dcf3c5214b5ccd50a5034517170",
+        "committedSha256": "aaab0a9f2fbe645638cdcc0742f7713fa2fdca41e70424f488d12a7bc353ad94",
+        "normalizedEqual": true
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/NativeMediaFinalDeclineProbeFailureOwner.cs",
+        "builtSha256": "0c15f246da5b5d970e979c77d6b8734391030001f897c0ce2369a249f521ea43",
+        "committedSha256": "0c15f246da5b5d970e979c77d6b8734391030001f897c0ce2369a249f521ea43",
+        "normalizedEqual": true
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/NativeMediaFinalDeclineProbeProvider.cs",
+        "builtSha256": "6793ee6c7ec07d91179afd4f8c0a5aae3d8758783a6a247ca43c5365598773a1",
+        "committedSha256": "8881e124ad5cfa09e022adbc06807b7138db23fa0cedd66e283ed5df755242a7",
+        "normalizedEqual": true
+      }
+    ],
+    "buildWarnings": 511,
+    "buildErrors": 0,
+    "buildSeconds": 144.1237739,
+    "frozenCount": 56,
+    "buildReceipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-late-codec-draft-20261010\\gallery-build-attempt2.json",
+    "launcherReceipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-late-codec-draft-20261010\\launcher\\runs\\FinalDecline01\\receipt.json",
+    "launcherSha256": "d1334aa5f83d4283fa090b380bec630f3514561a10bbfab58aae9c6d95ee035c",
+    "nativeReport": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-late-codec-draft-20261010\\launcher\\runs\\FinalDecline01\\headless-media-final-decline.json",
+    "nativeReportSha256": "d60c4046512256679062ba7796e2bff3b245120b9c13da6c67b80a421c4000f5",
+    "actualChecks": 35,
+    "limitations": [
+      "Existing PCM WAV only; fixture bytes are borrowed unchanged",
+      "Reflection exposes the existing internal fallback request; no replacement owner or playback clock",
+      "Provider/callback/cleanup errors are explicit injections, not real operating-system failures",
+      "Native track observations are absent in this request-level suite",
+      "No window, GPU rendering, poster, audio playback, late player event or Neversoft conversion acceptance",
+      "Complete source-track correspondence, playback restoration and consumer retirement remain separate gates",
+      "Native managed deadlines do not replace the launcher's process deadline or successful disposal"
+    ]
+  },
+  "sharedScopedFindings": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaFallbackSelection.cs",
+      "line": 94,
+      "code": "S3267",
+      "message": "Loops should be simplified using the \"Where\" LINQ method",
+      "unchangedBaselineLine": 84
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaFallbackSelection.cs",
+      "line": 70,
+      "code": "S3267",
+      "message": "Loops should be simplified using the \"Where\" LINQ method",
+      "unchangedBaselineLine": 60
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaInput.cs",
+      "line": 143,
+      "code": "S1854",
+      "message": "Remove this useless assignment to local variable 'retained'.",
+      "unchangedBaselineLine": 123
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaInput.cs",
+      "line": 141,
+      "code": "S1854",
+      "message": "Remove this useless assignment to local variable 'retained'.",
+      "unchangedBaselineLine": 121
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaInput.cs",
+      "line": 201,
+      "code": "S1854",
+      "message": "Remove this useless assignment to local variable 'retained'.",
+      "unchangedBaselineLine": 181
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaInput.cs",
+      "line": 199,
+      "code": "S1854",
+      "message": "Remove this useless assignment to local variable 'retained'.",
+      "unchangedBaselineLine": 179
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 93,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 93
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 95,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 95
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 97,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 97
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 99,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 99
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 101,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 101
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 103,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 103
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 105,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 105
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 106,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 106
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 108,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 108
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 110,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 110
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 112,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 112
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 114,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 114
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 116,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 116
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 118,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 118
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 120,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 120
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 123,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 123
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 125,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 125
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 127,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 127
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 129,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 129
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 131,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 131
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 133,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 133
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 135,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 135
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 137,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 137
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 139,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 139
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 141,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 141
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 143,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 143
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 145,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 145
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 147,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 147
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 149,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 149
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 151,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 151
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 153,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 153
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 155,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 155
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 157,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 157
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 159,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 159
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 161,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 161
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 163,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 163
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 165,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 165
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 167,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 167
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 169,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 169
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 171,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 171
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 173,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 173
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 175,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 175
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 177,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 177
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 179,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 179
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 181,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 181
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "line": 184,
+      "code": "S3358",
+      "message": "Extract this nested ternary operation into an independent statement.",
+      "unchangedBaselineLine": 184
+    }
+  ],
+  "nmtBuild": {
+    "scope": "Final application-only Full analyzer compile after nine brace repairs; six fixed Shared references",
+    "warnings": 335,
+    "errors": 0,
+    "seconds": 293.1804396,
+    "arguments": [
+      "-NoProfile",
+      "-File",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+      "-Project",
+      "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "-Configuration",
+      "Release",
+      "-AnalyzerProfile",
+      "Full",
+      "-MaxNodes",
+      "1",
+      "-ShutdownAfter",
+      "-Framework",
+      "net10.0-windows10.0.19041.0",
+      "-Property",
+      "Platform=x64;BuildProjectReferences=false",
+      "-BuildArgs",
+      "--no-restore"
+    ],
+    "frozenManifestSha256": "eb98bb52de37ecd250d544ca36b293707818ba4952b80443424c03ecc4d92d71",
+    "fixedInputs": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-late-codec-draft-20261010\\manifest-reviewed.json",
+        "sha256": "314d3f86713c547f065617ef41d2ff3b891441dc5114225a18f60189604b8e56"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-late-codec-draft-20261010\\nmt-adoption-effective.json",
+        "sha256": "be0161e0b2c6fc95025a6b370c026ffb80b92ece8977fe06d26e9177cfbc788b"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\.gitmodules",
+        "sha256": "858ecb14050244464dc992106b541e9f08fe52a8e74aefba0a47c735e4d9af6a"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Directory.Build.props",
+        "sha256": "1eb80d0d20a8531e84cf5a582e2ee8a12155f24441ce063640f7b14d96851471"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Directory.Build.rsp",
+        "sha256": "8a1d39e37498b648c8464cacdd6fd7a800c6a6122393193632b3b9359c764317"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Directory.Packages.props",
+        "sha256": "e848d0d6dc16d30de11141eb072ae18c6878a7b9bec67167086c5062e008c1ad"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\.editorconfig",
+        "sha256": "fc6192430a293979809b3c2d9dbccae93498153d36cb3e06943be1025ae09e28"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\build\\Multitool.Analyzers.props",
+        "sha256": "7e7a1ce53179db67cf08ad5a61c0f009bd9c3686c73f1991e3f0d75b50d85fa4"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\build\\Multitool.Analyzers.Versions.props",
+        "sha256": "7b57f4ae1f0832890a97f14ccbf1e78e8634459bf28fdb1214c7c25a78e9c62e"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\build\\Multitool.Dependencies.props",
+        "sha256": "9ccfcbc472018a50f7e0e0e09ded960408c972ced978d5799880a2d34376de4e"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\Directory.Build.props",
+        "sha256": "28c2c5abd3bf09e421e42b3f69d5e884b9438ff9a685f9094238ddb6a75baffa"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\Directory.Packages.props",
+        "sha256": "27db663942fa03bf3b98d23c1785e86122d3864c80e352db7ad0456a19e6affd"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\global.json",
+        "sha256": "b54f95ccc7a0a2199f7f2ce71cef88c853e633b5f6d0c492095cd16bbf4d8506"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\NuGet.Config",
+        "sha256": "aec93b5637ab6d62470979a008990a4a336a287ab83a3f2541849ae735674055"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Media\\MediaInputOwner.cs",
+        "sha256": "376d7f8d118e472369e2b4f01c29e2d4c70193dd9c88b016880b1d6bbbef9e0d"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\packages.lock.json",
+        "sha256": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Resources\\en-US.json",
+        "sha256": "e9a8a4e9127a36e4c4f241bc0af198666174a3de6fd923ef49f2f41238959b9f"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Slfx77.Multitool.Core.csproj",
+        "sha256": "ad30d6fc0e5dc9798f720ae51a8f8b82fa44b714478f2a0d4472f79a2e3d9f19"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.DevTools\\packages.lock.json",
+        "sha256": "e5cffbdcaa58337ec36014a42fdf5807f351cfeb5717576a859dc66773943265"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\packages.lock.json",
+        "sha256": "0819e94cae857d29bf428e4001ff58eace2739ae6fcd958aef3f82fcdd61152c"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Playback\\DecodedMediaProviderChain.cs",
+        "sha256": "9afd9dbc6aaa32a1b1f8c272b8749d10cb00cb3eac395f28426ba395640b6d5e"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Playback\\FfmpegMediaProbe.cs",
+        "sha256": "2e2d2cc0c2bfde9b927ebdee5de663306764ab93342ca973b9b48239edcc6e40"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Playback\\FfmpegMediaProbeResult.cs",
+        "sha256": "527753b6e72f1f56e1849dcaa312f58e2fb56ee0fd744a428c958ab985057b27"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Playback\\FfmpegMediaProbeTrack.cs",
+        "sha256": "49f71efd86af03d0d96b9bcbe42d740f438efa2dbd39201ed4e1aec675649cc0"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Playback\\MediaDecoderProvidersDeclinedException.cs",
+        "sha256": "39cd78be6f859d86a108cbd55ed6fbcf96df4d41f510f8827a0d47e356bbc435"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Slfx77.Multitool.Media.csproj",
+        "sha256": "8c317737db44d72c6873fa6344bd5790265ac6a3a5a86ddda400567cde2fb21c"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\packages.lock.json",
+        "sha256": "5adee23d7513f0190bac191edbc3af2839592215ae22df9026c428559f98a401"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\packages.lock.json",
+        "sha256": "0d54c8bab2e303ce31e287352d001600111190bb59339c42288ce01000629c36"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\Slfx77.Multitool.Media.Processing.csproj",
+        "sha256": "b4f2a4254d463ea10bdf4ec95415f8c29c8d9fd890a04b110ce4413769a802ee"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\packages.lock.json",
+        "sha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Playback\\NativeFileMediaOperation.cs",
+        "sha256": "0ff51a510f82f965104b94a253c6855c2aaa5bb2561fd2a9a8835cfad165ce65"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Playback\\NativeFileMediaProbe.cs",
+        "sha256": "4ec4aaa841d74f622eb8051e68d600eba3499fb396dd45bff85246ced2fbcfba"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Playback\\NativeMediaFallbackSelection.cs",
+        "sha256": "5c8bc7cee6ab5a3aa1dd96f9b0b3bf128beedc0b281b7efe87a352d86f2a3afe"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Playback\\NativeMediaFinalDeclineContext.cs",
+        "sha256": "3b06f4210839495fe041695def4f1a4e06c16a2d1f95a46a1e1855deb82a3a73"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Playback\\NativeMediaFinalDeclineRecovery.cs",
+        "sha256": "ba18c6c163709c690a0b9de0a7035889c494dc531ef436e6451644e774503680"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Playback\\NativeMediaSession.cs",
+        "sha256": "16f2194d695264fb42e58c36bf690be429d2c10b363027a84652d07369a1debf"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Playback\\PreparedMediaFallbackRequest.cs",
+        "sha256": "bbc5b5dd8ce604f0165351b96035d9a819868ee970645bd78e2fbf3922498de7"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Playback\\PreparedMediaInput.cs",
+        "sha256": "6dc9c14df9aa58f75af369d9265c160876661e529b3a4e1dce55fb6581765f77"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Playback\\WindowsFirstMediaInput.cs",
+        "sha256": "73167c0200a8f682cecebd621b6c39ce15d01cf6c81759cd5e8f96f28e816b7c"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj",
+        "sha256": "a2664c329456c52830110421dadc40b70aa009906b0b426c9e56321257aa71f8"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Direct3D12Device.cs",
+        "sha256": "ca91b2e0e250d63113e59a204854de63836f2968f70a51348b27f0d16f682e3d"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Direct3D12Trace.cs",
+        "sha256": "81b7cc21cc477891681a896bea3cdb79f3de216043c4155c51456727e147c25e"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\packages.lock.json",
+        "sha256": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneBufferUse.cs",
+        "sha256": "0de585a024aa2a0672156021a73350775bdf12efd21608cf027c29e0d1a58d40"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneGeometryBuffers.cs",
+        "sha256": "29016a75e5331cc67d203181a4d025feeeab76c9e97a8ce4bbadb5fb947162a5"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneUploadBuffer.cs",
+        "sha256": "4d25986984f0352aa07334fa32a21cc3a480ed41253b87f827dee86628139b2b"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\Shaders\\Scene.hlsl",
+        "sha256": "e74186b3eee52529bb3e956d4ec5b8edf3ee5267ed436274a0c0e65cfe960ce4"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj",
+        "sha256": "c87519631c4e27fe18770c0265b62aaac518dee5c0f7b325bd8db6b8a51a0e8a"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\NativeFrameRecorder.cs",
+        "sha256": "163950cd7e2560af1c411339343c4d513a99a67795fd7c8ced894e1890fbd9c9"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\packages.lock.json",
+        "sha256": "59992d831053fa149fb9588585801762327ed88def2c97c9fe6195efbbda101e"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.csproj",
+        "sha256": "1c656cd3735f942fe4042cce194d280312b756cab6a06cf51b93afd9d0bfbae9"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\packages.lock.json",
+        "sha256": "15dd1c956bb7da0107946f729f02b903495fbeffc265cb53d5557c98f6dbd9f1"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\tests\\Slfx77.Multitool.DevTools.Tests\\packages.lock.json",
+        "sha256": "06516fd745f8cf8d6ea5e82b2f98cde52c0080ccc08a9d816aad01a7b3eb9656"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\packages.lock.json",
+        "sha256": "0fd84bc0745fb05b63cb868a2118baf6a5ed9ceec3f3988cac06d27a001ad7c6"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\packages.lock.json",
+        "sha256": "93cf1588879a7f98963473ce2cfca221cac37f84191f7a42ea5e7295e11241da"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\packages.lock.json",
+        "sha256": "5960fb24651da936897583082b82ce984476cc5d1a61c312c6a91f06a1b184a5"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Tests\\packages.lock.json",
+        "sha256": "1956c0e0d0d651d0981cf71ed768fbb787bad1961bd8c21f49685270886bbbf3"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\third_party\\SharpGLTF\\packages.lock.json",
+        "sha256": "a29c6aa8cfb81874ff8bb78dc369d7416f28c9b8cc47e99592bfc019b20c41eb"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\third_party\\SharpGLTF\\SharpGLTF.Core.csproj",
+        "sha256": "3abbba0a54eea089de2f11e177996858e871f0e3fe3ca6b87c06ca0b6fabfe2d"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\third_party\\SharpGLTF\\upstream\\src\\Shared\\GuardAll.cs",
+        "sha256": "d5b3257ee361d5c41e4f4a6360497f5e17da5d1c5aff20dc7cc4bc0a6c5f7b38"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\tools\\benchmarks\\Selection\\packages.lock.json",
+        "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\tools\\scripts\\Multitool.Build.psm1",
+        "sha256": "7413d5911477da739cce764b1a456d967f204f72a395275be83c628e5e08fb73"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\packages.lock.json",
+        "sha256": "7bd917f1b0105f02bc1f0c52fa672b1c4204288cf7e55fbcb0c7745f0bb62eea"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\tools\\Slfx77.Multitool.NativeRendering.Sample\\packages.lock.json",
+        "sha256": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\tools\\validation\\neutral-scene-consumer\\packages.lock.json",
+        "sha256": "a43748e0dbdf58b4010ac4917cdd7e37d3a9e90011de5428f8a60d608c2471bb"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\tools\\validation\\package-consumer\\packages.lock.json",
+        "sha256": "e23215db27ed745dbed65ef8f33c3c644cfbfdbb32e28063874080a862f134ab"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\tools\\validation\\thumbnail-cache-worker\\packages.lock.json",
+        "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\tools\\vendor\\gltf-validator\\gltf-validator.json",
+        "sha256": "4be2eba9b5d27c80b3a81a074e29c0df8d005bf9157b321ec7357e91cb1e0af7"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTabPreviewController.cs",
+        "sha256": "8eb2e119aca8d9016f97732748d3e405ecd06f48f1d82b90292f09c8f157f0df"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Gob\\GobNames.txt",
+        "sha256": "08d947c108306b7cbc991b351b9355893466751ea622014d1a07d89bb7a2fd88"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\N64\\N64BundleNames.txt",
+        "sha256": "31b698b7e02bb1cef58fb406119263698dd5f3404fc93400ffc5c4e1243f4e09"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Texture\\ThawTextureNames.txt",
+        "sha256": "7ac035bfde58037d8e47498f0321581d0c87a418b1adf3662b99f1b21c049914"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\QbKey\\QbKeyNames.CutScenes.txt",
+        "sha256": "5e73c5c0c1d1968dd0db96f0afd52874911f91977ce7f50247e5e01b47061f47"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\QbKey\\QbKeyNames.DiscNames.txt",
+        "sha256": "11415fd1e4b068c586bd690b7e74c76811d2bd42b395f5b0de241ba87c992349"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\QbKey\\QbKeyNames.P8Ps3Disc.txt",
+        "sha256": "089cfee0551f943bc5eb1400c2f0df0074ac03a1d0a78978798a4873a482c64a"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\QbKey\\QbKeyNames.QbLocalNames.txt",
+        "sha256": "908616c0024e07719c2dbc458561e83faa733d160bee6ab70f36875161592463"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\QbKey\\QbKeyNames.ScriptRefs.txt",
+        "sha256": "e6f10160616b532a11e617d7a14efd7d4daf055d653f197944f233a20a6eee06"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\QbKey\\QbKeyNames.ThawDbg.txt",
+        "sha256": "1d89dcfa7540530f77faea36f15b80771a4d1cf2b30c8532f7c75988493128f2"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\QbKey\\QbKeyNames.ThawGcPaks.txt",
+        "sha256": "d0d611bfb20a8512ffe44afeb9c37ad52059d9534091bdc4ddb71469f7a4b486"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\QbKey\\QbKeyNames.ThawGcTextures.txt",
+        "sha256": "f6682186fd2d7fbc5bb11bbd51882b8e21e3db4b0ddc05c48d2042810f552049"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\QbKey\\QbKeyNames.ThpgDbg.txt",
+        "sha256": "9a7ca986c401bc9b654c5f97322912bbbfa2802d914f7a319ed7383034aad690"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\QbKey\\QbKeyNames.TrgStrings.txt",
+        "sha256": "38f27559e5dfbc525f47b8099adfa8cd4cba4d9223a1f3dcdf8ad701e09d038f"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\QbKey\\QbKeyNames.txt",
+        "sha256": "367eba309b084d65fa62017d615f9b331d934f40873cf4ae8ffc580389efb6fd"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj",
+        "sha256": "989243709cc44cde2a8ab1a2847bd4326169bf84a71295777656efa06cd156bb"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\packages.lock.json",
+        "sha256": "09af5773a40f3173114ccaaef756132bbaf5368c8b8269ddae0cf5b240725fa0"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Resources\\Explore.en-US.json",
+        "sha256": "8acdf788db02cf9b4ad834396c3c3f0081014f43707e77fe8bb40ab67a1bba69"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\packages.lock.json",
+        "sha256": "109848538cca160e4c6b43366404120f31c00c22b2263820f065ce9e6a193ebc"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\research\\gbc\\windows-level-route-oracle\\packages.lock.json",
+        "sha256": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "sha256": "6e80c1e6386176ad6ab50f5368c2689ef926281a814783a8781f4e1b788b94ab"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\packages.lock.json",
+        "sha256": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+      }
+    ],
+    "payloads": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+        "sha256": "811d492bc3e674ecc56a4275906d99d52e366bdfc0627d19680ac9d16dcc07ba"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "sha256": "a888722a7b49f53c61ce082e3d63b326bb54dbafde28e8fc88c993f4d5804e00"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "6ad422a95a1d8a7b2426b5da1c77dae943506d223ee3b590c6eefcd7665819ad"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "sha256": "8a7a4f03f5739ebb8e69e7c07c6943beee25670453c84365b5ee789a1b94804b"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "e298366e0eb12cba14fd430223a78664dda9a5085a3e1ff89a19bd2937d1125f"
+      }
+    ],
+    "deployedWinuiMatchesBuiltChild": true,
+    "inheritedScopedFindings": [],
+    "introducedScopedFindings": [],
+    "unchangedReferencePayloads": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "6ad422a95a1d8a7b2426b5da1c77dae943506d223ee3b590c6eefcd7665819ad"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "sha256": "8a7a4f03f5739ebb8e69e7c07c6943beee25670453c84365b5ee789a1b94804b"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "c998b3ce01b250b4f6fa6bc24496546020ea5b3f9231fd1a5a378d006c8e7361"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "dd1eb11aab5a70a406f60dba3945c431835358f41400ca27ec54dbfea615fe72"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "sha256": "7053bdf24290e8f04ff3ecadcde05f7fafcc09e1ae7e7edbc98ae4b0e6711902"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "e298366e0eb12cba14fd430223a78664dda9a5085a3e1ff89a19bd2937d1125f"
+      }
+    ],
+    "initialFullBuild": {
+      "warnings": 988,
+      "errors": 0,
+      "seconds": 333.0284469,
+      "receiptSha256": "3d19540722abcbae757a203b2b7ece831269b445b4efb57fbd0acab7c6575b7b",
+      "status": "Nine introduced controller brace findings repaired before final application gate"
+    }
+  },
+  "nativeReport": {
+    "probe": "headless-media-final-decline",
+    "completed": true,
+    "released": true,
+    "windowConstruction": "Skipped by explicit App launch branch",
+    "passed": true,
+    "checks": [
+      {
+        "name": "final-decline-success-exact-context",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-success-input-survives-native-retirement",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-success-callback-once",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-success-no-recursive-registration",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-success-request-is-single-use",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-success-returned-source-retains-input",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-success-last-lease-releases-once",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-success-original-file-reopens",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-null-preserves-exact-decline",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-null-releases-owner-once",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-null-original-file-reopens",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-callback-error-retains-identity",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-callback-error-releases-owner-once",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-callback-error-original-file-reopens",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-provider-error-never-recovers",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-provider-error-releases-owner-once",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-provider-error-original-file-reopens",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-nested-marker-never-recovers",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-nested-marker-releases-both-owners",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-nested-marker-original-file-reopens",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-canceled-callback-retains-input-while-pending",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-canceled-callback-drains-with-exact-token",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-canceled-callback-releases-owner-once",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-canceled-callback-original-file-reopens",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-pre-canceled-request-skips-recovery",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-pre-canceled-request-releases-owner-once",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-pre-canceled-request-original-file-reopens",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-unused-request-retains-input",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-unused-request-closes-once-without-callback",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-unused-request-original-file-reopens",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-failed-retirement-keeps-primary-decline",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-failed-retirement-keeps-injected-cleanup",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-failed-retirement-holds-original-file",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-failed-retirement-retry-closes-once",
+        "passed": true,
+        "details": null
+      },
+      {
+        "name": "final-decline-failed-retirement-original-file-reopens",
+        "passed": true,
+        "details": null
+      }
+    ],
+    "failures": [],
+    "limitations": [
+      "Existing PCM WAV only; fixture bytes are borrowed unchanged",
+      "Reflection exposes the existing internal fallback request; no replacement owner or playback clock",
+      "Provider/callback/cleanup errors are explicit injections, not real operating-system failures",
+      "Native track observations are absent in this request-level suite",
+      "No window, GPU rendering, poster, audio playback, late player event or Neversoft conversion acceptance",
+      "Complete source-track correspondence, playback restoration and consumer retirement remain separate gates",
+      "Native managed deadlines do not replace the launcher's process deadline or successful disposal"
+    ]
+  },
+  "nativeLaunch": {
+    "schema": "multitool.headless-final-decline-launch.v1",
+    "passed": true,
+    "exitCode": 0,
+    "forceStopped": false,
+    "timedOut": false,
+    "externalElapsedSeconds": 2.3750445,
+    "liveObservationCount": 20,
+    "observedMainWindowHandleZero": true,
+    "deployedFilesBefore": [
+      {
+        "name": "Slfx77.Multitool.ControlGallery.exe",
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.ControlGallery.exe",
+        "bytes": 294912,
+        "sha256": "86626e38a024fffe203cb095bc13e1a008c1c6497a75c9ffe1cb27e77f9a276e",
+        "lastWriteUtc": "2026-10-10T22:05:03.8816414Z"
+      },
+      {
+        "name": "Slfx77.Multitool.ControlGallery.dll",
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.ControlGallery.dll",
+        "bytes": 2061312,
+        "sha256": "d2fa94ccf7f723f5767a8d747ffc9a0ac3a578f66fa5bc6ad0243ff2e5326981",
+        "lastWriteUtc": "2026-10-10T22:05:03.8599516Z"
+      },
+      {
+        "name": "Slfx77.Multitool.Core.dll",
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "bytes": 2664448,
+        "sha256": "b940137d723dc21b668d6b27b68b15cbb6dac1cf9061e164951c5ea77248eaa6",
+        "lastWriteUtc": "2026-10-10T22:00:19.8528777Z"
+      },
+      {
+        "name": "Slfx77.Multitool.Media.dll",
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "bytes": 1527808,
+        "sha256": "ea1c44738d12426234f34f235338787b90e3774597d857621d05909d67028998",
+        "lastWriteUtc": "2026-10-10T22:00:39.6115629Z"
+      },
+      {
+        "name": "Slfx77.Multitool.Media.Processing.dll",
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 107520,
+        "sha256": "98f67ab1b77a37fa80eb5b9d84495a77f1b59f8312a391e144c33ad3955986e2",
+        "lastWriteUtc": "2026-10-10T22:00:21.8157374Z"
+      },
+      {
+        "name": "Slfx77.Multitool.NativeRendering.Sample.dll",
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.NativeRendering.Sample.dll",
+        "bytes": 20480,
+        "sha256": "25fa329df6feb649c78fd5595aa73c491cc0e463dad4e69ced2a51bc4046f76d",
+        "lastWriteUtc": "2026-10-10T22:04:25.2862550Z"
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "bytes": 626688,
+        "sha256": "df77efa5d3400361b2d200cc3a8f40c680aa1bed218b734cc65f6c1357feb935",
+        "lastWriteUtc": "2026-10-10T22:04:23.1773754Z"
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "bytes": 71680,
+        "sha256": "7466e412ba41e95acec3d794d3b28ad909d7921569a57fb02c8558ad93ebbee7",
+        "lastWriteUtc": "2026-10-10T22:01:31.6573975Z"
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI.dll",
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "bytes": 1071616,
+        "sha256": "3e89a49293bb70145b82e60697f109e5ed7dc6c6daec6c780dc6fb411c0753bb",
+        "lastWriteUtc": "2026-10-10T22:04:13.1258230Z"
+      }
+    ],
+    "fixturesBefore": [
+      {
+        "name": "tone.wav",
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\fixtures\\Fixture01\\tone.wav",
+        "bytes": 88278,
+        "sha256": "1b48733d50d0bf100a5b18ddfb6df10904121fec17d4e5c6c112d2ba07bb1a81"
+      },
+      {
+        "name": "unsupported-by-Windows.nut",
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\headless-media-admission-20261010\\fixtures\\Fixture01\\unsupported-by-Windows.nut",
+        "bytes": 1838,
+        "sha256": "d3309be7d1a9a111579e3c586a472035ed53e6e220c895b05478401a395e1185"
+      }
+    ]
+  },
+  "preservedParentIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "preservedReadmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+  "afterBuildWinuiReview": {
+    "scope": "src/NeversoftMultitool/App/Tabs/VideoConverterTabPreviewController.cs",
+    "blockingFindings": [],
+    "notes": [
+      "No XAML/binding/theme/accessibility changes in this slice",
+      "Worker callback writes no UI and creates no second playback clock or session",
+      "Existing strict FFprobe and converter process handling reused",
+      "Captured generation, cancellation and independent input leases fence replacement",
+      "Cleanup retains primary errors and retry owners; broader native acceptance remains open"
+    ]
+  },
+  "limitations": [
+    "Existing PCM WAV only; fixture bytes are borrowed unchanged",
+    "Reflection exposes the existing internal fallback request; no replacement owner or playback clock",
+    "Provider/callback/cleanup errors are explicit injections, not real operating-system failures",
+    "Native track observations are absent in this request-level suite",
+    "No window, GPU rendering, poster, audio playback, late player event or Neversoft conversion acceptance",
+    "Complete source-track correspondence, playback restoration and consumer retirement remain separate gates",
+    "Native managed deadlines do not replace the launcher's process deadline or successful disposal",
+    "NMT FFprobe inventory/conversion and actual late player events not exercised",
+    "Missing native observations, disabled present kinds and ambiguous inventories refuse this NMT recovery",
+    "No new GUI/GPU, portable tests, full-clip fidelity or platform/release qualification"
+  ],
+  "attempts": [
+    "Shared attempt1 compiled but one probe input changed during the build; not final qualification",
+    "Shared attempt2 fixed 56 inputs; two fixed private-reflection diagnostic sites have narrow S3011 exceptions",
+    "NMT driver preflight failed before SDK execution because Frozen parameter/local aliased; repaired before actual attempt1",
+    "NMT Full attempt1 988/0 retained nine new brace-style findings; final App-only attempt2 repairs them with six unchanged references"
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-13",
+  "applicationCommit": "9c4f7a29f0ce7418d103db9bf5962ea7f744af74",
+  "sharedCommit": "da83f2583700f082e2bc29583fec741c03979aca",
+  "buildApplicationCommit": "10b2ea820b754c981c5116610659ca0b914a0357",
+  "applicationSourceTree": "60d5477d272beda4ad929f43152f3759e3b6e865",
+  "applicationSourceChanged": false,
+  "dependencyLocksChanged": false,
+  "builds": [
+    {
+      "log": "portable-build.log",
+      "warnings": 550,
+      "errors": 0,
+      "elapsed": "00:02:24.44"
+    },
+    {
+      "log": "windows-build.log",
+      "warnings": 254,
+      "errors": 0,
+      "elapsed": "00:03:15.39"
+    }
+  ],
+  "buildPolicy": {
+    "profile": "Full",
+    "locked": true,
+    "isolated": true,
+    "maxNodes": 1,
+    "changedRuntimeDiagnostics": 0
+  },
+  "tests": {
+    "tests": 8,
+    "passed": 8,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791926717382,
+    "stop": 1791926782903
+  },
+  "testReport": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-centered-point-adoption-20261013\\tests.json",
+    "bytes": 9339,
+    "sha256": "521386f7bd2dfba8438f91a4cf8f5946da0d3bd4208c731b16129da9618cdfbc"
+  },
+  "source": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-centered-point-adoption-20261013\\source.json",
+    "bytes": 761,
+    "sha256": "9573d84547e7b6fc4f3e25f4556220a05b3837aa4260a5f44d04273e2ece9212"
+  },
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.dll",
+      "bytes": 2351104,
+      "sha256": "ab8564351bffdcde8c3b97cf608f194a7e833c53341c9f5d0ee5278975eb17ce"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "bytes": 2703360,
+      "sha256": "3497ac2dc8db5355248869de7846d097edaa40523a0f032379556fe68cc4cc71"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "bytes": 1556480,
+      "sha256": "dbc1ab60eab9846495f869da8142a6a4dfd284222c942ca44ac07f808ad01c8b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+      "bytes": 125952,
+      "sha256": "cf88e37fdcd1ebf39e76e3a413584a842ec7f39f674348e3c41a74f43aeba2db"
+    }
+  ],
+  "logs": {
+    "portable": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-centered-point-adoption-20261013\\portable-build.log",
+      "bytes": 370466,
+      "sha256": "f72c29c85713635a7720c87f2bfc8a8bdf7dba299d2a39ba16cd05abd42096b2",
+      "rawRetainedForProbeLineage": true
+    },
+    "windows": {
+      "original": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-centered-point-adoption-20261013\\windows-build.log",
+        "bytes": 180214,
+        "sha256": "5d00c2d8b8441d8243c519064017fabb2494546788799414577937f23022a1fb"
+      },
+      "compressed": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-centered-point-adoption-20261013\\windows-build.log.gz",
+        "bytes": 10508,
+        "sha256": "040d64d28b0a378a5568a1ba80fd77cfd297a05f6e178d0fe5ea268e25135fd0"
+      }
+    },
+    "tests": {
+      "original": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-centered-point-adoption-20261013\\tests.log",
+        "bytes": 365,
+        "sha256": "8f64a65b26a1f2dd0d25d59f370a23502cb9fc07614355f376b0bd729ed58267"
+      },
+      "compressed": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-centered-point-adoption-20261013\\tests.log.gz",
+        "bytes": 248,
+        "sha256": "147565ea9c8d3336ccf6a4c6f0f2cba2b4330dd5bf7627878bf56c9db02e7eee"
+      }
+    }
+  },
+  "remaining": "Existing diagnostic debt, native acceptance, complete animation/rendering fidelity and platform/release readiness remain open."
+}

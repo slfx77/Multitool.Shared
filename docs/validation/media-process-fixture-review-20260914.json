@@ -1,0 +1,109 @@
+{
+  "schema": "shared-process-fixture-correction-review-v1",
+  "recordedUtc": "2026-09-14T06:57:54.043741+00:00",
+  "baselineCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+  "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessFixture.cs",
+  "sourceSha256": "e2d1d0a79f1a881216a7c41383c2f47803ae2b48b4c912c5cfd70852c7e9ce28",
+  "scope": "One fixture source file only; production runner and test assertions unchanged. No SDK or GUI execution. Hidden non-SDK diagnostic shell probes use only owned parents/children and reap them.",
+  "measuredCauses": [
+    "Windows PowerShell progress emitted a CLIXML prefix before direct stderr bytes; setting ProgressPreference SilentlyContinue removed it.",
+    "Closing the standard stdout handle alone left EOF pending even with no child. Matching-kernel-object probe found another handle alias; closing both yielded EOF with parent alive."
+  ],
+  "currentHelper": "NtQueryInformationProcess(ProcessHandleInformation=51) snapshots this process only into a16KiB-to1MiB bounded buffer. CompareObjectHandles verifies aliases of the standard pipe. No handle-name matching, unrelated-process scan or guessed handle-number range is used by the correction.",
+  "reference": "https://learn.microsoft.com/en-us/windows/win32/api/handleapi/nf-handleapi-compareobjecthandles",
+  "ownership": "All fixed-probe processes were reaped; child waited with an explicitly retained process handle. Only small signal/script/JSON diagnostics retained.",
+  "variables": {
+    "L": "Fixed trusted script plus fixture-path characters.",
+    "H": "Current fixture-process handles, bounded by1MiB snapshot capacity."
+  },
+  "callables": [
+    {
+      "symbol": "MediaProcessFixture.Tree(bool closeStdout = false, bool overflowAfterStderr = false, bool exitParent = false,\n        bool overflowBeforeEof = false)",
+      "definitionLfSha256": "197e767aa5698a444cacfa7811b90297a4accf5db104f2d1183b5f7ed5cfd05c",
+      "line": 42,
+      "time": "O(L) constructing the fixed trusted shell command from fixture path/script length; existing process startup/readiness costs remain external.",
+      "space": "O(L) argument strings, including fixed embedded helper text.",
+      "behavior": "Disables PowerShell progress serialization and routes fixture pipe inheritance/closure through exact current-process alias handling; existing operation bodies, output oracles and watchdogs remain unchanged."
+    },
+    {
+      "symbol": "MediaProcessFixture.StartInfo(string windows, string unix)",
+      "definitionLfSha256": "df166232fd6b3af840304fc096c27325ad888ff45ac6beaa0af31ce15e4801ab",
+      "line": 156,
+      "time": "O(L) constructing the fixed trusted shell command from fixture path/script length; existing process startup/readiness costs remain external.",
+      "space": "O(L) argument strings, including fixed embedded helper text.",
+      "behavior": "Disables PowerShell progress serialization and routes fixture pipe inheritance/closure through exact current-process alias handling; existing operation bodies, output oracles and watchdogs remain unchanged."
+    },
+    {
+      "symbol": "MediaProcessFixture.RemoveInheritance(int which)",
+      "definitionLfSha256": "9c20ecb1e6405348bbccd9217a10280a0a9c8701769719a2d2e2c700def4f4ae",
+      "line": 200,
+      "time": "O(L) constructing the fixed trusted shell command from fixture path/script length; existing process startup/readiness costs remain external.",
+      "space": "O(L) argument strings, including fixed embedded helper text.",
+      "behavior": "Disables PowerShell progress serialization and routes fixture pipe inheritance/closure through exact current-process alias handling; existing operation bodies, output oracles and watchdogs remain unchanged."
+    },
+    {
+      "symbol": "MediaProcessFixture.CloseHandle(int which)",
+      "definitionLfSha256": "0ed033e02809bb7ae8e0e2d2b8d51cbbc61560c764a6301c2b3cc1cd91b3e5c6",
+      "line": 203,
+      "time": "O(L) constructing the fixed trusted shell command from fixture path/script length; existing process startup/readiness costs remain external.",
+      "space": "O(L) argument strings, including fixed embedded helper text.",
+      "behavior": "Disables PowerShell progress serialization and routes fixture pipe inheritance/closure through exact current-process alias handling; existing operation bodies, output oracles and watchdogs remain unchanged."
+    },
+    {
+      "symbol": "MediaTestPipe.FindAliases(IntPtr target)",
+      "definitionLfSha256": "934a0676521005659c8434ba49016b280ee059a62535a7473df3a3b959cb6efa",
+      "embeddedLine": 20,
+      "time": "O(H) current-process handles compared, plus bounded geometric snapshot retries; independent of source media duration.",
+      "space": "O(H) matching handle list and temporary snapshot <=1 MiB.",
+      "behavior": "FindAliases validates bounded process-only snapshot layout and matches kernel object identity. RemoveStandardInheritance and CloseStandardPipe recheck identity immediately before changing each alias; the original target stays open until last. No other process is opened or enumerated.",
+      "externalCosts": "Windows ntdll process handle snapshot and kernelbase CompareObjectHandles; unsupported/failed native queries or operations fail the fixture explicitly. No assertion is skipped or softened."
+    },
+    {
+      "symbol": "MediaTestPipe.RemoveStandardInheritance(int which)",
+      "definitionLfSha256": "e326d944cdfaed6b5d23838f9a4df064a2a8c9d8d1f1c6df641cecd23df1924b",
+      "embeddedLine": 50,
+      "time": "O(H) current-process handles compared, plus bounded geometric snapshot retries; independent of source media duration.",
+      "space": "O(H) matching handle list and temporary snapshot <=1 MiB.",
+      "behavior": "FindAliases validates bounded process-only snapshot layout and matches kernel object identity. RemoveStandardInheritance and CloseStandardPipe recheck identity immediately before changing each alias; the original target stays open until last. No other process is opened or enumerated.",
+      "externalCosts": "Windows ntdll process handle snapshot and kernelbase CompareObjectHandles; unsupported/failed native queries or operations fail the fixture explicitly. No assertion is skipped or softened."
+    },
+    {
+      "symbol": "MediaTestPipe.CloseStandardPipe(int which)",
+      "definitionLfSha256": "22659699190a5363ca12b54d27b28ee922615075de0e2d1c79f5482f09f46558",
+      "embeddedLine": 62,
+      "time": "O(H) current-process handles compared, plus bounded geometric snapshot retries; independent of source media duration.",
+      "space": "O(H) matching handle list and temporary snapshot <=1 MiB.",
+      "behavior": "FindAliases validates bounded process-only snapshot layout and matches kernel object identity. RemoveStandardInheritance and CloseStandardPipe recheck identity immediately before changing each alias; the original target stays open until last. No other process is opened or enumerated.",
+      "externalCosts": "Windows ntdll process handle snapshot and kernelbase CompareObjectHandles; unsupported/failed native queries or operations fail the fixture explicitly. No assertion is skipped or softened."
+    }
+  ],
+  "embeddedInteropDeclarations": "Five P/Invoke declarations: borrowed GetStdHandle, verified CloseHandle, SetHandleInformation, CompareObjectHandles, NtQueryInformationProcess. Their work/cost and failure semantics are reviewed with the three actual helper methods.",
+  "validation": {
+    "outerAndEmbeddedSyntax": "No ERROR/missing nodes beyond known empty-collection parser limitation. Exact embedded code compiled/executed by owned Windows PowerShell Add-Type diagnostic.",
+    "fixedTree": "EOF afterrelease; parentalive, childalive, stderrstillopen, output0bytes, childWait0, parentreaped.",
+    "fixedBytes": "262144 exact zero stdout bytes and262144 exact x stderr bytes, exit0.",
+    "fullSuite": "Pending root current-source SDK build and execution; prior418pass/1skip/3fail receipt remains historical."
+  },
+  "receipts": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\media-process-v1\\TestOutput\\media-process-fixture-diagnostic-20260914\\close-probe.json",
+      "sha256": "70305b755fee2a950de7c55502a75e78238a85742dcca8a5cc2dda537357744e",
+      "bytes": 869
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\media-process-v1\\TestOutput\\media-process-fixture-diagnostic-20260914\\close-secondary-probe.json",
+      "sha256": "895630a7863225db55cc77b669e793e3c9de66dea180259702d68414a9d44cb9",
+      "bytes": 758
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\media-process-v1\\TestOutput\\media-process-fixture-diagnostic-20260914\\fixed-tree-probe.json",
+      "sha256": "b8e49b178da3b0ae1758a7d59f0277c13ff6a3b1e45eba3e36f6ac59e5172c6e",
+      "bytes": 455
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\media-process-v1\\TestOutput\\media-process-fixture-diagnostic-20260914\\fixed-byte-probe.json",
+      "sha256": "72d803c58b710e60cd2af31acc26e26fed0accd37e1327a137efed55f3db9d2c",
+      "bytes": 138
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<UserControl
+    x:Class="Slfx77.Multitool.WinUI.Layout.CollapsiblePanel"
+    x:Name="PanelRoot"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Border x:Name="ExpandedCard" Style="{StaticResource MultitoolCardBorderStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <Grid x:Name="PaneHeader" Style="{StaticResource ExplorePaneHeaderStyle}" ColumnSpacing="4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TitleText" Margin="0" VerticalAlignment="Center"
+                               TextWrapping="Wrap" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <ContentPresenter x:Name="HeaderPresenter"
+                                      Content="{Binding HeaderContent, ElementName=PanelRoot}"
+                                      HorizontalContentAlignment="Stretch"
+                                      VerticalContentAlignment="Center" />
+                    <Button x:Name="CollapseButton" Grid.Column="1" MinWidth="28" Width="28" Height="32"
+                            Padding="0" VerticalAlignment="Center">
+                        <FontIcon x:Name="CollapseIcon" Glyph="&#xE76B;" FontSize="12" />
+                    </Button>
+                </Grid>
+                <ContentPresenter x:Name="PaneBody" Grid.Row="1" Content="{Binding PanelContent, ElementName=PanelRoot}"
+                                  HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+            </Grid>
+        </Border>
+        <Border x:Name="CollapsedStrip" Style="{StaticResource MultitoolCardBorderStyle}"
+                Visibility="Collapsed" Padding="2">
+            <Button x:Name="ExpandButton" MinWidth="28" Height="32" Padding="0"
+                    HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                <FontIcon x:Name="ExpandIcon" Glyph="&#xE76C;" FontSize="12" />
+            </Button>
+        </Border>
+    </Grid>
+</UserControl>

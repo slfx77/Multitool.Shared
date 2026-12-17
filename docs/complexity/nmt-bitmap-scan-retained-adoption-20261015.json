@@ -1,0 +1,100 @@
+{
+  "scope": "Two changed Bitmap adapter methods and four new callbacks only. Existing unmodified ScanAsync reattested by source.json.",
+  "sourcePath": "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs",
+  "candidatePhysicalSha256": "f5d51f949dd11952107096e10767b959f5af7d5941ae257db4d4dbe403173ef0",
+  "hashBoundary": "UTF-8 normalized LF; method indentation/declaration through matching closing brace, excluding XML and trailing newline. Callback expressions hashed exactly as separately recorded and costs charged to containing method.",
+  "callables": [
+    {
+      "declaration": "private async Task ResetSourceAsync()",
+      "startLine": 197,
+      "endLine": 254,
+      "lfDeclarationThroughBodySha256": "3b318eb6b7cae9206f48b237dc65fdb47a0ba12f7050e2f5ec56474672fafca1",
+      "inputSizeVariables": {
+        "R": "retired ExploreSourceLifetime owners",
+        "F": "collected retirement failures",
+        "A": "retained scan actions; this adapter admits exactly one per source"
+      },
+      "time": "O(R + F + A) local traversal, plus external asynchronous cancellation/drains/disposal.",
+      "auxiliarySpace": "O(R + F + A) snapshot and diagnostic storage; fixed three-way Task.WhenAll for scan/preview/thumbnails.",
+      "assumptions": [
+        "Existing serialized presentation context; callbacks may start reentry but must not await their own active drain.",
+        "One captured scan owner is reference-cleared only in existing combined-drain finally."
+      ],
+      "externalCosts": [
+        "CancellationTokenSource.CancelAsync callback work; ExclusiveWorkflowOperation permanent drain; preview and thumbnail drainage; source/archive disposal; retained conversion-input retirement; UI callbacks."
+      ],
+      "reviewStatus": "Source-hashed reviewed at actual committed consumer; final Windows build passes, native/repository coverage open.",
+      "sourceSha256": "f5d51f949dd11952107096e10767b959f5af7d5941ae257db4d4dbe403173ef0"
+    },
+    {
+      "declaration": "private async Task LoadSourceAsync(string path, BrowserSnapshot? snapshot, bool directory)",
+      "startLine": 269,
+      "endLine": 287,
+      "lfDeclarationThroughBodySha256": "1ebf7ceafb90168f746af7c702dbad9c20c915b8919d42bba21316fbd95c2e62",
+      "inputSizeVariables": {
+        "L": "path length",
+        "A": "actions retained by scan owner; one for this source"
+      },
+      "time": "O(L + A) local path/default-output setup and owner admission, plus reset and complete scan costs.",
+      "auxiliarySpace": "O(A) new scan owner/task/closure and linked cancellation state; path helper allocation may be O(L). No encoded payload copy.",
+      "assumptions": [
+        "Snapshot remains the existing window-owned generation.",
+        "ScanAsync bytes unchanged and moves blocking reader work through its existing Task.Run.",
+        "Owner and exact captured token are published before action callbacks can reenter."
+      ],
+      "externalCosts": [
+        "ResetExploreAsync; Path.GetDirectoryName and output initialization; ExploreSourceLifetime setup; complete ScanAsync including file enumeration/archive access/browser publication/UI callbacks."
+      ],
+      "reviewStatus": "Source-hashed reviewed at actual committed consumer; final Windows build passes, native/repository coverage open.",
+      "sourceSha256": "f5d51f949dd11952107096e10767b959f5af7d5941ae257db4d4dbe403173ef0"
+    }
+  ],
+  "callbacks": [
+    {
+      "expression": "static () => { }",
+      "line": 284,
+      "lfExpressionSha256": "6c4019e2055db6d78de41a395eea02e0dce1ab784ed3ead556dc76c74e968d69",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "role": "Starting callback; ScanAsync owns presentation.",
+      "chargedTo": "LoadSourceAsync"
+    },
+    {
+      "expression": "static () => { }",
+      "line": 284,
+      "lfExpressionSha256": "6c4019e2055db6d78de41a395eea02e0dce1ab784ed3ead556dc76c74e968d69",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "role": "Completed callback; ScanAsync owns presentation.",
+      "chargedTo": "LoadSourceAsync"
+    },
+    {
+      "expression": "static _ => { }",
+      "line": 284,
+      "lfExpressionSha256": "4a898ba5fef7bf7f0a0382e7fe1cdafec6ed0265d73a53c8b31689a2fa14d031",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "role": "Legacy live reporter unused by tracked route; action retains its reporting.",
+      "chargedTo": "LoadSourceAsync"
+    },
+    {
+      "expression": "() => ScanAsync(path, directory, source, token)",
+      "line": 286,
+      "lfExpressionSha256": "3eadeef39728eb4169818c4d2764849b7faf079f4f7dcf3e663e7e1b20abcb86",
+      "time": "O(1) delegation plus external complete ScanAsync cost.",
+      "auxiliarySpace": "O(1) captured references; processing allocations remain ScanAsync external cost.",
+      "role": "Exact source/path/directory/token capture; no substitute source owner.",
+      "chargedTo": "LoadSourceAsync"
+    }
+  ],
+  "testsRun": false,
+  "buildsRun": true,
+  "guiRun": false,
+  "sourceManifest": "TestOutput/nmt-bitmap-scan-retained-adoption-20261015/source-applied.json",
+  "source": {
+    "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs": "f5d51f949dd11952107096e10767b959f5af7d5941ae257db4d4dbe403173ef0"
+  },
+  "workingSharedPin": "a25fe2d7b376c5acd10383848690e9cbe118a9a8",
+  "qualification": "Actual pinned-Core/Windows builds pass with no scoped findings; Shared64cases are prerequisite evidence; native interaction open.",
+  "consumerCommit": "49f0a16f87b557225659b05207565bc9c917751b"
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "shared-written-local-contraction-v1",
+  "recordedUtc": "2026-10-19T05:37:59.842456+00:00",
+  "implementation": "Written quaternion/factor point correlation is retained before local subtraction used by uncertain-parent remainder.",
+  "actualExecution": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\written-local-point-contraction-20261019\\execution.json",
+  "actualExecutionSha256": "7a5782bbf98fc4c33b7ae5972adbcec7a41e5588533c62b0ff7b978d4e634911",
+  "testReportSha256": "26c293ee3c67f16b432bc464a96516b36949fe55da82591e741b542c4d7c3815",
+  "build": {
+    "configuration": "Release",
+    "analyzers": "Full",
+    "isolated": true,
+    "warnings": 766,
+    "errors": 0,
+    "elapsed": "00:03:05.21",
+    "scopedWarnings": 0
+  },
+  "tests": {
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 2
+  },
+  "ownership": "Both recorded owners terminal/absent; normal leases released; no timeout.",
+  "callables": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "method": "RefineNativeLocalDifference",
+      "sourceSha256": "995e4417d747116a2b23560b8a6feb7bcf03d65360163f07764765a0c0343f68",
+      "bodyByteStart": 42206,
+      "bodyByteEndExclusive": 42452,
+      "bodySha256": "94db25ca17d876a37e8e80a61d17308e28c9429874541567d47e4bad150c3ef1",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptions": "Fixed three-dimensional local point and nine identity coefficients; existing quaternion/factor contractions are bounded. Caller hierarchy work/depth limits are unchanged.",
+      "externalCosts": "Existing managed interval arithmetic, source/written point evidence and cancellation checks; no process, decoder, renderer or filesystem activity.",
+      "reviewStatus": "Scoped source review and actual focused regression run passed; complete Reporter certification remains open."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsPointEvidenceTests.cs",
+      "method": "LocalWrittenCancellationTightensUncertainParentRemainder",
+      "sourceSha256": "84d8bdd6089a175bbd4ea77f8733563c55c1061ca7ebe9640ce544d9e38e1cc9",
+      "bodyByteStart": 15048,
+      "bodyByteEndExclusive": 18243,
+      "bodySha256": "44715554051126641dd1c13964f76693e0e60182f6e4e1131b442bb234f3037e",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptions": "27 independent native-W/written-W/parent-Y choices per fixed precision case; fixed synthetic scene and no I/O.",
+      "externalCosts": "Existing managed interval arithmetic, source/written point evidence and cancellation checks; no process, decoder, renderer or filesystem activity.",
+      "reviewStatus": "Scoped source review and actual focused regression run passed; complete Reporter certification remains open."
+    }
+  ],
+  "preserved": "Tolerances, outward rounding charges, fallback intersections, depth/work limits and independent source/written uncertainty.",
+  "gaps": [
+    "No full Reporter conversion/certification, consumer pin adoption, exported-file visual acceptance or release acceptance."
+  ]
+}

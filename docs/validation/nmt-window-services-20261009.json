@@ -1,0 +1,89 @@
+{
+  "component": "NMT independent window services",
+  "date": "2026-10-09",
+  "implementation": "committed",
+  "consumerIntegration": "Windows consumer compiled; interactive acceptance pending",
+  "acceptance": "partial",
+  "nmtCommit": "0a46f222fcfbd6af1f45418c6245ce588288a32b",
+  "sharedPin": "eb59dad449d7761341b38f72d3dac42bcb45097e",
+  "sharedRuntimeChanged": false,
+  "scope": {
+    "sources": [
+      {
+        "path": "src/NeversoftMultitool/App/MainWindow.xaml.cs",
+        "sha256": "f2567269f5b08fc9dfdccf250d333b66825375b3fbc4c0b89564d74228bb93fc",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs",
+        "sha256": "1456b74358bd33e1fb6ce0ee0f2d12a9668b2d3966b0610ace3a2986879e15d5",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/UnpackTab.xaml.cs",
+        "sha256": "41937debb9ffeecab91f85ae4e2c1e6328381dd00cf308080fe69cf0d3fbc762",
+        "committedBlobNormalizedEqual": true
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/HashReviewerTab.xaml.cs",
+        "sha256": "05c78a34c7abbc8718689e132a3a051266dbcf27fb00adcdc6d11749bf52e948",
+        "committedBlobNormalizedEqual": true
+      }
+    ],
+    "locks": 28,
+    "frozenInputsChanged": []
+  },
+  "build": {
+    "configuration": "Release",
+    "framework": "net10.0-windows10.0.19041.0",
+    "platform": "x64",
+    "analyzerProfile": "Full",
+    "referencesBuilt": true,
+    "restore": "--no-restore; unchanged recorded locks",
+    "exitCode": 0,
+    "warnings": 339,
+    "errors": 0,
+    "seconds": 254.6712292,
+    "changedFileDiagnostics": []
+  },
+  "review": {
+    "scope": "four coherent application diffs; relevant WinUI ownership/lifetime/localization criteria",
+    "actionableDefects": [],
+    "runtimeEvidence": false
+  },
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "sha256": "62f26b56d4f55487a84c94a648f6291e5b8591c38bfe4e1cad72a2f9d7a9729e",
+      "length": 33243648
+    }
+  ],
+  "notRun": [
+    "portable rebuild/tests: only WINDOWS_GUI sources changed",
+    "new GUI interaction",
+    "clean recursive restore/publish",
+    "Linux/macOS release validation"
+  ],
+  "preserved": [
+    "native picker filters and canceled/late-result guards",
+    "independent sources/jobs and shutdown drains",
+    "Archive same-window language subscription and synchronous shutdown unsubscription",
+    "original Unpacker raw wording/formatting",
+    "exact shared submodule pin",
+    "four staged SampleGenerator deletions; README excluded"
+  ],
+  "remaining": [
+    "interactive ownership/picker/language checks in actual consumer",
+    "pane-authored Archive rejection and Unpacker status localization",
+    "broader workflow-specific status/progress authority; GlobalProgress remains existing application implementation",
+    "full M1-M6/TB1-TB6, fidelity, quality, licensing and release gates"
+  ],
+  "cleanup": {
+    "completedLogBytes": 248913,
+    "gzipBytes": 9692,
+    "freedBytes": 239221,
+    "roundTripByteVerified": true,
+    "otherOutputsRemoved": false,
+    "priorRejectedCleanupRetried": false
+  }
+}

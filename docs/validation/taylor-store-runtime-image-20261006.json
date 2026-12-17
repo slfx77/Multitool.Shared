@@ -1,0 +1,210 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "7db2e9f8a1596a92cb269c2e14acaf9348e6142a",
+  "status": "component-and-consumer-build-pass-retail-native-animation-incomplete",
+  "scope": "Tighten explicit Float32 store runtime error using its complete monotone stored image without changing the ideal Taylor reference",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneScalarTaylorNode.cs",
+      "sha256": "56635ce36ef7566288923fc2f489972df77e663a3142575f255023618f14fd87"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneScalarTaylorStoreImageTests.cs",
+      "sha256": "b1110ffd003b1c563fce2e27a5d6e98c7a6d11c0299458c39fd773f40a4ffbec"
+    }
+  ],
+  "priorDiagnostic": {
+    "path": "TestOutput/near-zero-position-20261006/native-motion-terms/probe.json",
+    "sha256": "1ae7c7964e43c4ecc00fa046c3d92230c2747539a8516c63c60a8aa7bc8e57ed",
+    "passed": true,
+    "seconds": 40.1502384,
+    "cases": [
+      {
+        "vertex": 161,
+        "rawCandidate": 0.17781234868794535,
+        "selected": 0.0005882848252106441,
+        "bitwiseMatched": true,
+        "sourceErrors": [
+          0.09039238245145689,
+          0.054795783891667026,
+          0.08679701076187601
+        ],
+        "destinationErrorMaxima": [
+          0.02461672478722932,
+          0.022627718004827106,
+          0.024513770178775655
+        ],
+        "endpointResidualMaxima": [
+          1.1815304112872129E-05,
+          1.3926432245625621E-05,
+          3.4742882188965045E-06
+        ],
+        "curvatureMaxima": [
+          1.256258414953432E-23,
+          4.000639541675794E-22,
+          3.261040426213065E-22
+        ]
+      },
+      {
+        "vertex": 518,
+        "rawCandidate": 0.07570489927511204,
+        "selected": 0.001994712521818758,
+        "bitwiseMatched": true,
+        "sourceErrors": [
+          0.03669654894722646,
+          0.02422607323931596,
+          0.028273373982565936
+        ],
+        "destinationErrorMaxima": [
+          0.013826015382065295,
+          0.013277945631173795,
+          0.01380437019113945
+        ],
+        "endpointResidualMaxima": [
+          1.2162078895983088E-05,
+          1.4090151267964759E-06,
+          3.3214047858720623E-06
+        ],
+        "curvatureMaxima": [
+          2.473245876308735E-22,
+          4.402553700026026E-22,
+          2.013762060289387E-23
+        ]
+      }
+    ]
+  },
+  "reason": "Raw motion candidates .17781234868794535 at161 and .07570489927511204 at518 are dominated by conservative runtime errors, not endpoint residuals or curvature. These are error enclosures, not measured actual deformation.",
+  "invariants": [
+    "Original finite and Float32 overflow admission runs first; original generic Round allowance remains an independent valid fallback.",
+    "Monotone RN32 maps the complete pre-store runtime interval [Value.Low-Error,Value.High+Error], outward widened, into [RN32(L),RN32(H)]. Its outward distance from Value bounds total post-store error.",
+    "Take only the smaller of independently valid errors. Value, First and Second remain bit-identical, retaining the same smooth reference graph across full/start/end evaluations.",
+    "Retain carried uncertainty, ties-to-even, gradual underflow and signed-zero reference bits. No source arithmetic, tolerance, output-key or work-budget changes."
+  ],
+  "build": {
+    "profile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "warnings": 758,
+    "errors": 0,
+    "seconds": 100.35,
+    "changedFileDiagnostics": 0,
+    "log": "TestOutput/near-zero-position-20261006/store-image-build1.log"
+  },
+  "tests": {
+    "total": 176,
+    "passed": 176,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 8,
+    "seconds": 6.917,
+    "path": "TestOutput/near-zero-position-20261006/store-image-tests2",
+    "filters": [
+      "*SceneScalarTaylor*",
+      "*SceneGranny2CurveTaylorTests",
+      "*SceneGranny2SrtTaylorTests",
+      "*SceneGranny2SrtTaylorImageTests",
+      "*SceneGranny2SkinTaylorTests",
+      "*SceneGranny2TransformTaylorTests",
+      "*SceneGranny2SkinMotionTests",
+      "*SceneGranny2MotionComparisonTests",
+      "*SceneGranny2RuntimePaletteImagesTests",
+      "*SceneSourcePoseTaylorTests",
+      "*SceneSkinPosition*",
+      "*SceneHierarchyArithmeticCertificateTests",
+      "*SceneGranny1SrtComponent*",
+      "*SceneDirectionTransport*"
+    ],
+    "payload": [
+      {
+        "file": "Slfx77.Multitool.Core.dll",
+        "sha256": "129305271866e9adb8f590330b373ab4c8212065ba37e3e758ca907a6e1873e3"
+      },
+      {
+        "file": "Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "3db92be3911c3f26a820c23699fdbb0608784166b90462ef42b28c4b26349fde"
+      }
+    ],
+    "initialAttempt": "store-image-tests1 rejected unsupported internal-wildcard filters before executing tests; corrected runner and successful tests2 retained."
+  },
+  "complexity": {
+    "callable": "SceneScalarTaylorNode.StoreFloat32",
+    "time": "O(1)",
+    "auxiliarySpace": "O(1)",
+    "externalCosts": "None; bounded interval operations and primitive Float32 conversions.",
+    "review": "Original admission and reference-graph preservation reviewed; exact changed source hash above."
+  },
+  "limits": [
+    "Real native animated Reporter remains incomplete; no output or size/speedup claim.",
+    "Blender/GUI/release acceptance and full six-milestone program remain open."
+  ],
+  "consumer": {
+    "applicationReceiptCommit": "f572820c9c06c97e89c91a962ae9641b55822be2",
+    "receipt": "../AweMultitool/docs/validation/taylor-store-image-adoption-20261006.json",
+    "buildWarnings": 563,
+    "buildErrors": 0,
+    "buildSeconds": 178.85,
+    "elapsedSeconds": 121.4294725,
+    "publicationSucceeded": false,
+    "peakWorkingSetBytes": 103051264,
+    "acceptedPinUnchanged": "703e34e6089a500eb846f3cd637383177f502b30"
+  },
+  "followup": {
+    "path": "TestOutput/near-zero-position-20261006/store-image-motion-terms/probe.json",
+    "sha256": "48e911710bead6d54bed04cd2c4b0581d52ea3395e905ba7885ca95d3303af48",
+    "passed": true,
+    "seconds": 37.6789728,
+    "window": [
+      2.4835271E-11,
+      2.4835273E-11
+    ],
+    "exactRefusalReproduced": true,
+    "completePositionBound": 0.0026541440170943535,
+    "completeNormalDegrees": 0.042311959845844474,
+    "cases": [
+      {
+        "vertex": 149,
+        "rawCandidate": 0.09341141627411623,
+        "selected": 0.0017386122680494358,
+        "bitwiseMatched": true,
+        "sourceErrors": [
+          0.04510379523356539,
+          0.026835668483244063,
+          0.0458467334039208
+        ],
+        "destinationErrorMaxima": [
+          0.014154577061546549,
+          0.01299435195784876,
+          0.014364788965368193
+        ],
+        "endpointResidualMaxima": [
+          1.2308902697100168E-05,
+          9.280847308446029E-06,
+          6.783340227300983E-07
+        ]
+      },
+      {
+        "vertex": 206,
+        "rawCandidate": 0.1550689409964308,
+        "selected": 0.0026541440170943535,
+        "bitwiseMatched": true,
+        "sourceErrors": [
+          0.07535028650675468,
+          0.044856561629302454,
+          0.07279434623619582
+        ],
+        "destinationErrorMaxima": [
+          0.024667580808184656,
+          0.022669186031086915,
+          0.024560038638564045
+        ],
+        "endpointResidualMaxima": [
+          1.2081793656193442E-05,
+          1.3849006649024888E-05,
+          4.6857100803876514E-06
+        ]
+      }
+    ],
+    "conclusion": "Arithmetic error still dominates motion; this different refusal window is not a controlled before/after performance comparison. Review native PC24 rounding allowances before explicit stores, retaining original exponent range and original-domain gates."
+  }
+}

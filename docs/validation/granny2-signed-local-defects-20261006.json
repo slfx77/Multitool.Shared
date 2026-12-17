@@ -1,0 +1,129 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "459813f7082c2a7206586acac35760431873ccc1",
+  "status": "shared184-consumer-build-passed-retail-refused",
+  "scope": "Signed local destination-reference defects with separately retained executed rounding",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmeticCertificate.cs",
+      "sha256": "5a42bd6fb41c40e166dfebf67416163c3c9036fa5bc2875c159b0cf4bc329747"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "sha256": "7c6221f03b20cd9e4afe0b80ec3f1980f61470b8d841d4a2852f9cd4816d5c14"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchySignedLocalDefectTests.cs",
+      "sha256": "e2d2a0aabd3345bdb57a593e0816a107d77cc09fada3722f8a1605d8e2292afd"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchySignedDestinationCutTests.cs",
+      "sha256": "27ac7e85adb33d96c8c2e4c6f2105d7c6f013f2a6341e752bfea072fb012e08b"
+    }
+  ],
+  "build": {
+    "profile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "warnings": 759,
+    "errors": 0,
+    "elapsed": "00:02:15.96",
+    "changedFileDiagnostics": "One S1244 on intentionally exact bound reconstruction; narrowly suppressed afterward with justification. No executable changes after build/tests. Final pragma compiled in AWE Full build18, with zero changed Core file diagnostics."
+  },
+  "tests": {
+    "passed": 184,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 11,
+    "elapsedSeconds": 7.018,
+    "runnerSeconds": 10.4395692
+  },
+  "behavior": [
+    "Original finite contributions, complete traversal, cancellation and publication checks remain mandatory.",
+    "Qualified local records contract the signed reference defect before taking magnitude; separately proved execution rounding remains unsigned.",
+    "Qualification reconstructs every original contribution exactly; mismatch or invalid evidence falls back to the original array interpretation.",
+    "Existing sixteen-double storage is reused; one flag and fixed scratch are added, with no per-vertex heap allocation.",
+    "No accuracy limit, animation channel, resampling limit or runtime timeout changes."
+  ],
+  "evidence": [
+    {
+      "path": "TestOutput/native-motion-images-20261005/signed-local-defect-build1.log",
+      "sha256": "2d5ae3e9f87c91a2daeb0982ebb3cdd86e4b172ad2c2a3dd61422f1db97abf2b"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/signed-local-defect-tests1/tests.xml",
+      "sha256": "b20dfe439f98c122acbceecda5d420f1a28672471c75a749d382b1f264101f75"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/signed-local-defect-tests1/run.json",
+      "sha256": "d1129c26d816d3182d868fd407245a8a383988f9af717737cd493baaddc36c21"
+    }
+  ],
+  "payload": [
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "e0cedf74467419b5d26b39d85219f3c3e7d2bbf822e1485a4044b8b5a7579ad4"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.dll",
+      "sha256": "4aa70bda63a1027ead53996978a27b85f69784a74928d21d1e74b27fd1c0bf4b"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "e518114fa1fef7c5f4f357bbe1c300ea8c41f353c87e5b4b52b354b3e0ed30f2"
+    }
+  ],
+  "consumer": {
+    "sharedPin": "0fae107f82728cb1dd1dd246517755782dd59597",
+    "application": "6b806a5baf59c5f6b7b6a270fd98afc82a944d6e",
+    "status": "candidate-build-passed-retail-refused-not-adopted",
+    "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30",
+    "build": {
+      "profile": "Full",
+      "warnings": 563,
+      "errors": 0,
+      "elapsed": "00:04:14.20",
+      "changedCoreFileDiagnostics": 0,
+      "diagnosticScope": "SceneHierarchyPointComparison.cs and SceneHierarchyArithmeticCertificate.cs; matched only filename(line,column): warning/error diagnostics, excluding compiler command lines."
+    },
+    "retail": {
+      "outcome": "represented-initial-key-exceeds-position-bound",
+      "elapsedSeconds": 12.0325714,
+      "exitCode": 1,
+      "watchdogKilled": false,
+      "cancellationRequested": false,
+      "publicationSucceeded": false,
+      "fidelityVerified": false,
+      "actualDisplacementMeasured": false,
+      "peakWorkingSetBytes": 101244928,
+      "sourceWork": 88306,
+      "attempts": 2,
+      "requestedKeys": 0,
+      "refinementPasses": 0,
+      "clip": 0,
+      "window": [0, 0],
+      "node": 42,
+      "primitive": 0,
+      "vertex": 199,
+      "positionBound": 0.0005026058708414,
+      "positionLimit": 0.0005,
+      "comparison": "Prior signed-destination candidate first refused vertex157; this candidate first refuses vertex199. These are distinct vertices, so the reported bounds do not establish a like-for-like reduction or measured displacement. No output was published."
+    },
+    "payload": [
+      { "file": "AweMultitool.dll", "bytes": 2235392, "sha256": "c196c9f64cb77161b7ccc58592f3a5a64ad48bccb65d0e024255a21e5fe39bdd" },
+      { "file": "Slfx77.Multitool.Core.dll", "bytes": 2380800, "sha256": "e11b038d8c0f29a3932dff98c62b80fd6fcbad7dc7361aef57111c95590f95c2" },
+      { "file": "Slfx77.Multitool.Media.dll", "bytes": 1448960, "sha256": "34bced9cd770e1fd48af69aa8ecbd214f578aa39ca33ad2c235d6f53bf871b30" },
+      { "file": "Slfx77.Multitool.Media.Processing.dll", "bytes": 100352, "sha256": "cc763f7dc571ee1a78dcb014c376af202bd964d87782b5138f9eda798b488378" }
+    ],
+    "payloadVerification": "Live AWE tests/AweMultitool.Tests/bin/Release/net10.0 files match all four runtimeDlls hashes and byte lengths in progress.json.",
+    "evidence": [
+      { "path": "../AweMultitool/TestOutput/native-normal-adoption-20261005/build18.log", "sha256": "fcf113e9a0987c17145149987631fb6f6e9d7ddf2c34d101227a97202c06917c" },
+      { "path": "../AweMultitool/TestOutput/native-export-integration-20261005/retail-native-0fae107f/progress.json", "sha256": "845ff517444d1858f13a4842816394c934e934b1de2b288d8013ef3ca5d83a2b" },
+      { "path": "../AweMultitool/TestOutput/native-export-integration-20261005/retail-native-0fae107f/process.json", "sha256": "d1cd67a09afd57391a2a1b5f7f02cdcfe0d1451af0f22bbaf18f0cc702e05ecf" }
+    ],
+    "remaining": "Animation, static and Windows validation were not rerun after retail refusal. Candidate is not adopted; prior accepted consumer pin remains703e34e6."
+  },
+  "complexity": "docs/complexity/granny2-signed-local-defects.json",
+  "acceptance": "Shared focused checks and candidate AWE Full build passed; Reporter retail export refused the represented initial key at vertex199 without publication. Accepted consumer pin remains703e34e6. No full-clip completion, saved readback, release acceptance or performance improvement claimed."
+}

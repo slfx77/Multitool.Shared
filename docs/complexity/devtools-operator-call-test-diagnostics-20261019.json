@@ -1,0 +1,2065 @@
+{
+  "schema": "scoped-callable-review-delta-v1",
+  "recordedUtc": "2026-10-20T04:09:25.249467+00:00",
+  "scope": "Only test source CA1861 array reuse; existing runtime/oldM6/qualified receipts unchanged. Range relocations explicitly guarded by exact inverse restoration of177f.",
+  "status": {
+    "source": "APPLIED_SOURCE_ONLY_TEST_SUCCESSOR",
+    "build": "not run for20a",
+    "tests": "not run for20a",
+    "analyzerClearance": "CA1861 clearance unverified until actual successor build",
+    "existingAnalyzerDebt": "Retained; no zero-warning claim"
+  },
+  "source": {
+    "path": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+    "rawSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+    "rawByteLength": 30158,
+    "lfNormalizedSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+    "previousRawSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897"
+  },
+  "baselineM6": {
+    "path": "docs/complexity/devtools-operator-calls-20261019.json",
+    "rawSha256": "c28a1db9f5e46ede6ee9dce6a50b7e98f59c7c10a33a74bc5e25778955c3492c",
+    "state": "immutable historical receipt"
+  },
+  "normalization": "UTF-8 LF-normalized complete inclusive source lines, retaining terminating LF when present; raw file hashes use exact disk bytes.",
+  "behaviorPreservation": {
+    "exactInverseRestoresPriorRawSha256": true,
+    "expectedMetadataNames": [
+      "op_UnaryPlus",
+      "op_Addition",
+      "op_Explicit"
+    ],
+    "ordering": "Existing Select/Order/StringComparer.Ordinal/assertions unchanged",
+    "testMethods": 15,
+    "literalCases": 35,
+    "broaderHistoricalCohortMethods": 28,
+    "broaderHistoricalCohortCases": 56,
+    "suppressionsAdded": 0,
+    "newTests": 0,
+    "newAssertions": 0
+  },
+  "newDeclaration": {
+    "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+    "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+    "declaration": "OperatorCallTests.SameLineOperatorMetadataNames",
+    "kind": "private static readonly field; no public API",
+    "declarationRange": {
+      "lineStart": 13,
+      "lineEnd": 14,
+      "rangeSha256": "137e2c59ab36b114bd20bb527d552533c61bc149985655636f8edfe27068a382",
+      "normalizedByteLength": 125
+    },
+    "initializerRange": {
+      "lineStart": 14,
+      "lineEnd": 14,
+      "rangeSha256": "e86b2b0d4c760c22d7055477e8b22f4019841116fed2d8def79497e2931d0819",
+      "normalizedByteLength": 56
+    },
+    "time": "O(3) one-time reference-array initialization per runtime type initialization",
+    "auxiliarySpace": "One fixed three-element string reference array; literal string interning/runtime initialization cost external",
+    "assumptions": "Array remains private; only enumerated by the existing LINQ projection, never mutated or exposed. No input-size-dependent allocation or hidden cache framework."
+  },
+  "namedCallableRanges": [
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "ResolvedOperatorsUseTheirActualDeclaredTargets",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "a2812f2d1c54cf8caa62c43d4253abbc1609029585f6cec25889bc3ec1a941ff",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 61,
+        "lineEnd": 71,
+        "rangeSha256": "a2812f2d1c54cf8caa62c43d4253abbc1609029585f6cec25889bc3ec1a941ff",
+        "normalizedByteLength": 640
+      },
+      "bodyRange": {
+        "lineStart": 62,
+        "lineEnd": 71,
+        "rangeSha256": "31d9f4537c6d70904e1379cc8df7889751a25784a9fda89bd7ae2d4c69e24596",
+        "normalizedByteLength": 531
+      },
+      "testMetadataRange": {
+        "lineStart": 44,
+        "lineEnd": 60,
+        "rangeSha256": "7de3ef0b3fa59e07c204c4a189be115a2f89ae254b59d4a53577e51c3b0279f0",
+        "normalizedByteLength": 736
+      },
+      "literalCases": 16
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "LiftedOperatorsRetainTheirUnderlyingMethod",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "57bfe9bc84171aacf98a55d2afecf0a3904bcb8d1cc3125bc2029559fc4829ea",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 79,
+        "lineEnd": 89,
+        "rangeSha256": "57bfe9bc84171aacf98a55d2afecf0a3904bcb8d1cc3125bc2029559fc4829ea",
+        "normalizedByteLength": 702
+      },
+      "bodyRange": {
+        "lineStart": 80,
+        "lineEnd": 89,
+        "rangeSha256": "f7a40d11fbc56c874198c0cddf7ce8f57c8fbdeafe145034906de9e840e35a90",
+        "normalizedByteLength": 616
+      },
+      "testMetadataRange": {
+        "lineStart": 76,
+        "lineEnd": 78,
+        "rangeSha256": "a3687dfaba7b9b6e8b07d8b30973503ecb2b39a89647fce29eb022b72ea6f9e5",
+        "normalizedByteLength": 60
+      },
+      "literalCases": 2
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "ImplicitConversionsInAssignmentsArgumentsAndReturnsAreRetained",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "0e3b2ee47d58777243a04090b3cbba2e487069c948a8ef278c6510ab686da790",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 94,
+        "lineEnd": 116,
+        "rangeSha256": "0e3b2ee47d58777243a04090b3cbba2e487069c948a8ef278c6510ab686da790",
+        "normalizedByteLength": 1116
+      },
+      "bodyRange": {
+        "lineStart": 95,
+        "lineEnd": 116,
+        "rangeSha256": "e1832986d680e01798eb39c53847ed0e69f381ca91bcf5d56031acd7db9ac2fe",
+        "normalizedByteLength": 1029
+      },
+      "testMetadataRange": {
+        "lineStart": 93,
+        "lineEnd": 93,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      },
+      "literalCases": 1
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "CompoundAssignmentIncludesInputAndOutputConversions",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "928406e9ea200826c3296ecc83ad2de502871a004a270ded938a2f6b25c571e8",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 121,
+        "lineEnd": 148,
+        "rangeSha256": "928406e9ea200826c3296ecc83ad2de502871a004a270ded938a2f6b25c571e8",
+        "normalizedByteLength": 1400
+      },
+      "bodyRange": {
+        "lineStart": 122,
+        "lineEnd": 148,
+        "rangeSha256": "f6ff37b07ecaf3820aec91f22d52658db8657dddad9c9e31503a4ecf766d2244",
+        "normalizedByteLength": 1324
+      },
+      "testMetadataRange": {
+        "lineStart": 120,
+        "lineEnd": 120,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      },
+      "literalCases": 1
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "ConditionalOperatorsExposeTheirPublicModelLimit",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "201df2b40dc91a315fa843950fdd6ca9d230f00e0dd1f2be71c97e4268bf5661",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 158,
+        "lineEnd": 171,
+        "rangeSha256": "201df2b40dc91a315fa843950fdd6ca9d230f00e0dd1f2be71c97e4268bf5661",
+        "normalizedByteLength": 1040
+      },
+      "bodyRange": {
+        "lineStart": 159,
+        "lineEnd": 171,
+        "rangeSha256": "aff5bea77ee0c5c234c881b09858bff0fceba56243e1fa58d2fbe232961af3ae",
+        "normalizedByteLength": 917
+      },
+      "testMetadataRange": {
+        "lineStart": 155,
+        "lineEnd": 157,
+        "rangeSha256": "01ec3d9ab8d2c4f64bbe90b398d469eb418f09b9c1dc0d06be945880d2488c89",
+        "normalizedByteLength": 117
+      },
+      "literalCases": 2
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "DirectConditionRetainsItsExposedTruthMethod",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "182083fe3a365d1f88eaf867d57ed5af914fc808d0bab64669f35e9a0e1565f3",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 176,
+        "lineEnd": 185,
+        "rangeSha256": "182083fe3a365d1f88eaf867d57ed5af914fc808d0bab64669f35e9a0e1565f3",
+        "normalizedByteLength": 570
+      },
+      "bodyRange": {
+        "lineStart": 177,
+        "lineEnd": 185,
+        "rangeSha256": "2aef1d0ab5d8b67e2fe581c9e455f04d393f5caaeb2edce922e353d13834708c",
+        "normalizedByteLength": 502
+      },
+      "testMetadataRange": {
+        "lineStart": 175,
+        "lineEnd": 175,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      },
+      "literalCases": 1
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "DynamicAndUnresolvedOperatorsAreNotGuessed",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "bf3b9a96b86bb835a8982cd60e4ff51bdfeaf59d1c1124b229a7b67f170d2dbe",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 194,
+        "lineEnd": 203,
+        "rangeSha256": "bf3b9a96b86bb835a8982cd60e4ff51bdfeaf59d1c1124b229a7b67f170d2dbe",
+        "normalizedByteLength": 731
+      },
+      "bodyRange": {
+        "lineStart": 195,
+        "lineEnd": 203,
+        "rangeSha256": "a1a0a5c75d6f6c7b99c91dae67e575b4c6811a4b097e39f13782d5b2b97c63b8",
+        "normalizedByteLength": 646
+      },
+      "testMetadataRange": {
+        "lineStart": 190,
+        "lineEnd": 193,
+        "rangeSha256": "c707d934ae071ef703b55a2ceb1e282e974b1f024c367fcd478fd140efc00ffb",
+        "normalizedByteLength": 238
+      },
+      "literalCases": 3
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "BuiltinsAndNameofOperandsDoNotInventCalls",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "94f8973a2afb14d145ad890ccf1f315ac61f6a43b5d0532cbcc54323703690d7",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 208,
+        "lineEnd": 227,
+        "rangeSha256": "94f8973a2afb14d145ad890ccf1f315ac61f6a43b5d0532cbcc54323703690d7",
+        "normalizedByteLength": 730
+      },
+      "bodyRange": {
+        "lineStart": 209,
+        "lineEnd": 227,
+        "rangeSha256": "1a9bd28089355f5468dc6c244781a14eb25e081bcd11ec0251a7ec619ca02885",
+        "normalizedByteLength": 664
+      },
+      "testMetadataRange": {
+        "lineStart": 207,
+        "lineEnd": 207,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      },
+      "literalCases": 1
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "InvalidNameofConversionDoesNotInventRuntimeCalls",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "bddfa664d5d3ea3949bf0d7bf744bcfaf1380e5b2befa12297a3a4c2449161aa",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 232,
+        "lineEnd": 238,
+        "rangeSha256": "bddfa664d5d3ea3949bf0d7bf744bcfaf1380e5b2befa12297a3a4c2449161aa",
+        "normalizedByteLength": 432
+      },
+      "bodyRange": {
+        "lineStart": 233,
+        "lineEnd": 238,
+        "rangeSha256": "5465557f3acd7ef36917b5c10463734132337cd3aece237b84a9148f814947b4",
+        "normalizedByteLength": 359
+      },
+      "testMetadataRange": {
+        "lineStart": 231,
+        "lineEnd": 231,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      },
+      "literalCases": 1
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "a6ca7182c0b492125ef4cf5a92971cdf232004f0816b8ced252850d432978a97",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 243,
+        "lineEnd": 268,
+        "rangeSha256": "a6ca7182c0b492125ef4cf5a92971cdf232004f0816b8ced252850d432978a97",
+        "normalizedByteLength": 1354
+      },
+      "bodyRange": {
+        "lineStart": 244,
+        "lineEnd": 268,
+        "rangeSha256": "cc930d062d1dba631996a02556da63f06271f0beafec62de859a429b78512b6c",
+        "normalizedByteLength": 1267
+      },
+      "testMetadataRange": {
+        "lineStart": 242,
+        "lineEnd": 242,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      },
+      "literalCases": 1
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "SameLineOperatorSitesRemainDistinct",
+      "relationship": "changed array source only",
+      "baselineCallableRangeSha256": "55cd121653c48d9e96166c2445b3ad78d71acc5ff395ae9ebdb7724234e3569e",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 276,
+        "lineEnd": 299,
+        "rangeSha256": "91677ae8725fda983aeda0e8a07c07f85338b0f9e7d38700d798f24a4e6cfeed",
+        "normalizedByteLength": 1444
+      },
+      "bodyRange": {
+        "lineStart": 277,
+        "lineEnd": 299,
+        "rangeSha256": "51a5f450b23ec43ce3e267d8310ab228e248a25d7e47112d185644f704fdf2ad",
+        "normalizedByteLength": 1371
+      },
+      "testMetadataRange": {
+        "lineStart": 273,
+        "lineEnd": 275,
+        "rangeSha256": "a3687dfaba7b9b6e8b07d8b30973503ecb2b39a89647fce29eb022b72ea6f9e5",
+        "normalizedByteLength": 60
+      },
+      "literalCases": 2
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "f0f356830b30772ff019ec1ca5a367e7cd59377564eb06e1f02dc445e9fb1aab",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 304,
+        "lineEnd": 331,
+        "rangeSha256": "f0f356830b30772ff019ec1ca5a367e7cd59377564eb06e1f02dc445e9fb1aab",
+        "normalizedByteLength": 1594
+      },
+      "bodyRange": {
+        "lineStart": 305,
+        "lineEnd": 331,
+        "rangeSha256": "b03a10e721e865a942028016969e2d22e816dfa199bf3f6070a38c940ac162ca",
+        "normalizedByteLength": 1515
+      },
+      "testMetadataRange": {
+        "lineStart": 303,
+        "lineEnd": 303,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      },
+      "literalCases": 1
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "PrimaryConstructorInitializersRetainTheirExistingOwner",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "5f8e0ac91933339b693b94ddbc57144a32378ea75be83c53e660fd33e90308e1",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 336,
+        "lineEnd": 352,
+        "rangeSha256": "5f8e0ac91933339b693b94ddbc57144a32378ea75be83c53e660fd33e90308e1",
+        "normalizedByteLength": 846
+      },
+      "bodyRange": {
+        "lineStart": 337,
+        "lineEnd": 352,
+        "rangeSha256": "d6b12359aa942c95f7624f16b4ba66d6c39da18bf3705cce02e957f6eeaca086",
+        "normalizedByteLength": 767
+      },
+      "testMetadataRange": {
+        "lineStart": 335,
+        "lineEnd": 335,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      },
+      "literalCases": 1
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "StaticAbstractOperatorsRetainDeclaredRuntimeDispatch",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "4b02ace04e17181b4c73e9d3924ae6712dc5f52514c1a415b8d11576ec9fd058",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 357,
+        "lineEnd": 383,
+        "rangeSha256": "4b02ace04e17181b4c73e9d3924ae6712dc5f52514c1a415b8d11576ec9fd058",
+        "normalizedByteLength": 1418
+      },
+      "bodyRange": {
+        "lineStart": 358,
+        "lineEnd": 383,
+        "rangeSha256": "fa5c2e7bed0c3bdb865b4f387949d8c68fec184b048afec5beaab43f3c6f21af",
+        "normalizedByteLength": 1341
+      },
+      "testMetadataRange": {
+        "lineStart": 356,
+        "lineEnd": 356,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      },
+      "literalCases": 1
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "SameNamedSourceAndExternalOperatorsKeepExactOwnership",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "e0c376d288f09ea15bb430b600d97dada51be92ee052d1699248736487bb4f23",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 388,
+        "lineEnd": 423,
+        "rangeSha256": "e0c376d288f09ea15bb430b600d97dada51be92ee052d1699248736487bb4f23",
+        "normalizedByteLength": 2174
+      },
+      "bodyRange": {
+        "lineStart": 389,
+        "lineEnd": 423,
+        "rangeSha256": "91d01df7e9a97269f892c132197faa24971c20aeab97fee03fe3c51c4b76b22f",
+        "normalizedByteLength": 2096
+      },
+      "testMetadataRange": {
+        "lineStart": 387,
+        "lineEnd": 387,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      },
+      "literalCases": 1
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "Fixture",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "7feb45ce84f0e8558a5e8257b0ed6cd86ddcb8bc0e1d4848b3dc34985a196605",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 429,
+        "lineEnd": 439,
+        "rangeSha256": "7feb45ce84f0e8558a5e8257b0ed6cd86ddcb8bc0e1d4848b3dc34985a196605",
+        "normalizedByteLength": 417
+      },
+      "bodyRange": {
+        "lineStart": 430,
+        "lineEnd": 439,
+        "rangeSha256": "da4e8b21487949eddc919b52feb0fc0dcb8d459b9d96f87a42408ea79c29db2f",
+        "normalizedByteLength": 326
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "Analyze",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "417240658759174b53e84824b42e30c39435674f3fd41c70b11c4362dfd3ae08",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 445,
+        "lineEnd": 455,
+        "rangeSha256": "417240658759174b53e84824b42e30c39435674f3fd41c70b11c4362dfd3ae08",
+        "normalizedByteLength": 694
+      },
+      "bodyRange": {
+        "lineStart": 446,
+        "lineEnd": 455,
+        "rangeSha256": "6a6b8ed78c3c4c639ede6eb2de2d01c0560d04e3eaeb0a910692bd12a905591e",
+        "normalizedByteLength": 577
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "ValidateSource",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "cb5e895798e81f0e9e09a53ecfff390e57e091407aaa965eeee0b5b850d94971",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 462,
+        "lineEnd": 484,
+        "rangeSha256": "cb5e895798e81f0e9e09a53ecfff390e57e091407aaa965eeee0b5b850d94971",
+        "normalizedByteLength": 1482
+      },
+      "bodyRange": {
+        "lineStart": 463,
+        "lineEnd": 484,
+        "rangeSha256": "4554ac4eca7e0a280f86f6180738f542fc094ddbea844de38223542598cb78d7",
+        "normalizedByteLength": 1411
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "Caller",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "e9bc158726e872862d0863f0377999d9d7c91d8d9bd0b68ed2d058442a2ca23c",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 488,
+        "lineEnd": 489,
+        "rangeSha256": "e9bc158726e872862d0863f0377999d9d7c91d8d9bd0b68ed2d058442a2ca23c",
+        "normalizedByteLength": 188
+      },
+      "bodyRange": {
+        "lineStart": 488,
+        "lineEnd": 489,
+        "rangeSha256": "e9bc158726e872862d0863f0377999d9d7c91d8d9bd0b68ed2d058442a2ca23c",
+        "normalizedByteLength": 188
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "Target",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "d1ee5cc43149222868b1eeaeb0abd9f0e51147259524eb619c8efa75789b0933",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 494,
+        "lineEnd": 495,
+        "rangeSha256": "d1ee5cc43149222868b1eeaeb0abd9f0e51147259524eb619c8efa75789b0933",
+        "normalizedByteLength": 232
+      },
+      "bodyRange": {
+        "lineStart": 494,
+        "lineEnd": 495,
+        "rangeSha256": "d1ee5cc43149222868b1eeaeb0abd9f0e51147259524eb619c8efa75789b0933",
+        "normalizedByteLength": 232
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "Project",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "9a9c5ac8baf40c0de7cd99bae300bce71456150f9bcd928266c4b4b4e6f29599",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 500,
+        "lineEnd": 506,
+        "rangeSha256": "9a9c5ac8baf40c0de7cd99bae300bce71456150f9bcd928266c4b4b4e6f29599",
+        "normalizedByteLength": 497
+      },
+      "bodyRange": {
+        "lineStart": 500,
+        "lineEnd": 506,
+        "rangeSha256": "9a9c5ac8baf40c0de7cd99bae300bce71456150f9bcd928266c4b4b4e6f29599",
+        "normalizedByteLength": 497
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "20a76a6d16bd0f398995e7ae50b71c6a2cc3b9c874fb3c6d4942f864a0140b87",
+      "callable": "Files",
+      "relationship": "body unchanged; relocated three source lines; baseline cost review retained",
+      "baselineCallableRangeSha256": "dd9182997d8d96e40f25959ae29381d050e0f1251d89d63fcf2a340e4ee7f790",
+      "costReview": "Historical c28 receipt same named callable; unchanged symbolic compiler/MSBuild/IO and predicate costs. Static metadata array now allocated once, no tolerance or assertion change.",
+      "status": "test-only successor source-reviewed; unbuilt; unexecuted; analyzer clearance unverified",
+      "callableRange": {
+        "lineStart": 510,
+        "lineEnd": 511,
+        "rangeSha256": "dd9182997d8d96e40f25959ae29381d050e0f1251d89d63fcf2a340e4ee7f790",
+        "normalizedByteLength": 248
+      },
+      "bodyRange": {
+        "lineStart": 510,
+        "lineEnd": 511,
+        "rangeSha256": "dd9182997d8d96e40f25959ae29381d050e0f1251d89d63fcf2a340e4ee7f790",
+        "normalizedByteLength": 248
+      }
+    }
+  ],
+  "lambdaCoverage": {
+    "count": 60,
+    "sites": [
+      {
+        "owner": "ResolvedOperatorsUseTheirActualDeclaredTargets",
+        "arrowLine": 68,
+        "arrowColumnOneBased": 51,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 68,
+          "lineEnd": 68,
+          "rangeSha256": "9cb5f25948b24344a7659fd8664919a7a56f42fd6c97d0caafc0b69dd0b5f39e",
+          "normalizedByteLength": 106
+        },
+        "ownerCallableRangeSha256": "a2812f2d1c54cf8caa62c43d4253abbc1609029585f6cec25889bc3ec1a941ff",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "LiftedOperatorsRetainTheirUnderlyingMethod",
+        "arrowLine": 86,
+        "arrowColumnOneBased": 51,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 86,
+          "lineEnd": 86,
+          "rangeSha256": "8128e5e259707c089035ee060a726f7bc228cae36184740b8a0c47ca3f9016ca",
+          "normalizedByteLength": 117
+        },
+        "ownerCallableRangeSha256": "57bfe9bc84171aacf98a55d2afecf0a3904bcb8d1cc3125bc2029559fc4829ea",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "ImplicitConversionsInAssignmentsArgumentsAndReturnsAreRetained",
+        "arrowLine": 112,
+        "arrowColumnOneBased": 40,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 112,
+          "lineEnd": 112,
+          "rangeSha256": "93fb1c89ea7487e5015aec7b3f772eb65eebe601effdfd1ef258c227275a665e",
+          "normalizedByteLength": 119
+        },
+        "ownerCallableRangeSha256": "0e3b2ee47d58777243a04090b3cbba2e487069c948a8ef278c6510ab686da790",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "ImplicitConversionsInAssignmentsArgumentsAndReturnsAreRetained",
+        "arrowLine": 113,
+        "arrowColumnOneBased": 42,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 113,
+          "lineEnd": 113,
+          "rangeSha256": "af21c7ab3bb6f5dae97f2cb240aa4dc5f1a28bb40a23079a9efe0fb22f4688b2",
+          "normalizedByteLength": 95
+        },
+        "ownerCallableRangeSha256": "0e3b2ee47d58777243a04090b3cbba2e487069c948a8ef278c6510ab686da790",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "ImplicitConversionsInAssignmentsArgumentsAndReturnsAreRetained",
+        "arrowLine": 115,
+        "arrowColumnOneBased": 48,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 115,
+          "lineEnd": 115,
+          "rangeSha256": "edc679bba0c953bfda088f51d6e7d60a92f503b1f014a3e630f13110f139fb6a",
+          "normalizedByteLength": 115
+        },
+        "ownerCallableRangeSha256": "0e3b2ee47d58777243a04090b3cbba2e487069c948a8ef278c6510ab686da790",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "arrowLine": 142,
+        "arrowColumnOneBased": 47,
+        "parameter": "method",
+        "siteLineRange": {
+          "lineStart": 142,
+          "lineEnd": 142,
+          "rangeSha256": "56f86afba7ba9b9fc475ce160326aa87daf28bbc8739ef6cfe124f84f4921191",
+          "normalizedByteLength": 129
+        },
+        "ownerCallableRangeSha256": "928406e9ea200826c3296ecc83ad2de502871a004a270ded938a2f6b25c571e8",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "arrowLine": 143,
+        "arrowColumnOneBased": 21,
+        "parameter": "method",
+        "siteLineRange": {
+          "lineStart": 143,
+          "lineEnd": 143,
+          "rangeSha256": "5e467047a465d92b732285e8a2a8813094fc299118c826a3ab2f4fb9a8fbe733",
+          "normalizedByteLength": 82
+        },
+        "ownerCallableRangeSha256": "928406e9ea200826c3296ecc83ad2de502871a004a270ded938a2f6b25c571e8",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "arrowLine": 145,
+        "arrowColumnOneBased": 43,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 145,
+          "lineEnd": 145,
+          "rangeSha256": "c419ccd875ef994291875034f3a591a2aca8b389ac49f6c1aceef6dc8eb32bf4",
+          "normalizedByteLength": 108
+        },
+        "ownerCallableRangeSha256": "928406e9ea200826c3296ecc83ad2de502871a004a270ded938a2f6b25c571e8",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "arrowLine": 146,
+        "arrowColumnOneBased": 44,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 146,
+          "lineEnd": 146,
+          "rangeSha256": "c905f93af245adba2f84ad70291cc8d71e4ac7d9d08fa8a1bea67719c40e0b88",
+          "normalizedByteLength": 92
+        },
+        "ownerCallableRangeSha256": "928406e9ea200826c3296ecc83ad2de502871a004a270ded938a2f6b25c571e8",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "arrowLine": 147,
+        "arrowColumnOneBased": 27,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 147,
+          "lineEnd": 147,
+          "rangeSha256": "c0a8c6d86d0cd3006e682ebc937e7c095f148ed8c70199d045f249301c8c1a45",
+          "normalizedByteLength": 78
+        },
+        "ownerCallableRangeSha256": "928406e9ea200826c3296ecc83ad2de502871a004a270ded938a2f6b25c571e8",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "ConditionalOperatorsExposeTheirPublicModelLimit",
+        "arrowLine": 164,
+        "arrowColumnOneBased": 42,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 164,
+          "lineEnd": 164,
+          "rangeSha256": "8961892f2d1445a8835134fed4c170dfa021c00639ccdb7a3cde52e28940d55f",
+          "normalizedByteLength": 121
+        },
+        "ownerCallableRangeSha256": "201df2b40dc91a315fa843950fdd6ca9d230f00e0dd1f2be71c97e4268bf5661",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "ConditionalOperatorsExposeTheirPublicModelLimit",
+        "arrowLine": 167,
+        "arrowColumnOneBased": 13,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 167,
+          "lineEnd": 167,
+          "rangeSha256": "98069158d5d6d5f63b590ab8426b6831d9a8aa01d4ee2cdfcf9d025b83882ef4",
+          "normalizedByteLength": 103
+        },
+        "ownerCallableRangeSha256": "201df2b40dc91a315fa843950fdd6ca9d230f00e0dd1f2be71c97e4268bf5661",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "ConditionalOperatorsExposeTheirPublicModelLimit",
+        "arrowLine": 169,
+        "arrowColumnOneBased": 48,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 169,
+          "lineEnd": 169,
+          "rangeSha256": "849b08530db8c00179f0a3a5340b6da342af70faa37e148f27d84046694ffa9d",
+          "normalizedByteLength": 78
+        },
+        "ownerCallableRangeSha256": "201df2b40dc91a315fa843950fdd6ca9d230f00e0dd1f2be71c97e4268bf5661",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "DirectConditionRetainsItsExposedTruthMethod",
+        "arrowLine": 182,
+        "arrowColumnOneBased": 51,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 182,
+          "lineEnd": 182,
+          "rangeSha256": "8128e5e259707c089035ee060a726f7bc228cae36184740b8a0c47ca3f9016ca",
+          "normalizedByteLength": 117
+        },
+        "ownerCallableRangeSha256": "182083fe3a365d1f88eaf867d57ed5af914fc808d0bab64669f35e9a0e1565f3",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "DynamicAndUnresolvedOperatorsAreNotGuessed",
+        "arrowLine": 199,
+        "arrowColumnOneBased": 42,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 199,
+          "lineEnd": 199,
+          "rangeSha256": "af21c7ab3bb6f5dae97f2cb240aa4dc5f1a28bb40a23079a9efe0fb22f4688b2",
+          "normalizedByteLength": 95
+        },
+        "ownerCallableRangeSha256": "bf3b9a96b86bb835a8982cd60e4ff51bdfeaf59d1c1124b229a7b67f170d2dbe",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "DynamicAndUnresolvedOperatorsAreNotGuessed",
+        "arrowLine": 201,
+        "arrowColumnOneBased": 48,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 201,
+          "lineEnd": 201,
+          "rangeSha256": "be7f95d34e1fb6dc65fa96ce3062bdb276ad475daa8a63a1eaf544fedd8519f1",
+          "normalizedByteLength": 101
+        },
+        "ownerCallableRangeSha256": "bf3b9a96b86bb835a8982cd60e4ff51bdfeaf59d1c1124b229a7b67f170d2dbe",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "BuiltinsAndNameofOperandsDoNotInventCalls",
+        "arrowLine": 226,
+        "arrowColumnOneBased": 48,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 226,
+          "lineEnd": 226,
+          "rangeSha256": "5635d04e1155cbb5640d96ada25154ccd1bfc2d0e97d1ece94b1bd4c6824032e",
+          "normalizedByteLength": 114
+        },
+        "ownerCallableRangeSha256": "94f8973a2afb14d145ad890ccf1f315ac61f6a43b5d0532cbcc54323703690d7",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "InvalidNameofConversionDoesNotInventRuntimeCalls",
+        "arrowLine": 237,
+        "arrowColumnOneBased": 48,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 237,
+          "lineEnd": 237,
+          "rangeSha256": "5635d04e1155cbb5640d96ada25154ccd1bfc2d0e97d1ece94b1bd4c6824032e",
+          "normalizedByteLength": 114
+        },
+        "ownerCallableRangeSha256": "bddfa664d5d3ea3949bf0d7bf744bcfaf1380e5b2befa12297a3a4c2449161aa",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+        "arrowLine": 261,
+        "arrowColumnOneBased": 54,
+        "parameter": "method",
+        "siteLineRange": {
+          "lineStart": 261,
+          "lineEnd": 261,
+          "rangeSha256": "72c1b3b2c31cf881f642248c7c482ded5c623056028e0ad94b358c4534ff9e8f",
+          "normalizedByteLength": 105
+        },
+        "ownerCallableRangeSha256": "a6ca7182c0b492125ef4cf5a92971cdf232004f0816b8ced252850d432978a97",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+        "arrowLine": 264,
+        "arrowColumnOneBased": 40,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 264,
+          "lineEnd": 264,
+          "rangeSha256": "0180e8ecbea520200eaf125be6c0d06debe9b297719ccf8b5d9d45b1f1638d23",
+          "normalizedByteLength": 124
+        },
+        "ownerCallableRangeSha256": "a6ca7182c0b492125ef4cf5a92971cdf232004f0816b8ced252850d432978a97",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+        "arrowLine": 265,
+        "arrowColumnOneBased": 48,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 265,
+          "lineEnd": 265,
+          "rangeSha256": "952d8893a9debedfbdef9f41a821013b004b542c977fffa062775da6ea73fc06",
+          "normalizedByteLength": 109
+        },
+        "ownerCallableRangeSha256": "a6ca7182c0b492125ef4cf5a92971cdf232004f0816b8ced252850d432978a97",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+        "arrowLine": 266,
+        "arrowColumnOneBased": 40,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 266,
+          "lineEnd": 266,
+          "rangeSha256": "240cd8306fa057c375fdf88ca1ea1a5c83515aa4b2c37f9305bd6ecb2a724eb8",
+          "normalizedByteLength": 123
+        },
+        "ownerCallableRangeSha256": "a6ca7182c0b492125ef4cf5a92971cdf232004f0816b8ced252850d432978a97",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+        "arrowLine": 267,
+        "arrowColumnOneBased": 48,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 267,
+          "lineEnd": 267,
+          "rangeSha256": "41207dc388d2070fae1a00ae644db856cb2851c3784cf5facd155cfbeb0b2051",
+          "normalizedByteLength": 108
+        },
+        "ownerCallableRangeSha256": "a6ca7182c0b492125ef4cf5a92971cdf232004f0816b8ced252850d432978a97",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "arrowLine": 283,
+        "arrowColumnOneBased": 43,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 283,
+          "lineEnd": 283,
+          "rangeSha256": "89e1361f5c76f8e94c489c5f4665c60f0b8f891fde829c2ec28123797fd9540c",
+          "normalizedByteLength": 119
+        },
+        "ownerCallableRangeSha256": "91677ae8725fda983aeda0e8a07c07f85338b0f9e7d38700d798f24a4e6cfeed",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "arrowLine": 287,
+        "arrowColumnOneBased": 25,
+        "parameter": "name",
+        "siteLineRange": {
+          "lineStart": 287,
+          "lineEnd": 287,
+          "rangeSha256": "2a6d6c23b933e27a2bd54d6bdf92d5ee44fa57fd32b62cabc2797f52a6f28a24",
+          "normalizedByteLength": 101
+        },
+        "ownerCallableRangeSha256": "91677ae8725fda983aeda0e8a07c07f85338b0f9e7d38700d798f24a4e6cfeed",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "arrowLine": 288,
+        "arrowColumnOneBased": 49,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 288,
+          "lineEnd": 288,
+          "rangeSha256": "a0935e1e52ec88ad9b780f071e7c7915e2b2d2562c2c5968fc80b9fbf6589608",
+          "normalizedByteLength": 97
+        },
+        "ownerCallableRangeSha256": "91677ae8725fda983aeda0e8a07c07f85338b0f9e7d38700d798f24a4e6cfeed",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "arrowLine": 289,
+        "arrowColumnOneBased": 31,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 289,
+          "lineEnd": 289,
+          "rangeSha256": "aa35b7c2743bfd5c20b864cedcfd1f2debdf7ddb8db0747c37ae17d9a647afd7",
+          "normalizedByteLength": 82
+        },
+        "ownerCallableRangeSha256": "91677ae8725fda983aeda0e8a07c07f85338b0f9e7d38700d798f24a4e6cfeed",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "arrowLine": 294,
+        "arrowColumnOneBased": 42,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 294,
+          "lineEnd": 294,
+          "rangeSha256": "b71934068476ab5c0189338af534d0734e42150815de2d44010b3e52862c6c0e",
+          "normalizedByteLength": 101
+        },
+        "ownerCallableRangeSha256": "91677ae8725fda983aeda0e8a07c07f85338b0f9e7d38700d798f24a4e6cfeed",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "arrowLine": 295,
+        "arrowColumnOneBased": 31,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 295,
+          "lineEnd": 295,
+          "rangeSha256": "13269354a56bc9a699888404ed185749f46de483bb33f1ca0d2448abcce38f68",
+          "normalizedByteLength": 84
+        },
+        "ownerCallableRangeSha256": "91677ae8725fda983aeda0e8a07c07f85338b0f9e7d38700d798f24a4e6cfeed",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "arrowLine": 296,
+        "arrowColumnOneBased": 36,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 296,
+          "lineEnd": 296,
+          "rangeSha256": "1b7941106d797e3025d8f4ffec67ce41334c240f52b9c1017e2ce59a0b0ec582",
+          "normalizedByteLength": 113
+        },
+        "ownerCallableRangeSha256": "91677ae8725fda983aeda0e8a07c07f85338b0f9e7d38700d798f24a4e6cfeed",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "arrowLine": 296,
+        "arrowColumnOneBased": 67,
+        "parameter": "node",
+        "siteLineRange": {
+          "lineStart": 296,
+          "lineEnd": 296,
+          "rangeSha256": "1b7941106d797e3025d8f4ffec67ce41334c240f52b9c1017e2ce59a0b0ec582",
+          "normalizedByteLength": 113
+        },
+        "ownerCallableRangeSha256": "91677ae8725fda983aeda0e8a07c07f85338b0f9e7d38700d798f24a4e6cfeed",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "arrowLine": 297,
+        "arrowColumnOneBased": 36,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 297,
+          "lineEnd": 297,
+          "rangeSha256": "69cdcfcb88866368f6fd4e888ffd8dde7b926eae5987a5d73d9a917d1e59cefd",
+          "normalizedByteLength": 113
+        },
+        "ownerCallableRangeSha256": "91677ae8725fda983aeda0e8a07c07f85338b0f9e7d38700d798f24a4e6cfeed",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "arrowLine": 297,
+        "arrowColumnOneBased": 67,
+        "parameter": "node",
+        "siteLineRange": {
+          "lineStart": 297,
+          "lineEnd": 297,
+          "rangeSha256": "69cdcfcb88866368f6fd4e888ffd8dde7b926eae5987a5d73d9a917d1e59cefd",
+          "normalizedByteLength": 113
+        },
+        "ownerCallableRangeSha256": "91677ae8725fda983aeda0e8a07c07f85338b0f9e7d38700d798f24a4e6cfeed",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "arrowLine": 321,
+        "arrowColumnOneBased": 54,
+        "parameter": "method",
+        "siteLineRange": {
+          "lineStart": 321,
+          "lineEnd": 321,
+          "rangeSha256": "46c78430f590055908e5e54018ade6ce3f024a54c16bec3ce5bc17bc863a3365",
+          "normalizedByteLength": 101
+        },
+        "ownerCallableRangeSha256": "f0f356830b30772ff019ec1ca5a367e7cd59377564eb06e1f02dc445e9fb1aab",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "arrowLine": 322,
+        "arrowColumnOneBased": 54,
+        "parameter": "method",
+        "siteLineRange": {
+          "lineStart": 322,
+          "lineEnd": 322,
+          "rangeSha256": "72c1b3b2c31cf881f642248c7c482ded5c623056028e0ad94b358c4534ff9e8f",
+          "normalizedByteLength": 105
+        },
+        "ownerCallableRangeSha256": "f0f356830b30772ff019ec1ca5a367e7cd59377564eb06e1f02dc445e9fb1aab",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "arrowLine": 326,
+        "arrowColumnOneBased": 40,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 326,
+          "lineEnd": 326,
+          "rangeSha256": "9dad108aab2db1036d83166e160f2b9b6899d6878f3e0d8b0da11b53f9731771",
+          "normalizedByteLength": 117
+        },
+        "ownerCallableRangeSha256": "f0f356830b30772ff019ec1ca5a367e7cd59377564eb06e1f02dc445e9fb1aab",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "arrowLine": 328,
+        "arrowColumnOneBased": 13,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 328,
+          "lineEnd": 328,
+          "rangeSha256": "e4c21ccfc5cef177abbcefef66227c40685db094122985f21cea1cbfb5d5d0b0",
+          "normalizedByteLength": 104
+        },
+        "ownerCallableRangeSha256": "f0f356830b30772ff019ec1ca5a367e7cd59377564eb06e1f02dc445e9fb1aab",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "arrowLine": 329,
+        "arrowColumnOneBased": 40,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 329,
+          "lineEnd": 329,
+          "rangeSha256": "240cd8306fa057c375fdf88ca1ea1a5c83515aa4b2c37f9305bd6ecb2a724eb8",
+          "normalizedByteLength": 123
+        },
+        "ownerCallableRangeSha256": "f0f356830b30772ff019ec1ca5a367e7cd59377564eb06e1f02dc445e9fb1aab",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "arrowLine": 330,
+        "arrowColumnOneBased": 48,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 330,
+          "lineEnd": 330,
+          "rangeSha256": "d0ed2e4886d7404de175eb015b3ee080c48ec28ac0a438f20a1b6a27259a4c77",
+          "normalizedByteLength": 102
+        },
+        "ownerCallableRangeSha256": "f0f356830b30772ff019ec1ca5a367e7cd59377564eb06e1f02dc445e9fb1aab",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "PrimaryConstructorInitializersRetainTheirExistingOwner",
+        "arrowLine": 348,
+        "arrowColumnOneBased": 60,
+        "parameter": "method",
+        "siteLineRange": {
+          "lineStart": 348,
+          "lineEnd": 348,
+          "rangeSha256": "3a22d122644356b82640ebdfa36b90a43bf74c11339fd817f968a4289fdbd5eb",
+          "normalizedByteLength": 105
+        },
+        "ownerCallableRangeSha256": "5f8e0ac91933339b693b94ddbc57144a32378ea75be83c53e660fd33e90308e1",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "PrimaryConstructorInitializersRetainTheirExistingOwner",
+        "arrowLine": 350,
+        "arrowColumnOneBased": 40,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 350,
+          "lineEnd": 350,
+          "rangeSha256": "ddf3b09c74820e1943f398a39879477f56848f0c30d201b52aa2f63c7292deb0",
+          "normalizedByteLength": 121
+        },
+        "ownerCallableRangeSha256": "5f8e0ac91933339b693b94ddbc57144a32378ea75be83c53e660fd33e90308e1",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "PrimaryConstructorInitializersRetainTheirExistingOwner",
+        "arrowLine": 351,
+        "arrowColumnOneBased": 48,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 351,
+          "lineEnd": 351,
+          "rangeSha256": "68da372c29ab0e6edfee51ff5e2ada40fcf1537a6d6fab018470a7df114cdf13",
+          "normalizedByteLength": 112
+        },
+        "ownerCallableRangeSha256": "5f8e0ac91933339b693b94ddbc57144a32378ea75be83c53e660fd33e90308e1",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "StaticAbstractOperatorsRetainDeclaredRuntimeDispatch",
+        "arrowLine": 376,
+        "arrowColumnOneBased": 13,
+        "parameter": "method",
+        "siteLineRange": {
+          "lineStart": 376,
+          "lineEnd": 376,
+          "rangeSha256": "3a7b292540463db666e2b2193cb4a2002062123c3fa632969564fd6e5d0b9654",
+          "normalizedByteLength": 119
+        },
+        "ownerCallableRangeSha256": "4b02ace04e17181b4c73e9d3924ae6712dc5f52514c1a415b8d11576ec9fd058",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "StaticAbstractOperatorsRetainDeclaredRuntimeDispatch",
+        "arrowLine": 378,
+        "arrowColumnOneBased": 13,
+        "parameter": "method",
+        "siteLineRange": {
+          "lineStart": 378,
+          "lineEnd": 378,
+          "rangeSha256": "4cf418105b0f598b5a2885ef4c913d6618d66a0b750fd63f0525091fb842ece1",
+          "normalizedByteLength": 120
+        },
+        "ownerCallableRangeSha256": "4b02ace04e17181b4c73e9d3924ae6712dc5f52514c1a415b8d11576ec9fd058",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "StaticAbstractOperatorsRetainDeclaredRuntimeDispatch",
+        "arrowLine": 379,
+        "arrowColumnOneBased": 51,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 379,
+          "lineEnd": 379,
+          "rangeSha256": "8128e5e259707c089035ee060a726f7bc228cae36184740b8a0c47ca3f9016ca",
+          "normalizedByteLength": 117
+        },
+        "ownerCallableRangeSha256": "4b02ace04e17181b4c73e9d3924ae6712dc5f52514c1a415b8d11576ec9fd058",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "StaticAbstractOperatorsRetainDeclaredRuntimeDispatch",
+        "arrowLine": 382,
+        "arrowColumnOneBased": 48,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 382,
+          "lineEnd": 382,
+          "rangeSha256": "456c1e1efeb82c0dac3f72a1039382b514846aaad7a62b7d422f09356f172133",
+          "normalizedByteLength": 117
+        },
+        "ownerCallableRangeSha256": "4b02ace04e17181b4c73e9d3924ae6712dc5f52514c1a415b8d11576ec9fd058",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "SameNamedSourceAndExternalOperatorsKeepExactOwnership",
+        "arrowLine": 414,
+        "arrowColumnOneBased": 43,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 414,
+          "lineEnd": 414,
+          "rangeSha256": "89e1361f5c76f8e94c489c5f4665c60f0b8f891fde829c2ec28123797fd9540c",
+          "normalizedByteLength": 119
+        },
+        "ownerCallableRangeSha256": "e0c376d288f09ea15bb430b600d97dada51be92ee052d1699248736487bb4f23",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "SameNamedSourceAndExternalOperatorsKeepExactOwnership",
+        "arrowLine": 416,
+        "arrowColumnOneBased": 32,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 416,
+          "lineEnd": 416,
+          "rangeSha256": "eef5f6149ffcc6d271e502915cbb0534b4f2e297eed6c8210c9c9265c125fca4",
+          "normalizedByteLength": 152
+        },
+        "ownerCallableRangeSha256": "e0c376d288f09ea15bb430b600d97dada51be92ee052d1699248736487bb4f23",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "SameNamedSourceAndExternalOperatorsKeepExactOwnership",
+        "arrowLine": 418,
+        "arrowColumnOneBased": 32,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 418,
+          "lineEnd": 418,
+          "rangeSha256": "4cb4259483c2c7814b36fd010678cbec8b7623ec3af92bcf005fdd5bdbac6975",
+          "normalizedByteLength": 157
+        },
+        "ownerCallableRangeSha256": "e0c376d288f09ea15bb430b600d97dada51be92ee052d1699248736487bb4f23",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "SameNamedSourceAndExternalOperatorsKeepExactOwnership",
+        "arrowLine": 420,
+        "arrowColumnOneBased": 32,
+        "parameter": "edge",
+        "siteLineRange": {
+          "lineStart": 420,
+          "lineEnd": 420,
+          "rangeSha256": "1b177424ff7d43d110e6689c6c7f6854b24d9893b6374d0f2d1ed80b2cf84b81",
+          "normalizedByteLength": 97
+        },
+        "ownerCallableRangeSha256": "e0c376d288f09ea15bb430b600d97dada51be92ee052d1699248736487bb4f23",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "Analyze",
+        "arrowLine": 453,
+        "arrowColumnOneBased": 13,
+        "parameter": "path",
+        "siteLineRange": {
+          "lineStart": 453,
+          "lineEnd": 453,
+          "rangeSha256": "1bb2e425291743937ff6c4c6234244baec3fc085786dd3ddf4faf3b1f53cf39e",
+          "normalizedByteLength": 63
+        },
+        "ownerCallableRangeSha256": "417240658759174b53e84824b42e30c39435674f3fd41c70b11c4362dfd3ae08",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "ValidateSource",
+        "arrowLine": 466,
+        "arrowColumnOneBased": 21,
+        "parameter": "path",
+        "siteLineRange": {
+          "lineStart": 466,
+          "lineEnd": 466,
+          "rangeSha256": "263bd8e2d4e82dfb259a86d7b28692c94718800227deb44916f11352593e7dcd",
+          "normalizedByteLength": 79
+        },
+        "ownerCallableRangeSha256": "cb5e895798e81f0e9e09a53ecfff390e57e091407aaa965eeee0b5b850d94971",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "ValidateSource",
+        "arrowLine": 470,
+        "arrowColumnOneBased": 20,
+        "parameter": "path",
+        "siteLineRange": {
+          "lineStart": 470,
+          "lineEnd": 470,
+          "rangeSha256": "644e32619df40cae8d800c786f35ff195d8c90ec436b92758140141fa7abb1ed",
+          "normalizedByteLength": 67
+        },
+        "ownerCallableRangeSha256": "cb5e895798e81f0e9e09a53ecfff390e57e091407aaa965eeee0b5b850d94971",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "ValidateSource",
+        "arrowLine": 471,
+        "arrowColumnOneBased": 21,
+        "parameter": "path",
+        "siteLineRange": {
+          "lineStart": 471,
+          "lineEnd": 471,
+          "rangeSha256": "acfd2a3ac9f294f1c029ba9d3ff8188b521751521c8424e97927dd9723a07c01",
+          "normalizedByteLength": 79
+        },
+        "ownerCallableRangeSha256": "cb5e895798e81f0e9e09a53ecfff390e57e091407aaa965eeee0b5b850d94971",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "ValidateSource",
+        "arrowLine": 472,
+        "arrowColumnOneBased": 36,
+        "parameter": "tree",
+        "siteLineRange": {
+          "lineStart": 472,
+          "lineEnd": 472,
+          "rangeSha256": "e82fa2425e6a44fd6d2a4be08cafc7d71adc703a108e5a9620c6d8560730ad47",
+          "normalizedByteLength": 126
+        },
+        "ownerCallableRangeSha256": "cb5e895798e81f0e9e09a53ecfff390e57e091407aaa965eeee0b5b850d94971",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "ValidateSource",
+        "arrowLine": 475,
+        "arrowColumnOneBased": 62,
+        "parameter": "diagnostic",
+        "siteLineRange": {
+          "lineStart": 475,
+          "lineEnd": 475,
+          "rangeSha256": "24974fa03372828167fe7524d17f5985b9c49572a2115d634aef6cb960d51233",
+          "normalizedByteLength": 135
+        },
+        "ownerCallableRangeSha256": "cb5e895798e81f0e9e09a53ecfff390e57e091407aaa965eeee0b5b850d94971",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "ValidateSource",
+        "arrowLine": 482,
+        "arrowColumnOneBased": 77,
+        "parameter": "error",
+        "siteLineRange": {
+          "lineStart": 482,
+          "lineEnd": 482,
+          "rangeSha256": "b98a4b439d3df24a8b541138afc56ef3649fe2cf4d0552f89e210246b82d0741",
+          "normalizedByteLength": 106
+        },
+        "ownerCallableRangeSha256": "cb5e895798e81f0e9e09a53ecfff390e57e091407aaa965eeee0b5b850d94971",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "Caller",
+        "arrowLine": 489,
+        "arrowColumnOneBased": 9,
+        "parameter": "method",
+        "siteLineRange": {
+          "lineStart": 489,
+          "lineEnd": 489,
+          "rangeSha256": "76e71606f1c648edab77dcd687d9a41623ea8706a0cccbb2e1a940610699815e",
+          "normalizedByteLength": 86
+        },
+        "ownerCallableRangeSha256": "e9bc158726e872862d0863f0377999d9d7c91d8d9bd0b68ed2d058442a2ca23c",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "Target",
+        "arrowLine": 495,
+        "arrowColumnOneBased": 9,
+        "parameter": "method",
+        "siteLineRange": {
+          "lineStart": 495,
+          "lineEnd": 495,
+          "rangeSha256": "b0378230a8100dac9205727fb09b67e6eff49ddad4344f86cdea2d230c0d4f77",
+          "normalizedByteLength": 109
+        },
+        "ownerCallableRangeSha256": "d1ee5cc43149222868b1eeaeb0abd9f0e51147259524eb619c8efa75789b0933",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      },
+      {
+        "owner": "Files",
+        "arrowLine": 511,
+        "arrowColumnOneBased": 47,
+        "parameter": "path",
+        "siteLineRange": {
+          "lineStart": 511,
+          "lineEnd": 511,
+          "rangeSha256": "f2c0dcdb0f2ea749b85ac5e35a603d173db8df6a580b34faffb66f180599675e",
+          "normalizedByteLength": 133
+        },
+        "ownerCallableRangeSha256": "dd9182997d8d96e40f25959ae29381d050e0f1251d89d63fcf2a340e4ee7f790",
+        "coverage": "Unchanged lambda expression/body remains covered by relocated named owner hash; same baseline cost review. Locator line is not a complete lambda body."
+      }
+    ]
+  },
+  "quotedFixtureInputs": {
+    "declarationCount": 48,
+    "numberSourceConstantRange": {
+      "lineStart": 16,
+      "lineEnd": 38,
+      "rangeSha256": "56d90b952d930701f285f1efb7cd7826750476db9f74dc7121ef7c5cc83e2908",
+      "normalizedByteLength": 1382
+    },
+    "relocatedRanges": [
+      {
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number unary +",
+        "inputRange": {
+          "lineStart": 20,
+          "lineEnd": 20,
+          "rangeSha256": "4359652bab8ed48331a9e071139cd7124da816405e003410e7f064e59a3536f5",
+          "normalizedByteLength": 68
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number unary -",
+        "inputRange": {
+          "lineStart": 21,
+          "lineEnd": 21,
+          "rangeSha256": "fefc2b48ca049f2b9720615653c2da3443939e50441432d34e3929f29aa4a8d0",
+          "normalizedByteLength": 68
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number unary !",
+        "inputRange": {
+          "lineStart": 22,
+          "lineEnd": 22,
+          "rangeSha256": "35a08f2f2e85586199b1c3be82fc519cceeb78f5d60ebe1281511616819e7447",
+          "normalizedByteLength": 68
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number unary ~",
+        "inputRange": {
+          "lineStart": 23,
+          "lineEnd": 23,
+          "rangeSha256": "782343601ee8eb887950dee72cb0750d51b653c1a808da2ab27efd3018b4163c",
+          "normalizedByteLength": 68
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number binary +",
+        "inputRange": {
+          "lineStart": 24,
+          "lineEnd": 24,
+          "rangeSha256": "06f6d9bec9bb8b52c2edca10b5123f32b24ca6564612c4457cae0d1b068d6bda",
+          "normalizedByteLength": 80
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number left shift",
+        "inputRange": {
+          "lineStart": 25,
+          "lineEnd": 25,
+          "rangeSha256": "78a8ba9a688264da8075c0b91aee0aef0592b70be56d72622f9e66a070a72ac4",
+          "normalizedByteLength": 78
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number increment",
+        "inputRange": {
+          "lineStart": 26,
+          "lineEnd": 26,
+          "rangeSha256": "82583efd3ad8f8bf33dd43f616ae45c7c270214b2699ed445133ae9f0006c44f",
+          "normalizedByteLength": 69
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number decrement",
+        "inputRange": {
+          "lineStart": 27,
+          "lineEnd": 27,
+          "rangeSha256": "d623031b7ef59fc2b03d9ea9b9587d9c64f57a1909e84613e7f59c678dec2a6c",
+          "normalizedByteLength": 69
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number checked addition",
+        "inputRange": {
+          "lineStart": 28,
+          "lineEnd": 28,
+          "rangeSha256": "2abe203a946171b44b7b37806ee30551265342a0fe8140cd267fa5251ec99bb3",
+          "normalizedByteLength": 88
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number checked increment",
+        "inputRange": {
+          "lineStart": 29,
+          "lineEnd": 29,
+          "rangeSha256": "818cdcfdd341ed6002cff53f6d1f44677b800c5a824a8559fac5b240ab413741",
+          "normalizedByteLength": 77
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number implicit from int",
+        "inputRange": {
+          "lineStart": 30,
+          "lineEnd": 30,
+          "rangeSha256": "b999e8b766d25d80e3af2bd4480a2f034ee4053160c19e7bb1af7632cf63d3d3",
+          "normalizedByteLength": 74
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number explicit to int",
+        "inputRange": {
+          "lineStart": 31,
+          "lineEnd": 31,
+          "rangeSha256": "4f43d6b89200c8ca267ce8561b101ba989d96b7d4db846bc13276cf40fe46389",
+          "normalizedByteLength": 68
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number checked explicit to int",
+        "inputRange": {
+          "lineStart": 32,
+          "lineEnd": 32,
+          "rangeSha256": "e7767371d71fa78a0dabef7b75b5d017539166d6d7aa645747f85956cd715c40",
+          "normalizedByteLength": 76
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number true",
+        "inputRange": {
+          "lineStart": 33,
+          "lineEnd": 33,
+          "rangeSha256": "728920385efb3b2b2861f6a8421b6d9774bf4eb975400903910824f4c82109ac",
+          "normalizedByteLength": 68
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number false",
+        "inputRange": {
+          "lineStart": 34,
+          "lineEnd": 34,
+          "rangeSha256": "88027f50e21ae13d3bc7d37873949f381d25313453ddd1fafd7578b51451db64",
+          "normalizedByteLength": 70
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number bitwise &",
+        "inputRange": {
+          "lineStart": 35,
+          "lineEnd": 35,
+          "rangeSha256": "016154e06badc40048fae62f4391b9af84d652965dc75c69b9418e691c93ced0",
+          "normalizedByteLength": 80
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number bitwise |",
+        "inputRange": {
+          "lineStart": 36,
+          "lineEnd": 36,
+          "rangeSha256": "221f175a4ddc072913699176e87eb06f2cde33b0ce52a15c654138a46d4eb72c",
+          "normalizedByteLength": 80
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "ResolvedOperatorsUseTheirActualDeclaredTargets",
+        "fixtureDeclaration": "Consumer.Read expression template",
+        "inputRange": {
+          "lineStart": 63,
+          "lineEnd": 64,
+          "rangeSha256": "6b357e3ece5c0b57e66e47f1d4156239114bbd67d5a186f2bbf719b09f37d8bb",
+          "normalizedByteLength": 178
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "LiftedOperatorsRetainTheirUnderlyingMethod",
+        "fixtureDeclaration": "Consumer.Read nullable template",
+        "inputRange": {
+          "lineStart": 82,
+          "lineEnd": 83,
+          "rangeSha256": "1126a79c47b5c4342efa047a3a57f2ffbd38dc86f5f27f0ccfece2d1fc9cd1fc",
+          "normalizedByteLength": 181
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "ImplicitConversionsInAssignmentsArgumentsAndReturnsAreRetained",
+        "fixtureDeclaration": "Consumer.Read assignment/argument/return conversions",
+        "inputRange": {
+          "lineStart": 100,
+          "lineEnd": 105,
+          "rangeSha256": "5caae76f037a727b99f5e3284e3abbbf57dcaba966bb7efcd80985ec15be7ed1",
+          "normalizedByteLength": 207
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "ImplicitConversionsInAssignmentsArgumentsAndReturnsAreRetained",
+        "fixtureDeclaration": "Consumer.Accept identity",
+        "inputRange": {
+          "lineStart": 106,
+          "lineEnd": 106,
+          "rangeSha256": "e52259ff0019ab0f86c04cf68a741b8572f65213ab24649989594fd4b9488352",
+          "normalizedByteLength": 68
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "fixtureDeclaration": "Target implicit to Operand",
+        "inputRange": {
+          "lineStart": 127,
+          "lineEnd": 127,
+          "rangeSha256": "e22f40da21a6cc81aefd385411f72c9633278a25c02e9fe95c116fcf58776f74",
+          "normalizedByteLength": 82
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "fixtureDeclaration": "Target implicit from Result",
+        "inputRange": {
+          "lineStart": 128,
+          "lineEnd": 128,
+          "rangeSha256": "ec47af6e09ae1d417e3ccf2a976780ab3c0aaa3718774a29e55292d532d2cc8f",
+          "normalizedByteLength": 81
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "fixtureDeclaration": "Operand binary addition",
+        "inputRange": {
+          "lineStart": 132,
+          "lineEnd": 132,
+          "rangeSha256": "6775e0ba8c952f25ce80e3290fdfa6af5167ceee3109c380545e039368246543",
+          "normalizedByteLength": 89
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "fixtureDeclaration": "Consumer.Read compound assignment",
+        "inputRange": {
+          "lineStart": 137,
+          "lineEnd": 137,
+          "rangeSha256": "4a4b066e60c5046fe1a74966b1b4d56d83370b33862b71e090f857cdb780286c",
+          "normalizedByteLength": 102
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "ConditionalOperatorsExposeTheirPublicModelLimit",
+        "fixtureDeclaration": "Consumer.Read conditional template",
+        "inputRange": {
+          "lineStart": 160,
+          "lineEnd": 161,
+          "rangeSha256": "f82652b8e23ee89c5f97938635619975fd5837cc5153fbd1385ddcc2d776df10",
+          "normalizedByteLength": 177
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "DirectConditionRetainsItsExposedTruthMethod",
+        "fixtureDeclaration": "Consumer.Read direct truth condition",
+        "inputRange": {
+          "lineStart": 178,
+          "lineEnd": 179,
+          "rangeSha256": "ad5321be36fe111812dcd462646caa4c724a91ecd86aae9f623efce996ce04d0",
+          "normalizedByteLength": 181
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "DynamicAndUnresolvedOperatorsAreNotGuessed",
+        "fixtureDeclaration": "Consumer.Read dynamic binary input",
+        "inputRange": {
+          "lineStart": 191,
+          "lineEnd": 191,
+          "rangeSha256": "1a0ef0ba1bb507d312b740e107a32e8fc3db5500e560451efc5fe050d30e1a79",
+          "normalizedByteLength": 79
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "DynamicAndUnresolvedOperatorsAreNotGuessed",
+        "fixtureDeclaration": "Consumer.Read dynamic conversion input",
+        "inputRange": {
+          "lineStart": 192,
+          "lineEnd": 192,
+          "rangeSha256": "850a5a5b6cbeb3b92597749a2f206eeabc9fe5f2c77d6b197d5e701a335cbabf",
+          "normalizedByteLength": 68
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "DynamicAndUnresolvedOperatorsAreNotGuessed",
+        "fixtureDeclaration": "Consumer.Read erroneous Missing-type input",
+        "inputRange": {
+          "lineStart": 193,
+          "lineEnd": 193,
+          "rangeSha256": "36a5b5dab0f09263076590eafad6b0e462603edbc52a2681bf5f74679db9094a",
+          "normalizedByteLength": 78
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "BuiltinsAndNameofOperandsDoNotInventCalls",
+        "fixtureDeclaration": "Consumer.Read builtins/nameof",
+        "inputRange": {
+          "lineStart": 214,
+          "lineEnd": 222,
+          "rangeSha256": "6399546c6ece81f00558ae689ec1f6c7b7d06184048cec4a2c2576e629a83cec",
+          "normalizedByteLength": 332
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "InvalidNameofConversionDoesNotInventRuntimeCalls",
+        "fixtureDeclaration": "Consumer.Read invalid nameof",
+        "inputRange": {
+          "lineStart": 234,
+          "lineEnd": 235,
+          "rangeSha256": "8fdc4bc4983744fa70c069c58807fb5d7a6fc1cfe7dba4abdb27239ac0728e75",
+          "normalizedByteLength": 159
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+        "fixtureDeclaration": "Consumer.Read outer scaffold including anonymous/local declarations",
+        "inputRange": {
+          "lineStart": 250,
+          "lineEnd": 256,
+          "rangeSha256": "370b183ee3da5d3b554fe355eaaeb8a19e2b63000a90acb5cd90ee9fa1153d2b",
+          "normalizedByteLength": 282
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+        "fixtureDeclaration": "Local explicit conversion",
+        "inputRange": {
+          "lineStart": 252,
+          "lineEnd": 252,
+          "rangeSha256": "f3a0e7c2344c17993e51596518b165a931099e3c568a9bece2519fe396e6d6dc",
+          "normalizedByteLength": 59
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+        "fixtureDeclaration": "factory anonymous conversion",
+        "inputRange": {
+          "lineStart": 253,
+          "lineEnd": 253,
+          "rangeSha256": "12cf084e8f30bf571f95f2b007814d2c95b660bde3c171662845bb01acb83155",
+          "normalizedByteLength": 56
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "SameLineOperatorSitesRemainDistinct",
+        "fixtureDeclaration": "Alternative resolved same-line Consumer.Read",
+        "inputRange": {
+          "lineStart": 279,
+          "lineEnd": 279,
+          "rangeSha256": "d4e719f95744841f445aebac5156ca8c583ccf44f8496b18d4e7bcd4261c48fd",
+          "normalizedByteLength": 95
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "SameLineOperatorSitesRemainDistinct",
+        "fixtureDeclaration": "Alternative dynamic same-line Consumer.Read",
+        "inputRange": {
+          "lineStart": 280,
+          "lineEnd": 280,
+          "rangeSha256": "633eacde02927b332324e90c638f967b0e65d2d16788887bbc6330902a91e4e7",
+          "normalizedByteLength": 94
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "fixtureDeclaration": "Top-level entry statements",
+        "inputRange": {
+          "lineStart": 311,
+          "lineEnd": 314,
+          "rangeSha256": "00b57d6806dcad7a5803e56fc34aa985052f5fa5b171fb16ec14fa457a5ca41c",
+          "normalizedByteLength": 148
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "fixtureDeclaration": "Top-level Local conversion",
+        "inputRange": {
+          "lineStart": 313,
+          "lineEnd": 313,
+          "rangeSha256": "8671336d3d91248f308456fab49ec21c5ff14c2df2ce5b6938b11853ae501275",
+          "normalizedByteLength": 51
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "fixtureDeclaration": "Unrelated static Field initializer",
+        "inputRange": {
+          "lineStart": 317,
+          "lineEnd": 317,
+          "rangeSha256": "206b5e610b0db9f65bcadd645aea49fbc2d991b56da340bc36fd9e199de02aa2",
+          "normalizedByteLength": 48
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "PrimaryConstructorInitializersRetainTheirExistingOwner",
+        "fixtureDeclaration": "Consumer primary constructor with field/property initializers",
+        "inputRange": {
+          "lineStart": 340,
+          "lineEnd": 343,
+          "rangeSha256": "792c5fc2fbdd4413157abdc4f96b8e856bfba8e652c4b2a7638374f63423332f",
+          "normalizedByteLength": 161
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "PrimaryConstructorInitializersRetainTheirExistingOwner",
+        "fixtureDeclaration": "Consumer.Read field",
+        "inputRange": {
+          "lineStart": 344,
+          "lineEnd": 344,
+          "rangeSha256": "0ccc9d9daa18b302d7cceaf22c2520c9c4cc3c516141d60ae5c0895d60c0da22",
+          "normalizedByteLength": 47
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "StaticAbstractOperatorsRetainDeclaredRuntimeDispatch",
+        "fixtureDeclaration": "IValue<T> static abstract addition declaration without body",
+        "inputRange": {
+          "lineStart": 363,
+          "lineEnd": 363,
+          "rangeSha256": "8ef7b9f10e1cb3e0481131881bd9f1979dbcff34c7134f86be970dafad05c727",
+          "normalizedByteLength": 63
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "StaticAbstractOperatorsRetainDeclaredRuntimeDispatch",
+        "fixtureDeclaration": "Value addition implementation",
+        "inputRange": {
+          "lineStart": 367,
+          "lineEnd": 367,
+          "rangeSha256": "532c8e70c1d85b27ba50ac0c5045f47b4347c4b504d73c6ae648880040a12757",
+          "normalizedByteLength": 81
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "StaticAbstractOperatorsRetainDeclaredRuntimeDispatch",
+        "fixtureDeclaration": "Generic Consumer.Read<T> constrained dispatch",
+        "inputRange": {
+          "lineStart": 371,
+          "lineEnd": 371,
+          "rangeSha256": "54941bf4e1aaf89283e0ff3d5de152c51823eed45780b9535b1e489e99cde89f",
+          "normalizedByteLength": 94
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "SameNamedSourceAndExternalOperatorsKeepExactOwnership",
+        "fixtureDeclaration": "First.TimeSpan identity addition",
+        "inputRange": {
+          "lineStart": 392,
+          "lineEnd": 393,
+          "rangeSha256": "132ee364fe4a7f837eb047d52a13ac4c4d403c5c9b43c0683679f5d989cd8e8a",
+          "normalizedByteLength": 182
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "SameNamedSourceAndExternalOperatorsKeepExactOwnership",
+        "fixtureDeclaration": "Second.TimeSpan identity addition",
+        "inputRange": {
+          "lineStart": 395,
+          "lineEnd": 396,
+          "rangeSha256": "d100e58a30c6da80c9879081bcfa80c2325846f5b89c1152ed1d735a8ac64ccb",
+          "normalizedByteLength": 184
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      },
+      {
+        "hostOwner": "SameNamedSourceAndExternalOperatorsKeepExactOwnership",
+        "fixtureDeclaration": "Consumer.Read three source/external additions",
+        "inputRange": {
+          "lineStart": 405,
+          "lineEnd": 410,
+          "rangeSha256": "f32d5140d0ed61441da6cdbea7c0551d3bbfbd3887f957ba45769fe1e849bb25",
+          "normalizedByteLength": 273
+        },
+        "status": "unchanged quoted input, unexecuted; baseline fixture cost/limit review retained"
+      }
+    ],
+    "state": "Input declarations/templates unchanged; no runtime execution claim"
+  },
+  "historicalQualification": {
+    "runtimeSource": [
+      {
+        "source": "src/Slfx77.Multitool.DevTools/SourceAnalyzer.cs",
+        "rawSha256": "1a966121807cd51eb68cb78ac904feb1d872ae10a2ae11ee65f19fcd3b4d6e69",
+        "state": "unchanged qualified implementation"
+      },
+      {
+        "source": "src/Slfx77.Multitool.DevTools/OperatorCallSites.cs",
+        "rawSha256": "1021a1049db23761be66bf4bc0de9c3e0b6016cf762960fd820d1f8aa672ac47",
+        "state": "unchanged qualified implementation"
+      }
+    ],
+    "freezeSha256": "73198665f26400a7369ac62cf1cea8dba944aa3a46a653ee23d8e43167254f22",
+    "buildWarnings": 19,
+    "buildErrors": 0,
+    "methods": 28,
+    "cases": 56,
+    "failed": 0,
+    "skipped": 0,
+    "pePdbPairs": 3,
+    "uniqueDocuments": 7,
+    "sourceOccurrences": 9,
+    "receipts": [
+      {
+        "path": "TestOutput/devtools-operator-calls-20261019/qualification-freeze.json",
+        "rawSha256": "73198665f26400a7369ac62cf1cea8dba944aa3a46a653ee23d8e43167254f22",
+        "scope": "Historical qualified177f test source only; not successor20a source"
+      },
+      {
+        "path": "TestOutput/devtools-operator-calls-20261019/portable-build.log.json",
+        "rawSha256": "05e394b516a74866c2abee11660bf5aecc4b2b4ba776ae867e62285b6493b54a",
+        "scope": "Historical qualified177f test source only; not successor20a source"
+      },
+      {
+        "path": "TestOutput/devtools-operator-calls-20261019/case-result.json",
+        "rawSha256": "07c2bca666e4e1911f2bce0051456bd59071f0b01f8840be7ec53c283a45e07f",
+        "scope": "Historical qualified177f test source only; not successor20a source"
+      },
+      {
+        "path": "TestOutput/devtools-operator-calls-20261019/source-correspondence.json",
+        "rawSha256": "5bdf0885b9f299aa4bcd71f5b4b69a91ae2e17743c7b5ad051d9aa487a292174",
+        "scope": "Historical qualified177f test source only; not successor20a source"
+      }
+    ],
+    "qualifiedSourceFreezeHead": "21ba4542eaf900f359478858c17ea5a61d17a210"
+  },
+  "validation": "Source guard, exact replacement counts, inverse identity, JSON and LF ranges only. No SDK/build/discovery/evaluation/test/native/Git/index/pin action.",
+  "validatedRangeCount": 170
+}

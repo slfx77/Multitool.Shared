@@ -1,0 +1,42 @@
+{
+  "scope": "Actual committed AWE projected-point successor; original Reporter reduced window only",
+  "applicationCommit": "d2378f65c6b352f892e1a905ddd4ab978d4ec43f",
+  "sharedCommit": "031417f7d6739c13407820186e103a5d57fbb077",
+  "buildApplicationCommit": "60da120c37aabc4e1b657e809068afe482e74303",
+  "diagnosticCompleted": true,
+  "windowVerdict": "declined",
+  "windowAdmitted": false,
+  "windowBits": [
+    "00000000",
+    "345A740F"
+  ],
+  "requestedKeyCount": 116,
+  "positionBound": 0.0005443616238551727,
+  "requiredMaximumPositionBound": 0.0005,
+  "previousObservedBound": 0.0005443616238551727,
+  "unchangedFromPrevious": true,
+  "previousReceipt": "reporter-signed-prefix-20261013.json",
+  "normalDegrees": 0.0017031809850144555,
+  "rawNormalLengthChange": 0.00021293592602755765,
+  "node": 42,
+  "primitive": 0,
+  "vertex": 137,
+  "elapsedSeconds": 4.0075934,
+  "peakWorkingSetBytes": 109133824,
+  "run": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\projected-point-successor-1\\run.json",
+    "bytes": 3485,
+    "sha256": "d98fb9de49f9121128f14223955797501d3c11281de2b9c3e88d95d7ae5e8967"
+  },
+  "result": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\projected-point-successor-1\\probe.json",
+    "bytes": 25190,
+    "sha256": "72aab779d2fb8e674fd96eec9801921e60cae5be937b30a3d281a415abc506aa"
+  },
+  "payload": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\projected-point-successor-1\\candidate-payload.json",
+    "bytes": 279282,
+    "sha256": "2627296d94d45cf0c36eb5679c3a06aee9e002d2ac0731c261448c58c68eac49"
+  },
+  "remaining": "Reporter remains declined with exactly the prior bound. This projected candidate does not improve the limiting case. No full conversion retry, tolerance/work-limit change, GUI or animated export acceptance."
+}

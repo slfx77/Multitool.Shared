@@ -6,9 +6,9 @@
     <Version>1.0.6</Version>
     <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <FileVersion>1.0.0.1</FileVersion>
-    <InformationalVersion>1.0.6+multitool.validation.1.upstream.5153478a209ca2e276d8092f7166ff9d7ae4974f</InformationalVersion>
+    <InformationalVersion>1.0.6+multitool.validation.1.animation-pointer.2.camera.1.rest-matrix.1.animation-input.1.upstream.5153478a209ca2e276d8092f7166ff9d7ae4974f</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <Authors>Vicente Penades; Multitool contributors (validator patch)</Authors>
+    <Authors>Vicente Penades; Multitool contributors (maintained patches)</Authors>
     <Copyright>Copyright (c) 2019 Vicente Penades</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -21,9 +21,8 @@
   <ItemGroup>
     <Compile Include="upstream/src/SharpGLTF.Core/**/*.cs" Exclude="upstream/**/obj/**/*.cs;upstream/**/bin/**/*.cs" />
     <Compile Include="upstream/src/Shared/Guard.cs;upstream/src/Shared/_Extensions.cs" />
-    <None Update="upstream/LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
-          TargetPath="notices/SharpGLTF.Core/LICENSE.txt" />
-    <None Update="NOTICE.md;UPSTREAM.json;PATCH.json;PATCHES.md;patches/*.patch" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
-          TargetPath="notices/SharpGLTF.Core/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="upstream\src\Shared\GuardAll.cs" />
+    <None Update="upstream/LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="notices/SharpGLTF.Core/LICENSE.txt" />
+    <None Update="NOTICE.md;UPSTREAM.json;PATCH.json;PATCHES.md;patches/*.patch" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="notices/SharpGLTF.Core/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

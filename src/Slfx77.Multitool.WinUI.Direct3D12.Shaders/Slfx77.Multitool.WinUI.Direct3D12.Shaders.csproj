@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Description>Caller-supplied HLSL, explicit native pipelines and portable bytecode packs without a WinUI dependency.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Vortice.D3DCompiler" />
+    <PackageReference Include="Vortice.Direct3D12" />
+    <PackageReference Include="Vortice.DXGI" />
+    <ProjectReference Include="../Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Update="NOTICE.md;LICENSE.*" Pack="true" PackagePath="notices/Direct3D12.Shaders/%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.WinUI.Direct3D12.Shaders/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

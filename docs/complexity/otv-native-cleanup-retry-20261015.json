@@ -1,0 +1,80 @@
+{
+  "status": "Committed consumer integration; qualified builds and post-build review clear; native fault acceptance open",
+  "scope": "Two modified page callables and one state flag only",
+  "callables": [
+    {
+      "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+      "callable": "DisposeCoreAsync",
+      "sourceSha256": "9b34026e0a029674539204f7d7074d3c8f5c13647a554c1639827ddc24c1916e",
+      "declarationLine": 242,
+      "endLine": 323,
+      "declarationSha256": "27a7be2b7b9c2d89acfdd6002134cb7ec1ec735b02633735c8943eaf0bee13dc",
+      "bodySha256": "726065a45e30cea498cd02c96b168659537b8eddbeff6a8b564836123e9ea68f",
+      "callableSha256": "4139dd51cb7a0ec4d03ccde8384f4144651cef334175f47d33b1898ceccdf298",
+      "normalization": "UTF-8; LF; declaration through final brace, remove leading declaration indentation only",
+      "inputVariables": {
+        "T": "tree nodes",
+        "W": "page-owned work tasks",
+        "F": "current independent cleanup failures",
+        "J": "accepted Shared preparation/conversion jobs"
+      },
+      "timeBound": "O(T + W + F) adapter collection work; native/control step is one attempted fixed control cleanup.",
+      "spaceBound": "O(W + F) task snapshot/failure receipt; no new payload buffer.",
+      "externalCosts": "Shared preparation/conversion/native drains, thumbnail/filter disposal, owner retries and every awaited page task retain their existing external work and lifetime costs. New field records only whether native-view cleanup started.",
+      "nestedCallbacks": "Release callbacks charged to this method; no unbounded new callback or ownership registry.",
+      "reviewStatus": "source-reviewed, actual qualified consumer bound; native UI/API failure interaction remains unrun"
+    },
+    {
+      "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+      "callable": "RetryShutdownInputCleanupAsync",
+      "sourceSha256": "9b34026e0a029674539204f7d7074d3c8f5c13647a554c1639827ddc24c1916e",
+      "declarationLine": 344,
+      "endLine": 404,
+      "declarationSha256": "e1561136dea4ab41c7f8d729371afe7f1aeeeb976fff0c112c75176cc9a5e5e0",
+      "bodySha256": "e6c81d8838cc26ef08eae11e4e9dfc5c71bc46dfe94d6643889924cc62171dd1",
+      "callableSha256": "24bc1948fb69edddf79d11b18462b9d34658b6615eff0e0bfdd2f24a3aaf2f75",
+      "normalization": "UTF-8; LF; declaration through final brace, remove leading declaration indentation only",
+      "inputVariables": {
+        "P": "retained preview input owners",
+        "B": "retained batch input owners",
+        "N": "retained native records",
+        "F": "current independent cleanup failures"
+      },
+      "timeBound": "O(1 + F) local branches/receipt collection plus external owner retries.",
+      "spaceBound": "O(F) failure receipt; one bool retained per page and no job/source registry.",
+      "externalCosts": "Existing preview and batch owner retries visit their current owners. Shared native cleanup visits retained records N and observes prior preparation completion; it may fail without repairing unsupported native/analysis/decoded debt. NativeAudioPreview.Dispose executes at most once for this page, after safe native shutdown or its successful cleanup-only retry.",
+      "nestedCallbacks": "Release callbacks charged to this method; no unbounded new callback or ownership registry.",
+      "reviewStatus": "source-reviewed, actual qualified consumer bound; native UI/API failure interaction remains unrun"
+    }
+  ],
+  "sourceBinding": {
+    "sourceManifest": "../consumer-source.json",
+    "sourceManifestSha256": "a5ddaac1ac05ef202bdfcc3e08878f4b68c86dcaebc4a78c35c02a7968f96bd5",
+    "actualSource": {
+      "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": "9b34026e0a029674539204f7d7074d3c8f5c13647a554c1639827ddc24c1916e"
+    },
+    "historicalDraft": "callable-complexity-unapplied-historical.json",
+    "historicalDraftSha256": "dfc3fdca28a64118bef5eca5e7324ebf687ea87f494361fe89f6f7d379d0961f",
+    "bothReviewedCallableBodiesAndDeclarationHashesUnchanged": true,
+    "basis": "Exact current physical source SHA equals original two-callable draft source SHA; no source successor/body change occurred.",
+    "windowsPayload": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\OregonTrailViewer.dll",
+    "windowsPayloadSha256": "cf55590e6de298951ff73e10ca7977212bcb44694fb651082d2c2005d5ff65cb",
+    "windowsBuildExitCode": 0,
+    "windowsWarnings": 557,
+    "windowsErrors": 0,
+    "existingPortableCompatibilityCasesPassed": 95,
+    "newPortableConsumerCases": 0,
+    "nativeGuiExecuted": false
+  },
+  "sourceCommit": "59d458a4c98ea185353021c12746e0458bf7e17f",
+  "handoffCommit": "a5b1763f6550fa67857fb81ce222e36fbad17ac9",
+  "sharedPin": "3a5056bf9583f2ce8ebd8ba2775c006e94edc102",
+  "evidence": {
+    "validation": "docs/validation/otv-native-cleanup-retry-20261015.json",
+    "packetSource": "TestOutput/otv-native-cleanup-retry-20261015/draft/callable-complexity.json",
+    "packetSourceSha256": "071cb794ccc265bbb40a20fb06f16217bb8b5ba16c25afaaf734882bf8c06154",
+    "review": "TestOutput/otv-native-cleanup-retry-20261015/post-build-review.json",
+    "reviewSha256": "8b748ec3d4c124707286109e91175df5fd8bab69749acad78caa4172f26fd983",
+    "windowsPayloadSha256": "cf55590e6de298951ff73e10ca7977212bcb44694fb651082d2c2005d5ff65cb"
+  }
+}

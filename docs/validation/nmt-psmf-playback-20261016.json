@@ -1,0 +1,371 @@
+{
+  "schemaVersion": 1,
+  "scope": "NMT direct custom PSMF composition through Shared; managed/compiled consumer qualification, not native GUI acceptance",
+  "recordedUtc": "2026-10-16T21:24:22.188475+00:00",
+  "sourceCommit": "6bbb5b279edd25ec1e3f9f8ca6488213e76671ae",
+  "handoffCommit": "ffc501e9d6392d8bf1d6b3174c430b6f706dea23",
+  "sharedPin": "5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429",
+  "canonicalSharedAtStart": "8a72ce177b087e3de5b90d95fc0e5a29fac032cf",
+  "sourceHashes": {
+    "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioClock.cs": "a91cfa1af8abdd5489c9e16c9f699bccad3c12f1fb061a692e6ac38f6ca51bcb",
+    "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioClockAnchor.cs": "28bef78e5129713f57b6006a2e2544679c4210a7f29a9060c19797b1d17142c6",
+    "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioDecoder.cs": "52320ab52ced97212cffe51029a0e3762968ef7e5bd9d32dccd95287bbfe5221",
+    "src/NeversoftMultitool/Core/Formats/Audio/PsmfMediaDecoderProvider.cs": "41e516caea6e2979b425d0a3dd6219f7ef6fdc44add0e86949232069bfd09011",
+    "src/NeversoftMultitool/App/MainWindow.xaml.cs": "3e2b49e0cda0883cb25ee4bf99a03ca74058a9bf16a6c9899845dc87c180394d",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfAudioClockTests.cs": "91ccde0c2df445bd07ee59a1684d35e26a0d56ef2e21f98840ec5296fa11dac7",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfAudioDecoderTests.cs": "ac93ac72ffb8d642f45af8415cbc664386471cb03967e2544c964c6ea10963ee",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfAudioTestDecoder.cs": "673cf60b81fc491af4b2e820a20b3e1948abe8c419acda21d026acab676b883b",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfMediaDecoderProviderTests.cs": "d609035f9bdcba84c9fe878979288f09289713b1ca790ccee3c66367907b3ffe",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfPlaybackTestDecoder.cs": "0c3d0b0c1bfdf66d5186e61e51416d352dd3c8d22426ede6e5d4fdadef4f255b"
+  },
+  "implementation": {
+    "adoption": "Actual MainWindow registry after Windows/optional FFmpeg. No Shared runtime/pin/dependency change.",
+    "composition": "Original H.264 and private ATRAC3+ feed existing Shared combined decoder/session/native bridge; no full-video transcode.",
+    "timing": "Pointer-associated AU PTS; at most1048576anchors; rational PCM progression; forward33-bit wrap; nearest whole epoch aligned to actual video. Preserve source lead-in/tail/gaps; ambiguous half-period epoch declines.",
+    "seeking": "Reset child to frame0; bounded4096-frame prefix replay/discard and inverse source-clock mapping. Interrupted seek gates reads until success.",
+    "identity": "Original source/occurrence/private IDs and complete underlying codec/clock identity.",
+    "ownership": "Existing compressed preparation and Shared owners retain actual inputs until decoders retire; malformed/I/O/cancel differ from clean unavailable. No new player/clock/timer/queue, inferred delay/trim/mute."
+  },
+  "tests": {
+    "summary": {
+      "tests": 205,
+      "passed": 201,
+      "failed": 0,
+      "pending": 4,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792185432536,
+      "stop": 1792185436599
+    },
+    "newPassed": 84,
+    "realCases": [
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.PsmfAudioClockTests.AlignEpochLeavesTheOrdinaryShabaOriginUnchanged",
+        "status": "passed"
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.PsmfAudioClockTests.OriginalShabaClockPreservesItsActualSourceAnchors",
+        "status": "pending"
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.PsmfStreamingTests.RealShabaSoundtrackMatchesFrozenPreRewriteOmaHash",
+        "status": "passed"
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.PsmfMediaDecoderProviderTests.OriginalShabaProvidesRealPicturePrivateAudioAndRepeatableReplayWhenToolsAreInstalled",
+        "status": "passed"
+      }
+    ],
+    "notRun": [
+      "NeversoftMultitool.Tests.Core.Formats.Audio.PsmfAudioClockTests.OriginalShabaClockPreservesItsActualSourceAnchors",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.PsmfAudioExtractorTests.Corpus_PreviouslyFailing1325FrameTrackNowConvertsWithCompleteAudio",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.PsmfAudioExtractorTests.Corpus_EachAtracFrameLayoutProducesAacMp4AndPcmWav",
+      "NeversoftMultitool.Tests.Core.Formats.Audio.PsmfAudioExtractorTests.Corpus_All334PmfFilesHaveExactlyConsumedAudioOrAreIntentionallySilent"
+    ]
+  },
+  "builds": {
+    "portable": {
+      "exitCode": 0,
+      "phase": "portable",
+      "finishedUtc": "2026-10-16T21:10:24.8208248+00:00",
+      "startedUtc": "2026-10-16T21:07:56.6509496+00:00",
+      "warnings": 313,
+      "errors": 0,
+      "touchedFileFindings": []
+    },
+    "tests": {
+      "finishedUtc": "2026-10-16T21:17:06.6637301+00:00",
+      "phase": "tests",
+      "exitCode": 0,
+      "startedUtc": "2026-10-16T21:15:16.0644847+00:00",
+      "warnings": 625,
+      "errors": 0,
+      "touchedFileFindings": []
+    },
+    "windows": {
+      "finishedUtc": "2026-10-16T21:21:08.5515427+00:00",
+      "phase": "windows",
+      "exitCode": 0,
+      "startedUtc": "2026-10-16T21:17:17.3606985+00:00",
+      "warnings": 290,
+      "errors": 0,
+      "touchedFileFindings": []
+    }
+  },
+  "compiledCorrespondence": {
+    "deployments": [
+      {
+        "consumer": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+        "sha256": "76f3d812c56d3d0dc224190ffeb3c47e5478bab404dbe4d6248fe46e4b046cf1",
+        "producer": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll"
+      },
+      {
+        "consumer": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.pdb",
+        "sha256": "07fc3c1a0d25f30daf0369b7a4e577243cd5628af9b4ae1fb32d3a6f9082288a",
+        "producer": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.pdb"
+      }
+    ],
+    "sourceBindings": {
+      "tests": {
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PsmfAudioClockTests.cs": {
+          "sha256": "91ccde0c2df445bd07ee59a1684d35e26a0d56ef2e21f98840ec5296fa11dac7",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PsmfAudioClockTests.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PsmfMediaDecoderProviderTests.cs": {
+          "sha256": "d609035f9bdcba84c9fe878979288f09289713b1ca790ccee3c66367907b3ffe",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PsmfMediaDecoderProviderTests.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PsmfAudioTestDecoder.cs": {
+          "sha256": "673cf60b81fc491af4b2e820a20b3e1948abe8c419acda21d026acab676b883b",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PsmfAudioTestDecoder.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PsmfPlaybackTestDecoder.cs": {
+          "sha256": "0c3d0b0c1bfdf66d5186e61e51416d352dd3c8d22426ede6e5d4fdadef4f255b",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PsmfPlaybackTestDecoder.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PsmfAudioDecoderTests.cs": {
+          "sha256": "ac93ac72ffb8d642f45af8415cbc664386471cb03967e2544c964c6ea10963ee",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\PsmfAudioDecoderTests.cs"
+        }
+      },
+      "windows": {
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfAudioDecoder.cs": {
+          "sha256": "52320ab52ced97212cffe51029a0e3762968ef7e5bd9d32dccd95287bbfe5221",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfAudioDecoder.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfMediaDecoderProvider.cs": {
+          "sha256": "41e516caea6e2979b425d0a3dd6219f7ef6fdc44add0e86949232069bfd09011",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfMediaDecoderProvider.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\MainWindow.xaml.cs": {
+          "sha256": "3e2b49e0cda0883cb25ee4bf99a03ca74058a9bf16a6c9899845dc87c180394d",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\MainWindow.xaml.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfAudioClock.cs": {
+          "sha256": "a91cfa1af8abdd5489c9e16c9f699bccad3c12f1fb061a692e6ac38f6ca51bcb",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfAudioClock.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfAudioClockAnchor.cs": {
+          "sha256": "28bef78e5129713f57b6006a2e2544679c4210a7f29a9060c19797b1d17142c6",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfAudioClockAnchor.cs"
+        }
+      },
+      "portable": {
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfAudioDecoder.cs": {
+          "sha256": "52320ab52ced97212cffe51029a0e3762968ef7e5bd9d32dccd95287bbfe5221",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfAudioDecoder.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfAudioClockAnchor.cs": {
+          "sha256": "28bef78e5129713f57b6006a2e2544679c4210a7f29a9060c19797b1d17142c6",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfAudioClockAnchor.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfAudioClock.cs": {
+          "sha256": "a91cfa1af8abdd5489c9e16c9f699bccad3c12f1fb061a692e6ac38f6ca51bcb",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfAudioClock.cs"
+        },
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfMediaDecoderProvider.cs": {
+          "sha256": "41e516caea6e2979b425d0a3dd6219f7ef6fdc44add0e86949232069bfd09011",
+          "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\PsmfMediaDecoderProvider.cs"
+        }
+      }
+    }
+  },
+  "gitTextCorrespondence": {
+    "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioClock.cs": {
+      "worktreeSha256": "a91cfa1af8abdd5489c9e16c9f699bccad3c12f1fb061a692e6ac38f6ca51bcb",
+      "gitBlobSha256": "4b0a1b9cf46ba93b71db071daad14a138e7349d393ba37a70488318d0aced892",
+      "sameTextAfterGitLineEndingNormalization": true
+    },
+    "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioClockAnchor.cs": {
+      "worktreeSha256": "28bef78e5129713f57b6006a2e2544679c4210a7f29a9060c19797b1d17142c6",
+      "gitBlobSha256": "9c6c7c1f267235d9f6208e0d02a1616a5517a1739f2c1df428041865eac5333b",
+      "sameTextAfterGitLineEndingNormalization": true
+    },
+    "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioDecoder.cs": {
+      "worktreeSha256": "52320ab52ced97212cffe51029a0e3762968ef7e5bd9d32dccd95287bbfe5221",
+      "gitBlobSha256": "6256e8e50c75818511c772c1caec6993336442bcac248804ee79d4b957f388dd",
+      "sameTextAfterGitLineEndingNormalization": true
+    },
+    "src/NeversoftMultitool/Core/Formats/Audio/PsmfMediaDecoderProvider.cs": {
+      "worktreeSha256": "41e516caea6e2979b425d0a3dd6219f7ef6fdc44add0e86949232069bfd09011",
+      "gitBlobSha256": "2d80c8e050cb634c326839c76ad6e55589242bd74776a6033f080464d7327684",
+      "sameTextAfterGitLineEndingNormalization": true
+    },
+    "src/NeversoftMultitool/App/MainWindow.xaml.cs": {
+      "worktreeSha256": "3e2b49e0cda0883cb25ee4bf99a03ca74058a9bf16a6c9899845dc87c180394d",
+      "gitBlobSha256": "7c067afecdb083d23a115bf800eb537d11b2ca9eab976a0ce37260936b40746b",
+      "sameTextAfterGitLineEndingNormalization": true
+    },
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfAudioClockTests.cs": {
+      "worktreeSha256": "91ccde0c2df445bd07ee59a1684d35e26a0d56ef2e21f98840ec5296fa11dac7",
+      "gitBlobSha256": "370a2ff01797a4fb74b99498efc0aac6a394ee66f2ce35efe8feca88ba17e0f2",
+      "sameTextAfterGitLineEndingNormalization": true
+    },
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfAudioDecoderTests.cs": {
+      "worktreeSha256": "ac93ac72ffb8d642f45af8415cbc664386471cb03967e2544c964c6ea10963ee",
+      "gitBlobSha256": "5806bf7ca1fcfcb182e582a9ea699411ac707776a70c24137735233dc4e9705a",
+      "sameTextAfterGitLineEndingNormalization": true
+    },
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfAudioTestDecoder.cs": {
+      "worktreeSha256": "673cf60b81fc491af4b2e820a20b3e1948abe8c419acda21d026acab676b883b",
+      "gitBlobSha256": "fec4001858fa794ac365b6250939b3c9e300e27423c51d64609b640a599bb687",
+      "sameTextAfterGitLineEndingNormalization": true
+    },
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfMediaDecoderProviderTests.cs": {
+      "worktreeSha256": "d609035f9bdcba84c9fe878979288f09289713b1ca790ccee3c66367907b3ffe",
+      "gitBlobSha256": "312fafb6159515948dfb17ae2d221b1cf938d53d734e8bd9b2a6261daec60771",
+      "sameTextAfterGitLineEndingNormalization": true
+    },
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PsmfPlaybackTestDecoder.cs": {
+      "worktreeSha256": "0c3d0b0c1bfdf66d5186e61e51416d352dd3c8d22426ede6e5d4fdadef4f255b",
+      "gitBlobSha256": "563c4103057565e4a1b4aad11e768392cabf540bb881f0b0d09c2bfb49a2a996",
+      "sameTextAfterGitLineEndingNormalization": true
+    },
+    "docs/formats/psmf-playback.md": {
+      "worktreeSha256": "a2303e670f117064af9e2ea760ad9ab6f7a4825044462954799fa269731c5960",
+      "gitBlobSha256": "cc831b83af184cd8cff979949f5aa5894719daa973d8076628a61f8ed110cbff",
+      "sameTextAfterGitLineEndingNormalization": true
+    }
+  },
+  "postBuildReview": {
+    "scope": "Post-build WinUI/code review of changed native media composition and one constructor registration line; no XAML/control-layout changes.",
+    "issues": [],
+    "checks": [
+      "MainWindow registers lazy application codec after existing Shared FFmpeg and Windows-first admission; no discovery/process/decoding at constructor.",
+      "Bounded source preparation runs off UI thread; no player/clock/timer ownership added.",
+      "Shared session owns serialization, native transport, coordinated seek and source retirement; application adapter supplies PSMF interpretation.",
+      "Retained compressed input cannot retire before its actual decoder; failed drain retains retryable partial owner.",
+      "No singleton access, control rebuild, localization/theme/selection behavior change, dependency or feature flag.",
+      "Original source identity and complete media-kind requirements prevent video-only loss of present audio.",
+      "Native audible synchronization/pause/seek/replacement acceptance remains open; portable process evidence does not close it."
+    ],
+    "limitations": [
+      "Existing broader warnings and user-facing diagnostic localization debt remain.",
+      "No new GUI permission and no desktop launch/input.",
+      "Review is scoped, not an entire-application or repository-wide analysis clearance."
+    ]
+  },
+  "costReview": {
+    "scope": "Changed runtime components only; not a repository-wide complexity/quality completion claim.",
+    "sourceHashes": {
+      "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioClock.cs": "a91cfa1af8abdd5489c9e16c9f699bccad3c12f1fb061a692e6ac38f6ca51bcb",
+      "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioClockAnchor.cs": "28bef78e5129713f57b6006a2e2544679c4210a7f29a9060c19797b1d17142c6",
+      "src/NeversoftMultitool/Core/Formats/Audio/PsmfAudioDecoder.cs": "52320ab52ced97212cffe51029a0e3762968ef7e5bd9d32dccd95287bbfe5221",
+      "src/NeversoftMultitool/Core/Formats/Audio/PsmfMediaDecoderProvider.cs": "41e516caea6e2979b425d0a3dd6219f7ef6fdc44add0e86949232069bfd09011",
+      "src/NeversoftMultitool/App/MainWindow.xaml.cs": "3e2b49e0cda0883cb25ee4bf99a03ca74058a9bf16a6c9899845dc87c180394d"
+    },
+    "components": {
+      "PsmfAudioClock": {
+        "inputVariables": {
+          "n": "Original packet/framed audio walk size",
+          "a": "Retained timestamp anchors, capped at1048576",
+          "f": "Declared decoded frame extent"
+        },
+        "time": "Build O(n+a); Timestamp and read boundary O(log a); inverse seek O(log f * log a); epoch shift O(a) identity hashing without copying anchors.",
+        "auxiliarySpace": "O(a), bounded anchors; fixed per-track framing/PES state inherited. Identity hashing uses fixed scratch.",
+        "externalCosts": "Original seekable input reads and hashing.",
+        "assumptions": "Monotone unambiguous admitted source clock; full metadata/frame validation; no payload history retained."
+      },
+      "PsmfAudioDecoder": {
+        "inputVariables": {
+          "b": "Caller PCM frame capacity",
+          "p": "Decoded prefix frames replayed",
+          "c": "Admitted channels<=32"
+        },
+        "time": "Read O(b) external codec work plus O(log a); seek O(p) decoded frames with O(log f * log a) inverse lookup.",
+        "auxiliarySpace": "Caller read storage; lazy4096*c float replay storage<=524288bytes (32768stereo); no growing PCM queue.",
+        "externalCosts": "Codec processes, source reads, optional complete codec identity, ordered disposal.",
+        "assumptions": "Shared serializes reads/seeks; actual child returns complete contiguous PCM frames; full source capacity preserved."
+      },
+      "PsmfMediaDecoderProvider": {
+        "inputVariables": {
+          "n": "Packet/framed audio walk size",
+          "a": "Clock anchor count"
+        },
+        "time": "Fixed number of bounded source passes O(n+a), plus actual external component admission. No complete video transcode.",
+        "auxiliarySpace": "Bounded parse buffers/clock and two actual codec components; temporary compressed OMA diskO(audio bodies).",
+        "externalCosts": "File and optional FFmpeg/ffprobe process I/O; original input retention supplied by Shared outer chain.",
+        "assumptions": "Immutable prepared path/occurrence; sole qualified revision0012video/optionalATRAC; Windows-first owner calls this only after clean platform decline."
+      },
+      "MainWindow registration": {
+        "time": "O(number of registered providers) construction; no probing/decoding/launch in provider constructor.",
+        "auxiliarySpace": "One application provider instance; existing registry/lifetime retained."
+      }
+    },
+    "status": "Source-hashed scoped review; normal analyzer and consumer evidence remain separate."
+  },
+  "qualificationHistory": {
+    "v1": {
+      "portable": "316warnings/0errors; two nullable warnings and one nested conditional warning in new provider caused stop before tests/Windows",
+      "repair": "Use proven nonnull video owner before stages exist; expand conditional ownership selection; behavior unchanged."
+    },
+    "v2": {
+      "portable": "passes313warnings/0errors/no touched findings",
+      "tests": "compiles635warnings/0errors;10unique test diagnostic locations rejected before execution",
+      "windows": "not run",
+      "coordination": "Root handle84460terminal; no new heavy job until approved S0b probe slot released."
+    }
+  },
+  "preservation": {
+    "originalStatusEntries": 310,
+    "indexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "protectedReadmeLockFiles": 26,
+    "pinClean": true,
+    "globalJsonRemainsAbsent": true,
+    "gui": "Foundation not launched or controlled. Peer S0b permission separate.",
+    "coordination": "NMT job released both slots after test diagnostics; test-only continuation began after peer probe ended. S0b remains unmerged following reported allocation failure.",
+    "noRoutineBackupClonePayloadCopyWslOrPublicOperation": true
+  },
+  "acceptanceOpen": [
+    "Native player A/V/first-picture/pause/seek/replacement/shutdown",
+    "Four explicit corpus cases unrun; broader revision/platform/hardware parity",
+    "Full suite, complete dirty-consumer checkpoints, clean recursive platform builds/publishes and release",
+    "Remaining M1-M6/TB1-TB6 rendering/domain/quality/licensing"
+  ],
+  "next": "Deliberate NMT adoption of qualified Shared native-input cleanup and remaining native/compatibility preview retirement. Current pin remains until separate validation.",
+  "storage": [
+    {
+      "log": "portable-build-v1.log",
+      "originalBytes": 249208,
+      "retainedBytes": 10985,
+      "sha256": "dcd196b987ca2a6a13ec9591eaf1940dde2f33c0bcba8bcc56b5b74aa16634d2",
+      "verifiedLossless": true
+    },
+    {
+      "log": "portable-build-v2.log",
+      "originalBytes": 247013,
+      "retainedBytes": 10322,
+      "sha256": "84e640b7dc73e721e04def4534848b968ff1539bedd8e0465f324ddaf66a733f",
+      "verifiedLossless": true
+    },
+    {
+      "log": "psmf-tests-v3.log",
+      "originalBytes": 1123,
+      "retainedBytes": 486,
+      "sha256": "5164ef5bb7f31e1e2b45ae01168d29fe7e96fe9f8203eabc288fc3e3e46df5ab",
+      "verifiedLossless": true
+    },
+    {
+      "log": "tests-build-v2.log",
+      "originalBytes": 510650,
+      "retainedBytes": 15653,
+      "sha256": "f42d3a3c2aa6f1e03a96e6bfb16aa2a97ba69af3151d125d906f96dee325b701",
+      "verifiedLossless": true
+    },
+    {
+      "log": "tests-build-v3.log",
+      "originalBytes": 504821,
+      "retainedBytes": 15085,
+      "sha256": "1b47d9f43a429167b79cbc4489b4fca724aec971c2495cbc7e3fed6773c93f05",
+      "verifiedLossless": true
+    },
+    {
+      "log": "windows-build-v3.log",
+      "originalBytes": 215007,
+      "retainedBytes": 8116,
+      "sha256": "eec14b2c0c9761b2549ba7d6617ba1748c06a656d2694c752a40e2baa4692225",
+      "verifiedLossless": true
+    }
+  ]
+}

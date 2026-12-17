@@ -1,0 +1,60 @@
+{
+  "schema": "real-model-export-sizes-v1",
+  "date": "2026-10-06",
+  "files": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\AweGranny2StaticCli02\\trashcan.glb",
+      "bytes": 100872,
+      "kib": 98.5,
+      "sha256": "ed57ba1fc9a18f0390e29233ffdc169d3aa37ffbd728dfa0bc5ac474f5ce4edd"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\TestOutput\\native-export-integration-20261005\\retail-size-19ba\\export\\reporter_model.glb",
+      "bytes": 498580,
+      "kib": 486.9,
+      "sha256": "e0ca61c5bd859c0432885caf311aec0f337f64b390a527a56abddbf3d4e9dcc3"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\TestOutput\\static-barrel-blend-20261006\\production2\\trashcan.blend",
+      "bytes": 465932,
+      "kib": 455.0,
+      "sha256": "9c6044adf2d705d63259ef89fdc4b79b4dbb865411eb668e2ae5d0701607917c"
+    }
+  ],
+  "blender": {
+    "packedRenderImages": 1,
+    "materials": 1,
+    "consumerReceipt": "AweMultitool/docs/validation/static-barrel-blender-20261006.json",
+    "unusedExecutionObjects": "One armature with one bone and a bind helper are retained; the rigid mesh has neither vertex groups nor an armature modifier.",
+    "duplicateTextureRepresentations": [
+      "packed image",
+      "source-carrier image entry",
+      "source snapshot legacyContent"
+    ],
+    "triangles": 324,
+    "savedReadbackPassed": true,
+    "compressed": true,
+    "rawPayloads": {
+      "texturePngBytes": 75905,
+      "carrierBase64Characters": 514864,
+      "manifestBytes": 29858,
+      "sourceCarrierMembersBytes": 386135,
+      "geometryStreamBytes": 15408,
+      "sourceSnapshotBytes": 264964
+    },
+    "productionConversion": true,
+    "animations": 0,
+    "savedRenderPassed": true,
+    "interpretation": "Measured raw datablock payloads are not compressed-file attribution or guaranteed savings. Share identical preservation payloads and avoid unused execution objects only while retaining original provenance and behavior.",
+    "vertices": 240,
+    "sharedCommit": "4823fbb8c20d902c112d9574528eea0ce0d3f245"
+  },
+  "compatibilityReporter": {
+    "savedBytes": 81268,
+    "nativeAnimationAcceptance": false,
+    "bytesBeforeTimestampSharing": 579848,
+    "bytesNow": 498580,
+    "reductionPercent": 14.0154
+  },
+  "limits": "Real static GLB and Blender files and a real animated compatibility GLB exist. Whole-clip native/Blender Reporter conversion, broad corpus, GUI and release acceptance remain open."
+}

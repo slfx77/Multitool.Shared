@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-20T14:14:48.502299+00:00",
+  "scope": "OTA bounded synthesis focused portable component qualification",
+  "executedSourceCommit": "697368c61d8b565b53495a263494ae9efaed76ec",
+  "sharedPin": "15d3458e67a4feb407f10175684ff40049069606",
+  "freezeSha256": "695b04f42c954e73f0836cb51760b0cf0c846d3618406a349c7273e41bb219c3",
+  "runtimeBuild": {
+    "warnings": 315,
+    "errors": 0,
+    "sdkElapsedSeconds": 157.85,
+    "sourceQualityAccepted": true,
+    "changedSourceWarningCount": 0
+  },
+  "testBuild": {
+    "warnings": 632,
+    "errors": 0,
+    "sdkElapsedSeconds": 132.47,
+    "sourceQualityAccepted": true,
+    "changedSourceWarningCount": 0
+  },
+  "execution": {
+    "cases": 25,
+    "methods": 17,
+    "failed": 0,
+    "skipped": 0,
+    "reportedDurationSeconds": 1.68,
+    "processAbsent": true,
+    "leaseReleased": true
+  },
+  "binding": {
+    "selectedAuthoredDocuments": 2,
+    "sourceOccurrences": 3,
+    "newPePdbPairs": 3,
+    "retainedSharedPePdbIdentityPairs": 8,
+    "producerDeploymentMatched": true,
+    "executionPayloadMatched": true,
+    "sourceBoundCases": 25,
+    "sourceBoundMethods": 17,
+    "functionalAccepted": true,
+    "sourceIdentityAccepted": true,
+    "sourceQualityAccepted": true,
+    "overallQualificationAccepted": true
+  },
+  "allocationEvidence": {
+    "warmedCallingThreadAllocationAssertionPassed": true,
+    "assertionUpperBoundExclusiveBytes": 524288,
+    "assertionOutputFrames": 1270080,
+    "assertionOutputWavBytes": 2540204,
+    "exactAllocatedBytesLogged": false,
+    "wholeProcessMemoryMeasured": false,
+    "producerPcmBufferSourceUpperBoundBytes": 65536,
+    "oldMaximumPcmArrayBytes": 26460000,
+    "timelineAndInputStorageRemain": true
+  },
+  "coverage": {
+    "originalCases": 18,
+    "originalMethods": 13,
+    "addedCases": 7,
+    "addedMethods": 4,
+    "corpusOrRealGameListeningExercised": false,
+    "publicArrayApiRetained": true,
+    "ordinaryNoteOrderAndOverlapPreserved": true
+  },
+  "sourceHashes": {
+    "src/NeversoftMultitool/Core/Formats/Audio/NokiaOtaAudio.cs": "6906bd2c1bd0a40f0255ec7bd0d18b171e0266749b972fbe049a0127b0cf4b18",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/NokiaOtaAudioTests.cs": "c2ef2dc23bb0bb1c68e4d0a9f518810d47d6f9c6ba930fd029bb5479e3a283b4"
+  },
+  "immutableExecutionReceipt": {
+    "accepted": false,
+    "sourceIdentityAccepted": false,
+    "overallQualificationAccepted": false,
+    "meaning": "The execution receipt is intentionally functional-only; the later source-correspondence receipt completes component qualification. Neither was rewritten."
+  },
+  "coordination": {
+    "recordedUtc": "2026-10-20T14:12:11.334600+00:00",
+    "basisPeerMailboxSha256": "58f3c5e37485c302dad1a07cea70b3725463e545d7f3feebbb12b3f6c3164f54",
+    "currentCanonicalSha256": "a33cca5139b0fcef890aa852a0558b3c4ce279cd9866f538585a8ea93bb8705f",
+    "freshPeerReleaseGranted": false,
+    "basis": "Standing user authorization; peer explicitly keeps SDK idle until fresh reservation, no new reservation or live workload; external-delivery request cannot be pushed. Maintained coordinator admission still required.",
+    "scope": "Already-built OTA25/17 tests and source binding only. No new build or GUI.",
+    "freezeSha256": "695b04f42c954e73f0836cb51760b0cf0c846d3618406a349c7273e41bb219c3"
+  },
+  "references": {
+    "qualification-freeze.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ota-bounded-synthesis-20261020\\qualification-r1\\qualification-freeze.json",
+      "sha256": "695b04f42c954e73f0836cb51760b0cf0c846d3618406a349c7273e41bb219c3"
+    },
+    "portable-runtime-build.log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ota-bounded-synthesis-20261020\\qualification-r1\\portable-runtime-build.log",
+      "sha256": "717920b2d52b23bcc1bcfc2a1ef45118b7132f676bd914523f853e6b15c2d866"
+    },
+    "portable-runtime-build.log.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ota-bounded-synthesis-20261020\\qualification-r1\\portable-runtime-build.log.json",
+      "sha256": "739bbed4198a711fd917e26621173c165ec248925f42d704de7817f13b802abc"
+    },
+    "portable-test-build.log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ota-bounded-synthesis-20261020\\qualification-r1\\portable-test-build.log",
+      "sha256": "9d1490634152674d8a7b2be589b90342fecb1d0fe2b738a65d9ed52d932bae5a"
+    },
+    "portable-test-build.log.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ota-bounded-synthesis-20261020\\qualification-r1\\portable-test-build.log.json",
+      "sha256": "2be074eb9d55490b1dd0f013f3916eb83b6f34267a036bfeb930dc1ea8f0f90d"
+    },
+    "cases.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ota-bounded-synthesis-20261020\\qualification-r1\\cases.json",
+      "sha256": "774dcfa9ebceaed30ab08b21a65995861f053d49dc6bca9c62fab6a0402ae02f"
+    },
+    "case-result.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ota-bounded-synthesis-20261020\\qualification-r1\\case-result.json",
+      "sha256": "e74cc65d55296d9a8b09c6574280dec42fd41a4397e6068f9b648254e2f8687a"
+    },
+    "source-correspondence.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ota-bounded-synthesis-20261020\\qualification-r1\\source-correspondence.json",
+      "sha256": "cbce356431c83ea1291b6fe14213efbf6bf8cb6550d74b03cc5d591849622f27"
+    },
+    "terminal-extension.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ota-bounded-synthesis-20261020\\qualification-r1\\terminal-extension.json",
+      "sha256": "d7dbb327857c8e503888cb4af56897914540c6fff107381decebc2a247b99079"
+    },
+    "idle-terminal-window.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-ota-bounded-synthesis-20261020\\qualification-r1\\idle-terminal-window.json",
+      "sha256": "b7d262a6f74131c33f89b2ecde5ed6cede7013239b9d7b51c3dafb374a07335b"
+    }
+  },
+  "limits": [
+    "No Windows app/probe/dependency rebuild or native GUI acceptance; original R9 application and Shared15d producers retained.",
+    "Existing repository-wide diagnostics remain: these are zero changed-source findings, not zero-warning or release acceptance.",
+    "No exact allocated-byte value or process-memory result was logged. Input/timeline and the public full-array API remain.",
+    "No corpus, real-game listening/playback, Linux/macOS, platform publish or release acceptance. Bitmap13 remains deferred/unexecuted."
+  ]
+}

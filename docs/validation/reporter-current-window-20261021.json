@@ -1,0 +1,69 @@
+{
+  "schema": "reporter-current-reduced-window-v1",
+  "recordedUtc": "2026-10-21T08:17:13.311059+00:00",
+  "status": "QUERY_COMPLETED_ADMISSION_DECLINED",
+  "scope": "One current-source-composed reduced-window diagnostic; no full conversion or fidelity acceptance.",
+  "hostConstructorRepair": "Exact current12-parameter ABI; original ten arguments and null outfit defaults retained.",
+  "hostBuild": {
+    "path": "TestOutput/written-local-point-contraction-20261019/reporter-current/host-build-20261021/build.json",
+    "sha256": "98c3afd83be9385a22b29ce99cf3e3119bd3d16e2abf7e83c8324b86a946daca"
+  },
+  "hostBinding": {
+    "path": "TestOutput/written-local-point-contraction-20261019/reporter-current/host-build-20261021/source-binding.json",
+    "sha256": "2c10776b82c6ef1127929fc10c7cd700c1a90c8e94ff4305415e14766b01405e"
+  },
+  "manifest": {
+    "path": "TestOutput/written-local-point-contraction-20261019/reporter-current/successor-20261021/manifest.json",
+    "sha256": "3a14c49f3bedf7384b21cee4900e205f0a5253937006106f168ca3d08c6b2511"
+  },
+  "sourceFreeze": {
+    "path": "TestOutput/written-local-point-contraction-20261019/reporter-current/successor-20261021/binding-plan.json",
+    "sha256": "94e3f8f40c71f4e0fcb3fd119a82313ee49cf73f4e4dc2a918e599b26bec10bd"
+  },
+  "qualification": {
+    "path": "TestOutput/written-local-point-contraction-20261019/reporter-current/successor-20261021/qualified-runtime.json",
+    "sha256": "83efdc30dee86b1c2ccf2650148ac05bcb0b4fcfdfe1470ab1d074767322f97a"
+  },
+  "probe": {
+    "path": "TestOutput/written-local-point-contraction-20261019/reporter-current/successor-20261021/observer-window-20261021-1/run/probe.json",
+    "sha256": "f8419af1dfe5ed285616ee32cb85675d0dc4543a077b1f98e4f049830f308e68"
+  },
+  "runner": {
+    "path": "TestOutput/written-local-point-contraction-20261019/reporter-current/successor-20261021/observer-window-20261021-1/run-summary.json",
+    "sha256": "8c5e77e354c8a59ef5b4825ad6d62185ff26a38c9c9f3f1ab4465b277035db44"
+  },
+  "process": {
+    "phase": "run",
+    "exitCode": 0,
+    "timedOut": false,
+    "failure": null,
+    "runtimeAccepted": false,
+    "finishedUtc": "2026-10-21T08:15:26.6639203Z"
+  },
+  "result": {
+    "queryCompleted": true,
+    "runtimeAccepted": false,
+    "admissionVerdict": "declined",
+    "point": {
+      "node": 42,
+      "primitive": 0,
+      "vertex": 137
+    },
+    "window": [
+      0,
+      2.0345054e-07
+    ],
+    "positionBound": 0.0005241229090158421,
+    "positionTolerance": 0.0005,
+    "sourceWork": 436094,
+    "attempts": 3,
+    "peakWorkingSetBytes": 104583168
+  },
+  "limits": [
+    "Prior Core20/observer66/reader189 evidence remains prior source-bound evidence, not a current full-suite run.",
+    "Current AWE v2 Full/51 and D1 Media Full/source correspondence are composed explicitly with actual current PE/PDB binding.",
+    "No isolated attribution to the point-contraction repair: current reader differs from historical.",
+    "No tolerance/work-limit change, full conversion or native/GUI evidence.",
+    "No further expensive query until an actual implementation change addresses this result."
+  ]
+}

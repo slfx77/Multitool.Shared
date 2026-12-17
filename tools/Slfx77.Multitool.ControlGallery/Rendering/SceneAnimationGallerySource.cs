@@ -19,7 +19,7 @@ internal sealed class SceneAnimationGallerySource : IAsyncDisposable
         Name = "Animation source " + number;
         if (!holdAcquisition) _admission.SetResult();
         var geometry = SceneAtomicProbeInputs.Create(false);
-        Document = new SceneDocument("native-animation-gallery", Name, geometry.Scenes, geometry.Nodes,
+        Document = new ModelDocument("native-animation-gallery", Name, geometry.Scenes, geometry.Nodes,
             geometry.Meshes, materials: geometry.Materials, sourceIdentity: Name,
             animations:
             [
@@ -45,7 +45,7 @@ internal sealed class SceneAnimationGallerySource : IAsyncDisposable
     /// <summary>Gets the exact source label, never used as request identity.</summary>
     internal string Name { get; }
     /// <summary>Gets the exact immutable document supplied to the native preparation route.</summary>
-    internal SceneDocument Document { get; }
+    internal ModelDocument Document { get; }
     /// <summary>Gets original-index descriptors whose intervals are explicitly authored by this fixture.</summary>
     internal IReadOnlyList<NativeSceneAnimationClip> Clips { get; }
     /// <summary>Gets actual factory entries, including a canceled acquisition.</summary>

@@ -1,0 +1,113 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Only the frozen SignedCut operand diagnostic additions and changed callable groups in the nine-path candidate. Static review, not an executed build/test/query receipt, fidelity acceptance, or all-program M6/quality completion.",
+  "hashDefinition": "SHA-256 of exact full source bytes, paths relative to canonical Multitool.Shared; any source edit invalidates that file entries.",
+  "symbols": {
+    "H": "H=min(original ancestor depth,256).",
+    "A": "A=actual inherited finite native/local/projection proof cost per edge; A_space=that inherited proof auxiliary storage. No new source or driver callback is added; these helpers are dependencies, not a new all-callable audit.",
+    "E": "E=actual time of the existing Media/Core proof and fixture-preparation graph used by a test; E_space=its actual auxiliary storage. The test work callback increments an integer; production callbacks retain their external cost.",
+    "K": "K=number of strict per-axis winner changes, at most 3H; only the current three winning operand records survive. Each copy contains four fixed operand rows and two signed intervals."
+  },
+  "assumptions": "Valid immutable proof owners and original admission remain prerequisites. Interval arithmetic and fixed-size value copying are counted as bounded operations, with ordinary managed allocation/runtime costs where explicitly used. Charged source/proof work is unchanged; it is not a measurement of the added diagnostic copy/serialization CPU work. No hard elapsed-time bound is claimed for scheduling, GC, source callbacks, SDK work, filesystem operations or test-runner work. No native driver/GPU path is introduced or executed.",
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointAxisAttribution.cs",
+      "sourceSha256": "4570c1f6e97682f78b4acd2d374e0fc7543b03612d54a2d09f12284eabef75e2",
+      "callable": "CutOperands getter/init and affected compiler-generated fixed-record value copying",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) fixed unmanaged payload",
+      "assumptionsAndExternalCosts": "No owner or collection is retained. The existing attribution value grows; this does not add a normal-path allocation site. Generated equality/hash methods are not invoked by production capture; their runtime value-type implementation is not claimed allocation-free.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointCutOperands.cs",
+      "sourceSha256": "4f12eac79a39d52fa1c11dae2c74601e8feeb523dc80d9d294d45d2eed595447",
+      "callable": "SceneHierarchyPointCutOperands default/initialization, fixed getters and generated value-copy/equality/hash members",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1), four rows plus two intervals and availability flag",
+      "assumptionsAndExternalCosts": "Default is unavailable. All fields are fixed value types. Generated equality/hash methods compare a fixed payload and may incur runtime boxing when actually called; production initialization/copying does not request those methods.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointCutRow.cs",
+      "sourceSha256": "b232a1d979a5d136cf6645b12970bdc3f93e936384e9e720f42eb925dc62df64",
+      "callable": "SceneHierarchyPointCutRow constructor, fixed getters and generated value-copy/equality/hash members",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1), three intervals and one double",
+      "assumptionsAndExternalCosts": "Copies independent boxes and a symmetric bound, without inferring covariance. Generated value equality/hash costs are fixed but not asserted free of implementation-specific boxing; normal capture initializes values only.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "sourceSha256": "11e8b2333465e058cf4c348aaed5fcea0b0b0c934d4d540cf95c7b66049aac94",
+      "callable": "TryContractNative: diagnostics-empty span gating and descriptive publication guards",
+      "time": "O(H*A + K) with diagnostics; O(H*A) without them",
+      "auxiliarySpace": "O(1) changed diagnostic scratch plus inherited A_space; only three selected lane values retained",
+      "assumptionsAndExternalCosts": "All original proof expressions, strict winner comparisons, parent/source/output ownership guards and publication conditions remain unchanged. Caller token is checked at each bounded ancestor, by inherited proof helpers, and before publication. Empty diagnostics now omit descriptive spans/writes. No new heap allocation site is added.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "sourceSha256": "11e8b2333465e058cf4c348aaed5fcea0b0b0c934d4d540cf95c7b66049aac94",
+      "callable": "AccumulateNative: descriptive LargestLocalRoundoff/DescendantRoundoff guards",
+      "time": "O(A) per visited edge; new guards/copies O(1)",
+      "auxiliarySpace": "O(1) changed diagnostic scratch plus inherited A_space",
+      "assumptionsAndExternalCosts": "The rounding, signed-prefix and prefix-roundoff proof expressions retain their order and all source/destination execution losses. Only descriptive writes are skipped for empty diagnostics. Existing native proof operations and cancellation costs remain inherited; no new callback is invoked.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "sourceSha256": "11e8b2333465e058cf4c348aaed5fcea0b0b0c934d4d540cf95c7b66049aac94",
+      "callable": "RefineCompletedCut, Describe and new CaptureSignedCutOperands",
+      "time": "O(1) per visited edge, at most three fixed captures after strict wins",
+      "auxiliarySpace": "O(1), four rows per selected axis; no retained history",
+      "assumptionsAndExternalCosts": "Capture follows the original finite candidate < best condition and requires nonempty diagnostics. SignedCut clipping, zero-term skipping, dot order, tie behavior and bound selection are untouched. Describe clears prior operand data when another proof kind wins. Captures copy existing point/runtime/reference/component bounds and already evaluated signed dots only. These fixed helpers have no new cancellation poll; they execute between the enclosing traversal polls and atomic publication gate.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "sourceSha256": "2882a5d1574f7f82a0d40e2ee27b6ddb3cff9440126f52f0b829bff829661319",
+      "callable": "HierarchyAxisSnapshot and new CutOperandsSnapshot",
+      "time": "O(1), at most four rows for each of the existing three terminal lanes",
+      "auxiliarySpace": "O(1) bounded terminal allocations",
+      "assumptionsAndExternalCosts": "Only the optional terminal diagnostic snapshot gains cutOperands. Each available lane explicitly creates 18 short numeric/row arrays plus one fixed dictionary and its implementation storage; rows contain 32 numeric values total. This serialization/copying cost is additional to unchanged charged proof work. No normal proof path calls this snapshot helper. Existing public CLI result fields are unchanged; this internal diagnostic entry is additive. No cancellation poll is added to the fixed snapshot copy.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchySignedDestinationCutTests.cs",
+      "sourceSha256": "6eb1bcbf146d8134d417a15e535f54d3cf287c39b032e8095827168d60ad9314",
+      "callable": "SignedCutsKeepDescendantPrefixAndIndependentAxisWinners",
+      "time": "O(E + H) on fixed three-node fixture; H=3",
+      "auxiliarySpace": "O(E_space + 1) fixed fixture/results",
+      "assumptionsAndExternalCosts": "Compares requested versus empty diagnostics for bit-identical bounds/cuts. Asserts exact winners SignedCut, SignedCut and DestinationPath; the existing leaf Z destination path has no signed operands. Checks all four transformed point/runtime/reference/component-bound rows for the two actual signed-cut winners, including zero point rows. Original numeric bounds, cut depths and work count 3 remain unchanged. Underlying proof calls receive TestContext cancellation; fixed assertions add no new token polls or SDK/I/O.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2LocalDefectComparisonTests.cs",
+      "sourceSha256": "e2ef0601bdbbedd11d0ed4134cae252bfd59dad452d5eb50983ea01954d66d5b",
+      "callable": "OpposingNativeDefectsRetainWorldRounding(bool stopAtRoot)",
+      "time": "O(E + H*A) on fixed two-node fixture; two authored cases",
+      "auxiliarySpace": "O(E_space + 1) fixed fixture/results",
+      "assumptionsAndExternalCosts": "Both cases compare native refinement with requested versus empty diagnostics. The supported full-root case must retain no cut operands; the stopped-root case must retain correct ancestor operands and reproduce the signed-prefix combination endpoints. Independently executed world rounding remains charged. TestContext cancellation reaches the original proof calls; assertions have no extra polling.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RestPositionTests.cs",
+      "sourceSha256": "282830cbe56b797227d656b6de8a0922c55e207e62ac9473df1afc8048e98b83",
+      "callable": "PositionDiagnosticsFollowTheCurrentPointWhenItsPaletteIsReused and added counter callback",
+      "time": "O(E) for fixed two-owner/two-point exercise",
+      "auxiliarySpace": "O(E_space + 1) fixed fixtures and snapshots",
+      "assumptionsAndExternalCosts": "The real Media Enclose path compares diagnostic/non-diagnostic bounds and the same 0.0005 decision, with exact callback totals 29 on first use and 54 after the cache-hit point. Existing fresh-owner coverage is replaced by the matching two-step no-diagnostic owner. The callback cost is a fixed integer addition in this fixture, not a production latency bound. TestContext cancellation is forwarded through original proof calls.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs",
+      "sourceSha256": "0c1d908e0d4195620a663df6fb42c9743dd055a9c6c47aca44b157a04f363c9e",
+      "callable": "NativePositionAttributionFollowsItsPoint",
+      "time": "O(1) fixed synthetic snapshot and assertions",
+      "auxiliarySpace": "O(1) bounded dictionaries/short arrays",
+      "assumptionsAndExternalCosts": "Checks all operand rows survive the existing terminal serialization path, absence remains null for other/default lanes, and attribution is cleared with the point. No source, native execution, SDK, filesystem or network callback runs in this fixture. It has no cancellation token; work is a fixed bounded copy/assertion sequence.",
+      "status": "reviewed"
+    }
+  ]
+}

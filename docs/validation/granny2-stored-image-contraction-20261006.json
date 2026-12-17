@@ -1,0 +1,50 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "94e0dd326de7633914fbbffb26b6d4929e1eab19",
+  "scope": "Restrict completed stored quaternion and SSE-basis intersections to contained Float32 values using the existing lattice helper; original graphs and admission remain mandatory.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2NormalizedComponentImages.cs",
+      "sha256": "e07821e687bda81d9b5a945b597e25f9c050989e7c350156d7e2fea6773e4f9c"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2TransformBounds.cs",
+      "sha256": "57d6caf059f3a5f1821dffaa87704ec6092d43b6703f3e0a0820ba4032974c90"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2StoredImageContractionTests.cs",
+      "sha256": "56173673cb66fe81d1d9c86e1ce4938b19bd95632107a0b62b96541e9808b2e8"
+    }
+  ],
+  "build": {
+    "profile": "Full Release",
+    "warnings": 758,
+    "errors": 0,
+    "seconds": 122.17,
+    "changedFileDiagnostics": 0,
+    "log": "TestOutput/near-zero-position-20261006/stored-lattice-core-build1.log"
+  },
+  "tests": {
+    "passed": 584,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 8,
+    "seconds": 14.171,
+    "run": "TestOutput/near-zero-position-20261006/stored-lattice-core-tests1",
+    "payload": [
+      {
+        "file": "Slfx77.Multitool.Core.dll",
+        "sha256": "dec9b1e65b0d8db2bd1ab2810fa864683bd6a60b6aac16b11cb12ebf0c7a651b"
+      },
+      {
+        "file": "Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "97891d4190ab4716d7f2f56bc20df26633858eff17f9cd82e40a12fb75e8c1f2"
+      }
+    ]
+  },
+  "coverage": "Public SSE world singleton/multiple-value restriction; negative and nonstored endpoints; late empty-lattice fallback; exact zero signs; native containment under both precisions and contribution signs; component and combined-output atomicity. Existing576 cases retained.",
+  "review": "Independent read-only review confirms mandatory Float32 stores at both call sites, no new FTZ/DAZ policy, retained subnormals/signed-zero endpoints and atomic cancellation/fallback.",
+  "complexity": "O(1) fixed4 or9 lanes with existing stack scratch and helper; no enumeration, cache, tolerance or work-cap change. Every changed callable reviewed at the listed source hashes.",
+  "acceptance": "Shared component build/tests only; actual AWE candidate measurement remains pending. Full native animated export and consumer pin adoption remain incomplete."
+}

@@ -1,0 +1,303 @@
+{
+  "component": "NMT DS source palettes in the shared native image inspector",
+  "source": {
+    "repository": "NeversoftMultitool",
+    "branch": "migration/foundation-pin",
+    "commit": "6252513a365ef807bb44f1bbb5cf9d95adc84d8f",
+    "sharedPin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+    "sharedRuntimeChanged": false,
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Texture/Nds/NdsTextureDecoder.cs",
+        "sha256": "5dd02cc893c85c8fbfb3a79927f00c763e276c9ea4e446dc5c8c48c360f7264e"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Texture/Nds/NdsTextureCompanions.cs",
+        "sha256": "0ca76b1b2283f15f4f7fd352767349727fceb03f2605b7dc0eb474f6057dcbd6"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/TextureTabTextureOperations.cs",
+        "sha256": "bcc7c48f500d4a58e21123b491c66bd749dbe7a0ca53ac9de07391d6981ffaea"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+        "sha256": "16677843505ce9aacd2815128aadd4f4dbe96da120e1c8db62532b9c9f769d5d"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Texture/Nds/NdsTexturePaletteTests.cs",
+        "sha256": "14ee6a5b3e403d14f28a4f222e11e6c09558115b5ce52649c553b87af9f2eb0b"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Texture/Nds/NdsTexturePreviewTests.cs",
+        "sha256": "4225e9ac9c88594715c675764cf24c3c578e14ca3ee74e81a51c8a44904bcf07"
+      }
+    ],
+    "builtInputsMatchCommittedSourceWithGitLineEndings": true
+  },
+  "implementation": {
+    "palette": "Existing decoder expansion and transparency mask supply Shared ScenePalette. Retain exact ordered LE u16 words, duplicates, unused bit15 and original TEXIMAGE_PARAM; expanded entries stay opaque while authored zero/inferred duplicate holes and per-texel alpha remain separate evidence.",
+    "provenance": "Existing source generation and original bank record ordinal plus exact AssetReference, including nested archive ancestor occurrences. Unknown palette/parameter offsets remain unknown.",
+    "reading": "One existing bank validation and companion cache serves the selected image and metadata. No primary reread or second scan; public noncancellable helpers delegate to the same implementation.",
+    "lifecycle": "Cancellation before and after companion reads/decode prevents stale publication. Existing serialized preview task/source guards remain; SetPalette runs with current UI continuation, clears with the image and reapplies after level changes. Existing localization retains the active palette.",
+    "preserved": "Original Decode and private pixel-rule bodies are unchanged. Other image formats, exports/defaults/CLI, source owners and byte ordering remain. No new inspector, parser, browser, job or source framework.",
+    "complexityImpact": "For E source colors and M retained metadata characters, descriptor time and auxiliary space are O(E + M), with E <=256 and existing Shared metadata bounds. Existing bank validation, whole-companion cache and selected pixel decoding costs remain explicit; source-hashed callable review remains open."
+  },
+  "validation": {
+    "profile": "Release Full, locked no-restore; App-only Windows uses18 unchanged qualified references. This is not clean-recursive restore, publish, Linux/macOS or GUI acceptance.",
+    "builds": [
+      {
+        "phase": "portable",
+        "exitCode": 0,
+        "seconds": 228.5952087000478,
+        "warnings": 930,
+        "errors": 0,
+        "logSha256": "d8ba0d25febf7e1e79e2916fab74639a148c8564d7fdeeed6a1ded705108f4e3",
+        "introducedScopedFindings": [
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Texture/Nds/NdsTexturePaletteTests.cs",
+            "line": 91,
+            "column": 42,
+            "kind": "warning",
+            "code": "CA1861",
+            "message": "Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861)"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Texture/Nds/NdsTexturePaletteTests.cs",
+            "line": 118,
+            "column": 22,
+            "kind": "warning",
+            "code": "CA1861",
+            "message": "Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1861)"
+          }
+        ],
+        "inheritedScopedOccurrences": 0
+      },
+      {
+        "phase": "tests-final",
+        "exitCode": 0,
+        "seconds": 93.91565629997058,
+        "warnings": 620,
+        "errors": 0,
+        "logSha256": "a455d5c35987f1a133bd1624afa2af6acce5191016f76211dfa3639b1b0abb73",
+        "introducedScopedFindings": [],
+        "inheritedScopedOccurrences": 0
+      },
+      {
+        "phase": "windows-app",
+        "exitCode": 0,
+        "seconds": 179.35950560000492,
+        "warnings": 335,
+        "errors": 0,
+        "logSha256": "0562bd297854ba1d229a530ecd9a678cee3ce2f3866214b50afda06a860083dc",
+        "introducedScopedFindings": [
+          {
+            "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+            "line": 1407,
+            "column": 31,
+            "kind": "warning",
+            "code": "S6618",
+            "message": "Use \"string.Create\" instead of \"FormattableString\"."
+          },
+          {
+            "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+            "line": 1408,
+            "column": 31,
+            "kind": "warning",
+            "code": "S6618",
+            "message": "Use \"string.Create\" instead of \"FormattableString\"."
+          }
+        ],
+        "inheritedScopedOccurrences": 0
+      },
+      {
+        "phase": "windows-final",
+        "exitCode": 0,
+        "seconds": 185.61590199999046,
+        "warnings": 333,
+        "errors": 0,
+        "logSha256": "adfc9b800f2f54f2051e2b3521b4efe3fd58ac19f37a451e78e643786def9b3f",
+        "introducedScopedFindings": [],
+        "inheritedScopedOccurrences": 0
+      }
+    ],
+    "tests": {
+      "discovered": 100,
+      "passed": 86,
+      "failed": 0,
+      "explicitCorpusNotRepeated": 14,
+      "newPassed": 43,
+      "newClasses": {
+        "NdsTexturePaletteTests": 23,
+        "NdsTexturePreviewTests": 20
+      },
+      "unrunCases": [
+        {
+          "name": "NeversoftMultitool.Tests.Core.Formats.Texture.N64.N64TexFileTests.AuthoredWrapBytes_OnlyEverHoldTheThreeDefinedClampMirrorValues(buildName: \"Spider-Man (2000-11-21, N64 - Final)\", romName: \"Spider-Man (USA).z64\", expectedRepeatBoth: 1399, expectedClampBoth: 1177, expectedMirroring: 4) (0ms)",
+          "reason": "Explicit existing corpus sweep intentionally not repeated"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.Core.Formats.Texture.N64.N64TexFileTests.AuthoredWrapBytes_OnlyEverHoldTheThreeDefinedClampMirrorValues(buildName: \"Tony Hawk's Pro Skater (2000-2-29, N64 - Final)\", romName: \"Tony Hawk's Pro Skater (USA).z64\", expectedRepeatBoth: 924, expectedClampBoth: 560, expectedMirroring: 1) (0ms)",
+          "reason": "Explicit existing corpus sweep intentionally not repeated"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.Core.Formats.Texture.N64.N64TexFileTests.AuthoredWrapBytes_OnlyEverHoldTheThreeDefinedClampMirrorValues(buildName: \"Tony Hawk's Pro Skater 2 (2001-8-21, N64 - Final)\", romName: \"Tony Hawk's Pro Skater 2 (USA).z64\", expectedRepeatBoth: 1447, expectedClampBoth: 1429, expectedMirroring: 1) (0ms)",
+          "reason": "Explicit existing corpus sweep intentionally not repeated"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.Core.Formats.Texture.N64.N64TexFileTests.AuthoredWrapBytes_OnlyEverHoldTheThreeDefinedClampMirrorValues(buildName: \"Tony Hawk's Pro Skater 3 (2002-8-20, N64 - Final)\", romName: \"Tony Hawk's Pro Skater 3 (USA).z64\", expectedRepeatBoth: 1672, expectedClampBoth: 780, expectedMirroring: 1) (0ms)",
+          "reason": "Explicit existing corpus sweep intentionally not repeated"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.Core.Formats.Texture.N64.N64TexFileTests.EveryCarvedTextureDecodes(buildName: \"Tony Hawk's Pro Skater (2000-2-29, N64 - Final)\", romName: \"Tony Hawk's Pro Skater (USA).z64\", expectedTextures: 1488, expectedImages: 228, expectedTexturesWithMips: 7, expectedTexturesWithAuxiliaryPlanes: 6) (0ms)",
+          "reason": "Explicit existing corpus sweep intentionally not repeated"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.Core.Formats.Texture.N64.N64TexFileTests.EveryCarvedTextureDecodes(buildName: \"Tony Hawk's Pro Skater 2 (2001-8-21, N64 - Final)\", romName: \"Tony Hawk's Pro Skater 2 (USA).z64\", expectedTextures: 2905, expectedImages: 99, expectedTexturesWithMips: 9, expectedTexturesWithAuxiliaryPlanes: 35) (0ms)",
+          "reason": "Explicit existing corpus sweep intentionally not repeated"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.Core.Formats.Texture.N64.N64TexFileTests.EveryCarvedTextureDecodes(buildName: \"Tony Hawk's Pro Skater 3 (2002-8-20, N64 - Final)\", romName: \"Tony Hawk's Pro Skater 3 (USA).z64\", expectedTextures: 2484, expectedImages: 109, expectedTexturesWithMips: 12, expectedTexturesWithAuxiliaryPlanes: 12) (0ms)",
+          "reason": "Explicit existing corpus sweep intentionally not repeated"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.Core.Formats.Texture.N64.N64TexFileTests.EveryCarvedTextureDecodes(buildName: \"Spider-Man (2000-11-21, N64 - Final)\", romName: \"Spider-Man (USA).z64\", expectedTextures: 2582, expectedImages: 46, expectedTexturesWithMips: 8, expectedTexturesWithAuxiliaryPlanes: 16) (0ms)",
+          "reason": "Explicit existing corpus sweep intentionally not repeated"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.Core.Formats.Texture.Nds.NdsTextureBankTests.RealCart_EveryBankRecordResolvesAndDecodes(build: \"Tony Hawk's American Sk8land (2005-11-15, DS - Fin\"\u00b7\u00b7\u00b7, rom: \"Tony Hawk's American Sk8land (USA).nds\", gobPath: \"vvobj/generated/gob/main.gob\", expectedBanks: 91, expectedTextures: 1120) (0ms)",
+          "reason": "Explicit existing corpus sweep intentionally not repeated"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.Core.Formats.Texture.Nds.NdsTextureBankTests.RealCart_EveryBankRecordResolvesAndDecodes(build: \"Tony Hawk's Downhill Jam (2006-10-24, DS - Final)\", rom: \"Tony Hawk's Downhill Jam (USA).nds\", gobPath: \"vvobj/generated/gob/main.gob\", expectedBanks: 46, expectedTextures: 1619) (0ms)",
+          "reason": "Explicit existing corpus sweep intentionally not repeated"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.Core.Formats.Texture.Nds.NdsTextureBankTests.RealCart_EveryBankRecordResolvesAndDecodes(build: \"Tony Hawk's Proving Ground (2007-10-15, DS - Final\"\u00b7\u00b7\u00b7, rom: \"Tony Hawk's Proving Ground (USA).nds\", gobPath: \"gob/mainUS.gob\", expectedBanks: 77, expectedTextures: 1849) (0ms)",
+          "reason": "Explicit existing corpus sweep intentionally not repeated"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.Core.Formats.Texture.Nds.NdsTextureCompanionsTests.RealCart_CompanionRouteFindsTheSameBanksTheIndexRouteDoes(build: \"Tony Hawk's American Sk8land (2005-11-15, DS - Fin\"\u00b7\u00b7\u00b7, rom: \"Tony Hawk's American Sk8land (USA).nds\", gobPath: \"vvobj/generated/gob/main.gob\", expectedBanks: 91, expectedTextures: 1120) (0ms)",
+          "reason": "Explicit existing corpus sweep intentionally not repeated"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.Core.Formats.Texture.Nds.NdsTextureCompanionsTests.RealCart_CompanionRouteFindsTheSameBanksTheIndexRouteDoes(build: \"Tony Hawk's Proving Ground (2007-10-15, DS - Final\"\u00b7\u00b7\u00b7, rom: \"Tony Hawk's Proving Ground (USA).nds\", gobPath: \"gob/mainUS.gob\", expectedBanks: 77, expectedTextures: 1849) (0ms)",
+          "reason": "Explicit existing corpus sweep intentionally not repeated"
+        },
+        {
+          "name": "NeversoftMultitool.Tests.Core.Formats.Texture.Nds.NdsTextureCompanionsTests.RealCart_CompanionRouteFindsTheSameBanksTheIndexRouteDoes(build: \"Tony Hawk's Downhill Jam (2006-10-24, DS - Final)\", rom: \"Tony Hawk's Downhill Jam (USA).nds\", gobPath: \"vvobj/generated/gob/main.gob\", expectedBanks: 46, expectedTextures: 1619) (0ms)",
+          "reason": "Explicit existing corpus sweep intentionally not repeated"
+        }
+      ],
+      "passedByClass": {
+        "NeversoftMultitool.Tests.Core.Formats.Texture.N64.N64TexFileTests": 16,
+        "NeversoftMultitool.Tests.Core.Formats.Texture.Nds.NdsTextureBankTests": 7,
+        "NeversoftMultitool.Tests.Core.Formats.Texture.Nds.NdsTexturePreviewTests": 20,
+        "NeversoftMultitool.Tests.Core.Formats.Texture.Nds.NdsTextureCompanionsTests": 1,
+        "NeversoftMultitool.Tests.Core.Formats.Texture.Nds.NdsTexturePaletteTests": 23,
+        "NeversoftMultitool.Tests.Core.Formats.Texture.Nds.NdsTextureOutputTests": 8,
+        "NeversoftMultitool.Tests.Core.Formats.Texture.Pvr.PvrPreviewMipTests": 11
+      },
+      "finalChangedPaletteClassPassed": 23,
+      "unchanged63PassesNotRepeated": true,
+      "finalTestRun": {
+        "exitCode": 0,
+        "seconds": 4.354166399978567,
+        "inputsUnchanged": true,
+        "inputs": [
+          {
+            "path": "src/NeversoftMultitool/Core/Formats/Texture/Nds/NdsTextureDecoder.cs",
+            "sha256": "5dd02cc893c85c8fbfb3a79927f00c763e276c9ea4e446dc5c8c48c360f7264e"
+          },
+          {
+            "path": "src/NeversoftMultitool/Core/Formats/Texture/Nds/NdsTextureCompanions.cs",
+            "sha256": "0ca76b1b2283f15f4f7fd352767349727fceb03f2605b7dc0eb474f6057dcbd6"
+          },
+          {
+            "path": "src/NeversoftMultitool/App/Tabs/TextureTabTextureOperations.cs",
+            "sha256": "bcc7c48f500d4a58e21123b491c66bd749dbe7a0ca53ac9de07391d6981ffaea"
+          },
+          {
+            "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+            "sha256": "41ffde7a1c922c6815038e44ec4ca8abe946ac6d22e1b53d02a07526031e2ca7"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Texture/Nds/NdsTexturePaletteTests.cs",
+            "sha256": "14ee6a5b3e403d14f28a4f222e11e6c09558115b5ce52649c553b87af9f2eb0b"
+          },
+          {
+            "path": "tests/NeversoftMultitool.Tests/Core/Formats/Texture/Nds/NdsTexturePreviewTests.cs",
+            "sha256": "4225e9ac9c88594715c675764cf24c3c578e14ca3ee74e81a51c8a44904bcf07"
+          }
+        ],
+        "logSha256": "43628cc8260671db534e0b4140a5bf01f801b4031689f936e108cf685ce04da7"
+      }
+    },
+    "repairs": "Two CA1861 constant-array test findings and two S6618 invariant-format GUI findings fixed without weakening assertions or altering identities. Only the changed23-case class and GUI build repeated; initial receipts retained.",
+    "review": "After actual Windows compilation and before commit, independent WinUI code review found no actionable issues in the six claimed files. No additional test/build/GUI or broad review."
+  },
+  "preservation": {
+    "inheritedNmtIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "nmtReadmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "sharedIndexSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sharedReadmeSha256": "5af9d9625765e8c8685c02688bd44fe75019b19d208aa8b741148634db1ef6e1",
+    "peerSuffixSha256": "6ee14ce0d1fdd14bcfaa57d7914adf474e73f5fd3c3e464eef2465e10d077c56",
+    "unchanged": true,
+    "sharedPinUnchanged": true
+  },
+  "storage": {
+    "closedLogs": [
+      {
+        "path": "TestOutput/nmt-ds-palette-20261011/portable.log.gz",
+        "originalBytes": 744651,
+        "compressedBytes": 25084,
+        "sha256": "d8ba0d25febf7e1e79e2916fab74639a148c8564d7fdeeed6a1ded705108f4e3",
+        "roundTripVerified": true
+      },
+      {
+        "path": "TestOutput/nmt-ds-palette-20261011/tests-final-run.log.gz",
+        "originalBytes": 376,
+        "compressedBytes": 249,
+        "sha256": "43628cc8260671db534e0b4140a5bf01f801b4031689f936e108cf685ce04da7",
+        "roundTripVerified": true
+      },
+      {
+        "path": "TestOutput/nmt-ds-palette-20261011/tests-final.log.gz",
+        "originalBytes": 499704,
+        "compressedBytes": 14705,
+        "sha256": "a455d5c35987f1a133bd1624afa2af6acce5191016f76211dfa3639b1b0abb73",
+        "roundTripVerified": true
+      },
+      {
+        "path": "TestOutput/nmt-ds-palette-20261011/tests.log.gz",
+        "originalBytes": 5946,
+        "compressedBytes": 1070,
+        "sha256": "9f1ae2c601eafe6a11d007ffd8d0b53c561bacb64a75690915edf8d5c42644ff",
+        "roundTripVerified": true
+      },
+      {
+        "path": "TestOutput/nmt-ds-palette-20261011/windows-app.log.gz",
+        "originalBytes": 242947,
+        "compressedBytes": 8914,
+        "sha256": "0562bd297854ba1d229a530ecd9a678cee3ce2f3866214b50afda06a860083dc",
+        "roundTripVerified": true
+      },
+      {
+        "path": "TestOutput/nmt-ds-palette-20261011/windows-final.log.gz",
+        "originalBytes": 241759,
+        "compressedBytes": 8444,
+        "sha256": "adfc9b800f2f54f2051e2b3521b4efe3fd58ac19f37a451e78e643786def9b3f",
+        "roundTripVerified": true
+      }
+    ],
+    "originalBytes": 1735383,
+    "compressedBytes": 58466,
+    "payloadCopied": false
+  },
+  "remaining": [
+    "Native palette swatch/keyboard/source replacement/localization/theme/DPI interaction acceptance",
+    "Broader DS/game rendering and malformed input fidelity; existing explicit corpus sweeps were not rerun",
+    "Other media/scene/domain/codec fidelity, deferred AWE acceptance, BMT coordination and OTV adoption",
+    "All six milestone and TB1-TB6 global quality, callable, dependency/licensing, platform/publish/release gates remain open"
+  ],
+  "next": "CarvedArchiveFileSystem.OpenRead still uses the eager per-entry clone. Reuse existing bounded snapshot/cursor implementation; initial ROM loading/carving stays explicit. Candidate only, not claimed or applied."
+}

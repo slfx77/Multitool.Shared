@@ -1,0 +1,339 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-18T02:31:55.230930+00:00",
+  "scope": "Current changed metadata wrapper/worker and every newly authored test/helper/lambda only; source review, not repository-wide/generated-code coverage.",
+  "files": {
+    "duration": {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs",
+      "sha256": "45ec68247a5d67d65cfebd422db1fb69619c444323995f64f53096a013d7fb77"
+    },
+    "worker": {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "sha256": "6e63511afb8164d100e24a807b3bec97487cc4a743e907f54966b4c1a4de0743"
+    },
+    "tests": {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/At3SourceConversionTests.cs",
+      "sha256": "61c49b14c086ca907ad290efa1e43e744db427ed8a3a6a56e9f195a5c7f24bd8"
+    }
+  },
+  "variables": {
+    "n": "Encoded remaining input bytes; test carriers are 1652 or 9860 bytes.",
+    "c": "RIFF chunk count; only fixed prefixes at most 60 bytes are read per chunk on seekable inputs.",
+    "B": "Fixture byte extent, including optional JUNK; H=8192 and J=H+8 are fixed test constants.",
+    "E": "Captured metadata row count.",
+    "P": "Current parent-row collection size used by queued Contains checks.",
+    "X": "Total XA child rows materialized by existing delegated routes.",
+    "Q": "Pending dispatcher publications, at most E from this worker.",
+    "Ti/Si": "Existing delegated format probe time/auxiliary memory, source I/O and disposal costs; no decoder complexity is newly certified.",
+    "Tclose": "Existing retry-owner disposal cost; fixture retry is bounded to one programmed failed close followed by success."
+  },
+  "rangeHashPolicy": "SHA256 of exact raw inclusive physical source lines, with original CRLF retained. Inline lambda rows share enclosing line bytes.",
+  "rows": [
+    {
+      "file": "duration",
+      "callable": "ProbeAt3(AssetSource,CancellationToken)",
+      "kind": "method",
+      "lines": [
+        70,
+        85
+      ],
+      "sha256": "ab2ed3d7f811db176a4cb27bea52061d4d3cea3762442aec488e9860c644748f",
+      "time": "seekable O(c); forward O(n+c), plus source/seek/temp I/O",
+      "auxSpace": "O(1) live metadata/buffer state; forward O(n) temporary disk",
+      "assumptions": "AudioSourceInput supplies a zero-origin remaining range or bounded-memory snapshot. Parser retains fixed-size fmt/smpl prefixes; repeated malformed chunks can cause O(c) total small allocations despite O(1) live arrays. No complete encoded/decoded array. Synchronous source calls are not deadline-cancelable."
+    },
+    {
+      "file": "duration",
+      "callable": "ProbeAt3 observed parser callback",
+      "kind": "lambda",
+      "lines": [
+        72,
+        84
+      ],
+      "sha256": "fe4c26e9f1cea3c5292763c48093444122992bff0636b883ba84d5c9dc5446cf",
+      "time": "O(c) parser work plus observer/failure costs",
+      "auxSpace": "O(1) live parser result/prefixes",
+      "assumptions": "Ordinary parser exceptions normalize to null inside the observer; original source failures are restored by Execute afterward. Cancellation and marked retirement bypass normalization. Positive authored rate prevents divide-by-zero; fact uint converts to double before division."
+    },
+    {
+      "file": "worker",
+      "callable": "RunAudioMetadataProbeAsync",
+      "kind": "method",
+      "lines": [
+        844,
+        1011
+      ],
+      "sha256": "f31e04c08af94e9a945030984fa2a2e136554afe06f971efd81a384a16f2bb26",
+      "time": "O(E + sum Ti + X), queued publication O(Q*P) plus notify costs",
+      "auxSpace": "O(Q+X) pending publications plus max Si and retained lease/retirement state",
+      "assumptions": "Captured rows/source borrowed; one lease is retained through worker and retry store. Other formats retain existing complete-byte/delegated costs. Dispatcher processing/UI context and disposal are external, not universal bounded-memory or deadline claims."
+    },
+    {
+      "file": "worker",
+      "callable": "metadata Task.Run callback",
+      "kind": "async lambda",
+      "lines": [
+        851,
+        984
+      ],
+      "sha256": "be279483a9f89f51358f8055f0e239d7075d42eb1ee237f6f2ab87d4b37bcaac",
+      "time": "O(E + sum Ti + X) plus queueing costs",
+      "auxSpace": "O(Q+X) closures/child rows plus max Si",
+      "assumptions": "Only AT3 selection changes. It now uses source duration with original token; stale publication checks and exception/retirement handling remain unchanged. Forward AT3 still snapshots O(n) disk."
+    },
+    {
+      "file": "worker",
+      "callable": "current-row metadata publication",
+      "kind": "lambda",
+      "lines": [
+        956,
+        972
+      ],
+      "sha256": "f28b16864e3b804e8048a9755edc9c0848dbfe9f72cc89cc6201e91d7c3130bf",
+      "time": "O(P) membership plus existing row notification costs",
+      "auxSpace": "O(1) callback state, plus captured XA children counted in X",
+      "assumptions": "Retains disposed/token/current-row guards before assigning duration. Language/navigation acceptance is not established by this source review."
+    },
+    {
+      "file": "tests",
+      "callable": "DurationReadsAuthoredFactWithoutMaterializingSource",
+      "kind": "method",
+      "lines": [
+        285,
+        306
+      ],
+      "sha256": "5d3dfc8ae054bfb2f20cd20de15798dc448c58705da27985c0891e7e4a08ca35",
+      "time": "O(B+c)",
+      "auxSpace": "O(B)",
+      "assumptions": "Copies immutable fixture for independent byte equality; source only reads prefixes when seekable. Forward mode snapshots B bytes to existing temporary storage. Revision 2 lifts the pure expected-byte conditional to one local; no bound change."
+    },
+    {
+      "file": "tests",
+      "callable": "DurationRetainsUnknownMalformedAndUnsupportedPolicy",
+      "kind": "method",
+      "lines": [
+        318,
+        337
+      ],
+      "sha256": "2a57fd52db339e806c99fcdda776b189e9c08b6e70ec1b925fb8534450e8a25f",
+      "time": "O(B+c)",
+      "auxSpace": "O(B)",
+      "assumptions": "Three explicit malformed/other-codec/foreign profiles across both cursor kinds; nullable byte/source parity and ownership asserted."
+    },
+    {
+      "file": "tests",
+      "callable": "DurationPreservesOriginalSourceFailure",
+      "kind": "method",
+      "lines": [
+        347,
+        358
+      ],
+      "sha256": "c42e7527456755c1bb3636c1f1abba37216098a1f802716524449055838f7faf",
+      "time": "O(B)+exception/source-retirement costs",
+      "auxSpace": "O(B)",
+      "assumptions": "Four declared rows distinguish exact IOException and InvalidDataException object identity across positioned/forward input."
+    },
+    {
+      "file": "tests",
+      "callable": "DurationRetainsCompletedResultWhenCursorRetirementFails",
+      "kind": "method",
+      "lines": [
+        363,
+        389
+      ],
+      "sha256": "2d480b42e400a1a59c6114ff78d55fd17b4067eab8044e7e95eb8d5c7d16764a",
+      "time": "O(B+c)+Tclose",
+      "auxSpace": "O(B)",
+      "assumptions": "One programmed close failure; retained boxed double result, cached retry owner and second successful close are asserted. No real asynchronous source or native process represented."
+    },
+    {
+      "file": "tests",
+      "callable": "DurationCancellationKeepsOriginalTokenAndBorrowedSource",
+      "kind": "method",
+      "lines": [
+        399,
+        422
+      ],
+      "sha256": "bfc2587ffbf136d75df506f6fd13c37ac0f76c33ac7ac7ac5a45d4479961e83c",
+      "time": "O(B)+admission/read/retirement/cancellation callback costs",
+      "auxSpace": "O(B)",
+      "assumptions": "Three rows cover pre-open and during-read cancellation. CancelAsync marks cancellation before return; callback task is awaited afterward. No long-running real source is tested."
+    },
+    {
+      "file": "tests",
+      "callable": "BuildDurationCarrier",
+      "kind": "method",
+      "lines": [
+        427,
+        443
+      ],
+      "sha256": "b284f7129a41e5f576d67ab1852f519e13d42e7bfc5ae643d926cdcb2cab753e",
+      "time": "O(B)",
+      "auxSpace": "O(B)",
+      "assumptions": "Builds 1652-byte existing profile; late case adds an 8200-byte JUNK payload and copies independent RIFF bytes into 9860-byte output. All integer constants are within int/uint bounds."
+    },
+    {
+      "file": "tests",
+      "callable": "AssertMetadataSourceRetired",
+      "kind": "method",
+      "lines": [
+        448,
+        455
+      ],
+      "sha256": "b76dc9b44a9156bc6a8126f389b3ff3497fdead13eeb315a9501ad9cfbb00d77",
+      "time": "O(1)",
+      "auxSpace": "O(1)",
+      "assumptions": "Constant counter assertions before using-scope cleanup; no I/O or source ownership transfer."
+    },
+    {
+      "file": "tests",
+      "callable": "metadata-only readable-range guard",
+      "kind": "lambda",
+      "lines": [
+        292,
+        292
+      ],
+      "sha256": "ffa8642340ee8a34adc6bf77c2b12c7e9471145f81cd9b1174dbec75eed73b52",
+      "time": "O(1)",
+      "auxSpace": "O(1)",
+      "assumptions": "Captured carrier length and long position+requested count are bounded by tiny fixture/range; rejects any encoded body read."
+    },
+    {
+      "file": "tests",
+      "callable": "valid-duration source factory",
+      "kind": "lambda",
+      "lines": [
+        294,
+        294
+      ],
+      "sha256": "defa471b9a1dda2e93f0ff42b0ef1d2e017cd4a157b6280743e2869fc1152e7b",
+      "time": "O(1)",
+      "auxSpace": "O(1)",
+      "assumptions": "Returns existing fixture cursor; opens no file and does not allocate bytes."
+    },
+    {
+      "file": "tests",
+      "callable": "nullable-parity source factory",
+      "kind": "lambda",
+      "lines": [
+        331,
+        331
+      ],
+      "sha256": "ca56746576d8b9a27b422450cbe46633d2bff216f873dbc7dff65cbe2008c9ea",
+      "time": "O(1)",
+      "auxSpace": "O(1)",
+      "assumptions": "Returns existing cursor."
+    },
+    {
+      "file": "tests",
+      "callable": "source-failure cursor factory",
+      "kind": "lambda",
+      "lines": [
+        352,
+        352
+      ],
+      "sha256": "64f773e77850ed2e640ad6416b19fd8df5b8d65120b09d96f88ef50cdedef64d",
+      "time": "O(1)",
+      "auxSpace": "O(1)",
+      "assumptions": "Returns existing failing cursor."
+    },
+    {
+      "file": "tests",
+      "callable": "source-failure observation",
+      "kind": "lambda",
+      "lines": [
+        354,
+        354
+      ],
+      "sha256": "5ee4b7a98742dc0c6dc72062fa205f52dfebfbd4a4ca90e1f7576155ba125996",
+      "time": "O(c) or early source failure",
+      "auxSpace": "O(1) excluding existing source snapshot",
+      "assumptions": "Calls source probe through existing synchronous Record.Exception; callback cannot silently replace the original source error."
+    },
+    {
+      "file": "tests",
+      "callable": "retirement cursor factory",
+      "kind": "lambda",
+      "lines": [
+        371,
+        371
+      ],
+      "sha256": "5e0cd9001e6c8e2aeba0f0aa1791d2ab9c63221a42114ba3c0650b5d0eae41c6",
+      "time": "O(1)",
+      "auxSpace": "O(1)",
+      "assumptions": "Returns existing cursor with one failed close."
+    },
+    {
+      "file": "tests",
+      "callable": "retirement failure assertion",
+      "kind": "lambda",
+      "lines": [
+        373,
+        374
+      ],
+      "sha256": "3ebd0d27d50e874ad6aa984e5186982ae05fb5128ee027073b213821743601b3",
+      "time": "O(c)+retirement attempt",
+      "auxSpace": "O(1)",
+      "assumptions": "Synchronous Assert.Throws receives the operation failure after input retirement; async retry is awaited by enclosing method."
+    },
+    {
+      "file": "tests",
+      "callable": "cancel-after-read observer",
+      "kind": "lambda",
+      "lines": [
+        405,
+        405
+      ],
+      "sha256": "c577e3400dd5d56797ba3eb7bfc52c625e0fa364c830c0179094abcbf1d67991",
+      "time": "existing CancelAsync registration/callback cost",
+      "auxSpace": "existing cancellation callback state",
+      "assumptions": "Assignment expression is a valid void-compatible Action body. Token cancellation is requested before returning; actual cancellation task retained for enclosing await."
+    },
+    {
+      "file": "tests",
+      "callable": "cancellation cursor factory",
+      "kind": "lambda",
+      "lines": [
+        407,
+        407
+      ],
+      "sha256": "ca026222d1bde27941f06aa4530c8cf9a7e89c31d4fbebffb6e0cec7bcf419ce",
+      "time": "O(1)",
+      "auxSpace": "O(1)",
+      "assumptions": "Returns existing cursor."
+    },
+    {
+      "file": "tests",
+      "callable": "cancellation failure assertion",
+      "kind": "lambda",
+      "lines": [
+        413,
+        413
+      ],
+      "sha256": "792c7ca436912a557385b6e0732ea99595f8b2cf1fb72613b01342b76c0cde15",
+      "time": "O(B+c) or pre-open cancellation",
+      "auxSpace": "O(1) excluding existing snapshot",
+      "assumptions": "Calls source probe with exact linked token. Forward fixture can copy one B-byte snapshot chunk before AfterRead cancels; synchronous operation then throws OperationCanceledException. No whole encoded array is introduced by the wrapper."
+    }
+  ],
+  "coverage": {
+    "rows": 22,
+    "methods": 9,
+    "lambdas": 13,
+    "newExplicitAccessorsOrLocalFunctions": 0,
+    "generatedExclusions": "Async state machines, closure carriers, compiler-generated delegates and imported/framework callables; no IL or runtime cost qualification.",
+    "sourceChangesInvalidateAffectedRows": true
+  },
+  "runtimeAccepted": false,
+  "revision": 2,
+  "supersedesCurrentSourceHashesOnly": {
+    "path": "complexity.json",
+    "sha256": "a791ae7b964217afb69915e86ae8afadbf97b21de655b5ef3d20037d34430423",
+    "earlierFilePreserved": true
+  },
+  "styleDelta": {
+    "path": "test-style-r2.json",
+    "sha256": "f370888cd492939449566850ef12c426290db34c1e47ee326deba070939eead0",
+    "equivalence": "Pure nested expected-value conditional lifted into one long local; same assertion, fixture, invocation and case rows. O(1) time/space delta."
+  }
+}

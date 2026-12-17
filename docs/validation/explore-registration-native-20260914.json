@@ -1,0 +1,674 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-09-14",
+  "scope": "Shared Explore registration in the actual native Gallery; separate scoped AWE route adoption now passes at 2a6e81e / 4a50477. Active-workflow status ownership and complete migration remain open.",
+  "implementation": {
+    "registrationCommit": "e8ef7f16bd828fa5dc38b0b4a60338c80553738c",
+    "probeWarningCorrectionCommit": "27ac4168b311d6d2eda7dbe70d1b9bb681c13da1",
+    "correctedChange": "Reuse the unchanged probe limitation strings in one static readonly array; product routing is unchanged from e8ef7f1.",
+    "families": [
+      "ExploreShell persistent pane/route registration",
+      "borrowed pane/activity/variant descriptors and state",
+      "copied atomic availability policy",
+      "native Gallery probe and command route"
+    ],
+    "focusReview": {
+      "commit": "27ac4168b311d6d2eda7dbe70d1b9bb681c13da1",
+      "path": "docs/validation/explore-registration-review-20260914.json",
+      "gitBlobSha256": "5f45b7a91eb18efc54adf147e787288c47b859a8bdd04eea0695e5cace24538d"
+    },
+    "sources": [
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Controls/ExploreAvailability.cs",
+        "gitBlobSha256": "0ff1c5230d085dbd0cd1e5d9f63c51cb1feac7649059880188fd8e4f095ef55f",
+        "compiledPhysicalSha256": "0ff1c5230d085dbd0cd1e5d9f63c51cb1feac7649059880188fd8e4f095ef55f",
+        "algorithm": "SHA256",
+        "matchesFocusedReview": true,
+        "normalizedCommitContentMatches": true
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Controls/ExplorePaneRegistration.cs",
+        "gitBlobSha256": "660ad4a5c8f726557c61f73bc2108476aa0e1d0417a33de0bd1ff49cb508f5c1",
+        "compiledPhysicalSha256": "660ad4a5c8f726557c61f73bc2108476aa0e1d0417a33de0bd1ff49cb508f5c1",
+        "algorithm": "SHA256",
+        "matchesFocusedReview": true,
+        "normalizedCommitContentMatches": true
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Controls/ExplorePaneState.cs",
+        "gitBlobSha256": "9ffc047aa19a2f54d9effd7fbcfb14632169de47550704f41f37ade6992b6f29",
+        "compiledPhysicalSha256": "9ffc047aa19a2f54d9effd7fbcfb14632169de47550704f41f37ade6992b6f29",
+        "algorithm": "SHA256",
+        "matchesFocusedReview": true,
+        "normalizedCommitContentMatches": true
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Controls/ExplorePresentation.cs",
+        "gitBlobSha256": "4d91828210e5422ac43cb357c3cb759bad2d47175b3798e1f62a1c8f8762ad49",
+        "compiledPhysicalSha256": "4d91828210e5422ac43cb357c3cb759bad2d47175b3798e1f62a1c8f8762ad49",
+        "algorithm": "SHA256",
+        "matchesFocusedReview": true,
+        "normalizedCommitContentMatches": true
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Controls/ExploreRouteRegistration.cs",
+        "gitBlobSha256": "4f8ed7d8c6e30509fbcc4213e3c32a48c40800d78de5309e6e28f7a1cce9320a",
+        "compiledPhysicalSha256": "4f8ed7d8c6e30509fbcc4213e3c32a48c40800d78de5309e6e28f7a1cce9320a",
+        "algorithm": "SHA256",
+        "matchesFocusedReview": true,
+        "normalizedCommitContentMatches": true
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Controls/ExploreShell.cs",
+        "gitBlobSha256": "f6a34960e9e9c0df935f5622f6120c9de64b01d7b9d76fed93997cf27f724641",
+        "compiledPhysicalSha256": "f6a34960e9e9c0df935f5622f6120c9de64b01d7b9d76fed93997cf27f724641",
+        "algorithm": "SHA256",
+        "matchesFocusedReview": true,
+        "normalizedCommitContentMatches": true
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
+        "gitBlobSha256": "2f45f1cad49ffd7695764afcd4a72962802ba000fe8d9b5de99eecd64f0b410c",
+        "compiledPhysicalSha256": "2f45f1cad49ffd7695764afcd4a72962802ba000fe8d9b5de99eecd64f0b410c",
+        "algorithm": "SHA256",
+        "matchesFocusedReview": true,
+        "normalizedCommitContentMatches": true
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+        "gitBlobSha256": "91638106258d0808635e9abc57b11d86a2269b56a58dfe85dd86df561e50db4a",
+        "compiledPhysicalSha256": "91638106258d0808635e9abc57b11d86a2269b56a58dfe85dd86df561e50db4a",
+        "algorithm": "SHA256",
+        "matchesFocusedReview": true,
+        "normalizedCommitContentMatches": true
+      }
+    ]
+  },
+  "builds": [
+    {
+      "name": "SplitterLifetimeGalleryBuild1",
+      "sourceCommit": "e8ef7f16bd828fa5dc38b0b4a60338c80553738c",
+      "exitCode": 0,
+      "warnings": 31,
+      "errors": 0,
+      "sdkSeconds": 58.42,
+      "totalSeconds": 61.36,
+      "startedUtc": "2026-09-14T17:25:08.0075742Z",
+      "finishedUtc": "2026-09-14T17:26:09.3669913Z",
+      "sourceCleanBeforeAfter": true,
+      "memoryAdmission": {
+        "minFreeGiB": 0,
+        "override": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged."
+      },
+      "newWarning": {
+        "id": "CA1861",
+        "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
+        "line": 475,
+        "resolvedBy": "27ac4168b311d6d2eda7dbe70d1b9bb681c13da1"
+      }
+    },
+    {
+      "name": "SplitterLifetimeGalleryBuild2",
+      "sourceCommit": "27ac4168b311d6d2eda7dbe70d1b9bb681c13da1",
+      "exitCode": 0,
+      "warnings": 30,
+      "errors": 0,
+      "sdkSeconds": 78.15,
+      "totalSeconds": 80.46,
+      "startedUtc": "2026-09-14T17:27:31.5534357Z",
+      "finishedUtc": "2026-09-14T17:28:52.0140137Z",
+      "sourceCleanBeforeAfter": true,
+      "memoryAdmission": {
+        "minFreeGiB": 0,
+        "override": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged."
+      },
+      "newWarning": null
+    }
+  ],
+  "payload": {
+    "manifestArtifact": {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/payload-correspondence.json",
+      "sha256": "23e6a059adf05e19909b08bfa89e134abc1ab37753f24af5420ae9d1049c974c",
+      "bytes": 108543
+    },
+    "sourceCommit": "27ac4168b311d6d2eda7dbe70d1b9bb681c13da1",
+    "target": "net10.0-windows10.0.19041.0/win-x64",
+    "minimumWindowsVersion": "10.0.17763.0",
+    "files": 605,
+    "bytes": 240803189,
+    "executable": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\media-process-v1\\tools\\Slfx77.Multitool.ControlGallery\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.ControlGallery.exe",
+    "executableSha256": "0d68b20641df8a648a295af55b48ae28ccaf3fa6318cbe2012c9bb0ac4bc3bac",
+    "pdbCorrespondence": [
+      {
+        "name": "Slfx77.Multitool.ControlGallery",
+        "assemblySha256": "6c916160be4d26c1bb900e724b040e6e6da3d3d37eaa4a3f7509d0ea92322f7b",
+        "pdbSha256": "83c0edc52f1972baf44f1ddbabb9bda6ed0f5a2736a4ace29988739577494a82",
+        "pdbGuid": "041673ff-d597-4991-8481-ed8bf96ab05a",
+        "verifiedSourceFiles": 73,
+        "virtualGeneratedDocuments": 10,
+        "manifestCorrespondence": true
+      },
+      {
+        "name": "SharpGLTF.Core",
+        "assemblySha256": "44888d5e68e66f20688d08e21195378b4b4080c7eddf7e760fef9b5c753808a0",
+        "pdbSha256": "e8d4bda577503b173791ff12bbf8f5c2fc71b38f1ee92b473491e9dc452119d3",
+        "pdbGuid": "5f1a7db7-49bd-457e-9b6c-c3af5da3e75b",
+        "verifiedSourceFiles": 118,
+        "virtualGeneratedDocuments": 0,
+        "manifestCorrespondence": true
+      },
+      {
+        "name": "Slfx77.Multitool.Core",
+        "assemblySha256": "857462949394ae0abd2eefe3f4e005051b081ca23337a6b6c9914cc6c5a37f7a",
+        "pdbSha256": "3eaddd0fe3a04e28b10bfc03ee9f1ac0cad45174595fefca4dcfa94876e5ad2c",
+        "pdbGuid": "e8426621-b731-42bd-ae8e-5761cc4dc78f",
+        "verifiedSourceFiles": 144,
+        "virtualGeneratedDocuments": 17,
+        "manifestCorrespondence": true
+      },
+      {
+        "name": "Slfx77.Multitool.Media",
+        "assemblySha256": "43675f84880d911ca72fb000678ef355329f589fc56905803b85195fe7009442",
+        "pdbSha256": "b88d67021931d73528a7279ae6fc6fa30bb9989dc00b9eb8fe901b209112a73b",
+        "pdbGuid": "b97f2bd9-0751-4f60-9c7d-40d713bf325a",
+        "verifiedSourceFiles": 47,
+        "virtualGeneratedDocuments": 0,
+        "manifestCorrespondence": true
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI",
+        "assemblySha256": "9b787af35ab3c4b31e66a29344d5b8e8952af6b50e1a21c865d06555047a3e7f",
+        "pdbSha256": "0eedc8757e3996b4a572e87bf9594c17d6696c2284bf45f2b88f6c9c3c2704b2",
+        "pdbGuid": "e45cf813-b14c-4a7e-b16a-c69547d909fe",
+        "verifiedSourceFiles": 93,
+        "virtualGeneratedDocuments": 28,
+        "manifestCorrespondence": true
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI.Direct3D12",
+        "assemblySha256": "8021efdb0be15fbaa21385d564df7af05c6abe6d37d306658ffe27d8bf3ae947",
+        "pdbSha256": "9a30eb0fcb754b6b48d3ed02a65c09f74d3b18cd0ebcdc3f882615049c2652ca",
+        "pdbGuid": "2edf039e-95d0-4f53-9706-b07e56f5f421",
+        "verifiedSourceFiles": 53,
+        "virtualGeneratedDocuments": 2,
+        "manifestCorrespondence": true
+      }
+    ],
+    "verificationScope": "Six recorded assembly/PDB hashes match their manifests; eight focused committed source files match PDB source hashes after preserving physical encoding/line-ending evidence. Launcher independently hashed all 605 payload files before and after the native run. This report does not copy or reclassify a later mutable build output as this historical payload."
+  },
+  "nativeAcceptance": {
+    "name": "ExploreRegistrationProbe1",
+    "sourceCommit": "27ac4168b311d6d2eda7dbe70d1b9bb681c13da1",
+    "command": "--explore-registration-probe <new-report-path>",
+    "pid": 55852,
+    "exitCode": 0,
+    "forcedCleanup": false,
+    "failure": null,
+    "startedUtc": "2026-09-14T17:29:49.5983943Z",
+    "finishedUtc": "2026-09-14T17:29:50.8130430Z",
+    "completed": true,
+    "released": true,
+    "closed": true,
+    "passed": true,
+    "assertions": 69,
+    "cases": [
+      {
+        "name": "retained-factories-and-defaults",
+        "passed": true,
+        "assertions": 8
+      },
+      {
+        "name": "identity-and-registration-rejections",
+        "passed": true,
+        "assertions": 15
+      },
+      {
+        "name": "idempotent-navigation-and-localization",
+        "passed": true,
+        "assertions": 9
+      },
+      {
+        "name": "inactive-settings-and-atomic-availability",
+        "passed": true,
+        "assertions": 9
+      },
+      {
+        "name": "archive-variants-and-child-restoration",
+        "passed": true,
+        "assertions": 8
+      },
+      {
+        "name": "native-policy-reentrant-selection",
+        "passed": true,
+        "assertions": 4
+      },
+      {
+        "name": "callback-reentrant-selection",
+        "passed": true,
+        "assertions": 4
+      },
+      {
+        "name": "failed-activity-retry",
+        "passed": true,
+        "assertions": 4
+      },
+      {
+        "name": "failed-variant-retry",
+        "passed": true,
+        "assertions": 5
+      },
+      {
+        "name": "failed-activation-before-variant",
+        "passed": true,
+        "assertions": 3
+      }
+    ],
+    "errors": [],
+    "factoryInvocations": {
+      "Scripts": 1,
+      "Levels": 1,
+      "Scenes": 1,
+      "Gen4": 1,
+      "Models": 1,
+      "Textures": 1,
+      "Audio": 1,
+      "Archive": 1
+    },
+    "paneLoads": 8,
+    "paneUnloadsDuringObservedRun": 0,
+    "visibilityChanges": 44,
+    "modelPresentationDepartures": 5,
+    "parentViewEvents": [
+      "maps",
+      "maps",
+      "assets",
+      "data",
+      "assets"
+    ],
+    "sourceAndPayloadUnchanged": true,
+    "unchangedEvidence": "Acceptance failure is null; the hash-verified launcher checks exact commit/clean source and every manifest hash before and after execution.",
+    "nativeScope": "Retained XAML panes, native selection/visibility/property callbacks, native dispatcher/layout progress and PresentationActivity observations; no physical input or screenshot acceptance."
+  },
+  "behaviorBoundaries": [
+    "Existing Data/Maps/Assets parents remain usable; registered child selection uses actual retained native identity rather than copied tags or AutomationIds. Duplicate parent/child IDs, foreign items and invalid registration/policy are rejected.",
+    "Each of eight factories runs once. Same-route, same-parent and language updates preserve mounted panes, native text selection, callback counts, visibility and presentation activity. Application child labels, including unopened menus, use the borrowed window localization controller.",
+    "Settings remains the global application owner. Availability changes while inactive do not activate a preview; returning selects the requested route before activation. Caller availability collections are copied and validated.",
+    "One retained Archive pane receives Data/Assets variants. Repeated variants are idempotent and leaving the override restores the remembered folder Models child/content.",
+    "Logical availability is complete before native Visibility setters; reentrant native selection cannot admit a newly unavailable parent or activate intermediate policy state. Callback reentrancy reconciles the final effective route and parent notification.",
+    "Injected stop failure suppresses incoming activation and is retried. Variant failure remains unapplied and retries. A failed activation with unknown side effects must successfully deactivate before switching the same pane to another variant. These are intentional passing failure-path tests, not failed native runs.",
+    "The shell borrows factories, returned controls, activity/variant delegates and application localization. The application still mounts/disposes controls and owns BrowserSession, source leases, async task drains, playback, jobs and ordered shutdown."
+  ],
+  "consumerIntegration": {
+    "AWE": "Scoped route integration and normal shutdown accepted at 2a6e81e3894457350ed16ce4bd41595fdeb05c06 / Shared 4a50477cf84aa1ea19525591adcfec8f1bccbb10. See docs/awt-explore-registration-20260914.md and its evidence JSON; active-workflow status ownership remains outstanding.",
+    "otherConsumers": "No new adoption or acceptance claimed.",
+    "milestoneCompletion": false,
+    "historicalAweAtProbe1": "Not adopted in this acceptance checkpoint; prepared MainWindow scratch patch remains unapplied.",
+    "historicalAweAtInitialAdoption": "244a6cb / 4a50477 committed source adoption before its new CA1861 was repaired at 2a6e81e; initial build/source remain recorded in the consumer report."
+  },
+  "limitations": [
+    "API/native visibility checks do not exercise physical keyboard or pointer input.",
+    "No actual AWE sources, asynchronous renderers, playback, export or preferences are exercised.",
+    "Source and payload correspondence require the launcher's separate commit/PDB/hash receipt.",
+    "No complete legacy-parent compatibility, all reentrancy combinations, cross-window behavior, native assistive-technology workflow, rendered-pixel fidelity, long-string layout or asset/media lifecycle acceptance is claimed.",
+    "The 30 existing compiler/analyzer warnings remain; correcting the new CA1861 does not establish quality-program completion.",
+    "Build directory labels mention splitter lifetime; this routing probe does not validate the separate AWE splitter shutdown access violation or its proposed repair.",
+    "No public publication, release, recursive clean consumer build, Linux/macOS or consumer parity evidence is supplied by this checkpoint."
+  ],
+  "artifacts": [
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild1/result.json",
+      "sha256": "43e89af8b38c466134b959ae7a509c01eca84feba99c20a9d03d7b44ad455711",
+      "bytes": 600
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild1/stdout.txt",
+      "sha256": "87f4fe228018408c50d4c6405ca915a19b17563b65e93999ce80ae2822402ff5",
+      "bytes": 30483
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild1/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/result.json",
+      "sha256": "2fb10dd2ae43fe7d9881cb0408aff44e81be32a65ac456d94a21764eb6f5c60c",
+      "bytes": 600
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/stdout.txt",
+      "sha256": "ac1e070acb5a2c42fe8776d456bfd45a0043b919efd6d31b008045cf8538dc47",
+      "bytes": 29429
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/pdb-Slfx77.Multitool.ControlGallery.json",
+      "sha256": "dac289a860fb9681de7ae8551a5294e8fb85f2214e6a2522ab8856ae0f22e964",
+      "bytes": 29312
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/pdb-SharpGLTF.Core.json",
+      "sha256": "4bb70db3722a2b9f715ab2d8f1272c1e2f9dcd38f17d3ab3785fc6178d201d0c",
+      "bytes": 40597
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/pdb-Slfx77.Multitool.Core.json",
+      "sha256": "325df34ce5a0d0a05d9409c96f1954fe49759c19e99fbb51cc6ceaf504485971",
+      "bytes": 52860
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/pdb-Slfx77.Multitool.Media.json",
+      "sha256": "e74a0d3566d6ba9949f53fcbcd2b98e9499bdd391ef5dc45b6eb56073749eaf7",
+      "bytes": 15287
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/pdb-Slfx77.Multitool.WinUI.json",
+      "sha256": "0cabab32574e09032f6e1dc882418d4ba5aaa7c42dbf828dc50a6b8116006f73",
+      "bytes": 43517
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "sha256": "12722f78686a52cff66b544efe37d0844ab661c1f8a1399986330f2ff7e8b936",
+      "bytes": 18776
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild2/payload-correspondence.json",
+      "sha256": "23e6a059adf05e19909b08bfa89e134abc1ab37753f24af5420ae9d1049c974c",
+      "bytes": 108543
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/run-explore-registration-v1.ps1",
+      "sha256": "bc02f2c56ca5dcb56ae5c866389d86ba6e6f50047095c22625d55ab6dc1ae68c",
+      "bytes": 5322
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe1/acceptance.json",
+      "sha256": "a875e909822bb7edac29b00277a9ade9576527ab83e78394945bfdb399ad3531",
+      "bytes": 4530
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe1/probe.json",
+      "sha256": "e9a3ec6f9651d3398c3d8f0914bb36fc8b2a133c4ed2b83af93926fe2cd1b34f",
+      "bytes": 3548
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe1/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe1/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe2/acceptance.json",
+      "sha256": "a5b087e35a634b3e598fa359949a59a398196597f7c5174729cebc809c83af12",
+      "bytes": 4530
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe2/probe.json",
+      "sha256": "25ee1dfa4cbea28e083f3c6188905a8ab18b1067fc27d04ecdb814b730921785",
+      "bytes": 3548
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe2/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe2/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/payload-correspondence.json",
+      "sha256": "ae23a799e04d98c73de703dd2f1c7040bed8165e4a8a354e3238bb53d9d3aa82",
+      "bytes": 108543
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe3/acceptance.json",
+      "sha256": "d790e1ed48f6b5ac4cafd19960e97d041333f7cf868b2d2317f17b1d66474c1d",
+      "bytes": 4531
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe3/probe.json",
+      "sha256": "c6b53e959816a42e11517e70b37fabf800ea0cca998f40630cbfbbaa6769f0e8",
+      "bytes": 3548
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe3/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe3/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/payload-correspondence.json",
+      "sha256": "f754e7869c9fcef8d94e3ed94f15b6611b9704936188c6492d593b62a552becd",
+      "bytes": 108543
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/result.json",
+      "sha256": "92dbcf73043de0f0bb85cb3a16be2ef2db247b5c2f3f4604f8d7d987e862b9d7",
+      "bytes": 600
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/stdout.txt",
+      "sha256": "b55fe1c51bbbb27cb2afdca11352bea74df26eaa7d1ea5009e2e09cb445a4385",
+      "bytes": 29429
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-Slfx77.Multitool.ControlGallery.json",
+      "sha256": "0a7c317323c9b421e17309a32b8bb9d84b364e8af7b7ab187bbea7cd64c951d4",
+      "bytes": 29312
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-SharpGLTF.Core.json",
+      "sha256": "4297509de9963f08a6ae4b8f39d3d33baf4dfdd7f32906d90cd22ef16bba3785",
+      "bytes": 40597
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-Slfx77.Multitool.Core.json",
+      "sha256": "cfc6bfe96ba0a55afb921f5b7fef9b99f87e3bf9d210168d48aea720699af418",
+      "bytes": 52860
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-Slfx77.Multitool.Media.json",
+      "sha256": "e3b9d625687a58744923ff951292e06c8653e18bd56c3ffe12c07160678cf76a",
+      "bytes": 15287
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-Slfx77.Multitool.WinUI.json",
+      "sha256": "9e74b1726231b1eb5c7221fb96b072071628e7512bdad5f58ec593d94a50b3ac",
+      "bytes": 43517
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "sha256": "42b9e510754b32fb26627a894e97152ad367c7ac5e7527f81c574f6e4ea68e0a",
+      "bytes": 18776
+    }
+  ],
+  "verification": {
+    "artifactHashesComputed": 37,
+    "nativeReportMatchesEmbeddedAcceptance": true,
+    "launcherHashMatchesReceipt": true,
+    "manifestHashMatchesReceipt": true,
+    "pdbPairsCrossChecked": 6,
+    "focusedSourceFilesCrossChecked": 8,
+    "assertionSumVerified": true,
+    "currentFollowupPerformedSdkOrGui": false,
+    "repeatedNativeReportsVerified": 2,
+    "repeatFocusedSourceFilesCrossChecked": 8
+  },
+  "repeatAcceptance": {
+    "latestSourceCommit": "4a50477cf84aa1ea19525591adcfec8f1bccbb10",
+    "status": "Shared native routing gate passes; separate scoped AWE adoption also passes at 2a6e81e / 4a50477, without a complete milestone claim.",
+    "historicalInitialFields": "The existing implementation/builds/payload/nativeAcceptance fields retain the original 27ac416/Probe1 evidence.",
+    "runs": [
+      {
+        "name": "ExploreRegistrationProbe2",
+        "sourceCommit": "3d870263cdf84ebd68913aa829743e74aaa8a21c",
+        "pid": 34888,
+        "exitCode": 0,
+        "forcedCleanup": false,
+        "failure": null,
+        "passed": true,
+        "assertions": 69,
+        "cases": 10,
+        "caseNamesAndAssertionsUnchanged": true,
+        "completed": true,
+        "released": true,
+        "closed": true,
+        "sourceCleanAfter": true,
+        "payloadManifest": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild8/payload-correspondence.json",
+          "sha256": "ae23a799e04d98c73de703dd2f1c7040bed8165e4a8a354e3238bb53d9d3aa82",
+          "bytes": 108543
+        },
+        "verifiedFiles": 605,
+        "receipts": [
+          {
+            "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe2/acceptance.json",
+            "sha256": "a5b087e35a634b3e598fa359949a59a398196597f7c5174729cebc809c83af12",
+            "bytes": 4530
+          },
+          {
+            "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe2/probe.json",
+            "sha256": "25ee1dfa4cbea28e083f3c6188905a8ab18b1067fc27d04ecdb814b730921785",
+            "bytes": 3548
+          },
+          {
+            "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe2/stdout.txt",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "bytes": 0
+          },
+          {
+            "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe2/stderr.txt",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "bytes": 0
+          }
+        ]
+      },
+      {
+        "name": "ExploreRegistrationProbe3",
+        "sourceCommit": "4a50477cf84aa1ea19525591adcfec8f1bccbb10",
+        "pid": 21228,
+        "exitCode": 0,
+        "forcedCleanup": false,
+        "failure": null,
+        "passed": true,
+        "assertions": 69,
+        "cases": 10,
+        "caseNamesAndAssertionsUnchanged": true,
+        "completed": true,
+        "released": true,
+        "closed": true,
+        "sourceCleanAfter": true,
+        "payloadManifest": {
+          "path": "TestOutput/archive-waveform-20260914/SplitterLifetimeGalleryBuild10/payload-correspondence.json",
+          "sha256": "f754e7869c9fcef8d94e3ed94f15b6611b9704936188c6492d593b62a552becd",
+          "bytes": 108543
+        },
+        "verifiedFiles": 605,
+        "receipts": [
+          {
+            "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe3/acceptance.json",
+            "sha256": "d790e1ed48f6b5ac4cafd19960e97d041333f7cf868b2d2317f17b1d66474c1d",
+            "bytes": 4531
+          },
+          {
+            "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe3/probe.json",
+            "sha256": "c6b53e959816a42e11517e70b37fabf800ea0cca998f40630cbfbbaa6769f0e8",
+            "bytes": 3548
+          },
+          {
+            "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe3/stdout.txt",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "bytes": 0
+          },
+          {
+            "path": "TestOutput/awt-post-gui-20260914/ExploreRegistrationProbe3/stderr.txt",
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "bytes": 0
+          }
+        ]
+      }
+    ],
+    "latestBuild": {
+      "name": "SplitterLifetimeGalleryBuild10",
+      "warnings": 30,
+      "errors": 0,
+      "sdkSeconds": 59.81,
+      "wallSeconds": 62.356,
+      "files": 605,
+      "bytes": 240823878,
+      "assemblyPdbPairs": 6,
+      "warningScope": "Exact 17 upstream SharpGLTF warnings retain their documented exception; remaining authored-code findings stay actionable."
+    },
+    "focusedSources": [
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Controls/ExploreAvailability.cs",
+        "unchangedFrom27ac416": true,
+        "matchesBuild10Pdb": true,
+        "sha256": "0ff1c5230d085dbd0cd1e5d9f63c51cb1feac7649059880188fd8e4f095ef55f"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Controls/ExplorePaneRegistration.cs",
+        "unchangedFrom27ac416": true,
+        "matchesBuild10Pdb": true,
+        "sha256": "660ad4a5c8f726557c61f73bc2108476aa0e1d0417a33de0bd1ff49cb508f5c1"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Controls/ExplorePaneState.cs",
+        "unchangedFrom27ac416": true,
+        "matchesBuild10Pdb": true,
+        "sha256": "9ffc047aa19a2f54d9effd7fbcfb14632169de47550704f41f37ade6992b6f29"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Controls/ExplorePresentation.cs",
+        "unchangedFrom27ac416": true,
+        "matchesBuild10Pdb": true,
+        "sha256": "4d91828210e5422ac43cb357c3cb759bad2d47175b3798e1f62a1c8f8762ad49"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Controls/ExploreRouteRegistration.cs",
+        "unchangedFrom27ac416": true,
+        "matchesBuild10Pdb": true,
+        "sha256": "4f8ed7d8c6e30509fbcc4213e3c32a48c40800d78de5309e6e28f7a1cce9320a"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Controls/ExploreShell.cs",
+        "unchangedFrom27ac416": true,
+        "matchesBuild10Pdb": true,
+        "sha256": "f6a34960e9e9c0df935f5622f6120c9de64b01d7b9d76fed93997cf27f724641"
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
+        "unchangedFrom27ac416": true,
+        "matchesBuild10Pdb": true,
+        "sha256": "2f45f1cad49ffd7695764afcd4a72962802ba000fe8d9b5de99eecd64f0b410c"
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+        "unchangedFrom27ac416": true,
+        "matchesBuild10Pdb": true,
+        "sha256": "91638106258d0808635e9abc57b11d86a2269b56a58dfe85dd86df561e50db4a"
+      }
+    ],
+    "separateLifecycleReport": "docs/splitter-lifecycle-native-20260914.md",
+    "consumerIntegration": "Scoped route integration and normal shutdown accepted at 2a6e81e3894457350ed16ce4bd41595fdeb05c06 / Shared 4a50477cf84aa1ea19525591adcfec8f1bccbb10. See docs/awt-explore-registration-20260914.md and its evidence JSON; active-workflow status ownership remains outstanding."
+  }
+}

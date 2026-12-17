@@ -1,0 +1,601 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T16:01:08.678016+00:00",
+  "component": "Shared native capture and AWE model thumbnail/export source ownership",
+  "programScope": "Existing six milestones, original requirement identifiers and TB1\u2013TB6 remain active. Scoped implementation and consumer integration; no application or program completion claim.",
+  "sharedRuntime": "f7cf9323659067e8782ab9fa55faae29867d0935",
+  "aweSource": "b2f0b3a7f9a4ee683cf97c5674b12f17581ed528",
+  "aweBranch": "migration/foundation-pin",
+  "packet": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-model-export-source-20261016",
+  "implementation": [
+    "All/checked legacy model batches transfer the existing source owner through picker/planning/admission into the actual Shared job. Successful outputs and individual failures remain unchanged.",
+    "Focused and checked direct conversion retain original sources before preparation or adapter construction can fail. Existing returned reader/cache capture remains one result per normalized request.",
+    "Thumbnail construction cleanup retains producer before source. Detached loaders remain reachable after cleanup failure; failed-only explicit retry preserves old tasks and clears only the unchanged completed retirement generation after ownership is empty.",
+    "Capture-specific original leases use MediaInputOwner. Failed acquisition retains the exact owner, closes new admission and carries original operation/cleanup causes.",
+    "Native capture resources opt in only when their complete source cleanup delegates to the NativeSceneInput claimant. Typed known media ownership is also required; arbitrary callbacks remain one-shot and native retirement proof is unchanged.",
+    "Failed native preparation can be explicitly retired through its guarded claimant. Actual renderer integration is compiled, not claimed runtime-tested."
+  ],
+  "tests": [
+    {
+      "scope": "shared-core",
+      "summary": {
+        "tests": 32,
+        "passed": 32,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792162323918,
+        "stop": 1792162324233
+      },
+      "newCases": 1,
+      "report": "shared-core-tests-v1.json"
+    },
+    {
+      "scope": "shared-native",
+      "summary": {
+        "tests": 36,
+        "passed": 36,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792162328030,
+        "stop": 1792162328352
+      },
+      "newCases": 4,
+      "report": "shared-native-tests-v1.json"
+    },
+    {
+      "scope": "awe",
+      "summary": {
+        "tests": 17,
+        "passed": 17,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792165909618,
+        "stop": 1792165911844
+      },
+      "newCases": 1,
+      "report": "awe-tests-v1.json"
+    }
+  ],
+  "totalAffectedPassed": 85,
+  "totalNewCases": 6,
+  "builds": [
+    {
+      "phase": "shared-core",
+      "startedUtc": "2026-10-16T14:49:52.7121244+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-16T14:51:25.2995517+00:00",
+      "log": "shared-core-build-v1.log.gz",
+      "warnings": 763,
+      "errors": 0
+    },
+    {
+      "phase": "shared-native-portable",
+      "startedUtc": "2026-10-16T14:51:25.3400692+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-16T14:51:40.2082297+00:00",
+      "log": "shared-native-build-v1.log.gz",
+      "warnings": 56,
+      "errors": 0
+    },
+    {
+      "exitCode": 0,
+      "finishedUtc": "2026-10-16T14:55:10.0081387+00:00",
+      "phase": "awe-portable-and-tests",
+      "startedUtc": "2026-10-16T14:52:51.4352038+00:00",
+      "log": "awe-tests-build-v1.log.gz",
+      "warnings": 549,
+      "errors": 0
+    },
+    {
+      "phase": "awe-windows-normal-references",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-16T15:55:13.4601693+00:00",
+      "startedUtc": "2026-10-16T15:51:52.3767525+00:00",
+      "log": "awe-windows-build-v2.log.gz",
+      "warnings": 255,
+      "errors": 0
+    },
+    {
+      "startedUtc": "2026-10-16T15:56:53.8321452+00:00",
+      "finishedUtc": "2026-10-16T15:58:30.4658486+00:00",
+      "exitCode": 0,
+      "phase": "awe-windows-final-application",
+      "log": "awe-windows-build-v3.log.gz",
+      "warnings": 40,
+      "errors": 0
+    }
+  ],
+  "interruptedAttempt": {
+    "log": "awe-windows-build-v1.log",
+    "state": "process absent; no final summary or exit result",
+    "observedUtc": "2026-10-16T15:50:56Z",
+    "processHandle": 18740,
+    "replacement": "Only unfinished Windows build is resumed as v2; completed portable and Shared checks reused."
+  },
+  "analyzerRefinement": "Normal-reference Windows build had one introduced S1854 on early composite assignment. Final application-only Full rebuild uses original nullable owners until finally, avoiding that allocation/diagnostic while preserving primary plus cleanup failure. Shared/export/tests unchanged; passed checks not repeated.",
+  "finalDiagnostics": {
+    "addedLineFindings": [],
+    "unchangedTouchedFileFindings": [],
+    "sharedRuntimeDiagnostics": "Actual normal-reference Windows v2 compiled unchanged f7cf9323 native source; that log has no changed-runtime-file findings. v3 rebuild changes only the application method."
+  },
+  "sharedDiagnostics": {
+    "addedLineFindings": [],
+    "unchangedTouchedFileFindings": [
+      {
+        "file": "tests/Slfx77.Multitool.Core.Tests/ThumbnailLoaderOwnershipTests.cs",
+        "line": 42,
+        "id": "S5034",
+        "message": "Refactor this 'ValueTask' usage to consume it only once. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]"
+      },
+      {
+        "file": "tests/Slfx77.Multitool.Core.Tests/ThumbnailLoaderOwnershipTests.cs",
+        "line": 99,
+        "id": "S5034",
+        "message": "Refactor this 'ValueTask' usage to consume it only once. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]"
+      },
+      {
+        "file": "tests/Slfx77.Multitool.Core.Tests/ThumbnailLoaderOwnershipTests.cs",
+        "line": 136,
+        "id": "S5034",
+        "message": "Refactor this 'ValueTask' usage to consume it only once. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]"
+      },
+      {
+        "file": "tests/Slfx77.Multitool.Core.Tests/ThumbnailLoaderOwnershipTests.cs",
+        "line": 72,
+        "id": "S6966",
+        "message": "Await DisposeAsync instead. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]"
+      },
+      {
+        "file": "tests/Slfx77.Multitool.Core.Tests/ThumbnailLoaderOwnershipTests.cs",
+        "line": 145,
+        "id": "S6966",
+        "message": "Await DisposeAsync instead. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]"
+      },
+      {
+        "file": "tests/Slfx77.Multitool.Core.Tests/ThumbnailLoaderOwnershipTests.cs",
+        "line": 191,
+        "id": "S5034",
+        "message": "Refactor this 'ValueTask' usage to consume it only once. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]"
+      },
+      {
+        "file": "tests/Slfx77.Multitool.Core.Tests/ThumbnailLoaderOwnershipTests.cs",
+        "line": 220,
+        "id": "S5034",
+        "message": "Refactor this 'ValueTask' usage to consume it only once. [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj]"
+      }
+    ]
+  },
+  "sourceHashes": {
+    "shared": {
+      "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCapture.cs": "cb3ad05440e64888ed96b0021fc819d2ee2e5f6e58e968b9d24e2202b03d8f49",
+      "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCaptureResources.cs": "2a6ab6c30d0d7aa7536ac98865fb6a1fe7c54a7daf23e5170004a0bfb20a65e5",
+      "tests/Slfx77.Multitool.Core.Tests/ThumbnailLoaderOwnershipTests.cs": "7a063898ecb84f96940f4de11582264ed081f0c687d686e0c43b3943ddad4edb",
+      "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneCaptureResourcesTests.cs": "c331aecb9ce67e1c77a3e8bb520bd81901cbf7649b8fd41a87537940ad15aa33",
+      "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneInputRetryTests.cs": "52d38f67ed1a23b5eeca57251baa2b32c38704feea1eba7f3d19176a02eb8628"
+    },
+    "awe": {
+      "src/AweMultitool/App/Helpers/ModelThumbnailSource.cs": "12c27c1619f49897f73e2f95432e8dc1f695c4d28667702b5fbb117f8af24437",
+      "src/AweMultitool/App/Tabs/ModelsTab.Checks.cs": "6e2d6bdd9f472df65d74989767ccadd50bf0cd33c4aa0cdfb7bad207740dbfa9",
+      "src/AweMultitool/App/Tabs/ModelsTab.xaml.cs": "7ddec3afb81d89fb0833cf242d020d638e748cda60f62dc199c1204bf247b70b",
+      "tests/AweMultitool.Tests/Core/Operations/ModelExportJobTests.cs": "eedeb9bed738b901ee93722fd8e09c6fa0e3b6dbb36af2eed0d40ba050edb00e"
+    }
+  },
+  "sourceCorrespondence": {
+    "sourceBindings": {
+      "awe-tests": {
+        "C:/dev/Multitool/AweMultitool/tests/AweMultitool.Tests/Core/Operations/ModelExportJobTests.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Operations\\ModelExportJobTests.cs",
+          "sha256": "eedeb9bed738b901ee93722fd8e09c6fa0e3b6dbb36af2eed0d40ba050edb00e"
+        },
+        "C:/dev/Multitool/AweMultitool/tests/AweMultitool.Tests/Core/Formats/Mesh/ModelSourceRetirementExceptionTests.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Formats\\Mesh\\ModelSourceRetirementExceptionTests.cs",
+          "sha256": "7a59169ded766e6a50befdf69893af867e4d17797c2184539120523b40aa97bd"
+        },
+        "C:/dev/Multitool/AweMultitool/tests/AweMultitool.Tests/Core/Operations/ModelExportInputOwnerTests.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Operations\\ModelExportInputOwnerTests.cs",
+          "sha256": "b999341415b317165d2ace78191c0ff7b35bf005cb04a5c4eaf5e6e7725ee412"
+        }
+      },
+      "pinned-native": {
+        "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCaptureResources.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneCaptureResources.cs",
+          "sha256": "2a6ab6c30d0d7aa7536ac98865fb6a1fe7c54a7daf23e5170004a0bfb20a65e5"
+        },
+        "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCapture.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneCapture.cs",
+          "sha256": "cb3ad05440e64888ed96b0021fc819d2ee2e5f6e58e968b9d24e2202b03d8f49"
+        }
+      },
+      "shared-core-tests": {
+        "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/ThumbnailLoaderOwnershipTests.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\ThumbnailLoaderOwnershipTests.cs",
+          "sha256": "7a063898ecb84f96940f4de11582264ed081f0c687d686e0c43b3943ddad4edb"
+        },
+        "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI/Images/ThumbnailLoader.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Images\\ThumbnailLoader.cs",
+          "sha256": "f743944ae2dee5049f50077d2a99878e217d91e5da2639ef507a3a7b00be7fc3"
+        }
+      },
+      "shared-resource-tests": {
+        "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneInputRetryTests.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\NativeSceneInputRetryTests.cs",
+          "sha256": "52d38f67ed1a23b5eeca57251baa2b32c38704feea1eba7f3d19176a02eb8628"
+        },
+        "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneCaptureResourcesTests.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\NativeSceneCaptureResourcesTests.cs",
+          "sha256": "c331aecb9ce67e1c77a3e8bb520bd81901cbf7649b8fd41a87537940ad15aa33"
+        },
+        "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneInputRetirementTests.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\NativeSceneInputRetirementTests.cs",
+          "sha256": "6184b507999745320775d56133531d9dd75910b29542c5aad4446c08d088f1f5"
+        },
+        "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCaptureResources.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneCaptureResources.cs",
+          "sha256": "2a6ab6c30d0d7aa7536ac98865fb6a1fe7c54a7daf23e5170004a0bfb20a65e5"
+        },
+        "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneInput.cs",
+          "sha256": "247cacc484ea00beeeebf156fad585f21cd5cb3035794b44454b6dc1fd795cfb"
+        }
+      },
+      "awe-native": {
+        "C:/dev/Multitool/AweMultitool/src/AweMultitool/App/Tabs/ModelsTab.xaml.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\ModelsTab.xaml.cs",
+          "sha256": "7ddec3afb81d89fb0833cf242d020d638e748cda60f62dc199c1204bf247b70b"
+        },
+        "C:/dev/Multitool/AweMultitool/src/AweMultitool/App/Helpers/ModelThumbnailSource.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Helpers\\ModelThumbnailSource.cs",
+          "sha256": "12c27c1619f49897f73e2f95432e8dc1f695c4d28667702b5fbb117f8af24437"
+        },
+        "C:/dev/Multitool/AweMultitool/src/AweMultitool/App/Tabs/ModelsTab.Checks.cs": {
+          "pdbDocument": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\ModelsTab.Checks.cs",
+          "sha256": "6e2d6bdd9f472df65d74989767ccadd50bf0cd33c4aa0cdfb7bad207740dbfa9"
+        }
+      }
+    },
+    "deployments": [
+      {
+        "sha256": "497bc9cec402de207bd1d4538990c723799ab598c6b743e399e29b598d02e809",
+        "deployed": "C:/dev/Multitool/AweMultitool/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.dll",
+        "producer": "C:/dev/Multitool/AweMultitool/src/AweMultitool/bin/Release/net10.0/AweMultitool.dll"
+      },
+      {
+        "sha256": "1404d940b2fb97c69baf77c059328f9e3bce28871d211ae8539300d9cb950b1b",
+        "deployed": "C:/dev/Multitool/AweMultitool/src/AweMultitool/bin/Release/net10.0-windows10.0.26100.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "producer": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.dll"
+      },
+      {
+        "sha256": "ce3e5b094f3b3fc675d66f0fdd62ea39f86764de672152cbaa4a77f91af70a15",
+        "deployed": "C:/dev/Multitool/AweMultitool/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.pdb",
+        "producer": "C:/dev/Multitool/AweMultitool/src/AweMultitool/bin/Release/net10.0/AweMultitool.pdb"
+      },
+      {
+        "sha256": "e9f800217301c4255b468f579d15312d1522ec7c29e05e3350cc5e3d0bcfcbf0",
+        "deployed": "C:/dev/Multitool/AweMultitool/src/AweMultitool/bin/Release/net10.0-windows10.0.26100.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.pdb",
+        "producer": "C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.pdb"
+      }
+    ]
+  },
+  "callableReviews": {
+    "coverage": "Scoped changed parents only; repository-wide callable review debt remains open. Full source hashes invalidate these rows after any file edit.",
+    "reviews": [
+      {
+        "file": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneCapture.cs",
+        "callable": "DisposeAsync",
+        "sourceSha256": "cb3ad05440e64888ed96b0021fc819d2ee2e5f6e58e968b9d24e2202b03d8f49",
+        "inputSizeVariables": [
+          "queued native work",
+          "retained input prerequisites"
+        ],
+        "time": "O(1) added bookkeeping plus original queue/drain and one guarded input-release attempt",
+        "auxiliarySpace": "O(1) added state",
+        "assumptions": "The capture gate serializes calls; arbitrary owners remain one-shot; original failed tasks retain diagnostic history.",
+        "externalCosts": "Existing source disposal, native fence/drain, file writers, decoder and dispatcher costs remain explicit external work. No conversion replay is part of cleanup.",
+        "status": "reviewed-scoped"
+      },
+      {
+        "file": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneCaptureResources.cs",
+        "callable": "NativeSceneCaptureResources",
+        "sourceSha256": "2a6ab6c30d0d7aa7536ac98865fb6a1fe7c54a7daf23e5170004a0bfb20a65e5",
+        "inputSizeVariables": [
+          "unfinished ordered input prerequisites"
+        ],
+        "time": "O(1) own logic plus original claimant cleanup",
+        "auxiliarySpace": "O(1)",
+        "assumptions": "Retry authority is default false; only complete claimant wrappers opt in and typed known media ownership must also match.",
+        "externalCosts": "Existing source disposal, native fence/drain, file writers, decoder and dispatcher costs remain explicit external work. No conversion replay is part of cleanup.",
+        "status": "reviewed-scoped"
+      },
+      {
+        "file": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\NativeSceneCaptureResources.cs",
+        "callable": "ReleaseSourceAsync",
+        "sourceSha256": "2a6ab6c30d0d7aa7536ac98865fb6a1fe7c54a7daf23e5170004a0bfb20a65e5",
+        "inputSizeVariables": [
+          "unfinished ordered input prerequisites"
+        ],
+        "time": "O(1) own logic plus original claimant cleanup",
+        "auxiliarySpace": "O(1)",
+        "assumptions": "Retry authority is default false; only complete claimant wrappers opt in and typed known media ownership must also match.",
+        "externalCosts": "Existing source disposal, native fence/drain, file writers, decoder and dispatcher costs remain explicit external work. No conversion replay is part of cleanup.",
+        "status": "reviewed-scoped"
+      },
+      {
+        "file": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\ModelsTab.xaml.cs",
+        "callable": "FolderSourceRetired",
+        "sourceSha256": "7ddec3afb81d89fb0833cf242d020d638e748cda60f62dc199c1204bf247b70b",
+        "inputSizeVariables": [
+          "retained inputs"
+        ],
+        "time": "O(1) own bookkeeping plus existing owner cleanup",
+        "auxiliarySpace": "O(1)",
+        "assumptions": "Source status is observational; completion marker precedes reentrant callbacks.",
+        "externalCosts": "Existing source disposal, native fence/drain, file writers, decoder and dispatcher costs remain explicit external work. No conversion replay is part of cleanup.",
+        "status": "reviewed-scoped"
+      },
+      {
+        "file": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\ModelsTab.xaml.cs",
+        "callable": "CompleteModelThumbnailRetirementAsync",
+        "sourceSha256": "7ddec3afb81d89fb0833cf242d020d638e748cda60f62dc199c1204bf247b70b",
+        "inputSizeVariables": [
+          "retained inputs"
+        ],
+        "time": "O(1) own bookkeeping plus existing owner cleanup",
+        "auxiliarySpace": "O(1)",
+        "assumptions": "Source status is observational; completion marker precedes reentrant callbacks.",
+        "externalCosts": "Existing source disposal, native fence/drain, file writers, decoder and dispatcher costs remain explicit external work. No conversion replay is part of cleanup.",
+        "status": "reviewed-scoped"
+      },
+      {
+        "file": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\ModelsTab.xaml.cs",
+        "callable": "RetireFolderSourceAsync",
+        "sourceSha256": "7ddec3afb81d89fb0833cf242d020d638e748cda60f62dc199c1204bf247b70b",
+        "inputSizeVariables": [
+          "failed input owners f",
+          "retirement generations g"
+        ],
+        "time": "O(f + g) including awaited historical cleanup bookkeeping",
+        "auxiliarySpace": "O(f + g) conservatively for retry snapshots and retained failure/task history",
+        "assumptions": "Explicit retry never visits active users or reruns the operation; only unchanged completed generation with no retained owner clears.",
+        "externalCosts": "Existing source disposal, native fence/drain, file writers, decoder and dispatcher costs remain explicit external work. No conversion replay is part of cleanup.",
+        "status": "reviewed-scoped"
+      },
+      {
+        "file": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\ModelsTab.xaml.cs",
+        "callable": "RetryModelThumbnailRetirementAsync",
+        "sourceSha256": "7ddec3afb81d89fb0833cf242d020d638e748cda60f62dc199c1204bf247b70b",
+        "inputSizeVariables": [
+          "failed input owners f",
+          "retirement generations g"
+        ],
+        "time": "O(f + g) including awaited historical cleanup bookkeeping",
+        "auxiliarySpace": "O(f + g) conservatively for retry snapshots and retained failure/task history",
+        "assumptions": "Explicit retry never visits active users or reruns the operation; only unchanged completed generation with no retained owner clears.",
+        "externalCosts": "Existing source disposal, native fence/drain, file writers, decoder and dispatcher costs remain explicit external work. No conversion replay is part of cleanup.",
+        "status": "reviewed-scoped"
+      },
+      {
+        "file": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\ModelsTab.xaml.cs",
+        "callable": "StartModelThumbnailsAsync",
+        "sourceSha256": "7ddec3afb81d89fb0833cf242d020d638e748cda60f62dc199c1204bf247b70b",
+        "inputSizeVariables": [
+          "realized tiles t"
+        ],
+        "time": "O(t) own queue admission plus existing bounded loader work",
+        "auxiliarySpace": "O(1) setup plus existing bounded worker/cache storage",
+        "assumptions": "Scene decoding and capture remain in existing workers; unadopted producer/source retire in dependency order.",
+        "externalCosts": "Existing source disposal, native fence/drain, file writers, decoder and dispatcher costs remain explicit external work. No conversion replay is part of cleanup.",
+        "status": "reviewed-scoped"
+      },
+      {
+        "file": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\ModelsTab.xaml.cs",
+        "callable": "RetireModelThumbnails",
+        "sourceSha256": "7ddec3afb81d89fb0833cf242d020d638e748cda60f62dc199c1204bf247b70b",
+        "inputSizeVariables": [
+          "historical retirement generations g"
+        ],
+        "time": "O(1) immediate bookkeeping; O(g) conservative completion observation",
+        "auxiliarySpace": "O(g) conservative retained task/failure history",
+        "assumptions": "One detached loader is registered once; explicit successful cleanup may reset only its original generation.",
+        "externalCosts": "Existing source disposal, native fence/drain, file writers, decoder and dispatcher costs remain explicit external work. No conversion replay is part of cleanup.",
+        "status": "reviewed-scoped"
+      },
+      {
+        "file": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\ModelsTab.xaml.cs",
+        "callable": "ExportSourceAsync",
+        "sourceSha256": "7ddec3afb81d89fb0833cf242d020d638e748cda60f62dc199c1204bf247b70b",
+        "inputSizeVariables": [
+          "source input bytes b",
+          "conversion output bytes o"
+        ],
+        "time": "O(1) changed ownership setup plus unchanged conversion/writer/picker work",
+        "auxiliarySpace": "O(1) added ownership handles; existing reader/writer costs unchanged",
+        "assumptions": "Source acquired before picker, independent of later preview replacement; ownership transferred once before job admission.",
+        "externalCosts": "Existing source disposal, native fence/drain, file writers, decoder and dispatcher costs remain explicit external work. No conversion replay is part of cleanup.",
+        "status": "reviewed-scoped"
+      },
+      {
+        "file": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\ModelsTab.xaml.cs",
+        "callable": "ExportAllAsync",
+        "sourceSha256": "7ddec3afb81d89fb0833cf242d020d638e748cda60f62dc199c1204bf247b70b",
+        "inputSizeVariables": [
+          "models n",
+          "output/report bytes o"
+        ],
+        "time": "O(n) changed capture/admission plus existing plan/conversion/writer costs",
+        "auxiliarySpace": "O(n + o) request and report storage, unchanged from original planning",
+        "assumptions": "Legacy batch requests do not call result Capture. One original source owner is transferred to the actual job, preserving successful writes and item failures.",
+        "externalCosts": "Existing source disposal, native fence/drain, file writers, decoder and dispatcher costs remain explicit external work. No conversion replay is part of cleanup.",
+        "status": "reviewed-scoped"
+      },
+      {
+        "file": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\ModelsTab.xaml.cs",
+        "callable": "ExportModelsAsync",
+        "sourceSha256": "7ddec3afb81d89fb0833cf242d020d638e748cda60f62dc199c1204bf247b70b",
+        "inputSizeVariables": [
+          "models n",
+          "output/report bytes o"
+        ],
+        "time": "O(n) changed capture/admission plus existing plan/conversion/writer costs",
+        "auxiliarySpace": "O(n + o) request and report storage, unchanged from original planning",
+        "assumptions": "Legacy batch requests do not call result Capture. One original source owner is transferred to the actual job, preserving successful writes and item failures.",
+        "externalCosts": "Existing source disposal, native fence/drain, file writers, decoder and dispatcher costs remain explicit external work. No conversion replay is part of cleanup.",
+        "status": "reviewed-scoped"
+      },
+      {
+        "file": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\ModelsTab.Checks.cs",
+        "callable": "ConvertCheckedSourcesAsync",
+        "sourceSha256": "6e2d6bdd9f472df65d74989767ccadd50bf0cd33c4aa0cdfb7bad207740dbfa9",
+        "inputSizeVariables": [
+          "selected occurrences n",
+          "model/output bytes b"
+        ],
+        "time": "O(n) capture/admission plus unchanged checked-conversion/write work",
+        "auxiliarySpace": "O(n) request capture plus unchanged conversion storage",
+        "assumptions": "Original owner is retained before adapter construction; adapter precedes original source; one normalized conversion result is captured.",
+        "externalCosts": "Existing source disposal, native fence/drain, file writers, decoder and dispatcher costs remain explicit external work. No conversion replay is part of cleanup.",
+        "status": "reviewed-scoped"
+      },
+      {
+        "file": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Tabs\\ModelsTab.Checks.cs",
+        "callable": "ExportCheckedModelsAsync",
+        "sourceSha256": "6e2d6bdd9f472df65d74989767ccadd50bf0cd33c4aa0cdfb7bad207740dbfa9",
+        "inputSizeVariables": [
+          "selected occurrences n",
+          "model/output bytes b"
+        ],
+        "time": "O(n) capture/admission plus unchanged checked-conversion/write work",
+        "auxiliarySpace": "O(n) request capture plus unchanged conversion storage",
+        "assumptions": "Original owner is retained before adapter construction; adapter precedes original source; one normalized conversion result is captured.",
+        "externalCosts": "Existing source disposal, native fence/drain, file writers, decoder and dispatcher costs remain explicit external work. No conversion replay is part of cleanup.",
+        "status": "reviewed-scoped"
+      },
+      {
+        "file": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Helpers\\ModelThumbnailSource.cs",
+        "callable": "AcquireAsync",
+        "sourceSha256": "12c27c1619f49897f73e2f95432e8dc1f695c4d28667702b5fbb117f8af24437",
+        "inputSizeVariables": [
+          "ordered source prerequisites p"
+        ],
+        "time": "O(1) own bookkeeping plus one existing producer/source cleanup attempt",
+        "auxiliarySpace": "O(1)",
+        "assumptions": "Existing gate serializes acquisition and disposal; failed acquisition closes new admission and retains its exact owner; producer retires before source.",
+        "externalCosts": "Existing source disposal, native fence/drain, file writers, decoder and dispatcher costs remain explicit external work. No conversion replay is part of cleanup.",
+        "status": "reviewed-scoped"
+      },
+      {
+        "file": "C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\App\\Helpers\\ModelThumbnailSource.cs",
+        "callable": "DisposeAsync",
+        "sourceSha256": "12c27c1619f49897f73e2f95432e8dc1f695c4d28667702b5fbb117f8af24437",
+        "inputSizeVariables": [
+          "ordered source prerequisites p"
+        ],
+        "time": "O(1) own bookkeeping plus one existing producer/source cleanup attempt",
+        "auxiliarySpace": "O(1)",
+        "assumptions": "Existing gate serializes acquisition and disposal; failed acquisition closes new admission and retains its exact owner; producer retires before source.",
+        "externalCosts": "Existing source disposal, native fence/drain, file writers, decoder and dispatcher costs remain explicit external work. No conversion replay is part of cleanup.",
+        "status": "reviewed-scoped"
+      },
+      {
+        "file": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\ThumbnailLoaderOwnershipTests.cs",
+        "sourceSha256": "7a063898ecb84f96940f4de11582264ed081f0c687d686e0c43b3943ddad4edb",
+        "callableScope": "Exact newly authored or visibility-changed test parents, including the contained fixed-fixture callbacks",
+        "inputSizeVariables": [
+          "fixed fixture resources",
+          "fixed model bytes",
+          "existing externally awaited test gates"
+        ],
+        "time": "O(1) fixed fixtures except real GLB file I/O O(b) for its fixed input/output byte lengths",
+        "auxiliarySpace": "O(1) fixed resources plus O(b) fixture bytes",
+        "assumptions": "No GPU, renderer thread or GUI integration is claimed by portable ownership tests. Test waits retain existing finite deadlines.",
+        "externalCosts": "Actual linked loader, claimant, shared job and real file writer execute; fixture files remain under their maintained owned temporary directory.",
+        "status": "reviewed-scoped",
+        "callables": [
+          "RetainedCleanupRetriesDetachedLoaderWithoutReleasingLiveLoader"
+        ]
+      },
+      {
+        "file": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\NativeSceneCaptureResourcesTests.cs",
+        "sourceSha256": "c331aecb9ce67e1c77a3e8bb520bd81901cbf7649b8fd41a87537940ad15aa33",
+        "callableScope": "Exact newly authored or visibility-changed test parents, including the contained fixed-fixture callbacks",
+        "inputSizeVariables": [
+          "fixed fixture resources",
+          "fixed model bytes",
+          "existing externally awaited test gates"
+        ],
+        "time": "O(1) fixed fixtures except real GLB file I/O O(b) for its fixed input/output byte lengths",
+        "auxiliarySpace": "O(1) fixed resources plus O(b) fixture bytes",
+        "assumptions": "No GPU, renderer thread or GUI integration is claimed by portable ownership tests. Test waits retain existing finite deadlines.",
+        "externalCosts": "Actual linked loader, claimant, shared job and real file writer execute; fixture files remain under their maintained owned temporary directory.",
+        "status": "reviewed-scoped",
+        "callables": [
+          "ClaimedInputRetriesKnownSourceWithoutRepeatingNativeRetirement",
+          "ClaimantWrapperWithArbitrarySourceRetainsItsOriginalFailure"
+        ]
+      },
+      {
+        "file": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\NativeSceneInputRetryTests.cs",
+        "sourceSha256": "52d38f67ed1a23b5eeca57251baa2b32c38704feea1eba7f3d19176a02eb8628",
+        "callableScope": "Exact newly authored or visibility-changed test parents, including the contained fixed-fixture callbacks",
+        "inputSizeVariables": [
+          "fixed fixture resources",
+          "fixed model bytes",
+          "existing externally awaited test gates"
+        ],
+        "time": "O(1) fixed fixtures except real GLB file I/O O(b) for its fixed input/output byte lengths",
+        "auxiliarySpace": "O(1) fixed resources plus O(b) fixture bytes",
+        "assumptions": "No GPU, renderer thread or GUI integration is claimed by portable ownership tests. Test waits retain existing finite deadlines.",
+        "externalCosts": "Actual linked loader, claimant, shared job and real file writer execute; fixture files remain under their maintained owned temporary directory.",
+        "status": "reviewed-scoped",
+        "callables": [
+          "Document"
+        ]
+      },
+      {
+        "file": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\Core\\Operations\\ModelExportJobTests.cs",
+        "sourceSha256": "eedeb9bed738b901ee93722fd8e09c6fa0e3b6dbb36af2eed0d40ba050edb00e",
+        "callableScope": "Exact newly authored or visibility-changed test parents, including the contained fixed-fixture callbacks",
+        "inputSizeVariables": [
+          "fixed fixture resources",
+          "fixed model bytes",
+          "existing externally awaited test gates"
+        ],
+        "time": "O(1) fixed fixtures except real GLB file I/O O(b) for its fixed input/output byte lengths",
+        "auxiliarySpace": "O(1) fixed resources plus O(b) fixture bytes",
+        "assumptions": "No GPU, renderer thread or GUI integration is claimed by portable ownership tests. Test waits retain existing finite deadlines.",
+        "externalCosts": "Actual linked loader, claimant, shared job and real file writer execute; fixture files remain under their maintained owned temporary directory.",
+        "status": "reviewed-scoped",
+        "callables": [
+          "BatchSourceCleanupFailureRetainsResultsAndRetriesWithoutReplayingExports"
+        ]
+      }
+    ]
+  },
+  "logRetention": {
+    "logs": 9,
+    "logicalBytes": 1051163,
+    "compressedBytes": 63057,
+    "manifest": "terminal-log-retention.json"
+  },
+  "preservation": [
+    "AWE primary checkout and exact Shared submodule are clean.",
+    "Existing application and Shared lock hashes remain identical to the single source-v1 inventory.",
+    "Inherited canonical Shared mailbox, Bethesda handoff, license deletion and three lock-file changes remain outside these commits.",
+    "Bethesda task claims were released by the owner while its session is out of usage. Its S0b/D1 worktrees and BMT source/pin were not changed.",
+    "No GUI launch/input, WSL, backup generations, clones, payload copies, public pushes, packages or releases."
+  ],
+  "acceptanceOpen": [
+    "Actual native thumbnail construction/capture failure, source replacement, close, explicit retry and subsequent generation interaction.",
+    "NativeSceneCapture failed-preparation retry is Windows-compiled; portable tests qualify the actual resource/claimant path without importing a renderer or creating fake GPU stubs.",
+    "Other independent AWE parity/capture ownership paths.",
+    "Full native rendering/material/animation/export fidelity, broader M1\u2013M6/TB1\u2013TB6 adoption, platform publishes, repository-wide quality and licensing."
+  ]
+}

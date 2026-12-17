@@ -1,0 +1,590 @@
+{
+  "component": "Selected shared table reconciliation",
+  "state": "implemented and portable focused checks pass; consumer pin adoption and native acceptance pending",
+  "milestones": [
+    "M3 shared table behavior",
+    "M6 measured selection performance"
+  ],
+  "baseCommit": "3452e69a5826306a33d30f8b2ec1dc652303f8fa",
+  "baselineRuntimeSourceSha256": "ed625248d07542a51fa5caf3274451daaabf4a4cf82a9c1cf3517ce1886e8ae5",
+  "paths": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "sha256": "ee4cdbe4b1062708a41d8f262d6dd9f3956a71ca87df3e8b333daf0852873ad5"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/TableRowSequence.cs",
+      "sha256": "e8fb6b9a16b8afe53b062cb6a59418571a236185828fc57aba709d1d5a09c7d9"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Presentation/TableRowSequenceNode.cs",
+      "sha256": "17c4114231e6a99add7c8d9eeb4398e6e49a50bb123248301e6fa2c208ef3065"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewReconciliationTests.cs",
+      "sha256": "a18f9e992dfd246a499deba89ad152b18352b63d23494f62fe0d179dc4a3e843"
+    },
+    {
+      "path": "tools/benchmarks/Selection/SelectionBenchmark.cs",
+      "sha256": "c362233faf6d868ad8b68b78a130eb59af8cb52bae5ad33e187dfb236a16c405"
+    },
+    {
+      "path": "tools/benchmarks/Selection/TableProjectionBenchmark.cs",
+      "sha256": "a1c1ecdcad848718d2b70bf07309d0df68d9c023841081f65703bd6c98640f84"
+    },
+    {
+      "path": "tools/benchmarks/Selection/TableProjectionBenchmarkRow.cs",
+      "sha256": "f8944d9a5007083360267b22b23986c4f3e5b7538c87af6600d4854135229c42"
+    },
+    {
+      "path": "tools/benchmarks/Selection/packages.lock.json",
+      "sha256": "a87bf5fb0fbe52f66776a3a12323c90821bdb2120e12e1dd3d67199f7bba6550"
+    }
+  ],
+  "build": {
+    "configuration": "Release",
+    "analyzerProfile": "Development",
+    "isolated": true,
+    "maxNodes": 1,
+    "lockedRestore": true,
+    "testProjectExitCode": 0,
+    "testProjectWarnings": 208,
+    "testProjectErrors": 0,
+    "testProjectElapsed": "00:00:28.24",
+    "benchmarkProjectExitCode": 0,
+    "benchmarkProjectWarnings": 0,
+    "benchmarkProjectErrors": 0,
+    "benchmarkProjectElapsed": "00:00:03.54",
+    "scope": "Incremental affected builds; zero changed-file findings, not global diagnostic clearance."
+  },
+  "tests": {
+    "filter": "*SortedTableView*",
+    "passed": 26,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 7,
+    "exitCode": 0,
+    "minimumExpectedTests": 26,
+    "report": "TestOutput/shared-table-reconciliation-20261013/table-tests-release-candidate.junit.xml",
+    "reportSha256": "238171b4cd08cb2b18d7e922a42f0910a5c3691a6e2f478c82d5aef80b3aaa23"
+  },
+  "payloads": [
+    {
+      "path": "src/Slfx77.Multitool.Core/bin/development/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "sha256": "462990ce5b510d96b574adba383293c59780557140e9388d945d74043699008a",
+      "bytes": 2693632
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/bin/development/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "641f560934c6bc4586441ff1e49f6f3a08fbd88c77882a9189d16548bb1484f5",
+      "bytes": 5097984
+    }
+  ],
+  "behavior": [
+    "Original source references, equality-based IList lookup, duplicate/null occurrences and exact incremental event order retained",
+    "Selected rows remain present through intermediate notifications; no-selection Reset remains",
+    "Nested synchronous sort/filter requests supersede outer publication; disposal stops remaining changes",
+    "Unchanged identity sequence avoids transient tree construction",
+    "Intrusive occurrence chains and indexed AVL tree replace repeated identity searches and array shifts",
+    "Only benchmark lock updated to already-declared analyzer versions; no runtime dependency added"
+  ],
+  "benchmark": {
+    "harnessUnchanged": true,
+    "samplesPerCase": 3,
+    "warmupsPerCase": 3,
+    "measurements": [
+      {
+        "rows": 10000,
+        "baseline": {
+          "SchemaVersion": 1,
+          "Benchmark": "table",
+          "RowCount": 10000,
+          "Iterations": 3,
+          "WarmupIterations": 3,
+          "Runtime": ".NET 10.0.12",
+          "OperatingSystem": "Microsoft Windows 10.0.26300",
+          "CoreAssemblySha256": "8c00440d5734d63e4cc3738ea4b5a168eb985c9d9f4e1ca52dc903a3eef97456",
+          "TimingScope": "Rebuild and bounded indexed notification validation; setup and final identity validation excluded",
+          "Samples": [
+            {
+              "Name": "selected-reverse-sort",
+              "ExpectedRowCount": 10000,
+              "ExpectedMoveNotifications": 9999,
+              "ExpectedRemoveNotifications": 0,
+              "ExpectedResetNotifications": 0,
+              "ExpectedProjectionNotifications": 1,
+              "Milliseconds": [
+                54.5743,
+                52.9542,
+                63.5598
+              ],
+              "AllocatedBytes": [
+                3816752,
+                3816752,
+                3816752
+              ]
+            },
+            {
+              "Name": "selected-sparse-filter-reorder",
+              "ExpectedRowCount": 9897,
+              "ExpectedMoveNotifications": 104,
+              "ExpectedRemoveNotifications": 103,
+              "ExpectedResetNotifications": 0,
+              "ExpectedProjectionNotifications": 1,
+              "Milliseconds": [
+                17.835,
+                23.974,
+                15.3364
+              ],
+              "AllocatedBytes": [
+                3180384,
+                3180384,
+                3180384
+              ]
+            }
+          ]
+        },
+        "candidate": {
+          "SchemaVersion": 1,
+          "Benchmark": "table",
+          "RowCount": 10000,
+          "Iterations": 3,
+          "WarmupIterations": 3,
+          "Runtime": ".NET 10.0.12",
+          "OperatingSystem": "Microsoft Windows 10.0.26300",
+          "CoreAssemblySha256": "462990ce5b510d96b574adba383293c59780557140e9388d945d74043699008a",
+          "TimingScope": "Rebuild and bounded indexed notification validation; setup and final identity validation excluded",
+          "Samples": [
+            {
+              "Name": "selected-reverse-sort",
+              "ExpectedRowCount": 10000,
+              "ExpectedMoveNotifications": 9999,
+              "ExpectedRemoveNotifications": 0,
+              "ExpectedResetNotifications": 0,
+              "ExpectedProjectionNotifications": 1,
+              "Milliseconds": [
+                37.3201,
+                45.8322,
+                42.7056
+              ],
+              "AllocatedBytes": [
+                4820112,
+                4951296,
+                4820112
+              ]
+            },
+            {
+              "Name": "selected-sparse-filter-reorder",
+              "ExpectedRowCount": 9897,
+              "ExpectedMoveNotifications": 104,
+              "ExpectedRemoveNotifications": 103,
+              "ExpectedResetNotifications": 0,
+              "ExpectedProjectionNotifications": 1,
+              "Milliseconds": [
+                25.7037,
+                30.2022,
+                32.3359
+              ],
+              "AllocatedBytes": [
+                4186496,
+                4183608,
+                4183608
+              ]
+            }
+          ]
+        },
+        "comparison": [
+          {
+            "scenario": "selected-reverse-sort",
+            "beforeMedianMilliseconds": 54.5743,
+            "afterMedianMilliseconds": 42.7056,
+            "speedRatio": 1.2779190551122102,
+            "beforeMedianAllocatedBytes": 3816752,
+            "afterMedianAllocatedBytes": 4820112
+          },
+          {
+            "scenario": "selected-sparse-filter-reorder",
+            "beforeMedianMilliseconds": 17.835,
+            "afterMedianMilliseconds": 30.2022,
+            "speedRatio": 0.590519895901623,
+            "beforeMedianAllocatedBytes": 3180384,
+            "afterMedianAllocatedBytes": 4183608
+          }
+        ]
+      },
+      {
+        "rows": 20000,
+        "baseline": {
+          "SchemaVersion": 1,
+          "Benchmark": "table",
+          "RowCount": 20000,
+          "Iterations": 3,
+          "WarmupIterations": 3,
+          "Runtime": ".NET 10.0.12",
+          "OperatingSystem": "Microsoft Windows 10.0.26300",
+          "CoreAssemblySha256": "8c00440d5734d63e4cc3738ea4b5a168eb985c9d9f4e1ca52dc903a3eef97456",
+          "TimingScope": "Rebuild and bounded indexed notification validation; setup and final identity validation excluded",
+          "Samples": [
+            {
+              "Name": "selected-reverse-sort",
+              "ExpectedRowCount": 20000,
+              "ExpectedMoveNotifications": 19999,
+              "ExpectedRemoveNotifications": 0,
+              "ExpectedResetNotifications": 0,
+              "ExpectedProjectionNotifications": 1,
+              "Milliseconds": [
+                187.8148,
+                182.4207,
+                170.8
+              ],
+              "AllocatedBytes": [
+                7686032,
+                7686032,
+                7690200
+              ]
+            },
+            {
+              "Name": "selected-sparse-filter-reorder",
+              "ExpectedRowCount": 19794,
+              "ExpectedMoveNotifications": 207,
+              "ExpectedRemoveNotifications": 206,
+              "ExpectedResetNotifications": 0,
+              "ExpectedProjectionNotifications": 1,
+              "Milliseconds": [
+                20.3338,
+                11.5349,
+                14.6655
+              ],
+              "AllocatedBytes": [
+                6415856,
+                6415848,
+                6412960
+              ]
+            }
+          ]
+        },
+        "candidate": {
+          "SchemaVersion": 1,
+          "Benchmark": "table",
+          "RowCount": 20000,
+          "Iterations": 3,
+          "WarmupIterations": 3,
+          "Runtime": ".NET 10.0.12",
+          "OperatingSystem": "Microsoft Windows 10.0.26300",
+          "CoreAssemblySha256": "462990ce5b510d96b574adba383293c59780557140e9388d945d74043699008a",
+          "TimingScope": "Rebuild and bounded indexed notification validation; setup and final identity validation excluded",
+          "Samples": [
+            {
+              "Name": "selected-reverse-sort",
+              "ExpectedRowCount": 20000,
+              "ExpectedMoveNotifications": 19999,
+              "ExpectedRemoveNotifications": 0,
+              "ExpectedResetNotifications": 0,
+              "ExpectedProjectionNotifications": 1,
+              "Milliseconds": [
+                88.7763,
+                48.3183,
+                43.8459
+              ],
+              "AllocatedBytes": [
+                9715152,
+                9977432,
+                9715152
+              ]
+            },
+            {
+              "Name": "selected-sparse-filter-reorder",
+              "ExpectedRowCount": 19794,
+              "ExpectedMoveNotifications": 207,
+              "ExpectedRemoveNotifications": 206,
+              "ExpectedResetNotifications": 0,
+              "ExpectedProjectionNotifications": 1,
+              "Milliseconds": [
+                36.9166,
+                25.0044,
+                31.148
+              ],
+              "AllocatedBytes": [
+                8449752,
+                8441944,
+                8704224
+              ]
+            }
+          ]
+        },
+        "comparison": [
+          {
+            "scenario": "selected-reverse-sort",
+            "beforeMedianMilliseconds": 182.4207,
+            "afterMedianMilliseconds": 48.3183,
+            "speedRatio": 3.775395657545899,
+            "beforeMedianAllocatedBytes": 7686032,
+            "afterMedianAllocatedBytes": 9715152
+          },
+          {
+            "scenario": "selected-sparse-filter-reorder",
+            "beforeMedianMilliseconds": 14.6655,
+            "afterMedianMilliseconds": 31.148,
+            "speedRatio": 0.47083279825349944,
+            "beforeMedianAllocatedBytes": 6415848,
+            "afterMedianAllocatedBytes": 8449752
+          }
+        ]
+      }
+    ],
+    "scope": "Managed projection and bounded indexed event checks. No native WinUI rendering, callback workload, or user input measured. Shared machine timings vary; sparse cases regressed despite reverse-sort improvement. Allocations are higher by approximately 1 MB at 10k rows and 2 MB at 20k rows.",
+    "command": "dotnet tools/benchmarks/Selection/bin/development/Release/net10.0/Selection.dll table ROW_COUNT 3"
+  },
+  "diagnostics": {
+    "newUnsuppressedFindings": 0,
+    "analyzerCrashes": false,
+    "narrowException": {
+      "file": "SortedTableView.cs",
+      "member": "_completionPending",
+      "rule": "S1450",
+      "reason": "Nested reentrant rebuilds share the latest successful completion until outermost publication unwinds; a local would lose that state."
+    },
+    "unchangedBenchmarkFindings": [
+      "S1215 twice in original selection benchmark GC preparation",
+      "S3267 in original normalization loop; final incremental build did not reemit these"
+    ]
+  },
+  "complexityReview": {
+    "sourceHashScope": "Three complete runtime file hashes above; changes invalidate this review. Scoped implementation review, not repository-wide callable census.",
+    "variables": {
+      "N": "old displayed occurrences",
+      "M": "desired displayed occurrences",
+      "S": "source rows",
+      "G": "source groups",
+      "R": "removed old occurrences",
+      "D": "caller-driven nested rebuild depth"
+    },
+    "bounds": [
+      {
+        "members": [
+          "TableRowSequence constructor",
+          "BuildTree",
+          "ToList",
+          "EnumerateItems",
+          "EnumerateNodes"
+        ],
+        "time": "O(N) for complete construction/traversal",
+        "auxiliarySpace": "O(N) stored tree/materialized result; O(log N) recursion/traversal stack"
+      },
+      {
+        "members": [
+          "GetNode",
+          "GetIndex",
+          "GetPrevious",
+          "Insert",
+          "Remove",
+          "InsertNode",
+          "RemoveNode",
+          "RemoveFirst"
+        ],
+        "time": "O(log N) per operation; complete predecessor walk O(N) without mutations",
+        "auxiliarySpace": "O(log N) recursive insertion/removal; O(1) iterative navigation"
+      },
+      {
+        "members": [
+          "Balance",
+          "RotateLeft",
+          "RotateRight",
+          "Detach",
+          "Update",
+          "ThrowIfChanged",
+          "count and node accessors"
+        ],
+        "time": "O(1)",
+        "auxiliarySpace": "O(1)"
+      },
+      {
+        "members": [
+          "IndexOf",
+          "Contains"
+        ],
+        "time": "O(N) plus caller-defined equality costs",
+        "auxiliarySpace": "O(log N) during tree enumeration; ordinary List lookup O(1)"
+      },
+      {
+        "members": [
+          "GetEnumerator",
+          "GetNodes"
+        ],
+        "time": "O(1) to create iterator; consumption costs charged above",
+        "auxiliarySpace": "O(1) initial iterator plus traversal stack on consumption"
+      },
+      {
+        "members": [
+          "SortedTableView.ReconcileItems"
+        ],
+        "time": "O((N + M) log(N + M)) expected hashing, excluding callbacks; absent-row phase O(N + R log N); unchanged sequence O(N)",
+        "auxiliarySpace": "O(N + M) transient tree, identity heads and materialized rows"
+      },
+      {
+        "members": [
+          "SortedTableView.Rebuild",
+          "RebuildProjection",
+          "BuildSortGroups",
+          "RefreshItemSubscriptions"
+        ],
+        "time": "O(S + G log G + reconciliation), plus property/filter/comparison/subscription/scheduler callbacks",
+        "auxiliarySpace": "O(S + N + M) per rebuild; caller reentrancy may retain D rebuilds"
+      },
+      {
+        "members": [
+          "SortedTableView.CopyTo"
+        ],
+        "time": "O(N)",
+        "auxiliarySpace": "O(N) temporary during reconciliation; no added temporary outside reconciliation"
+      }
+    ],
+    "assumptions": [
+      "Serialized presentation-thread access",
+      "Identity dictionary hashing expected O(1); ordinary equality and native subscriber work remain external",
+      "No unconditional complexity bound on caller recursion, arbitrary source enumeration, property getters, filters or callbacks",
+      "Valid forward enumeration is maintained; transient iterator does not promise List-specific Reset or invalid-position Current behavior"
+    ]
+  },
+  "history": [
+    "Preliminary benchmark invocation incorrectly passed --locked-mode to build; corrected to RestoreLockedMode property",
+    "Old benchmark lock lacked declared analyzer references; repaired only that lock",
+    "Initial focused test command set minimum expected 30, but 26 tests passed; corrected final guard to 26",
+    "Initial per-reference queues were removed after observed sparse timing/allocation regression; early candidate measurements remain historical files",
+    "Initial CA1859 test declaration and later S1994 loop condition repaired; scoped S1450 false positive documented"
+  ],
+  "limits": [
+    "No application source or submodule pin changed",
+    "No native GUI interaction or release/platform claim",
+    "Sparse selected updates and additional allocation remain performance tradeoffs; not all table workloads improved",
+    "Existing quality debt, complete callable census and all remaining plan requirements stay open"
+  ],
+  "logs": [
+    {
+      "path": "baseline-build-final.log.gz",
+      "originalBytes": 2403,
+      "compressedBytes": 551,
+      "originalSha256": "292da8c3b32438bfa9f288c560de81b0553b45107bc69c9706b17e166268bc72"
+    },
+    {
+      "path": "baseline-build-qualified.log.gz",
+      "originalBytes": 112965,
+      "compressedBytes": 7633,
+      "originalSha256": "cbc96e6a4cd3b50861d52c046ef6fb2b369551c9e287acfdd875cb54d80c5e45"
+    },
+    {
+      "path": "baseline-build-successor.log.gz",
+      "originalBytes": 1793,
+      "compressedBytes": 649,
+      "originalSha256": "76af38e21320143db96dec596c052ede74fe83e09b3c1301108841f842d56f69"
+    },
+    {
+      "path": "baseline-build.log.gz",
+      "originalBytes": 1758,
+      "compressedBytes": 671,
+      "originalSha256": "1f57e73e409497b59d4fc61a6c1f4c761a4e0b64623135c9936075b4a2fd22e7"
+    },
+    {
+      "path": "benchmark-final-build.log.gz",
+      "originalBytes": 532,
+      "compressedBytes": 362,
+      "originalSha256": "688f772814bf417aa98af16a306452ba048563a45ad74d4b512ecb2a60dbf95e"
+    },
+    {
+      "path": "benchmark-final-warnings.log.gz",
+      "originalBytes": 731,
+      "compressedBytes": 235,
+      "originalSha256": "5a6a16b0b3c978f54ab0d9b08d12d3f56b4e4abea07af5531ec0c8e49e3f16e9"
+    },
+    {
+      "path": "benchmark-optimized-build.log.gz",
+      "originalBytes": 537,
+      "compressedBytes": 365,
+      "originalSha256": "54390ac3acc2eb6aa67dd83322000e36f1ec0fbbc151a146bd85d8786fee182e"
+    },
+    {
+      "path": "benchmark-optimized-warnings.log.gz",
+      "originalBytes": 731,
+      "compressedBytes": 235,
+      "originalSha256": "5a6a16b0b3c978f54ab0d9b08d12d3f56b4e4abea07af5531ec0c8e49e3f16e9"
+    },
+    {
+      "path": "benchmark-release-candidate-build.log.gz",
+      "originalBytes": 544,
+      "compressedBytes": 371,
+      "originalSha256": "a0c9416d788b7be03f2aaa965a014e70173f2fbd705072522df09fa246480213"
+    },
+    {
+      "path": "benchmark-release-candidate-warnings.log.gz",
+      "originalBytes": 3,
+      "compressedBytes": 23,
+      "originalSha256": "f1945cd6c19e56b3c1c78943ef5ec18116907a4ca1efc40a57d48ab1db7adfc5"
+    },
+    {
+      "path": "table-tests-final.log.gz",
+      "originalBytes": 507,
+      "compressedBytes": 328,
+      "originalSha256": "5425c54345930255ebef88ca1b81454964dd68ab6fd37b529115b116fc0b3962"
+    },
+    {
+      "path": "table-tests-initial.log.gz",
+      "originalBytes": 576,
+      "compressedBytes": 360,
+      "originalSha256": "6d96955888384ef715d9d48c1ef86032a268748837aedf2d7de1c5bbcd4d420d"
+    },
+    {
+      "path": "table-tests-release-candidate.log.gz",
+      "originalBytes": 519,
+      "compressedBytes": 333,
+      "originalSha256": "a472c3e06c4cb383c5f93a536c6f8ca2eaa56fc66dc2522d5d04202f79cc28cb"
+    },
+    {
+      "path": "tests-build-final-warnings.log.gz",
+      "originalBytes": 155633,
+      "compressedBytes": 9906,
+      "originalSha256": "8caf367b4a603a37d745348316d31b3e34fde68cc1e3d47bdd800a0a94515833"
+    },
+    {
+      "path": "tests-build-final.log.gz",
+      "originalBytes": 559,
+      "compressedBytes": 367,
+      "originalSha256": "b256fccad50d3743da9a0e11d18e974d484eaf556298c0735190c7dd02215acb"
+    },
+    {
+      "path": "tests-build-optimized-warnings.log.gz",
+      "originalBytes": 213943,
+      "compressedBytes": 13121,
+      "originalSha256": "60836ec92b8513256a7d195e070c3160f8917ebd963b414438b0236fdfb4cef5"
+    },
+    {
+      "path": "tests-build-optimized.log.gz",
+      "originalBytes": 564,
+      "compressedBytes": 370,
+      "originalSha256": "4c9d3db4b2bbce5c10ac69f0ac707ec4b9fcfa1d190c82dcd33e1327c1111e96"
+    },
+    {
+      "path": "tests-build-release-candidate-warnings.log.gz",
+      "originalBytes": 60256,
+      "compressedBytes": 4273,
+      "originalSha256": "8a471c736541713bc140c4884e8c36d40c24f0043b673c3f83c0837c0accfea4"
+    },
+    {
+      "path": "tests-build-release-candidate.log.gz",
+      "originalBytes": 572,
+      "compressedBytes": 373,
+      "originalSha256": "bfce95865d131f927c5daaca1f999d22de03b83e42ae69b257fd7db3f55fbcdc"
+    },
+    {
+      "path": "tests-build-warnings.log.gz",
+      "originalBytes": 226091,
+      "compressedBytes": 13912,
+      "originalSha256": "d7ef4cb1194826cc4a173d551d839607eff796fc42215679bc3f839dce23f9c6"
+    },
+    {
+      "path": "tests-build.log.gz",
+      "originalBytes": 553,
+      "compressedBytes": 363,
+      "originalSha256": "87c38e0b991fffdcea4889932d51d838b945bbe6f8ab40061f7f2d1dfd8499f7"
+    }
+  ]
+}

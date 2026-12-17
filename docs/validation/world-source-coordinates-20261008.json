@@ -1,0 +1,233 @@
+{
+  "runtime": "04edf8e0420f90cd0a2a2aa37a5b50dab65f0aed",
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs",
+      "bytes": 45900,
+      "sha256": "bd313b6414704bb55216e5ed6fe5c34f6a69ede9b7fe3edf47a608130be35ed4"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePresentationWorkspace.cs",
+      "bytes": 53563,
+      "sha256": "cefe2f2fef2dbed21dcb490b8c54fbaa8524d7bfec85b162a9a3e0b03422d048"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneValidation.cs",
+      "bytes": 35595,
+      "sha256": "5db82ec6d07ff96e9c025e6f5747e823f07b5b4560dffe77505c843b0ec678f0"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/SceneSampleEvaluator.cs",
+      "bytes": 17031,
+      "sha256": "4b369cd3a2ca020edc336848a02e5f885d32244211c3f55ed1ef950679c8f268"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCapture.cs",
+      "bytes": 14343,
+      "sha256": "8acf937d05dc94f77906075b0569d41b39533423a31f1adaa579f894875e96a9"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneGeometryCollisionProvider.cs",
+      "bytes": 6872,
+      "sha256": "216a96c531d8cd3ba8fe187d5d42aabb8f1fec4133e76b349412fef1f3c2c467"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs",
+      "bytes": 9207,
+      "sha256": "5c1953d7f531780a57af623a795cef69c1ebb5a18327502380d981852d64db03"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInspectionState.cs",
+      "bytes": 13169,
+      "sha256": "f411cee6a97451a15d7b6120bd5496f0f9b84edf6c6b2427796ec87d75436c4f"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/PreparedScene.cs",
+      "bytes": 12504,
+      "sha256": "8eff5e970cbb6c3b4347d8fdae0d579576be54d54ec52bef5695a54cc8099a91"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "bytes": 45371,
+      "sha256": "2a173e51d52aa87df182895b86e49b2b5f7f806c899bbc9c3a57f55899889311"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/NativeWorldScenePresenter.cs",
+      "bytes": 34552,
+      "sha256": "3d8272b34592844a279167a2dd83809ef4007a270eaaa6dcd008145ab6e38b7b"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Worlds/WorldViewerHost.cs",
+      "bytes": 59554,
+      "sha256": "d1a740142d93e0fe44198b651606876dfc73aa180b524d301b9f7f27dcce1927"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/ScenePresentationSourceCoordinatesTests.cs",
+      "bytes": 6867,
+      "sha256": "86ebfad89ef1a33f416842d4633ba11aad1b2c483b5418e5d842662293a75493"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SceneSampleSourceSpaceTests.cs",
+      "bytes": 13090,
+      "sha256": "df294a670147185ce5a86e024c303bdbe46d51f6f313457f4c65e22f703cbf70"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneInputTests.cs",
+      "bytes": 13298,
+      "sha256": "b1e678e4766e06130d6241cfc3fac9f33253d0d3265b18345be77d49bc8ecf86"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/README.md",
+      "bytes": 6967,
+      "sha256": "58d53ef66394fe7279c0f07ebc6c0f8d6acd8056074b8d2d66d365478c2d26d8"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeWindow.cs",
+      "bytes": 35596,
+      "sha256": "7dc420a935baef6c896d64b7b1a166961333cb794a4839d2e0c6f37bac56def9"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.ControlGallery.exe",
+      "bytes": 294912,
+      "sha256": "970268bc5b393d2c5f6e31cacaa09c246335dbf1872f24cdb9947eedbca3b39f"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.ControlGallery.dll",
+      "bytes": 1949696,
+      "sha256": "402bdedf44c5fb4983f9d63c9b7336f1960e4a6efcfa6a8d3e684bd7a572e7fd"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+      "bytes": 2635264,
+      "sha256": "72b74966c8ab2edb4211344359f0fd59372d4beb2fba8ef8dca96af8a82c2ec1"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll",
+      "bytes": 1490944,
+      "sha256": "d701a97f5e8cfed362a3d14d63be1d45aaa8fda17993ce88a95c885466c4df2d"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+      "bytes": 1049088,
+      "sha256": "42fd115e3d97e1397aed04f51c675f6555fa9343f3abce1f8ff581a7903848fc"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "bytes": 582656,
+      "sha256": "b9f8e5759be3bbaa9fa86449ce41265f6397c65fb1a7bdbf5a31a93701142f5f"
+    }
+  ],
+  "checks": {
+    "galleryWindows": {
+      "errors": 0,
+      "warnings": 879
+    },
+    "nativePortable": {
+      "errors": 0,
+      "passed": 117,
+      "warnings": 45
+    },
+    "core": {
+      "errors": 0,
+      "passed": 29,
+      "warnings": 754
+    },
+    "nativeProbe": {
+      "passed": 43,
+      "exitCode": 0,
+      "skipped": 3,
+      "released": true,
+      "stderrBytes": 0,
+      "failures": 0
+    },
+    "media": {
+      "errors": 0,
+      "passed": 27,
+      "warnings": 254
+    }
+  },
+  "evidenceDirectory": "../../TestOutput/world-viewer-20261008",
+  "externalGui": [
+    "Native View menu switched between 2D and3D",
+    "Frame and isometric camera commands show nine rendered placements",
+    "Pointer click selects/highlights Box100000004 and activates Inspection",
+    "Map return retains Marker04 element100000004",
+    "Fit retains selection and Cell grid toggles without clearing inspection"
+  ],
+  "notEstablished": [
+    "Consumer adoption at this new Shared commit",
+    "Real-game world geometry/material/animation fidelity",
+    "Complete world-viewer GUI acceptance",
+    "Dense cell-label layout; vertically centered inspection card remain visible issues"
+  ],
+  "layoutFollowup": {
+    "runtime": "d9dab6075bcb2ead30f4c79349f29f59c35c09b6",
+    "files": [
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Maps/MapGridRenderer.cs",
+        "bytes": 11011,
+        "sha256": "23c264158d728bfb9a19908d80dda1f57f1c45e6f37f11952184c14e6153cddf"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Maps/MapInspectionPanel.cs",
+        "bytes": 7785,
+        "sha256": "220708b0ea3efa2b8f707924c8be3a49723f79db52d115a60c6b8aabb8822279"
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.ControlGallery.exe",
+        "bytes": 294912,
+        "sha256": "2cb2afd3b2d7912e9008432931895d12bb48b01c6d1e7c0367db36ac218baba3"
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.ControlGallery.dll",
+        "bytes": 1949696,
+        "sha256": "98547fc3746f5ce6a44257835c36941992678f36aa4f9a9d95491ee521772bfa"
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+        "bytes": 2635264,
+        "sha256": "aee687a7f8d25e6433999975d5a6649341c56502b394797342cf2a4815d230a4"
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll",
+        "bytes": 1490944,
+        "sha256": "d0e00a22fdae3f83a3e5662eb3b0e4ef6636c16f1abdaa4cb8b49e800a75c25f"
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+        "bytes": 1049088,
+        "sha256": "e6192ff943a018790866995179f1df25ce464a7e2f21612761901b411dc348e7"
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "bytes": 582656,
+        "sha256": "fbf11cac172dcd6badb884ac0387cfd89b0fa401902da4b2fe932f9f3d25c07c"
+      }
+    ],
+    "build": {
+      "profile": "Full",
+      "warnings": 920,
+      "errors": 0,
+      "introducedFindings": 0
+    },
+    "nativeProbe": {
+      "passed": 43,
+      "failed": 0,
+      "skipped": 3,
+      "exitCode": 0,
+      "stderrBytes": 0,
+      "graphicsLeases": 0
+    },
+    "externalGui": [
+      "20%: fitting four-character labels remain, longer labels omitted",
+      "100%: complete longer coordinates appear inside cells",
+      "Inspection remains top aligned; Fit retains Marker08 / element100000008"
+    ],
+    "portableTests": "Not repeated for presentation-only follow-up; prior evidence remains bound to04edf8e0",
+    "remaining": [
+      "Consumer adoption",
+      "Game fidelity",
+      "Broader GUI/platform/quality/release checks"
+    ]
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "component": "Shared RenderWare structural readers and NMT adoption",
+  "sharedCommit": "443d8b5021af47aab4b8da1dc5605579ece521e0",
+  "nmtCommit": "29c59b669f05246773683a3fca895cf5c2cfd078",
+  "nmtSharedPin": "443d8b5021af47aab4b8da1dc5605579ece521e0",
+  "states": {
+    "sharedImplementation": "committed",
+    "nmtIntegration": "committed; focused tests and portable/Windows builds pass",
+    "bethesdaIntegration": "API delivered; peer-owned adoption remains outstanding",
+    "guiAndReleaseAcceptance": "outstanding"
+  },
+  "tests": {
+    "shared-tests-final": {
+      "passed": 34
+    },
+    "tests-final": {
+      "passed": 101,
+      "pending": 12
+    }
+  },
+  "phases": {
+    "shared-build": {
+      "exitCode": 0,
+      "warnings": 701,
+      "errors": 0,
+      "scopedDiagnostics": 8,
+      "startedUtc": "2026-10-14T04:11:36.9765015+00:00",
+      "finishedUtc": "2026-10-14T04:13:37.5187202+00:00"
+    },
+    "shared-build-final": {
+      "exitCode": 0,
+      "warnings": 260,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T04:14:25.3884236+00:00",
+      "finishedUtc": "2026-10-14T04:15:05.4442786+00:00"
+    },
+    "shared-tests-final": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T04:15:06.2473873+00:00",
+      "finishedUtc": "2026-10-14T04:15:08.7448247+00:00"
+    },
+    "portable": {
+      "exitCode": 0,
+      "warnings": 1459,
+      "errors": 0,
+      "scopedDiagnostics": 3,
+      "startedUtc": "2026-10-14T04:16:04.3990015+00:00",
+      "finishedUtc": "2026-10-14T04:23:52.2433368+00:00"
+    },
+    "tests": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T04:23:55.2437459+00:00",
+      "finishedUtc": "2026-10-14T04:24:02.1313424+00:00"
+    },
+    "portable-final": {
+      "exitCode": 0,
+      "warnings": 614,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T04:24:58.3529069+00:00",
+      "finishedUtc": "2026-10-14T04:27:21.2933088+00:00"
+    },
+    "tests-final": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T04:27:24.5330890+00:00",
+      "finishedUtc": "2026-10-14T04:27:30.6705593+00:00"
+    },
+    "windows": {
+      "exitCode": 0,
+      "warnings": 522,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T04:27:42.6326782+00:00",
+      "finishedUtc": "2026-10-14T04:34:09.3777645+00:00"
+    }
+  },
+  "sourceAndLocksUnchanged": true,
+  "inheritedIndexUnchanged": true,
+  "windowsNewWarningIdentities": 0,
+  "corrections": [
+    "Eight Shared test cancellation-token warnings fixed; final tests-only build and 34 cases pass.",
+    "Three NMT test-array warnings fixed; final tests-only build and 101 cases pass. Runtime unchanged between corresponding first and final runs."
+  ],
+  "limits": [
+    "Working consumers include preserved inherited changes; no clean-checkout or publish acceptance.",
+    "No GUI/GPU, new game fidelity or full world/clump/geometry extraction.",
+    "Mid-validation cancellation inspected, not deterministically injected.",
+    "Borrowed input must remain unchanged.",
+    "Existing diagnostics and dependency advisories remain debt; ImageSharp version unchanged."
+  ],
+  "next": "Version-aware world/clump/geometry layout extraction; retain game policies and native fidelity refusals. PS2 provenance remains separate.",
+  "evidence": "TestOutput/renderware-readers-20261013",
+  "sourceSha256": {
+    "shared": {
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareBinMeshBatchView.cs": "06fab62c6b3401f61f15f4a8e7396550f6933eb757d2c73b7687edcfe5d4e8ba",
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareBinMeshEnumerator.cs": "f2806b174f70737ca5b903b4a0a9046c5cd4aef84ac6ebd2f95f5a9f0af2f0e9",
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareBinMeshReader.cs": "13b6073217d0119ec7bfa5933adaa8c4ac500e07a6e08614bb40b29dcf205bdd",
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareBinMeshView.cs": "8e44055dbe17c8378d9c08b4af15353e2bf8cb367daeda0d02a6842bd36eed41",
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareChunkHeader.cs": "d48ebdbc01648b8ef79900ab50ed154dce88294854ac65064c396dc68b1e9c30",
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareChunkReader.cs": "42842882c2eb25d0c03da30bfc2081f4dc8ecf2e7d1eeb733abc213faa47d84a",
+      "src/Slfx77.Multitool.Media/RenderWare/RenderWareLibraryVersion.cs": "bc71239747803ee200385d533fb1d825c190d5b89a8316d2e84f18aa015b993d",
+      "tests/Slfx77.Multitool.Media.Tests/RenderWareChunkReaderTests.cs": "2b6aadb452c126085c591262edd20e4c3ad4f969e89407fbde9382811171bd37",
+      "tests/Slfx77.Multitool.Media.Tests/RenderWareBinMeshReaderTests.cs": "01f7f4c1722b107cb8b16c660d9e3d09079fd60f52238183a571f2e8279ed68b"
+    },
+    "nmt": {
+      "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwChunkReader.cs": "886e127dd5928f660fec485b9fe81150ba75704add1325a89a9283ef6a3f7790",
+      "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwBinMeshParser.cs": "3d947f0c9b6f44dfa6136ea551300c9e044d655d6e6276169c5c97c88fea7ca7",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/RenderWare/RwSharedReaderCompatibilityTests.cs": "0125f1ad5a82efeac36cf2c979e7255ee1dc996d4a01d911bf87a01f8ac254b5",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/RenderWare/RwChunkReaderTests.cs": "f8ebeed47d2c4d6b05d4041bfab11c63492d2e3e4fd2f69bc113dfd2e70ab0db",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/RenderWare/RwDffFileValidationTests.cs": "9e72e945e53014d50ba5a85f67abc4730c95fbca46e9006dcc38e1450db4bf70",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/RenderWare/RwBspFileTests.cs": "7e39cc19a0ecb5801bf29e210a22997ecc503195e1c71bf12f8634533e1d3222",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/RenderWare/RwNeversoftMaterialTests.cs": "9dcecc607d4770c2a6cca1231b042b824b2b30d96ea3659f1a3ca003c4af3948",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/BinMeshNativePreviewTests.cs": "ad06a0126fc8e6bbb2f0ab89ddb74563047da491e3e8fb438c9c6941c33ad339",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Texture/RenderWare/RwTxdFileTests.cs": "ac95157814d690a94f9e019ec2b1cf8a516b1d8b9f3ec22b1d4374c675af9045"
+    }
+  }
+}

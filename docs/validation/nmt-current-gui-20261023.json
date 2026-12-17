@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "status": "NAMED_CURRENT_NMT_MONO_CENTERING_HALFSEEK_NAVIGATION_QUALIFIED_WIDER_ACCEPTANCE_OPEN",
+  "reviewedUtc": "2026-10-23T11:43:33.775680+00:00",
+  "applicationMain": "b60d519028649e61d2a777351012b44342fc8717",
+  "qualifiedRuntime": "5718b657901bce82ef3da2cb55f25db7811bee73",
+  "sharedPin": "4d4f00b424c1f79152168516f29eab363f6f5585",
+  "scope": "Actual native NMT Audio route, one existing original THUG2 Xbox CarBrakeSqueal mono asset through existing same-volume hardlink. No build/restore/export/payload copy.",
+  "evidence": {
+    "rawResult": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-waveform-gui-20261023\\actual-r5\\result.json",
+      "bytes": 13576,
+      "sha256": "f5a55be399e978dc609c50e06e79617a23999050840597ca1a3f612d757efd41"
+    },
+    "activationResult": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-waveform-gui-20261023\\activation-r5\\result.json",
+      "bytes": 455,
+      "sha256": "fd8c603d52c42796f7f1f7887f9cc2d306c56be2bb8c36f2f60df568c15c79f9"
+    },
+    "admission": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-waveform-gui-20261023\\activation-r5\\admission.json",
+      "bytes": 337,
+      "sha256": "ad51d94285118c529a5f812dce78853dc31e2c0874745a08b5d43b2c697452df"
+    },
+    "executionPlan": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-waveform-gui-20261023\\activation-r5\\plan.execution.json",
+      "bytes": 216972,
+      "sha256": "ff43a5ce2a16b65abae08c2fe0527add286229cfbb2bc4a312d9fde3f9f6dbf7"
+    },
+    "rootGrant": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-waveform-gui-20261023\\activation-r5\\root-grant.json",
+      "bytes": 1013,
+      "sha256": "0dc2e22bdd28a6c4e2a72abe8710a388f569929bc63465881760b6ad93d8eabb"
+    }
+  },
+  "checks": [
+    {
+      "audioNavigationEnabled": true,
+      "name": "startup-source-ready-before-navigation",
+      "refreshEnabled": true,
+      "status": "PASS",
+      "sourcePath": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\xbox-audio-owner-review-20261022\\input"
+    },
+    {
+      "sharedPosition": 500.0,
+      "toleranceFraction": 0.05,
+      "status": "PASS",
+      "name": "mono-halfseek-native-synchronization",
+      "nativeFraction": 0.5,
+      "caption": "0:00 / 0:00"
+    },
+    {
+      "sharedPosition": 500.0,
+      "waveformStatus": "Waveform: 1 channels",
+      "fixture": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\xbox-audio-owner-review-20261022\\input\\CarBrakeSqueal.pcm",
+      "status": "PASS",
+      "name": "mono-completed-envelope-and-paused-shared-halfseek",
+      "captionLimit": "Original clip is30592/44100seconds; seconds-only caption cannot independently prove a subsecond seek.",
+      "sliderBounds": {
+        "height": 32.0,
+        "width": 554.0,
+        "y": 528.0,
+        "x": 1414.0
+      },
+      "plotBounds": "Not exposed; actual PNG review required."
+    },
+    {
+      "hiddenClockWhileAway": "Not observed",
+      "name": "audio-navigation-retains-source-paused-return",
+      "actualReturnPosition": 0.0,
+      "status": "PASS",
+      "caption": "0:00 / 0:00"
+    }
+  ],
+  "captures": [
+    {
+      "sha256": "1a060bd5634fa21059f8abc44f1f7b9b371bfe80a4721b0e3e56a7173863e075",
+      "bytes": 143199,
+      "visualReview": "ROOT_INSPECTED_ACTUAL_PNG: stock shared track and thumb layered through envelope vertical center; native stock transport also half position in first image, paused/reset zero after navigation in second",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-waveform-gui-20261023\\actual-r5\\01-nmt-mono-centered-halfseek.png"
+    },
+    {
+      "sha256": "f3113285e18c93e00e306b15010ebb48e70ba0537cdf445014a2b12951339cb8",
+      "bytes": 143029,
+      "visualReview": "ROOT_INSPECTED_ACTUAL_PNG: stock shared track and thumb layered through envelope vertical center; native stock transport also half position in first image, paused/reset zero after navigation in second",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-waveform-gui-20261023\\actual-r5\\02-nmt-mono-navigation-return.png"
+    }
+  ],
+  "originalInput": {
+    "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Underground 2 (2004-8-25, Xbox - Final)\\data\\pre\\TR_scripts\\sounds\\pcm\\Shared\\Auto\\CarBrakeSqueal.pcm",
+    "sha256": "e8ef547ff099f9833e991f9a06e19a08877fee24cd1b00c3dc7306c2e0d9116d",
+    "bytes": 17256
+  },
+  "nativeHalfSeek": {
+    "sharedRangeValue": 500,
+    "sharedRangeMaximum": 1000,
+    "independentNativeFraction": 0.5,
+    "fractionTolerance": 0.05,
+    "caption": "0:00 / 0:00",
+    "captionIsIndependentOracle": false,
+    "durationSeconds": "30592/44100"
+  },
+  "navigation": {
+    "selectedSourceRetained": true,
+    "returnPaused": true,
+    "observedReturnPosition": 0,
+    "hiddenClockWhileAwayObserved": false
+  },
+  "ownership": {
+    "appPid": 7904,
+    "normalCloseObserved": true,
+    "cliAndReadersTerminal": true,
+    "forceKill": false,
+    "leaseReleasedOnAcquiringThread": true,
+    "matchingHoldRemoved": true,
+    "persistentHostSession": 61921,
+    "persistentHostExitCode": 0,
+    "ownedAppSdkWinappProcessSnapshotEmpty": true,
+    "guiActionSeconds": 16.787105,
+    "activationSeconds": 20.0412823
+  },
+  "storage": {
+    "newPngs": 2,
+    "totalPngBytes": 286228,
+    "newMediaPayloadCopies": 0,
+    "newFixtureFiles": 0
+  },
+  "historicalAttempts": "R1 launcher refusal and R2 selector timeout remain failed/incomplete at original paths; no raw result modified. R5 corrected automation selector, not product code.",
+  "acceptedScope": [
+    "Actual mono waveform track/thumb vertical-center pixels",
+    "Completed one-channel envelope",
+    "Paused shared halfseek corroborated by independent native transport RangeValue",
+    "Selected-source retention and paused zero-position return after route navigation"
+  ],
+  "remaining": [
+    "Stereo/multichannel layout and independent listening",
+    "Real-game seeking, synchronization and installed codec fallback corpus",
+    "Hidden source/generation/lease/GPU lifetime, cache and broad route acceptance",
+    "Live language switching and all application quality/platform/published-binary/release gates"
+  ],
+  "completeApplication": false,
+  "completeMilestone": false,
+  "releaseReady": false
+}

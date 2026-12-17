@@ -1,0 +1,145 @@
+{
+  "component": "OTV shared BrowserWorkspace adoption",
+  "application": "C:\\dev\\Multitool\\OTWINRe",
+  "preservation_checkpoint": "7aa4b487c8e7aa234cb64e3c6b9f695b7bfb467a",
+  "checkpoint": "3f95b70fd98f87d4ac32d6aa81c68c265324ee24",
+  "shared": "82f2fa0a4fe42b67d060a2c30e52be33ac8afd8f",
+  "source_sha256": {
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml": "ed8d147176e34d17d735a048b3889de4f9425749b4226127acc2722c37e6a818",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": "662d518d935a52a5dd75cab82c3834533cbbe316cb77f1ac824cd1b96c3bfa34",
+    "tools/scripts/build.ps1": "6e80c1e6386176ad6ab50f5368c2689ef926281a814783a8781f4e1b788b94ab",
+    "src/OregonTrailViewer/packages.lock.json": "6a17b7b21b01d988ed694bf6004b85b4b91d08c8a68e6a7eb596d93403557d73",
+    "tools/otnedump/packages.lock.json": "16f2f995e252174e6f82c88d65211798460fd8127361971b098f268b4f0de3db",
+    "docs/foundation-workspace-adoption-20261012.md": "291b1ffc4a146f3b900c939e48f0c194457fd73d014b20e886f2c5025219ad83"
+  },
+  "payloads": {
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": {
+      "sha256": "bc7c4348f1d80c84a51af723789aabe985e6d9a84e9524ea5e4a8a7751b12cac",
+      "bytes": 228864
+    },
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": {
+      "sha256": "ac42202497dd43714ea3797a032dcb4e8f5e236f80baa2e2c507d148ba88b46c",
+      "bytes": 493568
+    },
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": {
+      "sha256": "1e69bb98250ada447326f821cb6ce55f23abde9f2288aac319d00fb773f8327b",
+      "bytes": 158720
+    },
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll": {
+      "sha256": "315ba982da4b4e2ff281648225b47c7cab878a317f94c4a766639971a96370ce",
+      "bytes": 2681344
+    }
+  },
+  "implementation": "Shared native layout instantiated; duplicate columns/cards/splitter/width clamp removed.",
+  "integration": "Resource/category selection, source ownership and image/audio contents retained.",
+  "validation": {
+    "portable_build": {
+      "exit_code": 0,
+      "warnings": 189,
+      "errors": 0
+    },
+    "windows_build": {
+      "args": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Action",
+        "build",
+        "-Project",
+        "src/OregonTrailViewer/OregonTrailViewer.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Property",
+        "RestoreLockedMode=true",
+        "--no-restore"
+      ],
+      "exit_code": 0,
+      "seconds": 159.07,
+      "warnings": 358,
+      "errors": 0,
+      "edited_page_findings": 0
+    },
+    "locked_solution_restore": {
+      "args": [
+        "pwsh",
+        "-NoProfile",
+        "-Command",
+        "& ./tools/scripts/build.ps1 -Action restore -Project OregonTrailViewer.slnx -MaxNodes 1 -ShutdownAfter -Property @('RestoreLockedMode=true','NuGetAudit=false')"
+      ],
+      "exit_code": 0,
+      "seconds": 12.12
+    },
+    "focused_tests": {
+      "args": [
+        "dotnet",
+        "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll",
+        "--no-progress",
+        "--report-ctrf",
+        "--report-ctrf-filename",
+        "focused.ctrf.json",
+        "--results-directory",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-workspace-20261012",
+        "--filter-class",
+        "OregonTrailViewer.Tests.Core.ExploreWorkspaceTests",
+        "--filter-class",
+        "OregonTrailViewer.Tests.Core.ScanCheckSelectionTests",
+        "--filter-class",
+        "OregonTrailViewer.Tests.Core.PortableResourceTests",
+        "--filter-class",
+        "OregonTrailViewer.Tests.Core.PortableCliTests",
+        "--filter-class",
+        "OregonTrailViewer.Tests.Core.LiveLocalizationTests",
+        "--filter-class",
+        "OregonTrailViewer.Tests.Core.ViewerPreferencesTests"
+      ],
+      "exit_code": 0,
+      "seconds": 7.65,
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cli": [
+      {
+        "args": [
+          "dotnet",
+          "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll",
+          "--help"
+        ],
+        "exit_code": 0,
+        "seconds": 0.75
+      },
+      {
+        "args": [
+          "dotnet",
+          "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll",
+          "capabilities",
+          "--json"
+        ],
+        "exit_code": 0,
+        "seconds": 0.37
+      }
+    ]
+  },
+  "open": [
+    "Native startup/resize/DPI/collapse keyboard-focus/live-language/flyout interaction",
+    "Explicit all-true/multilevel ancestor parity assertions",
+    "OTV thumbnail/search/waveform/remaining processing and domain adoption",
+    "Existing diagnostics, licensing and platform/release acceptance"
+  ],
+  "original_failures": [
+    "Initial locked restore rejected old project/linker locks; refresh followed by passing locked restore.",
+    "Final restore harness first used an ambiguous PowerShell -p argument; fixed harness only.",
+    "Initial NU1900 unavailable vulnerability feed; not cleared as security debt."
+  ],
+  "bounded_evidence": {
+    "terminal_logs_before": 368453,
+    "terminal_logs_after": 28831,
+    "lossless": true
+  }
+}

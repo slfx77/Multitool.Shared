@@ -1,0 +1,81 @@
+{
+  "schema": "blender-rigid-binding-v1",
+  "base": "5e4a9b5bec258c5da4b0c7af65d642ae618f6348",
+  "source": [
+    {
+      "sha256": "9ed80b6a5e05664f544ebfac980c247b9a964704b36c1a0b4127d7a93774b486",
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendArmatureNativePreparation.cs"
+    },
+    {
+      "sha256": "9f70dea1e462c98e6cc9cccb3f9dd99aa8a6d7922376f813237ca6064a4a3f0a",
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeAdmission.cs"
+    },
+    {
+      "sha256": "1046014da013e2f7586fe1493f260edf41a79f540193c964c7417f3a97529c26",
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeFidelity.cs"
+    },
+    {
+      "sha256": "4be26996793ab5b97440289ca662679cc93852bc7e70272169ba8ec365272f1f",
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeHierarchyLayout.cs"
+    },
+    {
+      "sha256": "b5deab623be4ee707b9e4151a5f1275c9b841871e64c7840d4679132fb1992f2",
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeHierarchyPhase.cs"
+    },
+    {
+      "sha256": "38da9e88fd0a85ee3a19196dedebdd00177ec2d0adc274480ad2f8080ec4a554",
+      "path": "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageManifestBuilder.cs"
+    },
+    {
+      "sha256": "d99f7306b5994fd992143f1921a9843e47e0ac574c039e7266aa9d57c24bad41",
+      "path": "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageNodeManifest.cs"
+    },
+    {
+      "sha256": "6e467ad3953a7289bdaa63181f07cc4e0833996cfb905248de6b2d268e5f06b0",
+      "path": "src/Slfx77.Multitool.Media.Blender/Python/import_model.py"
+    },
+    {
+      "sha256": "039edcca6ea2cf56bba9eddb5d4db28687120bc4e1977c2e6909b03b85aca58a",
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendGranny2AdmissionTests.cs"
+    },
+    {
+      "sha256": "c86d077bf73327d94e16171425ddc95b34ab4142a66ac8f7ddc8599ed8c9e88a",
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendRigidSkinBindingTests.cs"
+    },
+    {
+      "sha256": "a414830384f6b4df72e1fe7d0236f37c0b1ca2e192ccc8de707a058fed1e47ba",
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/Python/test_rigid_skin_binding.py"
+    }
+  ],
+  "behavior": "Rigid unskinned nodes remain under their original selected palette joint. Measurement, destination comparison and final import use the same inverse bind or joint-local identity; original source/binding metadata is retained. Complete-world and geometry fidelity gates remain required.",
+  "build": {
+    "priorFailure": "build1: CS1061 corrected to result.Hierarchy.Source before build2",
+    "isolated": true,
+    "log": "TestOutput/blender-rigid-binding-20261006/blender-build2.log",
+    "elapsedSeconds": 38.09,
+    "profile": "Full",
+    "configuration": "Release",
+    "warnings": 215,
+    "errors": 0
+  },
+  "csharp": {
+    "skipped": 0,
+    "failed": 0,
+    "junit": "TestOutput/blender-rigid-binding-20261006/tests1/tests.xml",
+    "receipt": "TestOutput/blender-rigid-binding-20261006/tests1/run.json",
+    "passed": 69,
+    "seconds": 5.005
+  },
+  "python": {
+    "log": "TestOutput/blender-rigid-binding-20261006/python-tests1.log",
+    "failed": 0,
+    "modules": [
+      "test_rigid_skin_binding",
+      "test_native_hierarchy_layout",
+      "test_static_native_hierarchy"
+    ],
+    "seconds": 6.999,
+    "passed": 22
+  },
+  "acceptance": "Focused shared tests only. Actual consumer conversion, saved-file readback and rendering are next; broader animation and release readiness remain incomplete."
+}

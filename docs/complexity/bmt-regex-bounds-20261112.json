@@ -1,0 +1,1072 @@
+{
+  "schema": "scoped-callable-review-v1",
+  "recordedUtc": "2026-11-12T08:29:16.716149+00:00",
+  "scope": "BMT owned src production C# regex execution-bound slice only. 17 regex-bearing files (16 pattern declaring/calling files plus one indirect consumer); 38 pattern construction/static-call sites, including 12 GeneratedRegex factories. Not a complete callable, complexity, analyzer or security census.",
+  "status": {
+    "implementation": "source-only review; production unchanged",
+    "build": "not run",
+    "tests": "not run",
+    "inventoryEvaluation": "rg source enumeration only; no SDK/analyzer evaluation",
+    "analyzerDebt": "Open findings; no zero-warning or zero-debt claim"
+  },
+  "sourceNormalization": "Full sourceSha256 hashes raw on-disk bytes. Site-line ranges hash UTF-8 with BOM removed and CRLF-to-LF normalization, retaining newline when present. Ranges are locator lines, not full callable bodies.",
+  "existingEvidence": "No regex-bounds/timeout/NonBacktracking disposition found in docs text or regex/callable-review/manual-review named TestOutput artifacts. Reused scoped-callable-review-v1 shape from canonical Shared/docs/complexity/devtools-operator-calls-20261019.json.",
+  "sources": [
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Dialogue/CreationKit/DialogueViewReader.cs",
+      "sourceSha256": "00da9f15d19abcbd3d50ae6f6b7e3f7588b467d2bfaaf1bcd1c9fe08803c46a1",
+      "rawByteLength": 15859,
+      "rawLineEndings": "LF",
+      "lfNormalizedSha256": "00da9f15d19abcbd3d50ae6f6b7e3f7588b467d2bfaaf1bcd1c9fe08803c46a1"
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/RuntimeSession/RuntimeAction.cs",
+      "sourceSha256": "63d615192d5388dae1970072ead932e264d9e09721ef9b98856cacee0279b849",
+      "rawByteLength": 8653,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "c08674507b5a0d333dc74b4e20f9a707d668c7522ea5bcb95b2463240c194a3a"
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Nif/NifFormat.cs",
+      "sourceSha256": "0856aa64f11ee18d7e3d5a263929c03795ef6fd91eb753cf3b0bff32a2d6d3c0",
+      "rawByteLength": 29878,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "ab619c9f33a969f8f0a9122ef8614b5d977d78b969f29c313264b794aa5ad353"
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Media/FfmpegProgressParser.cs",
+      "sourceSha256": "88487f4728c7af27cb1ed67bcaf57c86d0164f9e3ed4ed843e770d176d89ea39",
+      "rawByteLength": 2633,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "d7e406a8768cd251bcd2cd9258a70a58c1c03dd7c82dac6c767637aa627c7103"
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Minidump/MinidumpSemanticDumper.cs",
+      "sourceSha256": "1f13927ff54b72a97564dfc9e9bbfe607e239c82cea2cd7e30869130c1083364",
+      "rawByteLength": 15431,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "a0339186ab55ee5a36f8de51634c7a7c2c16d6c0a408800b50050c4c8995564f"
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Pdb/PdbGlobalResolver.cs",
+      "sourceSha256": "a6096a424d908fcfcc6e07d134f02f697234e5b1f31c63786e9024e6e6ea295e",
+      "rawByteLength": 22951,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "d493049e82c983c71168646e1c3ec1df97cc1cfc534457d8df248db2f2d0f579"
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Repack/Processors/IniProcessor.cs",
+      "sourceSha256": "9494c771c0b8c7968a8c4342a025e827ddcb67be3d5eb65f935d48f0d494c7ae",
+      "rawByteLength": 14739,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "fa0f129ab212c77175af4426ebb000ab60b313620bd4b35caea649ba52575f95"
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Esm/Plugin/EditorIdStem.cs",
+      "sourceSha256": "b9fe1427ab3ce759b30ff0392979349260c8cfe32eb42d4438a05f390399b056",
+      "rawByteLength": 3189,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "58f4f8b66546f7f08679b7f7da26d6e90307bd66d6a4381f5b959435646ba9f5"
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Esm/Plugin/DialogueTextBackfill.cs",
+      "sourceSha256": "b4fa2fea81da2f416d313593280c5aa16016e84e979d6a2e6fe202fa0d43bb6b",
+      "rawByteLength": 6501,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "ce6ddbc67849ffb8914481bd5ef2ccaaef2a910dd02850fba9d55db838305ca8"
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Esm/Script/ScriptComparer.cs",
+      "sourceSha256": "fa136fb5d117e2055e0a0f340ec231d5ba2abf5acda775e58a7892575d308c26",
+      "rawByteLength": 26009,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "8a64df14df27e17d72e98d1019877db9f53d985705dd9c2cf8f435b633e21f71"
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Esm/Runtime/Readers/Probes/RuntimeWeaponSoundProbe.cs",
+      "sourceSha256": "ff299920d3203cafa98eff01e5975231a0b26af36f1df559c6d2142ddf9bc519",
+      "rawByteLength": 9813,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "afddf59d4863f4ac15f2d30204c022c0901d2729510b280c994d0f55d82b3223"
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Esm/Runtime/RuntimeReaderFieldProbe.cs",
+      "sourceSha256": "52eb131e36e9e5c61097cb80de9c4b4bbd77ac0ec79907bf0afad31765485849",
+      "rawByteLength": 15543,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "8a32feb1089417e4a366b771dae3b19cf13972750762898f156c2a79c89e5910"
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Steam/SteamDepotKeyStore.cs",
+      "sourceSha256": "639d6d52c13fffc1828b4a320e2588ad61ef569af966d2cd2ed8d36a810b9ac4",
+      "rawByteLength": 6075,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "066be3e3183f2d671e9e7f44a833b1361a9ae10476b787c6942f141bf9934452"
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Fallout/FalloutGameVariables.cs",
+      "sourceSha256": "8d08597a831c0c04f04827004aa0d0399a50779babe73c776cc9f1332156d7d3",
+      "rawByteLength": 6120,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "13217916f0bdd9d2c8f0676e77e9bb3dc9b4249f8698deb40d9ecb4e71c20519"
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Redguard/RedguardWorldIni.cs",
+      "sourceSha256": "bba97740359c631e97d2cf651358799da881e81ba9e54637e3a52c7cab1df2c0",
+      "rawByteLength": 8423,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "0d8657f7cf607123fe05771095f10a643d06c92438ae198007143e392c4cebd2"
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Esm/Export/Report/ReportFieldDomain.cs",
+      "sourceSha256": "66b56d5ca6dfe6b99dce3c14c5bdd8bcca035d103beec5158a23a483410dea12",
+      "rawByteLength": 31923,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "3d4947a637dfcd9abfd11b3c4e65f5f4a17f576a4b97ceaac227a320da1e39d3"
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Esm/Export/Comparison/ComparisonBlobReader.cs",
+      "sourceSha256": "f0676168832fa936cd0ec33b42832bfeb5431d280d1ebc203cdef3b2a7054e59",
+      "rawByteLength": 16795,
+      "rawLineEndings": "CRLF",
+      "lfNormalizedSha256": "30d9763f1ee0521ee39c42b8e4a0ef4bfc2608096dc5cef5f635a7768d0db4a2"
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Esm/Export/Report/ReportValue.cs",
+      "sourceSha256": "4129a29f103c40d13400a29646dd87928b661bdac5eb2810339bd0f53343ba9a",
+      "rawByteLength": 5702,
+      "evidenceOnly": "StringVal lines 109-111 returns uncapped Raw as Display"
+    }
+  ],
+  "namedCallableCount": 0,
+  "namedCallables": [],
+  "regexReview": [
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Dialogue/CreationKit/DialogueViewReader.cs",
+      "sourceSha256": "00da9f15d19abcbd3d50ae6f6b7e3f7588b467d2bfaaf1bcd1c9fe08803c46a1",
+      "patternSiteCount": 1,
+      "siteLines": [
+        15,
+        16,
+        59
+      ],
+      "reviewScope": "Read lines 12-60",
+      "disposition": "finite-timeout",
+      "analysis": "100 ms explicit timeout; tooltip is within a 16 Mi-character XML document limit. Fixed-width form-ID candidates with one-character boundary checks.",
+      "siteLineRanges": [
+        {
+          "lineStart": 15,
+          "lineEnd": 15,
+          "rangeSha256": "9b9f1248d34482a4f236ad148da1d7d3584e1ab94f08b3ce3903b5c5fda7a3c1",
+          "normalizedByteLength": 113
+        },
+        {
+          "lineStart": 16,
+          "lineEnd": 16,
+          "rangeSha256": "dbfc09e3004d6e82a65095d5899b639dad2e9e213cbb99fd3f8ad69a2760f7c7",
+          "normalizedByteLength": 72
+        },
+        {
+          "lineStart": 59,
+          "lineEnd": 59,
+          "rangeSha256": "6e538b9ba38b460e8b3b20bd2e148e8d0b0ce4974ad27c674b2d11685197af37",
+          "normalizedByteLength": 73
+        }
+      ]
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/RuntimeSession/RuntimeAction.cs",
+      "sourceSha256": "63d615192d5388dae1970072ead932e264d9e09721ef9b98856cacee0279b849",
+      "patternSiteCount": 1,
+      "siteLines": [
+        123,
+        124,
+        125
+      ],
+      "reviewScope": "Id lines 123-126",
+      "disposition": "finite-timeout",
+      "analysis": "100 ms explicit timeout; anchored identifier pattern admits at most 128 characters.",
+      "siteLineRanges": [
+        {
+          "lineStart": 123,
+          "lineEnd": 123,
+          "rangeSha256": "cab20229cdb7e3c61623a1a9f8c50414e3df8ef2137ece538472d34aa89a6c08",
+          "normalizedByteLength": 46
+        },
+        {
+          "lineStart": 124,
+          "lineEnd": 124,
+          "rangeSha256": "e6297d985e377deb471a835d09e3adf64fbaae69de53e9b7478dea605a24c910",
+          "normalizedByteLength": 114
+        },
+        {
+          "lineStart": 125,
+          "lineEnd": 125,
+          "rangeSha256": "2a57c38618a282225f4256f17b4ec53a9d1af5d36a24d480ca6c761b9ea90d5e",
+          "normalizedByteLength": 44
+        }
+      ]
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Nif/NifFormat.cs",
+      "sourceSha256": "0856aa64f11ee18d7e3d5a263929c03795ef6fd91eb753cf3b0bff32a2d6d3c0",
+      "patternSiteCount": 1,
+      "siteLines": [
+        111,
+        112,
+        206,
+        207
+      ],
+      "reviewScope": "VersionPattern and ParseNetImmerse header/version check",
+      "disposition": "bounded-pattern",
+      "analysis": "No explicit timeout, but anchored pattern has four one-or-two-digit groups with fixed separators; at most 11 matching characters and a finite constant number of choices. This is a bounded matching case, not an unbounded repetition.",
+      "siteLineRanges": [
+        {
+          "lineStart": 111,
+          "lineEnd": 111,
+          "rangeSha256": "3a0cf023b6126decaf81d442d5145fe97e4088fe2498c52e5dec220136102208",
+          "normalizedByteLength": 62
+        },
+        {
+          "lineStart": 112,
+          "lineEnd": 112,
+          "rangeSha256": "64f04c19f5aa00b35d8dbb8cad3e26361a76171f8524c537770e61cabe29c153",
+          "normalizedByteLength": 51
+        },
+        {
+          "lineStart": 206,
+          "lineEnd": 206,
+          "rangeSha256": "5afd860db56d1e91d8e846fd707be9e15a0f5dbfb8ad71216ad8534ef38ae911",
+          "normalizedByteLength": 101
+        },
+        {
+          "lineStart": 207,
+          "lineEnd": 207,
+          "rangeSha256": "8983e5b4427fec390da0ff576b1ddded989ac486c9372b2b9cfa9bf4212702f0",
+          "normalizedByteLength": 54
+        }
+      ]
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Media/FfmpegProgressParser.cs",
+      "sourceSha256": "88487f4728c7af27cb1ed67bcaf57c86d0164f9e3ed4ed843e770d176d89ea39",
+      "patternSiteCount": 1,
+      "siteLines": [
+        17,
+        18,
+        24,
+        31
+      ],
+      "reviewScope": "TryReadElapsedSeconds lines 24-47",
+      "disposition": "linear-pattern-no-explicit-timeout",
+      "analysis": "Fixed time= prefix; only hours have unbounded digits and the following colon cannot belong to that digit run. Simple source-level linear scan of an uncapped stderr line; no nonlinear construction identified.",
+      "siteLineRanges": [
+        {
+          "lineStart": 17,
+          "lineEnd": 17,
+          "rangeSha256": "858f2b4853c52e1e668787b23eb7642eea730970b8fb4ae28406b6a5f22865dc",
+          "normalizedByteLength": 94
+        },
+        {
+          "lineStart": 18,
+          "lineEnd": 18,
+          "rangeSha256": "04827c554d88ce5a3359623ab62afa1e9cad1189ee1379243ae35833b18a35aa",
+          "normalizedByteLength": 47
+        },
+        {
+          "lineStart": 24,
+          "lineEnd": 24,
+          "rangeSha256": "dcd23cc0d83393251fa37ba7f7cebe6773b9cc8893644806f5f991192e0d3e1f",
+          "normalizedByteLength": 62
+        },
+        {
+          "lineStart": 31,
+          "lineEnd": 31,
+          "rangeSha256": "362d944c997babf560849c4754b1d973c4913f5a72c01ad507bce6cae1d574b8",
+          "normalizedByteLength": 46
+        }
+      ]
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Minidump/MinidumpSemanticDumper.cs",
+      "sourceSha256": "1f13927ff54b72a97564dfc9e9bbfe607e239c82cea2cd7e30869130c1083364",
+      "patternSiteCount": 1,
+      "siteLines": [
+        397,
+        421
+      ],
+      "reviewScope": "GetEditorIdPrefix lines 397-423",
+      "disposition": "linear-pattern-no-explicit-timeout",
+      "analysis": "Anchored capitalized-word or all-caps prefix; simple alternatives and a single character-class run. No explicit argument length limit or timeout. No nonlinear construction identified.",
+      "siteLineRanges": [
+        {
+          "lineStart": 397,
+          "lineEnd": 397,
+          "rangeSha256": "e1932d57a92db62133db77550eca6aa2fb8ea5d964ee9727d44acc6cea3783d4",
+          "normalizedByteLength": 62
+        },
+        {
+          "lineStart": 421,
+          "lineEnd": 421,
+          "rangeSha256": "88624342bb4e790f60ca8336005baa8c724babe37b2d25eb92fcf009b36e893e",
+          "normalizedByteLength": 69
+        }
+      ]
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Pdb/PdbGlobalResolver.cs",
+      "sourceSha256": "a6096a424d908fcfcc6e07d134f02f697234e5b1f31c63786e9024e6e6ea295e",
+      "patternSiteCount": 1,
+      "siteLines": [
+        49,
+        54,
+        56,
+        79,
+        80
+      ],
+      "reviewScope": "ParseGlobals lines 49-80",
+      "disposition": "linear-pattern-no-explicit-timeout",
+      "analysis": "File.ReadLines supplies uncapped lines. Fixed S_ prefix and delimiter-separated runs; the unbounded nonspace Type token cannot contain a complete new required whitespace-bearing prefix. No nonlinear construction identified; no explicit timeout.",
+      "siteLineRanges": [
+        {
+          "lineStart": 49,
+          "lineEnd": 49,
+          "rangeSha256": "7a8902206b91f4b1544b6bdcef8beccc8e0b11d9d477ce01edfdb6ce4acf1d2e",
+          "normalizedByteLength": 70
+        },
+        {
+          "lineStart": 54,
+          "lineEnd": 54,
+          "rangeSha256": "0ecfc2875b430574729497cd575b5701f3c3c58b14af7b8f006b83bc763b4f0f",
+          "normalizedByteLength": 61
+        },
+        {
+          "lineStart": 56,
+          "lineEnd": 56,
+          "rangeSha256": "38a52227d07e000be65e4ea5046cfcaf75261e208ed72ef2d0c6bf39d19e6cf0",
+          "normalizedByteLength": 43
+        },
+        {
+          "lineStart": 79,
+          "lineEnd": 79,
+          "rangeSha256": "4180106054dd5da975532aba1873f3d2b09eb9167d54e714fae4f2f88ab274bf",
+          "normalizedByteLength": 87
+        },
+        {
+          "lineStart": 80,
+          "lineEnd": 80,
+          "rangeSha256": "bfdfad9bc224b1aab669091bbb2eaa90d076a25e6dc8a246dae3380b1b036006",
+          "normalizedByteLength": 51
+        }
+      ]
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Repack/Processors/IniProcessor.cs",
+      "sourceSha256": "9494c771c0b8c7968a8c4342a025e827ddcb67be3d5eb65f935d48f0d494c7ae",
+      "patternSiteCount": 2,
+      "siteLines": [
+        389,
+        392,
+        400,
+        407,
+        413,
+        416
+      ],
+      "reviewScope": "ConvertFileReferences lines 389-417",
+      "disposition": "linear-pattern-no-explicit-timeout",
+      "analysis": "Two literal file-extension plus word-boundary replacements over caller-supplied INI values; fixed work per candidate and linear output growth. No explicit length limit or timeout.",
+      "siteLineRanges": [
+        {
+          "lineStart": 389,
+          "lineEnd": 389,
+          "rangeSha256": "1006ceacd7aadab7f900dc4c203d668587332391fe9190ace99cad971d55ce30",
+          "normalizedByteLength": 62
+        },
+        {
+          "lineStart": 392,
+          "lineEnd": 392,
+          "rangeSha256": "95b64b02626dc8b25980f886e7336bc533ebef88ba099bb10fe6da946857ea08",
+          "normalizedByteLength": 60
+        },
+        {
+          "lineStart": 400,
+          "lineEnd": 400,
+          "rangeSha256": "9c85d68351e3000db37621d276b632681fb6842ac0148d938cd464c46c40b20d",
+          "normalizedByteLength": 64
+        },
+        {
+          "lineStart": 407,
+          "lineEnd": 407,
+          "rangeSha256": "edfe9980454f74541d2831ae2bb301f5c01436f93b2f52bd468441cddf6e2725",
+          "normalizedByteLength": 64
+        },
+        {
+          "lineStart": 413,
+          "lineEnd": 413,
+          "rangeSha256": "627024ea97212f0fc4415dee8774bb38e015654b72780bfe0b5c87ce46774f09",
+          "normalizedByteLength": 58
+        },
+        {
+          "lineStart": 416,
+          "lineEnd": 416,
+          "rangeSha256": "01b40df9143d67593c32da81b18a12775791c345b7314106e6fbc5f8e06ef3c1",
+          "normalizedByteLength": 58
+        }
+      ]
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Esm/Plugin/EditorIdStem.cs",
+      "sourceSha256": "b9fe1427ab3ce759b30ff0392979349260c8cfe32eb42d4438a05f390399b056",
+      "patternSiteCount": 1,
+      "siteLines": [
+        36,
+        37,
+        38,
+        47,
+        55
+      ],
+      "reviewScope": "Normalize lines 47-58",
+      "disposition": "linear-pattern-no-explicit-timeout",
+      "analysis": "Three fixed-size suffix alternatives with a single-character lookbehind; source-level linear scan or better, not nested repetition. No explicit length limit or timeout.",
+      "siteLineRanges": [
+        {
+          "lineStart": 36,
+          "lineEnd": 36,
+          "rangeSha256": "30fc733ed577325307f00696ad85a940a6bb8b7346d5fca098d0a15ec887ced5",
+          "normalizedByteLength": 58
+        },
+        {
+          "lineStart": 37,
+          "lineEnd": 37,
+          "rangeSha256": "b37af507317f5559554930e6a63770415d45766ca7ba5ca98e8ad696ab8b7ab0",
+          "normalizedByteLength": 66
+        },
+        {
+          "lineStart": 38,
+          "lineEnd": 38,
+          "rangeSha256": "ce351ed4342219b43457478b1c078b7d79282fa69d2e32fc1922a7e3cccc2fb3",
+          "normalizedByteLength": 55
+        },
+        {
+          "lineStart": 47,
+          "lineEnd": 47,
+          "rangeSha256": "5798411081998f403564a1682902b3031f322a1e87a7a038124c72ce8df3af4e",
+          "normalizedByteLength": 54
+        },
+        {
+          "lineStart": 55,
+          "lineEnd": 55,
+          "rangeSha256": "2e287b7e2de156e30d32012fe13f8f40ab016c61e92288e234b2b85cab58c7b4",
+          "normalizedByteLength": 74
+        }
+      ]
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Esm/Plugin/DialogueTextBackfill.cs",
+      "sourceSha256": "b4fa2fea81da2f416d313593280c5aa16016e84e979d6a2e6fe202fa0d43bb6b",
+      "patternSiteCount": 1,
+      "siteLines": [
+        22,
+        23,
+        24,
+        156,
+        163
+      ],
+      "reviewScope": "ExtractResponseNumber lines 156-175",
+      "disposition": "linear-pattern-no-explicit-timeout",
+      "analysis": "CSV filename has fixed underscore/form-ID prefix and one digit run stopped by a dot; a new prefix cannot occur inside that digit run. No nonlinear construction identified; no explicit length limit or timeout.",
+      "siteLineRanges": [
+        {
+          "lineStart": 22,
+          "lineEnd": 22,
+          "rangeSha256": "18b25601865e956fda2afcf2895467cb6aac42a8bec2cc878d2ecb3e4ba17784",
+          "normalizedByteLength": 66
+        },
+        {
+          "lineStart": 23,
+          "lineEnd": 23,
+          "rangeSha256": "27e7f9ec16f2f12e19c9f4802a712123d653284d11af3d4b811d2ba66c34c474",
+          "normalizedByteLength": 76
+        },
+        {
+          "lineStart": 24,
+          "lineEnd": 24,
+          "rangeSha256": "309c4d0c616e0e5f89608b8ed0e0164bf204650da6c9f66d5ef10da9d615baab",
+          "normalizedByteLength": 58
+        },
+        {
+          "lineStart": 156,
+          "lineEnd": 156,
+          "rangeSha256": "45f91ccf1bac406879f91a7ee9ad7d7f55abf8c738b7418658f155d87221df2c",
+          "normalizedByteLength": 65
+        },
+        {
+          "lineStart": 163,
+          "lineEnd": 163,
+          "rangeSha256": "2de656dfa4305956ed24e878fbc0ecf209d193b7a90ed065025c684015647901",
+          "normalizedByteLength": 62
+        }
+      ]
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Esm/Script/ScriptComparer.cs",
+      "sourceSha256": "fa136fb5d117e2055e0a0f340ec231d5ba2abf5acda775e58a7892575d308c26",
+      "patternSiteCount": 6,
+      "siteLines": [
+        207,
+        208,
+        214,
+        215,
+        378,
+        382
+      ],
+      "reviewScope": "Categorization and NormalizeParensAndSpaces regex sites only",
+      "disposition": "linear-pattern-no-explicit-timeout",
+      "analysis": "Four IsMatch calls use fixed prefixes/boundaries plus digit/hex runs; two replacements use fixed-width lookarounds and two-character matches. No nested ambiguity identified. Caller-supplied script lines have no local length cap; all six calls omit a timeout. This disposition excludes the unrelated normalization loops.",
+      "siteLineRanges": [
+        {
+          "lineStart": 207,
+          "lineEnd": 207,
+          "rangeSha256": "070ca2cc1817ed595cf6948537a45bb9a9a5835959ab615f6c0a61160d4543dd",
+          "normalizedByteLength": 67
+        },
+        {
+          "lineStart": 208,
+          "lineEnd": 208,
+          "rangeSha256": "d6052694d9d9447631489487630faede435b9df64238bbf4c9c2f7f59a4845c2",
+          "normalizedByteLength": 62
+        },
+        {
+          "lineStart": 214,
+          "lineEnd": 214,
+          "rangeSha256": "37e9e2f7076c26e7263bab981e1d8ce07a0c66a763ba5be87fd85a40aeed5f74",
+          "normalizedByteLength": 60
+        },
+        {
+          "lineStart": 215,
+          "lineEnd": 215,
+          "rangeSha256": "b69138770b8358db94c47695dd85b84e0370a6c008e59ab048d5bbc1e5f12e6e",
+          "normalizedByteLength": 59
+        },
+        {
+          "lineStart": 378,
+          "lineEnd": 378,
+          "rangeSha256": "1251d94b227b1dd97d45750759bc665b17167033021a1a7cde2f1ccbb413bc4d",
+          "normalizedByteLength": 32
+        },
+        {
+          "lineStart": 382,
+          "lineEnd": 382,
+          "rangeSha256": "1251d94b227b1dd97d45750759bc665b17167033021a1a7cde2f1ccbb413bc4d",
+          "normalizedByteLength": 32
+        }
+      ]
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Esm/Runtime/Readers/Probes/RuntimeWeaponSoundProbe.cs",
+      "sourceSha256": "ff299920d3203cafa98eff01e5975231a0b26af36f1df559c6d2142ddf9bc519",
+      "patternSiteCount": 6,
+      "siteLines": [
+        27,
+        28,
+        30,
+        31,
+        33,
+        34,
+        36,
+        37,
+        39,
+        40,
+        42,
+        43
+      ],
+      "reviewScope": "Static sound patterns lines 27-43",
+      "disposition": "linear-pattern-no-explicit-timeout",
+      "analysis": "Six fixed literal alternatives, one constant-width negative lookahead; regexes are passed into RuntimeReaderFieldProbe. No nonlinear construction identified; no explicit timeout.",
+      "siteLineRanges": [
+        {
+          "lineStart": 27,
+          "lineEnd": 27,
+          "rangeSha256": "23650bc8573a075d67e321b0d8a58eda087be0f200c0fd15a5f830fc4fee044e",
+          "normalizedByteLength": 50
+        },
+        {
+          "lineStart": 28,
+          "lineEnd": 28,
+          "rangeSha256": "57a4de3454a79bebfb27cc3638d8195d1ca7c105e3b1ffd7ee3f6da5f0d2a521",
+          "normalizedByteLength": 60
+        },
+        {
+          "lineStart": 30,
+          "lineEnd": 30,
+          "rangeSha256": "d7f6050e058711cf2c4a116418a38fdd48d989068eaa36fa7bc84518ded74732",
+          "normalizedByteLength": 52
+        },
+        {
+          "lineStart": 31,
+          "lineEnd": 31,
+          "rangeSha256": "0734eb4d4217e5fb0ed1ab6a5d70e1f2b100feff14d0d181c6c76f56c764e8b5",
+          "normalizedByteLength": 58
+        },
+        {
+          "lineStart": 33,
+          "lineEnd": 33,
+          "rangeSha256": "44ff16de5e09f07307d9557ec1de580ed8e3478b34c033c04f3fe2b66c495ec9",
+          "normalizedByteLength": 50
+        },
+        {
+          "lineStart": 34,
+          "lineEnd": 34,
+          "rangeSha256": "36bd6b4b18e9ee5bdf6e0bee081656b5e0a8def82223693344766e5be8db65c4",
+          "normalizedByteLength": 60
+        },
+        {
+          "lineStart": 36,
+          "lineEnd": 36,
+          "rangeSha256": "03899ad4ac5e71bd53f4bbd18c8b353234eab4a1871410123da5910479856828",
+          "normalizedByteLength": 51
+        },
+        {
+          "lineStart": 37,
+          "lineEnd": 37,
+          "rangeSha256": "5b2078f8f8adcd31b1d37c29bf9dff3e883784ac1091fc5a1d5244a7c5fb38d6",
+          "normalizedByteLength": 62
+        },
+        {
+          "lineStart": 39,
+          "lineEnd": 39,
+          "rangeSha256": "d31163daf8972f92999289c621327e6b462d1ec242f6eabc2b7033c0d95b81bb",
+          "normalizedByteLength": 49
+        },
+        {
+          "lineStart": 40,
+          "lineEnd": 40,
+          "rangeSha256": "6d1ddff60b96fe02c8972b2a183e063bddceb912a85e6b21177e705239d1798b",
+          "normalizedByteLength": 56
+        },
+        {
+          "lineStart": 42,
+          "lineEnd": 42,
+          "rangeSha256": "d8f3b2aebeeaa9ed85fd32ed24b7fee7d0a24041bdd6253583f8737cf609e234",
+          "normalizedByteLength": 51
+        },
+        {
+          "lineStart": 43,
+          "lineEnd": 43,
+          "rangeSha256": "810085ab8b3418fdf1bf296f89bd85c4c3c59de03b8b806e2f077198a3052446",
+          "normalizedByteLength": 62
+        }
+      ]
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Esm/Runtime/RuntimeReaderFieldProbe.cs",
+      "sourceSha256": "52eb131e36e9e5c61097cb80de9c4b4bbd77ac0ec79907bf0afad31765485849",
+      "patternSiteCount": 0,
+      "siteLines": [
+        345,
+        352,
+        368,
+        373
+      ],
+      "reviewScope": "ScoreField PatternMatchFormId branch lines 345-374",
+      "disposition": "indirect-execution-known-fixed-patterns",
+      "analysis": "Executes Regex from FieldSpec.CheckArg over entry.EditorId without local length or timeout enforcement. Source search finds PatternMatchFormId producers only in RuntimeWeaponSoundProbe, whose six fixed patterns are separately covered. No user-defined regex producer found in scoped source; this is not a safety guarantee for future callers.",
+      "siteLineRanges": [
+        {
+          "lineStart": 345,
+          "lineEnd": 345,
+          "rangeSha256": "5e646ebe9c00f6d7ad158e414acf0bf4752d3222e39dd1988f6179639ba64d54",
+          "normalizedByteLength": 48
+        },
+        {
+          "lineStart": 352,
+          "lineEnd": 352,
+          "rangeSha256": "c5d05b46264bf09108c7daa440c02c73ca0f86389c5e288326c52d0a1e005342",
+          "normalizedByteLength": 78
+        },
+        {
+          "lineStart": 368,
+          "lineEnd": 368,
+          "rangeSha256": "6a3b8508480925d594d0bbb81c2c0b3f29ff2076281f1c2432afc9f6ee82a742",
+          "normalizedByteLength": 58
+        },
+        {
+          "lineStart": 373,
+          "lineEnd": 373,
+          "rangeSha256": "26d54f1df77cacc8d2b48a7f0ade6d5373baedf28fc32bc94a2165b19562c711",
+          "normalizedByteLength": 75
+        }
+      ]
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Steam/SteamDepotKeyStore.cs",
+      "sourceSha256": "639d6d52c13fffc1828b4a320e2588ad61ef569af966d2cd2ed8d36a810b9ac4",
+      "patternSiteCount": 1,
+      "siteLines": [
+        54,
+        58,
+        60,
+        147,
+        148
+      ],
+      "reviewScope": "Load and KeyLinePattern",
+      "disposition": "open-unbounded-input-and-backtracking-shape",
+      "analysis": "User-supplied key file is streamed as uncapped lines. Generated pattern omits timeout/NonBacktracking; adjacent whitespace runs around an optional separator can revisit partitions on malformed input (e.g. depot digits, long spaces, invalid key). Missing execution bound is established; nonlinear runtime behavior is a static risk, not benchmarked.",
+      "siteLineRanges": [
+        {
+          "lineStart": 54,
+          "lineEnd": 54,
+          "rangeSha256": "97f6955023a713598523368d882797bda2dbcf86edf7ae54b7bf8b800b076086",
+          "normalizedByteLength": 57
+        },
+        {
+          "lineStart": 58,
+          "lineEnd": 58,
+          "rangeSha256": "c376268d0aea84384a7846d9f53fb5a1628f24ea03b0cd6160f4954576a91a01",
+          "normalizedByteLength": 51
+        },
+        {
+          "lineStart": 60,
+          "lineEnd": 60,
+          "rangeSha256": "f5c1a51fd741b55d0f91c543479a9e0b974156ac89e9bdf7bac4f53167a272cf",
+          "normalizedByteLength": 54
+        },
+        {
+          "lineStart": 147,
+          "lineEnd": 147,
+          "rangeSha256": "420f59ad9060221b10b9534cfdfdcfd0193fa1695f30e4489b7f1bdafed38705",
+          "normalizedByteLength": 97
+        },
+        {
+          "lineStart": 148,
+          "lineEnd": 148,
+          "rangeSha256": "59602ffc79dab1952fd1f7f1476ea06c81992c4401af086e7e931c12748a59b3",
+          "normalizedByteLength": 51
+        }
+      ]
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Fallout/FalloutGameVariables.cs",
+      "sourceSha256": "8d08597a831c0c04f04827004aa0d0399a50779babe73c776cc9f1332156d7d3",
+      "patternSiteCount": 2,
+      "siteLines": [
+        76,
+        77,
+        79,
+        80,
+        129,
+        145,
+        148
+      ],
+      "reviewScope": "Parse lines 99-142; EnumerateLines lines 145-152",
+      "disposition": "mixed-open-and-linear",
+      "analysis": "DeclarationPattern has no explicit timeout or line cap; its value suffix has two whitespace runs around an optional semicolon. A malformed declaration with a long internal whitespace tail and an invalid final character exposes ambiguous partitions. ScopePattern is a fixed scope prefix with delimiter-separated whitespace, source-level linear. No runtime complexity measurement claimed.",
+      "siteLineRanges": [
+        {
+          "lineStart": 76,
+          "lineEnd": 76,
+          "rangeSha256": "82ef381d5c0c9dc2c1fc885da28ef834363204d5247184cec0323c3375f9b5db",
+          "normalizedByteLength": 93
+        },
+        {
+          "lineStart": 77,
+          "lineEnd": 77,
+          "rangeSha256": "9aa5f2f5de7f2b8d14e5a2b75640298482857194325b0733cb53b8b22afc2a54",
+          "normalizedByteLength": 55
+        },
+        {
+          "lineStart": 79,
+          "lineEnd": 79,
+          "rangeSha256": "f551c1c0a2e98a08523763c517741f573a8721fa801affd7bca6c34185079f7f",
+          "normalizedByteLength": 76
+        },
+        {
+          "lineStart": 80,
+          "lineEnd": 80,
+          "rangeSha256": "0b35b8a226db984d364bfce4b07d7b79508db7159337ed0adaed98ca9c62dc10",
+          "normalizedByteLength": 49
+        },
+        {
+          "lineStart": 129,
+          "lineEnd": 129,
+          "rangeSha256": "1cab8f3830b4ef8832df338f220d91560077f6bb5e5ac610a2a6074640e12416",
+          "normalizedByteLength": 64
+        },
+        {
+          "lineStart": 145,
+          "lineEnd": 145,
+          "rangeSha256": "218fe476f037f5a3fbf570f64def75e90a9ec3945eb0dbec7863430f71e8ba12",
+          "normalizedByteLength": 67
+        },
+        {
+          "lineStart": 148,
+          "lineEnd": 148,
+          "rangeSha256": "41c9acc0dc77abf94d93e88da9aaf896f706a256384fa92613be5f42bf5a5cc2",
+          "normalizedByteLength": 46
+        }
+      ]
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Redguard/RedguardWorldIni.cs",
+      "sourceSha256": "bba97740359c631e97d2cf651358799da881e81ba9e54637e3a52c7cab1df2c0",
+      "patternSiteCount": 3,
+      "siteLines": [
+        109,
+        111,
+        117,
+        129,
+        155,
+        167,
+        174,
+        177,
+        180
+      ],
+      "reviewScope": "Parse lines 102-144; Load line 155; factories lines 174-181",
+      "disposition": "mixed-open-and-linear",
+      "analysis": "IndexedKey and PlainKey have no timeout or line limit; lazy value capture followed by greedy whitespace can revisit a long internal whitespace run before a later nonspace value character (e.g. key=a + spaces + b). Trim removes only edge whitespace and does not remove that case. NodeMapKey is an anchored fixed prefix and digit suffix, source-level linear. Generated code was not inspected or benchmarked; no catastrophic-exponential claim.",
+      "siteLineRanges": [
+        {
+          "lineStart": 109,
+          "lineEnd": 109,
+          "rangeSha256": "c2656022e3baa5c8ea6e4a0d4c72b7a701390c142151b36d76fd1ed6a4b6df87",
+          "normalizedByteLength": 47
+        },
+        {
+          "lineStart": 111,
+          "lineEnd": 111,
+          "rangeSha256": "c5921ae6072cfe208c55aca0b931188f13abcb579dc96acd85164f98356e6919",
+          "normalizedByteLength": 39
+        },
+        {
+          "lineStart": 117,
+          "lineEnd": 117,
+          "rangeSha256": "952a4404a59647096ab1153f92e3502e68fd65c60927be0d0df54802e93fcb81",
+          "normalizedByteLength": 74
+        },
+        {
+          "lineStart": 129,
+          "lineEnd": 129,
+          "rangeSha256": "8710a05e7108280305949d70d48e95ed0f51aea55e95d1e93cb55e82133f3d3b",
+          "normalizedByteLength": 75
+        },
+        {
+          "lineStart": 155,
+          "lineEnd": 155,
+          "rangeSha256": "f00c517286d33c94356e314cda95671d82e97c0600f61ccf4fafe48590f192d0",
+          "normalizedByteLength": 63
+        },
+        {
+          "lineStart": 167,
+          "lineEnd": 167,
+          "rangeSha256": "1dcd27d3e90f36627c8246431eb7114f5cda0cb9148e8c8ef12e84f1812b4f56",
+          "normalizedByteLength": 83
+        },
+        {
+          "lineStart": 174,
+          "lineEnd": 174,
+          "rangeSha256": "296d82f03207672a09a35b1be017a2a7250b09d9d2c17eae932aff2cec6fb895",
+          "normalizedByteLength": 78
+        },
+        {
+          "lineStart": 177,
+          "lineEnd": 177,
+          "rangeSha256": "f6c3bd1b42dfe1deb8a7042cbb396cd849ed0437261e4d6b138bc3b1dea04019",
+          "normalizedByteLength": 58
+        },
+        {
+          "lineStart": 180,
+          "lineEnd": 180,
+          "rangeSha256": "9265672696f60a81aee9a2f15a1e5b9ab6c97b73cbf490f2a53bbcb188127e8d",
+          "normalizedByteLength": 72
+        }
+      ]
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Esm/Export/Report/ReportFieldDomain.cs",
+      "sourceSha256": "66b56d5ca6dfe6b99dce3c14c5bdd8bcca035d103beec5158a23a483410dea12",
+      "patternSiteCount": 5,
+      "siteLines": [
+        162,
+        165,
+        377,
+        380,
+        383,
+        386,
+        387,
+        392
+      ],
+      "reviewScope": "ResolveRule lines 143-178; BuildSampleShapeRules lines 366-393",
+      "disposition": "mixed-open-and-linear",
+      "analysis": "All five compiled patterns omit timeouts. The asset-path pattern is unanchored [slash].+dot(extension) and can repeatedly rescan suffixes from many slash starts on a failed long display (e.g. repeated /a with no extension). Display is not truncated before IsMatch; ReportValue.StringVal.Display returns Raw. This is a credible quadratic backtracking shape without an input or execution bound. The other four patterns are fixed alternatives or delimiter-separated simple runs; no nonlinear construction identified.",
+      "siteLineRanges": [
+        {
+          "lineStart": 162,
+          "lineEnd": 162,
+          "rangeSha256": "10a5c11480ff0f2e1e369400f90ba335640a870c700f837cabc4693435418223",
+          "normalizedByteLength": 43
+        },
+        {
+          "lineStart": 165,
+          "lineEnd": 165,
+          "rangeSha256": "91ffee70ed37cd4eb65c9402534d872ace05ea6eede2d23a9ecccd543f408f12",
+          "normalizedByteLength": 55
+        },
+        {
+          "lineStart": 377,
+          "lineEnd": 377,
+          "rangeSha256": "9b3141d341c593705dd461a21e640b1ac69396aa223e27fe76a4c79c0a98bd0a",
+          "normalizedByteLength": 85
+        },
+        {
+          "lineStart": 380,
+          "lineEnd": 380,
+          "rangeSha256": "3b35e2691a28f15608bfd98826b6be0d28c260ab3e36178b0d251d1ca7d32399",
+          "normalizedByteLength": 72
+        },
+        {
+          "lineStart": 383,
+          "lineEnd": 383,
+          "rangeSha256": "28a78c073ba25a2283f6bc34c65c9e44fd75f897c4b4ebb171e8b9dafd549681",
+          "normalizedByteLength": 70
+        },
+        {
+          "lineStart": 386,
+          "lineEnd": 386,
+          "rangeSha256": "a07055090d427274e7ec0d48c37a59a27cea059d5c7468973b2d1674742482b4",
+          "normalizedByteLength": 107
+        },
+        {
+          "lineStart": 387,
+          "lineEnd": 387,
+          "rangeSha256": "e6d263452d47ccb9f019d1f224d788cdd5d6f793508f5115ebf79c0e316b8efb",
+          "normalizedByteLength": 72
+        },
+        {
+          "lineStart": 392,
+          "lineEnd": 392,
+          "rangeSha256": "0e154b46030b6fdd11fbfc3286b725b09efc6b1095cad1ef08ef0a00e556890d",
+          "normalizedByteLength": 68
+        }
+      ]
+    },
+    {
+      "source": "src/BethesdaMultitool/Core/Formats/Esm/Export/Comparison/ComparisonBlobReader.cs",
+      "sourceSha256": "f0676168832fa936cd0ec33b42832bfeb5431d280d1ebc203cdef3b2a7054e59",
+      "patternSiteCount": 5,
+      "siteLines": [
+        20,
+        24,
+        33,
+        37,
+        41,
+        62,
+        86,
+        115,
+        126,
+        127,
+        219,
+        225
+      ],
+      "reviewScope": "Read lines 60-109; ReadExternalChunkPayloads lines 112-135; ExtractCompressedPayload lines 217-238",
+      "disposition": "mixed-open-and-linear",
+      "analysis": "ReadAllText supplies whole HTML and external script text with no local size limit. First four compiled script-tag patterns use overlapping [^>]* scans around attribute literals; malformed repeated candidate tags/attributes can force repeated suffix searches with no finite timeout/NonBacktracking. ExternalChunkPayloadRegex has delimiter-excluding captures and a fixed assignment prefix, with no nonlinear construction identified, but likewise no explicit input/time bound. Exact runtime asymptotics not measured.",
+      "siteLineRanges": [
+        {
+          "lineStart": 20,
+          "lineEnd": 20,
+          "rangeSha256": "556ec9a33811947ae9de550340dc5f9f2437bb0e4ca5e1a06523dbfbcac3c796",
+          "normalizedByteLength": 60
+        },
+        {
+          "lineStart": 24,
+          "lineEnd": 24,
+          "rangeSha256": "eef68da223694ab2c15bd0645ccb3ae10b6d57d55c06ae289bb0062690bf58be",
+          "normalizedByteLength": 52
+        },
+        {
+          "lineStart": 33,
+          "lineEnd": 33,
+          "rangeSha256": "f30ac3a54d1cf4ab9a9b8ba0883233c707f1258c384241686173f33a56600062",
+          "normalizedByteLength": 57
+        },
+        {
+          "lineStart": 37,
+          "lineEnd": 37,
+          "rangeSha256": "691936604529411f7077a9136541d0454f06fee274f9f981ed8047daff54aaca",
+          "normalizedByteLength": 66
+        },
+        {
+          "lineStart": 41,
+          "lineEnd": 41,
+          "rangeSha256": "414f1e636a31b7fccb6b4b929d2496629d20046f778e74a5da7d13b1e799bb8f",
+          "normalizedByteLength": 67
+        },
+        {
+          "lineStart": 62,
+          "lineEnd": 62,
+          "rangeSha256": "973e22113e260aa5054476aa7885d11ea3938c5e16092125ff60afa275418f2b",
+          "normalizedByteLength": 62
+        },
+        {
+          "lineStart": 86,
+          "lineEnd": 86,
+          "rangeSha256": "63913f34dfc358af8637e4f043760562991f9b91204b93aca9bbd519faaad1a0",
+          "normalizedByteLength": 63
+        },
+        {
+          "lineStart": 115,
+          "lineEnd": 115,
+          "rangeSha256": "9f0cde39334cfc7538ec0a62271b7040267eeab7c1936bcc4e8bb050099309e6",
+          "normalizedByteLength": 73
+        },
+        {
+          "lineStart": 126,
+          "lineEnd": 126,
+          "rangeSha256": "a1529f0859947d09b66cb782cb2a0a26e2202d76a2608bd63109391add4e6ff1",
+          "normalizedByteLength": 69
+        },
+        {
+          "lineStart": 127,
+          "lineEnd": 127,
+          "rangeSha256": "419ab077b8d8e88f7c21d7fffd42cb7f8c06e1d4e7302aab299be9fe4765e45b",
+          "normalizedByteLength": 86
+        },
+        {
+          "lineStart": 219,
+          "lineEnd": 219,
+          "rangeSha256": "edaf94278ecf14b25d6f3125778fb147abda89f3f09f9ec5ce0c7c8efc269087",
+          "normalizedByteLength": 53
+        },
+        {
+          "lineStart": 225,
+          "lineEnd": 225,
+          "rangeSha256": "68c8f2f8b8f5261d4428119784e5ddbd5f4719b9d2ae537e3bd18fad4aedde96",
+          "normalizedByteLength": 53
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "patternSiteCount": 38,
+    "explicitFiniteTimeoutSiteCount": 2,
+    "generatedFactoryCount": 12,
+    "nonBacktrackingSiteCount": 0,
+    "openHighPriorityFiles": [
+      "ComparisonBlobReader.cs",
+      "ReportFieldDomain.cs",
+      "SteamDepotKeyStore.cs",
+      "FalloutGameVariables.cs",
+      "RedguardWorldIni.cs"
+    ],
+    "sourceOnlyNonlinearRiskPatternCount": 9
+  },
+  "coverageLimits": [
+    "No regex runtime execution, generated code review, adversarial benchmark, SDK/restore/analyzer run, or production changes.",
+    "Source-level pattern analysis distinguishes missing finite guards from proven nonlinear runtime behavior; generated/compiled alone do not establish safety.",
+    "No explicit application default regex timeout configuration found in scoped src C#/config/JSON search. External runtime configuration was not evaluated.",
+    "Owned src production only; excludes tests, tools, bin/obj, shared/vendor/imported directories. DDXConv is the separate src/DDXConv submodule identified by .gitmodules; no regex hits in its production C# search, not an owned-code acceptance claim.",
+    "Fixed/simple patterns without explicit timeout remain dependent on input size for elapsed time; this review does not require converting every such pattern or claim whole application boundedness.",
+    "Whole HTML file I/O, compressed payload expansion, non-regex string processing and full source provenance are outside this narrow review."
+  ],
+  "nextAction": "Before M6 closure, have BMT owner bound or replace the nine risky regex shapes across the five listed files and define deliberate malformed-input handling; group into one coherent integration batch with focused failure/large-input checks. Do not blanket-refactor the simple fixed-pattern cases."
+}

@@ -1,0 +1,181 @@
+{
+  "schema": "reporter-centered-attribution-v1",
+  "recordedUtc": "2026-10-13T22:53:10.285556+00:00",
+  "scope": "One original Reporter window, node42/primitive0/vertex137, six hierarchy edges and cuts2/6. Diagnostic attribution only; no production edits, full conversion or changed tolerance/work limit.",
+  "sharedRuntime": "da83f2583700f082e2bc29583fec741c03979aca",
+  "applicationCommit": "908407a0878a70be0c1ded4349e8a6e5fad702fa",
+  "result": {
+    "bound": 0.0005242160845453473,
+    "threshold": 0.0005,
+    "verdict": "declined",
+    "windowBits": [
+      "00000000",
+      "345A740F"
+    ],
+    "requestedTimeCount": 116,
+    "winningCuts": [
+      6,
+      2,
+      6
+    ],
+    "bitwiseCorrespondence": true,
+    "upperArm": {
+      "node": 33,
+      "centerTerms": [
+        {
+          "Low": -7.253077058422265e-05,
+          "High": 7.125166307275778e-05
+        },
+        {
+          "Low": -4.0949250745825345e-05,
+          "High": 3.733669102246041e-05
+        },
+        {
+          "Low": -7.386647504192824e-05,
+          "High": 7.02182679743757e-05
+        }
+      ],
+      "pointRemainders": [
+        {
+          "Low": -1.7045169961373162e-11,
+          "High": 1.7045169959191716e-11
+        },
+        {
+          "Low": -1.2111631001296693e-11,
+          "High": 1.2111630997485045e-11
+        },
+        {
+          "Low": -1.9883951999270566e-11,
+          "High": 1.9883951995039495e-11
+        }
+      ],
+      "parentRemainders": [
+        {
+          "Low": -1.6858864543359652e-10,
+          "High": 1.6858864543512872e-10
+        },
+        {
+          "Low": -9.297108098808491e-18,
+          "High": 9.29470165249793e-18
+        },
+        {
+          "Low": -1.5455624475134925e-10,
+          "High": 1.5455624473910352e-10
+        }
+      ],
+      "preCentered": [
+        {
+          "Low": -8.535621112981781e-05,
+          "High": 8.37022305236745e-05
+        },
+        {
+          "Low": -5.764587676430016e-05,
+          "High": 5.40333202026033e-05
+        },
+        {
+          "Low": -9.839942212624012e-05,
+          "High": 9.490189133717709e-05
+        },
+        {
+          "Low": 0,
+          "High": 0
+        }
+      ],
+      "intersection": [
+        {
+          "Low": -7.25309562180381e-05,
+          "High": 7.125184870657321e-05
+        },
+        {
+          "Low": -4.094926285746566e-05,
+          "High": 3.733670313410072e-05
+        },
+        {
+          "Low": -7.386664948212502e-05,
+          "High": 7.021844241457248e-05
+        },
+        {
+          "Low": 0,
+          "High": 0
+        }
+      ]
+    },
+    "elapsedSeconds": 5.1994347,
+    "peakWorkingSetBytes": 103858176
+  },
+  "diagnosticLimitations": [
+    "Initial diagnostic aborted on a translation-only optional centered proof. Successor records unsupported refinement and retains prior images exactly, as production does.",
+    "Successor centered.prior references a subsequently mutated helper array. Use the independent projection.mappedDefectAfter for the correct pre-centered snapshot. Center, point, parent, candidate, intersection and bitwise checks remain valid. Future helper now copies this array; no redundant rerun was made.",
+    "The dominant center term combines independently enclosed written/native images. This does not prove source animation error or identify a tighter admissible coupled bound."
+  ],
+  "nextImplementationRequirement": "Preserve qualified written-factor/native-operand provenance for a coupled defect, or supply a separately tighter written-factor point image. Retain independent proof when unavailable. Do not assume correlation, replace higher-degree normalized polynomial with unbounded quadratic truncation, or relax tolerance.",
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-local-six-2\\run.json",
+      "bytes": 6226,
+      "sha256": "c5c83081ae6a6443a3138d8f542d73b1dad592aae85b3c476557d32408282142"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-local-six-2\\probe.json",
+      "bytes": 87957,
+      "sha256": "d6a5faefb131e589b37a4c84ffb7a106efba3df86913e321ac10ba4daad04d10"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-point-successor-2\\candidate-payload.json",
+      "bytes": 279283,
+      "sha256": "99ed4cd7cb95e51838b804c7c5169175533f799fd215e1514df66300dbf419db"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\centered-local-six-1\\probe.json",
+      "bytes": 6438,
+      "sha256": "cee3fa443fc0b61550e480f12f52ca966c9f2c15a98d62be52299d46be42bd15"
+    }
+  ],
+  "diagnosticSourcesAtExecution": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\Program.cs",
+      "bytes": 36464,
+      "sha256": "b62bd9a7a44128d22c90b63ac99043be5cd9ee87c6bdfb7db902ef7a9ed634c4"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\probe.csproj",
+      "bytes": 981,
+      "sha256": "d6ee7530823df746199e4508262970a9a5309ea31e58e374656df28c824608b8"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\ProbeLowering.cs",
+      "bytes": 5675,
+      "sha256": "61d71dbf164269616c1c3056664cec17e1c6d78cc8f29c34479404e621ed94d5"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\core\\SignedLocalProbe.cs",
+      "bytes": 23342,
+      "sha256": "e6ec169a8ac5f60137a71f6a42e8b308ea4ff6088f6c4f09dc1ffe2806019d56"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\core\\CoreProbe.csproj",
+      "bytes": 683,
+      "sha256": "a31b177e6114937f5b3f37c58f730a42cd794e452fa2a6a54f97d6a5ee261d51"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\core\\BlendCellMetadataProbe.cs",
+      "bytes": 5330,
+      "sha256": "873baca75d9776de27821aedb647d1474ebe476419f6a12fd76f8702ff3cf626"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\core\\SingletonPointProbe.cs",
+      "bytes": 7292,
+      "sha256": "18c0f63627f893a899d85768b90aa557158d5d0a68406dca0ac31c69056b11bf"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\run-centered-local.ps1",
+      "bytes": 7950,
+      "sha256": "b9aeb3e5c87d65782582137897abfcc4d4ed60a1703ce1013ca643ba272e9abf"
+    }
+  ],
+  "futureHelperWithSnapshotFix": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\near-zero-position-20261007\\core\\SignedLocalProbe.cs",
+    "bytes": 23352,
+    "sha256": "e4f0070c07fafbc39c7cbc32de6eb1b4ea32199991c24f22f53e75b9ec186e94"
+  }
+}

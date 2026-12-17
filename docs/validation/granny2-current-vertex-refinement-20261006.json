@@ -1,0 +1,196 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "75c18acb9f86898cb3ee2dbc699f597dd4db76b5",
+  "status": "focused-tests-and-consumer-build-pass-retail-animation-incomplete",
+  "scope": "Refine the current still-rejected native position after existing destination and motion comparisons, replacing eager first-raw-vertex targeting.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RestPosition.cs",
+      "sha256": "a91b833732bc74ab9464272aab08c5079db7ddca8752d6bcdd77ea738a371b7a"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+      "sha256": "1c33e7c9c4e215a4ae5752125958d1e742305e38bfaa3f80fe70f44bf20a4069"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+      "sha256": "63fb81d9e45756e9132f93c7295e0f34eeb9066b34f1ead4401f0b1d65cc10a0"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2MotionPreparationTests.cs",
+      "sha256": "a6bd89cf9c1eedb83bb745806ae9b86829d9076d55c1f5c12d2042b0abadff62"
+    }
+  ],
+  "motivatingEvidence": {
+    "path": "TestOutput/near-zero-position-20261006/targeted-palette-consumer/probe.json",
+    "sha256": "b1802a40516a718c06c7a783d7b4435d705673b6cf705ba99dee7edf0a990176",
+    "passed": true,
+    "source": "AWEbuild36/Sharedd18c3534",
+    "samePayload": true,
+    "originalWindow": [
+      3.303285E-11,
+      3.303323E-11
+    ],
+    "firstRawVertex": 149,
+    "firstRawJoint": 36,
+    "firstExistingWitness": 0.00014664114137211606,
+    "remainingVertex": 441,
+    "remainingJoint": 29,
+    "originalBound": 0.0005138195599472704,
+    "correctTargetBound": 0.00040812344200668894,
+    "limit": 0.0005,
+    "nativeRefinementWork": 1440,
+    "scope": "Exact production refusal reproduced; two focused positions only. Not a complete-window or animation conversion."
+  },
+  "invariants": [
+    "Original admission and normal/motion owners remain unchanged; no tolerance, budget, clip, written data or Core arithmetic changes.",
+    "One existing charged retry; only the currently failing position reaches optional refinement.",
+    "At most128 distinct attempted joints per skin/window; preserve all four ordered slots and zero-slot admission. Reuse latest immutable source and bounded unchanged destination cache.",
+    "Extra original/narrowed point work and changed palette preparation are charged. Current remaining budget is queried; callbacks/cancellation propagate.",
+    "Lazy native work moves into geometry stage; old source-stage subtotals are not directly comparable."
+  ],
+  "builds": [
+    {
+      "path": "TestOutput/near-zero-position-20261006/current-vertex-media-build1.log",
+      "sha256": "16f28298b685f0feacaf95571174d0ab8accb76377f12b41f7319e25aed3e9f5",
+      "profile": "Full",
+      "warnings": "698",
+      "errors": "0",
+      "elapsed": "00:01:30.32"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/current-vertex-media-build2.log",
+      "sha256": "7a3482ee5ae28bdac35a128f5856caa83cf629650e8ca6e133f278ad4b79bd37",
+      "profile": "Full",
+      "warnings": "254",
+      "errors": "0",
+      "elapsed": "00:00:36.38"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/current-vertex-media-build3.log",
+      "sha256": "452d0439f6d5224dc202e191edce3432e0e63162f1360fecfda8369eda3d5c9d",
+      "profile": "Full",
+      "warnings": "254",
+      "errors": "0",
+      "elapsed": "00:00:38.75"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/current-vertex-media-build4.log",
+      "sha256": "45571db93fc61aca736b402ddaf0e398869cd9474acfee276a3271013f936ad9",
+      "profile": "Full",
+      "warnings": "254",
+      "errors": "0",
+      "elapsed": "00:00:31.84"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/current-vertex-media-build5.log",
+      "sha256": "75e4fc359c28a2ebdef4ed4b2b0f57f736bca5526a0a8bf43ef8167741f8e480",
+      "profile": "Full",
+      "warnings": "254",
+      "errors": "0",
+      "elapsed": "00:00:34.19"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/current-vertex-media-build6.log",
+      "sha256": "8236ad65b55c8115ed7983e2849ce76409eb58ebfcb5064fe3ff3cc845eef5de",
+      "profile": "Full",
+      "warnings": "254",
+      "errors": "0",
+      "elapsed": "00:00:30.21"
+    }
+  ],
+  "tests": [
+    {
+      "path": "TestOutput/native-motion-images-20261005/current-vertex-media-tests1/tests.xml",
+      "sha256": "6c7f14b85c194863df2367a44c7b290376204655fa2582f12af2390a83b17d28",
+      "total": 51,
+      "failed": 3,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/current-vertex-media-tests2/tests.xml",
+      "sha256": "d5954f377f367acef2c546da78db12ce880407f45832c079ba17c08d78ddd47c",
+      "total": 51,
+      "failed": 3,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/current-vertex-media-tests3/tests.xml",
+      "sha256": "8b7712abd10b6430b9588c774202774c0a1c5183efd6d857fcdd518fc9873ba7",
+      "total": 51,
+      "failed": 3,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/current-vertex-media-tests4/tests.xml",
+      "sha256": "db0a93d6d56dc7131a8aa39d5cf1107281dfb8586a249a64a9af25b2d94b03fc",
+      "total": 51,
+      "failed": 3,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/current-vertex-media-tests5/tests.xml",
+      "sha256": "c323b76ad37478e912293a2a68c26bf635b6395efe3e780746e249969552fde3",
+      "total": 51,
+      "failed": 3,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/current-vertex-media-tests6/tests.xml",
+      "sha256": "a8150f1a8f0af61a5d8335aeea6a12479c5bb6c984c495c8e76c0823d7bd7747",
+      "total": 51,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "failedFixtureAttempts": [
+    "Run1: missing common ancestor; corrected with identity root4.",
+    "Runs2-4: no contraction. Exact diagnostics showed tiny windows already singleton and full-window identity-bind variants already tight; changing the boundary did not resolve this.",
+    "Run5: nonidentity inverse bind with both translation and rotation variation narrowed a source matrix lane, but its point witness was unchanged. All failures retained, assertions not weakened."
+  ],
+  "fixtureDiagnostic": {
+    "path": "TestOutput/near-zero-position-20261006/point-probe/result1.json",
+    "sha256": "b8f1dbaddac692f907d2d1b12af98d917643018b54fb6c1aadaa7d0a33cee98f",
+    "scope": "Bounded synthetic point search; original complete native source, two one-ULP translation/rotation tracks and nonidentity bind. Origin tightens the point witness without offsetting the destination.",
+    "originalBound": 1.6798705334770101E-06,
+    "refinedBound": 1.6192976448044475E-06,
+    "firstWork": 92,
+    "repeatedWork": 38
+  },
+  "complexity": "docs/complexity/granny2-current-vertex-refinement.json",
+  "consumer": "AWE aa05341 records exact candidate e83c4572; Full build37 563 warnings/0 errors (156.30s). Real Reporter canceled at120s, no output:121.216s elapsed,577 attempts,913879 work,31 accepted windows. Remaining refusal node42/vertex453 is .0005200312455166188 against .0005. Accepted pin703e34e6 unchanged. See ../AweMultitool/docs/validation/granny2-current-vertex-adoption-20261006.json.",
+  "acceptance": "Component evidence only. Full M1-M6/TB1-TB6, retail animation, Blender, GUI and release gates remain open.",
+  "remainingRefusal": {
+    "path": "TestOutput/near-zero-position-20261006/current-vertex-consumer/probe.json",
+    "sha256": "308ae6bd7f3e8d7f2ddf37d5c3ac59242b82f76b7126e8bb4cd085ae4cfcaab6",
+    "passed": true,
+    "samePayload": true,
+    "seconds": 28.2696274,
+    "peakWorkingSetBytes": 96018432,
+    "node": 42,
+    "vertex": 453,
+    "slots": [
+      28,
+      0,
+      0,
+      0
+    ],
+    "window": [
+      3.3032944E-11,
+      3.3032948E-11
+    ],
+    "original": 0.0007296488852458634,
+    "afterMotion": 0.0007246040022083971,
+    "afterCurrentVertexRetry": 0.0005200312455166188,
+    "matchesProduction": true,
+    "withinAllowance": false,
+    "retryWork": 2122,
+    "changedPaletteEntries": [
+      28
+    ],
+    "conclusion": "Targeting is now correct; native joint28 palette contraction improves .0007296488852458634 to .0005200312455166188 but remains above .0005. Existing optional destination witness is looser (.0005558327919021726). The broad independent source-point and destination-reference boxes remain. This is proof-bound evidence, not measured visual error or complete export acceptance.",
+    "next": "Measure whether keeping complete native tuple-to-point correlation through the existing bounded hierarchy image enumeration tightens this exact point; do not change tolerance, native schedules, original zero-slot admission, or run another unchanged clip."
+  },
+  "nextStorageSimplification": "Source review: successful single-TRS candidate has an exact identity child rotation repeated at every output key. Retain its node and explicit reset channel, compact that channel to one key, and let parent rotation own full key times. Rest recipes can have nonidentity children, so omitting channel/topology is not justified. Existing arithmetic recognizes exact zero/unit identity operations; this is not evidence that identity edges cause the remaining bound. Implementation and output measurements remain pending."
+}

@@ -3,8 +3,6 @@ namespace Slfx77.Multitool.Core.Browsing;
 /// <summary>Keeps one source snapshot alive until a preview or operation finishes.</summary>
 public sealed class BrowserLease : IAsyncDisposable
 {
-    private int _released;
-
     /// <summary>Creates a lease after the snapshot has acquired its reference.</summary>
     internal BrowserLease(BrowserSnapshot snapshot)
     {
@@ -14,12 +12,17 @@ public sealed class BrowserLease : IAsyncDisposable
     /// <summary>The snapshot retained by this lease.</summary>
     public BrowserSnapshot Snapshot { get; }
 
-    /// <summary>Releases this lease exactly once.</summary>
-    /// <returns>The asynchronous source cleanup when this is its last owner.</returns>
+    /// <summary>Whether this reference was released; accessed only under the snapshot's ownership lock.</summary>
+    internal bool ReferenceReleased { get; set; }
+
+    /// <summary>Whether this final reference owns source cleanup and retries, guarded by the snapshot.</summary>
+    internal bool RetiresSource { get; set; }
+
+    /// <summary>Releases this reference once, joining or retrying cleanup only when this lease is the final owner.</summary>
+    /// <returns>Immediate completion for a nonfinal lease, otherwise its shared source-cleanup attempt.</returns>
+    /// <remarks>Retain the final lease after a failed or canceled cleanup and dispose it again to retry.</remarks>
     public ValueTask DisposeAsync()
     {
-        return Interlocked.Exchange(ref _released, 1) == 0
-            ? Snapshot.ReleaseAsync()
-            : ValueTask.CompletedTask;
+        return Snapshot.ReleaseAsync(this);
     }
 }

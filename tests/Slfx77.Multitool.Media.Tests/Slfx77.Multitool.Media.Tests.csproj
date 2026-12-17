@@ -9,6 +9,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <!-- Independent fixture encoders and historical compatibility oracles; not a runtime SDK dependency. -->
+    <PackageReference Include="SixLabors.ImageSharp" PrivateAssets="all" />
     <PackageReference Include="SharpGLTF.Toolkit" />
     <ProjectReference Include="../../src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj" />
   </ItemGroup>

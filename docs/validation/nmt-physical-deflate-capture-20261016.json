@@ -1,0 +1,338 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-16",
+  "component": "NMT bounded physical Deflate PAK/PAB preparation",
+  "status": "Implementation and selected consumer qualification pass; wider acceptance remains open.",
+  "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+  "sourceCommit": "a8c571aa08834816fa705d6067307790e7a0d005",
+  "handoffCommit": "2751171b747c8cb5341012c8d187f97854033f35",
+  "sharedPin": "692e6ace083050b91669a2fe545e95e06aa1a151",
+  "focusedToolCommit": "f6f1fae66c7f61e3caa1c4286b0fd46f5c3bfd0d",
+  "qualifiedPhysicalSource": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/FileArchiveFileSystem.cs": "ff0150ab15043bd8e042abcd489aeb34593fb5c1e625853bc1de93c6f62fa17d",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs": "3a6005e488c1a7671ba780df048de75ed744e47f72e0fe1dd24fc028673a0db8",
+    "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs": "c9d215d2caafd89b670c70ef535f21a9040833b98dd78c11a732303dd75b407b",
+    "src/NeversoftMultitool/Core/Formats/Archives/PakArchivePreparation.cs": "5c93164f4c0ecd898f67b920f1384ad0839f398da322c5e18ab797b3721221dc",
+    "src/NeversoftMultitool/Core/Formats/Archives/PakDeflateSnapshot.cs": "c87f0e6f4a2e1ac3aadaafc1a7120c5e4ea3ca8fcee9297ef23fee5eb60f63ee",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakSnapshotPreparationTests.cs": "c103c5159d1d4f15f44566e16ee8900bdb899e867109f5b0a631fc3e07690f16",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/PhysicalPakDeflateSnapshotTests.cs": "ee885ed1ce5c338161ed0831733a843b4eacf6cc876085f0dbcd23be9953e99b",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/PakWrappedCapturedSourceTests.cs": "0e1fbbc787a6332c479dcfab9edcf392c34544254194e3092c3a60ecaa382324"
+  },
+  "committedBlobSha256": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/FileArchiveFileSystem.cs": "ec611ad9f1bfcc74f48eaa67fbee7381bb65fcdd9c1a79946b46f4e4eb48ffa5",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs": "2edf42f6f2808c9b313cfa4a1f5314e9622b4ddd0e7df2bd30f00c56724e39d5",
+    "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs": "3fb55f5fb8994a6e649adcd4e93eed4b9ccf71b4b5ace3ce5d03135500df2784",
+    "src/NeversoftMultitool/Core/Formats/Archives/PakArchivePreparation.cs": "4f12c75fc0b75664427d398afe7ed84217b8effc73782fda585a461f321a5121",
+    "src/NeversoftMultitool/Core/Formats/Archives/PakDeflateSnapshot.cs": "c87f0e6f4a2e1ac3aadaafc1a7120c5e4ea3ca8fcee9297ef23fee5eb60f63ee",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakSnapshotPreparationTests.cs": "c103c5159d1d4f15f44566e16ee8900bdb899e867109f5b0a631fc3e07690f16",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/PhysicalPakDeflateSnapshotTests.cs": "ee885ed1ce5c338161ed0831733a843b4eacf6cc876085f0dbcd23be9953e99b",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/PakWrappedCapturedSourceTests.cs": "f8a3bbe7b0c0976de3af3039a9767beec83b07ce0e0479b20965d3c59565a2a7"
+  },
+  "sourceCorrespondence": {
+    "producerCopyMatches": true,
+    "windows": {
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\FileArchiveFileSystem.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\FileArchiveFileSystem.cs",
+        "sha256": "ff0150ab15043bd8e042abcd489aeb34593fb5c1e625853bc1de93c6f62fa17d"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakArchive.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakArchive.cs",
+        "sha256": "c9d215d2caafd89b670c70ef535f21a9040833b98dd78c11a732303dd75b407b"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakDeflateSnapshot.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakDeflateSnapshot.cs",
+        "sha256": "c87f0e6f4a2e1ac3aadaafc1a7120c5e4ea3ca8fcee9297ef23fee5eb60f63ee"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakArchivePreparation.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakArchivePreparation.cs",
+        "sha256": "5c93164f4c0ecd898f67b920f1384ad0839f398da322c5e18ab797b3721221dc"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\CapturedArchiveFileSystem.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\CapturedArchiveFileSystem.cs",
+        "sha256": "3a6005e488c1a7671ba780df048de75ed744e47f72e0fe1dd24fc028673a0db8"
+      }
+    },
+    "applicationDllSha256": "6a6c331a7641889e321acb14a00cdc25c6da14b8c3ee5f7f15816f724353e584",
+    "tests": {
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\NestedPakDeflateCaptureTests.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\NestedPakDeflateCaptureTests.cs",
+        "sha256": "8c40de9b77e4f6cf7b474a77e91c9d6da2f5a131581c27d0fb610531b7e1d0ec"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\PakWrappedCapturedSourceTests.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\PakWrappedCapturedSourceTests.cs",
+        "sha256": "0e1fbbc787a6332c479dcfab9edcf392c34544254194e3092c3a60ecaa382324"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\PhysicalPakDeflateSnapshotTests.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\PhysicalPakDeflateSnapshotTests.cs",
+        "sha256": "ee885ed1ce5c338161ed0831733a843b4eacf6cc876085f0dbcd23be9953e99b"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\NestedPakWrappedCoordinateTests.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\NestedPakWrappedCoordinateTests.cs",
+        "sha256": "71382bca03bfe9e5208ed4afba86ca9c38bc46ad321bab722cc909c2b7e5526f"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Archives\\PakSnapshotPreparationTests.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Archives\\PakSnapshotPreparationTests.cs",
+        "sha256": "c103c5159d1d4f15f44566e16ee8900bdb899e867109f5b0a631fc3e07690f16"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\PakDeflateSnapshotTests.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\PakDeflateSnapshotTests.cs",
+        "sha256": "b294f8d6dd3f7c32b43c4a1e9a82eac694f4e3537e46a0881fefc24927c498ee"
+      }
+    },
+    "portable": {
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\FileArchiveFileSystem.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\FileArchiveFileSystem.cs",
+        "sha256": "ff0150ab15043bd8e042abcd489aeb34593fb5c1e625853bc1de93c6f62fa17d"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakArchive.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakArchive.cs",
+        "sha256": "c9d215d2caafd89b670c70ef535f21a9040833b98dd78c11a732303dd75b407b"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakDeflateSnapshot.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakDeflateSnapshot.cs",
+        "sha256": "c87f0e6f4a2e1ac3aadaafc1a7120c5e4ea3ca8fcee9297ef23fee5eb60f63ee"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakArchivePreparation.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakArchivePreparation.cs",
+        "sha256": "5c93164f4c0ecd898f67b920f1384ad0839f398da322c5e18ab797b3721221dc"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\CapturedArchiveFileSystem.cs": {
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\CapturedArchiveFileSystem.cs",
+        "sha256": "3a6005e488c1a7671ba780df048de75ed744e47f72e0fe1dd24fc028673a0db8"
+      }
+    }
+  },
+  "behavior": [
+    "Physical Deflate PAK/PAB and direct PAK preparation reuse the qualified bounded snapshot helper, now located under Archives. No whole decoded-container array is retained on this path.",
+    "The original primary and selected companion safe handles stay retained with borrowed cursors and private decoded snapshots, retiring in dependency order; no naming path is reopened.",
+    "Existing PAK parsing, names, catalog order, coordinate interpretation, empty wrapped admission, short-companion policy and requested member arrays remain. Independent member streams survive filesystem retirement.",
+    "Raw file and LZSS weak-array/reload routes remain. Unsupported Deflate probes retire before one unchanged LZSS fallback. Failed prerequisite/snapshot retirement closes admission and remains explicitly retryable."
+  ],
+  "builds": {
+    "portable": {
+      "startedUtc": "2026-10-16T07:14:59.4272644Z",
+      "finishedUtc": "2026-10-16T07:17:38.4371917Z",
+      "exitCode": 0,
+      "warnings": 311,
+      "errors": 0,
+      "changedFileFindings": 0,
+      "msbuildTime": "00:02:34.29",
+      "configuration": "Release",
+      "analyzers": "Full",
+      "isolated": true,
+      "restore": false,
+      "referencesBuilt": false,
+      "guiLaunched": false
+    },
+    "windows": {
+      "startedUtc": "2026-10-16T07:17:56.3168590Z",
+      "finishedUtc": "2026-10-16T07:22:12.7764568Z",
+      "exitCode": 0,
+      "warnings": 288,
+      "errors": 0,
+      "changedFileFindings": 0,
+      "msbuildTime": "00:04:03.86",
+      "configuration": "Release",
+      "analyzers": "Full",
+      "isolated": true,
+      "restore": false,
+      "referencesBuilt": false,
+      "guiLaunched": false
+    },
+    "focused": {
+      "startedUtc": "2026-10-16T07:24:56.8348759Z",
+      "finishedUtc": "2026-10-16T07:25:10.6460461Z",
+      "exitCode": 0,
+      "warnings": 6,
+      "errors": 0,
+      "changedFileFindings": 0,
+      "msbuildTime": "00:00:08.73",
+      "configuration": "Release",
+      "analyzers": "Full",
+      "isolated": true,
+      "restore": false,
+      "referencesBuilt": false,
+      "guiLaunched": false
+    }
+  },
+  "tests": {
+    "distinctPassed": 46,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 21,
+    "finalRepeat": 15,
+    "executionScope": "31 unchanged classes/cases passed in v3; final corrected preparation class15 passed in v4 against the identical application. Final focused test PDB matches all6selected sources. No full-suite claim.",
+    "classes": {
+      "preparation": {
+        "receipt": "tests-preparation-v4.json",
+        "tests": 15,
+        "passed": 15,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792135526102,
+        "stop": 1792135528753
+      },
+      "physical": {
+        "receipt": "tests-physical-v3.json",
+        "tests": 6,
+        "passed": 6,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792135440635,
+        "stop": 1792135441092
+      },
+      "compatibility": {
+        "receipt": "tests-compatibility-v3.json",
+        "tests": 4,
+        "passed": 4,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792135442173,
+        "stop": 1792135442551
+      },
+      "nested": {
+        "receipt": "tests-nested-v3.json",
+        "tests": 4,
+        "passed": 4,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792135443397,
+        "stop": 1792135443705
+      },
+      "snapshot": {
+        "receipt": "tests-snapshot-v3.json",
+        "tests": 13,
+        "passed": 13,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792135444658,
+        "stop": 1792135444953
+      },
+      "coordinates": {
+        "receipt": "tests-coordinates-v3.json",
+        "tests": 4,
+        "passed": 4,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792135445846,
+        "stop": 1792135446139
+      }
+    },
+    "toolPythonPassed": 47
+  },
+  "corrections": [
+    "First focused compilation failed from a missing test namespace import (6 missing-type errors plus3 cascaded overload errors); fixed only in tests.",
+    "The guarded wrapper rejected the stale prepared plan after that edit, before compilation. A fresh reviewed plan was generated.",
+    "Two runner invocations were rejected before test execution: unsupported report option, then disallowed path in report filename. Their argument failures remain, with no runtime-test failure claim.",
+    "First46runtime cases:43passed/3raw-layout test failures. The test-only ReadCoordinates helper itself violated the64KiB probe bound; bounded slices preserve exact-byte assertions. Final15preparation cases pass.",
+    "Full analyzer S6966 intentionally suppressed on one synchronous Dispose bridge assertion immediately after successful async retirement; this explicitly tests the existing sync API. No application rebuild for test-only fixes."
+  ],
+  "cleanup": {
+    "bytes": 72597997.0,
+    "files": 171,
+    "path": "C:/dev/Multitool/NeversoftMultitool/TestOutput/focused-test-compilation",
+    "removed": true,
+    "earlierAttempts": "Failed initial compile auto-cleaned; intermediate successful focused workspace explicitly cleaned before final build. No retained test binary copies."
+  },
+  "complexityReview": {
+    "path": "docs/complexity/nmt-physical-deflate-capture-20261016.json",
+    "changedCallableRows": 38,
+    "scope": "Changed/new behavior only:32NMTrows plus6maintained Shared tool/test rows. Namespace-only helper move is accounted separately; not global callable coverage."
+  },
+  "preservation": {
+    "inheritedFourStagedDeletions": true,
+    "readmeUnchanged": true,
+    "consumerPinUnchanged": true,
+    "peerPathsUntouched": true
+  },
+  "evidence": [
+    {
+      "path": "TestOutput/nmt-physical-deflate-20261016/baseline.json",
+      "sha256": "f437baadeba0ff7e847344851fd3f961c28dc0bbe7532bdd65cb352fa9b9200c"
+    },
+    {
+      "path": "TestOutput/nmt-physical-deflate-20261016/runtime-source-v1.json",
+      "sha256": "e8092911c1f141d1b6dcb2c73b1384bbb0c2204375cfc63c8742765de7942401"
+    },
+    {
+      "path": "TestOutput/nmt-physical-deflate-20261016/source-commit.json",
+      "sha256": "90fe03f976f58de18609b0b3c553f2273dfb50c0a4ba73ed81030642a9255c83"
+    },
+    {
+      "path": "TestOutput/nmt-physical-deflate-20261016/handoff-commit.json",
+      "sha256": "856202d5c23d20b7e322579d5293a4fdf44ef39c21888faf3292636ff5a43683"
+    },
+    {
+      "path": "TestOutput/nmt-physical-deflate-20261016/source-and-payload-v1.json",
+      "sha256": "03e593f9b9265794344198e3996dd0b70b8ec4b4c3d249d19830f04edcd5c3b4"
+    },
+    {
+      "path": "TestOutput/nmt-physical-deflate-20261016/portable-app-v1.log",
+      "sha256": "fcbdfa5247f1a209f25c5177d1cb158dbc904b01e02e0dcf9e4e3515f7980423"
+    },
+    {
+      "path": "TestOutput/nmt-physical-deflate-20261016/windows-app-v1.log",
+      "sha256": "64bc1aab11615e9b29422534b6708bc11e2c15288815b3bffe12dec50958cab2"
+    },
+    {
+      "path": "TestOutput/nmt-physical-deflate-20261016/focused-build-v1.log",
+      "sha256": "5ad7f1c67895f3115d110481780051433e6be045715a5d377b2f4b0924721aaf"
+    },
+    {
+      "path": "TestOutput/nmt-physical-deflate-20261016/focused-build-v2.log",
+      "sha256": "3f212f57a44542b03b2f1f4b43379ae5917db0bd2275a4f6220421931631531b"
+    },
+    {
+      "path": "TestOutput/nmt-physical-deflate-20261016/focused-build-v4.log",
+      "sha256": "af76cdf8b92fb2af8a6ff9beb91498fdfe1e4ea889ca7336404a377fe6671d11"
+    },
+    {
+      "path": "TestOutput/nmt-physical-deflate-20261016/tests-preparation-v1.log",
+      "sha256": "bca345dbf1a493a49279f8e504b1b44eb849d1919666b6e306a6ca2da0025d2d"
+    },
+    {
+      "path": "TestOutput/nmt-physical-deflate-20261016/tests-preparation-v2.log",
+      "sha256": "24dc710bbc88275c28078d061601c56cffe4e251a2463111ddee21ef6bc24d14"
+    },
+    {
+      "path": "TestOutput/nmt-physical-deflate-20261016/tests-preparation-v3.json",
+      "sha256": "035e17c31e955af06432c26a468a5e1146ada21a549c371bb9fc5be8b112c07c"
+    },
+    {
+      "path": "TestOutput/nmt-physical-deflate-20261016/tests-preparation-v4.json",
+      "sha256": "1b6381ac3c69c879928e42f4575d5b0c434a4ffb69af990f21e8b7afda01f125"
+    },
+    {
+      "path": "TestOutput/nmt-physical-deflate-20261016/cleanup-v4.json",
+      "sha256": "afa241177f4ee38e16d9651488b90e01853362fb5084a48dc406a50599b867bd"
+    },
+    {
+      "path": "TestOutput/nmt-physical-deflate-20261016/callable-reviews-v1.json",
+      "sha256": "d93e6111139161d10e76812c1fe4872f29477f5d6da63e6ba6f3e7fc419aa799"
+    }
+  ],
+  "remaining": [
+    "LZSS arrays and explicitly requested byte-array APIs remain; temporary disk scales with decoded bytes, parser metadata and independent member snapshots.",
+    "The actual Array.MaxLength boundary and process peak memory are not measured; no giant fixture was created.",
+    "No GUI after physical Escape, private-corpus sweep, clean recursive build, full-suite/platform published-binary check or publish.",
+    "All broader M1-M6/TB1-TB6, rendering/export/dialogue fidelity, diagnostics, graphs, global callable coverage, licensing and release gates remain open."
+  ]
+}

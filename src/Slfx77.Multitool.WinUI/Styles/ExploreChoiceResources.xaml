@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#424242" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#F5F5F5" />
+            <LinearGradientBrush x:Key="ToggleButtonBorderBrushChecked" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,2">
+                <LinearGradientBrush.RelativeTransform>
+                    <ScaleTransform ScaleY="-1" CenterY="0.5" />
+                </LinearGradientBrush.RelativeTransform>
+                <GradientStop Offset="1" Color="#71D2FF" />
+                <GradientStop Offset="1" Color="#26FFFFFF" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#424242" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#F5F5F5" />
+            <LinearGradientBrush x:Key="ToggleButtonBorderBrushCheckedPointerOver" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,2">
+                <LinearGradientBrush.RelativeTransform>
+                    <ScaleTransform ScaleY="-1" CenterY="0.5" />
+                </LinearGradientBrush.RelativeTransform>
+                <GradientStop Offset="1" Color="#71D2FF" />
+                <GradientStop Offset="1" Color="#26FFFFFF" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#424242" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#F5F5F5" />
+            <LinearGradientBrush x:Key="ToggleButtonBorderBrushCheckedPressed" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,2">
+                <LinearGradientBrush.RelativeTransform>
+                    <ScaleTransform ScaleY="-1" CenterY="0.5" />
+                </LinearGradientBrush.RelativeTransform>
+                <GradientStop Offset="1" Color="#71D2FF" />
+                <GradientStop Offset="1" Color="#26FFFFFF" />
+            </LinearGradientBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="#E5F4FB" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="#162532" />
+            <LinearGradientBrush x:Key="ToggleButtonBorderBrushChecked" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,2">
+                <LinearGradientBrush.RelativeTransform>
+                    <ScaleTransform ScaleY="-1" CenterY="0.5" />
+                </LinearGradientBrush.RelativeTransform>
+                <GradientStop Offset="1" Color="#006A9E" />
+                <GradientStop Offset="1" Color="#26000000" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#E5F4FB" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="#162532" />
+            <LinearGradientBrush x:Key="ToggleButtonBorderBrushCheckedPointerOver" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,2">
+                <LinearGradientBrush.RelativeTransform>
+                    <ScaleTransform ScaleY="-1" CenterY="0.5" />
+                </LinearGradientBrush.RelativeTransform>
+                <GradientStop Offset="1" Color="#006A9E" />
+                <GradientStop Offset="1" Color="#26000000" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#E5F4FB" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="#162532" />
+            <LinearGradientBrush x:Key="ToggleButtonBorderBrushCheckedPressed" MappingMode="Absolute" StartPoint="0,0" EndPoint="0,2">
+                <LinearGradientBrush.RelativeTransform>
+                    <ScaleTransform ScaleY="-1" CenterY="0.5" />
+                </LinearGradientBrush.RelativeTransform>
+                <GradientStop Offset="1" Color="#006A9E" />
+                <GradientStop Offset="1" Color="#26000000" />
+            </LinearGradientBrush>
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundChecked" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <SolidColorBrush x:Key="ToggleButtonBorderBrushChecked" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPointerOver" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPressed" Color="{ThemeResource SystemColorHighlightTextColor}" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

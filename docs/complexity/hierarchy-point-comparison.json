@@ -1,0 +1,312 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "fac744006c3e8a39756bcf0f89204ee6c9b47aeb",
+  "scope": "Changed production callables and every authored method/delegate in new hierarchy point-comparison helper/tests; Full isolated Core/tests and 114 cases now pass; actual frontier comparison improves below unchanged 0.0005; full-clip/consumer acceptance remains open. Generated auto-accessor and unchanged existing callables outside this scoped review.",
+  "sourceHashDefinition": "Exact committed Git blob SHA256; changes invalidate affected reviews.",
+  "inputVariables": [
+    "N hierarchy nodes",
+    "F destination factors <=16",
+    "I retained skin influences",
+    "D optional hierarchy depth <=256"
+  ],
+  "callableCount": 33,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyComparison.cs",
+      "callable": "TryEnclose(original overload)",
+      "sourceSha256": "d70ad1341357c53ade50475c320591f5bfabfc56c3d9ab4fdd002714982084aa",
+      "time": "O(1) per node after completed destination factors",
+      "auxiliarySpace": "O(1) scratch and one fixed record per admitted node",
+      "assumptionsAndExternalCosts": "Matrix lanes are fixed at 16; each dot has 4 terms. Outward interval arithmetic, constant-size arithmetic schedule enumeration, allocation/GC and exceptions are external costs. Original finite admission remains mandatory. Captures only local conversion and independent node losses; parent links share immutable phase evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyComparison.cs",
+      "callable": "TryEnclose(pointComparison overload)",
+      "sourceSha256": "d70ad1341357c53ade50475c320591f5bfabfc56c3d9ab4fdd002714982084aa",
+      "time": "O(1) per node after completed destination factors",
+      "auxiliarySpace": "O(1) scratch and one fixed record per admitted node",
+      "assumptionsAndExternalCosts": "Matrix lanes are fixed at 16; each dot has 4 terms. Outward interval arithmetic, constant-size arithmetic schedule enumeration, allocation/GC and exceptions are external costs. Original finite admission remains mandatory. Captures only local conversion and independent node losses; parent links share immutable phase evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyNodeError.cs",
+      "callable": "SceneHierarchyNodeError(8 arguments)",
+      "sourceSha256": "9c9f8c2a8189cf24fc29bbfaa0d198ebebc1eaadbdd823c64e4b45edbff43bfb",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) per node; referenced parent evidence is shared",
+      "assumptionsAndExternalCosts": "Matrix lanes are fixed at 16; each dot has 4 terms. Outward interval arithmetic, constant-size arithmetic schedule enumeration, allocation/GC and exceptions are external costs. Original finite admission remains mandatory. Original arrays and finite sum are retained; no vertex results stored.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyNodeError.cs",
+      "callable": "SceneHierarchyNodeError(9 arguments)",
+      "sourceSha256": "9c9f8c2a8189cf24fc29bbfaa0d198ebebc1eaadbdd823c64e4b45edbff43bfb",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) per node; referenced parent evidence is shared",
+      "assumptionsAndExternalCosts": "Matrix lanes are fixed at 16; each dot has 4 terms. Outward interval arithmetic, constant-size arithmetic schedule enumeration, allocation/GC and exceptions are external costs. Original finite admission remains mandatory. Original arrays and finite sum are retained; no vertex results stored.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmeticCertificate.cs",
+      "callable": "EncloseNode",
+      "sourceSha256": "c3b4a6c15da5e9f45c1b624eaf0415339220105d6511959c4cd059c54fe991d3",
+      "time": "O(F), F<=16 destination factors",
+      "auxiliarySpace": "O(1) temporary per node plus existing O(N) hierarchy output",
+      "assumptionsAndExternalCosts": "Matrix lanes are fixed at 16; each dot has 4 terms. Outward interval arithmetic, constant-size arithmetic schedule enumeration, allocation/GC and exceptions are external costs. Original finite admission remains mandatory. Optional record is created only after original hierarchy arithmetic succeeds.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinBindError.cs",
+      "callable": "ComparisonErrors",
+      "sourceSha256": "9a0ff55bfe55a8d591e1771d06217d3163d8d12c247d7b1c036a717c80c75c0c",
+      "time": "O(D), D<=256 admitted ancestors",
+      "auxiliarySpace": "O(1) stack scratch for all three axes",
+      "assumptionsAndExternalCosts": "Matrix lanes are fixed at 16; each dot has 4 terms. Outward interval arithmetic, constant-size arithmetic schedule enumeration, allocation/GC and exceptions are external costs. Original finite admission remains mandatory. Exact bind contraction charges independent source/destination palette roundoff; complete optional minimum only.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionRefinement.cs",
+      "callable": "Refine",
+      "sourceSha256": "f9bd81dc11dd1b2792753ab571500590dfa354a0fec817d747d9f399c67285df",
+      "time": "O(I + D), I retained influences and D<=256 only for sole unchanged+1 influence",
+      "auxiliarySpace": "O(1) stack scratch; at most three allocated result bounds",
+      "assumptionsAndExternalCosts": "Matrix lanes are fixed at 16; each dot has 4 terms. Outward interval arithmetic, constant-size arithmetic schedule enumeration, allocation/GC and exceptions are external costs. Original finite admission remains mandatory. Other influence shapes use original comparison; palette, point, weight and output losses remain separate.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "callable": "SceneHierarchyPointComparison",
+      "sourceSha256": "70bf5acf0a9d472247c5bd67173d433c978e2b48acdae3f2a3e91a5fb69e7d8a",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) per node, O(N) total phase records",
+      "assumptionsAndExternalCosts": "Copies16 nonnegative finite losses; shares immutable envelope/output and parent. Rejects missing evidence, depth and context mismatch without replacing original proof.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "callable": "TryCreate",
+      "sourceSha256": "70bf5acf0a9d472247c5bd67173d433c978e2b48acdae3f2a3e91a5fb69e7d8a",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) per node, O(N) total phase records",
+      "assumptionsAndExternalCosts": "Copies16 nonnegative finite losses; shares immutable envelope/output and parent. Rejects missing evidence, depth and context mismatch without replacing original proof.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "callable": "TryEnclose",
+      "sourceSha256": "70bf5acf0a9d472247c5bd67173d433c978e2b48acdae3f2a3e91a5fb69e7d8a",
+      "time": "O(D), at most256 iterations",
+      "auxiliarySpace": "O(1); fixed stack buffers and cursor",
+      "assumptionsAndExternalCosts": "Iterative exact-real recurrence has no recursion, ancestor copies or vertex cache. Full result publication only; cancellation each iteration and before copying. Root-output difference remains charged.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "callable": "TransformPoint",
+      "sourceSha256": "70bf5acf0a9d472247c5bd67173d433c978e2b48acdae3f2a3e91a5fb69e7d8a",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed4-lane exact-real interval multiplication or3-lane finite publication. No runtime reassociation or synthetic store; interval arithmetic/exception costs external.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "callable": "Publish",
+      "sourceSha256": "70bf5acf0a9d472247c5bd67173d433c978e2b48acdae3f2a3e91a5fb69e7d8a",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed4-lane exact-real interval multiplication or3-lane finite publication. No runtime reassociation or synthetic store; interval arithmetic/exception costs external.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "AncestorContractionContainsIndependentSchedules",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "RootOutputLossIsChargedAfterContraction",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "OtherInfluenceShapesDoNotUseHierarchyContraction",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "DepthLimitPreservesOriginalEvidenceAndFallback",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(N) for N=MaximumDepth+2 nodes",
+      "auxiliarySpace": "O(N) hierarchy, fixed per-query scratch",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "OptionalFailuresKeepCallerBoundsAndOwnedEvidence",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "OriginalAdmissionAndCancellationRemainRequired",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "Prepare",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "WithoutPointComparison",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "Parent",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "ParentRange",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "AssertReportingUnchanged",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "Product",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "Skin",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(I) ordered retained slots",
+      "auxiliarySpace": "O(1) fixed matrix/vector scratch",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "Accumulate",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "Flush",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "Check",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "DepthLimitPreservesOriginalEvidenceAndFallback/cancellation assertion delegate",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "OriginalAdmissionAndCancellationRemainRequired/overflow assertion delegate",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "OriginalAdmissionAndCancellationRemainRequired/Assert.All delegate",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "OriginalAdmissionAndCancellationRemainRequired/bind cancellation delegate",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "callable": "OriginalAdmissionAndCancellationRemainRequired/skin cancellation delegate",
+      "sourceSha256": "677d7a218f91c383109ce745f8c6659b68e6d35c953c7a8f7d503cf4890c7fe5",
+      "time": "O(1) for fixed fixture sizes and schedule/sample counts",
+      "auxiliarySpace": "O(1) for fixed fixture sizes",
+      "assumptionsAndExternalCosts": "Test runner assertions, cancellation, native/managed numeric implementation, allocation and production proof calls are external costs. Four theory rows plus five facts; fixtures retain both destination groupings, independent schedules, root losses and original admission. Source review is not executed evidence.",
+      "reviewStatus": "source-reviewed; Full Core/tests build and 114 focused cases pass at fac74400; exact Reporter frontier improves, full clip/readback/consumer adoption not established"
+    }
+  ]
+}

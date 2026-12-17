@@ -1,0 +1,118 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "date": "2026-10-06",
+  "baseCommit": "6d0bf9484afc3d9a533bacb99928f18f2b2f5ca3",
+  "status": "focused-tests-pass-consumer-pending",
+  "scope": "Seven changed/new executable production callables, one existing callable moved/documented, and eight authored/changed test methods/helpers: 16 new cases plus one corrected retained test. Constants and annotations add no callable body; no new constructor, accessor or lambda.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDotArithmetic.cs",
+      "sha256": "8c07536c7932bcbeb0b2018c4df19da9fba9901df8a6946891dcd18a5d3e1931"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyFloatImages.cs",
+      "sha256": "4b9d7f728610773db39a5eb62214a978b3f65d7e5fb2eb6d59552dadec6ae156"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyStoredProductRounding.cs",
+      "sha256": "2dfeaffc8a266f176a30de3f55a2f128ca37022dab2ab673534579320f15d046"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionArithmetic.cs",
+      "sha256": "bbee100207bdec5997b7125aef33d0931a0670d3c65cb0d245816a3156f038d0"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyStoredProductRoundingTests.cs",
+      "sha256": "836f6702bd1b4e7d86ea62453721a9ea412b872db27fe516d1d5beea754dbd41"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinStoredDotArithmeticTests.cs",
+      "sha256": "233c4af4ebc31c548dddb216819fea7789836b78e6347323ba3eefcab69a0e10"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "sha256": "1d3cb672e780933c65939a505a3f8ccc0d49ca9e2a6c25a0e40eca65ca8877a0"
+    }
+  ],
+  "proof": [
+    "Two finite Float32 operands multiply exactly in binary64: at most 48 significand bits, with product exponent range inside binary64. The residual rho is an outward absolute difference between that exact product and its nearest Float32 store.",
+    "Only complete intervals with an established stored-Float32 leaf premise are restricted to their contained lattice. At most 64 Cartesian pairs are exhausted; an empty/nonfinite domain, cap breach or infinite stored product discards the whole optional proof without publishing a partial maximum.",
+    "DAZ changes a product to zero, whose store residual is zero; the original separate inputLoss still charges displacement from the unflushed operands. The original output FTZ allowance remains. Signed zeros represent one numeric lattice value.",
+    "The original matrix/skin admission completes before optional refinement. Existing Enclose entry points retain original behavior; only qualified refined paths take the smaller independent product radius. Skin stride 4 qualifies stored palette operands; continuous stride-3 blends remain excluded.",
+    "Every subset addition, partition, same-cell store proof and raw fused alternative is retained. Inherited operand errors and ideal reference/derivative fields remain separate and unchanged; no correlation between independent execution schedules is assumed."
+  ],
+  "reviews": [
+    {
+      "callables": [
+        "SceneHierarchyFloatImages.TryStoredRange",
+        "SceneHierarchyFloatImages.TryOperand(Bound,bool,out Bound)"
+      ],
+      "inputs": "Finite complete operand interval and an established stored-leaf flag.",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1), scalar locals only",
+      "externalCosts": "Finite checks, Float32 casts, adjacent-value operations and existing interval/flush helpers.",
+      "assumptions": "Range restriction is inward and unflushed; TryOperand retains its original later flush. Nonstored intermediates remain continuous."
+    },
+    {
+      "callables": [
+        "SceneHierarchyStoredProductRounding.TryEnclose",
+        "SceneHierarchyStoredProductRounding.TryCount"
+      ],
+      "inputs": "Two complete stored Float32 domains with n and m numeric values.",
+      "time": "O(min(n,64)+min(m,64)+n*m) when admitted, n*m <= 64; bounded rejection, hence O(1) under the fixed cap.",
+      "auxiliarySpace": "O(1), scalar scratch; no heap allocation",
+      "externalCosts": "At most 64 exact binary64 products, nearest Float32 stores and outward interval residuals, plus bounded adjacent-value counting.",
+      "assumptions": "Caller owns original finite admission, input flushing, output FTZ, inherited error and later operations; no partial maximum on failure."
+    },
+    {
+      "callables": [
+        "SceneHierarchyDotArithmetic.EncloseWithinCells(ReadOnlySpan<Scalar>,ReadOnlySpan<Scalar>)",
+        "SceneHierarchyDotArithmetic.Enclose(ReadOnlySpan<Scalar>,ReadOnlySpan<Scalar>,bool)",
+        "SceneSkinPositionArithmetic.DestinationDot"
+      ],
+      "inputs": "Four-product dots; 16 subset entries; at most four bounded product proofs per refined dot.",
+      "time": "O(1); at most 256 product pairs per refined dot in addition to unchanged fixed subset work.",
+      "auxiliarySpace": "O(1), existing fixed stack spans and scalar scratch; no new per-query heap allocation",
+      "externalCosts": "Original scalar admission/reference propagation, outward interval arithmetic and fixed helper calls. Added bounded enumeration is a constant-factor cost, not a measured or universal performance win.",
+      "assumptions": "Optional finite candidate only lowers the error field after original success; original entry points, additions, raw fusion and continuous blend handling remain.",
+      "movedAndDocumented": [
+        "SceneHierarchyDotArithmetic.EncloseWithinCells(Scalar[],Scalar[],int,int)"
+      ]
+    },
+    {
+      "callables": [
+        "SceneHierarchyStoredProductRoundingTests.PairCapIncludesExactlySixtyFourPairs",
+        "SceneHierarchyStoredProductRoundingTests.StoredRangeRetainsOnlyContainedUnflushedValues",
+        "SceneHierarchyStoredProductRoundingTests.ProductResidualAndIndependentFlushLossesRemainDistinct",
+        "SceneHierarchyStoredProductRoundingTests.UnsupportedOperandDomainsPublishNoError",
+        "SceneHierarchyStoredProductRoundingTests.ProductOverflowDiscardsThePartialMaximum",
+        "SceneHierarchyStoredProductRoundingTests.Flush"
+      ],
+      "inputs": "15 fixed cases covering 64/65-pair boundaries, inward positive/negative lattices, zero crossing, nonzero/tie residuals, four DAZ/FTZ profiles, empty/nonfinite domains and partial-overflow refusal.",
+      "time": "O(1) for fixed fixtures; admitted pair checks bounded by 64.",
+      "auxiliarySpace": "O(1), fixture locals and test-framework objects",
+      "externalCosts": "Host Float32/binary64 arithmetic, interval construction and xUnit assertions; no process-wide arithmetic-mode changes."
+    },
+    {
+      "callables": [
+        "SceneSkinStoredDotArithmeticTests.StoredPowerOfTwoProductsAvoidContinuousCellRounding"
+      ],
+      "inputs": "One production-path fixture: nine stored coefficients, 24 operand permutations, three fusion modes and four flush profiles.",
+      "time": "O(1), fixed 2592 schedule observations plus fixture setup",
+      "auxiliarySpace": "O(1), fixed arrays and existing iterator/assertion objects",
+      "externalCosts": "Actual DestinationDot, unchanged legacy/reference helpers and independently executed schedules.",
+      "assumptions": "Checks unchanged reference fields and enclosure across coefficient variation; the fixture-specific bound reduction is not a general retail or performance claim."
+    },
+    {
+      "callables": [
+        "SceneHierarchyPointComparisonTests.RootOutputLossIsChargedAfterContraction"
+      ],
+      "inputs": "One static joint/output fixture; three axis bounds with independently known nonzero root errors.",
+      "time": "O(1) for the fixed one-joint fixture",
+      "auxiliarySpace": "O(1), fixed fixture arrays and certificate/test objects",
+      "externalCosts": "Hierarchy and skin certificates, original reporting checks and direct destination execution.",
+      "assumptions": "Each refined axis stays between .25*rootErrors[axis] and the previous bound; root loss and direct execution checks remain. Equality to the previous optional minimum is not required after stored arithmetic tightens."
+    }
+  ],
+  "validation": "Full build1: 761 warnings/0 errors in 2:18.33; tests1: 217 pass/1 fail/0 skipped (218 total), 7.116 s. The old root-output equality assertion rejected a smaller valid optional bound. Overloads were grouped and that retained test now checks an explicit root-loss floor and previous-bound ceiling, with direct execution/reporting checks preserved. Full build2: 718/0 in 2:18.97; tests2: 218 pass/0 fail/0 skipped, 6.409 s. Final runtime and assertions were tested; only a narrow test S2234 pragma followed. Consumer validation remains pending; no performance or adoption claim. Receipt: docs/validation/granny2-stored-products-20261006.json."
+}

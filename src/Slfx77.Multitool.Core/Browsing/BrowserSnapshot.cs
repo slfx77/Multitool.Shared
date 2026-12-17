@@ -11,8 +11,12 @@ public sealed class BrowserSnapshot
 {
     private readonly CancellationTokenSource _cancellation = new();
     private readonly object _gate = new();
-    private int _owners = 1;
+    private Task? _cleanup;
+    private int _leaseCount;
     private bool _retired;
+    private Task? _retirement;
+    private bool _rootReleased;
+    private bool _rootRetiresSource;
 
     /// <summary>Creates the session's initial ownership reference.</summary>
     internal BrowserSnapshot(long generation, IAssetSource source)
@@ -38,48 +42,176 @@ public sealed class BrowserSnapshot
     {
         lock (_gate)
         {
-            if (_retired) throw new InvalidOperationException("Cannot acquire a retired source snapshot.");
+            if (_retired)
+            {
+                throw new InvalidOperationException("Cannot acquire a retired source snapshot.");
+            }
 
-            _owners++;
-            return new BrowserLease(this);
+            var lease = new BrowserLease(this);
+            _leaseCount = checked(_leaseCount + 1);
+            return lease;
         }
     }
 
-    /// <summary>Cancels obsolete browsing work and releases the session's ownership.</summary>
-    internal async ValueTask RetireAsync()
+    /// <summary>Closes admission, drains cancellation, and releases the session reference exactly once.</summary>
+    /// <returns>The shared retirement attempt; a failed root-owned cleanup remains retryable.</returns>
+    internal ValueTask RetireAsync()
     {
+        TaskCompletionSource? start = null;
+        Task attempt;
         lock (_gate)
         {
-            if (_retired) return;
-
             _retired = true;
+            if (_retirement is null || _retirement.IsFaulted || _retirement.IsCanceled)
+            {
+                start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                _retirement = start.Task;
+            }
+
+            attempt = _retirement;
         }
 
+        if (start is not null)
+        {
+            _ = CompleteRetirementAsync(start);
+        }
+
+        return new ValueTask(attempt);
+    }
+
+    /// <summary>Runs cancellation once before choosing the reference responsible for final cleanup.</summary>
+    /// <param name="completion">The attempt published before cancellation callbacks can reenter.</param>
+    /// <returns>Completion after reporting all cancellation and immediately available cleanup failures.</returns>
+    private async Task CompleteRetirementAsync(TaskCompletionSource completion)
+    {
         try
         {
-            await _cancellation.CancelAsync().ConfigureAwait(false);
+            List<Exception> failures = [];
+            bool releaseRoot;
+            lock (_gate)
+            {
+                releaseRoot = !_rootReleased;
+            }
+
+            if (releaseRoot)
+            {
+                try
+                {
+                    await _cancellation.CancelAsync().ConfigureAwait(false);
+                }
+                catch (Exception error)
+                {
+                    failures.Add(error);
+                }
+
+                lock (_gate)
+                {
+                    _rootReleased = true;
+                    _rootRetiresSource = _leaseCount == 0;
+                }
+            }
+
+            bool retireSource;
+            lock (_gate)
+            {
+                retireSource = _rootRetiresSource;
+            }
+
+            if (retireSource)
+            {
+                try
+                {
+                    await RetireSourceAsync().ConfigureAwait(false);
+                }
+                catch (Exception error)
+                {
+                    failures.Add(error);
+                }
+            }
+
+            if (failures.Count == 0)
+            {
+                completion.TrySetResult();
+            }
+            else if (failures.Count == 1)
+            {
+                completion.TrySetException(failures[0]);
+            }
+            else
+            {
+                completion.TrySetException(new AggregateException("Browser source retirement failed.", failures));
+            }
         }
-        finally
+        catch (Exception error)
         {
-            await ReleaseAsync().ConfigureAwait(false);
+            completion.TrySetException(error);
         }
     }
 
-    /// <summary>Disposes the source only after the session and every lease release it.</summary>
-    internal async ValueTask ReleaseAsync()
+    /// <summary>Releases a lease once and assigns cleanup only to the final reference after cancellation has drained.</summary>
+    /// <param name="lease">The exact lease whose flags are guarded by this snapshot.</param>
+    /// <returns>Completion of the final lease's shared/retried cleanup, or immediate completion for other leases.</returns>
+    internal ValueTask ReleaseAsync(BrowserLease lease)
     {
+        bool retireSource;
         lock (_gate)
         {
-            if (--_owners != 0) return;
+            if (!lease.ReferenceReleased)
+            {
+                lease.ReferenceReleased = true;
+                _leaseCount--;
+                lease.RetiresSource = _rootReleased && _leaseCount == 0;
+            }
+
+            retireSource = lease.RetiresSource;
         }
 
+        return retireSource ? RetireSourceAsync() : ValueTask.CompletedTask;
+    }
+
+    /// <summary>Publishes one cleanup attempt before invoking the source and retries only unsuccessful attempts.</summary>
+    /// <returns>The active, successful, or newly retried cleanup task.</returns>
+    private ValueTask RetireSourceAsync()
+    {
+        TaskCompletionSource? start = null;
+        Task attempt;
+        lock (_gate)
+        {
+            if (_cleanup is null || _cleanup.IsFaulted || _cleanup.IsCanceled)
+            {
+                start = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                _cleanup = start.Task;
+            }
+
+            attempt = _cleanup;
+        }
+
+        if (start is not null)
+        {
+            _ = CompleteCleanupAsync(start);
+        }
+
+        return new ValueTask(attempt);
+    }
+
+    /// <summary>Retains the source and cancellation owner until source cleanup succeeds.</summary>
+    /// <param name="completion">The attempt shared by concurrent calls from the final reference.</param>
+    /// <returns>Completion after publishing success or a retryable failure without releasing another reference.</returns>
+    private async Task CompleteCleanupAsync(TaskCompletionSource completion)
+    {
         try
         {
             await Source.DisposeAsync().ConfigureAwait(false);
-        }
-        finally
-        {
             _cancellation.Dispose();
+            completion.TrySetResult();
+        }
+        catch (OperationCanceledException error)
+        {
+            completion.TrySetCanceled(error.CancellationToken);
+        }
+        catch (Exception error)
+        {
+            completion.TrySetException(error);
         }
     }
 }

@@ -1,0 +1,728 @@
+{
+  "schemaVersion": 1,
+  "component": "native-view-depth-offset",
+  "date": "2026-10-09",
+  "contractCommit": "2f265c18bd2ce58964970074fceda56e32a46476",
+  "runtimeCommit": "09f6610ca10afb936c926e3ad578a0fbe92de201",
+  "sourceHashes": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneRenderState.cs",
+      "checkoutSha256": "63e6681d95072044c09ebd6d7117c8feda7300a507a003342e7d6786e363f935",
+      "committedBlobSha256": "63e6681d95072044c09ebd6d7117c8feda7300a507a003342e7d6786e363f935",
+      "gitBlob": "bf0e439b9207ecf8ec3103a54aa95c8325112a8d"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneViewDepthOffset.cs",
+      "checkoutSha256": "e93009b65894ebe36ae6dbfc4103eb36e12fd9e3608a959a1cbec2b35d937288",
+      "committedBlobSha256": "e93009b65894ebe36ae6dbfc4103eb36e12fd9e3608a959a1cbec2b35d937288",
+      "gitBlob": "8b767848907a5ecffbe75ab074d07dea982e5e10"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendAdmission.cs",
+      "checkoutSha256": "5817330fa16d5d41df4de48cf0ca647ba34319d48052eac555fb29109f92608f",
+      "committedBlobSha256": "5817330fa16d5d41df4de48cf0ca647ba34319d48052eac555fb29109f92608f",
+      "gitBlob": "22ea2a5885fe47f7f717459b0fb317b83d654f81"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendReasonCodes.cs",
+      "checkoutSha256": "2384ed2cba03d96a1ad66ec91bb476f45a7c0508bd58a0ad0e2c214cc0975eb0",
+      "committedBlobSha256": "2384ed2cba03d96a1ad66ec91bb476f45a7c0508bd58a0ad0e2c214cc0975eb0",
+      "gitBlob": "f375cb6671f779a06edad4a54e8dbc568bd0359a"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageMaterialMapper.cs",
+      "checkoutSha256": "5c974808e8cc4559d2a79724805b6287ef3ef5cb53a14711dfec36abc6d8ff9a",
+      "committedBlobSha256": "5c974808e8cc4559d2a79724805b6287ef3ef5cb53a14711dfec36abc6d8ff9a",
+      "gitBlob": "9e117bc8b42fa0ed582923800672e18698cf853b"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageRenderStateManifest.cs",
+      "checkoutSha256": "5f1726cc1d4725fefc5a0920663f31e2b47121319b07b8b6793c26490685bc40",
+      "committedBlobSha256": "5f1726cc1d4725fefc5a0920663f31e2b47121319b07b8b6793c26490685bc40",
+      "gitBlob": "21bac60d3b319196a11f4f0ae2fedde921893213"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageViewDepthOffsetManifest.cs",
+      "checkoutSha256": "62d36e927d8eb95b34162585292f654a470e9c68ad0cf39fe0f870ecddfe374d",
+      "committedBlobSha256": "62d36e927d8eb95b34162585292f654a470e9c68ad0cf39fe0f870ecddfe374d",
+      "gitBlob": "b362a10dbe53a224809c4d1bbfee4fca928aeb1e"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfCarriers.cs",
+      "checkoutSha256": "81df1ffe82034928367d9993a5234feaa5333011c8c4577a8077d7ec8cbc2218",
+      "committedBlobSha256": "81df1ffe82034928367d9993a5234feaa5333011c8c4577a8077d7ec8cbc2218",
+      "gitBlob": "cfc41956e56da201791241789557b77ba3a496d9"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfMaterials.cs",
+      "checkoutSha256": "7bfd2af8c715f39ddf2e804935fbfd559f03fc4fe1a58cb6155b36347fe5d112",
+      "committedBlobSha256": "7bfd2af8c715f39ddf2e804935fbfd559f03fc4fe1a58cb6155b36347fe5d112",
+      "gitBlob": "98d215e7992a5a0134f5fc01996c2da3b5077ef3"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawOrderAdmission.cs",
+      "checkoutSha256": "ceaf9a902c6f838d011f784ec730ee2a601a9c6196a9e2f28df137e7e8c3da99",
+      "committedBlobSha256": "ceaf9a902c6f838d011f784ec730ee2a601a9c6196a9e2f28df137e7e8c3da99",
+      "gitBlob": "6c92a107597304d953c731e716ae0a54bc3ffd30"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInspectionState.cs",
+      "checkoutSha256": "a330757f81c46fd82eb64992d608507723214e8050b3222553dd4eb955e3e68c",
+      "committedBlobSha256": "a330757f81c46fd82eb64992d608507723214e8050b3222553dd4eb955e3e68c",
+      "gitBlob": "4d54d35d17a58b9fb741a78e4ba3581b346c777a"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneAnimatedMaterialSource.cs",
+      "checkoutSha256": "a030e0e0e957d58bf8c60540e1dd32f05e7da856af451ee9c27a8d7fe1ab841a",
+      "committedBlobSha256": "a030e0e0e957d58bf8c60540e1dd32f05e7da856af451ee9c27a8d7fe1ab841a",
+      "gitBlob": "4470ef535c68f7e4bc9818f12a7c4f0b99d090f8"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionPixel.cs",
+      "checkoutSha256": "cc673ea5d272a4667334dc30c139a33a355dd38532efede8aae063d686ecf45a",
+      "committedBlobSha256": "cc673ea5d272a4667334dc30c139a33a355dd38532efede8aae063d686ecf45a",
+      "gitBlob": "05430ce6947536a54bb01dadecf4ac548086b818"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneInspectionTargets.cs",
+      "checkoutSha256": "fc85f21a39485f8e4bc0ed3687962fb3bb5321849be57376404da88d9425584d",
+      "committedBlobSha256": "fc85f21a39485f8e4bc0ed3687962fb3bb5321849be57376404da88d9425584d",
+      "gitBlob": "a88a4c6b3f82cc651ccb59c6097252bcdb5d4269"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePipelineResources.cs",
+      "checkoutSha256": "28e3b4dc095f43eb1b295d3c872dc401c5210483488ab6028c6fb62eb5881590",
+      "committedBlobSha256": "28e3b4dc095f43eb1b295d3c872dc401c5210483488ab6028c6fb62eb5881590",
+      "gitBlob": "084e3d28c4a22fb202b3d3aa83ffc9ca28c51988"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePipelineVariants.cs",
+      "checkoutSha256": "5b5fd243b5f6f96227835a802f6f6d52544239fad6ff926089fc6a0f1deab197",
+      "committedBlobSha256": "5b5fd243b5f6f96227835a802f6f6d52544239fad6ff926089fc6a0f1deab197",
+      "gitBlob": "78d16238e3307341124f1b9f8a951aab6478374b"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePlaybackRenderer.cs",
+      "checkoutSha256": "a6eb984142c9864168e215a4139673e3a58bbec3c49cf8adaf28dd4844ad4888",
+      "committedBlobSha256": "a6eb984142c9864168e215a4139673e3a58bbec3c49cf8adaf28dd4844ad4888",
+      "gitBlob": "5041e6dfad4f99d885470aceaaad0fa96c961ccc"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRasterInspectionResults.cs",
+      "checkoutSha256": "12774a205b7e2d3a7373a76a892c10c525939d17e43912f4835e7c3f1e160a7f",
+      "committedBlobSha256": "12774a205b7e2d3a7373a76a892c10c525939d17e43912f4835e7c3f1e160a7f",
+      "gitBlob": "363b6ccfdcacc4c432a71f3c7c78b19cb3b3ef4b"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "checkoutSha256": "f75faea9aeb50a674ef3bc02ceb42954f13661256c8827837372dacb672c5605",
+      "committedBlobSha256": "f75faea9aeb50a674ef3bc02ceb42954f13661256c8827837372dacb672c5605",
+      "gitBlob": "6c13c17003539e64efd7b76fb7e2f58ce9990bf3"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneShaderConstants.cs",
+      "checkoutSha256": "72b82d1318da977b7c8a82a5f5b78563718fe9af429618b0c652cc517b1fd9e0",
+      "committedBlobSha256": "72b82d1318da977b7c8a82a5f5b78563718fe9af429618b0c652cc517b1fd9e0",
+      "gitBlob": "7e3d0d07becc2944c3c63ea21a0e32db12521dd0"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneViewDepthOffsetParameters.cs",
+      "checkoutSha256": "f90ef480460462b6ab87f26acfa3a5a192c75e8f6e1b144d61258f01db70191f",
+      "committedBlobSha256": "f90ef480460462b6ab87f26acfa3a5a192c75e8f6e1b144d61258f01db70191f",
+      "gitBlob": "6b54fcd014f18392aaad1d2193cf2b030a4c0a38"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/Scene.hlsl",
+      "checkoutSha256": "852cc4c3198c0c02ee36a47f6de2b4bcde8139df314737183968188323e796d3",
+      "committedBlobSha256": "e74186b3eee52529bb3e956d4ec5b8edf3ee5267ed436274a0c0e65cfe960ce4",
+      "gitBlob": "0c6ad215148b899ec3ac1a85f774b72f8a8bdcb6"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneRenderStateTests.cs",
+      "checkoutSha256": "92f5ec1577ebe8ab68157d448df543654ec26532a217cfe3f461cc756ff310eb",
+      "committedBlobSha256": "92f5ec1577ebe8ab68157d448df543654ec26532a217cfe3f461cc756ff310eb",
+      "gitBlob": "3242237323a6dbd680ec1bf717c4eb7d7ebc9072"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendAdmissionMaterialRowTests.cs",
+      "checkoutSha256": "d77f9dc06e2c3cc0cfd911a828f74c428d47d42cce57cbf4b45af2c884c4ad78",
+      "committedBlobSha256": "d77f9dc06e2c3cc0cfd911a828f74c428d47d42cce57cbf4b45af2c884c4ad78",
+      "gitBlob": "857d36d785c28e5dfd9acc50a4e834c1d91493a9"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendPackageManifestTests.cs",
+      "checkoutSha256": "40a45cdcbd7e725305c48d2b704939b0365af4ffab9bec1473fa54af43156c5d",
+      "committedBlobSha256": "40a45cdcbd7e725305c48d2b704939b0365af4ffab9bec1473fa54af43156c5d",
+      "gitBlob": "ba13799ee79a9d9e82a547662aea9a0a5f20e559"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfCarrierTests.cs",
+      "checkoutSha256": "531c222e1b0d60d6fd1ebdaae5538519b4a2c0f917383f690717dc4e35b563fb",
+      "committedBlobSha256": "531c222e1b0d60d6fd1ebdaae5538519b4a2c0f917383f690717dc4e35b563fb",
+      "gitBlob": "129d1f02cfe12e125300b639d85d565c807519ed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfMaterialTests.cs",
+      "checkoutSha256": "7f96c968799a29e9dc33c2c6fa00c91a11af4fbf796622ec7f2c90bc72f53b00",
+      "committedBlobSha256": "7f96c968799a29e9dc33c2c6fa00c91a11af4fbf796622ec7f2c90bc72f53b00",
+      "gitBlob": "e85106040c9fa75967ac73b26a26d36517f0e72b"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneDrawOrderAdmissionTests.cs",
+      "checkoutSha256": "6ae242b3881e32d558a5c99ef78c8c3ad835dcbf44851b1f86c9836a39d4d6e4",
+      "committedBlobSha256": "6ae242b3881e32d558a5c99ef78c8c3ad835dcbf44851b1f86c9836a39d4d6e4",
+      "gitBlob": "f4534ac497aec95bb03738c4d0c874fefc380f24"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneInspectionPixelTests.cs",
+      "checkoutSha256": "65898a3794a5c51f92e8852d590621f6b70ce3bcaec1adcc20197f89a8cc0d74",
+      "committedBlobSha256": "65898a3794a5c51f92e8852d590621f6b70ce3bcaec1adcc20197f89a8cc0d74",
+      "gitBlob": "f6c642d940d410106c54159dd6892df9ecb6434a"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/ScenePipelineVariantsTests.cs",
+      "checkoutSha256": "7a0adbd5e1aa6d38bed5797dd4a071d11938a74050af8f10090a5fcc2f3b8fe9",
+      "committedBlobSha256": "7a0adbd5e1aa6d38bed5797dd4a071d11938a74050af8f10090a5fcc2f3b8fe9",
+      "gitBlob": "ccbc9b23daa8975f1251723f1058aa2494a9260b"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneRasterInspectionResultsTests.cs",
+      "checkoutSha256": "dc7e4b7f20f3916390328c5e6f75f2e50a9abd4b06ce2f18bb907fbcb2878774",
+      "committedBlobSha256": "dc7e4b7f20f3916390328c5e6f75f2e50a9abd4b06ce2f18bb907fbcb2878774",
+      "gitBlob": "efe9ba498cb57c541b976a335498f503d38b3101"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneShaderConstantsTests.cs",
+      "checkoutSha256": "37a8414b2b0c475c265bb88b55297ed4f62eff1ee02beb7e65c5d6df9fb17fa1",
+      "committedBlobSha256": "37a8414b2b0c475c265bb88b55297ed4f62eff1ee02beb7e65c5d6df9fb17fa1",
+      "gitBlob": "bea2f6ce417b9e9eaea3b94f94562dddc3f511ab"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneViewDepthOffsetParametersTests.cs",
+      "checkoutSha256": "ba3b8195adad3bde1741c2ecd99fdde671a1b9f112d95b3189586b247dfeb620",
+      "committedBlobSha256": "ba3b8195adad3bde1741c2ecd99fdde671a1b9f112d95b3189586b247dfeb620",
+      "gitBlob": "0617a1e1caa3de38a1a755cff84f99b59c7fcb94"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneViewDepthShaderCompileTests.cs",
+      "checkoutSha256": "a469a59093aecc1fbca6fa1de41d7680bb1e02761d44d91adae48de4a0613cb8",
+      "committedBlobSha256": "a469a59093aecc1fbca6fa1de41d7680bb1e02761d44d91adae48de4a0613cb8",
+      "gitBlob": "f91d6674d09f05ad0762da7d2ca0e5dbab44a1f0"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Slfx77.Multitool.WinUI.Direct3D12.Tests.csproj",
+      "checkoutSha256": "aedcf8858774edb56ebf85182b41bc71d6ab1b1cc96cc74a97323fc4b41efd02",
+      "committedBlobSha256": "d3e9d708a3ae47d8835371cdd4790d767181d36f8d96e2ba6357a7cb9a1f59e6",
+      "gitBlob": "02b0e00aa05edf26c290171a86733281c507c082"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneRasterInspectionProbe.cs",
+      "checkoutSha256": "21207e110c178b82dedb7519476725b93dd506aa6f6016b582f483879c2d9c5b",
+      "committedBlobSha256": "e2f028f5119fee5d7926fdffb21557bfb7bdfdd5c83d1067dc1ae7ec02ffdde4",
+      "gitBlob": "771568097dd13b6c80cb59bbcb39400b20584016"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneViewDepthOffsetProbeInputs.cs",
+      "checkoutSha256": "a03fab630552f43fbd7aa87bbcf101fbacd4c3d6768f9a559bbafb6a3c59010b",
+      "committedBlobSha256": "a03fab630552f43fbd7aa87bbcf101fbacd4c3d6768f9a559bbafb6a3c59010b",
+      "gitBlob": "a1ca42a1fd00b97201be63cfa1ab86acc05df0e4"
+    }
+  ],
+  "payloadHashes": [
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.ControlGallery.dll",
+      "sha256": "db7daf80a9d7ad5381e77498bcb213caaf0dccba11a53f3fc979524a1754c600",
+      "bytes": 1978368
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "969c9684170f014e1c233e89c6d05ddda4589668f97aa3f47d1f151aad54a074",
+      "bytes": 593408
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+      "sha256": "f0c7b22d1dc4dd0fc74df3ed91aeaffd198231fa224b3b7b46a578cad45373e6",
+      "bytes": 2640896
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll",
+      "sha256": "de289677c7dbde2d2315bb25bb1ee5248cc1f2fa711f3d8375f65bed0b1357c0",
+      "bytes": 1494528
+    }
+  ],
+  "focusedTests": {
+    "core": 28,
+    "media": 30,
+    "blender": 64,
+    "nativePolicy": 257,
+    "strictHlslCompile": 3,
+    "distinctTotal": 382,
+    "failed": 0,
+    "skipped": 0
+  },
+  "builds": {
+    "core": {
+      "warnings": 330,
+      "errors": 0
+    },
+    "media": {
+      "warnings": 254,
+      "errors": 0
+    },
+    "blender": {
+      "warnings": 215,
+      "errors": 0
+    },
+    "finalNativeTests": {
+      "warnings": 51,
+      "errors": 0
+    },
+    "finalWindows": {
+      "warnings": 949,
+      "errors": 0,
+      "log": "TestOutput/view-depth-offset-20261009/windows-probe-budget-build.log"
+    }
+  },
+  "actualGpu": {
+    "cases": 37,
+    "frames": 52,
+    "queries": 65,
+    "lightingCaptures": 6,
+    "frustumCaptures": 2,
+    "drawOrderCaptures": 6,
+    "viewDepthCaptures": 10,
+    "assertions": 891,
+    "disposed": true,
+    "leases": 0,
+    "device": 0,
+    "fenceTarget": 0,
+    "fenceCompleted": 0,
+    "sourceAcquisitions": 18,
+    "sourceReleases": 18,
+    "physicalClickDragAcceptance": "not exercised; no synthetic click authority"
+  },
+  "attempts": [
+    {
+      "run": "gpu1",
+      "exitCode": 0,
+      "qualification": "wrong old bin/Release payload; not current-component acceptance"
+    },
+    {
+      "run": "gpu2",
+      "exitCode": 1,
+      "qualification": "strict FXC failure fixed; all7source leases released"
+    },
+    {
+      "run": "gpu3",
+      "exitCode": 1,
+      "qualification": "8 depth cases passed; bounded MSAA probe allocation needed8MiB; all15source leases released"
+    },
+    {
+      "run": "gpu4",
+      "exitCode": 0,
+      "qualification": "37cases/891checks incl shutdown,10newdepthcaptures; all18sourceleases released"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "TestOutput/view-depth-offset-20261009/core.build.log",
+      "bytes": 196336,
+      "sha256": "c9a053cb649b0c74edea0d8529d61b0836a5742de5b3008eea871bb39ee3c241"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/core.tests.log",
+      "bytes": 337,
+      "sha256": "a942404b0207eea25b4d9602b9dcdedab06ee95053febce2f82b3fa4f7a8c217"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu1/cleanup.json",
+      "bytes": 46523,
+      "sha256": "c3b9f99c2b1dee0c220f733006e79b2392c7feb2a567ec112c115d97a0204f72"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu1/exit.json",
+      "bytes": 71,
+      "sha256": "a2a19428b8b6eb7db69473ccebe9689f7631255a33e6574bc847f5097bd44c3d"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu1/process.json",
+      "bytes": 312,
+      "sha256": "e4b6673213fdd4b2c6456a64bbefcbab141d0b9c5132d1db7482d15745c33aec"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu1/raster-inspection.json",
+      "bytes": 65701,
+      "sha256": "2ca230d61bf9f150515ae60d1127345e2a434ebd74e2f28db37ce89bfffcdb60"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu1/stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu1/trace.jsonl",
+      "bytes": 99401,
+      "sha256": "98855417b01c68da8d05a6f8a78f32a4477440eb4f3e98b73e64f97de7a89d53"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu2/cleanup.json",
+      "bytes": 53122,
+      "sha256": "3ba43f96f7d16721b87b07030f698a1325a529ada44ea6bcb9da7c1a520d74d0"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu2/exit.json",
+      "bytes": 71,
+      "sha256": "9d351949eb2e0e5dcd944561567696214eece837de2ab44d4d2bc14661ed1726"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu2/process.json",
+      "bytes": 404,
+      "sha256": "24d6fdc7dce426ae9f09ec2084c6d5434a41b19df33e3a40a2e3515f735217ba"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu2/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu2/stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu2/trace.jsonl",
+      "bytes": 120586,
+      "sha256": "952b4250c3e30906ca2cecb2e47b947059fd6084d0b357815321c255a5704496"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/cleanup.json",
+      "bytes": 74783,
+      "sha256": "efd646f0a03278b7fd35cdec439b05e7ebc638a68c49c387e2d61b9dfbd316c2"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/exit.json",
+      "bytes": 71,
+      "sha256": "269f007dfca8857356a679ddba7678f470110f93d7e43d6c8e9eade22c31c14c"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/process.json",
+      "bytes": 491,
+      "sha256": "727e7befb487ae9a22ce66b977a4192b74d0542960457f4fc1d1b296dc1650b1"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/trace.jsonl",
+      "bytes": 184549,
+      "sha256": "2a91c6a665608f05575423fadd5ed00b54a3e59387915166cc6b68170374c651"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/cleanup.json",
+      "bytes": 87899,
+      "sha256": "d31b409e9f46f96946dcf0c5fff341720741ddd9f25081ec4ab1c9b45062645e"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/draw-order-cross-node-reversed.png",
+      "bytes": 891,
+      "sha256": "79de2ccbac3d7690a013d16103e8feb055d42cde281758b8e675fb53986943a0"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/draw-order-cross-node-swapped.png",
+      "bytes": 891,
+      "sha256": "c8a8101bde44aa7839461d8ca9f1b2f69b9f25a9cfdd06ddfbe7e74a6bf58ae2"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/draw-order-mask-reversed.png",
+      "bytes": 891,
+      "sha256": "79de2ccbac3d7690a013d16103e8feb055d42cde281758b8e675fb53986943a0"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/draw-order-mask-swapped.png",
+      "bytes": 891,
+      "sha256": "c8a8101bde44aa7839461d8ca9f1b2f69b9f25a9cfdd06ddfbe7e74a6bf58ae2"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/draw-order-opaque-reversed.png",
+      "bytes": 891,
+      "sha256": "79de2ccbac3d7690a013d16103e8feb055d42cde281758b8e675fb53986943a0"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/draw-order-opaque-swapped.png",
+      "bytes": 891,
+      "sha256": "c8a8101bde44aa7839461d8ca9f1b2f69b9f25a9cfdd06ddfbe7e74a6bf58ae2"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/exit.json",
+      "bytes": 74,
+      "sha256": "0844e2d585f5c0a6d968849dfc2d8740cd243238f10afa781fb987dfea0d7b8a"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/process.json",
+      "bytes": 490,
+      "sha256": "4d113bfea5ba2548555d409415695bc746464fe3d3dba50157d698b857ba281f"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/raster-inspection.json",
+      "bytes": 130597,
+      "sha256": "d9be761d1dc342f6e25ada44850252294a925bdf89d89a1a88cc916ad57153d3"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/stdout.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/trace.jsonl",
+      "bytes": 220422,
+      "sha256": "792f298e149eaedb9d178cf0b43c2ead74a8501ce25dcf021f51785c2c59d73a"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/view-depth-crossing-4x.png",
+      "bytes": 1561,
+      "sha256": "79b9c88a548cdb6ac72f42f29a87e274149e996cae5c40dfa6702f468656926f"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/view-depth-orthographic-cross-node.png",
+      "bytes": 838,
+      "sha256": "df8b54a6131ab8fdf5e9f48b00e9c6892be1948abbaad6eae8c4390a5451a7d4"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/view-depth-orthographic-foreground.png",
+      "bytes": 838,
+      "sha256": "cd33c200d4869c90c567e14a03b0fb753ffcfdb806759a090c9c50bc3c302ce5"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/view-depth-orthographic.png",
+      "bytes": 838,
+      "sha256": "df8b54a6131ab8fdf5e9f48b00e9c6892be1948abbaad6eae8c4390a5451a7d4"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/view-depth-perspective-far-cross-node.png",
+      "bytes": 838,
+      "sha256": "df8b54a6131ab8fdf5e9f48b00e9c6892be1948abbaad6eae8c4390a5451a7d4"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/view-depth-perspective-foreground.png",
+      "bytes": 838,
+      "sha256": "cd33c200d4869c90c567e14a03b0fb753ffcfdb806759a090c9c50bc3c302ce5"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/view-depth-perspective-mid.png",
+      "bytes": 838,
+      "sha256": "df8b54a6131ab8fdf5e9f48b00e9c6892be1948abbaad6eae8c4390a5451a7d4"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/view-depth-perspective-near.png",
+      "bytes": 838,
+      "sha256": "df8b54a6131ab8fdf5e9f48b00e9c6892be1948abbaad6eae8c4390a5451a7d4"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/view-depth-sloped-1x.png",
+      "bytes": 850,
+      "sha256": "3b88e0e9efcb98fa33e14d27ff802052baf2537aef5fc569e5a7dfcbf24ade98"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu4/view-depth-sloped-4x.png",
+      "bytes": 1052,
+      "sha256": "c9923e37f6944e6ab1888d407d9345d1576a0b997abddd4a60e96d577f227bd3"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/media.blender.build.log",
+      "bytes": 139640,
+      "sha256": "30c1c24605c7b96b00d03ab26a95d262639608970b2dfe0698c5b86b3b40c034"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/media.blender.tests.log",
+      "bytes": 448,
+      "sha256": "2bf930bd2e1a2167960cbdf7de45b80aedb216062da00354ea203b179d70ccd2"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/media.build.log",
+      "bytes": 176886,
+      "sha256": "694c9ee538be8babfdff82940c7f5ce360d8e805b342a71ccdfecca85c58f790"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/media.tests.log",
+      "bytes": 339,
+      "sha256": "801df83519a2cc48e6c87d407194ff2f891ac029ba669eac3d87ce860d97bc57"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/native-policy-build.log",
+      "bytes": 35594,
+      "sha256": "b873ce8122abdaa3026ada03747c4930d3be810d315930dc70d25043ea1bad04"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/native-policy-tests.log",
+      "bytes": 363,
+      "sha256": "adf6a5d5d25d7fd82b2f30934f54dc683b6ec534aec9262159fb9b64c924a834"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/native-tests-build.log",
+      "bytes": 424,
+      "sha256": "97471b67be6285f64481bec0e105c862a2666a76ec144345a14ed57e72817b21"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/native-tests-final-build.log",
+      "bytes": 37718,
+      "sha256": "486ab00524a6c7677d7d6528c72c1278e4dee986a4808f7eb58734e30b188c14"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/shader-compile-build.log",
+      "bytes": 35594,
+      "sha256": "dc5e15115cc19c73bd5c0db50f9809e87229615326f6fa736feb1f14027c00fd"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/shader-compile-tests.log",
+      "bytes": 359,
+      "sha256": "98ab7bbf51a084c945079146ec61b982028290f9cdf6c8a8c309cc4c71752671"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/windows-build.log",
+      "bytes": 582655,
+      "sha256": "3ae77c03e76890e16ab420c121beab98d757971e780a02a24ecb1bf9e1e0a005"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/windows-final-build.log",
+      "bytes": 199739,
+      "sha256": "390a53cea646c326e7572c9e590c8ec2ad6cca93804e2cfc5258fed800062a11"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/windows-probe-budget-build.log",
+      "bytes": 570691,
+      "sha256": "09078d86c56f4446b0fc300ae26a7041b57632183e1f6653f79ab03c59e6d244"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/windows-shader-fix-build.log",
+      "bytes": 85733,
+      "sha256": "83ad9ab08ebe50e043861f126722d221bfff1c962637ff39f579f5b7a3199a34"
+    }
+  ],
+  "evidenceBytes": 3163098,
+  "retiredDuplicateCaptures": [
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu2/draw-order-cross-node-reversed.png",
+      "bytes": 891,
+      "sha256": "79de2ccbac3d7690a013d16103e8feb055d42cde281758b8e675fb53986943a0"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu2/draw-order-cross-node-swapped.png",
+      "bytes": 891,
+      "sha256": "c8a8101bde44aa7839461d8ca9f1b2f69b9f25a9cfdd06ddfbe7e74a6bf58ae2"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu2/draw-order-mask-reversed.png",
+      "bytes": 891,
+      "sha256": "79de2ccbac3d7690a013d16103e8feb055d42cde281758b8e675fb53986943a0"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu2/draw-order-mask-swapped.png",
+      "bytes": 891,
+      "sha256": "c8a8101bde44aa7839461d8ca9f1b2f69b9f25a9cfdd06ddfbe7e74a6bf58ae2"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu2/draw-order-opaque-reversed.png",
+      "bytes": 891,
+      "sha256": "79de2ccbac3d7690a013d16103e8feb055d42cde281758b8e675fb53986943a0"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu2/draw-order-opaque-swapped.png",
+      "bytes": 891,
+      "sha256": "c8a8101bde44aa7839461d8ca9f1b2f69b9f25a9cfdd06ddfbe7e74a6bf58ae2"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/draw-order-cross-node-reversed.png",
+      "bytes": 891,
+      "sha256": "79de2ccbac3d7690a013d16103e8feb055d42cde281758b8e675fb53986943a0"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/draw-order-cross-node-swapped.png",
+      "bytes": 891,
+      "sha256": "c8a8101bde44aa7839461d8ca9f1b2f69b9f25a9cfdd06ddfbe7e74a6bf58ae2"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/draw-order-mask-reversed.png",
+      "bytes": 891,
+      "sha256": "79de2ccbac3d7690a013d16103e8feb055d42cde281758b8e675fb53986943a0"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/draw-order-mask-swapped.png",
+      "bytes": 891,
+      "sha256": "c8a8101bde44aa7839461d8ca9f1b2f69b9f25a9cfdd06ddfbe7e74a6bf58ae2"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/draw-order-opaque-reversed.png",
+      "bytes": 891,
+      "sha256": "79de2ccbac3d7690a013d16103e8feb055d42cde281758b8e675fb53986943a0"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/draw-order-opaque-swapped.png",
+      "bytes": 891,
+      "sha256": "c8a8101bde44aa7839461d8ca9f1b2f69b9f25a9cfdd06ddfbe7e74a6bf58ae2"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/view-depth-orthographic-cross-node.png",
+      "bytes": 838,
+      "sha256": "df8b54a6131ab8fdf5e9f48b00e9c6892be1948abbaad6eae8c4390a5451a7d4"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/view-depth-orthographic-foreground.png",
+      "bytes": 838,
+      "sha256": "cd33c200d4869c90c567e14a03b0fb753ffcfdb806759a090c9c50bc3c302ce5"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/view-depth-orthographic.png",
+      "bytes": 838,
+      "sha256": "df8b54a6131ab8fdf5e9f48b00e9c6892be1948abbaad6eae8c4390a5451a7d4"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/view-depth-perspective-far-cross-node.png",
+      "bytes": 838,
+      "sha256": "df8b54a6131ab8fdf5e9f48b00e9c6892be1948abbaad6eae8c4390a5451a7d4"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/view-depth-perspective-foreground.png",
+      "bytes": 838,
+      "sha256": "cd33c200d4869c90c567e14a03b0fb753ffcfdb806759a090c9c50bc3c302ce5"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/view-depth-perspective-mid.png",
+      "bytes": 838,
+      "sha256": "df8b54a6131ab8fdf5e9f48b00e9c6892be1948abbaad6eae8c4390a5451a7d4"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/view-depth-perspective-near.png",
+      "bytes": 838,
+      "sha256": "df8b54a6131ab8fdf5e9f48b00e9c6892be1948abbaad6eae8c4390a5451a7d4"
+    },
+    {
+      "path": "TestOutput/view-depth-offset-20261009/gpu3/view-depth-sloped-1x.png",
+      "bytes": 850,
+      "sha256": "3b88e0e9efcb98fa33e14d27ff802052baf2537aef5fc569e5a7dfcbf24ade98"
+    }
+  ],
+  "retiredBytes": 17408,
+  "open": [
+    "NMT ranked DDM consumer integration and real-game visual/picking parity",
+    "foreground pointer gestures and drag suppression",
+    "full renderer/material/animation fidelity",
+    "repository diagnostics, licensing, locked cross-platform publish and release readiness"
+  ]
+}

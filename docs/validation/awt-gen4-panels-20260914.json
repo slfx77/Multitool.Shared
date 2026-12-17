@@ -1,0 +1,884 @@
+{
+  "schema": "awt-gen4-panels-acceptance-v1",
+  "reviewedUtc": "2026-09-14T11:15:23.397756+00:00",
+  "scope": "AWT Gen4 native browser/inspector panel composition and retained image controls on one existing private grid fixture. This is a component adoption receipt, not completion of Gen4, AWT, shared map processing or a program milestone.",
+  "status": {
+    "sharedImplementation": "Existing CollapsiblePanel/controller/clamp reused at the recorded pin.",
+    "consumerIntegration": "Gen4 uses the actual shared panel and existing shared ImagePreviewControl; domain scanning, rendering and export remain application-owned.",
+    "acceptance": "Passed the bounded source/payload/native presentation checks recorded below. Remaining gates remain outstanding."
+  },
+  "checkpoint": {
+    "application": "AweMultitool",
+    "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+    "sourceCommit": "ca97ab9f6b6e0c5dc7f11ea6204da49f5ac04ab3",
+    "sharedCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+    "baselineApplicationCommit": "76ea00b6af31f40b4618d2bcf81d4853cec2a534",
+    "target": "net10.0-windows10.0.26100.0/win-x64",
+    "sourceCleanAtBuildStart": true,
+    "sourceCleanAtBuildEnd": true,
+    "sourceCleanAtAcceptedGuiExit": true,
+    "bindingNote": "Later work in other application files is outside this checkpoint. The two Gen4 files were independently matched to the recorded commit and review."
+  },
+  "sourceReview": {
+    "evidence": [
+      "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/gen4-panel-composition-review-20260914.json",
+      ".worktrees/media-process-v1/docs/validation/collapsible-panel-composition-review-20260914.json",
+      ".worktrees/media-process-v1/docs/validation/collapsible-panel-controller-review-20260914.json",
+      ".worktrees/media-process-v1/docs/validation/collapsible-panel-probe-review-20260914.json"
+    ],
+    "changedFiles": [
+      {
+        "path": "src/AweMultitool/App/Tabs/Gen4Tab.xaml",
+        "sha256": "cad8116aa861627c8e8d4c5a2a9a8bec3a94a36976ccdbbf25152eab6b45b4f7",
+        "lfSha256": "1fcd18e51678c6faae7eb054f14fb540266ff34ee42ccd2c04c67a39343f74f4",
+        "baselineGitBlobLfSha256": "98c0d84efa76f62eb1dcbb8917ffec123746d7b8a693183800131685c67ba7a1",
+        "bytes": 9033,
+        "repository": "AweMultitool",
+        "committedLfBlobMatches": true
+      },
+      {
+        "path": "src/AweMultitool/App/Tabs/Gen4Tab.xaml.cs",
+        "sha256": "5020aa023c66cbc717cfca2e1d7f61bc0c3fdca946b646d103af6f648c1711b8",
+        "lfSha256": "60b72e49ff69a64842598a58adbcbaf1f2ad474c71c8f2653b8c7849430b907c",
+        "baselineGitBlobLfSha256": "5bf4a275db12d55f61fa894fa716a2754e584145d86efc932cbd33866abf889a",
+        "bytes": 11905,
+        "repository": "AweMultitool",
+        "committedLfBlobMatches": true,
+        "pdbDocumentSha256": "5020aa023c66cbc717cfca2e1d7f61bc0c3fdca946b646d103af6f648c1711b8"
+      }
+    ],
+    "changedCallableCount": 3,
+    "callables": [
+      {
+        "name": "BindWorkflow",
+        "kind": "method_declaration",
+        "line": 51,
+        "sourceSha256": "b475cba6c4d6d8fb217c3c548b83c1494608d972c5b2c540fe29792cdaea3a71",
+        "baselineSourceSha256": "7fa254260f36bf9b30d71b5eafa4cca7c0be627256e4d309fb040f4cd3d7dfc9",
+        "parserHasError": false,
+        "status": "source reviewed; committed-payload GUI acceptance pending",
+        "behavior": "Keeps null/disposed/rebinding guards and root localization context, then initializes the two existing Shared side-panel controllers with the original columns, current domain title keys, stable Gen4 automation prefixes and right-facing inspector collapse.",
+        "time": "O(1) application composition plus shared localization/context bootstrap and O(T) formatting of a fixed number of labels; native dependency-property and event-hook costs are external.",
+        "auxiliarySpace": "O(T) new formatted labels and O(1) two controller/binding attachments; no new source, catalog, decoder or job owner.",
+        "assumptions": [
+          "UI thread; called after InitializeComponent and before user interaction.",
+          "Same-context rebinding returns without creating additional controllers. Different-context rebinding remains rejected.",
+          "A partial initialization failure leaves any established panel controller owned by this retained pane; Dispose can detach it. Retrying the same failed binding is not introduced."
+        ]
+      },
+      {
+        "name": "Dispose",
+        "kind": "method_declaration",
+        "line": 68,
+        "sourceSha256": "56977c604ecbbf74aa199a0e8943e559e87adde10fc2763f7907a9aad3075ce2",
+        "baselineSourceSha256": "39039ca397bc061fda9a192cf83945431747d2fbb9c66f0e422edcbbdd05f855",
+        "parserHasError": false,
+        "status": "source reviewed; committed-payload GUI acceptance pending",
+        "behavior": "Preserves the idempotent retired flag and existing source/scan/render/export cancellation sequence; first detaches initial Loaded, the now-retained width clamp and both Shared panel controllers.",
+        "time": "O(1) local owner visits plus existing cancellation callbacks O(R) and their external costs; no catalog traversal added.",
+        "auxiliarySpace": "O(1) local; external cancellation failures/observers may allocate.",
+        "assumptions": [
+          "Window invokes retirement on the UI thread.",
+          "Shared panel/clamp Dispose detaches native events and does not dispose content or localization.",
+          "Existing synchronous job disposal/cancellation is preserved; this change does not add an asynchronous render/export drain or claim that prior background work has completed."
+        ]
+      },
+      {
+        "name": "OnLoaded",
+        "kind": "method_declaration",
+        "line": 89,
+        "sourceSha256": "243a34bd013baa361f5346db0ef817fca36636d73725d894f680ac8cbdadfa87",
+        "baselineSourceSha256": "726b54147cb82e7d0088aa32f00e122a139d7ceb6863041c924722e2df74eccd",
+        "parserHasError": false,
+        "status": "source reviewed; committed-payload GUI acceptance pending",
+        "behavior": "Unsubscribes its initial loaded handler, returns if already disposed, preserves Details default and placeholder/source-binding setup, and retains the formerly discarded width-clamp owner for disposal.",
+        "time": "O(1) local composition plus external native layout, selection callbacks, placeholder localization and existing BrowserSourceLoad/scan scheduling. Scanning S remains application-owned work.",
+        "auxiliarySpace": "O(1) new layout/binding owner fields plus unchanged queued scan/catalog costs.",
+        "assumptions": [
+          "Initial Loaded occurs after BindWorkflow; the existing window composition guarantees this.",
+          "No pane content is reparented at runtime.",
+          "The existing async-void signature has no await and remains unchanged; no SDK/warning remediation claim is made.",
+          "Ordinary source failures continue through the existing window report callback."
+        ]
+      }
+    ],
+    "structuralAcceptance": "All 23 preexisting named controls remain. FileList and retained Details/Export elements occupy shared content/header slots; preview declaration and original column sizes/minima remain unchanged. BindWorkflow initializes the two shared panels; Dispose detaches panel/clamp handlers; OnLoaded retains the clamp and rejects retired work.",
+    "qualityScope": "The source review covers the three changed methods and composition. It is not a complete authored-callable or analyzer review; existing parser limitations and acceptance gaps remain in the linked review."
+  },
+  "build": {
+    "evidence": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/result.json",
+    "stdout": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/stdout.txt",
+    "stderr": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/stderr.txt",
+    "mode": "BuildGui",
+    "startedUtc": "2026-09-14T10:56:32.4409137Z",
+    "finishedUtc": "2026-09-14T10:57:26.0174629Z",
+    "exitCode": 0,
+    "sdkSeconds": 51.21,
+    "elapsedSeconds": 53.5765492,
+    "warnings": 23,
+    "errors": 0,
+    "warningComparison": {
+      "baseline": "TestOutput/archive-waveform-20260914/ModelsToolbarGuiBuild1/stdout.txt",
+      "normalization": "File basename, diagnostic code and message; ignore line/column and summary duplication.",
+      "added": [],
+      "removed": [],
+      "sameMultiset": true,
+      "countsByCode": {
+        "S2292": 1,
+        "CA2014": 1,
+        "CA1859": 1,
+        "S108": 2,
+        "S3358": 3,
+        "CA1068": 4,
+        "S6966": 2,
+        "CA2016": 2,
+        "S8949": 7
+      },
+      "limit": "Incremental build reemitted 23 application diagnostics. Absence of Shared/upstream diagnostics here does not establish their resolution."
+    },
+    "memoryAdmission": "The explicitly requested GUI verification used MinFreeGiB=0; the maintained default remains 4 GiB.",
+    "portableTests": "No new portable build/test run belongs to this Gen4 composition increment; prior results remain bound to their earlier sources.",
+    "publish": "Not a clean recursive checkout, publish, package or cross-platform validation."
+  },
+  "payload": {
+    "evidence": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/payload-runtime-correspondence.json",
+    "executable": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\AweMultitool.exe",
+    "executableSha256": "dfc0ed102e84e1497f618d7ba2206572d91e2676259f12f5d5389addf0183189",
+    "files": 641,
+    "bytes": 248917884,
+    "pdbAssemblies": [
+      {
+        "virtualGeneratedDocuments": 52,
+        "assemblySha256": "52EDF0E64E0A72B3949DCD973FF78B9204B2844F764FE957C3ECA295C0515DC4",
+        "pdbSha256": "98906D9CE852FFA75A62B0E79C90B14A28070B5852F47FBB5F0813E854372D40",
+        "name": "AweMultitool",
+        "verifiedSourceFiles": 332,
+        "evidence": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/pdb-AweMultitool.json"
+      },
+      {
+        "virtualGeneratedDocuments": 0,
+        "assemblySha256": "E96E573ECAC67AC1F057E3B27B6287FF17F0826944AA8B6B9F0FD9D317E99C80",
+        "pdbSha256": "E2E698C2AF571F7F7B2C66AEC4814DEE5A81FA71E774B64D8178484FB6707BB5",
+        "name": "SharpGLTF.Core",
+        "verifiedSourceFiles": 118,
+        "evidence": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/pdb-SharpGLTF.Core.json"
+      },
+      {
+        "virtualGeneratedDocuments": 17,
+        "assemblySha256": "0FE5924E1A757A59D0D23E08DEE8D1CB0F17927CDE0A7176EE7FB4965173D5E0",
+        "pdbSha256": "CBF868412A0C62F16A7AB461F46020EB4D5DFF31A9277E9F52E2D809756EA5AE",
+        "name": "Slfx77.Multitool.Core",
+        "verifiedSourceFiles": 144,
+        "evidence": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/pdb-Slfx77.Multitool.Core.json"
+      },
+      {
+        "virtualGeneratedDocuments": 0,
+        "assemblySha256": "D6FF3E7C3B6EF851F98C42101F9B31E75975FC2248928E23B6C45DEAEB9CBB36",
+        "pdbSha256": "51241FB80065253A6ACB165EE093B2CF80E5D33A33B6F4D47E14B732E02A2394",
+        "name": "Slfx77.Multitool.Media",
+        "verifiedSourceFiles": 47,
+        "evidence": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/pdb-Slfx77.Multitool.Media.json"
+      },
+      {
+        "virtualGeneratedDocuments": 26,
+        "assemblySha256": "B699C411F865640D997885403EE22EA318FE21E995927C69F558E7A57F98AFFB",
+        "pdbSha256": "10982A18D16C723087DEAC3AAED936405DDEBBB86F9CE8CCBE72EA2F2541980C",
+        "name": "Slfx77.Multitool.WinUI",
+        "verifiedSourceFiles": 84,
+        "evidence": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/pdb-Slfx77.Multitool.WinUI.json"
+      },
+      {
+        "virtualGeneratedDocuments": 2,
+        "assemblySha256": "8BD1C660AA7A528CE2CF8CB1A7F18E56C33F10D962AC5E4BAB31E9AE17F11585",
+        "pdbSha256": "4C0017961105904FEF33E24A4B3DBBC1574B3E79EB8AFCA657D66EF591AA08AE",
+        "name": "Slfx77.Multitool.WinUI.Direct3D12",
+        "verifiedSourceFiles": 53,
+        "evidence": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json"
+      }
+    ],
+    "correspondenceAudit": "Six summary records matched their detailed PDB receipts and distributed DLL/PDB entries; Gen4Tab.xaml.cs compiled SHA256 matched the physical reviewed source. The launcher verified recorded payload hashes before and after the accepted GUI run.",
+    "excludedMutableDirectories": [
+      {
+        "reason": "Runtime WebView2 user data, preserved in place. Not compiled code or distributed viewer assets.",
+        "bytesAtInventory": 14163371.0,
+        "filesAtInventory": 203,
+        "path": "AweMultitool.exe.WebView2"
+      }
+    ],
+    "noPayloadCopy": true
+  },
+  "nativeRun": {
+    "evidence": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/acceptance.json",
+    "stdout": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/stdout.txt",
+    "stderr": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/stderr.txt",
+    "run": "Gen4PanelsGui1",
+    "startedUtc": "2026-09-14T11:08:35.3630791Z",
+    "finishedUtc": "2026-09-14T11:08:53.9201993Z",
+    "pid": 55888,
+    "hwnd": 16713362,
+    "completed": true,
+    "failure": null,
+    "close": {
+      "processId": 55888,
+      "hwnd": 16713362,
+      "exitCode": 0,
+      "hwndGone": true
+    },
+    "cleanupFailures": [],
+    "preferencesRestored": true,
+    "payloadUnchanged": true,
+    "helpers": [
+      {
+        "role": "harness",
+        "evidence": "TestOutput/awt-post-gui-20260914/gen4-panels-v1.ps1",
+        "hashProvenance": "Recorded during the accepted execution and independently matched to the current file."
+      },
+      {
+        "role": "commonHelper",
+        "evidence": "TestOutput/pending-native-viewer/native-camera-gallery-native-v1/camera-native-common-v3.ps1",
+        "hashProvenance": "Recorded during the accepted execution and independently matched to the current file."
+      },
+      {
+        "role": "captureHelper",
+        "evidence": "TestOutput/archive-browser-acceptance-20260914/capture-passive.py",
+        "hashProvenance": "Recorded during the accepted execution and independently matched to the current file."
+      }
+    ],
+    "fixture": {
+      "bytes": 5746731,
+      "sha256": "09D2D5623E15A8944EE50EE86FB24B7329E2C0DD17B24BE1E3348CF923556C1E",
+      "privateFixture": true,
+      "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Nighty Nightmare (2006-7-13, PC - Final)\\DATA1\\level1\\LEVELFILE\\sbhappy",
+      "sourceFolder": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Nighty Nightmare (2006-7-13, PC - Final)\\DATA1\\level1",
+      "copied": false
+    },
+    "catalogCompanion": {
+      "bytes": 276003,
+      "copied": false,
+      "sha256": "8AEB5374DA0FF1B4F4FBBBF005EF2A92F0747D9FE9E38F89507B66347B77DC7F",
+      "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Nighty Nightmare (2006-7-13, PC - Final)\\DATA1\\level1\\LEVELFILE\\level1hud"
+    },
+    "baseline": {
+      "rowRuntimeId": [
+        42,
+        37162022,
+        4,
+        133
+      ],
+      "viewportRuntimeId": [
+        42,
+        37162022,
+        4,
+        142
+      ],
+      "imagePeerExposed": true,
+      "listRuntimeId": [
+        42,
+        37162022,
+        4,
+        134
+      ],
+      "name": "level1 · sbhappy",
+      "hudSelected": false,
+      "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Nighty Nightmare (2006-7-13, PC - Final)\\DATA1\\level1",
+      "exportWritten": false,
+      "bitmapIdentityExposed": false,
+      "dimensions": "512 × 512",
+      "widths": {
+        "Browser": 280.0,
+        "Inspector": 360.0
+      },
+      "relativePath": "LEVELFILE\\sbhappy"
+    },
+    "retentionChecks": [
+      {
+        "inspectorCollapsed": false,
+        "name": "level1 · sbhappy",
+        "zoom": "100%",
+        "stage": "baseline",
+        "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Nighty Nightmare (2006-7-13, PC - Final)\\DATA1\\level1",
+        "browserCollapsed": false,
+        "objectMarkers": true,
+        "dimensions": "512 × 512",
+        "filtering": true
+      },
+      {
+        "inspectorCollapsed": false,
+        "name": "level1 · sbhappy",
+        "zoom": "100%",
+        "stage": "Browser-Collapse",
+        "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Nighty Nightmare (2006-7-13, PC - Final)\\DATA1\\level1",
+        "browserCollapsed": true,
+        "objectMarkers": true,
+        "dimensions": "512 × 512",
+        "filtering": true
+      },
+      {
+        "inspectorCollapsed": true,
+        "name": "level1 · sbhappy",
+        "zoom": "100%",
+        "stage": "Inspector-Collapse",
+        "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Nighty Nightmare (2006-7-13, PC - Final)\\DATA1\\level1",
+        "browserCollapsed": true,
+        "objectMarkers": true,
+        "dimensions": "512 × 512",
+        "filtering": true
+      },
+      {
+        "inspectorCollapsed": true,
+        "name": "level1 · sbhappy",
+        "zoom": "100%",
+        "stage": "Browser-Expand",
+        "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Nighty Nightmare (2006-7-13, PC - Final)\\DATA1\\level1",
+        "browserCollapsed": false,
+        "objectMarkers": true,
+        "dimensions": "512 × 512",
+        "filtering": true
+      },
+      {
+        "inspectorCollapsed": false,
+        "name": "level1 · sbhappy",
+        "zoom": "100%",
+        "stage": "Inspector-Expand",
+        "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Nighty Nightmare (2006-7-13, PC - Final)\\DATA1\\level1",
+        "browserCollapsed": false,
+        "objectMarkers": true,
+        "dimensions": "512 × 512",
+        "filtering": true
+      },
+      {
+        "inspectorCollapsed": false,
+        "name": "level1 · sbhappy",
+        "zoom": "100%",
+        "stage": "Browser-Collapse",
+        "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Nighty Nightmare (2006-7-13, PC - Final)\\DATA1\\level1",
+        "browserCollapsed": true,
+        "objectMarkers": true,
+        "dimensions": "512 × 512",
+        "filtering": true
+      },
+      {
+        "inspectorCollapsed": true,
+        "name": "level1 · sbhappy",
+        "zoom": "100%",
+        "stage": "Inspector-Collapse",
+        "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Nighty Nightmare (2006-7-13, PC - Final)\\DATA1\\level1",
+        "browserCollapsed": true,
+        "objectMarkers": true,
+        "dimensions": "512 × 512",
+        "filtering": true
+      },
+      {
+        "inspectorCollapsed": true,
+        "name": "level1 · sbhappy",
+        "zoom": "100%",
+        "stage": "collapsed-after-settings-language",
+        "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Nighty Nightmare (2006-7-13, PC - Final)\\DATA1\\level1",
+        "browserCollapsed": true,
+        "objectMarkers": true,
+        "dimensions": "512 × 512",
+        "filtering": true
+      },
+      {
+        "inspectorCollapsed": true,
+        "name": "level1 · sbhappy",
+        "zoom": "100%",
+        "stage": "Browser-Expand",
+        "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Nighty Nightmare (2006-7-13, PC - Final)\\DATA1\\level1",
+        "browserCollapsed": false,
+        "objectMarkers": true,
+        "dimensions": "512 × 512",
+        "filtering": true
+      },
+      {
+        "inspectorCollapsed": false,
+        "name": "level1 · sbhappy",
+        "zoom": "100%",
+        "stage": "Inspector-Expand",
+        "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Nighty Nightmare (2006-7-13, PC - Final)\\DATA1\\level1",
+        "browserCollapsed": false,
+        "objectMarkers": true,
+        "dimensions": "512 × 512",
+        "filtering": true
+      }
+    ],
+    "details": [
+      {
+        "name": "level1 · sbhappy",
+        "noteLocalization": "Existing raw explanatory notes and counts remain outside this caption slice.",
+        "relativePath": "LEVELFILE\\sbhappy"
+      }
+    ],
+    "panelTransitions": [
+      {
+        "focusRuntimeId": [
+          42,
+          37162022,
+          4,
+          202
+        ],
+        "focusRestored": true,
+        "focusId": "Gen4.BrowserPanel.Expand",
+        "input": "Space",
+        "panel": "Browser",
+        "collapsed": true,
+        "width": null
+      },
+      {
+        "focusRuntimeId": [
+          42,
+          37162022,
+          4,
+          204
+        ],
+        "focusRestored": true,
+        "focusId": "Gen4.InspectorPanel.Expand",
+        "input": "Space",
+        "panel": "Inspector",
+        "collapsed": true,
+        "width": null
+      },
+      {
+        "focusRuntimeId": [
+          42,
+          37162022,
+          4,
+          133
+        ],
+        "focusRestored": true,
+        "focusId": "",
+        "input": "Space",
+        "panel": "Browser",
+        "collapsed": false,
+        "width": 280.0
+      },
+      {
+        "focusRuntimeId": [
+          42,
+          37162022,
+          4,
+          196
+        ],
+        "focusRestored": true,
+        "focusId": "ExportSelectedButton",
+        "input": "Space",
+        "panel": "Inspector",
+        "collapsed": false,
+        "width": 360.0
+      },
+      {
+        "focusRuntimeId": [
+          42,
+          37162022,
+          4,
+          202
+        ],
+        "focusRestored": true,
+        "focusId": "Gen4.BrowserPanel.Expand",
+        "input": "Space",
+        "panel": "Browser",
+        "collapsed": true,
+        "width": null
+      },
+      {
+        "focusRuntimeId": [
+          42,
+          37162022,
+          4,
+          204
+        ],
+        "focusRestored": true,
+        "focusId": "Gen4.InspectorPanel.Expand",
+        "input": "Space",
+        "panel": "Inspector",
+        "collapsed": true,
+        "width": null
+      },
+      {
+        "focusRuntimeId": [
+          42,
+          37162022,
+          4,
+          133
+        ],
+        "focusRestored": true,
+        "focusId": "",
+        "input": "Space",
+        "panel": "Browser",
+        "collapsed": false,
+        "width": 280.0
+      },
+      {
+        "focusRuntimeId": [
+          42,
+          37162022,
+          4,
+          196
+        ],
+        "focusRestored": true,
+        "focusId": "ExportSelectedButton",
+        "input": "Space",
+        "panel": "Inspector",
+        "collapsed": false,
+        "width": 360.0
+      }
+    ],
+    "panelCaptions": [
+      {
+        "runtimeId": [
+          42,
+          37162022,
+          4,
+          125
+        ],
+        "pseudo": false,
+        "actual": "Collapse Generation 4 levels",
+        "expected": "Collapse Generation 4 levels",
+        "panel": "Browser",
+        "action": "Collapse"
+      },
+      {
+        "runtimeId": [
+          42,
+          37162022,
+          4,
+          153
+        ],
+        "pseudo": false,
+        "actual": "Collapse Details",
+        "expected": "Collapse Details",
+        "panel": "Inspector",
+        "action": "Collapse"
+      },
+      {
+        "runtimeId": [
+          42,
+          37162022,
+          4,
+          202
+        ],
+        "pseudo": true,
+        "actual": "[Expand [Generation 4 levels~~~~~~]~~~~~~~~~~~]",
+        "expected": "[Expand [Generation 4 levels~~~~~~]~~~~~~~~~~~]",
+        "panel": "Browser",
+        "action": "Expand"
+      },
+      {
+        "runtimeId": [
+          42,
+          37162022,
+          4,
+          204
+        ],
+        "pseudo": true,
+        "actual": "[Expand [Details~~~~]~~~~~~]",
+        "expected": "[Expand [Details~~~~]~~~~~~]",
+        "panel": "Inspector",
+        "action": "Expand"
+      },
+      {
+        "runtimeId": [
+          42,
+          37162022,
+          4,
+          125
+        ],
+        "pseudo": true,
+        "actual": "[Collapse [Generation 4 levels~~~~~~]~~~~~~~~~~~~]",
+        "expected": "[Collapse [Generation 4 levels~~~~~~]~~~~~~~~~~~~]",
+        "panel": "Browser",
+        "action": "Collapse"
+      },
+      {
+        "runtimeId": [
+          42,
+          37162022,
+          4,
+          153
+        ],
+        "pseudo": true,
+        "actual": "[Collapse [Details~~~~]~~~~~~~]",
+        "expected": "[Collapse [Details~~~~]~~~~~~~]",
+        "panel": "Inspector",
+        "action": "Collapse"
+      }
+    ],
+    "optionCaptions": [
+      {
+        "id": "FilteringCheckbox",
+        "pseudo": false,
+        "actual": "Filtering",
+        "expected": "Filtering"
+      },
+      {
+        "id": "ObjectMarkersCheckBox",
+        "pseudo": false,
+        "actual": "Initial 3D object positions",
+        "expected": "Initial 3D object positions"
+      },
+      {
+        "id": "FilteringCheckbox",
+        "pseudo": true,
+        "actual": "[Filtering~~~~]",
+        "expected": "[Filtering~~~~]"
+      },
+      {
+        "id": "ObjectMarkersCheckBox",
+        "pseudo": true,
+        "actual": "[Initial 3D object positions~~~~~~~~~]",
+        "expected": "[Initial 3D object positions~~~~~~~~~]"
+      },
+      {
+        "id": "FilteringCheckbox",
+        "pseudo": true,
+        "actual": "[Filtering~~~~]",
+        "expected": "[Filtering~~~~]"
+      },
+      {
+        "id": "ObjectMarkersCheckBox",
+        "pseudo": true,
+        "actual": "[Initial 3D object positions~~~~~~~~~]",
+        "expected": "[Initial 3D object positions~~~~~~~~~]"
+      }
+    ],
+    "sourceAndSelection": "Exact source path and selected sbhappy metadata persisted across eight Space commands and Settings/pseudo-localization return. Retained UIA peers were compared by native identity, not merely matching AutomationId.",
+    "focus": "Collapse moved keyboard focus into the matching expand button. Expansion restored the selected catalog row or ExportSelectedButton. Browser/inspector widths returned to 280/360 at the observed transitions.",
+    "imageLifetime": "The native PreviewImage peer was exposed and checked. UIA does not expose the internal WriteableBitmap or source leases. Marker selection intentionally rendered a new raster before the retained baseline.",
+    "automation": {
+      "retrievalsByPath": {
+        "FindAll-Descendants": 204,
+        "RawViewWalker-native-only": 2
+      },
+      "rawTraversals": 30,
+      "rawTraversalsComplete": 30,
+      "rawUniqueMatchCounts": {
+        "0": 28,
+        "1": 2
+      },
+      "rawMaximumVisited": 107,
+      "rawMaximumElapsedMs": 236,
+      "rawScope": "Exact owned HWND/PID; 28 complete zero-match searches primarily verified hidden controls/loading indicators, and two yielded an exact visible target. Incomplete/ambiguous traversal was not accepted.",
+      "desktop": "Actual Space input and a guarded owned-title pointer event; exact owned window temporarily exposed for PIL ImageGrab captures with previous topmost state restored. No power-policy or driver setting change."
+    },
+    "captures": [
+      {
+        "evidence": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/grid-default-details.png",
+        "size": [
+          1484,
+          932
+        ],
+        "reviewer": "root",
+        "observation": "Default Details panel, selected sbhappy and visible grid raster.",
+        "visualStatus": "visible native UI and raster"
+      },
+      {
+        "evidence": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/grid-options-export.png",
+        "size": [
+          1484,
+          932
+        ],
+        "reviewer": "gui_startup_routes",
+        "observation": "Markers enabled, 100% zoom and filtering; original Export controls visible in rounded inspector.",
+        "visualStatus": "visible native UI and raster"
+      },
+      {
+        "evidence": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/grid-both-collapsed.png",
+        "size": [
+          1484,
+          932
+        ],
+        "reviewer": "root",
+        "observation": "Both side panels collapsed; raster remains visible in widened center.",
+        "visualStatus": "visible native UI and raster"
+      },
+      {
+        "evidence": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/grid-collapsed-pseudo.png",
+        "size": [
+          1484,
+          932
+        ],
+        "reviewer": "gui_startup_routes",
+        "observation": "Both collapsed strips, pseudo-localized marker/filter/navigation captions, and visible centered raster.",
+        "visualStatus": "visible native UI and raster"
+      },
+      {
+        "evidence": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/grid-export-pseudo.png",
+        "size": [
+          1484,
+          932
+        ],
+        "reviewer": "gui_startup_routes",
+        "observation": "Expanded panels and retained Export content; translated captions remain visible at the tested size.",
+        "visualStatus": "visible native UI and raster"
+      },
+      {
+        "evidence": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/grid-details-pseudo.png",
+        "size": [
+          1484,
+          932
+        ],
+        "reviewer": "root",
+        "observation": "Selected Details content, source metadata and visible raster after language/panel transitions.",
+        "visualStatus": "visible native UI and raster"
+      }
+    ]
+  },
+  "sharedBaseline": {
+    "evidence": "docs/validation/awt-collapsible-panels-20260914.json",
+    "relationship": "Prior shared native panel probe and Audio/Granny1 evidence remain separate. Gen4 does not inherit Audio splitter-drag or restart acceptance."
+  },
+  "remainingGates": [
+    "One existing sbhappy grid; level1hud is available to catalog discovery but is not selected for a render assertion.",
+    "UIA checks retained native list/item/viewport/zoom/filter/marker/export controls. Internal WriteableBitmap and decoded source leases are not exposed by UIA.",
+    "512 × 512 metadata and captured pixels are presentation evidence; root must inspect pixels. No collision-group, marker-coordinate, alpha/export, parser or private-corpus fidelity claim.",
+    "Marker toggle intentionally requests one new raster before the retained baseline. Collapse/navigation/language checks do not claim a preserved bitmap across a deliberate marker rerender.",
+    "Eight Space-key panel commands and restored widths are checked; no splitter drag, restart, source replacement, export writes, cancellation races or broad migration acceptance.",
+    "Existing Gen4 explanatory notes, counts and categorical group details are not all localized. Only declared shared/domain captions are checked.",
+    "Exact-ID raw fallback is bounded to 512 nodes/depth32/two seconds; native UIA calls themselves require the root launcher external timeout.",
+    "Normal process exit is not proof of source-lease accounting or asynchronous cancellation/render/export race freedom.",
+    "No full portable map document, Gen4 reader/exporter consolidation, 2D/3D focus, image-fidelity oracle, complete localization, release, or cross-application migration claim."
+  ],
+  "artifactPolicy": "Only this compact report and its Markdown companion are new. Raw receipts, screenshots, payloads and private corpora remain in place; no private fixture or payload was copied.",
+  "references": [
+    {
+      "path": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/pdb-AweMultitool.json",
+      "sha256": "f2b113a37df0bc47cc0c339dcb10b609db8d361ad72ff5d15b66baf300cdd51e",
+      "bytes": 127432
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/pdb-SharpGLTF.Core.json",
+      "sha256": "d760500ed380e1a5a10a3ee5b63a6267967081c423f7fcdd6d6813e0d589ba99",
+      "bytes": 43525
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/pdb-Slfx77.Multitool.Core.json",
+      "sha256": "a2ef8259a7772b0a5bf685ec1f5fc6ef9b938f3a94fba7b5a85530c910eb5d66",
+      "bytes": 56863
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/pdb-Slfx77.Multitool.Media.json",
+      "sha256": "3dca85894ac453945fddcea286ea49b289056055f7394003069eb2988557cc32",
+      "bytes": 16440
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/pdb-Slfx77.Multitool.WinUI.json",
+      "sha256": "d69749ad24dfc43065592cb196e820dba42ff4ad97e8410ac008ffdd5ab160db",
+      "bytes": 42486
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "sha256": "82cabe4d333c2cbf30e0b1b5e44cc16b1466fdb5afba8a9169a10036ec68fe0b",
+      "bytes": 20129
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/gen4-panels-v1.ps1",
+      "sha256": "92eb54edb068f0ed281266686438900953156164ecc5b4b9f7f02c10b4518785",
+      "bytes": 50423
+    },
+    {
+      "path": "TestOutput/pending-native-viewer/native-camera-gallery-native-v1/camera-native-common-v3.ps1",
+      "sha256": "88cb20ebcecff879425c0b5241c9832452cf159a0557c7f3386851815cc57f70",
+      "bytes": 15282
+    },
+    {
+      "path": "TestOutput/archive-browser-acceptance-20260914/capture-passive.py",
+      "sha256": "caa1bf9236592e2c922d3cbd9e8c9bdb23afc2b050a22da35404c11d94bed931",
+      "bytes": 2972
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/grid-default-details.png",
+      "sha256": "4b2220a3e5972506aeba5a2a9a16a237d07be23127430f057353ce8eb93b3f40",
+      "bytes": 132136
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/grid-options-export.png",
+      "sha256": "a57998ee459eda58b2f707e391d7d3630fb5e2b18db7443e25982cfa1fb3f0a3",
+      "bytes": 120589
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/grid-both-collapsed.png",
+      "sha256": "27e08ffe36ce1ac496fe2c13b5bf42467007829cd181ff23fc634842e690f1a6",
+      "bytes": 124993
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/grid-collapsed-pseudo.png",
+      "sha256": "a4a8906f939a6592344a95daa51426f9143fdd30f3d9a2f76f64e89892c988f4",
+      "bytes": 129815
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/grid-export-pseudo.png",
+      "sha256": "daf2bee7966e8fc09d20d8d92e5460c9a8aea19d63bd1fd65fba3485436c57f5",
+      "bytes": 128487
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/grid-details-pseudo.png",
+      "sha256": "68f2364901f9147c6f335ccf1b3ea8b9786c273058c4814af16c0cea62a224b7",
+      "bytes": 152911
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/gen4-panel-composition-review-20260914.json",
+      "sha256": "34d3d63a0d689487c03143a25b8cc99aad22d00a0f565979608c4a4ff4eff6fa",
+      "bytes": 9540
+    },
+    {
+      "path": ".worktrees/media-process-v1/docs/validation/collapsible-panel-composition-review-20260914.json",
+      "sha256": "6ed7dc5adf1854104183d63e4a8a5ba6144e50e709fa61e5fa730bdee9f34faf",
+      "bytes": 15456
+    },
+    {
+      "path": ".worktrees/media-process-v1/docs/validation/collapsible-panel-controller-review-20260914.json",
+      "sha256": "d35683fdea07455cfef91f923e7413ed9a91cd6fbc7663a9a70b52ed04bdbe8e",
+      "bytes": 26878
+    },
+    {
+      "path": ".worktrees/media-process-v1/docs/validation/collapsible-panel-probe-review-20260914.json",
+      "sha256": "aa1a780399e29b1c8fd995a57da9dd998c121f56f8e055e5971c261e6a176c5e",
+      "bytes": 34893
+    },
+    {
+      "path": "docs/validation/awt-collapsible-panels-20260914.json",
+      "sha256": "d575da046681c33077b7139cd5af6b0e9aafffe29462f8f2e56faef256e898e1",
+      "bytes": 96793
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/result.json",
+      "sha256": "def9a9f0bf66c4b2ec7f8f340d6b66f09865d4b89e49ee9fa283f2b8a9c8fc1c",
+      "bytes": 596
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/stdout.txt",
+      "sha256": "ff6bd329282e30437a7b0fdf2fbe4d4b1b775fcc60970df99568219d41a50cb2",
+      "bytes": 23918
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ModelsToolbarGuiBuild1/stdout.txt",
+      "sha256": "e20f07298a8df0600c197c8bc41a344bdf7d3a5f162929a5d73769aebc008855",
+      "bytes": 23918
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/Gen4PanelsGuiBuild1/payload-runtime-correspondence.json",
+      "sha256": "3035bd955d190db695d9f57791e733f38f9bd9232c3b1938905c87bd2526c3d2",
+      "bytes": 114664
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/acceptance.json",
+      "sha256": "4096a3a994a19d278ebaf3c7040b66112623eb446fb64067cd3ab724d8a93529",
+      "bytes": 255164
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/stdout.txt",
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2",
+      "bytes": 40
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/Gen4PanelsGui1/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  ]
+}

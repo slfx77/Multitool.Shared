@@ -1,0 +1,243 @@
+{
+  "scope": "NMT model export terminal localization and explicit video List metadata; M3/M5 common presentation, acceptance incomplete",
+  "application": {
+    "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+    "branch": "migration/foundation-pin",
+    "commit": "4ca04234419352f4fc6e01a18afef100499f3cc5",
+    "sharedPin": "42cdb1d3a2e52e244a401fffc9c001d8358f3a7a",
+    "recordedPin": "42cdb1d3a2e52e244a401fffc9c001d8358f3a7a"
+  },
+  "sharedRuntime": "42cdb1d3a2e52e244a401fffc9c001d8358f3a7a",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabOperationCoordinator.cs",
+      "compiledSha256": "9386a52584e121c58149ccb974bebfea2a9c921bb889d54eda9539c2e5446c25",
+      "committedBlobSha256": "76526ea6b458d7aa436473bcd79b6fbe8a6137bdc26dad20957b445a9cc2cf2c",
+      "exactBytes": false,
+      "equalAfterCheckoutLineEndingNormalization": true
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabBatchRunner.cs",
+      "compiledSha256": "6e1eea36bc8b7c83286a1667203eaaa5d9cc07bfa40d7f4b2e9c637aa424c93b",
+      "committedBlobSha256": "66b10e3f6b6eaff20747bfb9c31b55b57bb3ad23e9fc7a505470c3ac51e39bed",
+      "exactBytes": false,
+      "equalAfterCheckoutLineEndingNormalization": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+      "compiledSha256": "ff2019a2ab9c59470d384370db983ba2aaa5eccfb64195e53e3005329fc4dbb2",
+      "committedBlobSha256": "93a82f3aefcbf1bd48f2c5d715934c2b4526a92313bea35d760e1cf021db1b8e",
+      "exactBytes": false,
+      "equalAfterCheckoutLineEndingNormalization": true
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/Models/VideoBrowserTile.cs",
+      "compiledSha256": "be0688fdb7582e0fd669d3b5a507584084fad450e029926442289cfb5fe2575e",
+      "committedBlobSha256": "d5e7d480d967ffc50b3a3aea1f0add21dd92ce9f694ec5657e0f8dd8df83aa7b",
+      "exactBytes": false,
+      "equalAfterCheckoutLineEndingNormalization": true
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml",
+      "compiledSha256": "36659d0d648d26c84a3001af922343bae70a0e39eb01a5b92331c39b774ddc03",
+      "committedBlobSha256": "bc052757dbbfd52b0e1cb6a4a9c9aee96ea38aa128efe59f4b7614cb101266aa",
+      "exactBytes": false,
+      "equalAfterCheckoutLineEndingNormalization": true
+    }
+  ],
+  "implementation": [
+    "Models/Levels conversion and PNG/GIF terminal messages delegate to existing retained Shared window status resources.",
+    "Existing original lease/cancellation success guards are unchanged; captured arguments contain only strings/value types/null.",
+    "Video List text and complete tooltips use Caption/ResolutionCaption/SizeCaption with OneWay bindings.",
+    "Original entry/sort/serialized values, jobs, source owners and CLI contracts remain unchanged.",
+    "Only newly authored cancellation wording uses American English; existing resource keys/values are unchanged."
+  ],
+  "validation": {
+    "windowsBuild": {
+      "exitCode": 0,
+      "seconds": 250.68959010002436,
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Property",
+        "Platform=x64;RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "before": {
+        "unchanged": true,
+        "changedInputs": [],
+        "childClean": true,
+        "head": "9bd5e8271635ce3788184f396c4774b7857c0ac0",
+        "pin": "42cdb1d3a2e52e244a401fffc9c001d8358f3a7a",
+        "recordedPin": "42cdb1d3a2e52e244a401fffc9c001d8358f3a7a"
+      },
+      "after": {
+        "unchanged": true,
+        "changedInputs": [],
+        "childClean": true,
+        "head": "9bd5e8271635ce3788184f396c4774b7857c0ac0",
+        "pin": "42cdb1d3a2e52e244a401fffc9c001d8358f3a7a",
+        "recordedPin": "42cdb1d3a2e52e244a401fffc9c001d8358f3a7a"
+      },
+      "warnings": 334,
+      "errors": 0,
+      "changedFileDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(319,19): warning S4136: All 'LoadExploreFolderAsync' method overloads should be adjacent. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\Models\\VideoBrowserTile.cs(57,13): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\Models\\VideoBrowserTile.cs(91,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\Models\\VideoBrowserTile.cs(104,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\Models\\VideoBrowserTile.cs(129,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(139,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(134,19): warning S6966: Await CancelAsync instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(233,23): warning S6966: Await CancelAsync instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(297,28): warning S8949: Pass the 'this._conversionSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(343,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(354,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(349,29): warning S8949: Pass the 'snapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs(546,21): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+      ],
+      "inputs": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-model-video-localization-20261011\\inputs.json",
+        "sha256": "7a9aaabe7f81dbb49909332044e34491228113a9116ff0bbeb70d704d584feee"
+      },
+      "driver": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-model-video-localization-20261011\\build-and-check.py",
+        "sha256": "4dc69611178c02a54950a57a55fb6507a9e4c0314389fd18a00d87bf3522a32f"
+      },
+      "payload": {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "sha256": "7be39ad27915abe6f93fa490873f9564a6dd67e9777391bf5316f7044eea7b2d"
+      },
+      "referencesRebuilt": false,
+      "referenceHashesUnchanged": true
+    },
+    "diagnosticReview": {
+      "accepted": true,
+      "buildExitCode": 0,
+      "totalWarnings": 334,
+      "errors": 0,
+      "classificationCorrection": "Initial basename matching also included unchanged VideoConverterTab.xaml.cs and treated inherited findings as new; no source/build failure.",
+      "scopedExistingFindings": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\Models\\VideoBrowserTile.cs",
+          "line": 129,
+          "rule": "IDE0011",
+          "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+          "originalLine": 121,
+          "unchangedSourceLine": true,
+          "inPriorBuild": true
+        }
+      ],
+      "introducedFindings": [],
+      "changedInputs": [],
+      "baselineReceipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-resolved-scene-cleanup-20261011\\NmtWindowsAppFullFinalAttempt1.json",
+      "baselineLog": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-resolved-scene-cleanup-20261011\\NmtWindowsAppFullFinalAttempt1.log.gz",
+      "currentReceipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-model-video-localization-20261011\\windows-build.json",
+      "kind": "exact diagnostic/source correspondence; no repeated build or test",
+      "scopedSignatureCount": 1,
+      "scopedDiagnosticOccurrenceCount": 4,
+      "allScopedOccurrences": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\Models\\VideoBrowserTile.cs",
+          "rule": "IDE0011",
+          "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+          "line": 57,
+          "originalLine": 57,
+          "unchangedSourceLine": true
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\Models\\VideoBrowserTile.cs",
+          "rule": "IDE0011",
+          "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+          "line": 91,
+          "originalLine": 87,
+          "unchangedSourceLine": true
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\Models\\VideoBrowserTile.cs",
+          "rule": "IDE0011",
+          "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+          "line": 104,
+          "originalLine": 98,
+          "unchangedSourceLine": true
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\Models\\VideoBrowserTile.cs",
+          "rule": "IDE0011",
+          "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)",
+          "line": 129,
+          "originalLine": 121,
+          "unchangedSourceLine": true
+        }
+      ]
+    },
+    "resourceCheck": {
+      "addedKeys": [
+        "Status.MeshConversionCanceled",
+        "Status.MeshConversionCompleted",
+        "Status.MeshConversionCompletedWithError",
+        "Status.MeshConversionFailed",
+        "Status.MeshGifBatchCompleted",
+        "Status.MeshGifBatchCompletedWithError",
+        "Status.MeshGifBatchCompletedWithSkipped",
+        "Status.MeshGifBatchCompletedWithSkippedAndError",
+        "Status.MeshGifRenderCanceled",
+        "Status.MeshGifRenderFailed",
+        "Status.MeshGifRendered",
+        "Status.MeshOperationCanceled",
+        "Status.MeshPngBatchCompleted",
+        "Status.MeshPngBatchCompletedWithError",
+        "Status.MeshPngBatchCompletedWithSkipped",
+        "Status.MeshPngBatchCompletedWithSkippedAndError",
+        "Status.MeshPngRenderCanceled",
+        "Status.MeshPngRenderFailed",
+        "Status.MeshPngRendered",
+        "Status.MeshPngViewsRendered",
+        "Status.MeshRenderCanceled",
+        "Status.MeshRenderFailed"
+      ],
+      "existingValuesUnchanged": true,
+      "allReferenced": true,
+      "kind": "static catalog validation; not GUI execution"
+    },
+    "tests": "No new tests or unchanged portable suites rerun for these Windows presentation changes. Static catalog validation is not a behavioral/GUI test.",
+    "manualWinUIReview": "Independent and root scoped review; no introduced blocker. Compiled source unchanged at post-build review.",
+    "claimsReleased": 5
+  },
+  "preservation": {
+    "stagingAndReadmeUnchanged": true,
+    "stagingSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "readmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "actualApplicationSourceAndSubmoduleClean": true
+  },
+  "dependency": "ImageSharp3.2.0 remains a prepared candidate awaiting issued build-time community key;3.1.12 is unchanged and its five advisories remain open.",
+  "acceptanceOpen": [
+    "Actual native language switching after retained terminal results, including unopened/virtualized rows.",
+    "Native video metadata updates, long pseudo-localized strings, tooltips and selection/playback continuity.",
+    "Broader NMT source replacement, codecs, native scene/inspection/fault retirement and consumer parity.",
+    "Deferred AWE, BMT/OTV adoption, platform publishes, global diagnostics/callable coverage/licensing/release and full M1-M6/TB1-TB6."
+  ],
+  "evidenceRoot": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-model-video-localization-20261011",
+  "workingRules": "No GUI/GPU/WSL, public pushes, worktrees, backups or payload copies. Other pins and peer-controlled rendering remain untouched.",
+  "closedLogCompression": {
+    "map": "TestOutput/nmt-model-video-localization-20261011/closed-log-compression.json",
+    "beforeBytes": 242491,
+    "afterBytes": 8722,
+    "verifiedLossless": true,
+    "payloadsUntouched": true
+  }
+}

@@ -1,0 +1,235 @@
+{
+  "date": "2026-10-11",
+  "component": "Bounded raw buffered archive cursors",
+  "implementation": "Existing Shared disk snapshot and owning archive cursor; original ranges, occurrences, companion selection and compressed paths preserved",
+  "consumerIntegration": "NMT BufferArchiveFileSystem.OpenRead raw paths; deliberate concrete Stream storage change",
+  "acceptance": "145 affected Windows-host portable checks: 18 new, 127 existing including three corpus compatibility checks",
+  "sourceCommit": "c8dab191dfc4babddfd63e2d653ec7bcfe36c6ec",
+  "parent": "03911c5062a450e1feea474f273bbd9eb2e28120",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/BufferArchiveFileSystem.cs",
+      "sha256": "6fe09def88053d8370af9c46878181a01f6931fcbf6d71435f6cd1f5fffd15be",
+      "gitBlobSHA256": "faa2e11e3f572416666e818ad4dba447b890a83a0c367882d09be719f497ee1f",
+      "buildBytesMatchCommittedContent": true,
+      "portableRuntimeCompiled": true,
+      "portableTestsCompiled": false,
+      "windowsCompiled": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/PreEntrySnapshotTests.cs",
+      "sha256": "aa3fa29e6c2dfd4d9062c27cf90e47149cfd229abadceb23fd53568ba11d0f80",
+      "gitBlobSHA256": "55f17edb2b3c12c34ac95d73646aa3b37deec1228aede1f4e2b4f3fd6692a456",
+      "buildBytesMatchCommittedContent": true,
+      "portableRuntimeCompiled": false,
+      "portableTestsCompiled": true,
+      "windowsCompiled": false
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/DeflateArchiveStreamTests.cs",
+      "sha256": "bcedac79302064d5457c4891d72605993c1f34633daf5b869d4bab5b1fc30fb2",
+      "gitBlobSHA256": "8cfd0df26b38fc6b55fc0ec93b600a7cabd199184148a1ca787fe40520c5cc61",
+      "buildBytesMatchCommittedContent": true,
+      "portableRuntimeCompiled": false,
+      "portableTestsCompiled": true,
+      "windowsCompiled": false
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/BufferRawEntrySnapshotTests.cs",
+      "sha256": "3cfd22358d054835c5384f70e83636c6041656aca87521f531013e340a3dc828",
+      "gitBlobSHA256": "db5d73067ad108d0b3ea77019494da8c82f5b551b8c2b47608a79e98ed5faf30",
+      "buildBytesMatchCommittedContent": true,
+      "portableRuntimeCompiled": false,
+      "portableTestsCompiled": true,
+      "windowsCompiled": false
+    }
+  ],
+  "inheritedIndexAndReadmePreserved": true,
+  "sharedPinUnchanged": true,
+  "sharedPin": "7f043f9a6e3964c86db6611feeb21b2505978022",
+  "sharedRuntimeChanged": false,
+  "sourcesAndDependencies": {
+    "path": "TestOutput/nmt-buffer-raw-snapshot-candidate-20261011/applied-nmt-final.json",
+    "sha256": "0691199809ad0efb791fda4f1cefa27032d41d3d9f141fa6bb441cf2c2637b15"
+  },
+  "builds": [
+    {
+      "path": "TestOutput/nmt-buffer-raw-snapshot-candidate-20261011/NmtPortableRuntimeFullFinal.json",
+      "sha256": "c37cf7aa0914960259ca85f1ea81a9fd86cd084a693cabe27bc4f849784781c5",
+      "exitCode": 0,
+      "secondsIncludingCoordinatorWait": 181.4317034,
+      "warnings": 314,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "referencesUnchanged": null,
+      "projectReferencesBuilt": false
+    },
+    {
+      "path": "TestOutput/nmt-buffer-raw-snapshot-candidate-20261011/NmtPortableTestsFullFinal.json",
+      "sha256": "a074500711a10dd905a13dfd9fbcf45777fe725f04dc9aa6417c95f19113e3f0",
+      "exitCode": 0,
+      "secondsIncludingCoordinatorWait": 108.0346776,
+      "warnings": 620,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "referencesUnchanged": true,
+      "projectReferencesBuilt": false
+    },
+    {
+      "path": "TestOutput/nmt-buffer-raw-snapshot-candidate-20261011/NmtWindowsFullFinal.json",
+      "sha256": "a7391c16a379ace64c019270ab16061e5f523d130ca5beae08b4024f0976ea83",
+      "exitCode": 0,
+      "secondsIncludingCoordinatorWait": 713.7225157,
+      "warnings": 334,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "referencesUnchanged": true,
+      "projectReferencesBuilt": false
+    }
+  ],
+  "tests": [
+    {
+      "path": "TestOutput/nmt-buffer-raw-snapshot-candidate-20261011/BufferRawEntrySnapshot.json",
+      "sha256": "f8958bad8833a5bc56d9e5c833ac69008e561bdefc9b75442ed432f3f8415403",
+      "group": "BufferRawEntrySnapshot",
+      "total": 18,
+      "failed": 0,
+      "succeeded": 18,
+      "skipped": 0,
+      "secondsIncludingCoordinatorWait": 4.8062466,
+      "inputsAndPayloadUnchanged": true
+    },
+    {
+      "path": "TestOutput/nmt-buffer-raw-snapshot-candidate-20261011/PreEntrySnapshot.json",
+      "sha256": "239e2711c61cf06ac28ffd5e9c23749ac20c52140bd2cf0399a0773a66fd39d0",
+      "group": "PreEntrySnapshot",
+      "total": 21,
+      "failed": 0,
+      "succeeded": 21,
+      "skipped": 0,
+      "secondsIncludingCoordinatorWait": 3.3458579,
+      "inputsAndPayloadUnchanged": true
+    },
+    {
+      "path": "TestOutput/nmt-buffer-raw-snapshot-candidate-20261011/DeflateArchiveStream.json",
+      "sha256": "9ddd5506520cae3946387eb586ddcb0c588ce69c0b6f8c4093f962548d172dbd",
+      "group": "DeflateArchiveStream",
+      "total": 20,
+      "failed": 0,
+      "succeeded": 20,
+      "skipped": 0,
+      "secondsIncludingCoordinatorWait": 3.0655101,
+      "inputsAndPayloadUnchanged": true
+    },
+    {
+      "path": "TestOutput/nmt-buffer-raw-snapshot-candidate-20261011/DeflateEntrySnapshot.json",
+      "sha256": "4d6b9a07fb92d0a9d560f5e53faac863d6d24b4561cf22974849a7af02b8b8aa",
+      "group": "DeflateEntrySnapshot",
+      "total": 13,
+      "failed": 0,
+      "succeeded": 13,
+      "skipped": 0,
+      "secondsIncludingCoordinatorWait": 2.8573025,
+      "inputsAndPayloadUnchanged": true
+    },
+    {
+      "path": "TestOutput/nmt-buffer-raw-snapshot-candidate-20261011/PkrEntrySnapshot.json",
+      "sha256": "a31c8129dd7929093bf6737ff44276a106d5a1b2e5c62fca0a0e89593593481f",
+      "group": "PkrEntrySnapshot",
+      "total": 16,
+      "failed": 0,
+      "succeeded": 16,
+      "skipped": 0,
+      "secondsIncludingCoordinatorWait": 2.8369763,
+      "inputsAndPayloadUnchanged": true
+    },
+    {
+      "path": "TestOutput/nmt-buffer-raw-snapshot-candidate-20261011/BufferPkrStream.json",
+      "sha256": "d2b2755bb0de26a4d33aa8b17643544b9c5ddec68aa3fda542f2769e81257250",
+      "group": "BufferPkrStream",
+      "total": 12,
+      "failed": 0,
+      "succeeded": 12,
+      "skipped": 0,
+      "secondsIncludingCoordinatorWait": 2.7864304,
+      "inputsAndPayloadUnchanged": true
+    },
+    {
+      "path": "TestOutput/nmt-buffer-raw-snapshot-candidate-20261011/ArchiveEntryDecoder.json",
+      "sha256": "c5a66183601167093cad57f8c2adb8932012143cbaba440c1b85edf6ba8e7713",
+      "group": "ArchiveEntryDecoder",
+      "total": 8,
+      "failed": 0,
+      "succeeded": 8,
+      "skipped": 0,
+      "secondsIncludingCoordinatorWait": 2.7149327,
+      "inputsAndPayloadUnchanged": true
+    },
+    {
+      "path": "TestOutput/nmt-buffer-raw-snapshot-candidate-20261011/ArchiveFileStream.json",
+      "sha256": "d8a06c96c48f8d9548020da0461d25f8ceeba8308baf047d2706097f651ce197",
+      "group": "ArchiveFileStream",
+      "total": 13,
+      "failed": 0,
+      "succeeded": 13,
+      "skipped": 0,
+      "secondsIncludingCoordinatorWait": 2.8607722,
+      "inputsAndPayloadUnchanged": true
+    },
+    {
+      "path": "TestOutput/nmt-buffer-raw-snapshot-candidate-20261011/ArchiveFileSystem.json",
+      "sha256": "688f02735167f8ab5883ed36336557bee3ee5951281fa93b5ea25e97f868b4cb",
+      "group": "ArchiveFileSystem",
+      "total": 21,
+      "failed": 0,
+      "succeeded": 21,
+      "skipped": 0,
+      "secondsIncludingCoordinatorWait": 4.5426527,
+      "inputsAndPayloadUnchanged": true
+    },
+    {
+      "path": "TestOutput/nmt-buffer-raw-snapshot-candidate-20261011/ArchiveFileSystemParity.json",
+      "sha256": "f9238ef17efd4566d7058d4bb67abb3042fce3046dd277b9ec96dcd922f1f9ff",
+      "group": "ArchiveFileSystemParity",
+      "total": 3,
+      "failed": 0,
+      "succeeded": 3,
+      "skipped": 0,
+      "secondsIncludingCoordinatorWait": 571.3692375,
+      "inputsAndPayloadUnchanged": true
+    }
+  ],
+  "benchmark": {
+    "fixtureBytes": 8388608,
+    "originalManagedOpeningBytes": 8388696,
+    "snapshotManagedOpeningBytes": 8568,
+    "originalOpeningMilliseconds": 3.51,
+    "snapshotOpeningMilliseconds": 13.914,
+    "workMemory": "64 KiB pooled capture scratch; fixed 64 KiB verification buffer excluded from measurement",
+    "temporaryDiskBytes": 8388608,
+    "measurementExclusions": [
+      "parent carrier allocation",
+      "byte verification",
+      "disposal",
+      "output formatting",
+      "native/process memory and filesystem cache"
+    ],
+    "performanceThresholdAdded": false
+  },
+  "introducedScopedFindings": 0,
+  "initialCorrectionReceipts": [
+    "NmtPortableRuntimeFull.json",
+    "NmtPortableTestsFull.json"
+  ],
+  "limits": [
+    "Parent container and indexes remain buffered; explicit ReadEntry array API unchanged",
+    "New snapshot opening performs copy/hash and temporary disk I/O; storage-fault injection remains open",
+    "Existing corpus list/ReadEntry compatibility checks do not prove real-game raw OpenRead streaming or a whole-application memory bound",
+    "App/tests-only builds use unchanged qualified project references; no clean recursive closure, Linux, publish, GUI or native-render acceptance"
+  ],
+  "remaining": [
+    "Native owner-authorized retry and preview task/cancellation fault latches",
+    "Broader source replacement, disposal, fidelity and memory acceptance",
+    "Full M1-M6/TB1-TB6, quality, licensing, platform and release readiness"
+  ]
+}

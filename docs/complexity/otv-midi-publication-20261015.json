@@ -1,0 +1,377 @@
+{
+  "scope": "Only16changed/new authored converter/test/helper callables; nested callbacks charged to enclosing methods. Source-hashed committed consumer review, not repository-wide coverage.",
+  "callables": [
+    {
+      "path": "src/OregonTrailViewer/Core/Converters/MidiToWavConverter.cs",
+      "callable": "ConvertCore",
+      "sourceSha256": "2861bafda3c7263ea1c514476db7137b214fb65cc7848ab3310235c002825d1e",
+      "declarationLines": [
+        56,
+        58
+      ],
+      "bodyLines": [
+        58,
+        85
+      ],
+      "declarationLfSha256": "ffb1d02aa9b2378d70af2dd6812a08bddb12ad69b31258d3c87d3d5a566363a0",
+      "bodyLfSha256": "ca0c6a4049aa7ec14e06ef4bdd15485787f6473df414a8671e02357f66fe035e",
+      "callableLfSha256": "28928e68f572f0538d78994036faa6f695f1ebfda0c3687e981b57d1d5a16ce4",
+      "inputVariables": "P: input/output path lengths; F: original ceil(duration*44100) bounded by RIFF; caller bank loader and MIDI document.",
+      "time": "O(P) local planning plus existing bank loading, MIDI parsing and synthesis/publication costs.",
+      "auxiliarySpace": "O(P) local path strings plus privately parsed bank/MIDI/synth state and existing fixed PCM scratch.",
+      "externalCostsAndAssumptions": "Bank loader, MeltySynth constructor/parser/rendering, source reads and directory creation retain their existing costs. ReadMidi/WriteWave bodies are unchanged; no total-library complexity or bank-memory bound is invented.",
+      "enclosedCallbacksCharged": 0,
+      "xmlDocumentation": "summary and all declared parameters; returns for value/completion methods"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Converters/MidiToWavConverter.cs",
+      "callable": "PublishWave",
+      "sourceSha256": "2861bafda3c7263ea1c514476db7137b214fb65cc7848ab3310235c002825d1e",
+      "declarationLines": [
+        103,
+        105
+      ],
+      "bodyLines": [
+        105,
+        137
+      ],
+      "declarationLfSha256": "a8ea7bd633fb4a87722b01ad553f7152a374841f78b4ffccc908a15bef4f0f2c",
+      "bodyLfSha256": "449e9f1db8d0ee9320e6c21149bdcb0c02d34f559481ca76ca711748d37ecc43",
+      "callableLfSha256": "0aaadeeab8768299045b27dfff039b980119aceb673bdefcda4c14c66c9e684a",
+      "inputVariables": "P: output path length; F: validated frame extent; E: finite exception graph inspected by existing retirement predicate; optional validation callback.",
+      "time": "O(P+E) local planning/filtering plus C_WriteWave(F) and O(44+4F) output I/O.",
+      "auxiliarySpace": "O(P)+O(1) error/callback/stage records, existing fixed4096-frame PCM scratch; temporary disk44+4F bytes.",
+      "externalCostsAndAssumptions": "Borrowed managed renderer synthesis, filesystem flush/close/move/delete and optional final validation are external. Original marked owners are never disposed here. Existing synchronous compatibility boundary awaits shared context-free stage continuations.",
+      "enclosedCallbacksCharged": 1,
+      "xmlDocumentation": "summary and all declared parameters; returns for value/completion methods"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiPublicationTests.cs",
+      "callable": "MidiPublicationTests",
+      "sourceSha256": "79e2bfa8ca2be7a5ef8ee18c704bee3ad331ea36b06d0ebb55920ba202f9a6c9",
+      "declarationLines": [
+        17,
+        17
+      ],
+      "bodyLines": [
+        17,
+        17
+      ],
+      "declarationLfSha256": "2e9090633d7dc816c2cbba8ba27f162c6d236afc15eea3b339eaf96f4ece942d",
+      "bodyLfSha256": "5f230c2d9204c35cb10f91c8b34be04ba902ba40524c0827faef7ef036642720",
+      "callableLfSha256": "d7b2a6f3f99edc0530c48039612d5ef8c34e2759f9edbcf55421e6152414f429",
+      "inputVariables": "P: temporary-root path length.",
+      "time": "O(P) fixture path and directory admission.",
+      "auxiliarySpace": "O(P) retained private root.",
+      "externalCostsAndAssumptions": "One filesystem directory creation; no media loaded.",
+      "enclosedCallbacksCharged": 0,
+      "xmlDocumentation": "summary and all declared parameters; returns for value/completion methods"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiPublicationTests.cs",
+      "callable": "Dispose",
+      "sourceSha256": "79e2bfa8ca2be7a5ef8ee18c704bee3ad331ea36b06d0ebb55920ba202f9a6c9",
+      "declarationLines": [
+        20,
+        20
+      ],
+      "bodyLines": [
+        20,
+        20
+      ],
+      "declarationLfSha256": "c9d2b736045c343a4b384ce9ec107bd2f60a88d4c294f1df9ac4d6cf39498114",
+      "bodyLfSha256": "b8a4f842f1b34530bdf26dd009c1876a9d2d9896b553244c92ad7638e08f82ef",
+      "callableLfSha256": "c8514a52fbfa7675f58cad6fb33eb8a2f9e877bd971200c70b4b94398d82d42d",
+      "inputVariables": "N: private files/directories, at most the small fixtures; D: depth2.",
+      "time": "O(N) private fixture traversal/deletion.",
+      "auxiliarySpace": "O(D) filesystem traversal scratch.",
+      "externalCostsAndAssumptions": "Filesystem cleanup occurs only after held streams/owners retire.",
+      "enclosedCallbacksCharged": 0,
+      "xmlDocumentation": "summary and all declared parameters; returns for value/completion methods"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiPublicationTests.cs",
+      "callable": "PublicConversionPreservesCompleteOverwriteBytesAndPath",
+      "sourceSha256": "79e2bfa8ca2be7a5ef8ee18c704bee3ad331ea36b06d0ebb55920ba202f9a6c9",
+      "declarationLines": [
+        25,
+        26
+      ],
+      "bodyLines": [
+        26,
+        45
+      ],
+      "declarationLfSha256": "d957c90cbd723700b35ffabfced29e5031ca5b7d12d70b73618508fd568f8a30",
+      "bodyLfSha256": "8c3414b4c8ba94a0675322ee20c6c890266dd055ebf93c087c211d2d1b151811",
+      "callableLfSha256": "d9f16d1c42922b2094bdd020b8e1311693c992693a30d5f3a7cab4e66047e5d0",
+      "inputVariables": "B: two-note fixture WAVE length; small existing SF2/MIDI fixture.",
+      "time": "Two actual conversions plus O(B) exact byte comparison.",
+      "auxiliarySpace": "O(B) captured reference/output arrays plus unchanged synth/bank state.",
+      "externalCostsAndAssumptions": "Actual explicit-SF2 loader, MIDI parser, filesystem and MeltySynth; the equality checks publication compatibility, not a new fidelity oracle.",
+      "enclosedCallbacksCharged": 0,
+      "xmlDocumentation": "summary and all declared parameters; returns for value/completion methods"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiPublicationTests.cs",
+      "callable": "PreparedRendererPublishesLiteralPcmAndShortFinalBlock",
+      "sourceSha256": "79e2bfa8ca2be7a5ef8ee18c704bee3ad331ea36b06d0ebb55920ba202f9a6c9",
+      "declarationLines": [
+        50,
+        51
+      ],
+      "bodyLines": [
+        51,
+        72
+      ],
+      "declarationLfSha256": "aef1a897b0a9903da9daece403986ecf00cd2facd404227696e03dcb76c37155",
+      "bodyLfSha256": "b3ed168e11190e217ef677f564a9f0c2dcfd74d998009102815474bd8122aa36",
+      "callableLfSha256": "ff62dfba35c7b380d913231946070df700f02199b6704a154ef4942f6ac6a25f",
+      "inputVariables": "F=5000; expected sample endpoints and RIFF extent are literal.",
+      "time": "O(F) synthesis and independent per-sample verification.",
+      "auxiliarySpace": "O(F) output-read array plus fixed PCM buffers and two block counters.",
+      "externalCostsAndAssumptions": "One staged write/read/move; renderer contributes deterministic O(F) span fills.",
+      "enclosedCallbacksCharged": 0,
+      "xmlDocumentation": "summary and all declared parameters; returns for value/completion methods"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiPublicationTests.cs",
+      "callable": "RenderCancellationKeepsPriorOutputAndOriginalToken",
+      "sourceSha256": "79e2bfa8ca2be7a5ef8ee18c704bee3ad331ea36b06d0ebb55920ba202f9a6c9",
+      "declarationLines": [
+        77,
+        78
+      ],
+      "bodyLines": [
+        78,
+        99
+      ],
+      "declarationLfSha256": "1f0fd1f0ca00ae623e118bdda26bdf619d79ce926653ec3c6e6b580e40c5cbb2",
+      "bodyLfSha256": "cd1b48a1413e8027ebbbce84d32c4071db6fa7ed6a7e7facae651d5c93c6219c",
+      "callableLfSha256": "9ad938f1ccdc890c51d8583ba769c2b51873d5e2e91b2323f2db98941705c391",
+      "inputVariables": "F=10003 but only first4096-frame block executes; linked token cancellation.",
+      "time": "O(min(F,4096))+C_cancel callbacks and fixed filesystem checks.",
+      "auxiliarySpace": "Fixed4096-frame buffers and one completion Task.",
+      "externalCostsAndAssumptions": "CancelAsync completion awaited; synchronous renderer observation sets cancellation without creating another owner. Existing output/unrelated temporary inspected.",
+      "enclosedCallbacksCharged": 2,
+      "xmlDocumentation": "summary and all declared parameters; returns for value/completion methods"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiPublicationTests.cs",
+      "callable": "OrdinaryProducerFailureRetainsItemPolicy",
+      "sourceSha256": "79e2bfa8ca2be7a5ef8ee18c704bee3ad331ea36b06d0ebb55920ba202f9a6c9",
+      "declarationLines": [
+        135,
+        136
+      ],
+      "bodyLines": [
+        136,
+        156
+      ],
+      "declarationLfSha256": "5deaf0affa5075ed1f9eb1586b517e6ac68b3df323360869f475f472f0d904b5",
+      "bodyLfSha256": "cf166962032c22d90f534e811be1c53098086da242b10307ac3c8aedfb3c82f0",
+      "callableLfSha256": "41d32a6223dd73e03081dcad9c750d5075e3c9fbd41be8a2769ca29c05872e08",
+      "inputVariables": "E=1or3 exception nodes; F=10003 declared but no samples render.",
+      "time": "O(E) error predicate and fixed stage cleanup; first renderer call throws.",
+      "auxiliarySpace": "O(E) original ordinary or two-leaf aggregate plus constant stage records.",
+      "externalCostsAndAssumptions": "Real temporary creation/removal and prior-output read; no bank or whole PCM payload.",
+      "enclosedCallbacksCharged": 1,
+      "xmlDocumentation": "summary and all declared parameters; returns for value/completion methods"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiPublicationTests.cs",
+      "callable": "MarkedFailurePreservesOriginalOwnerAndDoesNotPublish",
+      "sourceSha256": "79e2bfa8ca2be7a5ef8ee18c704bee3ad331ea36b06d0ebb55920ba202f9a6c9",
+      "declarationLines": [
+        161,
+        162
+      ],
+      "bodyLines": [
+        162,
+        181
+      ],
+      "declarationLfSha256": "f4e7ad5bebfbc15e89980d8d5c759ddbddead2307de786754e5598336c66d86d",
+      "bodyLfSha256": "efdd98ec5d0df2a3870b9e430c34a4f4b3bd8a4f35c2a95a9674259ea0df5216",
+      "callableLfSha256": "8701f50b77516f125aa05e7f9fcece6e68e060cb6a0f75b91b70c0fbd50fed94",
+      "inputVariables": "Existing ResourceCaptureTestStream(0); original IOException marker.",
+      "time": "O(1) first-call failure and explicit synthetic owner retirement.",
+      "auxiliarySpace": "O(1) zero-byte sparse source, error and exact owner marker.",
+      "externalCostsAndAssumptions": "Actual stage removes only its closed output; independent source is observed open before explicit caller disposal.",
+      "enclosedCallbacksCharged": 2,
+      "xmlDocumentation": "summary and all declared parameters; returns for value/completion methods"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiPublicationTests.cs",
+      "callable": "FailedTemporaryDeletionRetainsBothCauses",
+      "sourceSha256": "79e2bfa8ca2be7a5ef8ee18c704bee3ad331ea36b06d0ebb55920ba202f9a6c9",
+      "declarationLines": [
+        189,
+        190
+      ],
+      "bodyLines": [
+        190,
+        224
+      ],
+      "declarationLfSha256": "fa9a24bbaab74fe94b53139c707fff4662269647117eeaa6fca32175e2c08b23",
+      "bodyLfSha256": "271091dc37be0001cf7bfbdb67b21b851c8994e14f1ff40dbda7c4c2cbc64839",
+      "callableLfSha256": "bad94dfa2221294ef8f263f36a053a7b2cde04f450483ae8cf43ec81b0f3e505",
+      "inputVariables": "F=5000; ordinary or exact-token cancellation;2Windows cases.",
+      "time": "O(F)+C_cancel callbacks+constant real Windows publication/delete operations.",
+      "auxiliarySpace": "O(F) fixed generated output plus one held file handle and two-leaf error.",
+      "externalCostsAndAssumptions": "Actual closed-temporary FileShare.Read lock denies delete; held handle/cancellation drain in finally. Explicit skip offWindows; no cleanup owner invented for the closed temporary.",
+      "enclosedCallbacksCharged": 4,
+      "xmlDocumentation": "summary and all declared parameters; returns for value/completion methods"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiPublicationTests.cs",
+      "callable": "CreateNode",
+      "sourceSha256": "79e2bfa8ca2be7a5ef8ee18c704bee3ad331ea36b06d0ebb55920ba202f9a6c9",
+      "declarationLines": [
+        228,
+        228
+      ],
+      "bodyLines": [
+        228,
+        228
+      ],
+      "declarationLfSha256": "37bba8e45d2f98b88c79dabf9dba22c2db549b0c3e332c8abf232f543f5e9121",
+      "bodyLfSha256": "2e5ea6934e16e4e329655e46ef9ddd19803c6b2d088518b1c78bb24c98e2f5a1",
+      "callableLfSha256": "5ad25fc0f22cf8ebf0b626c90f41de0cf10ae672e998575a3b7b28e502ce9048",
+      "inputVariables": "P: private root and literal filename lengths.",
+      "time": "O(P) path construction.",
+      "auxiliarySpace": "O(P) one small original ScanNode.",
+      "externalCostsAndAssumptions": "No source opening or bank ownership.",
+      "enclosedCallbacksCharged": 0,
+      "xmlDocumentation": "summary and all declared parameters; returns for value/completion methods"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiPublicationTests.cs",
+      "callable": "OutputPath",
+      "sourceSha256": "79e2bfa8ca2be7a5ef8ee18c704bee3ad331ea36b06d0ebb55920ba202f9a6c9",
+      "declarationLines": [
+        232,
+        232
+      ],
+      "bodyLines": [
+        232,
+        232
+      ],
+      "declarationLfSha256": "64ffcd93b6dbba0dcdd7f668dd9d8bb5d097de1bc5aaddce5b566837f636c598",
+      "bodyLfSha256": "67e41f0578f4d5e9ab87eb67bdaae84747fa07ee3911209a98d8f7cbc0e9ccfe",
+      "callableLfSha256": "86fbcdd4d17a0f6b99ebad98999b91367ec65cbc3823d1b418ad266ffc83067e",
+      "inputVariables": "P: private root plus literal audio/tone.wav.",
+      "time": "O(P) path construction.",
+      "auxiliarySpace": "O(P) planned path string.",
+      "externalCostsAndAssumptions": "No filesystem work.",
+      "enclosedCallbacksCharged": 0,
+      "xmlDocumentation": "summary and all declared parameters; returns for value/completion methods"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiPublicationTestRenderer.cs",
+      "callable": "Render",
+      "sourceSha256": "4bfce3db3e77dd6f03b3fff05fce5850a1bd24c746bdb3e83da62c7442925fb8",
+      "declarationLines": [
+        16,
+        17
+      ],
+      "bodyLines": [
+        17,
+        22
+      ],
+      "declarationLfSha256": "6209a8fdb5b6d09d7a61e34c1c76f4114a1e0a0c0556a25372d08e6d10e61d19",
+      "bodyLfSha256": "dbfca98027428c83bf569e789e50deb276c60d88ed0b0f822f4add3203398172",
+      "callableLfSha256": "00ab9b36e7b8c858375528a8d54b69f44d4016b430cbd6277eff2d6730d59bce",
+      "inputVariables": "L: requested stereo-channel span length <=4096 in production; K: actual block count.",
+      "time": "O(L) span fills plus amortizedO(1) block-list append and observer cost.",
+      "auxiliarySpace": "O(1) per call; retained block list O(K) acrossKcalls.",
+      "externalCostsAndAssumptions": "Optional synchronous test callback may cancel or throw; borrowed spans are never retained or allocated.",
+      "enclosedCallbacksCharged": 0,
+      "xmlDocumentation": "summary and all declared parameters; returns for value/completion methods"
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiPublicationTestRenderer.cs",
+      "callable": "MidiPublicationTestRenderer(primary constructor)",
+      "sourceSha256": "4bfce3db3e77dd6f03b3fff05fce5850a1bd24c746bdb3e83da62c7442925fb8",
+      "declarationLines": [
+        8,
+        8
+      ],
+      "declarationLfSha256": "4263b1ae40c7622655882715bbbef55758b94100a6b92022a29d47f58e9a975f",
+      "authoredInitializerLines": [
+        11,
+        11
+      ],
+      "authoredInitializerLfSha256": "902941f53d20725b931f1b40b30cd7ec31f432672508f40b597643885c0a6308",
+      "body": "Primary constructor compiler-generated from parameter capture and the authored property initializer; no separate authored body.",
+      "inputVariables": "Optional observer delegate, borrowed by the fixture.",
+      "time": "O(1) field/empty-list initialization.",
+      "auxiliarySpace": "O(1) initial list/delegate capture.",
+      "externalCostsAndAssumptions": "No observer invocation or resource acquisition.",
+      "xmlDocumentation": "Type summary and primary parameter documented."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiPublicationTestRenderer.cs",
+      "callable": "Blocks.get",
+      "sourceSha256": "4bfce3db3e77dd6f03b3fff05fce5850a1bd24c746bdb3e83da62c7442925fb8",
+      "declarationLines": [
+        11,
+        11
+      ],
+      "declarationLfSha256": "902941f53d20725b931f1b40b30cd7ec31f432672508f40b597643885c0a6308",
+      "accessorLfSha256": "97c4504b9f7580bbdf7a2a8a3a4a68807c766ddf5b3b47087f77f48ee720be86",
+      "inputVariables": "Existing renderer fixture instance.",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1), no copy; returns the existing block list.",
+      "externalCostsAndAssumptions": "Auto getter; construction allocates the list and Render grows it.",
+      "xmlDocumentation": "Property summary documented."
+    },
+    {
+      "path": "tests/OregonTrailViewer.Tests/Core/MidiPublicationTests.cs",
+      "callable": "LateValidationCancellationKeepsExactSynchronousException",
+      "inputVariables": "F=5000; one caller-token TaskCanceledException raised after generated output closes, with old destination present.",
+      "time": "O(F)+C_cancel callbacks and fixed publication/cleanup filesystem operations.",
+      "auxiliarySpace": "Existing fixed4096-frame PCM buffers, two recorded blocks and one cancellation Task; output temporary44+4F bytes.",
+      "externalCostsAndAssumptions": "Actual Shared validation boundary and context-free canceled Task exercise the synchronous adapter normalization. Existing writer math remains unchanged; old output and temporary cleanup are observed.",
+      "xmlDocumentation": "summary and completion result documented.",
+      "sourceSha256": "79e2bfa8ca2be7a5ef8ee18c704bee3ad331ea36b06d0ebb55920ba202f9a6c9",
+      "declarationLines": [
+        104,
+        105
+      ],
+      "bodyLines": [
+        105,
+        127
+      ],
+      "declarationLfSha256": "d10853fd23830865ce1d18a1bfb4a2bc2a81cbb3e6e8e5a8d6bb10a35fa9f743",
+      "bodyLfSha256": "c24227c0d959adfb8d32feeb4a4601075eee157738fad74ad71a585cc7099e78",
+      "callableLfSha256": "43e7e056b5358642ea196a2ce474bde0c97aaaacffd8bcdcd9f7b9a2670f9589",
+      "enclosedCallbacksCharged": 2
+    }
+  ],
+  "unchangedBodies": {
+    "ReadMidi": "2b9d6f9385a7cd012634ec2e58eb1be9b52793dccb47f03dc7e12827a232cb2d",
+    "WriteWave": "c5f3bc255df0bfe005574d55be60127695ac5f094d40759bb9ce2ef27e74e419"
+  },
+  "totalReviewedDeclarations": 16,
+  "testCases": 9,
+  "successorNote": "Only new own-token TaskCanceledException normalization in PublishWave, one exact-type assertion, and one late-validation cancellation Fact. Marked/combined failure branches and unchanged ReadMidi/WriteWave bodies retained.",
+  "schemaVersion": 1,
+  "date": "2026-10-15",
+  "status": "implementation and focused consumer qualification passed; native acceptance open",
+  "sourceCommit": "402a84b482bf87d55fe5f27039bbde3db3de8cdb",
+  "handoffCommit": "88f6f324953bbfdd37373598c4a56f0a5aba450f",
+  "sharedPin": "43fcf43e16a4e659da802e3398f8077d9366edec",
+  "qualifiedSource": {
+    "src/OregonTrailViewer/Core/Converters/MidiToWavConverter.cs": "2861bafda3c7263ea1c514476db7137b214fb65cc7848ab3310235c002825d1e",
+    "tests/OregonTrailViewer.Tests/Core/MidiPublicationTests.cs": "79e2bfa8ca2be7a5ef8ee18c704bee3ad331ea36b06d0ebb55920ba202f9a6c9",
+    "tests/OregonTrailViewer.Tests/Core/MidiPublicationTestRenderer.cs": "4bfce3db3e77dd6f03b3fff05fce5850a1bd24c746bdb3e83da62c7442925fb8"
+  },
+  "sourceManifest": {
+    "path": "consumer/consumer-source.json",
+    "sha256": "80237ba34cc62928a91df1041be84222cb8bc5639da9c61213ce072baae05702"
+  },
+  "postBuildReview": {
+    "path": "consumer/post-build-review.json",
+    "sha256": "61014294c4b22f61d3c7945d0f926e117b33b64457c0d63eb47ccbb432390480"
+  },
+  "validationRecord": "docs/validation/otv-midi-publication-20261015.json"
+}

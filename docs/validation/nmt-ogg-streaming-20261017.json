@@ -1,0 +1,201 @@
+{
+  "recordedUtc": "2026-10-17T23:44:39.269042+00:00",
+  "sourceCommit": "87dc67ab2ff2e487a18eb555fb70db4fed08e3b4",
+  "buildParent": "d8bbff4d2fb09fcbfc20de45234733b280dccef2",
+  "exactSharedPin": "9dc5490df1f82923ed7563bda6a2322c495c5a4c",
+  "sharedReaderSourceCommit": "6c8b0cd4228b035e1c899fbae8d9458f09f65c38",
+  "scope": "Actual Ogg/Vorbis discovery,conversion and converted audition; no required complete encoded array for readable sources.",
+  "sources": {
+    "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs": "0a76ae10900693e8f9c26a1361ab62759c5d886de62fe01c8c398272f6480fb0",
+    "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "7e1d3a4382dd4ec9420132344429f62c7913209c289993cad0a9d7d3284db0a1",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "b206e7b37db82cbaad8616ebf506ef6f7f68dbcffa0f0a499b925c3cdd8a7bd6",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "cc4f11fcc01397cc45ad0b49f487277cb1a1d120f2b373cca79fb21af1acc8d1",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/OggSourceConversionTests.cs": "8787c1754b25874bafe2cdf77bf9409354ea11d8219aac3e983ac4c32b48c789",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/CompressedAudioCancellationSourceContractTests.cs": "df79c46d69d47b3491ced68eb56823767a29b7c0f37b89ed319c6ff9761df5da"
+  },
+  "committedSourceCorrespondence": {
+    "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs": {
+      "compiledWindowsSourceSha256": "0a76ae10900693e8f9c26a1361ab62759c5d886de62fe01c8c398272f6480fb0",
+      "gitBlobSha256": "f74957b82e006460783dc12d567f55a8b923e65b08a586679f01e9c31c5c72e6",
+      "normalization": "Git LF text equals compiled working source after CRLF-to-LF normalization"
+    },
+    "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": {
+      "compiledWindowsSourceSha256": "7e1d3a4382dd4ec9420132344429f62c7913209c289993cad0a9d7d3284db0a1",
+      "gitBlobSha256": "9555f00db6e1d25b723e6fe4f5ec4a541b1aaa0876678fca8bab693f673164b6",
+      "normalization": "Git LF text equals compiled working source after CRLF-to-LF normalization"
+    },
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": {
+      "compiledWindowsSourceSha256": "b206e7b37db82cbaad8616ebf506ef6f7f68dbcffa0f0a499b925c3cdd8a7bd6",
+      "gitBlobSha256": "bf06e413fe5d7c5020a62a287f0ba639544dfc0d25f828de582bc306e3ac2b2d",
+      "normalization": "Git LF text equals compiled working source after CRLF-to-LF normalization"
+    },
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": {
+      "compiledWindowsSourceSha256": "cc4f11fcc01397cc45ad0b49f487277cb1a1d120f2b373cca79fb21af1acc8d1",
+      "gitBlobSha256": "b1113455f049ebacf9a8a400702d52e5d67716b7f24023bb9eb15ff56bc2596a",
+      "normalization": "Git LF text equals compiled working source after CRLF-to-LF normalization"
+    },
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/OggSourceConversionTests.cs": {
+      "compiledWindowsSourceSha256": "8787c1754b25874bafe2cdf77bf9409354ea11d8219aac3e983ac4c32b48c789",
+      "gitBlobSha256": "8787c1754b25874bafe2cdf77bf9409354ea11d8219aac3e983ac4c32b48c789",
+      "normalization": "Git LF text equals compiled working source after CRLF-to-LF normalization"
+    },
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/CompressedAudioCancellationSourceContractTests.cs": {
+      "compiledWindowsSourceSha256": "df79c46d69d47b3491ced68eb56823767a29b7c0f37b89ed319c6ff9761df5da",
+      "gitBlobSha256": "df79c46d69d47b3491ced68eb56823767a29b7c0f37b89ed319c6ff9761df5da",
+      "normalization": "Git LF text equals compiled working source after CRLF-to-LF normalization"
+    }
+  },
+  "implementation": {
+    "singleSharedPagePacketAndCrcImplementation": true,
+    "sameOriginalCursorDiscovery": true,
+    "discriminatorBytes": 6,
+    "sourceCaptureCapBytes": 67108864,
+    "overflowSentinelBytes": 1,
+    "sharedPageBufferBytes": 65307,
+    "sourceClosedBeforeDecoding": true,
+    "ownership": "Existing AudioSourceInput and MediaProcessInputFile own cursor/preparation/retirement. Original InvalidDataException/IOException identities and cleanup markers remain.",
+    "preserved": [
+      "nativeWindows-first playback",
+      "optional existing FFmpeg conversion policy",
+      "format and Zodiac/VID1 precedence",
+      "prepared-byte priority",
+      "exact relative output planning/publication",
+      "partial successes and original failure/notice behavior",
+      "CLI names/options/defaults/exit codes/serialized fields"
+    ],
+    "byteCompatibility": "Prepared-byte API remains; source-less compatibility callers may still buffer. Original outer64MiB admission remains.",
+    "overflowMapping": "Only clean bounded-capture InvalidDataException is normalized inside the observed callback; source observer restores original failures and marked cleanup errors escape."
+  },
+  "qualification": {
+    "lockedRestore": true,
+    "normalReferences": true,
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "admissionOverride": false,
+    "finalPortableTests": {
+      "warnings": 625,
+      "errors": 0
+    },
+    "windows": {
+      "warnings": 503,
+      "errors": 0
+    },
+    "newChangedFileFindings": 0,
+    "affectedUniqueCases": 220,
+    "newCases": 30,
+    "realCodecCases": 3,
+    "passed": 220,
+    "failedSkippedPending": 0,
+    "retention": "185unchanged first-run passes +34fresh passes for changedOggclass/contracts/realcodecs +1final repaired previewcontract; union of actual names verified.",
+    "actualCorpora": [
+      "Identified N-Gage vandals.dat545583bytes through new source route and existing byte route; exact encoded SHA and existing PCM golden match.",
+      "Identified J2ME boost_0795.amr783bytes through existing byte route; encoded SHA and PCM golden match."
+    ],
+    "sourceBindingCount": 19,
+    "actualTestAndWindowsSharedDeploymentMatched": true,
+    "compiledBeforeOrdinarySourceCommit": true,
+    "scopeLimits": "Real PCM goldens establish retained FFmpeg output compatibility, not listening, nativeWindows codec playback or original-engine fidelity."
+  },
+  "repairsAndRetainedFailures": {
+    "initialBuild": "1467warnings/1CS0029error: new fixture incorrectly treated InvalidDataException as IOException. Variable and exact runtime-type assertion corrected; exact original identity still mandatory.",
+    "firstExecution": "219reported,214passed/3failed/2explicitnotrun. All29newordinarycases passed. Three old source-contract tests had stale predicates already absent in exactd8bbff4d blobs.",
+    "secondExecution": "35selected,34passed/1stale legacy preview expectation. All3realcodec checks passed, no skips.",
+    "lastExecution": "One final common-registry bank-preview contract passes; no production changes for test repairs.",
+    "legacyRepair": "All8source-contract Fact identities retained. GUI request/payload/sample-index/token and PMF packet/frame/copy/prepared-owner/primary-error obligations remain; obsolete direct-codec and whole-buffer strings replaced with current operation seams.",
+    "documentationException": "Local C#callbacks use useful structured ordinary comments because attachedXML produces CS1587. New methods/private helpers have XML documentation.",
+    "capFixture": "NMT sparse64MiB+1 test covers combined oversized/malformed refusal, not standalone limit discrimination; Shared tests independently discriminate configurable caps."
+  },
+  "preservation": {
+    "original312StatusRecords": true,
+    "inheritedIndexAnd26Hashes": true,
+    "sharedInheritedFourHashesAndIndex": true,
+    "otherConsumerPinsUntouched": true,
+    "bethesdaLiveSourcePinAndPeerBytesUntouched": true
+  },
+  "complexity": {
+    "path": "docs/complexity/nmt-ogg-streaming-20261017.json",
+    "rows": 64,
+    "sha256": "f22cd1da4f2bb10fea1cb6596712f4d071a7a1b8e718a84d95d31d24ecbb6aa3",
+    "completeRepositoryCensus": false
+  },
+  "privateEvidence": "TestOutput/nmt-ogg-streaming-20261017",
+  "storage": {
+    "files": 15,
+    "uncompressedBytes": 3270730,
+    "archiveBytes": 144620,
+    "archiveSha256": "99f90a73119af134bc4e30b6139d706a97778133149c03004f2d88b977f0a6f9",
+    "fullReadback": true,
+    "entries": {
+      "focused-r1.log": {
+        "bytes": 1734,
+        "sha256": "de9458e810ce1073ff78e77565dc89c41ec572f9ca0e191523f4178d98d4da74"
+      },
+      "focused-r2.log": {
+        "bytes": 1691,
+        "sha256": "67f29e07f95afd361af529a34b4595c1137a49dec6a06b110333195a59970725"
+      },
+      "focused-r3.log": {
+        "bytes": 376,
+        "sha256": "dc37df77b962e59d50d27c19b616fbfd15675fae9c527c61045d443afcb6694a"
+      },
+      "ogg-tests-r1.json": {
+        "bytes": 214714,
+        "sha256": "9a62465badd3cdfe7b39e8390688d218975f95398ce509d6791bb323cb0338db"
+      },
+      "ogg-tests-r1.log": {
+        "bytes": 4859,
+        "sha256": "cdf8b06d5bfe33d367d147349f43791dc0f9d9c171c95a2ea93b2c666b6cd914"
+      },
+      "ogg-tests-r2.json": {
+        "bytes": 36509,
+        "sha256": "2df2f8f00dc16c064e73975dc93c0472a53edddb0141df35d6061754a7034477"
+      },
+      "ogg-tests-r2.log": {
+        "bytes": 1536,
+        "sha256": "9ce4167774e59f3a016441c4c13582d6763dd6c51be379fda3146021e38cebcf"
+      },
+      "ogg-tests-r3.json": {
+        "bytes": 2496,
+        "sha256": "ce4707cf040034941487855e70d44ed106f1d413b158d388e139965c2e6fbfaf"
+      },
+      "ogg-tests-r3.log": {
+        "bytes": 376,
+        "sha256": "dc37df77b962e59d50d27c19b616fbfd15675fae9c527c61045d443afcb6694a"
+      },
+      "portable-tests-r1.log": {
+        "bytes": 1117471,
+        "sha256": "dc99e7371b4de8be0ba417ff406532c61e43cf2074bc56317e096cacc1f7273b"
+      },
+      "portable-tests-r2.log": {
+        "bytes": 505764,
+        "sha256": "df183cdf4afcb7ad0dede97c5c96dfaa5a470316627d29aafe6d6c57dfd40038"
+      },
+      "portable-tests-r3.log": {
+        "bytes": 505765,
+        "sha256": "202fc3a1adadc64ed593dfb6dc3b420beb6f01ab6af9138bc10e6a2a6fb3b23a"
+      },
+      "portable-tests-r4.log": {
+        "bytes": 505765,
+        "sha256": "3757489f0fdbfc868d5059b52522206034858db963d2e3411d1d6e1b9ce28a10"
+      },
+      "source-binding-r4.log": {
+        "bytes": 59,
+        "sha256": "82ced8a96bccfd2505a72e88bc7c254f30fd7e988ed8daae3527878da5015c4a"
+      },
+      "windows-r1.log": {
+        "bytes": 371615,
+        "sha256": "20c48368f2487ee14b357b1605dadf5b8aba4a4ff6eba6c0feb1adcca1ec5ab8"
+      }
+    },
+    "method": "Terminal evidence only; exact path/hash-checked individual unlinks after complete lossless readback. Current build producers retained; no payload copies/backups."
+  },
+  "open": [
+    "NativeGUI/listening and Windows codec fallback interaction.",
+    "Other codec revisions/corpora and remaining buffered compatibility paths.",
+    "Clean recursive/post-commit builds,publishes,Linux/macOS runs and full release readiness.",
+    "Existing broad dependency/analyzer/licensing/quality debt; no warning waiver or ImageSharp upgrade.",
+    "FullM1-M6/TB1-TB6 program remains active."
+  ]
+}

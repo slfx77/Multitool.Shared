@@ -1,0 +1,102 @@
+{
+  "component": "DDX/NIF shared scan ownership",
+  "state": "implementation ready; peer interaction and commit pending",
+  "baseCommit": "8f30d02368b0a331d1d3dec855769ce95fa3f0dc",
+  "sharedPin": "799ea467feac3a7873ff4a1b8713906bc68d3f9f",
+  "paths": [
+    {
+      "path": "src/BethesdaMultitool/App/Tabs/FileConverterTabBase.cs",
+      "sha256": "b7ddc8f3bd66653c67c580f81ef9ec1ce47865433cb761401afc22a24c3dee35"
+    },
+    {
+      "path": "src/BethesdaMultitool/App/Tabs/NifConverterTab.xaml.cs",
+      "sha256": "095250cbf2e2237180582b1fb202c4876a8cb3a2c73ccedf9cdc0b244aaf45ca"
+    },
+    {
+      "path": "src/BethesdaMultitool/App/Tabs/DdxConverterTab.xaml.cs",
+      "sha256": "07491f8831951204affe080cfa142d30099288f53b3bdfdbd3bfbf9659dfda4f"
+    }
+  ],
+  "build": {
+    "exitCode": 0,
+    "warnings": 887,
+    "errors": 0,
+    "elapsed": "00:07:39.04",
+    "framework": "net10.0-windows10.0.19041.0",
+    "configuration": "Release",
+    "analyzerProfile": "Development",
+    "isolated": true,
+    "scope": "affected Windows project and declared references; portable target excludes App",
+    "payloadSha256": "b345ca664dbd2f97589a7057e28e54927e9a2b4fc8b736176ae29792a35a330b",
+    "payloadBytes": 32304128
+  },
+  "diagnostics": {
+    "introducedChangedStatementFindings": 0,
+    "unchangedStatementFindings": [
+      {
+        "path": "src/BethesdaMultitool/App/Tabs/NifConverterTab.xaml.cs",
+        "line": 97,
+        "code": "S8949",
+        "originalLine": 97,
+        "unchangedStatement": true
+      },
+      {
+        "path": "src/BethesdaMultitool/App/Tabs/NifConverterTab.xaml.cs",
+        "line": 1271,
+        "code": "S8949",
+        "originalLine": 1240,
+        "unchangedStatement": true
+      },
+      {
+        "path": "src/BethesdaMultitool/App/Tabs/NifConverterTab.xaml.cs",
+        "line": 1277,
+        "code": "S8949",
+        "originalLine": 1246,
+        "unchangedStatement": true
+      },
+      {
+        "path": "src/BethesdaMultitool/App/Tabs/NifConverterTab.xaml.cs",
+        "line": 1317,
+        "code": "S8949",
+        "originalLine": 1286,
+        "unchangedStatement": true
+      },
+      {
+        "path": "src/BethesdaMultitool/App/Tabs/NifConverterTab.xaml.cs",
+        "line": 1372,
+        "code": "S8949",
+        "originalLine": 1341,
+        "unchangedStatement": true
+      },
+      {
+        "path": "src/BethesdaMultitool/App/Tabs/NifConverterTab.xaml.cs",
+        "line": 1373,
+        "code": "S8949",
+        "originalLine": 1342,
+        "unchangedStatement": true
+      },
+      {
+        "path": "src/BethesdaMultitool/App/Tabs/DdxConverterTab.xaml.cs",
+        "line": 68,
+        "code": "S8949",
+        "originalLine": 62,
+        "unchangedStatement": true
+      }
+    ],
+    "analyzerCrashes": false
+  },
+  "behavior": [
+    "Shared LatestOnlyJob controls replacement, one active preparation and conditional publication",
+    "cleared input invalidates old scan",
+    "queued progress rejects obsolete and completed preparation",
+    "recoverable current I/O/access errors log and show original message; no result installation",
+    "conversion tokens and NIF viewport generations stay independent"
+  ],
+  "limits": [
+    "No root native GUI checks",
+    "Synchronous Dispose starts shared scan drainage; full conversion/viewer/window retirement remains open",
+    "Directory scans retain complete path and entry collections; no bounded-byte claim",
+    "Existing status helper/window singleton removal remains separate",
+    "Full quality/platform/release acceptance remains open"
+  ]
+}

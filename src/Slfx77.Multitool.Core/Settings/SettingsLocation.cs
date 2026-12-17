@@ -11,8 +11,10 @@ public static class SettingsLocation
         ArgumentException.ThrowIfNullOrWhiteSpace(applicationId);
         if (applicationId is "." or ".." || applicationId.IndexOfAny(['/', '\\', ':', '\0']) >= 0 ||
             applicationId.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        {
             throw new ArgumentException("The application identifier must be one directory name.",
                 nameof(applicationId));
+        }
 
         string root;
         if (OperatingSystem.IsWindows())
@@ -33,7 +35,9 @@ public static class SettingsLocation
         }
 
         if (string.IsNullOrEmpty(root))
+        {
             throw new InvalidOperationException("A user configuration directory is unavailable.");
+        }
 
         return Path.Combine(root, applicationId, "preferences.json");
     }

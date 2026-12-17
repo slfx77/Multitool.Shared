@@ -1,0 +1,216 @@
+{
+  "schema": "reporter-one-window-winner-operands-qualification-v1",
+  "recordedUtc": "2026-10-23T18:38:17.798952+00:00",
+  "status": "COMPLETED_DIAGNOSTIC_ONLY_HYPOTHESIS_REFUTED",
+  "scope": "One existing reduced-window diagnostic and offline reproduction of its retained finite operand values. No production math change or bound improvement.",
+  "actual": {
+    "queryCompleted": true,
+    "operandCaptureSucceeded": true,
+    "admissionVerdict": "declined",
+    "runtimeAccepted": false,
+    "fidelityAccepted": false,
+    "newTestsExecuted": 0,
+    "hostBuildsExecuted": 1,
+    "passiveBindingPhasesExecuted": 1,
+    "reducedQueriesExecuted": 1,
+    "selectedPdbSourceOccurrences": 36,
+    "pePdbPairs": 5,
+    "readerConstructorParameters": 12,
+    "bindingBeforeOriginalAccess": true,
+    "pointDiagnosticExecuted": false,
+    "windowBits": [
+      "00000000",
+      "345A740F"
+    ],
+    "positionTolerance": 0.0005,
+    "historicalDeclinedPositionBound": 0.000576944457654254,
+    "currentDeclinedPositionBound": 0.0005241229090158421,
+    "boundImproved": false,
+    "remainingDecline": "0.0005241229090158421 exceeds unchanged0.0005; this diagnostic did not authorize any wider window or altered budget.",
+    "phases": [
+      {
+        "name": "host-build",
+        "exitCode": 0,
+        "elapsedSeconds": 4.485869699972682,
+        "terminal": true,
+        "outputClosed": true,
+        "timedOut": false
+      },
+      {
+        "name": "passive-binding",
+        "exitCode": 0,
+        "elapsedSeconds": 1.5381884999806061,
+        "terminal": true,
+        "outputClosed": true,
+        "timedOut": false
+      },
+      {
+        "name": "existing-query",
+        "exitCode": 0,
+        "elapsedSeconds": 4.662479499937035,
+        "terminal": true,
+        "outputClosed": true,
+        "timedOut": false
+      }
+    ],
+    "wholeControllerElapsedSeconds": 17.85493780008983,
+    "previousCompletedPositionBound": 0.0005241229090158421
+  },
+  "reproduction": {
+    "analysis": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-winner-operands-20261023\\operand-analysis-r1.json",
+      "bytes": 22449,
+      "sha256": "224d6bc47d2a22bd3cc4b208c822dc4053bcc7baa2aab508b0b3db07d523eecc"
+    },
+    "helper": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-winner-operands-20261023\\analyze-captured-operands.py",
+      "bytes": 11199,
+      "sha256": "3d903094c0c27da5d20333b2be47dcdffb2df620ed5adae45b622b4a97733bde"
+    },
+    "allThreeAxesSignedCutAndPrefixPlusCut": "Exact binary64 endpoint bits reproduced; same outward operations, row0..3, first included term, exact-zero skip. No numeric tolerance.",
+    "hypothesis": "Y/depth2 translation/component-cap dominance REFUTED",
+    "conditions": {
+      "homogeneousPointExactlyOne": true,
+      "positiveSymmetricComponentCapActiveAtBothEnds": false,
+      "translationRadiusStrictlyExceedsPrefixAndOtherRows": false,
+      "capturedCombinedContainsZero": true
+    },
+    "prefixRadiusDisplayOnly": 6.171512920901427e-05,
+    "translationRadiusDisplayOnly": 4.9591064531284714e-05,
+    "prefixPlusOtherRowRadiiDisplayOnly": 7.944130824783026e-05,
+    "translationDifference": {
+      "endpoints": [
+        -4.5776367272765135e-05,
+        5.340576178980428e-05
+      ],
+      "binary64Bits": [
+        "bf08000000c00001",
+        "3f0c000000a00001"
+      ]
+    },
+    "exactRationalComparison": "Full rational numerator/denominator and endpoint bits are retained in the analysis JSON; displays do not establish certified admission."
+  },
+  "sourceCitations": [
+    {
+      "file": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Models\\Export\\SceneClockInterval.cs",
+        "bytes": 5602,
+        "sha256": "baf132868d28f7456cb3f45118e7eebbefdd167049f29bdd66014f21d655c030"
+      },
+      "lines": [
+        64,
+        70,
+        76
+      ],
+      "role": "Binary64 interval outward sum/difference/product."
+    },
+    {
+      "file": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Models\\Export\\SceneHierarchyPointComparison.cs",
+        "bytes": 93818,
+        "sha256": "11e8b2333465e058cf4c348aaed5fcea0b0b0c934d4d540cf95c7b66049aac94"
+      },
+      "lines": [
+        572,
+        713,
+        1101,
+        1212,
+        1238
+      ],
+      "role": "Existing prefix accumulation/centering, candidate combination, SignedCut order/zero-skip and image/component-cap intersection."
+    }
+  ],
+  "ownership": {
+    "activation": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-winner-operands-20261023\\activation-r1\\result.json",
+      "bytes": 202,
+      "sha256": "76b779470869e93676204e1500119926052f257a84766250277e9102c3ab7189"
+    },
+    "supervisor": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-winner-operands-20261023\\supervisor-r1\\result.json",
+      "bytes": 595,
+      "sha256": "35cc4c3068af4d0adb8d24ed3469726672c062a59ba8e60513d8b54f7ddc240b"
+    },
+    "finishedUtc": "2026-10-23T18:34:01.9048150+00:00",
+    "terminalAndLogsDrained": true,
+    "sameThreadLeaseReturned": true,
+    "matchingHoldRemoved": true,
+    "timeoutsOrForcedTermination": false,
+    "cleanupFailures": []
+  },
+  "evidence": {
+    "candidate.patch": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-winner-operands-20261023\\candidate.patch",
+      "bytes": 5412,
+      "sha256": "24376658ab35b70b2cd832eed56fd0ff20af459eb33c16ba64cae56d503f03a1"
+    },
+    "application-r1.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-winner-operands-20261023\\application-r1.json",
+      "bytes": 3027,
+      "sha256": "b393c408c05cc748b42b430ddcdc2f59c02dbc5ff0d217657ab79ccd87abd929"
+    },
+    "analyze-captured-operands.py": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-winner-operands-20261023\\analyze-captured-operands.py",
+      "bytes": 11199,
+      "sha256": "3d903094c0c27da5d20333b2be47dcdffb2df620ed5adae45b622b4a97733bde"
+    },
+    "operand-analysis-helper-proposal-r1.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-winner-operands-20261023\\operand-analysis-helper-proposal-r1.json",
+      "bytes": 3974,
+      "sha256": "71a22e0b8807d6f80b7550ceb68de15f46c74815a3aece06ee485e1f97b51bf9"
+    },
+    "operand-analysis-r1.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-winner-operands-20261023\\operand-analysis-r1.json",
+      "bytes": 22449,
+      "sha256": "224d6bc47d2a22bd3cc4b208c822dc4053bcc7baa2aab508b0b3db07d523eecc"
+    },
+    "translation-dominance-hypothesis-20261023.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-winner-operands-20261023\\translation-dominance-hypothesis-20261023.json",
+      "bytes": 4820,
+      "sha256": "af07e892b73f14d6e3fe8c4a87846a1d4a2260288ce1b74d3d48a15ba2ba6a01"
+    },
+    "bounded-window-r1/qualification.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-winner-operands-20261023\\bounded-window-r1\\qualification.json",
+      "bytes": 4182,
+      "sha256": "4f83760ce42b698684efae91c907f7db5095f899063ae1d086d24adcb3e995d7"
+    },
+    "bounded-window-r1/run/probe.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-winner-operands-20261023\\bounded-window-r1\\run\\probe.json",
+      "bytes": 25604,
+      "sha256": "e9d0e110bd684043a7ee60348c8e32e46bf7078d233e031316b75d46794c6b77"
+    },
+    "bounded-window-r1/payload-binding.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-winner-operands-20261023\\bounded-window-r1\\payload-binding.json",
+      "bytes": 15196,
+      "sha256": "fddd6892d5e23e8d5762f45f2c75ecde8419950bdaefdec42193247a8c928125"
+    },
+    "bounded-window-r1/qualified-runtime.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-winner-operands-20261023\\bounded-window-r1\\qualified-runtime.json",
+      "bytes": 11758,
+      "sha256": "574fbfd81bab0d4595efae364ff5861b073cc1680906fbd2b8cb094c7b5f9b91"
+    },
+    "activation-r1/plan.execution.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-winner-operands-20261023\\activation-r1\\plan.execution.json",
+      "bytes": 38362,
+      "sha256": "36c8decea4ccc5cfdef0c5348c412ff7e9d6b10f7012a9acecd7242490af2d8f"
+    },
+    "activation-r1/result.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-winner-operands-20261023\\activation-r1\\result.json",
+      "bytes": 202,
+      "sha256": "76b779470869e93676204e1500119926052f257a84766250277e9102c3ab7189"
+    },
+    "supervisor-r1/result.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\reporter-winner-operands-20261023\\supervisor-r1\\result.json",
+      "bytes": 595,
+      "sha256": "35cc4c3068af4d0adb8d24ed3469726672c062a59ba8e60513d8b54f7ddc240b"
+    }
+  },
+  "testValue": "The diagnostic exposes which independent boxes actually contribute and falsifies a proposed explanation. Existing producer/test qualification was retained, not rerun; no inherited test counts are claimed as new. Exact offline reproduction validates the arithmetic reading of this receipt, not a new production certificate.",
+  "limits": [
+    "Independent endpoint boxes do not identify shared source-variable/owner dependencies, prove duplicated error charges or permit algebraic cancellation of bounds.",
+    "Signed-prefix regrouping remains an unimplemented, untested source proposal with unknown benefit; existing one-edge centering is already present.",
+    "No full conversion/clip/render/pixel/audio/whole-consumer/release acceptance; no tolerance/work-limit, time-window, refinement or product source change.",
+    "Raw diagnostic/runtimeAccepted=false and declined verdict remain unchanged. Helper/postprocessing did not import/load product assemblies or run another query."
+  ],
+  "rootDisposition": "Accept diagnostic completion and exact offline reproduction only. Translation dominance is refuted; unchanged production bound remains declined. No next query authorized."
+}

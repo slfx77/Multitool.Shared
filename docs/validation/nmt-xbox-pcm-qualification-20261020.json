@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-20T13:38:55.567668+00:00",
+  "scope": "NMT prepared-byte Xbox bounded PCM conversion; focused portable component qualification only",
+  "executedSourceCommit": "794157b6cb685a4b4288dad8cbd114a5c9d49dc3",
+  "implementationCommit": "0e783c27ccd0b66fbd1a85d7c8caa43165f9fcba",
+  "sharedPin": "15d3458e67a4feb407f10175684ff40049069606",
+  "freezeSha256": "1ab66255e472fa7a51888e44629a8a2823cfbef32e20e78cdd882d68e434f659",
+  "runtimeBuild": {
+    "framework": "net10.0",
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "buildProjectReferences": false,
+    "warnings": 315,
+    "errors": 0,
+    "sdkElapsedSeconds": 153.98,
+    "changedSourceWarningCount": 0,
+    "accepted": true
+  },
+  "testBuild": {
+    "framework": "net10.0",
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "buildProjectReferences": false,
+    "warnings": 632,
+    "errors": 0,
+    "sdkElapsedSeconds": 111.95,
+    "changedSourceWarningCount": 0,
+    "accepted": true
+  },
+  "execution": {
+    "cases": 65,
+    "methods": 34,
+    "failed": 0,
+    "skipped": 0,
+    "reportedDurationSeconds": 2.396,
+    "processAbsent": true,
+    "leaseReleased": true,
+    "functionalAccepted": true
+  },
+  "binding": {
+    "selectedAuthoredDocuments": 7,
+    "sourceOccurrences": 9,
+    "newPePdbPairs": 3,
+    "retainedSharedPePdbIdentityPairs": 8,
+    "producerDeploymentMatched": true,
+    "executionPayloadMatched": true,
+    "sourceBoundCases": 65,
+    "sourceBoundMethods": 34,
+    "sourceIdentityAccepted": true,
+    "sourceQualityAccepted": true,
+    "overallQualificationAccepted": true
+  },
+  "authoredScope": {
+    "newPreparedByteCases": 19,
+    "newPreparedByteMethods": 6,
+    "cohortTotalCases": 65,
+    "cohortTotalMethods": 34,
+    "corpusCasesExcluded": 9,
+    "optionalMetadataCasesNotRepeated": 15
+  },
+  "sourceHashes": {
+    "src/NeversoftMultitool/Core/Formats/Audio/XboxPcmDecoder.cs": "4fe8e8951b7810682426a216067c4178f8eb898384de91f7aff1279cb79f0501",
+    "src/NeversoftMultitool/Core/Formats/Audio/XboxImaAdpcm.cs": "b350d5138824a0b0547e372a360ee0c4a2aa0dbcf6a9527e80a68489b1193c6a",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XboxPcmBytePcmTests.cs": "0274f4caaa945932102eedb241bccd6f26093e96b30d31f10862e4d61bffc448",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XboxImaAdpcmValidationTests.cs": "b395e25764d55855737a333c47d05216fff4a994b63791b69a6bfa781571daad",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XboxPcmDecoderTests.cs": "396fe53190bc1618983a277a15031a1c89878edd5f9ae9f47fec4f8061b057d8",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XboxPcmDecoderOutputStemTests.cs": "1c2542291a9672a9c9c1b1b9741973593e0810070a88de84bd9e21834e74a7b0",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XboxPcmSourceConversionTests.cs": "b5042240cbc02dd1572397247a3a69032fd7d18bf12063364913c929f87b5312"
+  },
+  "unmodifiedEvidenceState": {
+    "caseResultAccepted": false,
+    "caseResultSourceIdentityAccepted": false,
+    "caseResultOverallQualificationAccepted": false,
+    "meaning": "The immutable execution receipt intentionally remains functional-only; the later accepted source-correspondence receipt completes component qualification."
+  },
+  "coordination": {
+    "peerInitialRelease": "2026-10-20T08:29:00-05:00",
+    "terminalExtensionThroughUtc": "2026-10-20T13:37:00Z",
+    "bindingCompletedUtc": "2026-10-20T13:36:48.793871+00:00",
+    "returnedMailboxUtc": "2026-10-20T13:37:09.656741+00:00",
+    "lateReturnPostSeconds": 10,
+    "meaning": "Binding finished before the extended deadline; the RETURNED post followed roughly ten seconds late after the terminal inventory. No extra workload was added."
+  },
+  "limits": [
+    "Existing repository-wide diagnostics remain; these builds do not establish zero-warning or release readiness.",
+    "Maximum149504-byte live decoder working buffers are a source bound excluding caller encoded input, runtime overhead and unreclaimed older arrays; cumulative allocation remains O(decoded samples). No measured process-memory claim.",
+    "Public Decode and supplied encoded arrays remain. The deliberate enormous-array admission repair is separate from refactoring, as documented in the implementation note.",
+    "Original R9 caacf744 Windows application proof remains historical and unchanged; no Windows app/probe/dependency build was run for Xbox.",
+    "No new native, real-game listening/playback, Linux/macOS, corpus or release acceptance. Bitmap13 remains deferred/unexecuted.",
+    "No unchanged SND60, Core33, VAB154, Video26 or Audio9 repeat."
+  ],
+  "references": {
+    "qualification-freeze.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xbox-prepared-bounded-pcm-20261020\\qualification-r1\\qualification-freeze.json",
+      "sha256": "1ab66255e472fa7a51888e44629a8a2823cfbef32e20e78cdd882d68e434f659"
+    },
+    "portable-runtime-build.log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xbox-prepared-bounded-pcm-20261020\\qualification-r1\\portable-runtime-build.log",
+      "sha256": "084af6b046b39eeffd69682626be44a4fbfc0e949a357bf3f3e1b809f504c63e"
+    },
+    "portable-runtime-build.log.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xbox-prepared-bounded-pcm-20261020\\qualification-r1\\portable-runtime-build.log.json",
+      "sha256": "24819077877f998edf4a60ad91d5974c59d76d1888d04fc3100ab1506360a695"
+    },
+    "portable-test-build.log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xbox-prepared-bounded-pcm-20261020\\qualification-r1\\portable-test-build.log",
+      "sha256": "8826e3747fbca5a877b69ecd520960ae18bcb4d256d794d89dae812bac476792"
+    },
+    "portable-test-build.log.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xbox-prepared-bounded-pcm-20261020\\qualification-r1\\portable-test-build.log.json",
+      "sha256": "efca845739d547c8789fa63368b47bc59ce143f51f2d41fefdc7ff061799006f"
+    },
+    "cases.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xbox-prepared-bounded-pcm-20261020\\qualification-r1\\cases.json",
+      "sha256": "b8cf3881be8ae70c033915e09649fdbaede6407090fe9b711f78de12666f890d"
+    },
+    "case-result.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xbox-prepared-bounded-pcm-20261020\\qualification-r1\\case-result.json",
+      "sha256": "047538dbb774642134a7686f7abb1a8e5bb899789406390c3fb17f43146f65b0"
+    },
+    "source-correspondence.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xbox-prepared-bounded-pcm-20261020\\qualification-r1\\source-correspondence.json",
+      "sha256": "b4956591282d46a9ba108ac84e858f47cff015c102c973aae7bcb8a1eda67640"
+    },
+    "terminal-extension.json": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xbox-prepared-bounded-pcm-20261020\\qualification-r1\\terminal-extension.json",
+      "sha256": "5635c011c04a1588b038d1c473e6fc2288cb79019c74bb908330459f4036308e"
+    }
+  }
+}

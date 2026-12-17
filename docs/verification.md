@@ -10,7 +10,37 @@ The [current source foundation](shared-foundation.md) replaces mandatory package
 adoption with Git submodules and direct project references. Its extracted controls
 and current source changes require their own acceptance; the results below do not
 validate them. In particular, historical all-method reviews and analyzer reports
-must be regenerated after extraction.
+do not establish review or analyzer coverage for later changes.
+
+## Current source-change workflow
+
+Review the affected code, finish the feature, then run the relevant build and
+behavioral checks. Routine first-party C# edits do not require source-file hashes,
+refreshed callable-hash ledgers, a source/PDB receipt, or a new acceptance bundle.
+Use the actual build and test outcome and ordinary Git history to describe the
+change. Historical source-hash receipts below remain records of their original
+runs; they are not instructions to recreate those receipts for each edit.
+
+DevTools' optional exact-body ledger mode still detects when a retained review no
+longer describes its captured declaration. Use that check when maintaining or
+claiming that particular inventory, not as an extra build gate. Ordinary M6 review
+uses current symbols and Git changes to examine behavior and dependency costs;
+a matching fingerprint alone never establishes that review. The optional CPD
+helper records the paths and sizes of its copied inputs without hashing authored
+C# bodies. Its PMD release integrity check remains in place.
+
+Hashes still serve concrete contracts: third-party releases and imported source
+pins, package and source-archive transport, conflict-checked integration, and
+tests whose requirement is exact asset or output bytes. Keep those checks. The
+optional source/PDB verifier is available to diagnose a suspected stale binary;
+it is not a routine prerequisite for running a freshly completed build.
+
+For an incremental WSL build, reuse the Linux checkout and its restored packages.
+Sync the working files used by the target project, its project references, imports
+and declared assets. Include new source files and deletions in each repo and
+submodule. A root-level sync of BMT also picks up ignored Ghidra databases and
+game samples. On the November 19 portable build, the changes to the actual inputs
+totaled 6.97 MiB. Build that project with one MSBuild node when host RAM is limited.
 
 ## Repository relocation and substrate repair (2026-09-12)
 
@@ -45,6 +75,17 @@ initialised inside them.
 The corpora under each application's `Sample/` directory total roughly 433 GB and were
 excluded from the off-volume copy by decision; they are unversioned and machine-local.
 
+### Handoff durability refresh (2026-09-12)
+
+The later AWT `24f5348` and OTV `c0a10ee` pin commits are now included in fresh
+`--all` bundles at `D:\MultitoolBackup\20260912\codex-handoff-145102`. Independent
+bare restores passed `git fsck --full` and reproduced both exact commits and
+their shared pins. Original HEADs, branches, index bytes, porcelain status and
+refs were unchanged. All five build wrappers were separately copied and hashed.
+This refresh does not replace the earlier dirty-source snapshots or copy corpora.
+See [the reconciliation](handoff-reconciliation-2026-09-12.md) and receipt
+`TestOutput/handoff-reconciliation-20260912/durability-v1.json`.
+
 ### R1-a is now demonstrated for one consumer (updated 2026-09-12)
 
 > **Superseded in part.** The structural blocker described below was real and is now cleared for
@@ -61,9 +102,11 @@ excluded from the off-volume copy by decision; they are unversioned and machine-
 > exactly the R1-a / R1-b boundary, and it quantifies what R3 must change: make that same clone
 > succeed anonymously.
 >
-> Receipt: `TestOutput/pending-r1/r1a-owner-reproducible-v1.json`. The other three consumers still
-> carry their gitlinks in the index only, so R1-a is not yet demonstrable for them. A locked restore
-> from an empty NuGet cache and a payload-matches-source publish check remain R1's other evidence.
+> Receipt: `TestOutput/pending-r1/r1a-owner-reproducible-v1.json`. AWT and OTV subsequently
+> committed pin checkpoints (`24f5348`, `c0a10ee`); NMT's gitlink remains in the index only.
+> AWT/OTV now have the submodule in committed source, but their tested dirty working trees
+> are not fully represented by those pin commits. Current clean-checkout builds, a locked
+> restore from an empty NuGet cache and source-bound publish checks remain required.
 
 ### The original finding, retained: why R1-a was structurally impossible
 

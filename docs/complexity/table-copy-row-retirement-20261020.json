@@ -1,0 +1,203 @@
+{
+  "schema": "callable-review-v1",
+  "repository": "Multitool.Shared",
+  "createdUtc": "2026-10-20T15:13:38.745439+00:00",
+  "sourceCheckpoint": "32faf13e949b9fea04721b83cc618e49170f20c9",
+  "scope": "Only the table Copy template-root lifetime correction and existing disposal-assertion failure detail. Mode restoration and all preexisting assertions are retained.",
+  "status": "SOURCE-ONLY / UNBUILT / UNEXECUTED. No SDK, native run, consumer adoption, GUI acceptance or historical-cause claim.",
+  "callableCount": 3,
+  "methodology": {
+    "ranges": "Zero-based raw UTF-8 byte offsets and lengths, without newline normalization; signature indentation through closing brace. Lines are 1-based. Nested local function is separately reviewed. Unchanged nested lambdas are not newly authored or claimed as newly reviewed.",
+    "causality": "Existing TableState.UpdateGalleryLayout explicitly admits connected native template roots with IsLoaded=false. The former Copy validator rejected that state. The historical native failure records reached=True/menus=0 only; an actual rerun is required to determine whether this correction repairs that run."
+  },
+  "inputs": {
+    "V": "Native visual descendants inspected while locating one marked schema row.",
+    "H": "Native visual ancestry depth.",
+    "N": "Current source rows checked by existing ownership predicates.",
+    "E_native/S_native": "Native property, container mapping and event work / temporary native storage. External framework costs are not assigned an unsupported asymptotic bound.",
+    "T_container/S_container": "Existing bounded native container realization helper work / peak temporary storage.",
+    "T_gesture/S_gesture": "Existing asynchronous context gesture, popup settling and close helper work / peak temporary storage.",
+    "T_state/S_state": "Existing retained selection/check-state snapshot work / storage.",
+    "E_receipt/L_detail": "Existing receipt I/O cost / added invariant diagnostic string length."
+  },
+  "sourceFiles": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+      "sourceSha256": "f450592bf83b05bf45db317e8bc0944d75a9131e462a4e193ee8537158255be1",
+      "byteLength": 63161
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/GalleryContextProbeWindow.cs",
+      "sourceSha256": "e3d498dee6a74d51bd87746fa48ea72ae23a2259d1922371e0370ad0bbdb45fc",
+      "byteLength": 85342
+    }
+  ],
+  "preservedAcceptance": {
+    "nonphysicalObservationCount": 77,
+    "newObservations": 0,
+    "unchangedDisposalPredicateNormalizedUtf8Sha256": "1863f6d47e9aa4cad184bddaa95f8d49880c1062deadd928319acf9d7d0066b2",
+    "thresholdsOrPredicatesRelaxed": false,
+    "previousActualResult": "70/71 checks passed at the prior source; disposed-gallery-returns-keyboard-table-copy failed. That result remains historical and unchanged."
+  },
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+      "sourceSha256": "f450592bf83b05bf45db317e8bc0944d75a9131e462a4e193ee8537158255be1",
+      "line": 1146,
+      "endLine": 1198,
+      "callableByteOffset": 47210,
+      "callableByteLength": 3686,
+      "callableSha256": "35d343b21aec6062d73bc576a06045c948ff53ddd1234575387a64cacc7f5700",
+      "callable": "ResolveCopyTarget",
+      "kind": "method",
+      "time": "O(V + H + N + E_native)",
+      "auxiliarySpace": "O(H + S_native) plus one O(1) captured identity closure",
+      "analysis": "Existing visual descendant and ancestor searches inspect at most V nodes of depth H; current-source membership may scan N rows. Native container mapping and XamlRoot/property access retain external E_native/S_native costs. The changed check adds constant XamlRoot observations and reuses the existing loaded container, exact ancestry, captured data context and identity proof. It removes no source, recycling, update, text-editor, tree-node or retirement admission. Deferred copy activation reruns the captured validator."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+      "sourceSha256": "f450592bf83b05bf45db317e8bc0944d75a9131e462a4e193ee8537158255be1",
+      "line": 1177,
+      "endLine": 1196,
+      "callableByteOffset": 49210,
+      "callableByteLength": 1615,
+      "callableSha256": "129ee308d31fbf0c1f38a8e936119edf5dc51513f98cc00187f66f68975d424c",
+      "callable": "ResolveCopyTarget.IsCurrent",
+      "kind": "local-function",
+      "time": "O(H + N + E_native)",
+      "auxiliarySpace": "O(1 + S_native)",
+      "analysis": "Iterative parent traversal and existing source membership scan remain authoritative. A current loaded container is required. A schema row additionally needs a nonnull matching XamlRoot, unchanged data context, and exact owning container ancestry. Thus a false template IsLoaded flag alone no longer rejects a mounted row; detached, recycled, changed-source and stopped-owner cases still reject. Existing gallery membership and tree-node ownership branches are unchanged."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/GalleryContextProbeWindow.cs",
+      "sourceSha256": "e3d498dee6a74d51bd87746fa48ea72ae23a2259d1922371e0370ad0bbdb45fc",
+      "line": 962,
+      "endLine": 983,
+      "callableByteOffset": 55482,
+      "callableByteLength": 1781,
+      "callableSha256": "9784360b5e1b5a85ebc8035f05c4eda433fc9025969938ddf35afe21a94c3afa",
+      "callable": "RunDisposalCasesAsync",
+      "kind": "method",
+      "time": "O(H + T_container + T_gesture + T_state + E_native + E_receipt)",
+      "auxiliarySpace": "O(S_container + S_gesture + S_state + S_native + L_detail)",
+      "analysis": "The same retirement, caller-owned template restoration, late subscriber, gesture and exact Copy/state predicates run in the same order. Added failure detail reads the existing template root and invokes existing bounded fixture container/ancestry helpers; H is visual depth and L_detail is the short diagnostic string. Existing asynchronous deadlines, scheduler and popup work are external costs, not constant wall-clock guarantees. Physical mode retains its existing optional second assertion. No observation or retry was added."
+    }
+  ],
+  "limits": [
+    "Static source review only; no compiler/analyzer/native result follows.",
+    "All existing active-gallery context composition, keyboard targeting, Copy payload and stale-row checks remain.",
+    "This does not qualify AWE List return, rendering, exports, migration completion or release readiness."
+  ],
+  "schemaCellOwnershipRepair20261020": {
+    "createdUtc": "2026-10-20T16:18:19.148570+00:00",
+    "status": "SOURCE-ONLY / UNBUILT / UNEXECUTED. R5 native76/77 remains failed and preserved; this code is not current native acceptance.",
+    "causality": "R5 proves its target container and row are loaded/current/connected with matching root/data context; headerConnected=false is expected after Gallery.Dispose. That observation rules out the template IsLoaded guard as the cause of that run. Current IsCurrentTableItem already returns true when the gallery is disposed, so retained _gallery alone cannot reject it. This change repairs the concrete schema-lifetime dependency on re-discovering header cells through visual parent pointers after the borrowed header is detached. Native rerun remains necessary to establish the recorded failure is repaired.",
+    "scope": "Only captured actual schema-cell ownership for registered table headers, without changing the probe, source/row retirement guards, gallery context ownership, native observations or copy predicates.",
+    "callableCount": 4,
+    "sourceFiles": [
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+        "sourceSha256": "1984a233e362d16c4b41b1436ed51c1bcf0517d8750e0f7e2b3eb2956af4ec62",
+        "byteLength": 63652
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Tables/HeaderRegistration.cs",
+        "sourceSha256": "e2c58562b7d101c61afbde8dd706dc480db3529a9ef2dc214f8d45eb5d2e6302",
+        "byteLength": 929,
+        "declaration": "HeaderRegistration record gains one borrowed FrameworkElement Cell parameter; existing generated record mechanics gain no authored callable body."
+      }
+    ],
+    "unchangedProbe": {
+      "path": "tools/Slfx77.Multitool.ControlGallery/GalleryContextProbeWindow.cs",
+      "sourceSha256": "e3d498dee6a74d51bd87746fa48ea72ae23a2259d1922371e0370ad0bbdb45fc",
+      "nativeObservations": 77,
+      "predicateChanges": false
+    },
+    "inputs": {
+      "V/H": "Header visual nodes / ancestry depth.",
+      "C": "Registered captions / current top-level schema children; child membership scans are charged explicitly.",
+      "K": "Native row cells inspected by the existing column-value lookup.",
+      "L_text": "Existing copied textual payload and caption lengths.",
+      "E_caption/E_native/E_localization": "Existing property/caption/native object/localization costs; no unsupported wall-clock bound.",
+      "S_native/S_localization": "Existing external native/localization temporary storage."
+    },
+    "reviews": [
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+        "sourceSha256": "1984a233e362d16c4b41b1436ed51c1bcf0517d8750e0f7e2b3eb2956af4ec62",
+        "callable": "RegisterHeaders",
+        "kind": "method",
+        "line": 288,
+        "endLine": 316,
+        "callableByteOffset": 10576,
+        "callableByteLength": 1168,
+        "callableSha256": "d3453786e19819bf1932ef6af8c6b1850f891a0b77427b0e269d1b588099b64a",
+        "bodyByteOffset": 10615,
+        "bodyByteLength": 1129,
+        "bodySha256": "237b826c1566d58e17340b70d58c0a3520e614808a283d7ff1fc3d7ae84456b5",
+        "time": "O(V + C * H + E_caption)",
+        "auxiliarySpace": "O(H + C) retained registrations, including one borrowed cell reference each",
+        "analysis": "The existing native header traversal and caption/sort registration are retained. The actual top-level schema cell is resolved while attached and retained beside its existing Button registration; no column value snapshot is stored. Stop clears the same registration list, releasing the borrowed cell. A button without an authored attached schema cell is not registered."
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+        "sourceSha256": "1984a233e362d16c4b41b1436ed51c1bcf0517d8750e0f7e2b3eb2956af4ec62",
+        "callable": "CreateColumnCopy",
+        "kind": "method",
+        "line": 1232,
+        "endLine": 1262,
+        "callableByteOffset": 52996,
+        "callableByteLength": 1963,
+        "callableSha256": "2609b1e091b20b7921786eb134511f3e3e6e0849c3ed2bac1b65edea40a4c901",
+        "bodyByteOffset": 53080,
+        "bodyByteLength": 1879,
+        "bodySha256": "9db707e466c1733ab53113e6dccbb559d3bcc885b7183c5249ebf0e490761a86",
+        "time": "O(C * (C + H + K) + L_text + E_native + E_localization)",
+        "auxiliarySpace": "O(C + L_text + S_native + S_localization)",
+        "analysis": "The current header must still logically own the captured actual cell. The registered button must be that cell or remain a descendant of it. Removed/reparented schema cells or nested buttons are rejected. Grid.GetColumn is read live, retaining column moves; header visual attachment is no longer needed for direct caller-owned header cells. The existing row/current-source/retirement predicate is unchanged and still runs before clipboard activation. Existing captions, column payloads, omission of empty/check-only columns, ordering and localization remain unchanged. Logical child membership may cost O(C) per column; this small context-menu cost is explicit rather than claimed constant."
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+        "sourceSha256": "1984a233e362d16c4b41b1436ed51c1bcf0517d8750e0f7e2b3eb2956af4ec62",
+        "callable": "RegisterHeaders.SchemaCell",
+        "kind": "lambda-expression",
+        "line": 297,
+        "endLine": 297,
+        "callableByteOffset": 10818,
+        "callableByteLength": 72,
+        "callableSha256": "7aa1306920dbcc15e89a2a47ceea088c90ae88b7c85784a28f4c73c2c837fbcd",
+        "bodyByteOffset": 10829,
+        "bodyByteLength": 61,
+        "bodySha256": "bb01b6a8e97fa91549bbbb1c7e38b53870de81c83d2be543cb665d50056c9208",
+        "time": "O(1 + E_native)",
+        "auxiliarySpace": "O(1 + S_native)",
+        "analysis": "Relocates the prior top-level schema-cell predicate to registration time. Iterative ancestor walk stops at the actual header child, capturing its object identity, never its column number."
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+        "sourceSha256": "1984a233e362d16c4b41b1436ed51c1bcf0517d8750e0f7e2b3eb2956af4ec62",
+        "callable": "CreateColumnCopy.ButtonOwnership",
+        "kind": "lambda-expression",
+        "line": 1246,
+        "endLine": 1246,
+        "callableByteOffset": 53956,
+        "callableByteLength": 48,
+        "callableSha256": "f7d4d98a7010a2bbd5da073a2b2462cecbcdbd1c82e625cc95370d0db77aaf34",
+        "bodyByteOffset": 53967,
+        "bodyByteLength": 37,
+        "bodySha256": "42327a02e9a31ceb751a77d72f611b4b9f69b4a11a6508e3bf3881f287aab393",
+        "time": "O(1 + E_native)",
+        "auxiliarySpace": "O(1 + S_native)",
+        "analysis": "Keeps nested-button ownership tied to the captured actual cell. A direct cell/button identity is admitted without requiring a now-detached visual parent. Otherwise the current parent walk must still reach that cell; no stale-schema fallback."
+      }
+    ],
+    "preserved": [
+      "The actual schema cell is borrowed; no column index, layout, row data or sort state is copied.",
+      "Current _header.Children membership and button-to-cell identity/ancestry are mandatory, rejecting removed/reparented schema entries.",
+      "Grid.Column remains a live read. Registration/list/menu order remains unchanged.",
+      "Table Stop clears the existing registration list, releasing captured cells with the other caption state.",
+      "All77 probe observations and their predicates, including disposed-gallery keyboard Copy, remain byte-identical.",
+      "No SDK, PDB, native, products, pin, index or commit action by this author."
+    ]
+  }
+}

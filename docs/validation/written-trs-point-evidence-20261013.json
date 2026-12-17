@@ -1,0 +1,189 @@
+{
+  "capturedUtc": "2026-10-13T23:15:07.669239+00:00",
+  "base": "fbe18bafe521e051135ce8fad472032538c03c9c",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneAffineMatrixEnvelope.cs",
+      "sha256": "f2e4a6e760dddca6f2b51eb44aece61d510584ed9cf5dbfca1d18be8bdd0a2a9"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsLocalImages.cs",
+      "sha256": "223dc32c08c456ea9124caf2ac3d4df0c714e076cceaffb94382187e6d482a81"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsPointEvidence.cs",
+      "sha256": "c57dea73dfdfe56a70872332d279262faef405ea7f89840b9246ebc01ac3feb0"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmeticCertificate.cs",
+      "sha256": "a437956dff5e25ee6a4cbddd66b1dad8ca7cc86bd31ee32ac10c31a3e78bbcd4"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "sha256": "765a132e922892a729156a8fa68990d4ba309b01913a4373e1a7122097ec104d"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsLocals.cs",
+      "sha256": "01493b21308e8a81d673d74ebf3fc6a3f22d88597ae8ebf535ab8df2f20ca82f"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfTrsPointOperands.cs",
+      "sha256": "0d195fca1a1c0bd138356fbbe8b4028eb5a85ead685daefb83a70c1e403a8e55"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfWrittenHierarchyBounds.cs",
+      "sha256": "c63d2635c7623166f647580808ed38e806b8559f4122b62c8513afc4ad1a3f95"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsPointEvidenceTests.cs",
+      "sha256": "267000aa5cf122a6ff44597b923cec056cf727fea7ca991df42f35fc9e3d7597"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfWrittenPointEvidenceTests.cs",
+      "sha256": "1ab545b34df83c4893fa6247c8b0c84a355ea741def5ec0d1ebb5c84c937d796"
+    }
+  ],
+  "implementation": "Qualified canonical Shared source; not yet adopted by AWE",
+  "builds": [
+    {
+      "log": "core-build.log",
+      "warnings": 764,
+      "errors": 0,
+      "elapsed": "00:01:32.51",
+      "scopedDiagnostics": []
+    },
+    {
+      "log": "media-build.log",
+      "warnings": 260,
+      "errors": 2,
+      "elapsed": "00:00:26.68",
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Models\\ModelGltfWrittenPointEvidenceTests.cs(127,13): error CS0815: Cannot assign void to an implicitly-typed variable [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Models\\ModelGltfWrittenPointEvidenceTests.cs(129,13): error CS0815: Cannot assign void to an implicitly-typed variable [C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Slfx77.Multitool.Media.Tests.csproj]"
+      ]
+    },
+    {
+      "log": "media-build-successor.log",
+      "warnings": 260,
+      "errors": 0,
+      "elapsed": "00:00:30.08",
+      "scopedDiagnostics": []
+    }
+  ],
+  "tests": [
+    {
+      "report": "core-tests.json",
+      "summary": {
+        "tests": 31,
+        "passed": 31,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791933100560,
+        "stop": 1791933102119
+      }
+    },
+    {
+      "report": "core-tests-successor.json",
+      "summary": {
+        "tests": 38,
+        "passed": 38,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791933254816,
+        "stop": 1791933256171
+      }
+    },
+    {
+      "report": "media-tests-successor.json",
+      "summary": {
+        "tests": 48,
+        "passed": 48,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791933223671,
+        "stop": 1791933224981
+      }
+    }
+  ],
+  "totalPassed": 117,
+  "newCases": 12,
+  "receiptLimits": [
+    "Full existing warning debt remains; final scoped diagnostics are empty.",
+    "Initial runner relative import and runner-version arguments prevented test execution; corrected against same built Core payload.",
+    "Media initial compile failed on two xUnit assertion overloads; test-only correction has passing successor.",
+    "First Core selection omitted two classes due to their root namespace;38 additional cases were run after correcting the selection.",
+    "No consumer adoption or Reporter acceptance; no full conversion retry.",
+    "Two diagnostic artifact directories remain because automatic approval review denied cleanup without a more specific reason."
+  ],
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\written-trs-point-20261013\\source.json",
+      "bytes": 2009,
+      "sha256": "37bf7db94e2f05d1f27a630133cdfcd6274d7dada8b64c1ec4992919f272b5d3"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\written-trs-point-20261013\\source-initial.json",
+      "bytes": 2009,
+      "sha256": "bd5acae2c1e97cb60a53d863933de4e214cbb7ccf7edfcad85ac257be5632c33"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\written-trs-point-20261013\\qualify.ps1",
+      "bytes": 3264,
+      "sha256": "47d387cf6157ab25e732ed073e23c0ba5e32f7437deb502ad6d237aba7859a6b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\written-trs-point-20261013\\core-build-command.json",
+      "bytes": 440,
+      "sha256": "7a48dc1a948c29ac0774e58d2ab4014e26dd98d86f1df6aa7bb95cabb8b9c2db"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\written-trs-point-20261013\\core-tests.json",
+      "bytes": 21258,
+      "sha256": "a9bd501ff085583962060d5159bb96013a200a9336d35dc7e88f2ef6e048e07d"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\written-trs-point-20261013\\core-tests-qualified.log",
+      "bytes": 473,
+      "sha256": "3772824da649fcc529887fce14a1c8a4e4c43602f1684879f44bcb3882dec380"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\written-trs-point-20261013\\core-tests-successor.json",
+      "bytes": 25076,
+      "sha256": "0db3c85ae4934d3d27f6ec98f444660ae7b90f69be081af5002d3f72e913b617"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\written-trs-point-20261013\\media-tests-successor.json",
+      "bytes": 32322,
+      "sha256": "d3f7679c4af8a6f32a5e3922229993c5eb4a59e8f326b670bdfd2751c1f94e25"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\written-trs-point-20261013\\core-callables.md",
+      "bytes": 13647,
+      "sha256": "457ff2c79a1aa1277d91b995d3c9ce88662a4f3fe1aaaf5e3372557ab6dc63ef"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\written-trs-point-20261013\\core-build.log",
+      "bytes": 448908,
+      "sha256": "43a73e8309ec4ffedc171b92938bd7724b0eb9ab3f3a97b20fe2e07046be897a"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\written-trs-point-20261013\\media-build.log",
+      "bytes": 183540,
+      "sha256": "f310274dd395b02c9c327e8c8ee0a7af4807d656992b5668b38309c859fe17fa"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\written-trs-point-20261013\\media-build-successor.log",
+      "bytes": 182516,
+      "sha256": "1129a1681a414d0877e6713a9c2b42368d36aa42597a62a60fd9f7efd4066d48"
+    }
+  ]
+}

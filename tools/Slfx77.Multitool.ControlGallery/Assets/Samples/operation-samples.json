@@ -1,0 +1,633 @@
+{
+ "roots": [
+  {
+   "title": "Tony Hawk’s Pro Skater 2",
+   "folder": "THPS2",
+   "archives": [
+    {
+     "path": "FOLDING/PULLEY.WAD",
+     "type": "WAD",
+     "done": true
+    },
+    {
+     "path": "FOLDING/MIRROR.WAD",
+     "type": "WAD",
+     "error": "Companion MIRROR.HED missing"
+    },
+    {
+     "path": "CD.WAD",
+     "type": "WAD"
+    },
+    {
+     "path": "CD/satchel.pre",
+     "type": "PRE",
+     "parent": "CD.WAD"
+    },
+    {
+     "path": "CD/anchor.pre",
+     "type": "PRE",
+     "parent": "CD.WAD"
+    },
+    {
+     "path": "CD/rope.pre",
+     "type": "PRE",
+     "parent": "CD.WAD"
+    },
+    {
+     "path": "CD/bracket.pre",
+     "type": "PRE",
+     "parent": "CD.WAD"
+    },
+    {
+     "path": "CD/net.pre",
+     "type": "PRE",
+     "parent": "CD.WAD"
+    },
+    {
+     "path": "CD/gauge.pre",
+     "type": "PRE",
+     "parent": "CD.WAD"
+    },
+    {
+     "path": "CD/whistle.pre",
+     "type": "PRE",
+     "parent": "CD.WAD"
+    },
+    {
+     "path": "CD/winch.pre",
+     "type": "PRE",
+     "parent": "CD.WAD"
+    },
+    {
+     "path": "CD/chart.pre",
+     "type": "PRE",
+     "parent": "CD.WAD"
+    },
+    {
+     "path": "CD/boat.pre",
+     "type": "PRE",
+     "parent": "CD.WAD"
+    },
+    {
+     "path": "CD/lamp.pre",
+     "type": "PRE",
+     "parent": "CD.WAD"
+    },
+    {
+     "path": "CD/kettle.pre",
+     "type": "PRE",
+     "parent": "CD.WAD"
+    },
+    {
+     "path": "CD/shutter.pre",
+     "type": "PRE",
+     "parent": "CD.WAD"
+    },
+    {
+     "path": "CD/coil.pre",
+     "type": "PRE",
+     "parent": "CD.WAD"
+    }
+   ]
+  },
+  {
+   "title": "Tony Hawk’s Underground 2",
+   "folder": "THUG2/Game/Data",
+   "archives": [
+    {
+     "path": "amber/tiller.prx",
+     "type": "PRE3",
+     "done": true
+    },
+    {
+     "path": "amber/wedge.prx",
+     "type": "PRE3",
+     "done": true
+    },
+    {
+     "path": "amber/ledger.prx",
+     "type": "PRE3",
+     "done": true
+    },
+    {
+     "path": "amber/valve.prx",
+     "type": "PRE3",
+     "done": true
+    },
+    {
+     "path": "amber/chisel.prx",
+     "type": "PRE3",
+     "done": true
+    },
+    {
+     "path": "amber/barrel.prx",
+     "type": "PRE3",
+     "done": true
+    },
+    {
+     "path": "amber/buoy.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/mallet.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/oar.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/crate.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/bell.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/flare.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/rope9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/mirror9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/beacon.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/hook.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/mallet9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/lamp9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/chisel9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/beacon9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/sextant.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/barrel9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/winch9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/bracket9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/oar9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/compass.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/kettle10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/compass10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/boat10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/compass9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/pulley10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/boat9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/rope10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/anchor10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/coil9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/buoy9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/bell9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/kettle9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/crate9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/anchor9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/gauge11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/barrel10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/bell10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/gauge9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/lamp10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/whistle9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/crate10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/mirror10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/sextant10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/shutter9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/tiller10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/coil10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/lamp11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/valve10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/chart10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/rope11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/shutter11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/chart11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/boat11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/net10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/sextant9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/winch10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/mirror11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/net9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/valve9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/bell12.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/hook11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/whistle10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/ledger11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/pulley11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/buoy11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/coil11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/shutter10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/tiller9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/flare9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/buoy10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/anchor11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/tiller11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/bracket12.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/chart9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/mallet11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/oar11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/beacon11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/net11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/crate11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/bell11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/coil12.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/beacon10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/whistle11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/oar10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/wedge10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/flare10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/ledger9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/satchel11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/hook10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/gauge10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/wedge11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/satchel9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/chisel12.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/net12.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/oar12.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/anchor12.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/bracket10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/hook9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/satchel10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/mallet10.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/wedge9.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/chart13.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/beacon12.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/valve11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/compass11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/flare11.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/compass13.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/tiller13.prx",
+     "type": "PRE3"
+    },
+    {
+     "path": "amber/mallet12.prx",
+     "type": "PRE3"
+    }
+   ]
+  },
+  {
+   "title": "Spider-Man",
+   "folder": "Spider-Man",
+   "archives": [
+    {
+     "path": "salt/buoy12.pkr",
+     "type": "PKR"
+    },
+    {
+     "path": "salt/pulley12.pkr",
+     "type": "PKR"
+    }
+   ]
+  },
+  {
+   "title": "Empty folder",
+   "folder": "Empty",
+   "archives": []
+  }
+ ],
+ "installations": [
+  {
+   "title": "Retail installation",
+   "folder": "Games/Jimmy Neutron",
+   "files": {
+    "Neutron.exe": "Retail",
+    "NeutronSW.exe": "Retail"
+   }
+  },
+  {
+   "title": "Previously configured",
+   "folder": "Games/Jimmy Neutron (configured)",
+   "files": {
+    "Neutron.exe": "Patched",
+    "Neutron.exe.orig": "Retail",
+    "NeutronSW.exe": "Retail",
+    "Play Jimmy Neutron.bat": "Installed",
+    "DDrawCompat.ini": "Edited",
+    "controls.ini": "Edited",
+    "ddraw.dll": "Installed"
+   }
+  },
+  {
+   "title": "Unrecognized build",
+   "folder": "Games/Jimmy Neutron (unknown build)",
+   "files": {
+    "Neutron.exe": "Unknown"
+   }
+  }
+ ],
+ "components": {
+  "wrapper": [
+   "DDrawCompat.zip",
+   "ddraw.dll"
+  ],
+  "hook": [
+   "dinput8.dll"
+  ]
+ },
+ "executables": [
+  "Neutron.exe",
+  "NeutronSW.exe"
+ ],
+ "configuration": [
+  "Play Jimmy Neutron.bat",
+  "DDrawCompat.ini",
+  "controls.ini"
+ ]
+}

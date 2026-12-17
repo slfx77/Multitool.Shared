@@ -1,0 +1,148 @@
+{
+  "status": "Maintained focused-build tool committed; exact NMT script profile qualified. Full-suite, broader tool profiles and release acceptance are not established.",
+  "implementationCommit": "2305a61bd81bcbf332d37324cc2a39a4668d45ca",
+  "date": "2026-10-16",
+  "milestones": [
+    "M2",
+    "M6"
+  ],
+  "additionalTask": "Reduce repeated full test-project compilation for a small affected test class without changing normal build defaults.",
+  "source": {
+    "tools/scripts/focused_test_build.py": {
+      "workingSha256": "9fec83beeeb862ae3e7b98d403d4c6069c530573f379bd9004b4d5f95c42282e",
+      "committedSha256": "9de403603eb61b8f1c5785c2c250286a395cdcdd6efb029b2226b9a50befb72a",
+      "correspondence": "equal after CRLF/LF normalization"
+    },
+    "tools/scripts/Invoke-FocusedTestBuild.ps1": {
+      "workingSha256": "95752db82a523ce83281b425ff3f91d28846b41e8ef05de1ec4315aca7636329",
+      "committedSha256": "f6e917a1c71df084d522defe5e733a121b573079327fb0ff6e6d71bd874d5cf3",
+      "correspondence": "equal after CRLF/LF normalization"
+    },
+    "tools/scripts/FocusedWorkspaceBoundary.psm1": {
+      "workingSha256": "777bf4138574c536999b4fcc0c96262858e77a00bd8c6dd768234b1f3ae11eef",
+      "committedSha256": "777bf4138574c536999b4fcc0c96262858e77a00bd8c6dd768234b1f3ae11eef",
+      "correspondence": "equal after CRLF/LF normalization"
+    },
+    "tools/tests/test_focused_test_build.py": {
+      "workingSha256": "b9c46b6ba55ae37e491d3194666374db0f601d20ff067b254168fdb2f24dbd0c",
+      "committedSha256": "b9c46b6ba55ae37e491d3194666374db0f601d20ff067b254168fdb2f24dbd0c",
+      "correspondence": "equal after CRLF/LF normalization"
+    },
+    "tools/tests/test_focused_workspace_boundary.ps1": {
+      "workingSha256": "b52004ad012983d6257fc3cb9d707f4c6b4e563b17cbb4cb018184e55bc78ad6",
+      "committedSha256": "b52004ad012983d6257fc3cb9d707f4c6b4e563b17cbb4cb018184e55bc78ad6",
+      "correspondence": "equal after CRLF/LF normalization"
+    },
+    "tools/tests/test_focused_msbuild_guards.ps1": {
+      "workingSha256": "9a53bdf4f60d55e64f4472c7e5d51fafa9abefeffdbffeb08b4d560cd99cc0f8",
+      "committedSha256": "9a53bdf4f60d55e64f4472c7e5d51fafa9abefeffdbffeb08b4d560cd99cc0f8",
+      "correspondence": "equal after CRLF/LF normalization"
+    },
+    "docs/focused-test-builds.md": {
+      "workingSha256": "6035bce89f8e1f0bf7cc2abee52399061fdbaa66a728bd3becb082a3f688c34f",
+      "committedSha256": "6035bce89f8e1f0bf7cc2abee52399061fdbaa66a728bd3becb082a3f688c34f",
+      "correspondence": "equal after CRLF/LF normalization"
+    }
+  },
+  "profile": {
+    "applicationCommit": "13d2d5ec82c52246c5d056a1c2eeb350bb8da893",
+    "sharedPin": "692e6ace083050b91669a2fe545e95e06aa1a151",
+    "class": "NeversoftMultitool.Tests.Core.Formats.Script.ScriptDocumentAdapterTests",
+    "platform": "Windows",
+    "framework": "net10.0",
+    "configuration": "Release",
+    "analyzers": "Full",
+    "sdk": "10.0.401",
+    "selectedInitialCompilerSources": 7,
+    "defaultTestSourceCount": 1313,
+    "buildProjectReferences": false,
+    "restore": false,
+    "fullSuite": false
+  },
+  "observedComparison": {
+    "baselineMsbuildSeconds": 862.88,
+    "focusedMsbuildSeconds": 13.54,
+    "focusedWrapperWallSeconds": 22.3571715,
+    "focusedTestsPassed": 15,
+    "focusedTestsSkipped": 0,
+    "testRunWallSeconds": 3.1838723,
+    "singleObservedRun": true,
+    "noGeneralSpeedupOrEtaClaim": true,
+    "warnings": {
+      "count": 6,
+      "subsetLinkedCA1812": 2,
+      "cachedNU1900": 4,
+      "diagnosticDebtCleared": false
+    }
+  },
+  "binary": {
+    "metadata": {
+      "Multitool.FocusedClasses": "NeversoftMultitool.Tests.Core.Formats.Script.ScriptDocumentAdapterTests",
+      "Microsoft.Testing.Platform.Application": "true",
+      "Multitool.TestCompilation": "focused"
+    },
+    "assemblyName": "NeversoftMultitool.Tests",
+    "length": 44544,
+    "sha256": "b921cabcb2c6577c58c542f27572a8e8954ff0f67d3378e39159841954c1c809"
+  },
+  "preservation": {
+    "indexSha256": "7dcf899ea33bea21d8d54bf87d3f9a731434190459f646a378c9155df1b54397",
+    "readmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "focusedFileCount": 171,
+    "normalArtifactCount": 1057,
+    "normalArtifactsUnchanged": true,
+    "focusedBytes": 72303239.0
+  },
+  "cleanup": {
+    "workspaceAbsent": true,
+    "normalArtifactsUnchanged": true,
+    "removedBytes": 72303239.0,
+    "exitCode": 0,
+    "removedFileCount": 171
+  },
+  "maintainedEntryPointChecks": {
+    "pythonHelperCases": 32,
+    "windowsBoundaryCases": 9,
+    "boundaryOutsideSentinels": 5,
+    "realEarlyTargetCases": 4,
+    "generatedImportByteIdenticalToQualifiedPrototype": true,
+    "repeatedCompilerTrial": false,
+    "normalOutputsUnchanged": true
+  },
+  "evidence": {
+    "focused-build-v5.json": "9f4072a39ebbeb38fbeb1cdb3cb6bb44b187ae17a98dc35a733f07964203914c",
+    "focused-build-v5.log": "4f16920cde52b324554161bea09fa57ee62a19a2c273ac3b38e00ddef02a3db7",
+    "focused-tests-v5.json": "c1441c81b9539a78994c33b40cd3bfe2172966803e462e3ee39835cc372a9ab3",
+    "focused-tests-step-v5.json": "0e88f91a9719dc0ebc2a181c9061401198ff5fc5e0bd54ef6764437ecc08cb0b",
+    "focused-binary-v5.json": "700be66f1b8f66d5c28f94da573827544821656ceb787ae916e88b50eb80d1d9",
+    "output-preservation-v5.json": "a5119a4aaeff2eb0ac84ec5bedf82a92a3c3f2b9e9ff54e535ca91eda8571a46",
+    "cleanup-v5.json": "94508bcc4bdd9f914d2a041bce34591b1d3bce52afa34755715833d68e558984",
+    "promoted-python-tests.json": "5f807217c4d2bd829828862f452998c2851a962581b24026bf082ca6788c655b",
+    "promoted-python-tests.log": "b318ba4e5f5d0fe1c5ee6cefea9609be78ff85fb415d844ad89b284bf093356e",
+    "promoted-boundary-tests.json": "8079b54c09e26352b3fa52b2359d62596387ee28b53d8109474242fbf183bb25",
+    "promoted-boundary-tests.log": "d0bb1f6156477dbfe1bd22fb60c6cb737c37d91015c58664d2f3bc911dada6ec",
+    "promoted-orchestration.json": "948ba35a26758b2d0514b24ec6b5659bb7a94a63e166a2b18ce96de8a42e917a"
+  },
+  "guardSummary": {
+    "path": "TestOutput/focused-test-build/guard-evaluation-20261016T053820216Z-501dcd48/summary.json",
+    "sha256": "301e2c1bda7e20c12dd19848d44581720ba0befbe4c165602caef1fec317ade4"
+  },
+  "preservedFailures": [
+    "V2 MSBuild item-condition parse refusal before writes",
+    "V3 nested path-condition quote parse refusal before writes",
+    "V4 first attempt: hostpolicy loader failure; no SDK repair performed",
+    "V4 retry: final guard rejected four omitted installed SDK code-style analyzers before Csc; V5 added those exact identities without disabling analysis"
+  ],
+  "limits": [
+    "Only the qualified ScriptDocumentAdapter profile is supported; no dependency closure inference.",
+    "The final 512 MiB/2048-file check is not a peak disk-write bound.",
+    "Reparse checks are point-in-time checks, not an atomic filesystem guarantee.",
+    "Actual native application GUI acceptance is separate.",
+    "Full source-hashed callable cost coverage, dependency graphs and wider M6 analyzer/licensing/platform/release gates remain open."
+  ],
+  "publication": {
+    "publicPush": false,
+    "packageOrRelease": false,
+    "consumerPinsChanged": false
+  }
+}

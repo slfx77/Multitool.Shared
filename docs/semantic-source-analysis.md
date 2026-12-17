@@ -1,5 +1,11 @@
 # Source-backed dependency analysis
 
+The source fingerprints and review-ledger checks described here belong to
+DevTools' optional exact-body ledger mode and the historical runs recorded below.
+Ordinary M6 review uses current symbols and Git changes; it does not require
+refreshing these fingerprints for each edit. See the
+[current verification workflow](verification.md#current-source-change-workflow).
+
 DevTools now connects supported project references to captured current source
 compilations. Cross-project method and type edges identify the owning project
 and framework. Previously unresolved signatures such as `IAudioSource` and
@@ -243,3 +249,29 @@ argument error edge but exposed an overly specific test label expectation;
 the final assertion preserves Roslyn's actual error symbol. Exact source,
 binary and PDB receipts are under `TestOutput/pending-semantic-language/`.
 The subsequent real scene graph comparison is a separate acceptance step.
+
+## Authored delegate type ownership (source candidate)
+
+The October 20 source candidate includes namespace-level and nested delegate
+declarations in the existing type graph. Their source-path ownership, return,
+parameter, generic argument and supported constraint dependencies use the same
+type identities and resolved/unresolved rules as other authored types. A nested
+delegate's signature traversal no longer assigns its dependencies to the
+containing type. Missing signature types remain unresolved edges.
+
+Delegate declarations do not create authored `Invoke` implementation methods.
+Calls through a delegate retain the existing `delegate-runtime-dispatch` edge;
+the tool does not infer callback implementations. No graph schema or projection
+format changes. Runtime Full and Tests Full now compile with 16 and 2 warnings,
+zero errors and zero findings in the changed code. Actual PE/PDB correspondence
+binds six source documents in seven producer/deployment occurrences.
+
+The 21-case / 14-method focused acceptance is still **incomplete**. After a runner
+report-option correction, two attempts reached 14 and 18 passing progress
+observations before their 180/360-second watchdogs. Neither produced a complete
+passing case report. An isolated read-only query of the exact retained fixture
+completed normally in 21.65 seconds. These observations do not establish the cause
+of the cohort delay. Preserve the qualified builds and raw failures; diagnose
+fixture evaluation at a later quiet boundary before another complete run.
+[Current evidence](validation/devtools-delegate-types-20261020.json). No fresh
+repository graph or whole-program review is claimed.

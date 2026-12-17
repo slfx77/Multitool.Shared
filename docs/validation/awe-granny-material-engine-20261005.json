@@ -1,0 +1,221 @@
+{
+  "schema": "static-engine-evidence-v1",
+  "date": "2026-10-05",
+  "purpose": "Verify original Granny material selection before interpreting retained authoring fields",
+  "inputs": [
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\sb_lcp.exe",
+      "bytes": 860160,
+      "sha256": "c2c0d2c87ac55971c60a2741f83cabd7336c3737b512f651377d2a9aaa4d6742"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\granny2.dll",
+      "bytes": 369719,
+      "sha256": "bf8352a753a7b769faa3fdd4b10ed1b95bf5de2b5432ff5c097a7d87bfb6fb33"
+    }
+  ],
+  "method": "Read-only pefile and Capstone over existing local x86 binaries; no game execution, Ghidra import or new project",
+  "applicationCommit": "0dfacc3268ff75796de3b509af3c6f480cb89e0c",
+  "engine": {
+    "api": "_GrannyGetMaterialTextureByType@8",
+    "iatVa": "0x4ae298",
+    "wrapperVa": "0x444410",
+    "callVa": "0x44441f",
+    "typeArgument": 2,
+    "callerVa": "0x444389",
+    "textureMatch": "Returned texture first pointer is compared with existing eight-byte texture entries through 0x49f6a0; matching entry or null is returned. Comparison helper semantics not newly qualified.",
+    "graphicsImport": "d3d8.dll"
+  },
+  "dll": {
+    "exportVa": "0x50041fe0",
+    "implementationVa": "0x50001fa0",
+    "usageMatchVa": "0x50002000",
+    "firstTexturedDescendantVa": "0x50002060",
+    "nameComparisonVa": "0x500328b0",
+    "byteNormalizationVa": "0x50032bc0",
+    "byteNormalization": "ASCII A-Z are changed to a-z; other bytes are returned unchanged.",
+    "aliases": [
+      {
+        "entryVa": "0x500460d8",
+        "type": 2,
+        "usage": "color"
+      },
+      {
+        "entryVa": "0x50046100",
+        "type": 2,
+        "usage": "Diffuse Color"
+      },
+      {
+        "entryVa": "0x50046118",
+        "type": 5,
+        "usage": "Opacity"
+      },
+      {
+        "entryVa": "0x50046148",
+        "type": 2,
+        "usage": "BaseColor"
+      },
+      {
+        "entryVa": "0x50046160",
+        "type": 5,
+        "usage": "Transparency"
+      }
+    ],
+    "selection": "Top-level typed lookup iterates Maps in source order; takes the first textured descendant of each child and checks that parent map usage against requested type. Descendant helper prefers a direct texture, then the first textured child regardless of that nested map usage. No top-level direct-texture return in this inspected function."
+  },
+  "sourceComparison": {
+    "path": "src/AweMultitool/Core/Formats/Granny/Gr2ModelBuilder.cs",
+    "method": "BuildContext.ResolveTextureObject",
+    "currentBehavior": "Direct texture first; otherwise only Diffuse Color/color map chains at each level.",
+    "openDifferences": [
+      "BaseColor alias is not recognized.",
+      "Direct-root and nested-descendant selection differ from this exact engine helper. Preserve generic reader compatibility until original fixture/adaptor policy is qualified."
+    ]
+  },
+  "renderingLimit": "These routines do not read ExtendedData. This is not proof the entire engine ignores it. Draw-state, culling, alpha/depth and premultiplication use remain untraced. No rendering or conversion defaults changed.",
+  "next": "Trace destination material texture entries from caller 0x444389 into D3D8 draw/state submission; use existing Gen3 Ghidra project only if bounded disassembly is insufficient.",
+  "spans": [
+    {
+      "startVa": "0x50001fa0",
+      "endVaExclusive": "0x50001fff",
+      "sha256": "af8057930680903d9f803647099b1a13221620ae9b6b0ffd6c3cf212ea7cdbe5",
+      "instructions": [
+        "50001fa0 push ebx",
+        "50001fa1 push ebp",
+        "50001fa2 push esi",
+        "50001fa3 push edi",
+        "50001fa4 mov edi, dword ptr [esp + 0x14]",
+        "50001fa8 test edi, edi",
+        "50001faa je 0x50001ff1",
+        "50001fac mov eax, dword ptr [edi + 4]",
+        "50001faf xor ebp, ebp",
+        "50001fb1 test eax, eax",
+        "50001fb3 jle 0x50001ff1",
+        "50001fb5 mov eax, dword ptr [edi + 8]",
+        "50001fb8 mov ecx, dword ptr [eax + ebp*8 + 4]",
+        "50001fbc lea esi, [ebp*8]",
+        "50001fc3 push ecx",
+        "50001fc4 call 0x50002040",
+        "50001fc9 mov ebx, eax",
+        "50001fcb add esp, 4",
+        "50001fce test ebx, ebx",
+        "50001fd0 je 0x50001fe9",
+        "50001fd2 mov edx, dword ptr [esp + 0x18]",
+        "50001fd6 mov eax, dword ptr [edi + 8]",
+        "50001fd9 push edx",
+        "50001fda add eax, esi",
+        "50001fdc push eax",
+        "50001fdd call 0x50002000",
+        "50001fe2 add esp, 8",
+        "50001fe5 test al, al",
+        "50001fe7 jne 0x50001ff8",
+        "50001fe9 mov eax, dword ptr [edi + 4]",
+        "50001fec inc ebp",
+        "50001fed cmp ebp, eax",
+        "50001fef jl 0x50001fb5",
+        "50001ff1 pop edi",
+        "50001ff2 pop esi",
+        "50001ff3 pop ebp",
+        "50001ff4 xor eax, eax",
+        "50001ff6 pop ebx",
+        "50001ff7 ret",
+        "50001ff8 pop edi",
+        "50001ff9 pop esi",
+        "50001ffa pop ebp",
+        "50001ffb mov eax, ebx",
+        "50001ffd pop ebx",
+        "50001ffe ret"
+      ]
+    },
+    {
+      "startVa": "0x50002000",
+      "endVaExclusive": "0x5000203e",
+      "sha256": "7e6cbf131195712066dd45e050ec0e9644a0f5375dbebf80313145e2b5191fb0",
+      "instructions": [
+        "50002000 push ebx",
+        "50002001 mov ebx, dword ptr [esp + 8]",
+        "50002005 push esi",
+        "50002006 push edi",
+        "50002007 mov edi, dword ptr [esp + 0x14]",
+        "5000200b mov esi, 0x500460d8",
+        "50002010 mov eax, dword ptr [ebx]",
+        "50002012 mov ecx, dword ptr [esi + 4]",
+        "50002015 push eax",
+        "50002016 push ecx",
+        "50002017 call 0x500328b0",
+        "5000201c add esp, 8",
+        "5000201f test al, al",
+        "50002021 je 0x50002027",
+        "50002023 cmp dword ptr [esi], edi",
+        "50002025 je 0x50002038",
+        "50002027 add esi, 8",
+        "5000202a cmp esi, 0x50046180",
+        "50002030 jl 0x50002010",
+        "50002032 pop edi",
+        "50002033 pop esi",
+        "50002034 xor al, al",
+        "50002036 pop ebx",
+        "50002037 ret",
+        "50002038 pop edi",
+        "50002039 pop esi",
+        "5000203a mov al, 1",
+        "5000203c pop ebx",
+        "5000203d ret"
+      ]
+    },
+    {
+      "startVa": "0x50002060",
+      "endVaExclusive": "0x500020a0",
+      "sha256": "197df87b38d18718780805e220ec37c5c6b0b752119a645a910738c51ebef06d",
+      "instructions": [
+        "50002060 push ebx",
+        "50002061 push esi",
+        "50002062 push edi",
+        "50002063 mov edi, dword ptr [esp + 0x10]",
+        "50002067 xor eax, eax",
+        "50002069 test edi, edi",
+        "5000206b je 0x5000209c",
+        "5000206d mov ecx, dword ptr [edi + 0xc]",
+        "50002070 test ecx, ecx",
+        "50002072 je 0x5000207a",
+        "50002074 mov eax, edi",
+        "50002076 pop edi",
+        "50002077 pop esi",
+        "50002078 pop ebx",
+        "50002079 ret",
+        "5000207a mov ebx, dword ptr [edi + 4]",
+        "5000207d xor esi, esi",
+        "5000207f test ebx, ebx",
+        "50002081 jle 0x5000209c",
+        "50002083 test eax, eax",
+        "50002085 jne 0x5000209c",
+        "50002087 mov eax, dword ptr [edi + 8]",
+        "5000208a mov ecx, dword ptr [eax + esi*8 + 4]",
+        "5000208e push ecx",
+        "5000208f call 0x50002060",
+        "50002094 add esp, 4",
+        "50002097 inc esi",
+        "50002098 cmp esi, ebx",
+        "5000209a jl 0x50002083",
+        "5000209c pop edi",
+        "5000209d pop esi",
+        "5000209e pop ebx",
+        "5000209f ret"
+      ]
+    },
+    {
+      "startVa": "0x50032bc0",
+      "endVaExclusive": "0x50032bcf",
+      "sha256": "73013a42c7afbdbbf3ea69e29ffb3f66b99044f76ffd11f434eb7340acc9e8cf",
+      "instructions": [
+        "50032bc0 mov al, byte ptr [esp + 4]",
+        "50032bc4 cmp al, 0x41",
+        "50032bc6 jl 0x50032bce",
+        "50032bc8 cmp al, 0x5a",
+        "50032bca jg 0x50032bce",
+        "50032bcc add al, 0x20",
+        "50032bce ret"
+      ]
+    }
+  ]
+}

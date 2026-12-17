@@ -1,0 +1,195 @@
+{
+  "date": "2026-10-15",
+  "status": "Committed implementation/integration checkpoint; native and broader acceptance open",
+  "states": {
+    "implementation": "NMT delegates ordinary poster decoding/caching to existing Shared Windows-first implementation. The superseded FFmpeg-only wrapper is removed; VID1/STR retain their actual game adapters.",
+    "consumerIntegration": "Six named paths committed at 273acb45f5bbf11e0e396266b5427a69e089ed7e with unchanged exact Shared pin. Actual portable/Windows payloads qualify the frozen named source; inherited dirty closure is not fully frozen.",
+    "acceptance": "All 51 affected portable behavior cases and both builds pass. Native installed-codec/fallback/pixels/cache/retirement and actual checkbox interactions remain open."
+  },
+  "nmtCommit": "273acb45f5bbf11e0e396266b5427a69e089ed7e",
+  "nmtBase": "dee2c7910ba9d4e9e9df8566230fbd9e53cd53bf",
+  "sharedPin": "81a19e968e4cfad2d42aaa89cb7e30a056f447ff",
+  "sharedPinChanged": false,
+  "source": {
+    "src/NeversoftMultitool/App/Tabs/Models/VideoBrowserTile.cs": "3e1866ef725c625c140fbaaea55511f74d5081768d20500e1db40e4afab97c02",
+    "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs": "dc900b0d4337b6add843ed2b0620f882a443652e81abc9c842b3cb3f9d2c7e3f",
+    "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml": "5384807c13d22a96f065d18a4081855b5ea6dc8ff5f1647446718498c0ad44f7",
+    "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs": "fcfff4aed2906f3a4a4e82a036d297b1d287d9d5b6cafac5145fb19bacfb10b0",
+    "src/NeversoftMultitool/App/Tabs/VideoBrowserThumbnailProducer.cs": "9e41a66ca594c881720f7b255e5e6107bdb681ebd92f91a9abca5f49784a105e",
+    "src/NeversoftMultitool/Core/Formats/Video/FfmpegPoster.cs": null
+  },
+  "locks": {
+    "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+    "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+    "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+    "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+  },
+  "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "rootReadmeExcluded": true,
+  "qualification": {
+    "portable": {
+      "startedUtc": "2026-10-15T09:54:21.9342816+00:00",
+      "finishedUtc": "2026-10-15T10:00:26.0212231+00:00",
+      "name": "portable",
+      "exitCode": 0,
+      "emittedWarnings": 921,
+      "errors": 0,
+      "scopedFindings": []
+    },
+    "tests": {
+      "tests": 51,
+      "passed": 51,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792058441117,
+      "stop": 1792058443543
+    },
+    "testGroups": {
+      "Vid1PosterOptionsIntegrationTests": {
+        "passed": 9
+      },
+      "Vid1CachedPosterTests": {
+        "passed": 6
+      },
+      "FfmpegPosterAdmissionTests": {
+        "passed": 22
+      },
+      "VideoConversionOperationTests": {
+        "passed": 6
+      },
+      "StrCachedPosterTests": {
+        "passed": 3
+      },
+      "ArchiveCachedPosterTests": {
+        "passed": 3
+      },
+      "VideoPosterReferenceTests": {
+        "passed": 2
+      }
+    },
+    "newTestsAdded": 0,
+    "initialWindows": {
+      "startedUtc": "2026-10-15T10:00:53.3294177+00:00",
+      "finishedUtc": "2026-10-15T10:06:08.8201804+00:00",
+      "name": "windows",
+      "exitCode": 0,
+      "emittedWarnings": 321,
+      "errors": 0,
+      "scopedFindingCount": 39
+    },
+    "finalWindows": {
+      "exitCode": 0,
+      "startedUtc": "2026-10-15T10:12:29.3180424+00:00",
+      "finishedUtc": "2026-10-15T10:17:22.4664165+00:00",
+      "name": "windows-successor",
+      "emittedWarnings": 291,
+      "errors": 0,
+      "introducedDiagnosticIdentities": []
+    },
+    "inheritedScopedFindings": [
+      {
+        "file": "VideoConverterTab.xaml.cs",
+        "line": 330,
+        "rule": "S4136",
+        "message": "All 'LoadExploreFolderAsync' method overloads should be adjacent."
+      },
+      {
+        "file": "VideoConverterTab.xaml.cs",
+        "line": 147,
+        "rule": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+      },
+      {
+        "file": "VideoConverterTab.xaml.cs",
+        "line": 142,
+        "rule": "S6966",
+        "message": "Await CancelAsync instead."
+      },
+      {
+        "file": "VideoConverterTab.xaml.cs",
+        "line": 308,
+        "rule": "S8949",
+        "message": "Pass the 'this._conversionSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+      },
+      {
+        "file": "VideoConverterTab.xaml.cs",
+        "line": 244,
+        "rule": "S6966",
+        "message": "Await CancelAsync instead."
+      },
+      {
+        "file": "VideoConverterTab.xaml.cs",
+        "line": 357,
+        "rule": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+      },
+      {
+        "file": "VideoConverterTab.xaml.cs",
+        "line": 368,
+        "rule": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+      },
+      {
+        "file": "VideoConverterTab.xaml.cs",
+        "line": 363,
+        "rule": "S8949",
+        "message": "Pass the 'snapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly."
+      },
+      {
+        "file": "VideoConverterTab.xaml.cs",
+        "line": 627,
+        "rule": "IDE0011",
+        "message": "Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011)"
+      }
+    ],
+    "diagnosticComparison": "Nine remaining code-behind findings match the preceding Audio checkpoint. New brace/nested-expression findings corrected; seventeen pre-existing brace findings also removed. One field-only S1450 callback-lifetime exception is documented at _reportedFailure. No broad diagnostic clearance.",
+    "postBuildSourceReview": "Settled source reviewed; no introduced actionable defect found. Three Windows-only style corrections reused unchanged portable tests/payload.",
+    "reuse": "One Full locked portable/test graph plus Windows application build; final Windows-only successor reuses 21 hash-verified exact-pin dependencies, --no-restore and BuildProjectReferences=false."
+  },
+  "changes": [
+    "Existing window decoder registry now feeds ordinary posters through WindowsFirstMediaThumbnail. Windows is attempted before optional FFmpeg/application fallback; only explicit unsupported-codec failure selects another provider.",
+    "Shared owns poster timing, aspect fitting, pixels, metadata, dependency-aware persistent caching and decoder input retirement. NMT retains strict format admission and exact source occurrences.",
+    "Loose files use original read-guarded paths without private copies; archived entries retain 512 MiB staging and gain exact bounded capture from forward-only cursors. This deliberately expands direct-file size and archived cursor support.",
+    "Existing RetainedWorkflowOperation projects failed prepared/input cleanup ahead of the exact action source lease; loader drains workers, then producer, then original source. Further preparation stops after pending cleanup.",
+    "Custom list checks use Shared current-container validation. ExportCheckState notifications reach thumbnail controls; original check defaults, hidden check-all, focused preview and conversion ownership stay unchanged.",
+    "Shared metadata fills missing poster captions/tooltips without changing original sort/serialized fields or overriding original probe values."
+  ],
+  "boundsAndPolicies": {
+    "staging": "At most 512 MiB temporary encoded disk per archived request, bounded preparation buffer. Direct files need no copy and may exceed that staging ceiling. Internally buffering source backends retain their original allocations.",
+    "pixels": "Fitted poster obeys requested shared dimension bound; native full-resolution/codec/driver allocations are external and are not bounded by fitted pixels.",
+    "cache": "Existing 512 MiB per-application disk budget. Native recipe identity includes Windows build; separately installed codec/driver updates remain an existing invalidation limitation. Unverified fallback identity disables persistent caching.",
+    "timing": "Existing Shared policy: 10% of known duration, capped at one second; otherwise first available frame. No tile autoplay or whole-video transcode.",
+    "complexityReview": "docs/complexity/nmt-video-posters-20261015.json covers only the new producer constructor/five methods and five callbacks, source-hashed; other callable reviews remain open."
+  },
+  "payload": {
+    "portableApplicationSha256": "ca488654ddc5fbad3f0c5871c5bf50174142d162d47d7508da5feda65d550456",
+    "windowsApplicationSha256": "1ec293164e4059f3721e0dd836aed5c43cfbe644f023db9a469cf2226d00b2a9",
+    "coreBuiltAndDeployedSha256": "2dde2214b27f7f87a5c077d91eba7432fcad4f660e9785b245b8472d82e26374",
+    "reusedDependencyPayloads": 21,
+    "dependencyHashes": "TestOutput/nmt-video-windows-first-20261015/qualified-reference-reuse.json"
+  },
+  "knownNativeCleanupGap": "Existing Shared NativeFileMediaOperation/NativeMediaTrackSupport can lose failed native disposal ownership; unsupported fallback/thumbnail normalization also need its retained marker. A separate five-file Shared repair is drafted, unapplied. This checkpoint does not establish native failed-close retry.",
+  "limits": [
+    "No native NMT Windows-first playback/poster capture, installed-codec inventory, pixel comparison, codec fallback, forced native cleanup failure or GUI/keyboard/mode/source-replacement interaction executed. 51 portable passes are not those native checks.",
+    "Nine inherited code-behind findings plus broader repository analyzer, complexity, graph, duplication and licensing debt remain. Only the new producer has a complete scoped callable review.",
+    "Only six named files/four locks/index/pin define this checkpoint. No clean recursive, Linux/macOS execution, publish, public push, package/release or complete NMT/M1-M6/TB1-TB6 acceptance."
+  ],
+  "next": [
+    "Review the two-file Windows-first metadata/source-drain draft; it remains unapplied.",
+    "Finish Shared native-retirement repair and qualified pin adoption before closing native failure-path acceptance.",
+    "Batch native poster/check workflow acceptance when desktop ownership permits."
+  ],
+  "evidencePacket": "TestOutput/nmt-video-windows-first-20261015",
+  "testReceipt": {
+    "path": "TestOutput/nmt-video-windows-first-20261015/tests.json",
+    "sha256": "5d13ca2fb0157d5d7200b8303d7abb03e2142fa63990e14f2b600272b56b21df"
+  },
+  "compression": {
+    "manifest": "TestOutput/nmt-video-windows-first-20261015/compression.json",
+    "lossless": true,
+    "savedBytes": 1151726
+  }
+}

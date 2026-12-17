@@ -1,0 +1,83 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "scope": "Remove AWE capture/thumbnail material-only pose workspace and duplicate rest sampling; preserve early source declaration admission and actual capture-owned sampling.",
+  "aweCommit": "dbdb12af49ab35451c9a5304750d024c5fdd2084",
+  "sharedPin": "c11b7268841c1f742a0035033cb37399ff5e0d0f",
+  "build": {
+    "analyzerProfile": "Full",
+    "framework": "net10.0-windows10.0.26100.0",
+    "warnings": 3,
+    "errors": 0,
+    "elapsed": "00:03:33.60",
+    "log": {
+      "repository": "AweMultitool",
+      "path": "TestOutput/staged-preparation-20261005/awe-capture-build.log",
+      "sha256": "1f749e3b036bdbddef98f5efa8aa174b89696aa4de646ce88ff0a1a2c43520bb"
+    },
+    "note": "Incremental build, existing assets/no restore. Three WIN2D0001 diagnostics; not a repository-wide clean analysis or release claim."
+  },
+  "source": {
+    "repository": "AweMultitool",
+    "path": "src/AweMultitool/App/NativeCapture.cs",
+    "sha256": "6a54a92a63be300b0d0a9fd6d38e8f3b57c2a4d6588a08f062a4be87750f783b"
+  },
+  "review": {
+    "repository": "AweMultitool",
+    "path": "docs/complexity/native-capture-material-preflight.json",
+    "sha256": "1cf0c5f96c8945e448589881bf080c11ba5169988bffc579501ccf7f17eb17e1"
+  },
+  "sourceCorrespondence": "Current reviewed/built source was committed unchanged. Build/run parent is3b8d73c; source hash and application DLL hash in run.json bind the exact precommit bytes. No informational-identity-only rebuild.",
+  "captureRun": {
+    "repository": "Multitool.Shared",
+    "path": "TestOutput/staged-preparation-20261005/capture-preflight2/run.json",
+    "sha256": "e00a0ad6f82dbe5f464c0b002557c77e8304a340b23c42bb35c096bc40cf1d36"
+  },
+  "images": [
+    {
+      "repository": "Multitool.Shared",
+      "path": "TestOutput/staged-preparation-20261005/capture-preflight2/barrel-source.png",
+      "sha256": "9292ab7f58c4f10f2817a2bb102370cbfb73a6d9d382554bbb1a05258318f5dc"
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "TestOutput/staged-preparation-20261005/capture-preflight2/barrel-export.png",
+      "sha256": "9292ab7f58c4f10f2817a2bb102370cbfb73a6d9d382554bbb1a05258318f5dc"
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "TestOutput/staged-preparation-20261005/capture-preflight2/reporter-0.png",
+      "sha256": "caf76edd9fc8a63b6b97e68b7654acc0a9b990f524bda92ea102360f876d11ed"
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "TestOutput/staged-preparation-20261005/capture-preflight2/reporter-half.png",
+      "sha256": "a64ba21056d127cd7af4d01f0ac10d6415eadbd8abfc8392f48d390053ad8981"
+    }
+  ],
+  "observations": [
+    "All four actual native CLI capture commands exit zero and write PNGs. No GUI or external-browser capture used.",
+    "Original barrel GR2 and saved GLB outputs have exactly the same PNG SHA256 as the earlier corrected barrel render. The front planks remain visually uninterrupted by rear faces.",
+    "Original Reporter model+idle animation produces distinct poses at0 and0.5 seconds using the same camera. Fresh frames visually inspected; the character, textures and changed arm/head pose are visible.",
+    "No claim of independently verified original-game shading or complete animated conversion. No performance percentage or fixed memory saving measured.",
+    "The first local harness used direct WinExe invocation and checked output before process completion. It failed with no accepted results; the PNG appeared afterward. Retained initial receipt is separate. The corrected runner waits each exact child process, records its real exit code, and closes its handles."
+  ],
+  "animationChangedRgbBounds": [
+    236,
+    35,
+    390,
+    432
+  ],
+  "historicalBarrel": {
+    "repository": "Multitool.Shared",
+    "path": "TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/trashcan-export-interpolation.png",
+    "sha256": "9292ab7f58c4f10f2817a2bb102370cbfb73a6d9d382554bbb1a05258318f5dc"
+  },
+  "initialHarnessFailure": {
+    "repository": "Multitool.Shared",
+    "path": "TestOutput/staged-preparation-20261005/capture-preflight/run.json",
+    "sha256": "f5f50d5c1b63692b41930877a676ed2ae01ece42f8cde38f99efe28741771568"
+  },
+  "open": "Actual AWE whole-client GUI captures remain black, including Settings; see awe-staged-preparation-20261005.json. This offscreen validation does not close that gap. Remaining R1/R2, M1-M6/TB1-TB6 and platform/release acceptance remain open.",
+  "storage": "Four new640x480 PNGs reused in the visual page, no new payload copies/backups/checkouts. All owned build/capture processes are terminal."
+}

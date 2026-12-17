@@ -1,0 +1,482 @@
+{
+  "schemaVersion": 1,
+  "scope": "Bounded source review of the listed new/modified callables and relevant integration deltas only; not whole-file, complete callback, assembly or repository coverage.",
+  "sourceRepository": "C:/dev/Multitool/Multitool.Shared",
+  "sourceCommit": "5b82434c9626a4ce65ecd079cb322aeae9d63d23",
+  "sourceBaseCommit": "6cd03f70ca110fd65754ce827429d9813fc22756",
+  "sourceFreeze": "TestOutput/shared-source-normal-routes-20261017/source-freeze-r3.json",
+  "sourceFreezeSha256": "28860c43d4422c5da7eaa79249cae4562b0e3b5b0c34657b5e49883dbe5f7fa0",
+  "frozenSourceFiles": {
+    "src/Slfx77.Multitool.Media/Models/SceneNormalEvaluator.cs": "df3c31825065024f2ecfc82c309801d84db7642b10a50e43609e9f8066ee1f90",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneNormalPolicy.cs": "a6ba9fd4a8608f8db916c2e06512786b86443ab31646088985ec8c6b827a95d7",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePrimitiveDrawRoute.cs": "464a5295165b61fe552f74a51620bf30fb42d48b8a9d5fa83db7abd75b8be21e",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePresentationNormals.cs": "487cf0d10237740cb3e2583df5e92d823704553d97d4362e9afd62265879f50d",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs": "c4ca0df6f86aa27cc1d4872c5a0bb8ee3393f45b6b527e45524405c6590d4da7",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderBudget.cs": "a8f4b4a5d3ac6d861a5191768d1812bec36cc89a9df73017125bd6628b67ffc7",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs": "5019a38c8ffb82a80105fb69e8cd3fe06d598b211dd8260acd8ecdde9a074b11",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneLimits.cs": "de286a17d2ba3f60ff1da4f9df26330f6ff0528150edc67156916b2cb6e6ce5a",
+    "tests/Slfx77.Multitool.Media.Tests/SceneSourceNormalTests.cs": "8e319f40eedcaabd642671fe096f55cf62ba7fe46f4b3346eef78649952dade2",
+    "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneSourceRouteNormalTests.cs": "38cecb9bfc083c7e12ccc4bb0a239cd3e5009ec0e9791bd3e79de7586c16214b",
+    "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Slfx77.Multitool.WinUI.Direct3D12.Tests.csproj": "fc4da29db68550ae160780e160d41bb050ee515656c886d6067f246501cd918c",
+    "tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs": "985857b25002b5f70a73f227782b1d768b27bdf3393df133cbba656c1fade987"
+  },
+  "reviewMethod": "Manual bounded current-source/delta review with all twelve raw file hashes compared to source-freeze-r3.json. No build, test replay, native run, corpus scan or benchmark was performed for this complexity receipt.",
+  "dependencyNotation": "C_/S_ terms denote time/storage of existing named validation, pose, normal-workspace, palette/math, native resource, callback or framework operations. They are not asserted constant and were not independently recensused here. Expected hash bounds assume ordinary runtime tuple hashing.",
+  "reviewedCallables": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/SceneNormalEvaluator.cs",
+      "callable": "CreateForSourcePrimitives",
+      "fileSha256": "df3c31825065024f2ecfc82c309801d84db7642b10a50e43609e9f8066ee1f90",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "M source meshes; S selector tuples"
+      ],
+      "time": "O(1) null guards plus C_selectorCtor(M,S).",
+      "auxiliarySpace": "O(1) local references plus S_selectorCtor(S).",
+      "assumptions": "The supplied document remains immutable; the returned evaluator owns its selector snapshot.",
+      "externalCosts": "Private selector constructor below; no pose evaluation, geometry/material copy, source lease or GPU creation."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/SceneNormalEvaluator.cs",
+      "callable": ".ctor(document, sourcePrimitives, minimumReciprocalCondition, cancellationToken)",
+      "fileSha256": "df3c31825065024f2ecfc82c309801d84db7642b10a50e43609e9f8066ee1f90",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "M meshes; P total source primitives; S selectors, with S <= P"
+      ],
+      "time": "Expected O(M + S), including fixed tuple hashing and frozen-set construction; adversarial/runtime hash behavior is not a deterministic constant-time guarantee.",
+      "auxiliarySpace": "O(S) temporary HashSet and retained FrozenSet; O(1) local traversal state.",
+      "assumptions": "Collection Count/index access is constant-time; ordinary finite [0,1) threshold validation remains intact. Cancellation can stop a prefix.",
+      "externalCosts": "The unchanged ordinary constructor, HashSet/FrozenSet implementation and allocation/GC costs remain dependencies. No geometry or palette traversal is added."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/SceneNormalEvaluator.cs",
+      "callable": "EvaluateInstance: source-selector classification delta and enclosing traversal",
+      "fileSha256": "df3c31825065024f2ecfc82c309801d84db7642b10a50e43609e9f8066ee1f90",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "S retained selectors; V primitive vertices/reference slots; T tangent/bitangent slots; R referenced vertices"
+      ],
+      "time": "Changed classification adds one expected O(1) tuple membership lookup when material Unlit applies. Enclosing work clears O(V + T) output and visits V reference slots, plus the existing per-reference morph/map/normal dependency costs.",
+      "auxiliarySpace": "O(1) changed local state; caller-owned output/scratch and prebuilt palette storage are borrowed.",
+      "assumptions": "Only selected primitive identities bypass material Unlit. Flat, singular, ill-conditioned, undefined, source-skin and tangent diagnostics keep their existing rules.",
+      "externalCosts": "Existing MorphDirection, skin-map assembly, palette data, Granny arithmetic and signed inverse-transpose/condition math are external terms; no constant total normal-evaluation bound is claimed."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePrimitiveDrawRoute.cs",
+      "callable": ".ctor(meshIndex, primitiveIndex, attributes)",
+      "fileSha256": "464a5295165b61fe552f74a51620bf30fb42d48b8a9d5fa83db7abd75b8be21e",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "B additional bindings, at most 31"
+      ],
+      "time": "O(1) delegation plus C_routeCtor(B).",
+      "auxiliarySpace": "O(1) delegation plus S_routeCtor(B).",
+      "assumptions": "Existing three-argument ABI selects Material policy.",
+      "externalCosts": "Four-argument constructor below; factory declaration performs no native initialization."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeScenePrimitiveDrawRoute.cs",
+      "callable": ".ctor(meshIndex, primitiveIndex, attributes, normalPolicy)",
+      "fileSha256": "464a5295165b61fe552f74a51620bf30fb42d48b8a9d5fa83db7abd75b8be21e",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "B additional bindings, at most 31"
+      ],
+      "time": "Expected O(B) binding snapshot/uniqueness checks; enum/index guards O(1).",
+      "auxiliarySpace": "O(B) snapshot and temporary slot set.",
+      "assumptions": "Only Material/Source values are accepted; binding objects are retained by identity and caller-list mutation cannot replace the snapshot.",
+      "externalCosts": "Array/read-only wrapper and HashSet allocation are runtime costs; no source normal evaluation, pose or GPU work."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePresentationNormals.cs",
+      "callable": ".ctor(pose, minimumReciprocalCondition, maximumBytes, sourcePrimitives)",
+      "fileSha256": "487cf0d10237740cb3e2583df5e92d823704553d97d4362e9afd62265879f50d",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "S selectors; M meshes; W one normal-workspace numeric payload; B total budget"
+      ],
+      "time": "O(1) local routing plus optional C_selectorCtor(M,S) and C_normalWorkspace(pose,B/2).",
+      "auxiliarySpace": "O(S) selector ownership plus first workspace S_normalWorkspace; reserves a B/2 ceiling for each of two identities.",
+      "assumptions": "B is nonnegative; integer division rounds down safely. Each workspace includes its existing transactional numeric banks; borrowed pose/source storage and managed headers remain outside this budget.",
+      "externalCosts": "Existing workspace reference-mask/palette/bank preflight/allocation is external. The helper creates no source, animation clock or native owner."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePresentationNormals.cs",
+      "callable": "Evaluate",
+      "fileSha256": "487cf0d10237740cb3e2583df5e92d823704553d97d4362e9afd62265879f50d",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "One of two exact pose references; optional published presentation"
+      ],
+      "time": "O(1) identity routing plus C_normalEvaluate or C_presentedNormalEvaluate; first encounter of the second identity adds C_normalWorkspace.",
+      "auxiliarySpace": "O(1) local references; at most two owned normal workspaces under their reserved budgets.",
+      "assumptions": "Null presentation selects ordinary posed normals. A third identity fails. Evaluation is serialized; failed/canceled evaluation preserves prior published numeric values/version.",
+      "externalCosts": "Existing pose/presentation coherence checks, transactional publication, palettes, morphs and normal math remain external. This method does not advance the sample."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "callable": ".ctor(pose, normals, pixels, budget, parameters, sampleCount): relevant delta",
+      "fileSha256": "c4ca0df6f86aa27cc1d4872c5a0bb8ee3393f45b6b527e45524405c6590d4da7",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "D document domains; I instances; A animation/property rows"
+      ],
+      "time": "Changed camera-affected flag bookkeeping O(1); total remains C_existingRendererConstruction(D,I,A).",
+      "auxiliarySpace": "Changed state O(1); existing presentation/order/material owners remain external allocations.",
+      "assumptions": "The former early normal-cache allocation is deferred until route declarations are available; source/pose/pixel identity checks remain unchanged.",
+      "externalCosts": "Existing effect/visibility/transmission inspection, presentation construction and draw-order preparation are not recensused; no whole-constructor constant bound."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "callable": "InitializeResources: route-normal integration",
+      "fileSha256": "c4ca0df6f86aa27cc1d4872c5a0bb8ee3393f45b6b527e45524405c6590d4da7",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "Q declared route primitives; S Source-policy declarations; M meshes; W workspace payload"
+      ],
+      "time": "Added snapshot/filter work O(Q), plus C_sourceNormalOwner(M,S,W) when source normals or camera-affected joints require it. Total also includes existing resource initialization.",
+      "auxiliarySpace": "O(Q + S) declaration/selector arrays plus bounded normal-owner storage and existing native resources.",
+      "assumptions": "Application route is owned before property access/initialization. Attribute validation precedes selector use; one shared normal owner serves source and camera requirements.",
+      "externalCosts": "Application factory/Initialize callbacks, attribute/geometry/texture owners, shader compilation, PSO/device/driver work and GPU allocations are external; no fixed total initialization bound."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "callable": "RenderTarget: normal selection and staging delta",
+      "fileSha256": "c4ca0df6f86aa27cc1d4872c5a0bb8ee3393f45b6b527e45524405c6590d4da7",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "I draw instances; V staged corners; current sample and presentation versions"
+      ],
+      "time": "Changed version/policy guards O(1). Pose changes or affected-joint camera changes add C_normalEvaluate, then existing staging over I/V and frame-recording costs.",
+      "auxiliarySpace": "O(1) changed local references; retained two-pose normal buffers and existing staging/target owners are external storage.",
+      "assumptions": "Normal evaluation uses the captured complete pose identity. Only camera-affected skins receive the presentation argument; ordinary Source consumption uses null. Matching positions and directions are restaged together.",
+      "externalCosts": "Existing material validation, presentation update, geometry upload, draw ordering, application draw callbacks, command recording/submission, readback and GPU execution remain external."
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "callable": "Inspect: staged-normal coherence guard delta",
+      "fileSha256": "c4ca0df6f86aa27cc1d4872c5a0bb8ee3393f45b6b527e45524405c6590d4da7",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "C inspection candidates; submitted geometry and covered samples"
+      ],
+      "time": "Changed camera-affected-version guard O(1); total remains C_existingInspection(C,geometry,samples).",
+      "auxiliarySpace": "O(1) changed local state plus existing inspection buffers/results.",
+      "assumptions": "Source normals with null presentation do not dereference a nonexistent presentation; affected-joint inspection requires the staged presentation version.",
+      "externalCosts": "Existing candidate validation/order, draw callbacks, integer-target rendering, GPU fence waits and readback remain external; inspection does not sample a new pose."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs",
+      "callable": "CreateSourceNormalRoute",
+      "fileSha256": "985857b25002b5f70a73f227782b1d768b27bdf3393df133cbba656c1fade987",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "Borrowed sample document; A material property-animation rows"
+      ],
+      "time": "O(1) delegation plus C_sampleCtor(A).",
+      "auxiliarySpace": "O(1) local references plus S_sampleCtor allocation footprint.",
+      "assumptions": "Explicit factory affects only the first primitive; original factories retain Material policy.",
+      "externalCosts": "Private constructor validates the existing narrow sample profile and creates declarations, not GPU resources."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs",
+      "callable": ".ctor(document, baseColorLevelZero)",
+      "fileSha256": "985857b25002b5f70a73f227782b1d768b27bdf3393df133cbba656c1fade987",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "Borrowed sample document"
+      ],
+      "time": "O(1) delegation plus C_sampleCtor(A).",
+      "auxiliarySpace": "O(1) delegation plus S_sampleCtor.",
+      "assumptions": "Existing constructor/factory interpretation is preserved by sourceNormals=false.",
+      "externalCosts": "Three-argument private constructor below."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs",
+      "callable": ".ctor(document, baseColorLevelZero, sourceNormals)",
+      "fileSha256": "985857b25002b5f70a73f227782b1d768b27bdf3393df133cbba656c1fade987",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "A clips/property tracks; bounded first-primitive declaration"
+      ],
+      "time": "O(1) fixed layout/domain guards plus C_ValidateMaterial(A) and bounded draw-declaration construction.",
+      "auxiliarySpace": "O(1) local/declaration storage; original document graph is borrowed.",
+      "assumptions": "Requires the existing two-primitive/one-source-attribute profile. Source policy requests existing normals without rewriting material Unlit or normal arithmetic.",
+      "externalCosts": "Existing material predicate/property-track scan and declaration runtime allocations remain external; no graphics allocation or source ownership."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.NativeRendering.Sample/SourceAttributeSceneRoute.cs",
+      "callable": "Record: normal-consumption delta and enclosing command sequence",
+      "fileSha256": "985857b25002b5f70a73f227782b1d768b27bdf3393df133cbba656c1fade987",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "Submitted index/vertex count and covered GPU samples"
+      ],
+      "time": "Changed Source-or-lit/Defined guard O(1); fixed root-constant/binding/draw command sequence plus native callback/driver costs.",
+      "auxiliarySpace": "O(1) fixed stack/root values and local state; initialized pipelines/resources remain borrowed.",
+      "assumptions": "Source factory lights even retained Unlit=true; both color/inspection require Defined. Second primitive remains stock; unsupported diagnostics fail explicitly.",
+      "externalCosts": "Host geometry/material descriptor binding, command-list operations and GPU vertex/fragment execution are external. A fixed CPU command count is not a constant total render cost."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SceneSourceNormalTests.cs",
+      "callable": "OnlySelectedSourcePrimitivesBypassTheirSharedUnlitMaterial",
+      "fileSha256": "8e319f40eedcaabd642671fe096f55cf62ba7fe46f4b3346eef78649952dade2",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "One of 3 selectors; 3 draw instances"
+      ],
+      "time": "O(1) bounded fixture/instance assertions plus three pose/normal helper evaluations.",
+      "auxiliarySpace": "O(1) bounded fixtures and copied normal arrays.",
+      "assumptions": "Fixed synthetic fixtures only; local loops/arrays have bounded cardinality. Source review does not establish test discovery/execution or native rendering acceptance. Known literal inverse-transpose direction distinguishes selection from material-wide policy.",
+      "externalCosts": "xUnit assertion/exception mechanics and existing immutable scene, pose, normal, camera and presentation APIs are dependencies. Inline assertion callbacks are covered by their enclosing test row, not a claimed exhaustive callback census."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SceneSourceNormalTests.cs",
+      "callable": "CallerMutationDoesNotChangeTheSelectedSourcePrimitive",
+      "fileSha256": "8e319f40eedcaabd642671fe096f55cf62ba7fe46f4b3346eef78649952dade2",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "1 selector; 3 instances"
+      ],
+      "time": "O(1) bounded selector mutation/assertions plus one helper evaluation.",
+      "auxiliarySpace": "O(1) bounded fixture/result arrays.",
+      "assumptions": "Fixed synthetic fixtures only; local loops/arrays have bounded cardinality. Source review does not establish test discovery/execution or native rendering acceptance. Caller selector mutation must not replace frozen source identity.",
+      "externalCosts": "xUnit assertion/exception mechanics and existing immutable scene, pose, normal, camera and presentation APIs are dependencies. Inline assertion callbacks are covered by their enclosing test row, not a claimed exhaustive callback census."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SceneSourceNormalTests.cs",
+      "callable": "InvalidSourceOrdinalsAreRejected",
+      "fileSha256": "8e319f40eedcaabd642671fe096f55cf62ba7fe46f4b3346eef78649952dade2",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "One of 5 invalid tuple cases"
+      ],
+      "time": "O(1) fixture/assertion work plus selector constructor preflight.",
+      "auxiliarySpace": "O(1) bounded fixture and exception storage.",
+      "assumptions": "Fixed synthetic fixtures only; local loops/arrays have bounded cardinality. Source review does not establish test discovery/execution or native rendering acceptance. Negative/out-of-domain tuples must fail with the named argument.",
+      "externalCosts": "xUnit assertion/exception mechanics and existing immutable scene, pose, normal, camera and presentation APIs are dependencies. Inline assertion callbacks are covered by their enclosing test row, not a claimed exhaustive callback census."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SceneSourceNormalTests.cs",
+      "callable": "SelectorPreflightRejectsInvalidOwnershipAndObservesCancellation",
+      "fileSha256": "8e319f40eedcaabd642671fe096f55cf62ba7fe46f4b3346eef78649952dade2",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "Fixed null/duplicate/oversized/canceled cases"
+      ],
+      "time": "O(1) bounded assertions plus applicable selector-constructor prefixes.",
+      "auxiliarySpace": "O(1) bounded fixture/selector/exception storage.",
+      "assumptions": "Fixed synthetic fixtures only; local loops/arrays have bounded cardinality. Source review does not establish test discovery/execution or native rendering acceptance. Tests rejection/cancellation, not absence of runtime allocation.",
+      "externalCosts": "xUnit assertion/exception mechanics and existing immutable scene, pose, normal, camera and presentation APIs are dependencies. Inline assertion callbacks are covered by their enclosing test row, not a claimed exhaustive callback census."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SceneSourceNormalTests.cs",
+      "callable": "ExistingFlatAndMapDiagnosticsRemainAuthoritative",
+      "fileSha256": "8e319f40eedcaabd642671fe096f55cf62ba7fe46f4b3346eef78649952dade2",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "One of 3 flat/singular/conditioned fixtures; 3 vertices"
+      ],
+      "time": "O(1) bounded assertions plus one or two existing pose/normal evaluations.",
+      "auxiliarySpace": "O(1) bounded fixture/result arrays.",
+      "assumptions": "Fixed synthetic fixtures only; local loops/arrays have bounded cardinality. Source review does not establish test discovery/execution or native rendering acceptance. Exact diagnostic counts and inclusive condition policy remain authoritative.",
+      "externalCosts": "xUnit assertion/exception mechanics and existing immutable scene, pose, normal, camera and presentation APIs are dependencies. Inline assertion callbacks are covered by their enclosing test row, not a claimed exhaustive callback census."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SceneSourceNormalTests.cs",
+      "callable": "SelectedMorphAndSkinDirectionsFollowTheCurrentAbsolutePose",
+      "fileSha256": "8e319f40eedcaabd642671fe096f55cf62ba7fe46f4b3346eef78649952dade2",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "3 vertices; 1 joint; 1 morph target; 2 clip keys"
+      ],
+      "time": "O(1) bounded construction/assertions plus rest and two absolute clip evaluations.",
+      "auxiliarySpace": "O(1) bounded pose/normal/skin/morph storage.",
+      "assumptions": "Fixed synthetic fixtures only; local loops/arrays have bounded cardinality. Source review does not establish test discovery/execution or native rendering acceptance. Literal results discriminate skin inverse-transpose, morph time and double application of mesh transform.",
+      "externalCosts": "xUnit assertion/exception mechanics and existing immutable scene, pose, normal, camera and presentation APIs are dependencies. Inline assertion callbacks are covered by their enclosing test row, not a claimed exhaustive callback census."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SceneSourceNormalTests.cs",
+      "callable": "InvalidThresholdsRetainTheExistingConstructorContract",
+      "fileSha256": "8e319f40eedcaabd642671fe096f55cf62ba7fe46f4b3346eef78649952dade2",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "One of 4 invalid numeric thresholds"
+      ],
+      "time": "O(1) local assertions plus bounded fixture/constructor rejection.",
+      "auxiliarySpace": "O(1) bounded fixture and exception state.",
+      "assumptions": "Fixed synthetic fixtures only; local loops/arrays have bounded cardinality. Source review does not establish test discovery/execution or native rendering acceptance. Ordinary finite half-open threshold admission remains unchanged.",
+      "externalCosts": "xUnit assertion/exception mechanics and existing immutable scene, pose, normal, camera and presentation APIs are dependencies. Inline assertion callbacks are covered by their enclosing test row, not a claimed exhaustive callback census."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SceneSourceNormalTests.cs",
+      "callable": "SharedMaterialDocument",
+      "fileSha256": "8e319f40eedcaabd642671fe096f55cf62ba7fe46f4b3346eef78649952dade2",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "2 meshes; 3 primitives/instances; 3 vertices per primitive"
+      ],
+      "time": "O(1) fixed local construction plus existing Scene* constructor/validation costs.",
+      "auxiliarySpace": "O(1) fixed fixture arrays/objects.",
+      "assumptions": "Synthetic bounded fixture; no caller-sized source collection.",
+      "externalCosts": "Existing SceneNormalTestScenes.Vertices and immutable scene constructors are dependencies."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SceneSourceNormalTests.cs",
+      "callable": "Evaluate",
+      "fileSha256": "8e319f40eedcaabd642671fe096f55cf62ba7fe46f4b3346eef78649952dade2",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "D caller evaluator document; I/V/J selected pose domain"
+      ],
+      "time": "O(1) local orchestration plus C_poseConstruction(D), C_poseWorkspace, C_restPose and C_normalWorkspace/Evaluate.",
+      "auxiliarySpace": "O(1) local references plus existing pose/normal workspace payloads.",
+      "assumptions": "The helper accepts an evaluator, so its dependency cost is not intrinsically constant even though these callers use tiny fixtures.",
+      "externalCosts": "Existing pose validation/sampling, workspace budgets, palettes, morphs, numeric normal policy and publication remain external."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneSourceRouteNormalTests.cs",
+      "callable": "RoutePolicyIsExplicitAndPreservesExistingDefaults",
+      "fileSha256": "38cecb9bfc083c7e12ccc4bb0a239cd3e5009ec0e9791bd3e79de7586c16214b",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "1 source binding; 2 route declarations"
+      ],
+      "time": "O(1) bounded declaration/mutation/assertion work.",
+      "auxiliarySpace": "O(1) bounded bindings/declarations.",
+      "assumptions": "Fixed synthetic fixtures only; local loops/arrays have bounded cardinality. Source review does not establish test discovery/execution or native rendering acceptance. Default Material and explicit Source retain exact binding identity.",
+      "externalCosts": "xUnit assertion/exception mechanics and existing immutable scene, pose, normal, camera and presentation APIs are dependencies. Inline assertion callbacks are covered by their enclosing test row, not a claimed exhaustive callback census."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneSourceRouteNormalTests.cs",
+      "callable": "UnknownRoutePoliciesAreRejected",
+      "fileSha256": "38cecb9bfc083c7e12ccc4bb0a239cd3e5009ec0e9791bd3e79de7586c16214b",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "One of 2 invalid enum values"
+      ],
+      "time": "O(1) guard/assertion work.",
+      "auxiliarySpace": "O(1) exception/callback state.",
+      "assumptions": "Fixed synthetic fixtures only; local loops/arrays have bounded cardinality. Source review does not establish test discovery/execution or native rendering acceptance. Invalid values cannot silently choose a supported policy.",
+      "externalCosts": "xUnit assertion/exception mechanics and existing immutable scene, pose, normal, camera and presentation APIs are dependencies. Inline assertion callbacks are covered by their enclosing test row, not a claimed exhaustive callback census."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneSourceRouteNormalTests.cs",
+      "callable": "SelectedPrimitiveKeepsMaterialAndLiteralNormalMath",
+      "fileSha256": "38cecb9bfc083c7e12ccc4bb0a239cd3e5009ec0e9791bd3e79de7586c16214b",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "2 primitives; 3 corners each; optional presentation"
+      ],
+      "time": "O(1) bounded fixture/assertions plus helper normal evaluations.",
+      "auxiliarySpace": "O(1) bounded normal snapshots and metadata references.",
+      "assumptions": "Fixed synthetic fixtures only; local loops/arrays have bounded cardinality. Source review does not establish test discovery/execution or native rendering acceptance. Literal(.6,.8,0), stock Unlit, selection snapshot, optional presentation and original material/geometry values are distinguished.",
+      "externalCosts": "xUnit assertion/exception mechanics and existing immutable scene, pose, normal, camera and presentation APIs are dependencies. Inline assertion callbacks are covered by their enclosing test row, not a claimed exhaustive callback census."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneSourceRouteNormalTests.cs",
+      "callable": "SourcePolicyDoesNotManufactureDefinedNormals",
+      "fileSha256": "38cecb9bfc083c7e12ccc4bb0a239cd3e5009ec0e9791bd3e79de7586c16214b",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "One of 3 diagnostic fixtures"
+      ],
+      "time": "O(1) bounded construction/assertions plus helper evaluation.",
+      "auxiliarySpace": "O(1) bounded fixture/normal arrays.",
+      "assumptions": "Fixed synthetic fixtures only; local loops/arrays have bounded cardinality. Source review does not establish test discovery/execution or native rendering acceptance. Zero direction is produced by an admitted normal-canceling morph; singular and flat cases preserve diagnostics.",
+      "externalCosts": "xUnit assertion/exception mechanics and existing immutable scene, pose, normal, camera and presentation APIs are dependencies. Inline assertion callbacks are covered by their enclosing test row, not a claimed exhaustive callback census."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneSourceRouteNormalTests.cs",
+      "callable": "AlternatingTwoPoseIdentitiesRemainExact",
+      "fileSha256": "38cecb9bfc083c7e12ccc4bb0a239cd3e5009ec0e9791bd3e79de7586c16214b",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "3 proposed identities; only 2 admitted"
+      ],
+      "time": "O(1) bounded identity alternation/assertions plus existing pose/normal evaluations.",
+      "auxiliarySpace": "O(1) fixed pose/normal workspaces.",
+      "assumptions": "Fixed synthetic fixtures only; local loops/arrays have bounded cardinality. Source review does not establish test discovery/execution or native rendering acceptance. Third identity rejection cannot replace either admitted publication.",
+      "externalCosts": "xUnit assertion/exception mechanics and existing immutable scene, pose, normal, camera and presentation APIs are dependencies. Inline assertion callbacks are covered by their enclosing test row, not a claimed exhaustive callback census."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneSourceRouteNormalTests.cs",
+      "callable": "BudgetReservesBothPoseIdentities",
+      "fileSha256": "38cecb9bfc083c7e12ccc4bb0a239cd3e5009ec0e9791bd3e79de7586c16214b",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "One workspace payload W and total bound 2W"
+      ],
+      "time": "O(1) local boundary arithmetic/assertions plus existing workspace preflight/allocation/evaluation.",
+      "auxiliarySpace": "Existing O(W) payload for the bounded fixture; no new unbounded test storage.",
+      "assumptions": "Fixed synthetic fixtures only; local loops/arrays have bounded cardinality. Source review does not establish test discovery/execution or native rendering acceptance. One byte below the two-workspace bound fails; the exact bound admits both identities.",
+      "externalCosts": "xUnit assertion/exception mechanics and existing immutable scene, pose, normal, camera and presentation APIs are dependencies. Inline assertion callbacks are covered by their enclosing test row, not a claimed exhaustive callback census."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneSourceRouteNormalTests.cs",
+      "callable": "CancellationPreservesPublicationAndAvailableIdentity",
+      "fileSha256": "38cecb9bfc083c7e12ccc4bb0a239cd3e5009ec0e9791bd3e79de7586c16214b",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "3 poses; 2 canceled attempts; one retained snapshot"
+      ],
+      "time": "O(1) bounded assertion/orchestration plus existing evaluation and allocation prefixes.",
+      "auxiliarySpace": "O(1) fixed fixture/snapshot state plus existing workspaces.",
+      "assumptions": "Fixed synthetic fixtures only; local loops/arrays have bounded cardinality. Source review does not establish test discovery/execution or native rendering acceptance. Cancellation preserves numeric/version publication and does not claim an unallocated second identity.",
+      "externalCosts": "xUnit assertion/exception mechanics and existing immutable scene, pose, normal, camera and presentation APIs are dependencies. Inline assertion callbacks are covered by their enclosing test row, not a claimed exhaustive callback census."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneSourceRouteNormalTests.cs",
+      "callable": "Document",
+      "fileSha256": "38cecb9bfc083c7e12ccc4bb0a239cd3e5009ec0e9791bd3e79de7586c16214b",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "2 primitives/6 corners; 1 node/material; optional 1 normal-canceling morph"
+      ],
+      "time": "O(1) fixed construction plus Scene* constructor/validation costs.",
+      "auxiliarySpace": "O(1) bounded fixture arrays/objects.",
+      "assumptions": "Original normals remain finite/nonzero; the zero-output case uses morph data rather than invalid source.",
+      "externalCosts": "Existing normalization and immutable Scene* construction are dependencies; no native resource/source owner."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneSourceRouteNormalTests.cs",
+      "callable": "Camera",
+      "fileSha256": "38cecb9bfc083c7e12ccc4bb0a239cd3e5009ec0e9791bd3e79de7586c16214b",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "One fixed eye/basis/lens"
+      ],
+      "time": "O(1) fixed construction plus camera validation.",
+      "auxiliarySpace": "O(1).",
+      "assumptions": "Ordinary orthographic presentation with no view-dependent joint policy.",
+      "externalCosts": "CameraPose/Lens/Frame fixed-shape validation remains external."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneSourceRouteNormalTests.cs",
+      "callable": "Near",
+      "fileSha256": "38cecb9bfc083c7e12ccc4bb0a239cd3e5009ec0e9791bd3e79de7586c16214b",
+      "reviewStatus": "source-reviewed only",
+      "inputVariables": [
+        "3 expected/actual scalar components"
+      ],
+      "time": "O(1) fixed absolute-difference assertions.",
+      "auxiliarySpace": "O(1).",
+      "assumptions": "Literal independent expected values; no production normal arithmetic is duplicated.",
+      "externalCosts": "Math.Abs and xUnit assertions only; no pose evaluation."
+    }
+  ],
+  "declarativeOrUnchangedExclusions": [
+    "NativeSceneNormalPolicy enum, NormalPolicy auto-property, NativeSceneDrawContext/NativeSceneLimits/SceneRenderBudget documentation and test-project link integration have no newly reviewed algorithmic callable row.",
+    "Unchanged public normal constructor, normal workspace preflight/evaluation/palette/math internals, other renderer/sample methods and existing test helper implementations are dependency terms.",
+    "Inline test callbacks and existing renderer LINQ/filter callbacks are included in their enclosing rows; this is not a whole-callable or syntax census."
+  ],
+  "diagnosticAndOwnershipLimits": [
+    "Source policy changes only exact selected primitive Unlit suppression; it does not mutate material/geometry, invent authored normals, alter thresholds, or establish a game lighting equation.",
+    "Flat, singular, ill-conditioned, undefined, morph/skin/tangent and source-presentation policies remain authoritative. Selected normals use the current complete absolute pose and ordinary arithmetic.",
+    "The serialized renderer owns at most two exact normal-workspace identities, each with existing transactional banks under half the shared PresentedNormalBytes budget; borrowed source/sample publications remain unchanged.",
+    "Null presentation is ordinary evaluation; camera-affected joints use the matching published presentation. Positions and directions are staged coherently and stale inspection is refused.",
+    "Source-only complexity review supplies no fresh test, native, performance, GUI, corpus or distribution acceptance. Runtime case counts and qualification receipts belong to the separate root evidence."
+  ],
+  "invalidation": "Re-review on changes to any listed source hash, selector/normal policy, normal arithmetic or palette dependency, two-pose publication/budget contract, renderer staging/presentation/inspection, route ABI, sample shader policy or source ownership. Existing native/compiler/driver/callback costs cannot be replaced with false constant total bounds."
+}

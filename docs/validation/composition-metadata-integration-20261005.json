@@ -1,0 +1,62 @@
+{
+  "schema": "shared.composition-metadata.integration/1",
+  "status": "integrated",
+  "peerCommit": "87cbb010ceca9d230f6e19b734984176a38beaf7",
+  "testedBase": "20431f21a92ff5916fc107b06b929d25482692ed",
+  "canonicalBefore": "211a55cf5991f5f37339dc1b14a706a1320eafff",
+  "peerCheckpoint": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\bs6-composition-metadata-validation-20261005\\metadata-checkpoint.json",
+  "peerCheckpointSha256": "3bb47bc6df53d399a3069edd0fc545bd058945ec71404780e0116e327afd684c",
+  "sourceManifestSha256": "beccef60eef348929a3963d1ec47fe85e92efe5a151f79614b428fc7b203257e",
+  "payloadManifestSha256": "acdb2a4e3528af311ad15fbaf8c53ccc001490de1702d9e62595a22b1305c31f",
+  "verifiedSourceFiles": 2336,
+  "verifiedRuntimeFiles": 105,
+  "verifiedProducerConsumerSets": 5,
+  "verifiedEvidenceFiles": 66,
+  "committedSourceCorrespondence": "exact after CRLF normalization",
+  "runs": [
+    {
+      "group": "focused",
+      "passed": 34,
+      "classes": {
+        "Slfx77.Multitool.Core.Tests.ModelSceneComposerTests": 6,
+        "Slfx77.Multitool.Core.Tests.ModelCompositionMetadataTests": 28
+      },
+      "junitSha256": "28e5f4e0064bec3ae838b0e17a0669680ea16837f11882c32b0d39f513511b96"
+    },
+    {
+      "group": "neighbors",
+      "passed": 60,
+      "classes": {
+        "Slfx77.Multitool.Core.Tests.ScenePaletteCompositionTests": 5,
+        "Slfx77.Multitool.Core.Tests.ModelCompositionCurveTrackTests": 2,
+        "Slfx77.Multitool.Core.Tests.SceneCameraTests": 25,
+        "Slfx77.Multitool.Core.Tests.ModelCompositionAnimationSourceCubicTests": 1,
+        "Slfx77.Multitool.Core.Tests.SceneCurveTrackValidationTests": 11,
+        "Slfx77.Multitool.Core.Tests.SceneAnimationSourcePolicyTests": 11,
+        "Slfx77.Multitool.Core.Tests.ModelCompositionAnimationTimingTests": 2,
+        "Slfx77.Multitool.Core.Tests.ModelCompositionAnimationSourceCurveTests": 3
+      },
+      "junitSha256": "cb3052d2e9c508c0e7603b178234412c23a3f0929e25d82a699018e46e460e1b"
+    }
+  ],
+  "passed": 94,
+  "failed": 0,
+  "skipped": 0,
+  "fullBuild1Warnings": 757,
+  "fixtureOnlyFullBuild2Warnings": 314,
+  "buildErrors": 0,
+  "freshFoundationBuildOrTestRun": false,
+  "historicalFailurePreserved": {
+    "focused1Passed": 26,
+    "focused1Failed": 8,
+    "cause": "Invalid synthetic skin/mesh ownership fixture; corrected without relaxing range or scene assertions."
+  },
+  "limitations": [
+    "Retail BMT 45-level oracle and L8 checks require deliberate consumer adoption.",
+    "Malformed UTF-16 exact retention is not qualified; inherited JSON replacement remains.",
+    "No consumer pins moved; full program and release acceptance remain incomplete."
+  ],
+  "canonicalMerge": "1531b5d369faa8f19255f8356f2d693eb7428dcc",
+  "mergedBuildInputsEqualTestedPeer": true,
+  "sourceReview": "No blocker; existing graph/native/provenance assertions retained; reference equality, ranges, caps and cancellation preserved."
+}

@@ -1,0 +1,153 @@
+{
+  "schema": "callable-review-v1",
+  "recordedUtc": "2026-10-23T15:51:32.645558+00:00",
+  "status": "SCOPED_SOURCE_COST_REVIEW_MANAGED_COMPONENT_PASSED_UI_COST_UNMEASURED",
+  "runtimeCommit": "8647b296d90e1f022026b6c94dcc35140080f30f",
+  "runtimeCommitState": "COMMITTED_EXACT_SIX_QUALIFIED_SOURCE_PATHS",
+  "scope": "Six-path world presenter composition delta only; reuse existing overlay layout/menu/localization. No whole-renderer or historical383-callable re-audit.",
+  "sourceFiles": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneOverlayStage.cs",
+      "bytes": 21066,
+      "sha256": "3b18502dbf2b59d68986d0d781a410a3b698082364afa26b23dd84ca15bd26a5"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/NativeWorldScenePresenter.cs",
+      "bytes": 71747,
+      "sha256": "61d61bd3f77e9d862114b94b99cf4fe5c8c0fc0551622dc29432af59d4f2cb4e"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Resources/en-US.json",
+      "bytes": 37740,
+      "sha256": "63df80588786a01f337816a4f8eb738d270e37086b0fdaa9fc0b12b1abad033a"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneControlsHelp.cs",
+      "bytes": 2361,
+      "sha256": "86806723ed4629633522f3b89222d3ffde4f2a3ba871794feb5969a57166388b"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneControlsHelpTests.cs",
+      "bytes": 3289,
+      "sha256": "af4155f55875dbb4afaa73b8516523d6f0f1621ccaefc5d4eb647edd35431d20"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Slfx77.Multitool.WinUI.Direct3D12.Tests.csproj",
+      "bytes": 12119,
+      "sha256": "9195b43a22fea011cdca5b5ed6ab4050843c48c385340c6d1b60d083a33a8470"
+    }
+  ],
+  "reviewBasis": {
+    "path": "TestOutput/bmt-world-overlay-proposal-20261023/source-inventory.json",
+    "sha256": "a633e39cb4a652be3e8324b96cedde0ed34975b9554324592b896e319a9cd1b0"
+  },
+  "qualification": "docs/validation/world-scene-controls-overlay-20261023.json",
+  "inputDefinitions": {
+    "L": "Characters of the current localized help text; existing XAML text measurement/rendering cost remains external.",
+    "K": "Fixed literal policy variants/assertions in the15 new cases.",
+    "T_ui": "Existing WinUI measure/arrange/flyout/localization/control-template and dispatcher work; unmeasured."
+  },
+  "callableGroups": [
+    {
+      "members": [
+        "NativeSceneControlsHelp.DefaultResourceKey",
+        "NativeSceneControlsHelp.ResourceKey"
+      ],
+      "time": "O(1); fixed mode/authored/inspection selection, no source/model/frame walk.",
+      "space": "O(1); returns existing resource-key strings.",
+      "coverage": "15 passing policy cases, including ordinary preview keys and undefined mode refusal."
+    },
+    {
+      "members": [
+        "NativeSceneOverlayStage constructors",
+        "SetMapMode",
+        "MeasureOverride",
+        "ArrangeOverride"
+      ],
+      "time": "O(1) added dispatch/child operations plus existing T_ui; optional map is absent on native-only world path.",
+      "space": "One existing stage with strips/menu per world presenter; no unused map allocation.",
+      "limit": "Full compilation; actual UI size/theme/focus costs remain unmeasured."
+    },
+    {
+      "members": [
+        "NativeSceneOverlayStage.SetControlsHelp",
+        "SetPresentationActive",
+        "ApplyState"
+      ],
+      "time": "O(1) stable-key/state comparisons plus localization and T_ui when a value changes; no new frame query.",
+      "space": "O(1) retained key/flags; localized text/control-template allocations are existing external UI work.",
+      "lifetime": "Inactive presentation dismisses flyout; existing Retire releases language bindings."
+    },
+    {
+      "members": [
+        "NativeWorldScenePresenter constructor",
+        "SetPresentationActive",
+        "CreateInput",
+        "RetireInput",
+        "OnViewStateChanged",
+        "SetLocalization",
+        "UpdateOverlay",
+        "UpdateControlsHelp",
+        "OnCameraInputStateChanged",
+        "SetOverlayVisibility",
+        "Dispose"
+      ],
+      "time": "O(1) added current-state/mode/authored/selectable-count reads and overlay updates plus existing T_ui. Camera, source decode, composition, picking and rendering retain their original work/owners.",
+      "space": "One stage reference, presentation flag and one existing-input StateChanged subscription; no native/source lease or GPU allocation added.",
+      "lifetime": "Input observer detached before existing deferred input disposal; stage retires in presenter disposal.",
+      "limit": "No extra statistics query, draw-count approximation, geometry/texture conversion, GPU pass or readback."
+    },
+    {
+      "members": [
+        "NativeSceneControlsHelpTests.AdmittedCapabilitiesSelectExistingCompleteHelp",
+        "OrdinaryPreviewHelpRemainsCompatible",
+        "UndefinedMotionModeDoesNotAdvertiseControls"
+      ],
+      "time": "O(K), bounded literal cases plus resource catalog read/parsing in the existing test host.",
+      "space": "Bounded test data and existing test-host/catalog work; not production performance evidence."
+    }
+  ],
+  "actualBuildElapsedSeconds": {
+    "core": 70.98805909999646,
+    "core-tests": 94.0431381999515,
+    "native-policy-tests": 28.32138350000605,
+    "renderer": 36.39951610006392
+  },
+  "testElapsedSeconds": [
+    5.416465500020422,
+    5.567693500081077
+  ],
+  "schedulingNote": "Build/test durations describe this managed qualification only. They are not measured product latency, throughput, native allocation or frame costs.",
+  "notMeasured": [
+    "Actual BAR viewport measure/arrange and text scaling/theme/high contrast",
+    "Chevron/menu focus and hit testing while navigating or picking",
+    "End-to-end source load, rendering time, memory, throughput and source replacement/retirement on the consumer"
+  ],
+  "limits": [
+    "For the earlier managed component batch only: no BMT consumer pin/build or actual Maps/BAR UI acceptance follows from that batch.",
+    "No native/GPU/GUI or new image captures, theme/high-contrast/text-scale, focus, picking or source-replacement acceptance in this batch.",
+    "No new rendering-fidelity, performance/allocation, corpus, whole-milestone or release claim. Older192 anisotropy cases were not rerun or recounted."
+  ],
+  "runtimeDelivery": {
+    "path": "TestOutput/bmt-world-overlay-proposal-20261023/runtime-delivery-r1.json",
+    "sha256": "de6d11fa29d6c09caddf5eeb37db15eced8fcf4947e9d96bacd78ebb9810ec3a"
+  },
+  "actualScopedGuiObservation": {
+    "receipt": "docs/validation/bmt-world-controls-overlay-gui-20261023.json",
+    "rootScopedReview": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-world-overlay-proposal-20261023\\gui-scoped-r1\\root-visual-review-r1.json",
+      "sha256": "dec670ecf0f551bfa5081102912ecaa2f65b1dda382e5a3599caf2feeba35dd2",
+      "bytes": 2278
+    },
+    "ownedLaunches": 1,
+    "batchElapsedSeconds": 23.5740632,
+    "actualWindowPngs": 2,
+    "distinctPngHashes": 1,
+    "totalPngBytes": 676990,
+    "rootPlacementAccepted": true,
+    "overlaysHideRestoreObserved": true,
+    "normalOwnerReturn": true,
+    "newPerformanceMeasurement": false,
+    "limit": "Operational UI batch duration/capture size only. No frame time, UI allocation, load performance or general focus/theme/source replacement acceptance; source callable bounds above remain source review."
+  }
+}

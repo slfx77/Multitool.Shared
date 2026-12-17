@@ -35,8 +35,13 @@ if [ "$phase" = prepare ]; then
 import hashlib,json,sys,tarfile
 from pathlib import Path,PurePosixPath
 root=Path(sys.argv[1]); manifest=json.loads((root/'source-manifest.json').read_text())
-with (root/'source.tar').open('rb') as stream:
-    assert hashlib.file_digest(stream,'sha256').hexdigest()==manifest['archiveSha256'],'Archive bytes changed'
+with (root/'source.tar').open('rb', buffering=0) as stream:
+    # Keep individual DrvFs reads small under a constrained validation VM.
+    # A 256 KiB readinto failed with ENOMEM despite available reclaimable memory.
+    digest=hashlib.sha256()
+    for chunk in iter(lambda: stream.read(8192), b''):
+        digest.update(chunk)
+    assert digest.hexdigest()==manifest['archiveSha256'],'Archive bytes changed'
 with tarfile.open(root/'source.tar') as archive:
     names=set()
     for item in archive:
@@ -95,6 +100,7 @@ test -f source-manifest.json
 mkdir -p "$host_evidence"
 trap 'result=$?; cp evidence/* "$host_evidence/"; exit "$result"' EXIT
 build=(-c Release -m:2 -nodeReuse:false -p:UseSharedCompilation=false "-p:RestoreConfigFile=$validation_root/NuGet.Config")
+restore_parallel=(-m:2 -nodeReuse:false)
 dependency_mode=$(python3 -c 'import json;print(json.load(open("source-manifest.json")).get("dependencyMode","historical-packages"))')
 source_restore=()
 required_projects=()
@@ -102,10 +108,26 @@ required_projects=()
 # xUnit's single-target props from disabling MTP's duplicate generated entrypoint.
 if [ "$dependency_mode" = source-only ]; then
     case "$phase" in consumer|neutral-consumer) echo 'Package-only consumers are historical compatibility gates, unavailable in source-only mode.' >&2; exit 2;; esac
-    build+=(--no-restore -p:EnableWindowsTargeting=true)
+    restore_parallel=(-m:1 -nodeReuse:false)
+    build=(-c Release "${restore_parallel[@]}" -p:UseSharedCompilation=false -p:BuildInParallel=false
+        -p:AnalyzerProfile=Full "-p:RestoreConfigFile=$validation_root/NuGet.Config"
+        --no-restore -p:EnableWindowsTargeting=true)
     if [ "$phase" = bmt ] || [ "$phase" = bmt-publish ]; then build+=(-p:BuildTestsOnly=true); fi
-    source_restore+=(-p:RestoreSources=https://api.nuget.org/v3/index.json -p:RestoreAdditionalProjectSources=)
+    source_restore+=(-p:AnalyzerProfile=Full -p:UseSharedCompilation=false -p:BuildInParallel=false -p:RestoreAdditionalProjectSources=)
     python3 validation/verify-source-snapshot.py --root "$validation_root" | tee "evidence/source-only-$phase-before.json"
+    compiler_serial=$(python3 - <<'PY'
+import json
+from pathlib import Path
+manifest=json.loads(Path('source-manifest.json').read_text())
+for label,source in manifest['sources'].items():
+    name=('' if label=='shared' else 'shared/Multitool.Shared/')+'build/compiler-serial.rsp'
+    if any(entry['path']==name for entry in source['files']):
+        print((Path(label)/name).resolve());break
+else:
+    raise ValueError('Captured source lacks the maintained serial compiler policy.')
+PY
+)
+    build+=("-p:CompilerResponseFile=$compiler_serial")
     corpus_inputs=()
     case "$phase" in
     awt|awt-dialogue|awt-archive) corpus_inputs+=(awt);;
@@ -130,7 +152,13 @@ elif [ "$phase" = awt-archive ] || [ "$phase" = neutral-scenes ]; then
 elif [ "$phase" != shared ] && [ "$phase" != otv ]; then
     build+=(-p:TargetFrameworks=net10.0)
 fi
-export NUGET_PACKAGES="$validation_root/nuget-apps"
+if [ "$dependency_mode" = source-only ]; then
+    # Exact third-party package versions can be reused across source checkpoints.
+    export NUGET_PACKAGES="$cache_root/nuget-source"
+else
+    # Historical local Shared packages require an isolated cache for their payload checks.
+    export NUGET_PACKAGES="$validation_root/nuget-apps"
+fi
 
 # Source builds restore the complete committed app graph before selecting net10.0
 # for compilation. Never pass app TargetFrameworks overrides into the MTP tests.
@@ -140,7 +168,7 @@ if [ "$dependency_mode" = source-only ]; then
         for family in Core Media DevTools; do
             project="shared/tests/Slfx77.Multitool.$family.Tests/Slfx77.Multitool.$family.Tests.csproj"
             dotnet restore "${source_restore[@]}" "$project" --locked-mode --configfile "$validation_root/NuGet.Config" \
-                -p:Configuration=Release -m:2 -nodeReuse:false \
+                -p:Configuration=Release "${restore_parallel[@]}" \
                 | tee "evidence/source-shared-$family-restore.log"
             required_projects+=(--project "$project")
         done
@@ -150,7 +178,7 @@ if [ "$dependency_mode" = source-only ]; then
         if [ "$phase" = nmt ] || [ "$phase" = workflow ]; then application=nmt; project=NeversoftMultitool; fi
         dotnet restore "${source_restore[@]}" "$application/tests/$project.Tests/$project.Tests.csproj" --locked-mode \
             --configfile "$validation_root/NuGet.Config" -p:EnableWindowsTargeting=true \
-            -p:Configuration=Release -m:2 -nodeReuse:false | tee "evidence/source-$phase-restore.log"
+            -p:Configuration=Release "${restore_parallel[@]}" | tee "evidence/source-$phase-restore.log"
         required_projects+=(--project "$application/src/$project/$project.csproj" --project "$application/tests/$project.Tests/$project.Tests.csproj")
         ;;
     otv) required_projects+=(--project otv/src/OregonTrailViewer/OregonTrailViewer.csproj --project otv/tests/OregonTrailViewer.Tests/OregonTrailViewer.Tests.csproj);;
@@ -237,7 +265,7 @@ PY
     verify_neutral_locks | tee evidence/neutral-locks-before.json
     dotnet restore "${source_restore[@]}" shared/tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj \
         --locked-mode --configfile "$validation_root/NuGet.Config" -p:Configuration=Release \
-        -m:2 -nodeReuse:false | tee evidence/neutral-shared-restore.log
+        "${restore_parallel[@]}" | tee evidence/neutral-shared-restore.log
     dotnet test shared/tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj \
         "${build[@]}" --no-restore | tee evidence/neutral-shared-tests.log
     for application in awt nmt; do
@@ -245,7 +273,7 @@ PY
         if [ "$application" = nmt ]; then project=NeversoftMultitool; fi
         dotnet restore "${source_restore[@]}" "$application/tests/$project.Tests/$project.Tests.csproj" \
             --locked-mode --configfile "$validation_root/NuGet.Config" -p:EnableWindowsTargeting=true \
-            -p:Configuration=Release -m:2 -nodeReuse:false | tee "evidence/neutral-$application-restore.log"
+            -p:Configuration=Release "${restore_parallel[@]}" | tee "evidence/neutral-$application-restore.log"
         dotnet build "$application/tests/$project.Tests/$project.Tests.csproj" "${build[@]}" --no-restore \
             | tee "evidence/neutral-$application-build.log"
     done
@@ -294,7 +322,7 @@ PY
     verify_awt_committed_locks | tee evidence/awt-archive-locks-before.json
     dotnet restore "${source_restore[@]}" awt/tests/AweMultitool.Tests/AweMultitool.Tests.csproj \
         --locked-mode --configfile "$validation_root/NuGet.Config" -p:EnableWindowsTargeting=true \
-        -p:Configuration=Release -m:2 -nodeReuse:false | tee evidence/awt-archive-locked-restore.log
+        -p:Configuration=Release "${restore_parallel[@]}" | tee evidence/awt-archive-locked-restore.log
     verify_awt_committed_locks | tee evidence/awt-archive-locks-after-restore.json
     dotnet build awt/tests/AweMultitool.Tests "${build[@]}" --no-restore | tee evidence/awt-archive-build.log
     dotnet awt/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.dll \
@@ -326,7 +354,7 @@ PY
     verify_bmt_committed_locks | tee evidence/bmt-locks-before.json
     dotnet restore "${source_restore[@]}" bmt/tests/BethesdaMultitool.Tests/BethesdaMultitool.Tests.csproj \
         --locked-mode --configfile "$validation_root/NuGet.Config" -p:EnableWindowsTargeting=true \
-        -p:Configuration=Release -m:2 -nodeReuse:false | tee evidence/bmt-locked-restore.log
+        -p:Configuration=Release "${restore_parallel[@]}" | tee evidence/bmt-locked-restore.log
     verify_bmt_committed_locks | tee evidence/bmt-locks-after-restore.json
     if [ "$phase" = bmt ]; then
         dotnet build bmt/tests/BethesdaMultitool.Tests "${build[@]}" --no-restore | tee evidence/bmt-build.log
@@ -405,6 +433,9 @@ import hashlib,json
 from pathlib import Path
 manifest=json.loads(Path('source-manifest.json').read_text());checked={}
 expected={'src/OregonTrailViewer/packages.lock.json','tests/OregonTrailViewer.Tests/packages.lock.json'}
+tool_lock='tools/otassetaudit/packages.lock.json'
+if any(entry['path']==tool_lock for entry in manifest['sources']['otv']['files']):
+    expected.add(tool_lock)
 for entry in manifest['sources']['otv']['files']:
     if entry['path'] not in expected: continue
     path=Path('otv')/entry['path'];actual=hashlib.sha256(path.read_bytes()).hexdigest()
@@ -425,10 +456,14 @@ PYLOCKS
     dotnet restore "${source_restore[@]}" otv/src/OregonTrailViewer/OregonTrailViewer.csproj --locked-mode \
         --configfile "$validation_root/NuGet.Config" -p:EnableWindowsTargeting=true \
         "${otv_frameworks[@]}" -p:Configuration=Release \
-        -m:2 -nodeReuse:false | tee evidence/otv-app-locked-restore.log
-    dotnet restore "${source_restore[@]}" otv/tests/OregonTrailViewer.Tests/OregonTrailViewer.Tests.csproj --locked-mode --no-dependencies \
+        "${restore_parallel[@]}" | tee evidence/otv-app-locked-restore.log
+    otv_test_restore=(--no-dependencies)
+    if [ "$dependency_mode" = source-only ]; then
+        otv_test_restore=(-p:EnableWindowsTargeting=true)
+    fi
+    dotnet restore "${source_restore[@]}" otv/tests/OregonTrailViewer.Tests/OregonTrailViewer.Tests.csproj --locked-mode "${otv_test_restore[@]}" \
         --configfile "$validation_root/NuGet.Config" -p:Configuration=Release \
-        -m:2 -nodeReuse:false | tee evidence/otv-tests-locked-restore.log
+        "${restore_parallel[@]}" | tee evidence/otv-tests-locked-restore.log
     verify_otv_committed_locks | tee evidence/otv-locks-after-restore.json
     dotnet build otv/tests/OregonTrailViewer.Tests "${build[@]}" --no-restore | tee evidence/otv-build.log
     dotnet otv/tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll | tee evidence/otv-tests.log

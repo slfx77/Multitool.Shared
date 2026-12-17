@@ -1,6 +1,13 @@
 # Scoped source provenance
 
-The implementations listed below retain their donor MIT terms. The repository root 0BSD license does not replace those terms. Include the applicable adjacent license files when distributing copies or substantial portions of this code.
+The seven owned adaptations listed below are available under the repository root
+[0BSD license](../../../LICENSE): `BitmapHelper.cs`, `ImagePreviewControl.xaml`,
+`ImagePreviewControl.xaml.cs`, `ThumbnailItem.cs`, `ThumbnailTile.cs`,
+`ThumbnailLoader.cs`, and `ThumbnailSession.cs`. The application owner authorized
+this change from the donor applications' MIT terms. The scoped review is recorded
+in [owned-source licensing](../../../docs/owned-source-licensing.md).
+The source table preserves development provenance; it does not impose an
+additional attribution or license requirement on these files.
 
 AWT means AweMultitool (repository directory `AweMultitool`, named `JimmyPCTool` when these snapshots were taken); NMT means NeversoftMultitool. Source hashes identify the preserved working snapshots used for extraction, including local changes; they are not claims that the source matched an upstream commit.
 
@@ -13,9 +20,12 @@ AWT means AweMultitool (repository directory `AweMultitool`, named `JimmyPCTool`
 | `ThumbnailItem.cs` | AWT | `src/AweMultitool/App/Tabs/CanvasGalleryItem.cs` | `b65b0572aef553df99c9dc08d2fe96beb38ee7f74e47d005e8d0f55aca2d5f33` |
 | `ThumbnailLoader.cs; ThumbnailSession.cs` | AWT | `src/AweMultitool/App/Tabs/ThumbnailLoader.cs` | `36dba342e281694dd1d0691a055e91e415f4e87094e63f9118eac969916d22fe` |
 
-AWT terms are retained verbatim in `LICENSE.AWT.txt`.
-NMT terms are retained verbatim in `LICENSE.NMT.md`. The donor notice mentions Blender distribution; this extraction does not include a Blender binary.
+`ThumbnailTile.cs` contains the presentation state separated from
+`ThumbnailItem.cs`, with the AWT provenance recorded above. `ImageZoomOption.cs`
+is newly authored Shared code and already uses the root 0BSD license.
 
-The shared adaptation separates application format decoding from image presentation, and preserves the applicable donor notices. No third-party decoder implementation is included in these files.
-
-`ThumbnailTile.cs` contains the presentation state separated from `ThumbnailItem.cs`; it retains the same AWT donor terms and provenance recorded above.
+The reviewed adaptation contains native image presentation, bitmap construction,
+and thumbnail scheduling and state. Decoding remains in application adapters;
+these files contain no third-party decoder, Blender binary or Blender helper.
+The former copied application MIT notices remain in Git history. Other source
+scopes, native SDKs, dependencies and distributed binaries retain their own terms.

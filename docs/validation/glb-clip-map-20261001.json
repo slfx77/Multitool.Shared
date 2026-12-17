@@ -1,0 +1,354 @@
+{
+  "schema": "glb-clip-map-validation-v1",
+  "date": "2026-10-01",
+  "implementationCommit": "aa979dd52c7471d79a3b99f30e5691ac0813ba36",
+  "verifiedCommit": "add19d1f673f6dd117d8a3fb5798a4cde62964d5",
+  "scope": "Immutable original-to-prepared and original-to-final clip identities recorded from actual lowered objects and channels. No raw Granny2 animation admission or consumer pin change.",
+  "build": {
+    "profile": "Full",
+    "isolated": true,
+    "minFreeGiB": 4,
+    "warnings": [
+      201,
+      254
+    ],
+    "errors": [
+      0,
+      0
+    ],
+    "newDiagnostics": [],
+    "sourceUnchanged": true,
+    "stages": [
+      {
+        "project": "src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj",
+        "status": "completed",
+        "startedUtc": "2026-10-01T21:36:24.2732197Z",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-01T21:37:44.5586731Z"
+      },
+      {
+        "project": "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+        "status": "completed",
+        "startedUtc": "2026-10-01T21:37:44.5597694Z",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-01T21:39:46.0504775Z"
+      },
+      {
+        "name": "tests",
+        "status": "completed",
+        "started": true,
+        "admittedFreeGiB": 7.419189453125,
+        "exitCode": 0
+      }
+    ],
+    "warningComparison": "Normalized diagnostic sets: five introduced findings removed; no added findings relative to the retained first run."
+  },
+  "tests": {
+    "total": 197,
+    "succeeded": 197,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 7
+  },
+  "payload": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "8AF9582C72B1F12106AC79D82E44F3B4A878BAD4B43AB35F88D3C4C812CDD1B7",
+      "version": "0.1.0-preview.20260910.1+add19d1f673f6dd117d8a3fb5798a4cde62964d5"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+      "sha256": "69962B2EC46085400EA5E073165F25B49CE7D812682008CC2A3AF5A6BC2C825F",
+      "version": "0.1.0-preview.20260910.1+add19d1f673f6dd117d8a3fb5798a4cde62964d5"
+    }
+  ],
+  "retainedCore": {
+    "sourceCommit": "f9eb86ccbb20dffbcef3430f1e785fb000e51b26",
+    "sha256": "EAEAF9B1CE35046F7EAD5A67DD4EF2F6D40999E92A9E8E741BF1C021DE10C501",
+    "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\NormalRange01\\result.json",
+    "receiptSha256": "84EE3898D471FE76DA3BC806BA3EFC7A1E274E7A08CB61541265931FDF712713"
+  },
+  "priorFailure": {
+    "run": "ClipMap01",
+    "passed": 195,
+    "failed": 2,
+    "cause": "New fixtures mixed component animation with a factored node and omitted the required retained Granny2 rest frame. Corrected fixture data; original map/runtime behavior retained.",
+    "newWarnings": 5,
+    "warningCorrection": "Carrier overloads keep cancellation last; Animations exposes its actual readonly collection return type."
+  },
+  "artifacts": [
+    {
+      "path": "TestOutput/archive-waveform-20260914/ClipMap01/executed-script.ps1",
+      "bytes": 6864,
+      "sha256": "6e42ad391655e15746fdfd50f1af3e366c70f64279c7ab2be885351a019f860f"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ClipMap01/log-retirement.json",
+      "bytes": 416,
+      "sha256": "77be439130954bd342db2c433d4780d86cf7c87774f079b266a7acc1dccfec77"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ClipMap01/result.json",
+      "bytes": 6029,
+      "sha256": "d436286c35cf8d30a43e95822a56e027713939305cc0abe4d9f5cfa5d5bcfeb1"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ClipMap01/stderr.txt",
+      "bytes": 34,
+      "sha256": "79fe9916bf14d4bec97fccf8f23ece431d3618fd7e3bc4d2e5b2ed0c673579b2"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ClipMap01/stdout.txt.gz",
+      "bytes": 16727,
+      "sha256": "5fab91121c4b8f9eacd70e22ed8e2bc0c662fcdbb6b1e790e7d9f4c3fa1151b9"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ClipMap02/log-retirement.json",
+      "bytes": 416,
+      "sha256": "51311deb09f86edc2d5005e59f6ad38ed5c4127ffe18efce7528a97711c56b6d"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ClipMap02/result.json",
+      "bytes": 5948,
+      "sha256": "284f7f98d613e650d52111c1198e75f65e6ee1633613d2d14db5dbd8dbf1dc97"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ClipMap02/runner-retirement.json",
+      "bytes": 224,
+      "sha256": "5437bc2eac12ae77be5831fa1f34e53eddd50af9db57476f522b9e76679a9ea1"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ClipMap02/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/ClipMap02/stdout.txt.gz",
+      "bytes": 15500,
+      "sha256": "95386951f883d212168952c1d99383db9713c0468f0b539978b249d77c39c0fe"
+    }
+  ],
+  "scopedReview": {
+    "scope": "Changed authored methods and new map/test source only; not repository-wide completion.",
+    "files": [
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGlbWriter.cs",
+        "gitBlobSha256": "cb44ddd1d0b054ac8bc5154b6fb5e4ee56b707d06650be8fd766b6ca26de48fc",
+        "workingFileSha256": "9e5a50577787ca185beafac2f970202378b3882de0f705e86c51e887b59d3fb2"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAnimationMap.cs",
+        "gitBlobSha256": "ddf225ef2695e737af8ed94a8d2dfffcd641e51279fa4288f7e1725956b2c1b0",
+        "workingFileSha256": "ddf225ef2695e737af8ed94a8d2dfffcd641e51279fa4288f7e1725956b2c1b0"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAnimationMetadata.cs",
+        "gitBlobSha256": "14fccf99dbfb2f5290b76e0e79aef5ca4b9e8f5aebbd4260f644331f285a3a7a",
+        "workingFileSha256": "14fccf99dbfb2f5290b76e0e79aef5ca4b9e8f5aebbd4260f644331f285a3a7a"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfCarriers.cs",
+        "gitBlobSha256": "5bbfc78d32298eb0b104780f66df3ed338ab0af24c92c944654ce23625850431",
+        "workingFileSha256": "5bbfc78d32298eb0b104780f66df3ed338ab0af24c92c944654ce23625850431"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfExclusiveMorphTimeline.cs",
+        "gitBlobSha256": "611a2fd256deb38b4c928eb89daa20484e96dad66dd1436b9c4ab94c97ac084a",
+        "workingFileSha256": "611a2fd256deb38b4c928eb89daa20484e96dad66dd1436b9c4ab94c97ac084a"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtMetadata.cs",
+        "gitBlobSha256": "12add12de5250f1f7418700fc38e301976fe1c574a3b6934f8b6cf8753466709",
+        "workingFileSha256": "12add12de5250f1f7418700fc38e301976fe1c574a3b6934f8b6cf8753466709"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfLowering.cs",
+        "gitBlobSha256": "6bfc184da2887a7d2b3e917f089e02f8418abc9f6e5288a6ad7a20edc8c8b622",
+        "workingFileSha256": "f82f395fe810298843c7399d4e9adfebc16d12151f1b22338d307e8d95c5b17f"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfLoweringResult.cs",
+        "gitBlobSha256": "d67b2ddcfd33b8a2a8d44b23571b7b6c22c86fc1046fbbc0e1ec3da453cd2c31",
+        "workingFileSha256": "d67b2ddcfd33b8a2a8d44b23571b7b6c22c86fc1046fbbc0e1ec3da453cd2c31"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfPropertyAnimationBuilder.cs",
+        "gitBlobSha256": "3d948a89b2c9e543513263426fd6f83655d8402ed7c168580e1535d7f354ca4d",
+        "workingFileSha256": "3d948a89b2c9e543513263426fd6f83655d8402ed7c168580e1535d7f354ca4d"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfSingletonMatrixMetadata.cs",
+        "gitBlobSha256": "49f954c726f49f4642b3c1c0af004031e3fe0fa537e59dfb7d18315445f49f0e",
+        "workingFileSha256": "49f954c726f49f4642b3c1c0af004031e3fe0fa537e59dfb7d18315445f49f0e"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfAnimationMapTests.cs",
+        "gitBlobSha256": "bd127f9fd6c6f1f0a26c7eeec9e34cc7918fc19189963598ea764b05013b2e3e",
+        "workingFileSha256": "bd127f9fd6c6f1f0a26c7eeec9e34cc7918fc19189963598ea764b05013b2e3e"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfExclusiveMorphTimelineTests.cs",
+        "gitBlobSha256": "267df4cc127d9a58e3cb220bc366e288800f469959704850e09db33e5da0740e",
+        "workingFileSha256": "267df4cc127d9a58e3cb220bc366e288800f469959704850e09db33e5da0740e"
+      }
+    ],
+    "inputVariables": "C original clips; P prepared clips; L pointer/visibility channels; T tracks; K numeric keys; E events; F fidelity rows; B retained numeric/text/output bytes.",
+    "rows": [
+      {
+        "callables": [
+          "ModelGltfAnimationMap constructor",
+          "ModelGltfAnimationMap.SourceCount getter",
+          "ModelGltfAnimationMap.PreparedIndex",
+          "ModelGltfAnimationMap.OutputIndex",
+          "ModelGltfAnimationMap.RequireCounts"
+        ],
+        "time": "O(1)",
+        "auxiliarySpace": "O(1)",
+        "externalCosts": "Argument checks and immutable array indexing."
+      },
+      {
+        "callables": [
+          "ModelGltfAnimationMap.Create"
+        ],
+        "time": "O(C + P + L)",
+        "auxiliarySpace": "O(C)",
+        "externalCosts": "Pointer enumeration; at most 1,048,576 pointer visits and source entries. Caller collections stay stable during enumeration."
+      },
+      {
+        "callables": [
+          "ModelGltfLowering.Animations"
+        ],
+        "time": "O(C + T + K) plus existing curve lowering and helper-channel preparation",
+        "auxiliarySpace": "O(C + T + K)",
+        "externalCosts": "Source curve lowering can expand keys under existing budgets. Result stores actual prepared objects and their original indices together."
+      },
+      {
+        "callables": [
+          "ModelGltfLowering.Apply",
+          "ModelGlbWriter.WriteAsync"
+        ],
+        "time": "Existing preparation/export cost plus O(C + P + L) mapping and O(1) count checks",
+        "auxiliarySpace": "Existing geometry/image/output ownership plus O(C) retained maps",
+        "externalCosts": "Existing material/image conversions, hierarchy certificates, resource compaction, SharpGLTF encoding and output I/O; no constant-cost claim for those stages."
+      },
+      {
+        "callables": [
+          "ModelGltfPropertyAnimationBuilder.Apply"
+        ],
+        "time": "O(C + L + T + K)",
+        "auxiliarySpace": "O(L + T + K)",
+        "externalCosts": "Lookup construction and SharpGLTF channel/backing allocation. Constant-time original-to-prepared/final lookup replaces inferred counters."
+      },
+      {
+        "callables": [
+          "ModelGltfExclusiveMorphTimeline.Apply"
+        ],
+        "time": "O(C + L + T + K) plus existing original-clock window evaluation",
+        "auxiliarySpace": "O(C + L + K)",
+        "externalCosts": "At most one owned channel extension per shortened clip; unchanged numeric arrays remain shared."
+      },
+      {
+        "callables": [
+          "ModelGltfAnimationMetadata.Create (both overloads)",
+          "ModelGltfCarriers.Apply (four overloads)",
+          "ModelGltfCarriers.ApplyCore",
+          "ModelGltfGrannySrtMetadata.Apply",
+          "ModelGltfSingletonMatrixMetadata.Apply"
+        ],
+        "time": "Wrappers O(1) excluding delegated work; implementations O(C + T + E + F + B), plus existing layer/clock checks",
+        "auxiliarySpace": "O(C + T + E + F + B) within existing carrier/binary budgets",
+        "externalCosts": "JSON/accessor construction, encoding, existing fidelity validation and source policy retention. Actual writer uses the explicit map; legacy callers retain documented inference."
+      },
+      {
+        "callables": [
+          "ModelGltfAnimationMapTests: all 13 authored test/helper methods and their assertion/projection lambdas",
+          "ModelGltfExclusiveMorphTimelineTests.public void UnaffectedPreparationAvoidsReplacementAndHonorsCancellation()"
+        ],
+        "time": "O(C + P + L + K + B) for synthetic fixtures, export/readback; visit-ceiling case visits the bounded L=1,048,577 sequence",
+        "auxiliarySpace": "O(C + T + K + B); ceiling iterator O(1)",
+        "externalCosts": "xUnit assertions, existing writer/SharpGLTF readback, file I/O and guarded owned temporary-directory removal."
+      }
+    ],
+    "testMethods": [
+      {
+        "line": 30,
+        "signature": "public async Task EncodedClipsFollowThePreparedAndFinalSourceMaps(bool singleton)"
+      },
+      {
+        "line": 116,
+        "signature": "public void PointerUnionAndPreparedOrderRemainIndependentOfCallerArrays()"
+      },
+      {
+        "line": 132,
+        "signature": "public void InvalidOrdinalsOrderAndStageCountsAreRejected()"
+      },
+      {
+        "line": 152,
+        "signature": "public void SourceAndPointerVisitCeilingsRemainBounded()"
+      },
+      {
+        "line": 165,
+        "signature": "public void CancellationBeforeAndDuringEnumerationIsObserved()"
+      },
+      {
+        "line": 178,
+        "signature": "public async Task SourceOnlyRawGranny2CannotBecomeAnOmittedSupportedClip()"
+      },
+      {
+        "line": 199,
+        "signature": "private static IEnumerable<int> CancelingPointers(CancellationTokenSource cancellation)"
+      },
+      {
+        "line": 209,
+        "signature": "private static void DeleteTestDirectory(string directory)"
+      },
+      {
+        "line": 222,
+        "signature": "private static IAnimationSampler<Vector4> AlphaSampler(Animation animation)"
+      },
+      {
+        "line": 233,
+        "signature": "private static SceneTransformTrack Translation(float end, int nodeIndex = 0) =>"
+      },
+      {
+        "line": 238,
+        "signature": "private static ScenePropertyTrack Alpha(float first, float last) =>"
+      },
+      {
+        "line": 243,
+        "signature": "private static ScenePropertyTrack Visibility() =>"
+      },
+      {
+        "line": 250,
+        "signature": "private static ModelDocument Document(SceneAnimation[] clips, SceneGranny2Frame? rawRest = null)"
+      }
+    ],
+    "lambdas": "New static source-identity projections in Lowering.Apply are O(1) each. Lookup/projection/assertion lambdas within reviewed methods inherit the enclosing row and source hash.",
+    "generated": "LoweringResult record constructor/accessors and map auto-property accessors are generated. Seven fixed test field initializers are O(1).",
+    "assumptions": [
+      "Immutable source-bound plan/lowering ownership; matching domain counts alone do not prove source content equality.",
+      "Borrowed collection indexing is O(1); no concurrent mutation.",
+      "Existing source/metadata/working-memory budgets and source-clock admission remain in force."
+    ],
+    "hashInvalidation": "Any change to a listed source hash invalidates this scoped review.",
+    "status": "Reviewed; Full builds and focused cases pass. Existing baseline findings are not claimed resolved."
+  },
+  "storage": {
+    "retainedRunBytes": 52158,
+    "compressedLogOriginalBytes": 593418,
+    "compressedLogRetainedBytes": 32227,
+    "duplicateRunnerRemovedBytes": 6864,
+    "existingBuildTreesReused": true,
+    "manualPayloadCopies": 0,
+    "newCheckouts": 0,
+    "backupGenerations": 0,
+    "temporaryFixtureDirectoriesRemaining": 0,
+    "blockedDirectoryCleanupRetried": false
+  },
+  "remaining": [
+    "Candidate-only Granny2 raw sampled matrices must not inherit certified Granny1 or exact-singleton source evidence.",
+    "Complete bounded raw animation emission and source/written hierarchy, position and normal comparison.",
+    "Independent Blender destination and writer integration.",
+    "Consumer pin adoption, private fixtures, actual rendering and release acceptance."
+  ]
+}

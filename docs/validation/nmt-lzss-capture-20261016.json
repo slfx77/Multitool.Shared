@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-16",
+  "component": "NMT bounded LZSS PAK/PAB capture",
+  "status": "Implementation and scoped consumer integration qualified; wider acceptance open",
+  "consumer": {
+    "repository": "C:\\dev\\Multitool\\NeversoftMultitool",
+    "sourceCommit": "91b593602978ffef1f16e3cb995b9514e598368f",
+    "sharedPin": "5ee33b3c75dbb259618e2bdeb0fb3ad20bc92429",
+    "sourcePaths": [
+      "src/NeversoftMultitool/Core/BinaryIO/LzssDecoder.cs",
+      "src/NeversoftMultitool/Core/BinaryIO/LzssDecodeState.cs",
+      "src/NeversoftMultitool/Core/Formats/Archives/PakLzssSnapshot.cs",
+      "src/NeversoftMultitool/Core/Formats/Archives/PakArchivePreparation.cs",
+      "src/NeversoftMultitool/Core/Formats/ArchiveFs/FileArchiveFileSystem.cs",
+      "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "tests/NeversoftMultitool.Tests/Core/BinaryIO/LzssEndStreamDecoderTests.cs",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakLzssSnapshotTests.cs",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakSnapshotPreparationTests.cs",
+      "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/PakWrappedCapturedSourceTests.cs",
+      "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs",
+      "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakRetainedStreamingTests.cs",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakDeflateRetainedStreamingTests.cs",
+      "shared/Multitool.Shared"
+    ],
+    "committedSourceSha256": {
+      "src/NeversoftMultitool/Core/BinaryIO/LzssDecoder.cs": "22fee4fc2afb140bd1078a6a83395e79ee7f140a9fcb5c79c8767538b2661dc4",
+      "src/NeversoftMultitool/Core/BinaryIO/LzssDecodeState.cs": "c9a6d7eff54f9b1522202f9790b59cfcc2d666cdcabb5e4f3cb77d01d0e18dc6",
+      "src/NeversoftMultitool/Core/Formats/Archives/PakLzssSnapshot.cs": "55d5fa514427bfe6819b81169baeb9f06db0ca5a6fa0e0258a579828d99c9298",
+      "src/NeversoftMultitool/Core/Formats/Archives/PakArchivePreparation.cs": "906330b96dfb340837532896a814e22f6af0a449b420278892c14a1f2dbf7609",
+      "src/NeversoftMultitool/Core/Formats/ArchiveFs/FileArchiveFileSystem.cs": "16ddd171359085b84ea6c1d2cbaec8d4a53ed9d1805ae78b402dc279509fdfaa",
+      "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs": "ae9fdd05aa92da94bfd8ac4b96636b4220668119c96401b5eec37de245ab53dd",
+      "tests/NeversoftMultitool.Tests/Core/BinaryIO/LzssEndStreamDecoderTests.cs": "8025320a733083ef4aeb3183f7446fb0adb0ab839ec2b26d2b49a2a0dcc6cc20",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakLzssSnapshotTests.cs": "cab09c748fe8d71429fd392896004108fb5df847a5d34d847525b63c5c1c3789",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakSnapshotPreparationTests.cs": "a499914e19210c80fd97e94284d6421c8019e68059dc144c78ea3045267f52d2",
+      "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/PakWrappedCapturedSourceTests.cs": "b98e78982c20a9d695ed838393194cef1a4f4cfcf38b7be0c2dbc4dcb877630e",
+      "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs": "81e5ba1df98f948eb80c0c3753e6aedf8a77342cc3148940bb4124aad3afa613",
+      "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs": "80fb2ce31dce53d303d70a6db8c1f57e100998a67f75a4fc1e33006a0674b28b",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakRetainedStreamingTests.cs": "34e9ee5132cf90d9cae43c77e12a0607adbd6494da507bf0c2c4ffa3270f7aef",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakDeflateRetainedStreamingTests.cs": "1025889df1f782ebb297dea1ee1efb2e64f9110e1d74783d31a3edef98598d0c"
+    },
+    "checkoutScope": "Inherited dirty source and four staged deletions preserved; this is not a clean recursive release build."
+  },
+  "implementation": [
+    "One EOF/exact-size LZSS grammar with fixed 64 KiB input/output buffers and long output accounting; existing array APIs remain compatible.",
+    "Physical and nested recognized LZSS PAK/PAB use owning Shared snapshots and existing captured-filesystem lifetimes; obsolete physical weak-buffer reload bodies removed.",
+    "Raw then valid Deflate then valid LZSS precedence, decoded offsets, first companion occurrence, short stubs, empty companion prefixes, direct invalid-raw extraction, per-item success and failure ownership retained.",
+    "Native/portable consumers deliberately adopt root-process signal retirement and actual FFmpeg seek anchoring through exact Shared 5ee33b3c."
+  ],
+  "compatibilityLimits": [
+    "Borrowed range streams diagnose premature EOF inside a captured encoded extent; original source-thrown exception identity propagates.",
+    "Legacy public whole-array compatibility APIs and other format-specific readers remain; this does not claim every NMT buffer is removed."
+  ],
+  "validation": {
+    "tests": {
+      "tests": 164,
+      "passed": 160,
+      "failed": 0,
+      "pending": 4,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792147861553,
+      "stop": 1792147863184
+    },
+    "newCases": 41,
+    "explicitCorpusCasesNotRun": 4,
+    "initialTests": {
+      "tests": 164,
+      "passed": 158,
+      "failed": 2,
+      "pending": 4,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792147113214,
+      "stop": 1792147115774
+    },
+    "corrections": [
+      "Two legacy nested compressed-wrapper backend assertions updated to CapturedArchiveFileSystem; exact entry count and payload assertions preserved.",
+      "Introduced brace warnings resolved; 29 older preparation calls pass the test cancellation token without changing assertions."
+    ],
+    "builds": {
+      "initialFullNormalReferences": {
+        "portableWarnings": 853,
+        "windowsWarnings": 510,
+        "testWarnings": 661,
+        "errors": 0
+      },
+      "finalFull": {
+        "portableWarnings": 313,
+        "windowsWarnings": 290,
+        "testWarnings": 617,
+        "errors": 0,
+        "introducedScopedDiagnostics": 0
+      }
+    },
+    "pdbGroups": 5,
+    "sourceBindings": 22,
+    "sharedDeploymentCopies": 9,
+    "sourceCorrespondence": {
+      "deployments": [
+        {
+          "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "deployed": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "sha256": "7c5479173811ec059849085ff28fa6af8bfc8ab6ee29e63cba1016167bfd9ea6"
+        },
+        {
+          "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "deployed": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "sha256": "7c5479173811ec059849085ff28fa6af8bfc8ab6ee29e63cba1016167bfd9ea6"
+        },
+        {
+          "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "deployed": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+          "sha256": "7c5479173811ec059849085ff28fa6af8bfc8ab6ee29e63cba1016167bfd9ea6"
+        },
+        {
+          "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+          "deployed": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+          "sha256": "9be6efc6d75f7bdb489ac38119effdab0171031ae3daa2eb0a302f3f195aadcf"
+        },
+        {
+          "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+          "deployed": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+          "sha256": "9be6efc6d75f7bdb489ac38119effdab0171031ae3daa2eb0a302f3f195aadcf"
+        },
+        {
+          "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+          "deployed": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll",
+          "sha256": "9be6efc6d75f7bdb489ac38119effdab0171031ae3daa2eb0a302f3f195aadcf"
+        },
+        {
+          "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+          "deployed": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "f822de5fa5d35828e519ed4dc2a1ce93ed7b3237df4711c2f2010948fefd91f4"
+        },
+        {
+          "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+          "deployed": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "f822de5fa5d35828e519ed4dc2a1ce93ed7b3237df4711c2f2010948fefd91f4"
+        },
+        {
+          "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+          "deployed": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "f822de5fa5d35828e519ed4dc2a1ce93ed7b3237df4711c2f2010948fefd91f4"
+        }
+      ],
+      "sourceBindings": {
+        "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.pdb": {
+          "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakRetainedStreamingTests.cs": {
+            "sha256": "34e9ee5132cf90d9cae43c77e12a0607adbd6494da507bf0c2c4ffa3270f7aef",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Archives\\PakRetainedStreamingTests.cs"
+          },
+          "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/PakWrappedCapturedSourceTests.cs": {
+            "sha256": "b98e78982c20a9d695ed838393194cef1a4f4cfcf38b7be0c2dbc4dcb877630e",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\PakWrappedCapturedSourceTests.cs"
+          },
+          "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakDeflateRetainedStreamingTests.cs": {
+            "sha256": "1025889df1f782ebb297dea1ee1efb2e64f9110e1d74783d31a3edef98598d0c",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Archives\\PakDeflateRetainedStreamingTests.cs"
+          },
+          "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakLzssSnapshotTests.cs": {
+            "sha256": "cab09c748fe8d71429fd392896004108fb5df847a5d34d847525b63c5c1c3789",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Archives\\PakLzssSnapshotTests.cs"
+          },
+          "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakCapturedInputTests.cs": {
+            "sha256": "80fb2ce31dce53d303d70a6db8c1f57e100998a67f75a4fc1e33006a0674b28b",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\NestedPakCapturedInputTests.cs"
+          },
+          "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakSnapshotPreparationTests.cs": {
+            "sha256": "a499914e19210c80fd97e94284d6421c8019e68059dc144c78ea3045267f52d2",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Archives\\PakSnapshotPreparationTests.cs"
+          },
+          "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs": {
+            "sha256": "81e5ba1df98f948eb80c0c3753e6aedf8a77342cc3148940bb4124aad3afa613",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\NestedPakWrappedCoordinateTests.cs"
+          },
+          "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/BinaryIO/LzssEndStreamDecoderTests.cs": {
+            "sha256": "8025320a733083ef4aeb3183f7446fb0adb0ab839ec2b26d2b49a2a0dcc6cc20",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\BinaryIO\\LzssEndStreamDecoderTests.cs"
+          }
+        },
+        "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.pdb": {
+          "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Archives/PakLzssSnapshot.cs": {
+            "sha256": "55d5fa514427bfe6819b81169baeb9f06db0ca5a6fa0e0258a579828d99c9298",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakLzssSnapshot.cs"
+          },
+          "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/BinaryIO/LzssDecodeState.cs": {
+            "sha256": "c9a6d7eff54f9b1522202f9790b59cfcc2d666cdcabb5e4f3cb77d01d0e18dc6",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\BinaryIO\\LzssDecodeState.cs"
+          },
+          "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/BinaryIO/LzssDecoder.cs": {
+            "sha256": "22fee4fc2afb140bd1078a6a83395e79ee7f140a9fcb5c79c8767538b2661dc4",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\BinaryIO\\LzssDecoder.cs"
+          },
+          "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs": {
+            "sha256": "ae9fdd05aa92da94bfd8ac4b96636b4220668119c96401b5eec37de245ab53dd",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\CapturedArchiveFileSystem.cs"
+          },
+          "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Archives/PakArchivePreparation.cs": {
+            "sha256": "906330b96dfb340837532896a814e22f6af0a449b420278892c14a1f2dbf7609",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakArchivePreparation.cs"
+          },
+          "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/ArchiveFs/FileArchiveFileSystem.cs": {
+            "sha256": "16ddd171359085b84ea6c1d2cbaec8d4a53ed9d1805ae78b402dc279509fdfaa",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\FileArchiveFileSystem.cs"
+          }
+        },
+        "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.pdb": {
+          "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media/Playback/FfmpegMediaDecoder.cs": {
+            "sha256": "5e2781fc1f3e6302ca45d1046a237c61481f579e475f1ec5a25f29111fe3fbf1",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Playback\\FfmpegMediaDecoder.cs"
+          }
+        },
+        "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.pdb": {
+          "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/Processes/StreamingMediaProcess.cs": {
+            "sha256": "ba1ef4951dec2122b6a2502d4d9c7de0c36aca51d7cef1d2e12a0853d43f45e9",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\Processes\\StreamingMediaProcess.cs"
+          }
+        },
+        "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.pdb": {
+          "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Archives/PakLzssSnapshot.cs": {
+            "sha256": "55d5fa514427bfe6819b81169baeb9f06db0ca5a6fa0e0258a579828d99c9298",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakLzssSnapshot.cs"
+          },
+          "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/BinaryIO/LzssDecodeState.cs": {
+            "sha256": "c9a6d7eff54f9b1522202f9790b59cfcc2d666cdcabb5e4f3cb77d01d0e18dc6",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\BinaryIO\\LzssDecodeState.cs"
+          },
+          "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/BinaryIO/LzssDecoder.cs": {
+            "sha256": "22fee4fc2afb140bd1078a6a83395e79ee7f140a9fcb5c79c8767538b2661dc4",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\BinaryIO\\LzssDecoder.cs"
+          },
+          "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs": {
+            "sha256": "ae9fdd05aa92da94bfd8ac4b96636b4220668119c96401b5eec37de245ab53dd",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\CapturedArchiveFileSystem.cs"
+          },
+          "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Archives/PakArchivePreparation.cs": {
+            "sha256": "906330b96dfb340837532896a814e22f6af0a449b420278892c14a1f2dbf7609",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Archives\\PakArchivePreparation.cs"
+          },
+          "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/ArchiveFs/FileArchiveFileSystem.cs": {
+            "sha256": "16ddd171359085b84ea6c1d2cbaec8d4a53ed9d1805ae78b402dc279509fdfaa",
+            "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\FileArchiveFileSystem.cs"
+          }
+        }
+      }
+    }
+  },
+  "preservation": {
+    "stagedDeletions": 4,
+    "readmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "peerPathsAndPinsUntouched": true,
+    "noGuiWslBackupsClonesPayloadCopiesOrPublication": true,
+    "decoderImportedProvenanceUnchanged": true
+  },
+  "remaining": [
+    "Foundation native GUI remains stopped after owner Escape; no GUI acceptance claimed.",
+    "Full private-corpus, Linux/macOS published binaries, clean recursive builds and Windows publishes remain open.",
+    "Direct PSMF raw-AU-to-presentation/priming mapping remains unqualified; no arbitrary co-start or trim.",
+    "Complete native decoder descendant tracking and wider animation/rendering/domain/quality/licensing/release gates remain open."
+  ],
+  "nextAction": "Use the existing bounded mesh-probe policy for ambiguous archived .skin/.mdl Models routing; preserve full-layout NGC/PSP exceptions and independent worldzone handling. Some archive cursors still require whole-member capture, so claim the avoided routing array rather than universal prefix-only I/O.",
+  "logs": {
+    "nmt-build-v1.log": {
+      "bytes": 1530356,
+      "sha256": "2d0b96c897687a7a1ba850d0a07e50465d864fbf7995ce0b9a151552b643e71b",
+      "compressedBytes": 63093,
+      "path": "TestOutput/nmt-lzss-capture-20261016/nmt-build-v1.log.gz"
+    },
+    "nmt-build-v2.log": {
+      "bytes": 985009,
+      "sha256": "6644e2b7efa1f0d178475ca80d253691f2d6d8bfdebc2fd2036f5f41ddc521d3",
+      "compressedBytes": 32921,
+      "path": "TestOutput/nmt-lzss-capture-20261016/nmt-build-v2.log.gz"
+    },
+    "nmt-build-v3.log": {
+      "bytes": 497813,
+      "sha256": "bfd93164e1b04dfdc60aa8dd86cd5a6d49e45ed246105af78026c72363a840ed",
+      "compressedBytes": 15402,
+      "path": "TestOutput/nmt-lzss-capture-20261016/nmt-build-v3.log.gz"
+    },
+    "nmt-tests-v1.log": {
+      "bytes": 2880,
+      "sha256": "749954d71590b14f2e97fe11e18e2915cacb95be091f2676801ea099abe4d246",
+      "compressedBytes": 732,
+      "path": "TestOutput/nmt-lzss-capture-20261016/nmt-tests-v1.log.gz"
+    },
+    "nmt-tests-v2.log": {
+      "bytes": 1140,
+      "sha256": "39596eb035d07e0277676af3029b000802fd5c531dac2c8c828cc4d9476705c6",
+      "compressedBytes": 377,
+      "path": "TestOutput/nmt-lzss-capture-20261016/nmt-tests-v2.log.gz"
+    },
+    "nmt-tests-v3.log": {
+      "bytes": 1140,
+      "sha256": "e8a487d718695919ae0a2fe39b5485613e32385efa7078fd9453f58e641c41f1",
+      "compressedBytes": 379,
+      "path": "TestOutput/nmt-lzss-capture-20261016/nmt-tests-v3.log.gz"
+    }
+  }
+}

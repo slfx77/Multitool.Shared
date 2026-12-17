@@ -1,0 +1,99 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "0ca668a48c9aa71b7b3b1d648665cbfcd30d48cc",
+  "status": "focused-tests-pass-consumer-pending",
+  "scope": "Preserve exact doubling of stored Float32 products and avoid unconsumed native Taylor local matrices.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2TransformTaylor.cs",
+      "sha256": "1fc6ca494a16dee1af3706e10590c21fcd81b84bb461e9a8078bf191b4b6d584"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseTaylor.cs",
+      "sha256": "fa754966e0a80d26826089b347bdcdcec294b9ae6145dc464c53341fa3932237"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2SseDoublingTests.cs",
+      "sha256": "55a9db7c2385a16f9acaf20305b9b2831ffc08711c500948e4f7d354465984e2"
+    }
+  ],
+  "preserved": [
+    "Original rounded/store finite admission runs before the SSE error cap; retained reference and both derivatives are unchanged. Finite Float32 doubling is exact including gradual subnormals; no FTZ or x87 policy change.",
+    "SourcePoseBounds retains original native local-matrix admission; ComposeWorlds consumes native frames or rigid replacement, never the removed temporary matrix. Work charges, source qualification, frame preparation, cancellation and ordinary/static branches stay unchanged."
+  ],
+  "build": {
+    "warnings": 758,
+    "errors": 0,
+    "profile": "Full Release",
+    "seconds": 73.02,
+    "changedFileDiagnostics": 0
+  },
+  "tests": {
+    "failed": 0,
+    "coverage": "Both native precisions, carried input error, analytic reference derivatives, perturbed source values, signed normal/subnormal products, overflow and cancellation; existing source/rigid/mixed/scale/work-boundary controls.",
+    "passed": 425,
+    "seconds": 3.916,
+    "skipped": 0,
+    "newCases": 5
+  },
+  "payload": [
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "39acdd1fac750d325149b0c4c2bb830383e7fb93e0b4f17b6f82ea0e748101fa"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "6d6db13ecdcbe2c82d59c6d8f8e410cef37a301887f0a6ac36486e537b82e361"
+    }
+  ],
+  "evidence": [
+    {
+      "sha256": "dd26fcf6ab9d48ef8248c825915241d0ebccd698494a89ff08e3b758e4b9e3cf",
+      "path": "TestOutput/near-zero-position-20261006/sse-doubling-core-build1.log"
+    },
+    {
+      "sha256": "a7866ae140a2e3ecf8d618bc01c6a08efe1215a6aee841893f7c5da10318624c",
+      "path": "TestOutput/near-zero-position-20261006/sse-doubling-core-tests1/tests.xml"
+    },
+    {
+      "sha256": "76e8f6b9b5d29625dd196066533db212f86b8984c1db8863188081f2086de03b",
+      "path": "TestOutput/near-zero-position-20261006/sse-doubling-core-tests1/run.json"
+    },
+    {
+      "sha256": "2bb99eb9b6ebf7957c3b5965ea16307d36f164cf500c2ec3ca0f1b3572b0ca38",
+      "path": "TestOutput/near-zero-position-20261006/sse-doubling-core-tests1/component-sources.json"
+    }
+  ],
+  "complexity": [
+    {
+      "review": "Original finite admission retained; removed only redundant doubling roundoff.",
+      "callables": "SceneGranny2TransformTaylor.SseDoubledProduct",
+      "sourceHash": "1fc6ca494a16dee1af3706e10590c21fcd81b84bb461e9a8078bf191b4b6d584",
+      "auxiliarySpace": "O(1)",
+      "time": "O(1), one stored product and one reused interval sum"
+    },
+    {
+      "review": "Verified original SourcePoseBounds admission and every ComposeWorlds dispatch before removal.",
+      "callables": "SceneSourcePoseTaylor.PrepareLocals",
+      "sourceHash": "fa754966e0a80d26826089b347bdcdcec294b9ae6145dc464c53341fa3932237",
+      "auxiliarySpace": "Unchanged existing arrays and fixed scratch",
+      "time": "Existing O(nodes) plus native curve selection; avoids one fixed native local-matrix graph per animated native node per phase"
+    },
+    {
+      "auxiliarySpace": "Fixed fixture arrays",
+      "sourceHash": "55a9db7c2385a16f9acaf20305b9b2831ffc08711c500948e4f7d354465984e2",
+      "review": "Five executed cases include independent polynomial/error-bound and original source arithmetic checks.",
+      "externalCosts": "Native transform evaluator and xUnit assertions",
+      "callables": "All methods/helpers in SceneGranny2SseDoublingTests",
+      "time": "Fixed sixteen-lane matrices and bounded sample/case loops"
+    }
+  ],
+  "acceptance": {
+    "release": false,
+    "actualConsumer": false,
+    "retailAnimatedOutput": false,
+    "sharedImplementation": true
+  },
+  "next": "Measure the exact AWE candidate against the retained real Reporter window; no tolerance or output simplification."
+}

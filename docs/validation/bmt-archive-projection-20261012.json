@@ -1,0 +1,45 @@
+{
+  "scope": "BMT Archive Browser shared table projection",
+  "sourceSha256": "977876695b5be7728a8fa81a7ed46294285d07a179a1630f694c96b85a636046",
+  "pin": "799ea467feac3a7873ff4a1b8713906bc68d3f9f",
+  "review": "No actionable scoped regression; root and independent source review complete",
+  "preserved": [
+    "original row identity",
+    "hidden export checks",
+    "visible-only bulk checks, totals and extraction snapshots",
+    "original Path/Compressed field mappings",
+    "BSA/BA2 and recovery algorithms",
+    "existing CLI"
+  ],
+  "deliberateGuiChanges": [
+    "Shared natural case-insensitive name ordering",
+    "active sort refreshes when its source property changes"
+  ],
+  "limits": [
+    "Native interaction queued with active Bethesda owner",
+    "Existing picker, load and extraction shutdown races not closed",
+    "No full repository quality clearance"
+  ],
+  "build": {
+    "sessionId": 46373,
+    "state": "passed",
+    "framework": "net10.0-windows10.0.19041.0",
+    "configuration": "Release",
+    "analyzerProfile": "Development",
+    "isolated": true,
+    "exitCode": 0,
+    "warnings": 1634,
+    "errors": 0,
+    "elapsed": "00:12:28.51",
+    "applicationTarget": "win-x64 (declared Windows target)",
+    "diagnosticCoverage": "Native child emission includes tool-truncated chunks; not a complete analyzer inventory",
+    "observedScopeFinding": "S8949 on unchanged archive-load Task.Run statement, now line137; no changed-statement finding observed",
+    "payload": {
+      "path": "C:\\dev\\Multitool\\BethesdaMultitool\\src\\BethesdaMultitool\\bin\\development\\Release\\net10.0-windows10.0.19041.0\\win-x64\\BethesdaMultitool.dll",
+      "sha256": "9335ebda6571bd8ebfb38b3c4799e806f860aec5f0111b79e3bd2f7aa28801bf",
+      "bytes": 32300544
+    }
+  },
+  "applicationHead": "8f30d02368b0a331d1d3dec855769ce95fa3f0dc",
+  "status": "Implementation ready; peer interaction/commit pending"
+}

@@ -1,0 +1,1426 @@
+{
+  "recordedUtc": "2026-10-17T02:33:53.222830+00:00",
+  "sourceCommit": "27975df326b7e3a0e2b04e7506006ed326b77453",
+  "sharedPin": "10a768a0f41df9dbbcfa921a6012a9b0adb0acd1",
+  "implementation": "Reusable GAX engine-frame/sample windows feed the registered audio.convert.gax handler; GUI whole-ROM export/selected preview and both dedicated CLI commands use it.",
+  "behavior": [
+    "Preserve mixer/sequencer math, hardware song rate, duration-to-engine-frame truncation, natural ending and inclusive 60-frame ring-out.",
+    "Keep collecting APIs compatible; production paths do not collect duration-sized PCM. ROM/source bytes remain caller-owned.",
+    "Use existing protected transactional publication and Shared exact integer WAVE serialization; preserve prior successful outputs and individual failures.",
+    "Preserve sample CLI explicit rates, original names/counts/messages/exits; reuse already-discovered wave sets and song headers without per-item ROM rescans.",
+    "Keep default catalog admission and stale-row behavior; applicable prepared CLI metadata retains original banner/discovery admission, including compact valid inputs."
+  ],
+  "consumerIntegration": "Actual GUI export/row preview plus gba-music and gba-audio adapters execute audio.convert.gax; source committed in primary checkout. Native GUI acceptance remains open.",
+  "acceptance": "Affected source/build/operation acceptance passed; full application/program/release acceptance remains open.",
+  "packet": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-gax-streaming-20261017",
+  "builds": {
+    "portable": {
+      "outcome": {
+        "phase": "portable",
+        "startedUtc": "2026-10-17T02:22:43.9603176+00:00",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-17T02:24:46.3510679+00:00"
+      },
+      "warnings": 313,
+      "errors": 0,
+      "changedFileFindings": 0,
+      "analyzerProfile": "Full",
+      "isolated": true,
+      "referenceBuild": "reuse after successful normal-reference graph compile"
+    },
+    "tests": {
+      "outcome": {
+        "finishedUtc": "2026-10-17T02:28:02.0150061+00:00",
+        "startedUtc": "2026-10-17T02:26:42.7482005+00:00",
+        "phase": "tests",
+        "exitCode": 0
+      },
+      "warnings": 625,
+      "errors": 0,
+      "changedFileFindings": 0,
+      "analyzerProfile": "Full",
+      "isolated": true,
+      "referenceBuild": "reuse after successful normal-reference graph compile"
+    },
+    "windows": {
+      "outcome": {
+        "phase": "windows",
+        "exitCode": 0,
+        "startedUtc": "2026-10-17T02:28:44.5378974+00:00",
+        "finishedUtc": "2026-10-17T02:32:22.9164672+00:00"
+      },
+      "warnings": 504,
+      "errors": 0,
+      "changedFileFindings": 0,
+      "analyzerProfile": "Full",
+      "isolated": true,
+      "referenceBuild": "normal"
+    }
+  },
+  "tests": {
+    "total": 38,
+    "passed": 38,
+    "failed": 0,
+    "skipped": 0,
+    "newGaxCases": 16,
+    "ordinary": 23,
+    "existingAdditionalExplicitGaxTheoryCases": 14,
+    "existingExplicitActualGlbOperationCases": 1,
+    "duration": "6s595ms",
+    "actualRunnerExitCode": 0,
+    "groups": {
+      "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests": 12,
+      "NeversoftMultitool.Tests.CLI.CapabilitiesCommandTests": 4,
+      "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests": 1,
+      "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests": 21
+    },
+    "resultSha256": "34a92f626b70b043d34051be6fa674a7214fa7ba65d51859ae7be000616d8239",
+    "reference": {
+      "retainedIndependentTitlePcmSha256": "1e524cab4e0580db6ab3f3ca97193dccc2268b635a104e1c9472c2fc580f28e5",
+      "sampleRate": 18157,
+      "pcmWords": 563312,
+      "engineFrames": 1853,
+      "titleWordsPerReusedBlock": 304,
+      "shortCapSeconds": 0.05,
+      "shortCapPcmWords": 608
+    },
+    "cases": [
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests.RegisteredPreCancellationPreventsSourceAccessAndOutput",
+        "status": "passed",
+        "duration": 3,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GaxConversionOperationTests.cs",
+        "line": 248,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "RegisteredPreCancellationPreventsSourceAccessAndOutput"
+        ],
+        "start": 1792204092259,
+        "stop": 1792204092262,
+        "extra": {
+          "id": "3a680aa473636eb69b535f11363bd956488a70ef00b178c96a8307754fd75172",
+          "collection": "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "method": "RegisteredPreCancellationPreventsSourceAccessAndOutput"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests.RegisteredNoContentPreservesPriorOutputAndOriginalResult(unsupported: True)",
+        "status": "passed",
+        "duration": 6,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GaxConversionOperationTests.cs",
+        "line": 213,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "RegisteredNoContentPreservesPriorOutputAndOriginalResult"
+        ],
+        "start": 1792204092123,
+        "stop": 1792204092130,
+        "extra": {
+          "id": "5ff49b13ff5064c311f333c1dc4994732c8646b36ebe819312594bd8971e352e",
+          "collection": "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "method": "RegisteredNoContentPreservesPriorOutputAndOriginalResult"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.CLI.CapabilitiesCommandTests.CommandLeavesBorrowedOutputOpen",
+        "status": "passed",
+        "duration": 0,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\CLI\\CapabilitiesCommandTests.cs",
+        "line": 147,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "ac8d82bc71705aa8db7260175334f285b94f00dee4518d4521ff1b03606e7a36",
+          "NeversoftMultitool.Tests.CLI.CapabilitiesCommandTests",
+          "CommandLeavesBorrowedOutputOpen"
+        ],
+        "start": 1792204092965,
+        "stop": 1792204092966,
+        "extra": {
+          "id": "2ca6abc4a99ea22eb5f9c9d61ffe88e8600fd0ff0e49f074c11c674f4e26884f",
+          "collection": "ac8d82bc71705aa8db7260175334f285b94f00dee4518d4521ff1b03606e7a36",
+          "type": "NeversoftMultitool.Tests.CLI.CapabilitiesCommandTests",
+          "method": "CommandLeavesBorrowedOutputOpen"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.RegisteredGlbPreservesViewerBytesAndStaticInterchangePolicy",
+        "status": "passed",
+        "duration": 2449,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Conversion\\GbaClipExportOperationTests.cs",
+        "line": 19,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "70069829d09be2fbcbba8bf0822d422fa61a51b7fef51e4c6b217fe1d0069361",
+          "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests",
+          "RegisteredGlbPreservesViewerBytesAndStaticInterchangePolicy"
+        ],
+        "start": 1792204089602,
+        "stop": 1792204092054,
+        "stdout": [
+          "Khronos 2.0.0-dev.3.10: registered__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+          "Khronos 2.0.0-dev.3.10: registered_static__anim_11.glb; exit=0; errors=0; warnings=0"
+        ],
+        "extra": {
+          "id": "8c62c7845311d8b2a4e66520a5f8aa53b8c8a02c1080f4edaf33b31c4ae8a26d",
+          "collection": "70069829d09be2fbcbba8bf0822d422fa61a51b7fef51e4c6b217fe1d0069361",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests",
+          "method": "RegisteredGlbPreservesViewerBytesAndStaticInterchangePolicy"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.StreamedSamplePreservesOriginalSignedWordsAcrossReusedWindows",
+        "status": "passed",
+        "duration": 37,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 195,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "StreamedSamplePreservesOriginalSignedWordsAcrossReusedWindows"
+        ],
+        "start": 1792204089075,
+        "stop": 1792204089112,
+        "extra": {
+          "id": "9d5175a475029133f17064ac2dd7b493783513be700cd776f53643bf73fbc189",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "StreamedSamplePreservesOriginalSignedWordsAcrossReusedWindows"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.FirstSongRendererMakesProgressAcrossTheGbaLine(build: \"Tony Hawk's Underground 2 (2004-10-4, GBA - Final)\")",
+        "status": "passed",
+        "duration": 32,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 277,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "FirstSongRendererMakesProgressAcrossTheGbaLine"
+        ],
+        "start": 1792204089249,
+        "stop": 1792204089282,
+        "extra": {
+          "id": "c1aeb4cfbbaf7d5c6fb34b8c9f092df3e9aa8bd3a4435f829ea72ed9f5b294bf",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "FirstSongRendererMakesProgressAcrossTheGbaLine"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.FirstSongRendererMakesProgressAcrossTheGbaLine(build: \"Tony Hawk's Pro Skater 2 (2001-6-11, GBA - Final)\")",
+        "status": "passed",
+        "duration": 9,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 277,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "FirstSongRendererMakesProgressAcrossTheGbaLine"
+        ],
+        "start": 1792204089282,
+        "stop": 1792204089291,
+        "extra": {
+          "id": "14f846a4820a3cbf5e77d5ca79ae648e53730d1ea91908ee8acd309235ac6f4d",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "FirstSongRendererMakesProgressAcrossTheGbaLine"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests.RegisteredNoContentPreservesPriorOutputAndOriginalResult(unsupported: False)",
+        "status": "passed",
+        "duration": 11,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GaxConversionOperationTests.cs",
+        "line": 213,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "RegisteredNoContentPreservesPriorOutputAndOriginalResult"
+        ],
+        "start": 1792204092130,
+        "stop": 1792204092142,
+        "extra": {
+          "id": "59a58df508e9365001df7a67002d75040d835869b354478570a7023b5a6ee0b6",
+          "collection": "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "method": "RegisteredNoContentPreservesPriorOutputAndOriginalResult"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.StreamedTitleShortCapRetainsTwoCompleteEngineFrames",
+        "status": "passed",
+        "duration": 10,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 151,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "StreamedTitleShortCapRetainsTwoCompleteEngineFrames"
+        ],
+        "start": 1792204089560,
+        "stop": 1792204089571,
+        "extra": {
+          "id": "06aa2137eac542f8a638aaf0cfc6c5c42f86e2e6a3aca625cd90622502434660",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "StreamedTitleShortCapRetainsTwoCompleteEngineFrames"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.FirstSongRendererMakesProgressAcrossTheGbaLine(build: \"Tony Hawk's Downhill Jam (2006-11-7, GBA - Final)\")",
+        "status": "passed",
+        "duration": 66,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 277,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "FirstSongRendererMakesProgressAcrossTheGbaLine"
+        ],
+        "start": 1792204089291,
+        "stop": 1792204089358,
+        "extra": {
+          "id": "dfb9774f447fd06c556f2e8cc6530e64c1af53145a13c325ed7451e21e58709b",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "FirstSongRendererMakesProgressAcrossTheGbaLine"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.DecodesFaithfulDiatonicMusic_UnderPatsTimes4Stride",
+        "status": "passed",
+        "duration": 11,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 67,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "DecodesFaithfulDiatonicMusic_UnderPatsTimes4Stride"
+        ],
+        "start": 1792204089412,
+        "stop": 1792204089423,
+        "extra": {
+          "id": "7fb6b8e2c1c61d3c91bd20802ff0585a10c78e7e7c8bbe311675abb9d35145f4",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "DecodesFaithfulDiatonicMusic_UnderPatsTimes4Stride"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests.SampleCliPreservesNamesPcmExplicitRateAndInvalidRateBoundary(rate: -1)",
+        "status": "passed",
+        "duration": 621,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GaxConversionOperationTests.cs",
+        "line": 163,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "SampleCliPreservesNamesPcmExplicitRateAndInvalidRateBoundary"
+        ],
+        "start": 1792204092262,
+        "stop": 1792204092884,
+        "extra": {
+          "id": "2696114511ff58ae354952056e10003145b7351802b8c985012a9f19cbf8c347",
+          "collection": "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "method": "SampleCliPreservesNamesPcmExplicitRateAndInvalidRateBoundary"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.FirstSongRendererMakesProgressAcrossTheGbaLine(build: \"Tony Hawk's American Sk8land (2005-10-18, GBA - Fi\"\u00b7\u00b7\u00b7)",
+        "status": "passed",
+        "duration": 35,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 277,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "FirstSongRendererMakesProgressAcrossTheGbaLine"
+        ],
+        "start": 1792204089176,
+        "stop": 1792204089212,
+        "extra": {
+          "id": "79f70024fd569e7e47fb7d5478ae8dd45b6571b0d2a21fdcce5804cf2ed9ebf1",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "FirstSongRendererMakesProgressAcrossTheGbaLine"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.CLI.CapabilitiesCommandTests.CommandPreCancellationPreservesTokenAndBorrowedOutput",
+        "status": "passed",
+        "duration": 1,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\CLI\\CapabilitiesCommandTests.cs",
+        "line": 200,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "ac8d82bc71705aa8db7260175334f285b94f00dee4518d4521ff1b03606e7a36",
+          "NeversoftMultitool.Tests.CLI.CapabilitiesCommandTests",
+          "CommandPreCancellationPreservesTokenAndBorrowedOutput"
+        ],
+        "start": 1792204092967,
+        "stop": 1792204092969,
+        "extra": {
+          "id": "b72068105c17fdd7a857df9024385b50e45b3f270d7f6ee7e1a212da3b6168aa",
+          "collection": "ac8d82bc71705aa8db7260175334f285b94f00dee4518d4521ff1b03606e7a36",
+          "type": "NeversoftMultitool.Tests.CLI.CapabilitiesCommandTests",
+          "method": "CommandPreCancellationPreservesTokenAndBorrowedOutput"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests.RegisteredPreparedSamplePreservesLiteralPcmAndSelectedRate(requestedRate: 22050, expectedRate: 22050)",
+        "status": "passed",
+        "duration": 6,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GaxConversionOperationTests.cs",
+        "line": 78,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "RegisteredPreparedSamplePreservesLiteralPcmAndSelectedRate"
+        ],
+        "start": 1792204092101,
+        "stop": 1792204092107,
+        "extra": {
+          "id": "6a9a66ea255c16587079e55e75493c85b06b173a24429ca8845b6dbea6d9ea73",
+          "collection": "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "method": "RegisteredPreparedSamplePreservesLiteralPcmAndSelectedRate"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.RendersRealTimbreAudio",
+        "status": "passed",
+        "duration": 23,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 89,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "RendersRealTimbreAudio"
+        ],
+        "start": 1792204089571,
+        "stop": 1792204089595,
+        "extra": {
+          "id": "ac1b41a8cee2f6dd5cabe39cacdc9927433e4b5743d636eb9d60e3dc6063be7b",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "RendersRealTimbreAudio"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.FirstSongRendererMakesProgressAcrossTheGbaLine(build: \"Tony Hawk's Pro Skater 3 (2002-3-15, GBA - Final)\")",
+        "status": "passed",
+        "duration": 53,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 277,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "FirstSongRendererMakesProgressAcrossTheGbaLine"
+        ],
+        "start": 1792204089358,
+        "stop": 1792204089411,
+        "extra": {
+          "id": "88c38971181de1ce9bc04172a8e4b99baecefd9a294641a6c89dbe9a0fa2877d",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "FirstSongRendererMakesProgressAcrossTheGbaLine"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.DecodesSongsAcrossTheGbaLine(build: \"Tony Hawk's Downhill Jam (2006-11-7, GBA - Final)\", expectedSongCount: 11, expectedLayout: Version3, expectedFirstSongNotes: 487)",
+        "status": "passed",
+        "duration": 20,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 233,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "DecodesSongsAcrossTheGbaLine"
+        ],
+        "start": 1792204089508,
+        "stop": 1792204089529,
+        "extra": {
+          "id": "962ef183c3fdd034ef211fac0edb449489881e0685e48a228e539325473ecc7e",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "DecodesSongsAcrossTheGbaLine"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests.RegisteredPreparedSamplePreservesLiteralPcmAndSelectedRate(requestedRate: 0, expectedRate: 11025)",
+        "status": "passed",
+        "duration": 15,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GaxConversionOperationTests.cs",
+        "line": 78,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "RegisteredPreparedSamplePreservesLiteralPcmAndSelectedRate"
+        ],
+        "start": 1792204092085,
+        "stop": 1792204092101,
+        "extra": {
+          "id": "6283642dc11da4f1a003be1781dfea2b2c84fb1640f0fc2096e8ca61c8c29d7e",
+          "collection": "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "method": "RegisteredPreparedSamplePreservesLiteralPcmAndSelectedRate"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.DecodesSongsAcrossTheGbaLine(build: \"Tony Hawk's American Sk8land (2005-10-18, GBA - Fi\"\u00b7\u00b7\u00b7, expectedSongCount: 9, expectedLayout: Version3, expectedFirstSongNotes: 1488)",
+        "status": "passed",
+        "duration": 11,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 233,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "DecodesSongsAcrossTheGbaLine"
+        ],
+        "start": 1792204089548,
+        "stop": 1792204089560,
+        "extra": {
+          "id": "0f7afb74ee77921816b19b101778f8e8b2a197e497125caecab002fe870aeadf",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "DecodesSongsAcrossTheGbaLine"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests.RegisteredPreparedTitleRejectsProtectedSourceAliasBeforeReplacement",
+        "status": "passed",
+        "duration": 15,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GaxConversionOperationTests.cs",
+        "line": 274,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "RegisteredPreparedTitleRejectsProtectedSourceAliasBeforeReplacement"
+        ],
+        "start": 1792204092107,
+        "stop": 1792204092123,
+        "extra": {
+          "id": "17269110a4aaac1d45498ee1e2bc34c40bcd6cdab1e151b25539cbfc13e33b7b",
+          "collection": "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "method": "RegisteredPreparedTitleRejectsProtectedSourceAliasBeforeReplacement"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests.SampleCliPreservesNamesPcmExplicitRateAndInvalidRateBoundary(rate: 0)",
+        "status": "passed",
+        "duration": 4,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GaxConversionOperationTests.cs",
+        "line": 163,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "SampleCliPreservesNamesPcmExplicitRateAndInvalidRateBoundary"
+        ],
+        "start": 1792204092884,
+        "stop": 1792204092889,
+        "extra": {
+          "id": "679e9aa881d4876cbb3cdf90f3bbba315091775005e93194d754361787af283b",
+          "collection": "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "method": "SampleCliPreservesNamesPcmExplicitRateAndInvalidRateBoundary"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.DecodesSongsAcrossTheGbaLine(build: \"Tony Hawk's Pro Skater 2 (2001-6-11, GBA - Final)\", expectedSongCount: 11, expectedLayout: Version1, expectedFirstSongNotes: 615)",
+        "status": "passed",
+        "duration": 9,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 233,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "DecodesSongsAcrossTheGbaLine"
+        ],
+        "start": 1792204089464,
+        "stop": 1792204089474,
+        "extra": {
+          "id": "204a3edcda808b79a9cd47debe9497fe3a9e08e06aeebe6e6720387565c8ac0f",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "DecodesSongsAcrossTheGbaLine"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.FindsElevenSongs_WithPinnedHeaders",
+        "status": "passed",
+        "duration": 179,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 45,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "FindsElevenSongs_WithPinnedHeaders"
+        ],
+        "start": 1792204088879,
+        "stop": 1792204089071,
+        "extra": {
+          "id": "af9fc55bf9feab62855b2d5dde43e7dd53006ab87eea04733966765f61efb6c3",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "FindsElevenSongs_WithPinnedHeaders"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.FirstSongRendererMakesProgressAcrossTheGbaLine(build: \"Tony Hawk's Pro Skater 4 (2002-10-23, GBA - Final)\")",
+        "status": "passed",
+        "duration": 36,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 277,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "FirstSongRendererMakesProgressAcrossTheGbaLine"
+        ],
+        "start": 1792204089212,
+        "stop": 1792204089249,
+        "extra": {
+          "id": "1c6506f673288eb63ba386438fe318890fc8bbdda320503fa471c3a7fcee5c09",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "FirstSongRendererMakesProgressAcrossTheGbaLine"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.StreamedTitleCancellationStopsBeforeAnotherFrame",
+        "status": "passed",
+        "duration": 16,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 173,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "StreamedTitleCancellationStopsBeforeAnotherFrame"
+        ],
+        "start": 1792204089113,
+        "stop": 1792204089130,
+        "extra": {
+          "id": "b11e5902d713409a09a3ff4496c8a16b17013ff0f7df85b25905a464af2d8c01",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "StreamedTitleCancellationStopsBeforeAnotherFrame"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.DecodesSongsAcrossTheGbaLine(build: \"Tony Hawk's Underground 2 (2004-10-4, GBA - Final)\", expectedSongCount: 6, expectedLayout: Version3, expectedFirstSongNotes: 17)",
+        "status": "passed",
+        "duration": 19,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 233,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "DecodesSongsAcrossTheGbaLine"
+        ],
+        "start": 1792204089529,
+        "stop": 1792204089548,
+        "extra": {
+          "id": "0b02246fe827395b9287175ba1daa53a7a8ea6bace1820538706a48bd229d7f4",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "DecodesSongsAcrossTheGbaLine"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests.SampleCliPreservesNamesPcmExplicitRateAndInvalidRateBoundary(rate: 22050)",
+        "status": "passed",
+        "duration": 50,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GaxConversionOperationTests.cs",
+        "line": 163,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "SampleCliPreservesNamesPcmExplicitRateAndInvalidRateBoundary"
+        ],
+        "start": 1792204092889,
+        "stop": 1792204092939,
+        "extra": {
+          "id": "46d5d801834d0b9ca5cd49b029f0d258734db8d43e60ec2f669dd81374df4b4a",
+          "collection": "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "method": "SampleCliPreservesNamesPcmExplicitRateAndInvalidRateBoundary"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests.RegisteredTitlePreservesIndependentWaveReferenceAndBorrowedSource(prepared: False)",
+        "status": "passed",
+        "duration": 71,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GaxConversionOperationTests.cs",
+        "line": 21,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "RegisteredTitlePreservesIndependentWaveReferenceAndBorrowedSource"
+        ],
+        "start": 1792204092142,
+        "stop": 1792204092214,
+        "extra": {
+          "id": "cba4ad69ee6ca4df635d14cca66d8c094633c7d6dfe6a9f1e91c73cb4c5e8eda",
+          "collection": "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "method": "RegisteredTitlePreservesIndependentWaveReferenceAndBorrowedSource"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.CLI.CapabilitiesCommandTests.CommandReportsActualRegisteredExecutableRequirements",
+        "status": "passed",
+        "duration": 23,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\CLI\\CapabilitiesCommandTests.cs",
+        "line": 14,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "ac8d82bc71705aa8db7260175334f285b94f00dee4518d4521ff1b03606e7a36",
+          "NeversoftMultitool.Tests.CLI.CapabilitiesCommandTests",
+          "CommandReportsActualRegisteredExecutableRequirements"
+        ],
+        "start": 1792204092940,
+        "stop": 1792204092964,
+        "extra": {
+          "id": "9669fe0f66f864c69cfc03500d3f581c251f42c4d029526f3f59d4308c0d894e",
+          "collection": "ac8d82bc71705aa8db7260175334f285b94f00dee4518d4521ff1b03606e7a36",
+          "type": "NeversoftMultitool.Tests.CLI.CapabilitiesCommandTests",
+          "method": "CommandReportsActualRegisteredExecutableRequirements"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.FirstSongRendererMakesProgressAcrossTheGbaLine(build: \"Tony Hawk's Underground (2003-10-27, GBA - Final)\")",
+        "status": "passed",
+        "duration": 45,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 277,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "FirstSongRendererMakesProgressAcrossTheGbaLine"
+        ],
+        "start": 1792204089131,
+        "stop": 1792204089176,
+        "extra": {
+          "id": "168fc56f81cc76da3c8cf168dcaa96b42fd28fd0c4bb5c94a5db3a152fb7db2e",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "FirstSongRendererMakesProgressAcrossTheGbaLine"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.DecodesSongsAcrossTheGbaLine(build: \"Tony Hawk's Pro Skater 3 (2002-3-15, GBA - Final)\", expectedSongCount: 14, expectedLayout: Version2, expectedFirstSongNotes: 621)",
+        "status": "passed",
+        "duration": 22,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 233,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "DecodesSongsAcrossTheGbaLine"
+        ],
+        "start": 1792204089474,
+        "stop": 1792204089496,
+        "extra": {
+          "id": "df7b745796ee9c7b90e5156e6d04708cf7afc127da91eac17843b723799a5f35",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "DecodesSongsAcrossTheGbaLine"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.DecodesSongsAcrossTheGbaLine(build: \"Tony Hawk's Underground (2003-10-27, GBA - Final)\", expectedSongCount: 7, expectedLayout: Version3, expectedFirstSongNotes: 1039)",
+        "status": "passed",
+        "duration": 12,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 233,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "DecodesSongsAcrossTheGbaLine"
+        ],
+        "start": 1792204089451,
+        "stop": 1792204089464,
+        "extra": {
+          "id": "ce76880701f0c9865e9da3567bfceb0597f0b10794af0106de1fc6bd33ec46d2",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "DecodesSongsAcrossTheGbaLine"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.CLI.CapabilitiesCommandTests.CommandOutputIsCultureInvariant",
+        "status": "passed",
+        "duration": 1,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\CLI\\CapabilitiesCommandTests.cs",
+        "line": 165,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "ac8d82bc71705aa8db7260175334f285b94f00dee4518d4521ff1b03606e7a36",
+          "NeversoftMultitool.Tests.CLI.CapabilitiesCommandTests",
+          "CommandOutputIsCultureInvariant"
+        ],
+        "start": 1792204092966,
+        "stop": 1792204092967,
+        "extra": {
+          "id": "fb4455eeae0c4e30e5281abeef502fd53dce8e63a1cf1983da036c075d0f5e6b",
+          "collection": "ac8d82bc71705aa8db7260175334f285b94f00dee4518d4521ff1b03606e7a36",
+          "type": "NeversoftMultitool.Tests.CLI.CapabilitiesCommandTests",
+          "method": "CommandOutputIsCultureInvariant"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests.RegisteredPreparedSampleInvalidRatePreservesPriorOutput",
+        "status": "passed",
+        "duration": 24,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GaxConversionOperationTests.cs",
+        "line": 128,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "RegisteredPreparedSampleInvalidRatePreservesPriorOutput"
+        ],
+        "start": 1792204092060,
+        "stop": 1792204092084,
+        "extra": {
+          "id": "f03f51fd36e511bbe10666b119c31848609e45fa21b96156f067c567da4f084a",
+          "collection": "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "method": "RegisteredPreparedSampleInvalidRatePreservesPriorOutput"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.DecodesSongsAcrossTheGbaLine(build: \"Tony Hawk's Pro Skater 4 (2002-10-23, GBA - Final)\", expectedSongCount: 10, expectedLayout: Version3, expectedFirstSongNotes: 1034)",
+        "status": "passed",
+        "duration": 11,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 233,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "DecodesSongsAcrossTheGbaLine"
+        ],
+        "start": 1792204089496,
+        "stop": 1792204089508,
+        "extra": {
+          "id": "a5c36340a41509c79644a30ef0eac6f6be9d599d99157f06dfa5d5017392724b",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "DecodesSongsAcrossTheGbaLine"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests.RegisteredTitlePreservesIndependentWaveReferenceAndBorrowedSource(prepared: True)",
+        "status": "passed",
+        "duration": 43,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GaxConversionOperationTests.cs",
+        "line": 21,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "RegisteredTitlePreservesIndependentWaveReferenceAndBorrowedSource"
+        ],
+        "start": 1792204092215,
+        "stop": 1792204092258,
+        "extra": {
+          "id": "d017a9d14824231dc8dfa598a45807b6ff75d59861da1ae451964a7a823bc12f",
+          "collection": "79d5230c067923756d7dcb62d92be9703873832096f86d3c89a1ccb1499b29f8",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GaxConversionOperationTests",
+          "method": "RegisteredTitlePreservesIndependentWaveReferenceAndBorrowedSource"
+        }
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests.StreamedTitlePreservesIndependentPcmHashAndBoundedFrameStorage",
+        "status": "passed",
+        "duration": 27,
+        "filePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs",
+        "line": 114,
+        "suite": [
+          "5013f7e0991d8bc2e099abd7ea1fde133f3515bc863f94cf00540f0b29de32ce",
+          "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "StreamedTitlePreservesIndependentPcmHashAndBoundedFrameStorage"
+        ],
+        "start": 1792204089423,
+        "stop": 1792204089451,
+        "extra": {
+          "id": "fada409e3a223e78c57de42e4df8a3bb36197ba1075717a69e998474a82b49be",
+          "collection": "3996737f9d84d0dbcf5064a6cb81c9779509ec74e144a6c7b61099a57bccfc3b",
+          "type": "NeversoftMultitool.Tests.Core.Formats.Audio.Gba.GbaGaxMusicTests",
+          "method": "StreamedTitlePreservesIndependentPcmHashAndBoundedFrameStorage"
+        }
+      }
+    ]
+  },
+  "sourceBindings": {
+    "tests": {
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AudioConversionTestSource.cs": {
+        "sha256": "58451d4a5a7b3490f616c16d75cd89195750b6bd8eb6d5105608d3a9bb10a998",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AudioConversionTestSource.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GaxConversionOperationTests.cs": {
+        "sha256": "107fbeeb4663f4ff9c3003baa3c713397803e04e95d98b2b6080ca3938125c9f",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GaxConversionOperationTests.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Helpers\\TestPaths.cs": {
+        "sha256": "98cb0eb9150fc690537fc6340f19fe076ee5b5d76351f783c5192ec4cdb8fb19",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Helpers\\TestPaths.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Helpers\\CorpusFactAttribute.cs": {
+        "sha256": "6695eba5d32ccd726f63dce96f9b01f524dfbfa8d6e609de7e935a55b161e3fd",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Helpers\\CorpusFactAttribute.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\CLI\\CapabilitiesCommandTests.cs": {
+        "sha256": "19783f07dd6393545f1a35de5136e6e2047e4ef1c4516240f0bf819cd7a5a4f6",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\CLI\\CapabilitiesCommandTests.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Conversion\\GbaGlbExportValidator.cs": {
+        "sha256": "53793d93a48cc83811349bbc8b4c1e98d65b831d26d0d5f02b24e7e3d54edd68",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Conversion\\GbaGlbExportValidator.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AudioConversionTestDirectory.cs": {
+        "sha256": "ac1ddc458657381991c567e52be465c7e2a26b51c556fa4bdfd15bca68082121",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\AudioConversionTestDirectory.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Conversion\\GbaClipExportOperationTests.cs": {
+        "sha256": "818d5affa0f25cca7b6ca4849693c1e69bc5b965bdf8e1c09e1cc2f5c515f8af",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Conversion\\GbaClipExportOperationTests.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Conversion\\GbaClipExportTestSource.cs": {
+        "sha256": "bf867f70bf5477e0d47cc2d24bd731cc707ed63eb542756e211ed11245d3cef8",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Mesh\\Conversion\\GbaClipExportTestSource.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs": {
+        "sha256": "d31992445bce540322db941303ed31d126a2dbb267fe7d7e220b4a935f49af96",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\Gba\\GbaGaxMusicTests.cs"
+      }
+    },
+    "windows": {
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConvertResult.cs": {
+        "sha256": "2c56ff36a4c37bd20af85691baa008e1f3a87b20da1a1bb3ff7310f0f87e04b7",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConvertResult.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionRequest.cs": {
+        "sha256": "06a6bcac1f4b64e30ee66b17f6b500dca56afa6e237e27991012a900fb387671",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionRequest.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\CLI\\GbaGaxCommand.cs": {
+        "sha256": "077ae60d8cbaf89842de3df902fcf36a84cc03f980b113c31bfce1096a8b2e5b",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\CLI\\GbaGaxCommand.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\Gba\\GbaGaxConversion.cs": {
+        "sha256": "450f950a65364b70371ea68d296cfba4e6ccb26e6a9fd5ed0b46a808e80a741e",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\Gba\\GbaGaxConversion.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperations.cs": {
+        "sha256": "2f981d618f6057556a88b3bddb64fc9dbf4264f0544459a9a3019ff94298b25c",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperations.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\Gba\\GaxSynth.cs": {
+        "sha256": "12183647b254d7976a1c2ecb4c78c0d398c230b0bc308374e9b05658ac2c7271",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\Gba\\GaxSynth.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\AudioConverterTabOperations.cs": {
+        "sha256": "eee14d907441a69cc7861ad132f63657bc8d5dc474730b2503b691f6ba14fc3b",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\AudioConverterTabOperations.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperation.cs": {
+        "sha256": "16778b2c261b93effa78bae308326a91c7fd7fdd14100e71071de283c2de62e3",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperation.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\CLI\\GbaMusicCommand.cs": {
+        "sha256": "921c8171c42cf8d30057ec6f760ef82bac538831b21f872a84de4c0122b4bffe",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\CLI\\GbaMusicCommand.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\Gba\\GbaGaxCatalog.cs": {
+        "sha256": "610427db03e7fbb9b7d88eb828bf223fc4e1cc4955ed64422064a51e2da483b4",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\Gba\\GbaGaxCatalog.cs"
+      }
+    },
+    "portable": {
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConvertResult.cs": {
+        "sha256": "2c56ff36a4c37bd20af85691baa008e1f3a87b20da1a1bb3ff7310f0f87e04b7",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConvertResult.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionRequest.cs": {
+        "sha256": "06a6bcac1f4b64e30ee66b17f6b500dca56afa6e237e27991012a900fb387671",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionRequest.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\CLI\\GbaGaxCommand.cs": {
+        "sha256": "077ae60d8cbaf89842de3df902fcf36a84cc03f980b113c31bfce1096a8b2e5b",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\CLI\\GbaGaxCommand.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\Gba\\GbaGaxConversion.cs": {
+        "sha256": "450f950a65364b70371ea68d296cfba4e6ccb26e6a9fd5ed0b46a808e80a741e",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\Gba\\GbaGaxConversion.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperations.cs": {
+        "sha256": "2f981d618f6057556a88b3bddb64fc9dbf4264f0544459a9a3019ff94298b25c",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperations.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\Gba\\GaxSynth.cs": {
+        "sha256": "12183647b254d7976a1c2ecb4c78c0d398c230b0bc308374e9b05658ac2c7271",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\Gba\\GaxSynth.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperation.cs": {
+        "sha256": "16778b2c261b93effa78bae308326a91c7fd7fdd14100e71071de283c2de62e3",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\AudioConversionOperation.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\CLI\\GbaMusicCommand.cs": {
+        "sha256": "921c8171c42cf8d30057ec6f760ef82bac538831b21f872a84de4c0122b4bffe",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\CLI\\GbaMusicCommand.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\Gba\\GbaGaxCatalog.cs": {
+        "sha256": "610427db03e7fbb9b7d88eb828bf223fc4e1cc4955ed64422064a51e2da483b4",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\Gba\\GbaGaxCatalog.cs"
+      }
+    },
+    "sharedMedia": {
+      "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Audio\\WaveExporter.cs": {
+        "sha256": "75209a119d07494202cfa4ecf3493176259940d81fd0feb1f6b0cef2e04cd41a",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Audio\\WaveExporter.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfDrawSelection.cs": {
+        "sha256": "30b5b9956160ab663b426e85e844c64e48b85133080b31adc137e68fe8976c75",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfDrawSelection.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs": {
+        "sha256": "53972c35e54a1b7fe556b62749564b4774f1b2a2246c6813d0dcbef9974bea86",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs"
+      },
+      "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfMaterials.cs": {
+        "sha256": "ef03601d177d18038ddc95b85e3097da9847f0a9ab7048999048d6ba894c2229",
+        "pdbDocument": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfMaterials.cs"
+      }
+    }
+  },
+  "deployments": [
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "sha256": "fe361b33fa32c6a22cb55f3c88900ff2111ebb27e1b70e510a2b64245c3c9df0"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+      "sha256": "28064cca2e267e898443d9608035a1cf0cfc2665701492d125394de6eb2b2702"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "sha256": "fe361b33fa32c6a22cb55f3c88900ff2111ebb27e1b70e510a2b64245c3c9df0"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.pdb",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+      "sha256": "28064cca2e267e898443d9608035a1cf0cfc2665701492d125394de6eb2b2702"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "sha256": "fe361b33fa32c6a22cb55f3c88900ff2111ebb27e1b70e510a2b64245c3c9df0"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+      "sha256": "28064cca2e267e898443d9608035a1cf0cfc2665701492d125394de6eb2b2702"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+      "sha256": "088b438a6acf366beb052d8b05b16b1cd67dcb529951cb45c5b1c78add3902b7"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Media.pdb",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.pdb",
+      "sha256": "8e75eb27d2a88e2b8a3769cb7f65136e21759ae51af743abce6abc5d6ff324b0"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+      "sha256": "088b438a6acf366beb052d8b05b16b1cd67dcb529951cb45c5b1c78add3902b7"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.pdb",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.pdb",
+      "sha256": "8e75eb27d2a88e2b8a3769cb7f65136e21759ae51af743abce6abc5d6ff324b0"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+      "sha256": "088b438a6acf366beb052d8b05b16b1cd67dcb529951cb45c5b1c78add3902b7"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.pdb",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.pdb",
+      "sha256": "8e75eb27d2a88e2b8a3769cb7f65136e21759ae51af743abce6abc5d6ff324b0"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+      "sha256": "e5d30602d0f70664e8aaa419fa1b15fe42441897d252e972f96684e6ccbde460"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.pdb",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.pdb",
+      "sha256": "ba59da7390a3254c781a18ad6b400c8ac5b7b974e08fff5d22e0720bcb26de2b"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Blender.dll",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+      "sha256": "e5d30602d0f70664e8aaa419fa1b15fe42441897d252e972f96684e6ccbde460"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Blender.pdb",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.pdb",
+      "sha256": "ba59da7390a3254c781a18ad6b400c8ac5b7b974e08fff5d22e0720bcb26de2b"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+      "sha256": "e5d30602d0f70664e8aaa419fa1b15fe42441897d252e972f96684e6ccbde460"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.pdb",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.pdb",
+      "sha256": "ba59da7390a3254c781a18ad6b400c8ac5b7b974e08fff5d22e0720bcb26de2b"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll",
+      "sha256": "0d0b99432fe4d901706472c617260e61164bacb87c55076e54df46996cfc173d"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.pdb",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.pdb",
+      "sha256": "3b6af373eb464635b3844dffe42e9bb750c9d2c58751868ce07c3656e1e7a2e6"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "5e0eff892e7e8ec036c4482d1f895baed927aafabc5ca906db31224576c6c98c"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.pdb",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.pdb",
+      "sha256": "188dc67cf1d63db1b6c34e9e44747284b0e4e07fe2b9e9fd94549ded057c2192"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.dll",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "sha256": "d7f53585307b5a66a903257281959fec610cbb83bb9e750add2f4ce8dc1b77d0"
+    },
+    {
+      "consumer": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.pdb",
+      "producer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.pdb",
+      "sha256": "5478c87301c7b44ac395ace3bcbf7da1c84f318d9f7e40c6c35e70b35de8ef97"
+    }
+  ],
+  "embeddedCatalogs": [
+    {
+      "producer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "resource": "NeversoftMultitool.Explore.en-US.json",
+      "bytes": 47903,
+      "sha256": "66c4c5f2be0fdee38c8a446e2f28e5a22000441fd571cf533220aa7ca9b3d8b7"
+    },
+    {
+      "producer": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "resource": "NeversoftMultitool.Explore.en-US.json",
+      "bytes": 47903,
+      "sha256": "66c4c5f2be0fdee38c8a446e2f28e5a22000441fd571cf533220aa7ca9b3d8b7"
+    }
+  ],
+  "frozenSources": {
+    "recordedUtc": "2026-10-17T02:18:22.604974+00:00",
+    "head": "ed93d322e488bb6e69a6cd931732cc6419bc4a3a",
+    "pin": "10a768a0f41df9dbbcfa921a6012a9b0adb0acd1",
+    "sources": {
+      "src/NeversoftMultitool/Core/Formats/Audio/Gba/GaxSynth.cs": "12183647b254d7976a1c2ecb4c78c0d398c230b0bc308374e9b05658ac2c7271",
+      "src/NeversoftMultitool/Core/Formats/Audio/Gba/GbaGaxCatalog.cs": "610427db03e7fbb9b7d88eb828bf223fc4e1cc4955ed64422064a51e2da483b4",
+      "src/NeversoftMultitool/Core/Formats/Audio/Gba/GbaGaxConversion.cs": "450f950a65364b70371ea68d296cfba4e6ccb26e6a9fd5ed0b46a808e80a741e",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionRequest.cs": "06a6bcac1f4b64e30ee66b17f6b500dca56afa6e237e27991012a900fb387671",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConvertResult.cs": "2c56ff36a4c37bd20af85691baa008e1f3a87b20da1a1bb3ff7310f0f87e04b7",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "16778b2c261b93effa78bae308326a91c7fd7fdd14100e71071de283c2de62e3",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperations.cs": "2f981d618f6057556a88b3bddb64fc9dbf4264f0544459a9a3019ff94298b25c",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "eee14d907441a69cc7861ad132f63657bc8d5dc474730b2503b691f6ba14fc3b",
+      "src/NeversoftMultitool/CLI/GbaMusicCommand.cs": "921c8171c42cf8d30057ec6f760ef82bac538831b21f872a84de4c0122b4bffe",
+      "src/NeversoftMultitool/CLI/GbaGaxCommand.cs": "077ae60d8cbaf89842de3df902fcf36a84cc03f980b113c31bfce1096a8b2e5b",
+      "src/NeversoftMultitool/Resources/Explore.en-US.json": "66c4c5f2be0fdee38c8a446e2f28e5a22000441fd571cf533220aa7ca9b3d8b7",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Gba/GbaGaxMusicTests.cs": "d31992445bce540322db941303ed31d126a2dbb267fe7d7e220b4a935f49af96",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Gba/GaxConversionOperationTests.cs": "107fbeeb4663f4ff9c3003baa3c713397803e04e95d98b2b6080ca3938125c9f",
+      "tests/NeversoftMultitool.Tests/CLI/CapabilitiesCommandTests.cs": "19783f07dd6393545f1a35de5136e6e2047e4ef1c4516240f0bf819cd7a5a4f6"
+    },
+    "extraTestSources": {
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioConversionTestSource.cs": "58451d4a5a7b3490f616c16d75cd89195750b6bd8eb6d5105608d3a9bb10a998",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioConversionTestDirectory.cs": "ac1ddc458657381991c567e52be465c7e2a26b51c556fa4bdfd15bca68082121",
+      "tests/NeversoftMultitool.Tests/Helpers/TestPaths.cs": "98cb0eb9150fc690537fc6340f19fe076ee5b5d76351f783c5192ec4cdb8fb19",
+      "tests/NeversoftMultitool.Tests/Helpers/CorpusFactAttribute.cs": "6695eba5d32ccd726f63dce96f9b01f524dfbfa8d6e609de7e935a55b161e3fd",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/GbaClipExportOperationTests.cs": "818d5affa0f25cca7b6ca4849693c1e69bc5b965bdf8e1c09e1cc2f5c515f8af",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/GbaClipExportTestSource.cs": "bf867f70bf5477e0d47cc2d24bd731cc707ed63eb542756e211ed11245d3cef8",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/GbaGlbExportValidator.cs": "53793d93a48cc83811349bbc8b4c1e98d65b831d26d0d5f02b24e7e3d54edd68"
+    },
+    "sharedDeltaSources": {
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media/Audio/WaveExporter.cs": "75209a119d07494202cfa4ecf3493176259940d81fd0feb1f6b0cef2e04cd41a",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media/Models/ModelGltfAdmission.cs": "53972c35e54a1b7fe556b62749564b4774f1b2a2246c6813d0dcbef9974bea86",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media/Models/ModelGltfDrawSelection.cs": "30b5b9956160ab663b426e85e844c64e48b85133080b31adc137e68fe8976c75",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media/Models/ModelGltfMaterials.cs": "ef03601d177d18038ddc95b85e3097da9847f0a9ab7048999048d6ba894c2229"
+    }
+  },
+  "committedSourceProof": {
+    "sourceCommit": "27975df326b7e3a0e2b04e7506006ed326b77453",
+    "pin": "10a768a0f41df9dbbcfa921a6012a9b0adb0acd1",
+    "files": {
+      "src/NeversoftMultitool/Core/Formats/Audio/Gba/GaxSynth.cs": {
+        "qualifiedWorkingSha256": "12183647b254d7976a1c2ecb4c78c0d398c230b0bc308374e9b05658ac2c7271",
+        "committedBlobSha256": "7e9f6ffa85f85888cf8988d994950800d95857c495f34869c0e5e5713bcbe241",
+        "normalizedTextEqual": true
+      },
+      "src/NeversoftMultitool/Core/Formats/Audio/Gba/GbaGaxCatalog.cs": {
+        "qualifiedWorkingSha256": "610427db03e7fbb9b7d88eb828bf223fc4e1cc4955ed64422064a51e2da483b4",
+        "committedBlobSha256": "90c199844d5338c10e791001db84230d3b0923b9a697664318fdae32d2ee63da",
+        "normalizedTextEqual": true
+      },
+      "src/NeversoftMultitool/Core/Formats/Audio/Gba/GbaGaxConversion.cs": {
+        "qualifiedWorkingSha256": "450f950a65364b70371ea68d296cfba4e6ccb26e6a9fd5ed0b46a808e80a741e",
+        "committedBlobSha256": "e129e98c0e15d3510bfa010ecc9d7ad6eed88adbe32321ecdb235b6975e9144e",
+        "normalizedTextEqual": true
+      },
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionRequest.cs": {
+        "qualifiedWorkingSha256": "06a6bcac1f4b64e30ee66b17f6b500dca56afa6e237e27991012a900fb387671",
+        "committedBlobSha256": "06a6bcac1f4b64e30ee66b17f6b500dca56afa6e237e27991012a900fb387671",
+        "normalizedTextEqual": true
+      },
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConvertResult.cs": {
+        "qualifiedWorkingSha256": "2c56ff36a4c37bd20af85691baa008e1f3a87b20da1a1bb3ff7310f0f87e04b7",
+        "committedBlobSha256": "80960c1ec90d2f5fda3cba3c3a915d8a6bfe66fd4744c39de76728f95c2f0847",
+        "normalizedTextEqual": true
+      },
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": {
+        "qualifiedWorkingSha256": "16778b2c261b93effa78bae308326a91c7fd7fdd14100e71071de283c2de62e3",
+        "committedBlobSha256": "bc0a19d72bb879f47b1faa3658abb0afd49b6dfb34ec441639b108e90bf6e4bc",
+        "normalizedTextEqual": true
+      },
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperations.cs": {
+        "qualifiedWorkingSha256": "2f981d618f6057556a88b3bddb64fc9dbf4264f0544459a9a3019ff94298b25c",
+        "committedBlobSha256": "34d0676e4a6fd304685a7c5280d3789dd761010b5b6bd11384507240712991a2",
+        "normalizedTextEqual": true
+      },
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": {
+        "qualifiedWorkingSha256": "eee14d907441a69cc7861ad132f63657bc8d5dc474730b2503b691f6ba14fc3b",
+        "committedBlobSha256": "5b769c15e4f77096a30f0fe67e7333bf81c5cb42372e41a0655e3d0ddb2695d3",
+        "normalizedTextEqual": true
+      },
+      "src/NeversoftMultitool/CLI/GbaMusicCommand.cs": {
+        "qualifiedWorkingSha256": "921c8171c42cf8d30057ec6f760ef82bac538831b21f872a84de4c0122b4bffe",
+        "committedBlobSha256": "79e4b5749942c5f3ad3bf065b50ec3c883adb8c1843a7879ddebec7aa318af6e",
+        "normalizedTextEqual": true
+      },
+      "src/NeversoftMultitool/CLI/GbaGaxCommand.cs": {
+        "qualifiedWorkingSha256": "077ae60d8cbaf89842de3df902fcf36a84cc03f980b113c31bfce1096a8b2e5b",
+        "committedBlobSha256": "86455c493b35feeedd173f7a2a62983171046920141c190908bb801a2b595942",
+        "normalizedTextEqual": true
+      },
+      "src/NeversoftMultitool/Resources/Explore.en-US.json": {
+        "qualifiedWorkingSha256": "66c4c5f2be0fdee38c8a446e2f28e5a22000441fd571cf533220aa7ca9b3d8b7",
+        "committedBlobSha256": "2c3986400d877e159cb532e3acedb742af59d94c5c1dcd8f11324e74a9c4b316",
+        "normalizedTextEqual": true
+      },
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Gba/GbaGaxMusicTests.cs": {
+        "qualifiedWorkingSha256": "d31992445bce540322db941303ed31d126a2dbb267fe7d7e220b4a935f49af96",
+        "committedBlobSha256": "40bea30a6b564113038718975eec39ff3c3b0f82f178d21043140f2efe78d681",
+        "normalizedTextEqual": true
+      },
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Gba/GaxConversionOperationTests.cs": {
+        "qualifiedWorkingSha256": "107fbeeb4663f4ff9c3003baa3c713397803e04e95d98b2b6080ca3938125c9f",
+        "committedBlobSha256": "6ebe0ad384c5c333de4ddbae533c85c5362a46909b048e5af7f8037b30a1348f",
+        "normalizedTextEqual": true
+      },
+      "tests/NeversoftMultitool.Tests/CLI/CapabilitiesCommandTests.cs": {
+        "qualifiedWorkingSha256": "19783f07dd6393545f1a35de5136e6e2047e4ef1c4516240f0bf819cd7a5a4f6",
+        "committedBlobSha256": "7b7a1c5fc04f64bf1d1237581c1faef94c1fa66c6c593071da228f15e8d2bebf",
+        "normalizedTextEqual": true
+      }
+    },
+    "originalStatusRecords": 310,
+    "originalStatusExact": true,
+    "originalIndexExact": true,
+    "protectedFilesExact": 26
+  },
+  "sharedAdoption": {
+    "from": "9ab174108958c8d8df2e62892100dc0f110777af",
+    "to": "10a768a0f41df9dbbcfa921a6012a9b0adb0acd1",
+    "runtimeDelta": "Exact PCM block writer plus three previously qualified D2 GLB files; D2 receipt/source hashes verified and existing actual NMT GLB operation selected."
+  },
+  "sharedDiagnosticAdoption": {
+    "accepted": true,
+    "currentSharedScopedWarnings": [
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(475,17): warning S3358: Extract this nested ternary operation into an independent statement.",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(476,17): warning S3358: Extract this nested ternary operation into an independent statement.",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(478,17): warning S3358: Extract this nested ternary operation into an independent statement.",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(479,17): warning S3358: Extract this nested ternary operation into an independent statement.",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(480,17): warning S3358: Extract this nested ternary operation into an independent statement.",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(483,23): warning S3358: Extract this nested ternary operation into an independent statement.",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(485,27): warning S3358: Extract this nested ternary operation into an independent statement.",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(487,31): warning S3358: Extract this nested ternary operation into an independent statement.",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(512,30): warning S1244: Do not check floating point inequality with exact values, use a range instead.",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(549,31): warning S3267: Loop should be simplified by calling Select(track => track.Times)",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(555,31): warning S3267: Loop should be simplified by calling Select(track => track.Weight)",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfAdmission.cs(584,31): warning S3267: Loop should be simplified by calling Select(track => track.Curve)",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfDrawSelection.cs(182,69): warning S6618: Use \"string.Create\" instead of \"FormattableString\".",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfDrawSelection.cs(198,9): warning S3973: Use curly braces or indentation to denote the code conditionally executed by this 'foreach'",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfDrawSelection.cs(287,23): warning S3358: Extract this nested ternary operation into an independent statement.",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfDrawSelection.cs(293,23): warning S3358: Extract this nested ternary operation into an independent statement.",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfMaterials.cs(127,63): warning S6618: Use \"string.Create\" instead of \"FormattableString\".",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfMaterials.cs(157,103): warning S1244: Do not check floating point inequality with exact values, use a range instead.",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfMaterials.cs(562,60): warning S1244: Do not check floating point equality with exact values, use a range instead.",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfMaterials.cs(771,58): warning S1244: Do not check floating point inequality with exact values, use a range instead.",
+      "src\\Slfx77.Multitool.Media\\Models\\ModelGltfMaterials.cs(772,106): warning S1244: Do not check floating point inequality with exact values, use a range instead."
+    ],
+    "matchedPriorQualifiedD2Warnings": 21,
+    "newSharedScopedWarnings": [],
+    "sourceHashesRetainedIn": "baseline.json qualifiedD2Sources and source.json sharedDeltaSources",
+    "note": "Existing warnings retained as debt; no quality-debt clearance or blanket zero-warning claim."
+  },
+  "publicationRepair": "Output staging/alias protection and bounded mid-render cancellation intentionally improve the former direct-overwrite behavior; no byte-for-byte failure-side-effect parity claim.",
+  "corrections": [
+    {
+      "attempt": "initial normal-reference portable compile",
+      "exitCode": 0,
+      "warnings": 848,
+      "rejectedNewFinding": "S1199 in the sample iterator lifetime block",
+      "repair": "Extracted a documented exact widening helper; all Shared sources retained; only NMT rebuilt."
+    },
+    {
+      "attempt": "initial test compile",
+      "exitCode": 0,
+      "warnings": 626,
+      "rejectedNewFinding": "S8969 on redundant null assertion in the new fixture helper",
+      "repair": "Removed only the redundant operator; production bytes unchanged; rebuilt tests only before first execution."
+    },
+    {
+      "attempt": "saved test count checker",
+      "actualRunnerExitCode": 0,
+      "originalWrapperExitCode": 1,
+      "expected": 24,
+      "actualPassed": 38,
+      "repair": "Fourteen existing cross-game explicit theory cases were also selected. Verified exact saved class populations/statuses; no test replay."
+    },
+    {
+      "initialExitCode": 1,
+      "reason": "Generic previous all-portable checker requested Windows-only AudioConverterTabOperations.cs from portable PDB (9/10).",
+      "correction": "Exclude App source only from portable binding list; still require it in the actual Windows PDB.",
+      "newBuildOrTestExecution": false
+    }
+  ],
+  "retention": [
+    {
+      "original": "attempt1-portable-build.log",
+      "originalBytes": 613373,
+      "originalSha256": "fcf9eeb22dcc450fab6d1dbeabeac198f33ac77e85a3cdaad5067ff3826c0608",
+      "compressed": "attempt1-portable-build.log.gz",
+      "compressedBytes": 29715,
+      "compressedSha256": "84ec2bfded3ca7344458eabcfb01b657c0acf4e75f5c8bb727246bd2de9d97ec",
+      "fullReadbackVerified": true
+    },
+    {
+      "original": "attempt1-tests-build.log",
+      "originalBytes": 505511,
+      "originalSha256": "5f66ed28dfb3a832f0b42a8a9af41ae2a7630a5cfac152d9c5d8a7b3b117be5d",
+      "compressed": "attempt1-tests-build.log.gz",
+      "compressedBytes": 15279,
+      "compressedSha256": "dd47fce21d96154b31e7425bdd790d65d3e64f241ac99841c72a4273846deebb",
+      "fullReadbackVerified": true
+    },
+    {
+      "original": "gax-tests.log",
+      "originalBytes": 709,
+      "originalSha256": "7168473205a2e4dcb0843e90f75ce4add1349f4b5da4dd61e2a78e9b6d2c33f1",
+      "compressed": "gax-tests.log.gz",
+      "compressedBytes": 396,
+      "compressedSha256": "70d2810aaeff947a508d0634bfa3a342366ad1e073d49beff82a861799fcc447",
+      "fullReadbackVerified": true
+    },
+    {
+      "original": "portable-build.log",
+      "originalBytes": 246165,
+      "originalSha256": "81b56fa1a5aba64fee17867f1072111b015ac4b147fa0da36918c820cdc0453a",
+      "compressed": "portable-build.log.gz",
+      "compressedBytes": 10057,
+      "compressedSha256": "59dc99ddb66a76a1628b5180e3cff886b336caae2326b30562d937d23993fc13",
+      "fullReadbackVerified": true
+    },
+    {
+      "original": "tests-build.log",
+      "originalBytes": 504821,
+      "originalSha256": "969f3758b0f147ed1cf63747ea11f233b04597f9bc8befdcb158d22280097a47",
+      "compressed": "tests-build.log.gz",
+      "compressedBytes": 14876,
+      "compressedSha256": "f344f0c425d1b63a671a8e800a2a804c5b52e579d303745a4d885a3630f4e02d",
+      "fullReadbackVerified": true
+    },
+    {
+      "original": "windows-build.log",
+      "originalBytes": 372260,
+      "originalSha256": "58a1b0dae9c919628ca8b8cc0f081eaeb6aab2f100ed0f99e8111ec8241bd41a",
+      "compressed": "windows-build.log.gz",
+      "compressedBytes": 18191,
+      "compressedSha256": "fcbb4779da5fb5883873d2b25a03b416462a0cfbb751ed779e7d1d9e8b4a9289",
+      "fullReadbackVerified": true
+    }
+  ],
+  "preserved": {
+    "originalStatusRecords": 310,
+    "originalIndexExact": true,
+    "protectedReadmeAndLocks": 26,
+    "otherConsumersUnchanged": true
+  },
+  "open": [
+    "Native GUI interaction/playback/lifecycle and listening acceptance remain open; GUI is stopped.",
+    "GAX 2/3 remain structurally ported without complete emulator byte comparison. Retained THPS2 reference evidence is not a new emulator run.",
+    "ROM payloads are still retained whole; only PCM synthesis/writing is bounded here. No measured peak-memory or speed claim.",
+    "Platform publishes, complete animated/model/domain parity, repository-wide quality/licensing and full M1-M6/TB1-TB6 program remain open."
+  ],
+  "next": "Adopt the existing executable SMAF operation in its dedicated CLI without changing converter options, metadata or exits; then preserve MIDI sequence selection when routing its CLI.",
+  "noPublicOperation": true,
+  "noGuiLaunch": true,
+  "noWsl": true,
+  "noRoutineBackupCloneOrPayloadCopy": true,
+  "applicationHandoffCommit": "ed53b5fd51d309517fd7f1ee5ea04af0b3797e80"
+}

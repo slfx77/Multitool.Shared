@@ -1,0 +1,89 @@
+{
+  "date": "2026-10-11",
+  "component": "Texture browser shutdown retry",
+  "implementation": "Existing NMT presentation disposal pattern repaired; no new owner or Shared runtime",
+  "consumerIntegration": "Committed actual NMT adapter compiled against unchanged Shared references",
+  "acceptance": "Windows compilation and scoped source review; native fault/reentry interaction remains open",
+  "sourceCommit": "0105cfac110a4e9aa8bf46eb3bb40a80ec457057",
+  "source": {
+    "path": "src/NeversoftMultitool/App/Tabs/TextureBrowserPresentation.cs",
+    "sha256": "b01c735a849f8f3173273ee9907f0130780bec1a8efc9ccec9804b67d356f7d9",
+    "candidateLFSourceSHA256": "b01c735a849f8f3173273ee9907f0130780bec1a8efc9ccec9804b67d356f7d9",
+    "normalizedEqual": true,
+    "portableCompiled": false,
+    "windowsCompiled": true,
+    "committedBlobSHA256": "01c474182d65db0fdf312ab0fef0ad5e5323504669c35a9b6edcf11ed0940ac1"
+  },
+  "inheritedStatePreserved": true,
+  "exactSharedPin": "7f043f9a6e3964c86db6611feeb21b2505978022",
+  "windowsAppOnlyReleaseFull": {
+    "receipt": "TestOutput/nmt-texture-browser-retirement-draft-20261011/NmtWindowsFull.json",
+    "exitCode": 0,
+    "seconds": 234.3008924,
+    "warnings": 334,
+    "errors": 0,
+    "inputsUnchanged": true,
+    "referencesUnchanged": true,
+    "dependencies": [
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+        "sha256": "65560fe88cb9035dd930cdfe4adae6cb61ef3508f99d34838a470e6e3d3cc0c7"
+      },
+      {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.xaml.cs",
+        "sha256": "7b4ddb01f802acc3734de067f88cbff1b22c5415ee80e760610b817ac5877845"
+      }
+    ],
+    "payloads": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "sha256": "d06faf09750e1748375c0da91aac47ac14c3dc2fed14f416dc5defac4526c2a6"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "sha256": "f28059c87b7a8d51120bab9632c235a88c0ecfcccab23f0596a38540a1e0005c"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "sha256": "f8c2edce0d731a3033e82cd17d0cf53bf970ea7dbd10448b574a7a2368a23880"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "34e02678b50b75eb2db7f89f86991295ede0f14e200b4bd5e4a758095057dd95"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "597b19b695a29056f79b24a8554a7f4ef98627f0095ed13b7442a48b9434af3d"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "sha256": "0d334c45e2083644fcdcc822552495fbb36bd01077b260a4522212c687f31c4b"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "e40c0fd778b4b2c1533b61e58f542dedbda7207323d17f6843be6953d952bbf4"
+      }
+    ]
+  },
+  "scopedWarnings": 0,
+  "scopedIntroducedDiagnostics": 0,
+  "review": "Changed native lifecycle/event/disposal source reviewed; no introduced blocker. No XAML changes.",
+  "repair": [
+    "Normal source clears keep scroll reset; shutdown clears omit it after admission closes.",
+    "Active/reentrant and successful repeated disposal reuse the published task.",
+    "A later explicit call retries a failed resource retirement.",
+    "Thumbnail loader/source retirement still precedes toolbar/cache/gallery retirement, preserving original stop-on-failure order and error object."
+  ],
+  "preserved": [
+    "Existing source/check/focus invalidation, decoders, cache ownership, jobs and output policy",
+    "Owning UI-thread requirement",
+    "Inherited staging, root README, exact recorded/working pin and other consumer pins"
+  ],
+  "checksNotRun": [
+    "Actual native repeated success and concurrent/reentrant calls",
+    "Loader failure followed by explicit retry before controls retire",
+    "Independent outer-pane failure after browser success, with a later ResetExploreAsync/disposal retry",
+    "Broader source/control detach failures and complete lifecycle recovery"
+  ],
+  "boundary": "One UI adapter change. Portable target excludes App/**/*.cs; no redundant portable build or synthetic source-contract tests were added. No claim of native interaction, full recovery, NMT completion or release readiness."
+}

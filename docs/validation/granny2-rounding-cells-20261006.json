@@ -1,0 +1,204 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "4ca0528c31cd169460423ffb78e807b5f5104cb5",
+  "status": "focused-tests-pass-consumer-build-pass-same-retail-refusal",
+  "scope": "Optional same-cell store residual after unchanged matrix-product admission; original entry points and raw scratch preserved.",
+  "testedSources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDotArithmetic.cs",
+      "sha256": "d475926a69093abf7656b48049d537d1d2e3fa1e5d827b98d6c47c4d569521de"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmetic.cs",
+      "sha256": "80c7cf63175c8898932bdd1cdfe5abc8f1fd3afee4d87dfe0396b0d1a31e519c"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyRoundingCellTests.cs",
+      "sha256": "832dcfcd256ee70a79c4548fdc0d00346924d3c0f7ea4333c1311659569373fc"
+    }
+  ],
+  "currentSources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDotArithmetic.cs",
+      "sha256": "578f9491d3b780ecd4db152bd26173196a51d953679d7051cc8c11fb172d00ac"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmetic.cs",
+      "sha256": "80c7cf63175c8898932bdd1cdfe5abc8f1fd3afee4d87dfe0396b0d1a31e519c"
+    },
+    {
+      "sha256": "832dcfcd256ee70a79c4548fdc0d00346924d3c0f7ea4333c1311659569373fc",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyRoundingCellTests.cs"
+    }
+  ],
+  "annotation": "Only a narrow S1244 method suppression was added after the successful test run; it explains why identical stored endpoints, not an epsilon, establish the rounding cell.",
+  "build": {
+    "profile": "Full",
+    "elapsed": "00:01:47.84",
+    "framework": "net10.0",
+    "warnings": 759,
+    "isolated": true,
+    "errors": 0
+  },
+  "tests": {
+    "scope": "191 existing hierarchy/position/palette/motion cases,8 new rounding-cell cases,3 existing stored-dot cases.",
+    "seconds": 8.336,
+    "skipped": 0,
+    "newCases": 8,
+    "passed": 202,
+    "failed": 0
+  },
+  "payload": [
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "bd9434876dea8dc24d70283eb209ccba8cb15df52a3377c79c6afc19ba827a3a"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.dll",
+      "sha256": "02e28796e1640cfbbd7f4cbe9bb4f5a1bba7f729b4f4116185550ccd08a3c2da"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "a2fd2023f1ac25dd332a71b51096fe7e1713065b09b0459a855d654d2baf6b1f"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "TestOutput/native-motion-images-20261005/rounding-cells-core-build1.log",
+      "sha256": "eb05e2f33ab1f534bed392c1298de17f8e1683b575d39f983c32397c9c92222d"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/rounding-cells-core-tests1/tests.xml",
+      "sha256": "6c3be28ce0899a06f7b0e9ad6db179d2f8a3c459b8fbcaba6b88e3ee05ad7e7f"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/rounding-cells-core-tests1/run.json",
+      "sha256": "1c85137e1544840e1123ef5f48d9f74070096211a7c7d295d1da3a0d7fad9dc0"
+    }
+  ],
+  "consumer": {
+    "sharedPin": "2e63ad778cbfa3cde155e1c1735b96b7fae1c924",
+    "application": "b1fd2f55409d65c6011919a887cc7485853803be",
+    "status": "candidate-build-passed-same-retail-refusal-not-adopted",
+    "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30",
+    "build": {
+      "profile": "Full",
+      "warnings": 563,
+      "errors": 0,
+      "elapsed": "00:03:52.51",
+      "changedProductionDiagnostics": 0,
+      "diagnosticScope": "SceneHierarchyDotArithmetic.cs and SceneHierarchyArithmetic.cs; filename(line,column): warning/error matches only. This consumer build includes the final S1244 suppression annotation."
+    },
+    "retail": {
+      "outcome": "represented-repaired-sample-exceeds-position-bound",
+      "elapsedSeconds": 17.2391817,
+      "peakWorkingSetBytes": 124182528,
+      "sourceWork": 262507,
+      "attempts": 70,
+      "requestedKeys": 64,
+      "refinementPasses": 1,
+      "clip": 0,
+      "window": [
+        0.00020833335,
+        0.00020833335
+      ],
+      "node": 42,
+      "vertex": 161,
+      "positionBound": 0.0005059094854534485,
+      "positionLimit": 0.0005,
+      "exitCode": 1,
+      "publicationSucceeded": false,
+      "fidelityVerified": false,
+      "cancellationRequested": false,
+      "watchdogKilled": false,
+      "actualDisplacementMeasured": false,
+      "singleUnitHierarchyAttribution": [
+        {
+          "kind": "DestinationPath",
+          "cutDepth": 10,
+          "prefix": 9.634274031545546E-05,
+          "tail": 8.720734093969897E-05,
+          "descendantRoundoff": 9.634274031545546E-05,
+          "hasSignedDifference": true,
+          "signedDifference": [
+            -7.162742008404167E-07,
+            8.720734093969897E-05
+          ],
+          "largestLocalRoundoff": 1.048049836337548E-05,
+          "largestLocalRoundoffDepth": 5
+        },
+        {
+          "kind": "DestinationPath",
+          "cutDepth": 7,
+          "prefix": 0.00020393020572248463,
+          "tail": 0.00012146677741498026,
+          "descendantRoundoff": 0.00020393020572248463,
+          "hasSignedDifference": true,
+          "signedDifference": [
+            -0.00012146677741498026,
+            1.068057244424381E-05
+          ],
+          "largestLocalRoundoff": 2.384185798121056E-05,
+          "largestLocalRoundoffDepth": 4
+        },
+        {
+          "kind": "DestinationPath",
+          "cutDepth": 7,
+          "prefix": 4.170873727229756E-05,
+          "tail": 8.536849550289106E-05,
+          "descendantRoundoff": 4.170873727229756E-05,
+          "hasSignedDifference": true,
+          "signedDifference": [
+            -9.199290505357284E-06,
+            8.536849550289106E-05
+          ],
+          "largestLocalRoundoff": 6.78579052653702E-06,
+          "largestLocalRoundoffDepth": 5
+        }
+      ],
+      "comparison": "The refused point, bound, source-work breakdown, attempts, requested keys, refinement passes and all three hierarchy attribution axes exactly match b3e8343a. Y descendant-rounding prefix0.00020393020572248463 still exceeds signed tail0.00012146677741498026. Different elapsed time does not establish a performance improvement; no output was published."
+    },
+    "payload": [
+      {
+        "file": "AweMultitool.dll",
+        "bytes": 2235392,
+        "sha256": "22bf01466e57fe2470c7ec9cbe93e546126fda7beff5c2ee47adc912ae2cc0e6"
+      },
+      {
+        "file": "Slfx77.Multitool.Core.dll",
+        "bytes": 2390528,
+        "sha256": "ecdc76aee6a51579a5f6d4c5ec22173163de2cd712ae5d160b6489d1160cb046"
+      },
+      {
+        "file": "Slfx77.Multitool.Media.dll",
+        "bytes": 1450496,
+        "sha256": "0357471e7f81ceeab9f6d11c82e42ede4f20ad9c7db76e6870b142f557dff1f8"
+      },
+      {
+        "file": "Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 100352,
+        "sha256": "c0ca7a26a7383820436cfcb23b460330fcc2370698cb57e783b489e4d18825e1"
+      }
+    ],
+    "payloadVerification": "All four live AWE tests/AweMultitool.Tests/bin/Release/net10.0 runtime DLL hashes and lengths match progress.json.",
+    "evidence": [
+      {
+        "path": "../AweMultitool/TestOutput/native-normal-adoption-20261005/build21.log",
+        "sha256": "75cb109dc89ae6bf38a9a2bbd83570e82dfb5fd5d91d423f3dc747dcd5ac673e"
+      },
+      {
+        "path": "../AweMultitool/TestOutput/native-export-integration-20261005/retail-native-2e63ad77/progress.json",
+        "sha256": "1d5768fb8fdb9bfa8b94ece9a337680c69cf3b890e3a3c332beb89a9b097083d"
+      },
+      {
+        "path": "../AweMultitool/TestOutput/native-export-integration-20261005/retail-native-2e63ad77/process.json",
+        "sha256": "eeeca3ff33c0532e5d84ad15fcd7c71ef1c00782377e57de24bb94e84d7145ee"
+      }
+    ],
+    "remaining": "No animation/static/Windows rerun, saved-file verification or Blender preview follows this refused candidate. Accepted703e34e6 remains; no conversion, adoption or performance improvement is claimed.",
+    "next": "Investigate stored-product rounding with bounded fixtures at the same repaired sample, preserving the executed arithmetic schedule, complete original proof, accuracy limits and work/timeout budgets. No further precision or performance improvement is established."
+  },
+  "complexity": "docs/complexity/granny2-rounding-cells.json",
+  "acceptance": "The202 focused cases passed before the non-executable S1244 suppression annotation. Final-source consumer compilation passed; actual Reporter native export repeated the prior refusal. No conversion, performance, GUI, saved-file, adoption or release improvement is claimed."
+}

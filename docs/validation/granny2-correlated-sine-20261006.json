@@ -1,0 +1,154 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "53bc4ccadd5f2891a6bf69dd7a9f27185d564853",
+  "status": "component-and-consumer-build-pass-retail-native-animation-incomplete",
+  "scope": "Correlate identical stored sine arguments with their paired rounded reciprocal; retain stopping vertex separately from largest-normal vertex",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsRotationImages.cs",
+      "sha256": "ec629cfa430c53125dc42edd3c0fd63574ff5fd83f4743d517d7758b18d20e59"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "sha256": "6a6f750b25c46510ab81bc5d8e2e68c94d3eeabe5685db72c090a514d483af7a"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyRotationImageTests.cs",
+      "sha256": "3d0ab0f24577d3db82a4109aa5117f5400ce2244c9a61a914049e079d5f378ef"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs",
+      "sha256": "53223f3b59802ff0ed3e8c01381c90f7e4c4e72d8a94a3c02a76636da5ac775f"
+    }
+  ],
+  "premises": [
+    "Original finite/domain admission completes first; exact shared stored argument and positive admitted sine required.",
+    "For each deterministic sine result s in the original four-ULP image, the paired reciprocal is RN32(1/s); abs(s*RN32(1/s)-1) is bounded by abs(s) times reciprocal rounding. Final multiplication storage remains.",
+    "No observed sine value replaces the original four-ULP allowance. Nonconstant argument intervals, optional arithmetic failures and disjoint intersections retain the original bound.",
+    "Existing tolerance, work budget, time limit, output keys and source data unchanged."
+  ],
+  "references": [
+    "https://raw.githubusercontent.com/dotnet/runtime/v10.0.0/src/libraries/System.Private.CoreLib/src/System/Numerics/Quaternion.cs",
+    "third_party/SharpGLTF/upstream/src/SharpGLTF.Core/Animations/SamplerTraits.cs"
+  ],
+  "attributionCorrection": {
+    "priorConsumer": "31945f319af51b42d1265b8801a891d3b7590898",
+    "probe": "probe04",
+    "lastRefusedPosition": 0.0005008520229178322,
+    "stoppingVertex": 153,
+    "largestCompletedNormalVertex": 149,
+    "vertex149Position": 0.00044263621076080784,
+    "completeGeometryPosition": 0.0007074859597224079,
+    "note": "Prior small-window receipt and active handoff incorrectly inferred stopping vertex149 from largest normal. Same-payload early-admission reproduction identifies153. Original receipt retained as historical evidence."
+  },
+  "build": {
+    "profile": "Full",
+    "warnings": 254,
+    "errors": 0,
+    "seconds": 34.62,
+    "initialFailure": "build1 failed CS1061 from a new test calling NativeNormal rather than NativeNormalCompleted; corrected before build2.",
+    "scopedDiagnosticsInIncrementalBuild": 0,
+    "initialCoreWarnings": 700,
+    "changedCoreDiagnostics": {
+      "count": 2,
+      "disposition": "Narrow justified exception: replacing equality with a tolerance would admit different sine arguments and make this correlation unsound. Initial Core build1 and full consumer build29 report it; build2 reused Core and cannot establish absence of Core warnings.",
+      "rule": "S1244",
+      "scope": "SceneTrsRotationImages.SineWeight exact stored argument identity"
+    }
+  },
+  "tests": {
+    "passed": 133,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 8.567,
+    "coverage": [
+      "Complete near-zero interval retains actual Quaternion/Core/saved-GLB samples",
+      "Nonconstant interval touching omega does not contract as constant",
+      "Existing stored-time, range ownership, normal correction and motion cases",
+      "Position stopping point and largest-normal point remain distinct; structural refusal clears identity"
+    ]
+  },
+  "evidence": [
+    {
+      "path": "TestOutput/near-zero-position-20261006/probe04/run.json",
+      "sha256": "2e5ccf4f54df486541885b84874018f5980a91558496b62c52ef8cea85f21b1e"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/probe04/probe.json",
+      "sha256": "78094a69ebfc7a79d7f081d6a28120812e59fe4c890b1b7467bd8891c7d82b91"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/correlated-sine-build1.log",
+      "sha256": "cd6c5c56e0b3266c1fc9dc52d144ed36de993318cdb6cf1c1cb7b86d934e8fff"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/correlated-sine-build2.log",
+      "sha256": "b0d5b1f7e1294ce5fc090a079938f49c35ae2049232ccc590472f56dfe7d8fdc"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/correlated-tests1/run.json",
+      "sha256": "297952df71ad33e3a683a7ea175c7c8e55cafcd8e78bdda9ba4d153c3f46585e"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/correlated-tests1/tests.xml",
+      "sha256": "499fb12cd037fb23e0a9d7c5ae1af773652e06a39a23a387a938df565e29efa3"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/correlated-sine-followup/run.json",
+      "sha256": "580f1659dd44ae84760bd26fb57aa26cee410ae10a0c9cea6cbd2b7c817c03b1"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/correlated-sine-followup/probe.json",
+      "sha256": "0c1ba9b886b8174dfc118d3bbeb041158cb6b289c37cd838af103cac1c463df5"
+    }
+  ],
+  "limits": [
+    "Actual native Reporter conversion still cancels at its unchanged120s budget; accepted AWE pin703e34e6 remains unchanged.",
+    "No new accepted GLB, Blender, visual, GUI or general animation acceptance. Full M1-M6/TB1-TB6 preserved."
+  ],
+  "runtimeCommit": "6da4c1827571a9ba56a89612f8c90e6f37b230b0",
+  "consumer": {
+    "buildWarnings": 565,
+    "lastAcceptedWindow": [
+      3.104437E-12,
+      3.1044386E-12
+    ],
+    "watchdogKilled": false,
+    "note": "Progress beyond zero is numerically negligible and does not close real-clip acceptance.",
+    "publicationSucceeded": false,
+    "lastRefusedWindow": [
+      3.1044386E-12,
+      3.1044444E-12
+    ],
+    "exportSeconds": 121.3236246,
+    "lastRefusedNormalDegrees": 0.004226499774363783,
+    "buildSeconds": 163.63,
+    "lastRefusedVertex": 153,
+    "lastRefusedPositionBound": 0.0005435200104837954,
+    "buildErrors": 0,
+    "receipt": "../AweMultitool/docs/validation/native-correlated-sine-adoption-20261006.json",
+    "peakWorkingSetBytes": 123957248
+  },
+  "focusedFollowup": {
+    "motionImprovesBound": false,
+    "run": "TestOutput/near-zero-position-20261006/correlated-sine-followup",
+    "interpretation": "Written hierarchy remains dominant; source position is already confined to the rounded source result. Do not implement source-only normalization refinement on this evidence. The first repaired key duration times2^-25 closely matches the stop, consistent with a genuine stored-complement transition; this is a lead, not a measured argument trace.",
+    "hierarchyContraction": [
+      0.00026487169155008816,
+      0.0002701867779460914,
+      0.0002580366659841671
+    ],
+    "noPointRecurrenceBound": 0.0009410075493268608,
+    "stoppingPositionBound": 0.0005435200104837954,
+    "completePositionBound": 0.000754513484480994,
+    "samePayloadReproduction": true,
+    "destinationErrors": [
+      0.0003216717917469351,
+      0.0003311993685151499,
+      0.0002742006465873038
+    ],
+    "completeWorstVertex": 335
+  },
+  "next": "Trace the written hierarchy contribution at the recorded complement transition before choosing another refinement; no repeated full export without an evidence-backed change."
+}

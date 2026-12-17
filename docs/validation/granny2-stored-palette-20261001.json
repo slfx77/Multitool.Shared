@@ -1,0 +1,403 @@
+{
+  "schema": "granny2-stored-palette-validation-v1",
+  "recordedUtc": "2026-10-01T12:21:22.505281+00:00",
+  "sourceCommit": "643bd06d6bd61439b473b769dbb49869c1e935a8",
+  "programStatus": "M1-M6 and TB1-TB6 remain active; AWE migration incomplete",
+  "implementation": [
+    "d6b810bc: compare authoritative Float32 stored source worlds and skin palettes against actual ordinary destination hierarchy and palette arithmetic. No source-local recurrence is substituted.",
+    "b84e9004: keep certificate overloads adjacent, removing one introduced S4136 finding; arithmetic unchanged.",
+    "643bd06d: expose the actual published skin palette as borrowed read-only memory; ordinary normal preparation copies that palette instead of recomputing it with generic multiplication. Camera-affected composition and inverse-transpose viewer policy unchanged."
+  ],
+  "receipts": [
+    {
+      "name": "Granny2StoredExportCore01",
+      "path": "TestOutput/archive-waveform-20260914/Granny2StoredExportCore01/result.json",
+      "sha256": "e887a5fa97c8a6843115b0b92b4f0f0363bfef7a070bc53294a601bc585f4046",
+      "status": "failed",
+      "exitCode": 1,
+      "sourceCommit": "d6b810bc6aaba1dfd854acadb3550818b9e50d87",
+      "startedUtc": "2026-10-01T11:57:39.1675245Z",
+      "finishedUtc": "2026-10-01T12:00:00.2756766Z",
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "B8D28290B7350B2463DB0814CD368A3DCC58F4359336995FAB7086612EC57326",
+          "version": "0.1.0-preview.20260910.1+d6b810bc6aaba1dfd854acadb3550818b9e50d87"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "BDA54661961639DE5B1FDB1273D55499F76898BB5C692DBC50C75F9ADC9863BC",
+          "version": "0.1.0-preview.20260910.1+d6b810bc6aaba1dfd854acadb3550818b9e50d87"
+        }
+      ],
+      "buildWarningCounts": [
+        198,
+        313
+      ],
+      "buildErrorCounts": [
+        0,
+        0
+      ],
+      "error": "System.Management.Automation.RuntimeException: Focused tests failed."
+    },
+    {
+      "name": "Granny2StoredExportTests01",
+      "path": "TestOutput/archive-waveform-20260914/Granny2StoredExportTests01/result.json",
+      "sha256": "2157d9a9e5592b71283f773c6d17d2992d240f7665bdf0a04bf0307d2b3dface",
+      "status": "completed",
+      "exitCode": 0,
+      "sourceCommit": "d6b810bc6aaba1dfd854acadb3550818b9e50d87",
+      "startedUtc": "2026-10-01T12:03:46.1956318Z",
+      "finishedUtc": "2026-10-01T12:03:53.8312846Z",
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "B8D28290B7350B2463DB0814CD368A3DCC58F4359336995FAB7086612EC57326",
+          "version": "0.1.0-preview.20260910.1+d6b810bc6aaba1dfd854acadb3550818b9e50d87"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "BDA54661961639DE5B1FDB1273D55499F76898BB5C692DBC50C75F9ADC9863BC",
+          "version": "0.1.0-preview.20260910.1+d6b810bc6aaba1dfd854acadb3550818b9e50d87"
+        }
+      ],
+      "buildWarningCounts": [],
+      "buildErrorCounts": [],
+      "testSummary": {
+        "total": 239,
+        "failed": 0,
+        "succeeded": 239,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "PublishedSkinCore01",
+      "path": "TestOutput/archive-waveform-20260914/PublishedSkinCore01/result.json",
+      "sha256": "8b4651846fff5c7db84c586b76264666573b731e46ef7f90e4177ccef4d473be",
+      "status": "completed",
+      "exitCode": 0,
+      "sourceCommit": "643bd06d6bd61439b473b769dbb49869c1e935a8",
+      "startedUtc": "2026-10-01T12:13:58.2336349Z",
+      "finishedUtc": "2026-10-01T12:16:00.6527703Z",
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "756B001888581CDDDAE2402EE99301A1131AA865AD48A35AD6A99E0E0FEB1795",
+          "version": "0.1.0-preview.20260910.1+643bd06d6bd61439b473b769dbb49869c1e935a8"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "569BEC9D06C200CABDFCEA1A21FF3ABD05ACBC0E57ADC796111E0E9A1967F97B",
+          "version": "0.1.0-preview.20260910.1+643bd06d6bd61439b473b769dbb49869c1e935a8"
+        }
+      ],
+      "buildWarningCounts": [
+        197,
+        313
+      ],
+      "buildErrorCounts": [
+        0,
+        0
+      ],
+      "testSummary": {
+        "total": 39,
+        "failed": 0,
+        "succeeded": 39,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "PublishedSkinMedia01",
+      "path": "TestOutput/archive-waveform-20260914/PublishedSkinMedia01/result.json",
+      "sha256": "20c27e64bfbd1b78512d86a9b909bf49fa712f3c7e74e073df301ef649e9087a",
+      "status": "completed",
+      "exitCode": 0,
+      "sourceCommit": "643bd06d6bd61439b473b769dbb49869c1e935a8",
+      "startedUtc": "2026-10-01T12:16:58.6402252Z",
+      "finishedUtc": "2026-10-01T12:18:52.4924739Z",
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "5E551BEADB9F32974B1E0CFF1EF4DCD987A7B180AF69CAE8B2E3540E6E4E7322",
+          "version": "0.1.0-preview.20260910.1+643bd06d6bd61439b473b769dbb49869c1e935a8"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "78BC2EB0219579CE873BD65825062448CD7A8CC85A827D697CD41A2F1CA2B5E7",
+          "version": "0.1.0-preview.20260910.1+643bd06d6bd61439b473b769dbb49869c1e935a8"
+        }
+      ],
+      "buildWarningCounts": [
+        201,
+        254
+      ],
+      "buildErrorCounts": [
+        0,
+        0
+      ],
+      "testSummary": {
+        "total": 41,
+        "failed": 0,
+        "succeeded": 41,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "LcpNativeVertex01",
+      "path": "TestOutput/archive-waveform-20260914/LcpNativeVertex01/result.json",
+      "sha256": "8bceac6efafc8cbb42a2ccae83d44dba325393bc04e971f05fd90f5a7df79d8c",
+      "status": "failed",
+      "exitCode": 1,
+      "sourceCommit": null,
+      "startedUtc": "2026-10-01T12:05:23.7685058Z",
+      "finishedUtc": "2026-10-01T12:05:26.8987386Z",
+      "error": "System.Management.Automation.RuntimeException: Native helper failed."
+    },
+    {
+      "name": "LcpNativeVertex02",
+      "path": "TestOutput/archive-waveform-20260914/LcpNativeVertex02/result.json",
+      "sha256": "24c09a6d65c6ba5fa2574825f53d3727b49158700adfc42b7ad85b4ddd55057e",
+      "status": "failed",
+      "exitCode": 1,
+      "sourceCommit": null,
+      "startedUtc": "2026-10-01T12:11:05.5626976Z",
+      "finishedUtc": "2026-10-01T12:11:08.4532335Z",
+      "error": "System.Management.Automation.RuntimeException: Native helper failed."
+    },
+    {
+      "name": "LcpNativeVertex03",
+      "path": "TestOutput/archive-waveform-20260914/LcpNativeVertex03/result.json",
+      "sha256": "f947a398c9bcdebb95819907e35eac8209f7a4a6e3488d028cc9e1c09efb96b3",
+      "status": "completed",
+      "exitCode": 0,
+      "sourceCommit": null,
+      "startedUtc": "2026-10-01T12:14:56.0755797Z",
+      "finishedUtc": "2026-10-01T12:15:54.7995896Z",
+      "samplesSha256": "54C36F90A6E8E39F7928429E25ACA7F3A3AADF95762F5E259BB844DCD31E82AD"
+    }
+  ],
+  "validationScope": {
+    "builds": "Full isolated Release net10.0, one MSBuild node, existing locked assets, no restore or unrelated dependency rebuild; default 4 GiB admission.",
+    "tests": "Earlier 239 Core cases pass after correcting filter syntax without recompilation. Latest exact component passes 39 Core and 41 Media cases, zero failed/skipped. Counts overlap across Core runs and must not be summed as unique coverage.",
+    "warnings": "Latest Core/tests 197/313; Media/tests 201/254. No introduced findings. SceneNormalEvaluator retains two existing findings in unchanged EvaluateInstance (RCS1242 and S3358).",
+    "payloads": "Core and Media source/runtime and consuming test copies verified; all recorded input hashes unchanged.",
+    "harnessCorrections": [
+      "Granny2StoredExportCore01 compiled successfully, but middle wildcard in a class filter was invalid; no tests ran. Tests01 reused its exact binaries with a valid filter.",
+      "LcpNativeVertex01 refused a one-mesh assumption; 02 verified runtime model schema but refused its eight-mesh census cap. 03 uses the measured exact nine bindings. Prior failure receipts retained."
+    ]
+  },
+  "nativeCapture": {
+    "receipt": "LcpNativeVertex03/result.json",
+    "selectedMesh": "reporter",
+    "selectedBinding": 0,
+    "selectedVertices": 1395,
+    "sourceBindingCount": 9,
+    "excludedRigidMeshes": 8,
+    "excludedRigidVerticesEach": 24,
+    "sourceStride": 40,
+    "outputStride": 32,
+    "mappedDeformerRva": "0x48d0",
+    "alignedBodyRva": "0x3e00",
+    "poses": [
+      "rest without a control",
+      "full-weight noncycling time 0",
+      "full-weight noncycling time 0.5"
+    ],
+    "precisionModes": [
+      "PC24",
+      "PC53"
+    ],
+    "outputVertexSamples": 8370,
+    "outputFloat32Lanes": 66960,
+    "guards": "Exact source/helper hashes, original bindings/vertices/palettes preserved, aligned output with write canaries, memory barrier before reads, bounded hidden child and matching disposal; FPU restored.",
+    "limitations": "One selected body mesh and identity root. Rigid attachments inventoried only. Native allocation boundaries and reads are not canaried; actual game output alignment and MXCSR not captured. No original full-game, shader-state, render, export, or generalized decoder parity claim.",
+    "offlineArithmeticComparison": {
+      "path": "TestOutput/archive-waveform-20260914/LcpNativeVertexSseComparison01/result.json",
+      "sha256": "8ddf97e0491609376f63902cc98a8ad9f022948e09ca63f616f8ae2ca2f6497f",
+      "status": "bit-exact",
+      "counts": {
+        "rows": 6,
+        "verticesPerRow": 1395,
+        "vertexOutputs": 8370,
+        "float32OutputLanes": 66960
+      },
+      "operationOrder": {
+        "weights": "Float32(byte * Float32 bits 0x3b808081), no division or renormalization.",
+        "position": "For each influence and xyz lane: ((translation + x * row0) + y * row1) + z * row2; round each multiply/add to Float32, then multiply by its weight.",
+        "normal": "For each influence and xyz lane: (nx * row0 + ny * row1) + nz * row2; round each multiply/add to Float32, then multiply by weight. No translation, inverse transpose, or normalization.",
+        "influences": "Compute Float32(C0 + C1), store it; compute Float32(C2 + C3); result Float32(secondPair + firstPair), per RVA 0x3f21/0x3f27, 0x403b/0x4041 and 0x4044/0x4047.",
+        "uv": "Copy the original two Float32 bit patterns unchanged."
+      },
+      "script": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\LcpNativeVertexSseComparison01\\compare.py",
+        "sha256": "6b385d58f3aa6cdfebb5540bf041a20cac38fc07baf7821dcb1dad82680be0e0"
+      },
+      "staticEvidence": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\LcpNativeVertexSseComparison01\\sse-kernel.txt",
+        "sha256": "07067b6938246d6055d84528c5393e31d5f87c52ce1629d4200d74c99f271097",
+        "spans": [
+          {
+            "label": "mapped SSE wrapper",
+            "rva": 18640,
+            "byteCount": 327,
+            "bytesSha256": "8269b256c5e5445087ff5e16dfb5d098780524ef5fc2a3a2bbea17585df69ee1"
+          },
+          {
+            "label": "four-weight mapped SSE body",
+            "rva": 15872,
+            "byteCount": 646,
+            "bytesSha256": "fa35978467a6b32713461da8a995d0da3bb99ebd8030badcfb8e91119219ee7e"
+          }
+        ],
+        "instructionAnchorsChecked": 21,
+        "weightConstantBits": "0x3b808081"
+      },
+      "referenceLimits": [
+        "Binary64 and normalized-weight variants are explicitly defined mathematical references, not executions of current Shared or AWE code.",
+        "Float32 arithmetic uses Python binary64 for each operation followed immediately by struct Float32 rounding; inputs are finite binary32 operands in this bounded corpus.",
+        "Only captured aligned four-weight SSE path, one Reporter mesh, identity actor root, rest and controlled 0/.5 in PC24/PC53. Other kernels, unaligned fallback, GPU normal state and actual game frame history remain outside scope.",
+        "MXCSR was not measured by the native probe. Bit equality establishes these observed finite samples, not all denormal/FTZ/DAZ behavior."
+      ],
+      "comparisons": {
+        "sse_exact": {
+          "position": {
+            "lanes": 25110,
+            "bitDifferences": 0,
+            "verticesWithDifferences": 0,
+            "maxAbsoluteError": 0.0
+          },
+          "normal": {
+            "lanes": 25110,
+            "bitDifferences": 0,
+            "verticesWithDifferences": 0,
+            "maxAbsoluteError": 0.0
+          },
+          "uv": {
+            "lanes": 16740,
+            "bitDifferences": 0,
+            "verticesWithDifferences": 0,
+            "maxAbsoluteError": 0.0
+          }
+        },
+        "sse_linear_influence_reduction": {
+          "position": {
+            "lanes": 25110,
+            "bitDifferences": 35,
+            "verticesWithDifferences": 29,
+            "maxAbsoluteError": 1.52587890625e-05
+          },
+          "normal": {
+            "lanes": 25110,
+            "bitDifferences": 31,
+            "verticesWithDifferences": 27,
+            "maxAbsoluteError": 5.960464477539063e-08
+          },
+          "uv": {
+            "lanes": 16740,
+            "bitDifferences": 0,
+            "verticesWithDifferences": 0,
+            "maxAbsoluteError": 0.0
+          }
+        },
+        "sse_divide255_then_normalize_weights": {
+          "position": {
+            "lanes": 25110,
+            "bitDifferences": 400,
+            "verticesWithDifferences": 193,
+            "maxAbsoluteError": 3.0517578125e-05
+          },
+          "normal": {
+            "lanes": 25110,
+            "bitDifferences": 358,
+            "verticesWithDifferences": 186,
+            "maxAbsoluteError": 1.1920928955078125e-07
+          },
+          "uv": {
+            "lanes": 16740,
+            "bitDifferences": 0,
+            "verticesWithDifferences": 0,
+            "maxAbsoluteError": 0.0
+          }
+        },
+        "binary64_with_native_weights": {
+          "position": {
+            "lanes": 25110,
+            "bitDifferences": 8094,
+            "verticesWithDifferences": 5661,
+            "maxAbsoluteError": 3.0517578125e-05
+          },
+          "normal": {
+            "lanes": 25110,
+            "bitDifferences": 6344,
+            "verticesWithDifferences": 4784,
+            "maxAbsoluteError": 5.960464477539063e-08
+          },
+          "uv": {
+            "lanes": 16740,
+            "bitDifferences": 0,
+            "verticesWithDifferences": 0,
+            "maxAbsoluteError": 0.0
+          }
+        },
+        "binary64_with_normalized_byte_weights": {
+          "position": {
+            "lanes": 25110,
+            "bitDifferences": 8330,
+            "verticesWithDifferences": 5696,
+            "maxAbsoluteError": 3.0517578125e-05
+          },
+          "normal": {
+            "lanes": 25110,
+            "bitDifferences": 6569,
+            "verticesWithDifferences": 4828,
+            "maxAbsoluteError": 1.1920928955078125e-07
+          },
+          "uv": {
+            "lanes": 16740,
+            "bitDifferences": 0,
+            "verticesWithDifferences": 0,
+            "maxAbsoluteError": 0.0
+          }
+        },
+        "sse_then_unit_normals": {
+          "position": {
+            "lanes": 25110,
+            "bitDifferences": 0,
+            "verticesWithDifferences": 0,
+            "maxAbsoluteError": 0.0
+          },
+          "normal": {
+            "lanes": 25110,
+            "bitDifferences": 14476,
+            "verticesWithDifferences": 5294,
+            "maxAbsoluteError": 0.0007954239845275879
+          },
+          "uv": {
+            "lanes": 16740,
+            "bitDifferences": 0,
+            "verticesWithDifferences": 0,
+            "maxAbsoluteError": 0.0
+          }
+        }
+      }
+    }
+  },
+  "consumer": {
+    "aweCommit": "d10b7872f996caffc8c45511125b497aac282abf",
+    "sharedPin": "7f75d1d848bd71f38f52fdbabc8a1ae1339d7cbd",
+    "pinChanged": false,
+    "previousFocusedCasesPassed": 81,
+    "previousBroaderAppearance": {
+      "passed": 2,
+      "failed": 9
+    },
+    "newGuiAcceptance": false
+  },
+  "next": [
+    "Implement the now-qualified aligned four-weight SSE source deformer in production, preserving original byte lanes and exact operation order; qualify other kernels separately.",
+    "Retain raw weight ordering and source deformer semantics in the production adapter where qualified.",
+    "Integrate stored source evidence into independent GLB/Blender lowering; preserve all hierarchy/skin/materials and refuse unimplemented clips without dropping them.",
+    "Resolve AWE group/model placement and topology assertions, then pin/adopt and exercise the actual application."
+  ],
+  "coordination": "Canonical Shared only; AWE and peer pins/source unchanged. BMT private DecodedMediaStreamSource diagnostic untouched. No backup, new checkout or publication."
+}

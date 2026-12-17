@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "baseCommit": "8301d91b9ab9317a0e2b06a38a92da462107574c",
+  "status": "Source-reviewed compile correction; application rebuild and runtime verification pending.",
+  "problem": "NMT Windows GUI build reports CS0234 at TableState.Start: Localization resolves the sibling namespace rather than its attached-property class.",
+  "change": "Fully qualify the existing attached-property class at the single GetContext call. No method flow, control state, or localization policy changes.",
+  "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+  "beforeSourceSha256": "2c9f592832278ed66ed8666c7c948b86dfba539d28f8bd5158cc09a0f41d3913",
+  "afterSourceSha256": "3b51dc8cd997a2efd5e818d771a1c0ed7a40c8b276d8a2fcc92ed41fffbcbc49",
+  "beforeLfNormalizedSourceSha256": "2c9f592832278ed66ed8666c7c948b86dfba539d28f8bd5158cc09a0f41d3913",
+  "afterLfNormalizedSourceSha256": "3b51dc8cd997a2efd5e818d771a1c0ed7a40c8b276d8a2fcc92ed41fffbcbc49",
+  "changedCallable": {
+    "name": "TableState.Start",
+    "beforeLfNormalizedCallableSha256": "e441ce52fea7378cb3f207a3cc22022cd05c63775163278993d7ae693de64f7e",
+    "afterLfNormalizedCallableSha256": "e31d92cdb64cede4a44295db39a4cb423ecd1945a345afba27a7264fbac8c2da",
+    "hashSpan": "Declaration through closing brace, leading and trailing whitespace trimmed; line endings normalized to LF.",
+    "inputVariables": {
+      "V": "Visited native visual nodes",
+      "L": "Visual depth",
+      "R": "Realized rows",
+      "C": "Columns and registrations",
+      "N": "Source rows",
+      "H": "Existing native layout, localization lookup, sort/filter and event costs"
+    },
+    "localTime": "O(V*L + R*C + C + N) + H",
+    "auxiliarySpace": "O(L + C + N) + external allocations",
+    "review": "The qualification correction adds no execution work. All other source bytes are identical; earlier callable review assumptions remain unchanged. Existing review source hashes remain historical."
+  },
+  "checks": [
+    "Exactly one source replacement; reversing it recovers byte-identical baseline.",
+    "GetContext is declared on Slfx77.Multitool.WinUI.Localization.Localization.",
+    "AWT 0aee567 and BMT/OTV 2d498be pins have no TableState.cs and already qualify their existing GetContext calls."
+  ],
+  "validationLimit": "No SDK, tests, or GUI launch performed for this correction receipt."
+}

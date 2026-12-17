@@ -18,14 +18,22 @@ internal sealed class SceneHierarchyIndex
         foreach (var node in nodes)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            foreach (var child in node.Children) hasParent[child] = true;
+            foreach (var child in node.Children)
+            {
+                hasParent[child] = true;
+            }
         }
+
         var pending = new Stack<(int Node, int Root, bool Leaving)>();
         var next = 0;
         for (var root = 0; root < nodes.Count; root++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (hasParent[root]) continue;
+            if (hasParent[root])
+            {
+                continue;
+            }
+
             pending.Push((root, root, false));
             while (pending.TryPop(out var visit))
             {
@@ -35,10 +43,14 @@ internal sealed class SceneHierarchyIndex
                     _exit[visit.Node] = next;
                     continue;
                 }
+
                 Roots[visit.Node] = visit.Root;
                 _entry[visit.Node] = next++;
                 pending.Push((visit.Node, visit.Root, true));
-                foreach (var child in nodes[visit.Node].Children) pending.Push((child, visit.Root, false));
+                foreach (var child in nodes[visit.Node].Children)
+                {
+                    pending.Push((child, visit.Root, false));
+                }
             }
         }
     }
@@ -50,6 +62,8 @@ internal sealed class SceneHierarchyIndex
     /// <param name="ancestor">A valid candidate ancestor index.</param>
     /// <param name="node">A valid candidate descendant index.</param>
     /// <returns>Whether the ancestor is the node itself or one of its parents.</returns>
-    internal bool Contains(int ancestor, int node) =>
-        _entry[ancestor] <= _entry[node] && _entry[node] < _exit[ancestor];
+    internal bool Contains(int ancestor, int node)
+    {
+        return _entry[ancestor] <= _entry[node] && _entry[node] < _exit[ancestor];
+    }
 }

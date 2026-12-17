@@ -1,0 +1,110 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "7f75d1d848bd71f38f52fdbabc8a1ae1339d7cbd",
+  "sourceHashDefinition": "SHA256 of exact committed Git blob bytes, independent of checkout newline conversion. Changed containing sources invalidate affected reviews.",
+  "scope": "Five changed/new Core callables and all six new test callables. Other pre-existing methods in these files and AWE's new adapter/reader remain outside this scoped review.",
+  "assumptions": "Fixed-size numeric operations, immutable array access and ordinary cancellation checks are constant. Allocation/GC, exceptions and xUnit costs are external; no performance benchmark is claimed.",
+  "productionCallables": 5,
+  "testCallables": 6,
+  "newTestCases": 13,
+  "unavailableOrPending": [
+    "Consumer and release acceptance",
+    "Performance benchmarking",
+    "Complete program-wide callable, analyzer and graph coverage"
+  ],
+  "callables": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneGranny2TransformMath.cs",
+      "sha256": "ebd981acc3c505c394bb79f0eb42c88a7c163b41b244852fd6450c857e21f0b2",
+      "member": "ComposeSkinMatrix",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "behavior": "Validates matrices and explicit component/precision policy; reuses x87 affine helper or binary32 affine reduction."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneGranny2TransformMath.cs",
+      "sha256": "ebd981acc3c505c394bb79f0eb42c88a7c163b41b244852fd6450c857e21f0b2",
+      "member": "ComposeSseAffine",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "behavior": "Nine source basis lanes and sixteen parent/result lanes; fixed loops, individual Float32 stores, translation adds W3 before z product."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneGranny2TransformMath.cs",
+      "sha256": "ebd981acc3c505c394bb79f0eb42c88a7c163b41b244852fd6450c857e21f0b2",
+      "member": "ComposeRotation",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "behavior": "Retains quaternion coefficients and delegates unchanged reduction to shared SSE affine helper; full world comparison remains exact."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneGranny2Frame.cs",
+      "sha256": "4bc36a589d59993531946fe503290172f749e77cd28a47256afe231273280904",
+      "member": "ComposeSkinMatrix",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "behavior": "Rejects default/invalid frames, retains current source flags and precision, delegates without mutation."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs",
+      "sha256": "d096cdedc193eebd736b6430c5db4333802e64a98a06e0059c153c94b81a2c45",
+      "member": "ComposeWorlds",
+      "time": "O(N + S + J)",
+      "auxiliarySpace": "O(1) additional",
+      "reviewStatus": "source-reviewed-and-focused-tested",
+      "behavior": "N ordered nodes, S skins and J palette slots. Typed current/rest frame controls palette branch; preallocated unpublished bank remains transactional."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2SkinMatrixTests.cs",
+      "sha256": "aea49992cd9164700369eed2b75becd3177de5317a439d86b0bf0bcecb9c6f93",
+      "member": "ComponentDispatchPreservesOrderedPaletteArithmetic",
+      "time": "O(1) for fixed synthetic fixtures",
+      "auxiliarySpace": "O(1) for fixed synthetic fixtures",
+      "reviewStatus": "source-reviewed-and-executed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2SkinMatrixTests.cs",
+      "sha256": "aea49992cd9164700369eed2b75becd3177de5317a439d86b0bf0bcecb9c6f93",
+      "member": "HomogeneousBorderPreservesTheSelectedStorePolicy",
+      "time": "O(1) for fixed synthetic fixtures",
+      "auxiliarySpace": "O(1) for fixed synthetic fixtures",
+      "reviewStatus": "source-reviewed-and-executed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2SkinMatrixTests.cs",
+      "sha256": "aea49992cd9164700369eed2b75becd3177de5317a439d86b0bf0bcecb9c6f93",
+      "member": "InvalidInputsAndCancellationAreRejectedBeforePublication",
+      "time": "O(1) for fixed synthetic fixtures",
+      "auxiliarySpace": "O(1) for fixed synthetic fixtures",
+      "reviewStatus": "source-reviewed-and-executed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2SkinMatrixTests.cs",
+      "sha256": "aea49992cd9164700369eed2b75becd3177de5317a439d86b0bf0bcecb9c6f93",
+      "member": "PosePaletteUsesCurrentFramesAndResetsBothBanks",
+      "time": "O(1) for fixed synthetic fixtures",
+      "auxiliarySpace": "O(1) for fixed synthetic fixtures",
+      "reviewStatus": "source-reviewed-and-executed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2SkinMatrixTests.cs",
+      "sha256": "aea49992cd9164700369eed2b75becd3177de5317a439d86b0bf0bcecb9c6f93",
+      "member": "AssertPalettePositions",
+      "time": "O(1) for fixed synthetic fixtures",
+      "auxiliarySpace": "O(1) for fixed synthetic fixtures",
+      "reviewStatus": "source-reviewed-and-executed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2SkinMatrixTests.cs",
+      "sha256": "aea49992cd9164700369eed2b75becd3177de5317a439d86b0bf0bcecb9c6f93",
+      "member": "Bits",
+      "time": "O(1) for fixed synthetic fixtures",
+      "auxiliarySpace": "O(1) for fixed synthetic fixtures",
+      "reviewStatus": "source-reviewed-and-executed"
+    }
+  ]
+}

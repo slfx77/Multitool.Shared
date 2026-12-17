@@ -1,0 +1,404 @@
+{
+  "schemaVersion": 1,
+  "baseline": "2582e27f859395ea05c3854829af21b6be9110ac",
+  "implementationCommit": "958edbfe94c33c7dd6cd1c53583d6b61e9c8bbad",
+  "scope": "Joined source catalog load in existing SharedFolderBinding and one Models parity caller; no new session/reader or LatestOnlyJob change.",
+  "variables": {
+    "K": "Catalog entries",
+    "P": "Path characters",
+    "E": "Diagnostic characters",
+    "A": "Outstanding load attempts",
+    "J": "Joined continuations"
+  },
+  "hashDefinition": "Physical source, LF-normalized source and declaration-span SHA256. Anonymous callbacks belong to containing methods; XML docs are covered by source hashes.",
+  "files": [
+    {
+      "path": "src/AweMultitool/App/Helpers/SharedFolderBinding.cs",
+      "physicalSha256": "bd9d9731f75ef9d1c5aa7db3273e860c15f0568cf0ef39bf0dfce0dade8ef77c",
+      "lfSha256": "b8d4aeed995b15e28b71e326e1539051145bf37341fdeb908b1893d7ccae2f4c",
+      "scope": "All authored methods, constructors and explicit expression accessors; anonymous callbacks included in their owner. Auto-accessors and generated methods excluded.",
+      "parserRootHasError": false
+    },
+    {
+      "path": "src/AweMultitool/Core/Browsing/BrowserSourceLoad.cs",
+      "physicalSha256": "f207b0fd2e65c236fa121be487f49e5d08eb63344b42c1c31d29eb0bbeb8dcc4",
+      "lfSha256": "3ec762e905594720e452ddd53dce5b7861fe1a2c06e91a4575bef2aefca61a0d",
+      "scope": "All authored methods, constructors and explicit expression accessors; anonymous callbacks included in their owner. Auto-accessors and generated methods excluded.",
+      "parserRootHasError": false
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTests.cs",
+      "physicalSha256": "a4d5d669fb7a30950f42b29df232bffc1aa654861081949ba3cc882e5a2b0509",
+      "lfSha256": "e2d945fb5541ca982cc35f4172907122b2785d3e0313db54a382ff63f7beba09",
+      "scope": "All authored methods, constructors and explicit expression accessors; anonymous callbacks included in their owner. Auto-accessors and generated methods excluded.",
+      "parserRootHasError": false
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTestSource.cs",
+      "physicalSha256": "3370109e2bf80e8352a2571ce0c23e8a3f143afaf692dafd5ab9970c74153dec",
+      "lfSha256": "0ad9cd35ee0c35cf48da04f85ef3bd4168a82a54feb8a0c33c43f85eabdcdc87",
+      "scope": "All authored methods, constructors and explicit expression accessors; anonymous callbacks included in their owner. Auto-accessors and generated methods excluded.",
+      "parserRootHasError": false
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ModelsTab.xaml.cs",
+      "physicalSha256": "9db08b36cd0e1c822e14b948382225e75b7cb8b0ef8adec93a8143079f943bbf",
+      "lfSha256": "db78b5937dfbf266fe193a093227ee80c5675a832e1aabdc6c19bf57e0d28f44",
+      "scope": "OpenParitySourceAsync only. Other parsed callable spans match baseline. Whole Models file has a historical parser root error flag in baseline and current; no blanket file parsing or census completion claim.",
+      "parserRootHasError": true
+    }
+  ],
+  "callables": [
+    {
+      "path": "src/AweMultitool/App/Helpers/SharedFolderBinding.cs",
+      "name": "SharedFolderBinding",
+      "kind": "constructor_declaration",
+      "line": 26,
+      "lfCallableSha256": "9da08ad65e198bb48837619e1ae986b24d621f6b6fac3e5275e5f58a50c98a43",
+      "time": "O(1) local state and identity checks plus callback/session/lease/task costs",
+      "auxiliarySpace": "O(1) per attempt; A outstanding attempts and J joiners retain O(A + J) combined task/continuation state",
+      "assumptionsAndExternalCosts": "Published promise precedes callbacks; exact snapshot identity, one owned lease, completion after cleanup. Failure resets only its own attempt. Independent cancellation exceptions are faulted; only matching canceled source token cancels the task.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "src/AweMultitool/App/Helpers/SharedFolderBinding.cs",
+      "name": "Sync",
+      "kind": "method_declaration",
+      "line": 39,
+      "lfCallableSha256": "d4cb9d8c4c63f0fbdd4900fb2ba73f98c0a9e7a088eee18dcc88e3f945e6519f",
+      "time": "O(1) local state and identity checks plus callback/session/lease/task costs",
+      "auxiliarySpace": "O(1) per attempt; A outstanding attempts and J joiners retain O(A + J) combined task/continuation state",
+      "assumptionsAndExternalCosts": "Published promise precedes callbacks; exact snapshot identity, one owned lease, completion after cleanup. Failure resets only its own attempt. Independent cancellation exceptions are faulted; only matching canceled source token cancels the task.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "src/AweMultitool/App/Helpers/SharedFolderBinding.cs",
+      "name": "EnsureLoadedAsync",
+      "kind": "method_declaration",
+      "line": 58,
+      "lfCallableSha256": "8b964ca5f0bf48003c381021bfdebde44516060a763ece1487ff3a22cb8599ae",
+      "time": "O(1) local state and identity checks plus callback/session/lease/task costs",
+      "auxiliarySpace": "O(1) per attempt; A outstanding attempts and J joiners retain O(A + J) combined task/continuation state",
+      "assumptionsAndExternalCosts": "Published promise precedes callbacks; exact snapshot identity, one owned lease, completion after cleanup. Failure resets only its own attempt. Independent cancellation exceptions are faulted; only matching canceled source token cancels the task.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "src/AweMultitool/App/Helpers/SharedFolderBinding.cs",
+      "name": "AcquireCurrent",
+      "kind": "method_declaration",
+      "line": 77,
+      "lfCallableSha256": "cb30f2e1387a6f183ad294c879de5f00765284c2af1feff1fd6e70a7054fe295",
+      "time": "O(1) local state and identity checks plus callback/session/lease/task costs",
+      "auxiliarySpace": "O(1) per attempt; A outstanding attempts and J joiners retain O(A + J) combined task/continuation state",
+      "assumptionsAndExternalCosts": "Published promise precedes callbacks; exact snapshot identity, one owned lease, completion after cleanup. Failure resets only its own attempt. Independent cancellation exceptions are faulted; only matching canceled source token cancels the task.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "src/AweMultitool/App/Helpers/SharedFolderBinding.cs",
+      "name": "IsCurrent",
+      "kind": "method_declaration",
+      "line": 82,
+      "lfCallableSha256": "58bc7cc416304b24bca83ee5224436d2003d6648235da505d90f24f7c7e28e10",
+      "time": "O(1) local state and identity checks plus callback/session/lease/task costs",
+      "auxiliarySpace": "O(1) per attempt; A outstanding attempts and J joiners retain O(A + J) combined task/continuation state",
+      "assumptionsAndExternalCosts": "Published promise precedes callbacks; exact snapshot identity, one owned lease, completion after cleanup. Failure resets only its own attempt. Independent cancellation exceptions are faulted; only matching canceled source token cancels the task.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "src/AweMultitool/App/Helpers/SharedFolderBinding.cs",
+      "name": "PickAsync",
+      "kind": "method_declaration",
+      "line": 86,
+      "lfCallableSha256": "bb36de3c38fa1838c981049c2e3149f0ed8a23f493aee2b6bfe313ae0aa9af25",
+      "time": "O(1) local state and identity checks plus callback/session/lease/task costs",
+      "auxiliarySpace": "O(1) per attempt; A outstanding attempts and J joiners retain O(A + J) combined task/continuation state",
+      "assumptionsAndExternalCosts": "Published promise precedes callbacks; exact snapshot identity, one owned lease, completion after cleanup. Failure resets only its own attempt. Independent cancellation exceptions are faulted; only matching canceled source token cancels the task.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "src/AweMultitool/App/Helpers/SharedFolderBinding.cs",
+      "name": "OnSourceChanged",
+      "kind": "method_declaration",
+      "line": 95,
+      "lfCallableSha256": "2ba0c71f2b50df2e6e17937e024e949cde543ec102f696a7e0ebdc745bd17e70",
+      "time": "O(1) local state and identity checks plus callback/session/lease/task costs",
+      "auxiliarySpace": "O(1) per attempt; A outstanding attempts and J joiners retain O(A + J) combined task/continuation state",
+      "assumptionsAndExternalCosts": "Published promise precedes callbacks; exact snapshot identity, one owned lease, completion after cleanup. Failure resets only its own attempt. Independent cancellation exceptions are faulted; only matching canceled source token cancels the task.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "src/AweMultitool/App/Helpers/SharedFolderBinding.cs",
+      "name": "ObserveAsync",
+      "kind": "method_declaration",
+      "line": 101,
+      "lfCallableSha256": "ea5d255c124c69261f7b93b136d09863d0303ecf7403bf3bbd583247d8d66c4a",
+      "time": "O(1) local state and identity checks plus callback/session/lease/task costs",
+      "auxiliarySpace": "O(1) per attempt; A outstanding attempts and J joiners retain O(A + J) combined task/continuation state",
+      "assumptionsAndExternalCosts": "Published promise precedes callbacks; exact snapshot identity, one owned lease, completion after cleanup. Failure resets only its own attempt. Independent cancellation exceptions are faulted; only matching canceled source token cancels the task.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending.",
+      "revisionEquivalence": "Only an explicit return was inserted in a final catch. Both paths previously reached method end; no finally or subsequent statements exist. Successful completion and exception/filter behavior remain the same."
+    },
+    {
+      "path": "src/AweMultitool/App/Helpers/SharedFolderBinding.cs",
+      "name": "ReportFailure",
+      "kind": "method_declaration",
+      "line": 111,
+      "lfCallableSha256": "d64630e0ebf1a34551257a5e187678e5b6e1912f691e34c141933e6c3d423141",
+      "time": "O(E) diagnostic formatting plus existing UI/debug notification costs",
+      "auxiliarySpace": "O(E) diagnostic text and exception references",
+      "assumptionsAndExternalCosts": "Ordinary diagnostics retain current-source authority. Secondary notification is best effort and cannot replace the explicit original load task. Disposal behavior remains unchanged.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending.",
+      "revisionEquivalence": "Only an explicit return was inserted in a final catch. Both paths previously reached method end; no finally or subsequent statements exist. Successful completion and exception/filter behavior remain the same."
+    },
+    {
+      "path": "src/AweMultitool/App/Helpers/SharedFolderBinding.cs",
+      "name": "Dispose",
+      "kind": "method_declaration",
+      "line": 127,
+      "lfCallableSha256": "561c1fef3ffc32ad4902793a0a9a59f897e0da32014361f8d069eda76671e3ed",
+      "time": "O(1) local state and identity checks plus callback/session/lease/task costs",
+      "auxiliarySpace": "O(1) per attempt; A outstanding attempts and J joiners retain O(A + J) combined task/continuation state",
+      "assumptionsAndExternalCosts": "Published promise precedes callbacks; exact snapshot identity, one owned lease, completion after cleanup. Failure resets only its own attempt. Independent cancellation exceptions are faulted; only matching canceled source token cancels the task.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "src/AweMultitool/Core/Browsing/BrowserSourceLoad.cs",
+      "name": "EnsureAsync",
+      "kind": "method_declaration",
+      "line": 19,
+      "lfCallableSha256": "aacd8a4c61b567bfe95e0d980a6c1ce1306052d10ad736eec1a3bf7637c520e1",
+      "time": "O(1) local state and identity checks plus callback/session/lease/task costs",
+      "auxiliarySpace": "O(1) per attempt; A outstanding attempts and J joiners retain O(A + J) combined task/continuation state",
+      "assumptionsAndExternalCosts": "Published promise precedes callbacks; exact snapshot identity, one owned lease, completion after cleanup. Failure resets only its own attempt. Independent cancellation exceptions are faulted; only matching canceled source token cancels the task.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "src/AweMultitool/Core/Browsing/BrowserSourceLoad.cs",
+      "name": "CompleteAsync",
+      "kind": "method_declaration",
+      "line": 46,
+      "lfCallableSha256": "2cf3928373fd261ca4c30698e06754ae3e8d34a32196519a0919ccd74c473fd0",
+      "time": "O(1) local state and identity checks plus callback/session/lease/task costs",
+      "auxiliarySpace": "O(1) per attempt; A outstanding attempts and J joiners retain O(A + J) combined task/continuation state",
+      "assumptionsAndExternalCosts": "Published promise precedes callbacks; exact snapshot identity, one owned lease, completion after cleanup. Failure resets only its own attempt. Independent cancellation exceptions are faulted; only matching canceled source token cancels the task.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTests.cs",
+      "name": "ReentrantAndExplicitCallersJoinOneCatalogLoad",
+      "kind": "method_declaration",
+      "line": 12,
+      "lfCallableSha256": "fa5d5c2bbaf166d439451db88f1a2cdcc2592d4f33c52bc45930215e32149ce1",
+      "time": "O(1) bounded attempt/source count plus gates, assertions and task scheduling",
+      "auxiliarySpace": "O(1) fixture/task state",
+      "assumptionsAndExternalCosts": "Actual BrowserSession/BrowserLease, deterministic gates, exact task/error identity assertions; cancellation tests assert faulted versus canceled state.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTests.cs",
+      "name": "SnapshotIdentitySeparatesEqualGenerationNumbers",
+      "kind": "method_declaration",
+      "line": 49,
+      "lfCallableSha256": "f7801cff4223a5bdafb37a92607971bde58b8dc305305187a788861cdae92d8a",
+      "time": "O(1) bounded attempt/source count plus gates, assertions and task scheduling",
+      "auxiliarySpace": "O(1) fixture/task state",
+      "assumptionsAndExternalCosts": "Actual BrowserSession/BrowserLease, deterministic gates, exact task/error identity assertions; cancellation tests assert faulted versus canceled state.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTests.cs",
+      "name": "JoinedCompletionIncludesDelayedLeaseCleanup",
+      "kind": "method_declaration",
+      "line": 67,
+      "lfCallableSha256": "c81ceead06ec996580c7f0323207efe97a53956d706efed1c26112cc2db0cdcc",
+      "time": "O(1) bounded attempt/source count plus gates, assertions and task scheduling",
+      "auxiliarySpace": "O(1) fixture/task state",
+      "assumptionsAndExternalCosts": "Actual BrowserSession/BrowserLease, deterministic gates, exact task/error identity assertions; cancellation tests assert faulted versus canceled state.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTests.cs",
+      "name": "FailedLoadAllowsRetryForTheSameSnapshot",
+      "kind": "method_declaration",
+      "line": 96,
+      "lfCallableSha256": "f2606939cd444a9a83669235b21d8f3b12e18a1e633c5ca65eca40adebd219a5",
+      "time": "O(1) bounded attempt/source count plus gates, assertions and task scheduling",
+      "auxiliarySpace": "O(1) fixture/task state",
+      "assumptionsAndExternalCosts": "Actual BrowserSession/BrowserLease, deterministic gates, exact task/error identity assertions; cancellation tests assert faulted versus canceled state.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTests.cs",
+      "name": "OldFailureCannotEraseReplacementLoad",
+      "kind": "method_declaration",
+      "line": 112,
+      "lfCallableSha256": "1f0c03bc2d1ba480bdbe71ef1b6b8e455a7d0c583c874108d3a58ab6703987dc",
+      "time": "O(1) bounded attempt/source count plus gates, assertions and task scheduling",
+      "auxiliarySpace": "O(1) fixture/task state",
+      "assumptionsAndExternalCosts": "Actual BrowserSession/BrowserLease, deterministic gates, exact task/error identity assertions; cancellation tests assert faulted versus canceled state.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTests.cs",
+      "name": "IndependentCancellationRemainsObservable",
+      "kind": "method_declaration",
+      "line": 138,
+      "lfCallableSha256": "af0f0cf969da3b5127772d2d5ab435e2f9eef729034d5249c58540a83a80b419",
+      "time": "O(1) bounded attempt/source count plus gates, assertions and task scheduling",
+      "auxiliarySpace": "O(1) fixture/task state",
+      "assumptionsAndExternalCosts": "Actual BrowserSession/BrowserLease, deterministic gates, exact task/error identity assertions; cancellation tests assert faulted versus canceled state.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTests.cs",
+      "name": "CleanupFailureDoesNotReplaceLoadFailure",
+      "kind": "method_declaration",
+      "line": 159,
+      "lfCallableSha256": "ce849e1c9211330f36cd3758a55fa26acca16a8cfa896dbc956b234963efa351",
+      "time": "O(1) bounded attempt/source count plus gates, assertions and task scheduling",
+      "auxiliarySpace": "O(1) fixture/task state",
+      "assumptionsAndExternalCosts": "Actual BrowserSession/BrowserLease, deterministic gates, exact task/error identity assertions; cancellation tests assert faulted versus canceled state.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTestSource.cs",
+      "name": "BrowserSourceLoadTestSource",
+      "kind": "constructor_declaration",
+      "line": 13,
+      "lfCallableSha256": "82c6ac350c9e8b0bbbee37a48c419dc2bcaa70803be2beec2ef786519bcbe23e",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTestSource.cs",
+      "name": "DisplayName",
+      "kind": "property_declaration",
+      "line": 21,
+      "lfCallableSha256": "4f654e1302e3e3795e4dfe35f902835cc3d319695850b81eaa59489eb1ed4bdd",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTestSource.cs",
+      "name": "PathComparer",
+      "kind": "property_declaration",
+      "line": 23,
+      "lfCallableSha256": "6df8d90d8eb22d58484aac6d54602e92576caa2dea83d6faee54042cf0758062",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTestSource.cs",
+      "name": "DisposalCalls",
+      "kind": "property_declaration",
+      "line": 25,
+      "lfCallableSha256": "42c061347eb9a1e8614220c476f490465b0e8c74c5ee5f2b0e700406d627feff",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTestSource.cs",
+      "name": "EnumerateAsync",
+      "kind": "method_declaration",
+      "line": 33,
+      "lfCallableSha256": "9e47dedf4bfd2c2334add37ea75b4b20ef7ebb399b3890c77ad630102b10a958",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTestSource.cs",
+      "name": "OpenReadAsync",
+      "kind": "method_declaration",
+      "line": 40,
+      "lfCallableSha256": "a58cfe222d42b22dff513461b9cbb43cce55a2fcbf4e8e5eae490c1b82c2ab01",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTestSource.cs",
+      "name": "DisposeAsync",
+      "kind": "method_declaration",
+      "line": 45,
+      "lfCallableSha256": "977ae9324972a4b8b078716c62f95c21956b6d1dcd86dc4b4959aa452fe34b12",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTestSource.cs",
+      "name": "ReleaseDisposal",
+      "kind": "method_declaration",
+      "line": 53,
+      "lfCallableSha256": "8e2414211b367e8e032ba8fcace88e22381b6e6c37f15e43c68fe37c113e46ea",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Browsing/BrowserSourceLoadTestSource.cs",
+      "name": "FailDisposal",
+      "kind": "method_declaration",
+      "line": 57,
+      "lfCallableSha256": "5c635d7550a8e5a532270bb813bc7175d0039b91412fa8af80a79a3a42d98fbe",
+      "time": "O(1) local source identity/counter work plus explicit cleanup gate",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Test source controls actual last-lease disposal; no payload or reader behavior is substituted.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ModelsTab.xaml.cs",
+      "name": "OpenParitySourceAsync",
+      "kind": "method_declaration",
+      "line": 182,
+      "lfCallableSha256": "c8cc0e7cd9f1cda7fa9a4afe0790c54adfa74c64636d8364086a5d7ee9185ba3",
+      "time": "O(K + P) local filter/path/selection work plus shared catalog loading, model preparation and renderer costs",
+      "auxiliarySpace": "O(K + P) local filtered UI/path state plus scene/renderer allocations",
+      "assumptionsAndExternalCosts": "Joins source-owned scan, validates model source token and explicit row, then invokes existing preview. Caller lease encloses work.",
+      "review": "Source-reviewed; execution and full compiler/analyzer acceptance pending."
+    }
+  ],
+  "scopedCallableCount": 29,
+  "testCases": 8,
+  "testExecution": "Current958edbf execution pending; no runtime result inferred from source equivalence.",
+  "syntaxLimitation": "Four complete agent files and isolated changed Models method parse without errors. Baseline/current full Models parser has an existing root error flag; only byte-identical parsed callable preservation is asserted outside the changed method.",
+  "lifecycleLimits": [
+    "SharedFolderBinding remains UI-thread-owned; delegates retain their initiating synchronization context.",
+    "Source replacement and cancellation remain BrowserSession responsibilities; no whole-window scan-drain redesign is claimed.",
+    "Portable tests exercise the actual load owner; mounted visibility/selection/native preview still requires actual GUI regression."
+  ],
+  "supersedes": {
+    "path": "review-draft.json",
+    "sha256": "6e44ffa4ad9422840ac6d664287b52bf1609b89ca50cb9ace2b76ea6a1a84ce6",
+    "sourceCommit": "8504da04378b6b35b05ec0b0cd29b9697caf2bd7",
+    "preserved": true
+  },
+  "revision": {
+    "changedCallables": [
+      "ObserveAsync",
+      "ReportFailure"
+    ],
+    "unchangedScopedCallables": 27,
+    "semanticConclusion": "The two returns make already-terminal successful completion explicit. There is no additional behavior, lease, cancellation, UI, or diagnostic policy change.",
+    "sourceCheck": "Reversing exactly the two returns recovers the complete prior LF-normalized binding source. Every other scoped physical source file is byte-identical to the prior review."
+  },
+  "modelsPreservation": {
+    "changedMethod": "OpenParitySourceAsync",
+    "unchangedParsedCallableSpans": 57,
+    "scope": "All other parsed declaration spans compare byte-identically to baseline; this is preservation evidence, not fresh semantic review of every ordinary Models method or complete authored-callable census.",
+    "parserLimitation": "Baseline and current full Models parse retain the historical root error flag. The isolated changed method is parsed separately. Compiler build and runtime evidence remain authoritative."
+  }
+}

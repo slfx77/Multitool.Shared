@@ -1,0 +1,217 @@
+{
+  "date": "2026-10-07",
+  "status": "consumer-reproduction-repaired-broader-native-gate-open",
+  "sourceCommit": "8d174feb13a5f905a887f11b45cec4c6c464ac2e",
+  "scope": "Reconcile delayed Loaded/Unloaded notifications with the current native presentation tree while preserving active-to-hidden stop/reset history.",
+  "runtimeSources": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PresentationActivity.cs",
+      "sha256": "2A23DA4568C3138360399A7FB23E846D1CA9BAF03FCD0E7AB85BFF247EEA00EA"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaPreview.cs",
+      "sha256": "851E5AAFEE3531C2B802E27D1B719B653C839E181E77DD04E404BEE72D7C8924"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Playback/NativeVideoLayout.cs",
+      "sha256": "8E14835D81E4225292BBBE1D5CFF842B897C7D53D066B76BD4269D4840A171A1"
+    }
+  ],
+  "probeSource": {
+    "path": "tools/Slfx77.Multitool.ControlGallery/NativeDialogueProbeWindow.cs",
+    "sha256": "A922BCB7364E191A1024E7618FEFC29490A442B39B29D3FBE92B93AAE4C6A492"
+  },
+  "sourceCorrespondence": "All four committed source files match workflow-probe7/run.json and the live files at receipt creation. Probe6 uses the same runtime files; probe7 changes the hidden test host from ContentControl to Grid and adds an observation.",
+  "evidenceRoot": "C:/dev/Multitool/Multitool.Shared/TestOutput/awe-seek-hint-20261007",
+  "builds": [
+    {
+      "log": "workflow-gallery-build6.log",
+      "sha256": "619BC5F47D1529E12DABF89743BF47B19DD4FB448126CB4748708B706BDFE2FE",
+      "analyzerProfile": "Full",
+      "warnings": 929,
+      "errors": 0,
+      "elapsedSeconds": 213.0
+    },
+    {
+      "log": "workflow-gallery-build7.log",
+      "sha256": "966689AF02687B69CDDE252D1BA41763B557C29D5F7053374C925E2DF4E9CB7A",
+      "analyzerProfile": "Full",
+      "warnings": 481,
+      "errors": 0,
+      "elapsedSeconds": 143.98
+    },
+    {
+      "log": "workflow-gallery-build8.log",
+      "sha256": "433493F0F6D90882AB2173B3CDF95E79DDA3F725A0C61D5244D45EBE8A008E21",
+      "analyzerProfile": "Full",
+      "warnings": 268,
+      "errors": 0,
+      "elapsedSeconds": 97.01
+    }
+  ],
+  "finalRuntimeDiagnostics": {
+    "log": "workflow-gallery-build7.log",
+    "runtimeFileWarnings": 4,
+    "changedLineWarnings": 0,
+    "scope": "The final runtime compilation retains three NativeMediaPreview warnings and one NativeVideoLayout warning on unchanged lines. Build8 recompiles only the probe and cannot establish warning-free runtime code."
+  },
+  "nativeProbes": [
+    {
+      "directory": "workflow-probe6",
+      "runSha256": "90F6C73E0034FC07312AB6153B3BFE2251B3EDB7441597F71F2393E584960493",
+      "nativeSha256": "45B2BFDEC7AE5AB15347F4320C199ACAB8559F18E279244D006423A9446129F5",
+      "probeSourceSha256": "995866BD7143CBA394492AAEA4DCD027B09BD7E147A275974DED0680829D7A32",
+      "payload": [
+        {
+          "file": "Slfx77.Multitool.ControlGallery.dll",
+          "sha256": "2DCDBFC26EAE7191F6005C97907CA018A54812EFB3AB5A7930B63A9092B0815D"
+        },
+        {
+          "file": "Slfx77.Multitool.WinUI.dll",
+          "sha256": "997F5BA6A8AC42ACB4BA9E5E9756DDB65DC168DF3FD3A3D65761AAACECDA2AAE"
+        },
+        {
+          "file": "Slfx77.Multitool.Core.dll",
+          "sha256": "EE87A2B2D5ED17D0810C7C389888D2F9EA121BD56FA123E9A19D8582A5108E17"
+        },
+        {
+          "file": "Slfx77.Multitool.Media.dll",
+          "sha256": "72356CE8ED364F9FB24691B6BFD03729F542A112A1F8A412478FC68C7C37A9AD"
+        }
+      ],
+      "passed": false,
+      "exitCode": 1,
+      "completedNamedChecks": 3,
+      "requiredNamedChecks": 18,
+      "failure": "Loaded hidden remount pauses and resets before restoration",
+      "released": true,
+      "windowClosed": true
+    },
+    {
+      "directory": "workflow-probe7",
+      "runSha256": "C98ECD0535A6604E9EF718E1F3CF9D73E4E6174B84352CC3BC9D183C363CEFCF",
+      "nativeSha256": "ECE1499C46E785BF703A09E6DAF5C2CE6C3742EB6834A82F542EC23E2BC29384",
+      "probeSourceSha256": "A922BCB7364E191A1024E7618FEFC29490A442B39B29D3FBE92B93AAE4C6A492",
+      "payload": [
+        {
+          "file": "Slfx77.Multitool.ControlGallery.dll",
+          "sha256": "7A0C502532BE84E039D4492882F521865CD7C55556911C88CD9691574CAB19A7"
+        },
+        {
+          "file": "Slfx77.Multitool.WinUI.dll",
+          "sha256": "997F5BA6A8AC42ACB4BA9E5E9756DDB65DC168DF3FD3A3D65761AAACECDA2AAE"
+        },
+        {
+          "file": "Slfx77.Multitool.Core.dll",
+          "sha256": "EE87A2B2D5ED17D0810C7C389888D2F9EA121BD56FA123E9A19D8582A5108E17"
+        },
+        {
+          "file": "Slfx77.Multitool.Media.dll",
+          "sha256": "72356CE8ED364F9FB24691B6BFD03729F542A112A1F8A412478FC68C7C37A9AD"
+        }
+      ],
+      "passed": false,
+      "exitCode": 1,
+      "completedNamedChecks": 3,
+      "requiredNamedChecks": 18,
+      "failure": "Loaded hidden remount pauses and resets before restoration",
+      "released": true,
+      "windowClosed": true
+    }
+  ],
+  "departureObservations": {
+    "scope": "Both probes recorded these intermediate conditions before the hidden-remount timeout; they are not a completed combined check.",
+    "realDetach": {
+      "playbackIsLoaded": false,
+      "presentationActive": false,
+      "state": "Paused",
+      "positionTicks": 0,
+      "samePlayer": true
+    },
+    "loadedAncestorCollapse": {
+      "playbackIsLoaded": true,
+      "presentationActive": false,
+      "state": "Paused",
+      "positionTicks": 0
+    },
+    "hiddenRemountInitialProbe7": {
+      "ownerIsLoaded": false,
+      "playbackIsLoaded": false,
+      "presentationActive": false,
+      "state": "Playing",
+      "positionTicks": 20237708
+    },
+    "hiddenRemountTimeout": {
+      "state": "Paused",
+      "durationSeconds": 30,
+      "positionTicks": 0
+    },
+    "interpretation": "The added hidden-remount requirement did not pass. The initial observation does not satisfy loaded-owner admission; eventual paused-zero playback does not establish the requested loaded hidden transition. No further fixture adjustment or rerun is claimed."
+  },
+  "actualConsumerDiagnosis": {
+    "directory": "runtime5",
+    "processManifestSha256": "471593DBFFDB1D062D0E62F660EB4FE45684DBBE5DAF0837111C2FD072D0E857",
+    "trace": "runtime5/stderr.txt",
+    "traceSha256": "8A78D460B5C5945494D5DB1A8D14352BD2A3C86BB38EC1F2F1FBDA5512CE934D",
+    "sharedCommit": "e569d5fff148ce2217cf82ddee9f8a1249bd9d2a",
+    "traceEvents": [
+      9,
+      10,
+      11,
+      14,
+      15
+    ],
+    "observation": "Events 9-11 report late Unloaded notifications with the same preview and media element still loaded and visible. Preview event 10 changes activity and transport enablement to false. Events 14-15 retain inactive/disabled presentation after the real 30-second source opens paused at zero; transport remains collapsed. This is the pre-candidate consumer diagnosis, not candidate acceptance.",
+    "closeEvidence": {
+      "path": "runtime5/closed.json",
+      "sha256": "BBEF5D9B7ECB709E8B9AEA316B0CDE71215B804C4DFBD62A20C3932023A9FA39",
+      "normalCloseRequested": true,
+      "closed": true
+    }
+  },
+  "actualConsumerGate": {
+    "status": "focused-consumer-interaction-passed",
+    "sourceCommit": "7a8ad5d6415b6efe10a8edb46bed0b56e04cbb96",
+    "workingShared": "8d174feb13a5f905a887f11b45cec4c6c464ac2e",
+    "acceptedSharedGitlink": "703e34e6089a500eb846f3cd637383177f502b30",
+    "manifest": "runtime7/process.json",
+    "manifestSha256": "2B26C58C5EA380B40C2793A737D4FECCA0DEFBAA7C8B7FC84A830835AAB37A17",
+    "result": "retention3/result.json",
+    "resultSha256": "2C6BAC4D962F46F77277FEE0ABED37438D76A29AFDEAAE8C85D1067560694DAB",
+    "checks": [
+      "initial-metadata-and-stock-transport",
+      "seek-retains-metadata",
+      "playing-retains-metadata",
+      "header-replaces-matched-row",
+      "line-replacement-restores-ready-player",
+      "playing-before-settings-departure",
+      "settings-return-paused-at-zero"
+    ],
+    "screenshot": "retention3/player-metadata.png",
+    "screenshotSha256": "6769FE09FF3CC1A3B768C3E933B1CE5E1BB820EE6005825F6C235BA6E1F36B9B",
+    "screenshotReviewed": true,
+    "build": {
+      "log": "../AweMultitool/TestOutput/native-export-integration-20261005/dialogue-remount-build2.log",
+      "sha256": "EC5C16BFCB87BA9BE00755E71C7F20332D1593ADED46D47D8250EAAA2FC9F004",
+      "warnings": 759,
+      "errors": 0,
+      "elapsedSeconds": 268.03,
+      "changedApplicationFileWarnings": 0
+    },
+    "previousAttempt": "Runtime6/retention2 passed initial controls, seek and play, then expected a disabled export button where the existing header workflow collapses its export panel. The corrected runner accepts absence or disabled export; no application source or payload changed.",
+    "closed": {
+      "pid": 52700,
+      "startedUtc": "2026-10-07T11:30:11.0902902Z",
+      "normalCloseRequested": true,
+      "closed": true,
+      "exitCode": null
+    },
+    "committedApplicationCheckpoint": "00f7a2c3434c88cdde950ee46e1fb34f156d5016",
+    "sourceCorrespondence": "The four application trace source hashes and six runtime payload hashes are verified by the committed consumer receipt; no source changes after the tested build."
+  },
+  "limits": [
+    "Both native probes exited 1; only the first three named checks completed. The combined fourth check timed out, leaving the remaining 14 original checks unrun.",
+    "Owner release and native window closure succeeded, but do not convert the incomplete 18-check probe into a pass.",
+    "Accepted pin remains unchanged. Timestamp-hover repair, broader media/video regressions, full migration and release readiness remain open."
+  ]
+}

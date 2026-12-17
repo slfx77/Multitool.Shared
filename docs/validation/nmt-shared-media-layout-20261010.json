@@ -1,0 +1,110 @@
+{
+  "date": "2026-10-10",
+  "component": "Neversoft shared Audio/Video workspace",
+  "sourceCommit": "655adbbc5fe8c7613fd1d3a1f55bd5099bbd407b",
+  "exactSharedPin": "8719c12c711335a918504a75862d664400697902",
+  "implementation": "Committed",
+  "consumerIntegration": "Compiled in canonical NMT",
+  "acceptance": "Native interaction remains open",
+  "windowsReleaseFull": {
+    "warnings": 335,
+    "errors": 0,
+    "seconds": 403.9992202,
+    "buildReceipt": "TestOutput/nmt-shared-media-layout-20261010/WindowsFull.json",
+    "inputsUnchanged": true,
+    "referencesUnchanged": true,
+    "payload": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "sha256": "c30807d626e66f1754762d239faf2f2a102306e0d91c356e1837ed71fccf2323"
+    }
+  },
+  "fixedInputs": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml",
+      "sha256": "a02bd8e36558e922f178595db0ff083529a08213b2b52855e40f33ad6fc4e5e9",
+      "committedBlobSha256": "1011aa69fe0b949c1f3c52c281364c18e13b507ca77fe4540b5391f2ce597485"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "sha256": "0010b62497050da835263d749d8f9a536c5763a6c1a5d6f77c3c9876e054d872",
+      "committedBlobSha256": "530b11a512fd5da1f96e54e481bfee352aed989598260adca4da98e8495dc7d9"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml",
+      "sha256": "4987c2c1d3906d12c7dbc259f9060578a924ff7be75c66d146dcd6d105d76f2c",
+      "committedBlobSha256": "5a9754843668b65be259c55acb7f5b2fe4cf96290610691aad80e5934fb9b851"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+      "sha256": "93271888fceed4e8ddb577608281671e2118d34e5e2273eb4e955fd5843ae766",
+      "committedBlobSha256": "73bf04a99be7c78aeb8729c90d5e6ae51597234220bc8c55a167674f622834ce"
+    }
+  ],
+  "qualifiedReferences": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "sha256": "32258c61d56a7a9a9da7bd28814c3e75a52a80cbeb5f6e2eb8399459b13aeb33"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "sha256": "eb4d826a7b0a0cbd474a85ceb48796e9d3d4b2960ebe83109a549e754e28c658"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "8c297698ee8779bf08754cd583614b170a92d9b46251af0e68a5933415421d07"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "971cc0b32006ad48ab616e00c3e67ac1ecd4a1a2ec46347ff0e2ce2b627c927f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "1748439c674ef39752c584dd4e19b17fcddb2f590b7b6765d84a323084a7bbbb"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "97493baefab7c2cbc779d37eaef320ba4da44189e426478f8066396473379936"
+    }
+  ],
+  "scopedWarnings": [
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs: warning CA1822: Member 'LoadExploreArchiveAsync' does not access instance data and can be marked as static (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1822) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs: warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs: warning S4136: All 'LoadExploreFolderAsync' method overloads should be adjacent. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs: warning S6966: Await CancelAsync instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs: warning S8949: Pass the 'snapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+    "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTab.xaml.cs: warning S8949: Pass the 'this._conversionSnapshot.CancellationToken' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+  ],
+  "introducedWarningSignatures": [],
+  "warningBaseline": "nmt-shared-model-level-layout-20261010/WindowsFull.log.gz",
+  "review": "No introduced blocker; existing 22 Audio and 23 Video named controls and body content retained. Independent layout cleanup preserves its first terminal failure.",
+  "retainedLayout": {
+    "Audio": {
+      "browserWidth": "*",
+      "previewWidth": "*",
+      "browserMinimum": 200,
+      "previewMinimum": 220,
+      "splitterId": "AudioConverterTab.PaneSplitter1"
+    },
+    "Video": {
+      "browserWidth": "*",
+      "previewWidth": "*",
+      "browserMinimum": 200,
+      "previewMinimum": 260,
+      "splitterId": "VideoConverterTab.PaneSplitter1"
+    },
+    "hasInspector": false,
+    "hasCollapsiblePreview": false
+  },
+  "preserved": "Original source/check/focus, native playback/waveform and conversion owners; only the file list collapses, while media-pane deactivation retains its stop/reset policy.",
+  "open": [
+    "Native collapse, resize, keyboard, screen-reader, focus and session-only layout restoration.",
+    "Source replacement, language-only updates and playback continuity in actual consumer.",
+    "Deferred AWE acceptance and full M1-M6/TB1-TB6 fidelity, quality, platform and release gates."
+  ],
+  "notRun": [
+    "GUI launch/input/capture",
+    "Unchanged portable processing tests",
+    "WSL"
+  ],
+  "preservation": "Inherited index, README, source and exact Shared pin unchanged; no publication."
+}

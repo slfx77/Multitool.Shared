@@ -1,0 +1,142 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "5e892cbcbf219dcf5524e3ba67dd32a287277912",
+  "status": "component-and-consumer-build-pass-retail-animation-incomplete",
+  "scope": "Target complete native palette images to the first rejecting raw vertex",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseBounds.cs",
+      "sha256": "b306e14acbcd527c7405b4a5606f26679e735895c090e8f031ca4f5238723110"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+      "sha256": "331f4b07974ac12872dca2b59c28709fd93be45192d3d1ef772b4601a556345e"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+      "sha256": "3e00059e3542d283c28f97fa8d3264f86d96ff13f4d7011d042ee0e61eb2cbc1"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2HierarchyImagesTests.cs",
+      "sha256": "5f0acab7a2d44eddab9cb0ddf14285056122ebe871717e3d427301bfe3e67dac"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2MotionPreparationTests.cs",
+      "sha256": "c9a28c4e74316547cfe384929a63b5ab792fd0712b884b198e20567831963d9b"
+    }
+  ],
+  "priorRegression": {
+    "candidate": "5e892cbcbf219dcf5524e3ba67dd32a287277912",
+    "receipt": "../AweMultitool/docs/validation/granny2-hierarchy-images-adoption-20261006.json",
+    "elapsedSeconds": 91.7543465,
+    "sourceWork": 1048555,
+    "acceptedWindows": 2,
+    "output": false
+  },
+  "invariants": [
+    "Replace broad public refinement with RefineNativePalette for at most four validated original slots. Snapshot and deduplicate before callbacks, budget0 and singleton-time returns.",
+    "Original source admission, complete enumeration, arithmetic, precision, limits and immutable ownership remain unchanged. Unselected palette entries remain unchanged and consume no optional composition work.",
+    "Media saves original skin and an owned copy of the first rejecting raw vertex slots before later buffer reuse; the existing single retry invokes targeted refinement.",
+    "No added geometry pass, persistent cache, exported data, feature flag, budget increase or relaxed fidelity threshold."
+  ],
+  "builds": [
+    {
+      "log": "TestOutput/near-zero-position-20261006/targeted-hierarchy-build1.log",
+      "profile": "Full",
+      "warnings": 764,
+      "errors": 0,
+      "seconds": 98.94,
+      "note": "Six introduced style findings repaired before final build."
+    },
+    {
+      "log": "TestOutput/near-zero-position-20261006/targeted-hierarchy-build2.log",
+      "profile": "Full",
+      "warnings": 511,
+      "errors": 0,
+      "seconds": 64.17,
+      "changedFileDiagnostics": 0
+    },
+    {
+      "log": "TestOutput/near-zero-position-20261006/targeted-hierarchy-media-build1.log",
+      "profile": "Full",
+      "warnings": 254,
+      "errors": 0,
+      "seconds": 36.31
+    },
+    {
+      "log": "TestOutput/near-zero-position-20261006/targeted-hierarchy-media-build2.log",
+      "profile": "Full",
+      "warnings": 254,
+      "errors": 0,
+      "seconds": 36.55,
+      "changedFileDiagnostics": 0
+    }
+  ],
+  "tests": [
+    {
+      "path": "TestOutput/near-zero-position-20261006/targeted-hierarchy-tests1/tests.xml",
+      "sha256": "29edff0629019c55b39e03d89508fd990f6f44f3eca5cad5c705621bc83c8f29",
+      "passed": 223,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/targeted-hierarchy-tests2/tests.xml",
+      "sha256": "6a0920d7d90fe0a4c325309488c541880b63cc7014a15f3fda01932220ae6439",
+      "passed": 223,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/targeted-hierarchy-media-tests1/tests.xml",
+      "sha256": "e7f12cf20c2a8a0a9ae1793e1183074ce9ec498d663b8379d1a1854186fa792a",
+      "passed": 48,
+      "failed": 1,
+      "skipped": 0
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/targeted-hierarchy-media-tests2/tests.xml",
+      "sha256": "b9b140a0ffee7e23fc6498b12cebd553cab91b1399982629028bce3aee7cd91a",
+      "passed": 49,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "fixtureCorrection": "The new two-joint Media fixture initially lacked a common ancestor and failed source validation. An ordinary identity root now parents both joints; the second remains independent of first-joint animation. Original and new assertions remain unchanged.",
+  "coverage": [
+    "14 Core hierarchy cases, including full output containment, atomicity, subset ownership, duplicate slots, invalid requests and budget/cancellation behavior.",
+    "Media new case completes all three vertices across differing joint slots and checks original skin1 and first-slot ownership against direct Core charges. Wrong skin0, last-vertex selection or borrowed mutable slots would charge zero and fail."
+  ],
+  "payload": [
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "sha256": "73b4dc803fd797fc42019eb396ade5480ed37e8f0cb6d285a10e127addcc2ea1"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "d4eacc18f13a2d9ad362f12d6778d1e4dc4ca121fad7d46d72c04a6ce2cf41f8"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+      "sha256": "99ed144ecf493f721dbfd57f360f5393b787b1fd3ec7a68843636733ab2c5118"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+      "sha256": "aed4bdbd04aa45b61e867365fa1dff6677cc55d185bb587e962505565044c097"
+    }
+  ],
+  "acceptance": "Component passes. Actual AWE retail conversion remains pending; accepted application pin703e34e6 unchanged. All M1-M6/TB1-TB6, native animation, Blender, GUI and release gates remain open.",
+  "consumer": {
+    "application": "AWE",
+    "applicationReceiptCommit": "32b3bef",
+    "candidate": "d18c35349bb1637db76c7fd2a2de31a4061c53c5",
+    "build": "Full563/0 build36",
+    "receipt": "../AweMultitool/docs/validation/granny2-targeted-hierarchy-adoption-20261006.json",
+    "output": false,
+    "elapsedSeconds": 121.2372153,
+    "sourceWork": 723792,
+    "latestPositionRefusal": 0.0005138195599472704,
+    "note": "Targeted refinement removes the broad candidate source-budget regression. Retail conversion still cancels at its original120s limit; candidate not adopted."
+  }
+}

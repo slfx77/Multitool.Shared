@@ -1,0 +1,228 @@
+{
+  "schema": "scoped-callable-review-v1",
+  "sourceCommit": "6556f36dfeb62cf01ee23e9b226df4286a1e556e",
+  "sourceHashMethod": "SHA256 of Git blob bytes; a source change invalidates this scoped review.",
+  "reviewStatus": "Source and independent arithmetic review completed; Full builds and 198 focused cases pass.",
+  "callableCount": 93,
+  "productionCallableCount": 41,
+  "testCallableCount": 52,
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2CurveBounds.cs",
+      "gitBlob": "0744499c4f855ac126ec6a43222bb247b49ec751",
+      "sourceSha256": "d7c9ff07933698ead49987469edc654eb131e5f3e7a9a126e58fec0939c5ad01"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2DomainArithmetic.cs",
+      "gitBlob": "80fbf5e3c2b5df05d51348abf97bee21a6a020f5",
+      "sourceSha256": "4dca0f442cdf2992d0e5a13d1e4e549c9e66d28ef23f10af058ec35e69d7c4a5"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2DomainInterval.cs",
+      "gitBlob": "1475d442c1c2d61fc2d283e575507a817709919e",
+      "sourceSha256": "cd2f508a4919d1374a0774e3333aab2f5a5b057a72229b0019457a3ec0037fe4"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtBounds.cs",
+      "gitBlob": "5ec1b06bab5f841109d42ed401222a46cf25c402",
+      "sourceSha256": "7396a0bef11d273a97556e125b33941e1e6f3a29d33ebea47a684508e681d4cc"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2DefinedBoundsTests.cs",
+      "gitBlob": "8e738af263abf4d8e4437359943340cdd58828c1",
+      "sourceSha256": "290baa2130638daec14dc368803c52954354fe388fd6a3806ef347df70f1d363"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2DomainArithmeticTests.cs",
+      "gitBlob": "4f9378db54211e8f8d735553f0051d13fe3c6cbb",
+      "sourceSha256": "ed49244b0c8d45d85c5c56eeb51e982ef7cf6a40ba32bf623520f3a4b6f28baa"
+    }
+  ],
+  "production": [
+    {
+      "file": "SceneGranny2DomainInterval.cs",
+      "callables": [
+        ".ctor",
+        "Low.get",
+        "High.get",
+        "IsZero.get",
+        "Exact",
+        "StoredRange",
+        "FromStoredRange"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "notes": "Fixed binary64 mantissa/exponent operations; exact source metadata only."
+    },
+    {
+      "file": "SceneGranny2DomainArithmetic.cs",
+      "callables": [
+        ".ctor",
+        "Add",
+        "Subtract",
+        "Multiply",
+        "Square",
+        "Divide",
+        "SquareRoot",
+        "Store",
+        "Negate",
+        "Union",
+        "Complete",
+        "NonzeroLowerPower",
+        "CommonQuantum",
+        "MinimumAbsolute",
+        "IsZero"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "notes": "Fixed-width range corners and primitive arithmetic. No time grid, refinement or heap scratch."
+    },
+    {
+      "file": "SceneGranny2CurveBounds.cs",
+      "callables": [
+        "EncloseNumeric",
+        "EncloseNumericDefined",
+        "EncloseQuaternion",
+        "EncloseQuaternionDefined",
+        "Compute"
+      ],
+      "time": "O(log(N+1) + C)",
+      "auxiliarySpace": "O(1)",
+      "inputs": "N control count; C component count <= 4; degree <= 2."
+    },
+    {
+      "file": "SceneGranny2CurveBounds.cs",
+      "callables": [
+        "Validate",
+        "ValidateDomain",
+        "After"
+      ],
+      "time": "O(log(N+1))",
+      "auxiliarySpace": "O(1)"
+    },
+    {
+      "file": "SceneGranny2CurveBounds.cs",
+      "callables": [
+        "Copy",
+        "Blend"
+      ],
+      "time": "O(C)",
+      "auxiliarySpace": "O(1)"
+    },
+    {
+      "file": "SceneGranny2CurveBounds.cs",
+      "callables": [
+        "Boundaries"
+      ],
+      "time": "O(B * (log(N+1) + log(B+1)))",
+      "auxiliarySpace": "O(B)",
+      "inputs": "B returned boundaries, limited by MaximumKeys; distinct-knot jumps avoid scanning duplicate runs."
+    },
+    {
+      "file": "SceneGranny2CurveBounds.cs",
+      "callables": [
+        "Include"
+      ],
+      "time": "O(log(B+1))",
+      "auxiliarySpace": "O(1) incremental per accepted insertion"
+    },
+    {
+      "file": "SceneGranny2SrtBounds.cs",
+      "callables": [
+        "Enclose",
+        "EncloseDefined",
+        "Compute",
+        "EncloseChannel"
+      ],
+      "time": "O(log(P+1)+log(Q+1)+log(S+1)) for full frame; delegated channel uses its control count",
+      "auxiliarySpace": "O(1)",
+      "inputs": "P translation, Q rotation, S shared scale control counts; sixteen lanes and at most three scale rows."
+    },
+    {
+      "file": "SceneGranny2SrtBounds.cs",
+      "callables": [
+        "Norm",
+        "Accumulate",
+        "NormalizationFactor"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)"
+    }
+  ],
+  "tests": [
+    {
+      "file": "SceneGranny2DefinedBoundsTests.cs",
+      "methods": [
+        "UnsafePc24InteriorIsRejectedWithoutChangingLegacyBounds",
+        "Pc53CounterexampleDomainRemainsValid",
+        "OrdinaryNumericAndQuaternionWindowsRemainAdmitted",
+        "RawSubnormalAndSignedZeroStoresRemainExact",
+        "SrtNormalizationThresholdsAndSignBranchesRemainAdmitted",
+        "InfiniteBranchNormStoreStillAdmitsFiniteFinalization",
+        "ZeroNormRequiresSeparateSrtAdmission",
+        "InvalidInputsAndCancellationPreserveDestination",
+        "OverflowAndSrtFailuresRemainExplicit",
+        "Counterexample",
+        "CheckFrames",
+        "AssertFrameContained",
+        "AssertQuaternionContained",
+        "AssertDomainRejected",
+        "Enclose",
+        "StoredScalarNorm",
+        "Source",
+        "Sentinels",
+        "AssertExact"
+      ],
+      "assertionLambdaLines": [
+        37,
+        40,
+        46,
+        180,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        203,
+        205,
+        217,
+        222,
+        223,
+        224,
+        226
+      ],
+      "time": "Fixed fixture sizes; at most 3 degrees * 3 windows * 33 samples * 16 lanes. Source helpers delegate O(log(N+1)) selection; Source construction validates/copies O(N) controls.",
+      "auxiliarySpace": "O(N) for immutable fixture curves; fixed-size caller arrays and assertion scratch. No unbounded sampling sweep."
+    },
+    {
+      "file": "SceneGranny2DomainArithmeticTests.cs",
+      "methods": [
+        "InteriorSubnormalResultsCannotHideBehindSuccessfulExtrema",
+        "SeparatedRangesAdmitNormalResultsWithoutInventingEndpointGrids",
+        "DivisionCannotHideSubnormalInteriorBetweenZeroAndNormalExtrema",
+        "ExactZeroUnderflowAndSubnormalSquareRootRemainValid",
+        "ConstantsAndBranchOperationsDoNotAcquireRoundedPrecisionPrematurely",
+        "StoredGridsAndSignedZerosPreserveOriginalFormats"
+      ],
+      "assertionLambdaLines": [
+        22,
+        27,
+        30,
+        54,
+        72,
+        88,
+        103,
+        104
+      ],
+      "time": "Fixed fixture sizes; at most 3 degrees * 3 windows * 33 samples * 16 lanes. Source helpers delegate O(log(N+1)) selection; Source construction validates/copies O(N) controls.",
+      "auxiliarySpace": "O(N) for immutable fixture curves; fixed-size caller arrays and assertion scratch. No unbounded sampling sweep."
+    }
+  ],
+  "generated": "Two DomainInterval auto-property getters are O(1). Test default constructors, compiler closure constructors, and static initialization of four bounded fixture arrays are generated and accounted separately. Imported/framework implementation internals are outside this scope.",
+  "assumptions": "Immutable array-backed controls have O(1) indexing; machine-sized numeric operations are fixed cost. N/B/control counts remain variables despite admission limits.",
+  "externalCosts": "Framework allocation, exception construction, cancellation, math intrinsics, test discovery and assertions are external costs; no I/O or native/GPU work occurs in these production methods.",
+  "limits": "This is a six-file review, not completion of the repository-wide complexity or quality gates."
+}

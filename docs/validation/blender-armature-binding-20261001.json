@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-02T03:17:21.098495+00:00",
+  "canonicalRepository": "C:\\dev\\Multitool\\Multitool.Shared",
+  "sourceCommit": "aa1078856d80d58dfcc0fbc2f4403a7aaa8e9cfd",
+  "implementation": [
+    "d3cda286: full runtime armature graph, native inverse bounds and optional stored rest/helper checks",
+    "aa107885: exact scale association, typed endpoint iteration and valid explicit-clock absent-track fixture"
+  ],
+  "verification": {
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "locked": true,
+    "isolated": true,
+    "buildProjectReferences": false,
+    "minFreeGiB": 4,
+    "core": {
+      "sourceCommit": "d3cda2860eff749286d2e377fd12b59a77786880",
+      "runtimeWarnings": 197,
+      "errors": 0,
+      "build": {
+        "project": "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj",
+        "startedUtc": "2026-10-02T03:10:19.4250249Z",
+        "status": "completed",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-02T03:11:17.9794942Z"
+      },
+      "testsRerun": false,
+      "reason": "Only getter visibility changed; the new dependent integration cases exercise the getter."
+    },
+    "blender": {
+      "sourceCommit": "aa1078856d80d58dfcc0fbc2f4403a7aaa8e9cfd",
+      "runtimeWarnings": 103,
+      "testWarnings": 112,
+      "errors": 0,
+      "newFindings": 0,
+      "passed": 133,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 2.072,
+      "stages": [
+        {
+          "project": "src/Slfx77.Multitool.Media.Blender/Slfx77.Multitool.Media.Blender.csproj",
+          "startedUtc": "2026-10-02T03:13:42.7593918Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T03:14:13.5432975Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Media.Blender.Tests/Slfx77.Multitool.Media.Blender.Tests.csproj",
+          "startedUtc": "2026-10-02T03:14:13.5446927Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T03:14:55.8914479Z"
+        },
+        {
+          "tests": "Media.Blender",
+          "startedUtc": "2026-10-02T03:14:56.6239660Z",
+          "status": "completed",
+          "started": true,
+          "admittedFreeGiB": 7.136634826660156,
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T03:15:02.4490830Z"
+        },
+        {
+          "tests": "Python importer",
+          "startedUtc": "2026-10-02T03:15:02.4503087Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T03:15:30.6346722Z"
+        }
+      ]
+    },
+    "python": {
+      "run": 162,
+      "passed": 161,
+      "failed": 0,
+      "skipped": 1,
+      "durationSeconds": 27.001,
+      "skip": "Existing integer-pair native Blender RNA storage test requires bpy.",
+      "warning": "Existing malformed animation-matrix overflow test emits a NumPy RuntimeWarning.",
+      "actualBlenderExecuted": false
+    },
+    "initialAttempt": {
+      "sourceCommit": "d3cda2860eff749286d2e377fd12b59a77786880",
+      "runtimeWarnings": 105,
+      "testWarnings": 112,
+      "passed": 128,
+      "failed": 5,
+      "skipped": 0,
+      "durationSeconds": 3.091,
+      "failure": "All five new scene-binding cases failed fixture validation before binding execution: empty clip omitted an explicit clock.",
+      "correction": "Added an identity Clamp clock to the absent-track clip; runtime assertions and acceptance limits unchanged.",
+      "analyzerCorrections": [
+        "Compare exact positive scale bit identity instead of floating Equals.",
+        "Use the privately owned array type for endpoint extraction."
+      ]
+    },
+    "payloads": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "0310DC14003A5F8EEAB1F0BE6623EDEFAA1D271C0AF4B7B973EFF0C2C596D4FF",
+        "version": "0.1.0-preview.20260910.1+d3cda2860eff749286d2e377fd12b59a77786880"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+        "sha256": "C27A5B18CEEB2569E18E28AF3228759CA99D3401BFCF90F4326BEE5D4538BB1D",
+        "version": "0.1.0-preview.20260910.1+aa1078856d80d58dfcc0fbc2f4403a7aaa8e9cfd"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.Tests.dll",
+        "sha256": "569D0A39881EF8FF73C07A29600D5E28DABBE5E435D03B64E0053707F205FA64",
+        "version": "0.1.0-preview.20260910.1+aa1078856d80d58dfcc0fbc2f4403a7aaa8e9cfd"
+      }
+    ],
+    "sourceHashes": [
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyNodeError.cs",
+        "sha256": "E086973D0C2C4D0B1039E0A1B0F6B084894B49F2FB11BA936CAC0E795E5625FE"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/BlendArmatureDestinationArithmetic.cs",
+        "sha256": "586377DC145555CED19D42A1006C1C52C34A1B54DAF2593E305D49CFBFA8C6B0"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/BlendArmatureDestinationPalette.cs",
+        "sha256": "AB73E77C3C8F3F3D40D230F52EB2A0FF3F399F9260A9F66F60A887C0BB042C8E"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/BlendArmatureSceneBinding.cs",
+        "sha256": "E37E67ADB8A0D98603716C155E63608F5A828233BBFC85A6ABB3D700CA9CFD7F"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/BlendArmatureStaticBounds.cs",
+        "sha256": "92EB0D76F19D6DE249DE0205F1D541DAA6E31A7E4F7F3AF43098FE36A3374437"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/BlendMatrixEnvelope.cs",
+        "sha256": "7DDFBD9390EAFB7DD789959C63998B8613856BF315B26C56C8CE9754415648D0"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/BlendMatrixInverseBounds.cs",
+        "sha256": "4729B08E0438F710778716AB1A47CD626D6E55003F2EE58A403AE6E073160CE6"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeHierarchyPhase.cs",
+        "sha256": "E4F239AE0E4D6829E1BD0AC30157FA25D43DE94F620B2AF985F29FACF6D48A80"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeHierarchyPreparation.cs",
+        "sha256": "C6C6B25D9972EC48090F948D35124B67D5548B8DF444175C13801288E3E7AF7D"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeHierarchyWindow.cs",
+        "sha256": "14EB09B830A06629A776B680F931E5EDE28867039D9DFB08ED225D757255F8A0"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/BlendNativeSkinPositionBounds.cs",
+        "sha256": "8CC171AD9ED1821124592DABE9DC9295D993EEF1446E4856082312304B09C5E0"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageSkinManifest.cs",
+        "sha256": "DF9FC5ECE7689D64EC7900669713845A8F38F60024B9E869D1582EB213351571"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/Python/import_model.py",
+        "sha256": "AB548F593BF2FBE109C6B78ABD1E35958FCB4A79E6EB8E057ED48B71F4ADB29F"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendArmatureDestinationArithmeticTests.cs",
+        "sha256": "C65E0DA78E93ED92DB04E6BB25696DC814DB531B8DC8F3688DD6F84DA17A1A31"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendArmatureSceneBindingTests.cs",
+        "sha256": "07B7D11ADFC2ABF7650FF7BCE6ED2D124301B2BA1A5B630D40BAC040372025F4"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendArmatureStaticBoundsTests.cs",
+        "sha256": "FF2E7AC849E339E80C55C1D598E1E2D6E88805B7F273319000FEF42EC1A0260C"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendMatrixInverseBoundsTests.cs",
+        "sha256": "E304FE819382354E227165475EA9CF1BE0998BBC4FABDCEC7A0F7DE9D1F3AFFA"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Blender.Tests/Python/test_armature_static_bounds.py",
+        "sha256": "FC6C70B1E4E850DDB54620C82211E371B962174AF5B9E2CCA7F7B440EC8C73D9"
+      }
+    ],
+    "sourceAndFinalPayloadHashesRechecked": true
+  },
+  "covered": [
+    "C and C++ product ordering",
+    "full sixteen inverse lanes and zero/perturbed/identity policies",
+    "static recipe ownership and exact stored component rejection",
+    "hierarchy through helper and pose-channel matrices to original-byte position bounds",
+    "root-parented skinned mesh versus unrelated scene mesh placement",
+    "true rest, moving and absent-track complete clip coverage",
+    "retained memory reservation, persistent work charging, cancellation and no partial publication"
+  ],
+  "open": [
+    "Construct the static reference envelopes and enforce an importer protocol gate before production raw admission.",
+    "Normals, morph positions, point welding, remaining source layouts and rigid bindings.",
+    "Native key refinement, final writer integration and saved Blender readback.",
+    "Windows x86 inverse profile does not establish other architecture or compiler profiles.",
+    "AWE adoption, GUI/rendering checks and release readiness remain distinct and unverified by this slice."
+  ],
+  "storage": {
+    "executionDirectory": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\BlenderNativeCandidates02",
+    "recordsRetainedBytes": 42605,
+    "rawLogBytesRemoved": 410508,
+    "compressedLogBytes": 21023,
+    "rawLogsRemaining": 0,
+    "newTestSettingsDirectories": [],
+    "newBackups": 0,
+    "newCheckouts": 0,
+    "payloadCopies": 0,
+    "existingBuildTreesReused": true,
+    "logs": [
+      {
+        "rawPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\BlenderNativeCandidates02\\armature-binding-build.log",
+        "retainedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\BlenderNativeCandidates02\\armature-binding-build.log.gz",
+        "rawBytes": 270123,
+        "compressedBytes": 14509,
+        "sha256": "F6501060F01D2E4122AADC5578059D07A6717D53A78C119E3450C5E7D1BB931C",
+        "decodedSha256": "F6501060F01D2E4122AADC5578059D07A6717D53A78C119E3450C5E7D1BB931C",
+        "rawRemoved": true
+      },
+      {
+        "rawPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\BlenderNativeCandidates02\\armature-binding-final-build.log",
+        "retainedPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\BlenderNativeCandidates02\\armature-binding-final-build.log.gz",
+        "rawBytes": 140385,
+        "compressedBytes": 6514,
+        "sha256": "B46E03514A8B94975CC19D72C63704CC03AE4A6B155DB3CF796B0202468E0A89",
+        "decodedSha256": "B46E03514A8B94975CC19D72C63704CC03AE4A6B155DB3CF796B0202468E0A89",
+        "rawRemoved": true
+      }
+    ]
+  },
+  "consumer": {
+    "application": "AWE",
+    "runtimeCommit": "b3613aa",
+    "documentationCommit": "c63e7e7",
+    "sharedPin": "056372df",
+    "changed": false
+  }
+}

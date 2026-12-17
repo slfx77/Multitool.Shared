@@ -1,0 +1,106 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "fb63a257cf281e1d01223f261cf24db434660521",
+  "scope": "Clear current-pass progress before the existing same-window geometry retry; preserve historical refusals, cumulative work, timing and numerical behavior.",
+  "status": "full-build-and-89-focused-cases-pass",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyProgress.cs",
+      "sha256": "5ba2b281a617a6490da7fba118503cad9666f50d959eea9a6bacdc4270c634f1"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+      "sha256": "ff94e44a9fac70d0ca73bcd9a35fe448d38ada4b77837edf0780db06a2737ef5"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfHierarchyProgressTests.cs",
+      "sha256": "516a7909c1a50f65be87ab6d70e34c175fcfc756bab26b15e4726810705336da"
+    }
+  ],
+  "build": {
+    "profile": "Full",
+    "configuration": "Release",
+    "framework": "net10.0",
+    "isolated": true,
+    "warnings": 254,
+    "errors": 0,
+    "seconds": 38.62,
+    "changedFileDiagnostics": 0,
+    "log": "TestOutput/near-zero-position-20261006/geometry-retry-build2.log",
+    "initialBuild": "geometry-retry-build1.log succeeded with 699 aggregate warnings; one new CA1861 test-array diagnostic was fixed before the final build."
+  },
+  "tests": {
+    "passed": 89,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 7.613,
+    "runnerSeconds": 12.6900258,
+    "filters": [
+      "*ModelGltfHierarchyProgressTests",
+      "*ModelGltfGranny2RestPositionTests",
+      "*ModelGltfGranny2PointPreparationTests",
+      "*ModelGltfWrittenLocalDestinationTests",
+      "*ModelGltfGranny2MotionPreparationTests",
+      "*ModelGltfGranny2WindowEvidenceTests",
+      "*ModelGlbGranny2NormalCorrectionTests",
+      "*ModelGltfGranny2AnimationPartitionTests",
+      "*ModelGltfGranny2RefinementDiscoveryTests"
+    ],
+    "result": "TestOutput/near-zero-position-20261006/geometry-retry-tests1/tests.xml",
+    "payload": [
+      {
+        "file": "SharpGLTF.Core.dll",
+        "sha256": "a4b31b0efaf9718718526374469d209a98de29a28200ad8d92c6e2ee3a6fbfeb"
+      },
+      {
+        "file": "Slfx77.Multitool.Core.dll",
+        "sha256": "83dd6647e0d0fb1f0b6629378ca4d51ab8bf6b1f0352405666f38e3e21193502"
+      },
+      {
+        "file": "Slfx77.Multitool.Media.dll",
+        "sha256": "bf946b307703a4a7975e605e239c4977bb5ef587ee9329b7ee9e843d3b5dee64"
+      },
+      {
+        "file": "Slfx77.Multitool.Media.Tests.dll",
+        "sha256": "540ef37a10e1b96595ecf22d6096d37f2e0bcef93385e4bfe174346733e2f866"
+      }
+    ]
+  },
+  "behavior": [
+    "BeginGeometryPass clears only current declined bounds, node/primitive/vertex and native point/normal context.",
+    "Begin still selects clip/window/pending state before calling the same reset.",
+    "The existing retry retains its original charge and stage transition. No source inputs, geometry, thresholds, budgets or serialized output change.",
+    "Snapshots remain owned values; historical refusals, accepted windows and counters survive a retry."
+  ],
+  "callableReview": [
+    {
+      "callables": [
+        "ModelGltfHierarchyProgress.Begin",
+        "ModelGltfHierarchyProgress.BeginGeometryPass"
+      ],
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptions": "Fixed scalar diagnostic reset; existing LocateNode clears nested current attribution only."
+    },
+    {
+      "callables": [
+        "ModelGltfGranny2StaticEvidence.MeasureWindowCore: reset call only"
+      ],
+      "time": "Adds O(1) before an already existing geometry retry",
+      "auxiliarySpace": "O(1)",
+      "externalCosts": "Existing source/domain and geometry comparisons unchanged."
+    },
+    {
+      "callables": [
+        "ModelGltfHierarchyProgressTests.GeometryRetryClearsCurrentEvidenceWithoutResettingHistoryOrCounters",
+        "ModelGltfHierarchyProgressTests.GeometryRetryDeclineReplacesCurrentPrefixAndNormalAttribution",
+        "ModelGltfHierarchyProgressTests.Snapshot"
+      ],
+      "time": "O(1) with fixed fixture and snapshot field counts",
+      "auxiliarySpace": "O(1)",
+      "assumptions": "Tests observable exception snapshots; all stage and history dictionaries have fixed key counts."
+    }
+  ],
+  "acceptance": "Diagnostic correctness only. AWE candidate and accepted pin unchanged; real animated export, saved-file fidelity, Blender and GUI gates remain open."
+}

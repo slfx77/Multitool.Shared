@@ -1,0 +1,229 @@
+{
+  "date": "2026-10-17",
+  "sourceCommit": "23cb25e0cede8ffcd66e779bd919dbc577fa254b",
+  "baseCommit": "5a21d4dcad15610af24a754824434b6030a1644d",
+  "sources": {
+    "src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs": "197e168d244554049b7566a2870dcbed80f2fc70a7348b2c9e69cb133900238c",
+    "src/Slfx77.Multitool.Core/Models/ScenePresentationWorkspace.cs": "4bed89e7ce73fddd8ae851f4c92e993f6c6fbff97f969715d94b863da6249c6e",
+    "tests/Slfx77.Multitool.Core.Tests/SceneSourceGeometryPoseTests.cs": "e2886fa383df6ee2bbdd02539a0dffcb062e71ad5fc502121f1816673d4ab6ec"
+  },
+  "normalizedCommittedBytesMatch": true,
+  "behavior": "An explicitly source-geometry-retaining pose now carries that same policy through CreateForPose and independent rest-bound reevaluation. Strict public constructors and ordinary numeric/effect/skin/material admission remain.",
+  "portableTests": {
+    "tests": 12,
+    "passed": 12,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792224345889,
+    "stop": 1792224346342
+  },
+  "newCases": 6,
+  "builds": {
+    "core-build": {
+      "warnings": 187,
+      "errors": 0,
+      "scoped": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Models\\ScenePoseEvaluator.cs",
+          "line": "284",
+          "column": "68",
+          "kind": "warning",
+          "code": "S3236",
+          "message": "Remove this argument from the method call; it hides the caller information. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Slfx77.Multitool.Core.csproj]",
+          "introducedLine": false
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Models\\ScenePoseEvaluator.cs",
+          "line": "284",
+          "column": "68",
+          "kind": "warning",
+          "code": "S3236",
+          "message": "Remove this argument from the method call; it hides the caller information. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Slfx77.Multitool.Core.csproj]",
+          "introducedLine": false
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Models\\ScenePresentationWorkspace.cs",
+          "line": "905",
+          "column": "82",
+          "kind": "warning",
+          "code": "S1244",
+          "message": "Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Slfx77.Multitool.Core.csproj]",
+          "introducedLine": false
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Models\\ScenePresentationWorkspace.cs",
+          "line": "905",
+          "column": "82",
+          "kind": "warning",
+          "code": "S1244",
+          "message": "Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Slfx77.Multitool.Core.csproj]",
+          "introducedLine": false
+        }
+      ]
+    },
+    "test-build": {
+      "warnings": 331,
+      "errors": 0,
+      "scoped": []
+    }
+  },
+  "sourceCorrespondence": {
+    "deployments": [
+      {
+        "producer": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "consumer": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "824ba8b15ea6d7e749f9f2ce9ca47e83802874b7e604324d7db316dc5459ec0f"
+      },
+      {
+        "producer": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+        "consumer": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.pdb",
+        "sha256": "8c82d774530aff5ba358654cc986f784fdfc5f85ed731133f307b24fa51b79dd"
+      }
+    ],
+    "bindings": {
+      "tests": {
+        "pdb": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.pdb",
+        "sources": {
+          "tests/Slfx77.Multitool.Core.Tests/SceneSourceGeometryPoseTests.cs": {
+            "sha256": "e2886fa383df6ee2bbdd02539a0dffcb062e71ad5fc502121f1816673d4ab6ec",
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/SceneSourceGeometryPoseTests.cs"
+          }
+        },
+        "pdbSha256": "1023ceb59057b0029aa76b27272094c75458e37774a6edbf3e1c25da50ea3554",
+        "pdbGuid": "4e94a8ba-e50e-4c7b-878e-3e8585683853",
+        "assembly": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+        "assemblySha256": "34582f477471df246c1f68d1d7689a2848a3f5f353ee55985f7131edf6afa516"
+      },
+      "core": {
+        "pdb": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+        "sources": {
+          "src/Slfx77.Multitool.Core/Models/ScenePresentationWorkspace.cs": {
+            "sha256": "4bed89e7ce73fddd8ae851f4c92e993f6c6fbff97f969715d94b863da6249c6e",
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Core/Models/ScenePresentationWorkspace.cs"
+          },
+          "src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs": {
+            "sha256": "197e168d244554049b7566a2870dcbed80f2fc70a7348b2c9e69cb133900238c",
+            "pdbDocument": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs"
+          }
+        },
+        "pdbSha256": "8c82d774530aff5ba358654cc986f784fdfc5f85ed731133f307b24fa51b79dd",
+        "pdbGuid": "ab24673d-762c-4528-941b-a9c08d64440f",
+        "assembly": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "assemblySha256": "824ba8b15ea6d7e749f9f2ce9ca47e83802874b7e604324d7db316dc5459ec0f"
+      }
+    }
+  },
+  "executions": [
+    {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-source-geometry-presentation-20261017\\bind-source.ps1"
+      ],
+      "startedUtc": "2026-10-17T08:08:09.060681+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T08:08:09.954345+00:00",
+      "logSha256": "6ee38c0bdaa9e0d067ca5b2b6c062e5a77281a27ba0f8e8bbccf9c6f98f25d81"
+    },
+    {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-source-geometry-presentation-20261017\\build-core.ps1"
+      ],
+      "startedUtc": "2026-10-17T08:03:26.233118+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T08:03:54.584757+00:00",
+      "logSha256": "6cb4fbb5906e2b1879877dba3216d70433380be7ca78bf9a0625ccf81af359ce"
+    },
+    {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-source-geometry-presentation-20261017\\build-tests.ps1"
+      ],
+      "startedUtc": "2026-10-17T08:03:54.744782+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T08:04:56.873061+00:00",
+      "logSha256": "4263008a62fbfb462e8841fd8656c172ede3845c8a0132e382cc2cb61fd6a321"
+    },
+    {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-source-geometry-presentation-20261017\\run-tests.ps1"
+      ],
+      "startedUtc": "2026-10-17T08:05:22.826153+00:00",
+      "exitCode": 1,
+      "finishedUtc": "2026-10-17T08:05:23.521495+00:00",
+      "logSha256": "5b291090cd1f2554f5045383aef63f18a0cf297801ba9711e455e184ef58b161"
+    },
+    {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-source-geometry-presentation-20261017\\run-tests.ps1"
+      ],
+      "startedUtc": "2026-10-17T08:05:41.970607+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T08:05:46.614519+00:00",
+      "logSha256": "81435cbf1777233549adc454e7000adfdd78137804d8dc0845207eaf3f9b2b87"
+    }
+  ],
+  "logRetention": [
+    {
+      "path": "TestOutput\\shared-source-geometry-presentation-20261017\\bind-source.log.gz",
+      "rawSha256": "6ee38c0bdaa9e0d067ca5b2b6c062e5a77281a27ba0f8e8bbccf9c6f98f25d81",
+      "rawBytes": 73,
+      "gzipBytes": 87,
+      "readback": true
+    },
+    {
+      "path": "TestOutput\\shared-source-geometry-presentation-20261017\\core-build.log.gz",
+      "rawSha256": "6cb4fbb5906e2b1879877dba3216d70433380be7ca78bf9a0625ccf81af359ce",
+      "rawBytes": 109668,
+      "gzipBytes": 7354,
+      "readback": true
+    },
+    {
+      "path": "TestOutput\\shared-source-geometry-presentation-20261017\\test-build.log.gz",
+      "rawSha256": "4263008a62fbfb462e8841fd8656c172ede3845c8a0132e382cc2cb61fd6a321",
+      "rawBytes": 196358,
+      "gzipBytes": 12435,
+      "readback": true
+    },
+    {
+      "path": "TestOutput\\shared-source-geometry-presentation-20261017\\tests-r2.log.gz",
+      "rawSha256": "81435cbf1777233549adc454e7000adfdd78137804d8dc0845207eaf3f9b2b87",
+      "rawBytes": 499,
+      "gzipBytes": 319,
+      "readback": true
+    },
+    {
+      "path": "TestOutput\\shared-source-geometry-presentation-20261017\\tests.log.gz",
+      "rawSha256": "5b291090cd1f2554f5045383aef63f18a0cf297801ba9711e455e184ef58b161",
+      "rawBytes": 308,
+      "gzipBytes": 222,
+      "readback": true
+    }
+  ],
+  "originalFailure": {
+    "path": "TestOutput/nmt-native-scene-route-forwarding-20261017/results/receipt.json",
+    "sha256": "70a39ac4d521bb40b394a266035d0ae7324c353b20424c68867c15f717eb9dc7",
+    "scope": "Actual NMT framing failed before GPU work when the presentation constructor revalidated explicit source attributes through the legacy path."
+  },
+  "runnerRepair": "First test-launch script had a leftover closing brace and executed no tests. The script-only repair then ran12cases successfully; no compiler/source replay.",
+  "limits": [
+    "No new geometry lowering, material/render capability or skin-mode admission.",
+    "Native preview/capture consumer replay and deliberate NMT adoption of this repaired tip remain pending.",
+    "Unchanged GUI/platform/corpus/fidelity/quality/licensing/release gates and fullM1-M6/TB1-TB6 remain open."
+  ]
+}

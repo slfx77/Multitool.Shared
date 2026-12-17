@@ -1,0 +1,507 @@
+{
+  "recordedUtc": "2026-10-18T00:40:30.640496+00:00",
+  "component": "NMT static source-unlit PSX v6 textures and cutouts",
+  "requirements": [
+    "M3",
+    "M4",
+    "M6",
+    "TB1-TB6 preservation"
+  ],
+  "implementation": {
+    "applicationCommit": "86b82eacf5c12d9f14c5dc47226974ffcc1d4bd7",
+    "parent": "87dc67ab2ff2e487a18eb555fb70db4fed08e3b4",
+    "exactUnchangedSharedPin": "9dc5490df1f82923ed7563bda6a2322c495c5a4c",
+    "sourceFiles": {
+      "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+      "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+      "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs": "87ea3115a768f42529094b98601bb3226b429731c46c68cfcbc8fba8725bb29e",
+      "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs": "9a53075080e51df88e20948b66db7c66ebc6fb3a64ac6ac9b2f567acd64e4ad7",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8"
+    },
+    "applicationShader": true,
+    "sharedRawTextureSamplerOwner": true,
+    "sourceProfile": "Rigid explicitly source-unlit PC/Dreamcast v6; prepared level-zero opaque PNG or explicit textured Mask. Existing effects/skins/animation/PS1 retain compatibility."
+  },
+  "integration": {
+    "consumer": "Actual MeshConverterTabFileConverter.PreparePreview and native capture; gallery same factory with new persistent recipe",
+    "fixtureBytes": 460,
+    "fixtureSha256": "4bc0b477a107e22f3d089ef00ddff50b5a66613fe32875095a675742c824cabf",
+    "noGlbIntermediate": true,
+    "sourceBindings": {
+      "bindings": {
+        "windows": {
+          "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.pdb",
+          "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+          "pdbGuid": "3df22376-43ae-458b-9130-fad5ba337a6f",
+          "pdbSha256": "f3aea14b39834690fca9d125a152a45a24f93cea8e6cf48b0afb2fa53cf82ab6",
+          "assemblySha256": "173746bfc3efbe9f0f929c3c8506ccb8194bef98f69bb7d945bccacd9ad218bd",
+          "sources": {
+            "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs": {
+              "sha256": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+              "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs"
+            },
+            "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs": {
+              "sha256": "87ea3115a768f42529094b98601bb3226b429731c46c68cfcbc8fba8725bb29e",
+              "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs"
+            },
+            "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs": {
+              "sha256": "9a53075080e51df88e20948b66db7c66ebc6fb3a64ac6ac9b2f567acd64e4ad7",
+              "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs"
+            },
+            "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs": {
+              "sha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+              "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs"
+            }
+          }
+        },
+        "testDeployed": {
+          "pdb": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.pdb",
+          "assembly": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.dll",
+          "pdbGuid": "cfd5926b-dd26-495a-b773-048c655c3af9",
+          "pdbSha256": "efb8b5e4a2908bdaf6f8339f559a704d7cb3950edf217cd709e8c58aefa65d07",
+          "assemblySha256": "8a4aedea3e327147425ce2026f5d0e26c06367a62b03d29e06e05f05a0bb32c1",
+          "sources": {
+            "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs": {
+              "sha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+              "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs"
+            }
+          }
+        },
+        "portable": {
+          "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.pdb",
+          "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+          "pdbGuid": "cfd5926b-dd26-495a-b773-048c655c3af9",
+          "pdbSha256": "efb8b5e4a2908bdaf6f8339f559a704d7cb3950edf217cd709e8c58aefa65d07",
+          "assemblySha256": "8a4aedea3e327147425ce2026f5d0e26c06367a62b03d29e06e05f05a0bb32c1",
+          "sources": {
+            "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs": {
+              "sha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+              "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs"
+            }
+          }
+        },
+        "tests": {
+          "pdb": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.pdb",
+          "assembly": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+          "pdbGuid": "79a4ca5b-2c18-47fb-9300-09bc572c02cf",
+          "pdbSha256": "2e4e83e1cb7172bbceab6c54f9da14d6c69fc03b005cc553aa5f528d7a8883a1",
+          "assemblySha256": "41da8d9a200b98e8698cc7d8681dfecde149f872198e9f8738a3aac1da02d633",
+          "sources": {
+            "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs": {
+              "sha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+              "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs"
+            }
+          }
+        }
+      },
+      "shared": "9dc5490df1f82923ed7563bda6a2322c495c5a4c",
+      "head": "87dc67ab2ff2e487a18eb555fb70db4fed08e3b4",
+      "testDeploymentMatched": true,
+      "sourceBindingCount": 7
+    },
+    "committedSourceProof": {
+      "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/PsxV6StaticSceneAdapter.cs": {
+        "compiledWorkingSha256": "7b9c5595cf25cbde9f4f0297dce32f5a7d83dcdf0d39948afe8432ced15eafa1",
+        "committedBlobSha256": "ed9105647d9cb15d46a3ddcdd3e0fe2d40e0d022bd0d9e3b73174863e6f6f0f9",
+        "mode": "CRLF-to-LF-only"
+      },
+      "src/NeversoftMultitool/App/Rendering/PsxV6StaticSceneRoute.cs": {
+        "compiledWorkingSha256": "11112cc37c006386f1a7719c6b71f38919345889384d884ca9946e42a57b768e",
+        "committedBlobSha256": "9504219c80e6aa62494ae2f4d8ebc2cfc72b73b890788e6717f332433fa780e2",
+        "mode": "CRLF-to-LF-only"
+      },
+      "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs": {
+        "compiledWorkingSha256": "87ea3115a768f42529094b98601bb3226b429731c46c68cfcbc8fba8725bb29e",
+        "committedBlobSha256": "ba48d879de2b2da98854f78f4beb840125e86716df8b8ff4394e8f5bb7fb2d72",
+        "mode": "CRLF-to-LF-only"
+      },
+      "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs": {
+        "compiledWorkingSha256": "9a53075080e51df88e20948b66db7c66ebc6fb3a64ac6ac9b2f567acd64e4ad7",
+        "committedBlobSha256": "fc0aa3b8cc9b184d6db693e3b42ca4f4c27b9d77ed7884bc3823c6274077f0d0",
+        "mode": "CRLF-to-LF-only"
+      },
+      "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/PsxV6TexturedStaticSceneAdapterTests.cs": {
+        "compiledWorkingSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+        "committedBlobSha256": "2f67eb0b6da8a16d612fffd43dd567b8e3235463beef02ffb8f9f0175db56ca8",
+        "mode": "exact"
+      }
+    },
+    "postCommitWorkingBytesUnchanged": true
+  },
+  "acceptance": {
+    "finalTests": {
+      "tests": 117,
+      "passed": 117,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792283928106,
+      "stop": 1792283928772
+    },
+    "distinctCases": 117,
+    "newCases": 35,
+    "allOriginal82CasesRetained": true,
+    "same117IdentitiesBeforeAndAfterHelperCleanup": true,
+    "builds": {
+      "finalPortableTests": {
+        "command": [
+          "C:/Program Files/PowerShell/7/pwsh.exe",
+          "-NoProfile",
+          "-File",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-psx-v6-textured-static-20261017\\build-portable-tests-r4.ps1"
+        ],
+        "startedUtc": "2026-10-18T00:36:36.270405+00:00",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-18T00:38:32.647614+00:00",
+        "logSha256": "d18e1366028b142a487e773571a676defa9f47e74c3d29a37a26cdc0ad8f5b34"
+      },
+      "windows": {
+        "command": [
+          "C:/Program Files/PowerShell/7/pwsh.exe",
+          "-NoProfile",
+          "-File",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-psx-v6-textured-static-20261017\\build-windows-r3.ps1"
+        ],
+        "startedUtc": "2026-10-18T00:31:08.629315+00:00",
+        "exitCode": 0,
+        "finishedUtc": "2026-10-18T00:35:24.454168+00:00",
+        "logSha256": "605a2b19c1f0f34e8dba3f739764f3d512f8080de846f4f253b40a67f5a180d9"
+      }
+    },
+    "warnings": {
+      "portableTests": 625,
+      "windows": 293,
+      "changedFileFindings": [],
+      "existingDebtClosed": false
+    },
+    "native": {
+      "packageManifest": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-scene-material-bindings-20261017\\package-paths.json",
+        "sha256": "05aa1faa6528338195d714e41deeb03a32d334eeb856b0567aa164757cef02f6"
+      },
+      "startedUtc": "2026-10-18T00:36:25.905909+00:00",
+      "scope": "Actual NMT synthetic textured PSX binary parser, embedded texture resolver, preview producer, app shader, native PNG capture and integer inspection. Display-component modulation, cutout color/depth/picking, repeat/bilinear sampling and owner retirement; no GUI, original-game raster parity or dynamic lighting.",
+      "guiStarted": false,
+      "groups": {
+        "fixture": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-psx-v6-textured-static-20261017\\synthetic-v6-textured.PSX",
+        "fixtureBytes": 460,
+        "fixtureSha256": "4bc0b477a107e22f3d089ef00ddff50b5a66613fe32875095a675742c824cabf",
+        "manifestPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-psx-v6-textured-static-20261017\\synthetic-v6-textured.manifest.json",
+        "manifestSha256": "c45c6d545165afaa76765664020af4119ab0750f5b27277b17053bcb0e17e531",
+        "triangles": 4,
+        "directProducer": true,
+        "encodedGlb": false,
+        "imageChecks": [
+          {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-psx-v6-textured-static-20261017\\results\\synthetic-native-1.png",
+            "pngBytes": 3248,
+            "pngSha256": "cb35ce25739a6a362e446ab2c866c706749d04469aea716770768d9e69f1ed9f",
+            "counts": [
+              2592,
+              2331,
+              2592
+            ],
+            "holes": 1316,
+            "covered": 1015,
+            "bilinear": 418,
+            "repeated": [
+              768,
+              1563
+            ],
+            "maxError": 0.44313725490196276,
+            "expectedOpaqueDisplay": 65.75686274509803,
+            "rgbaSha256": "0aee50077f84d68db25f8523dacebd7ba917f1e8bf4616ae2c70bd09962af87d"
+          },
+          {
+            "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-psx-v6-textured-static-20261017\\results\\synthetic-native-2.png",
+            "pngBytes": 3248,
+            "pngSha256": "cb35ce25739a6a362e446ab2c866c706749d04469aea716770768d9e69f1ed9f",
+            "counts": [
+              2592,
+              2331,
+              2592
+            ],
+            "holes": 1316,
+            "covered": 1015,
+            "bilinear": 418,
+            "repeated": [
+              768,
+              1563
+            ],
+            "maxError": 0.44313725490196276,
+            "expectedOpaqueDisplay": 65.75686274509803,
+            "rgbaSha256": "0aee50077f84d68db25f8523dacebd7ba917f1e8bf4616ae2c70bd09962af87d"
+          }
+        ],
+        "inspection": {
+          "rows": [
+            {
+              "Label": "opaque",
+              "pixelX": 89,
+              "pixelY": 140,
+              "sourceNode": 0,
+              "sourceInstancePlusOne": 1,
+              "sourceTrianglePlusOne": 1,
+              "expectedPlaneZ": 0,
+              "expectedColor": 65.75686274509803,
+              "actualColor": 66,
+              "depth": 0.3993994,
+              "rasterDepth": 0.3993994
+            },
+            {
+              "Label": "behind-hole",
+              "pixelX": 192,
+              "pixelY": 140,
+              "sourceNode": 0,
+              "sourceInstancePlusOne": 3,
+              "sourceTrianglePlusOne": 1,
+              "expectedPlaneZ": 0,
+              "expectedColor": 192,
+              "actualColor": 192,
+              "depth": 0.3993994,
+              "rasterDepth": 0.3993994
+            },
+            {
+              "Label": "cutout-left",
+              "pixelX": 166,
+              "pixelY": 140,
+              "sourceNode": 0,
+              "sourceInstancePlusOne": 2,
+              "sourceTrianglePlusOne": 1,
+              "expectedPlaneZ": 4,
+              "expectedColor": 65.75686274509803,
+              "actualColor": 66,
+              "depth": 0.35935935,
+              "rasterDepth": 0.35935935
+            },
+            {
+              "Label": "cutout-repeat",
+              "pixelX": 217,
+              "pixelY": 140,
+              "sourceNode": 0,
+              "sourceInstancePlusOne": 2,
+              "sourceTrianglePlusOne": 1,
+              "expectedPlaneZ": 4,
+              "expectedColor": 65.24313725490197,
+              "actualColor": 65,
+              "depth": 0.35935935,
+              "rasterDepth": 0.35935935
+            },
+            {
+              "Label": "bilinear-left",
+              "pixelX": 162,
+              "pixelY": 140,
+              "sourceNode": 0,
+              "sourceInstancePlusOne": 2,
+              "sourceTrianglePlusOne": 1,
+              "expectedPlaneZ": 4,
+              "expectedColor": 45.72156862745098,
+              "actualColor": 46,
+              "depth": 0.35935935,
+              "rasterDepth": 0.35935935
+            },
+            {
+              "Label": "bilinear-repeat",
+              "pixelX": 213,
+              "pixelY": 140,
+              "sourceNode": 0,
+              "sourceInstancePlusOne": 2,
+              "sourceTrianglePlusOne": 1,
+              "expectedPlaneZ": 4,
+              "expectedColor": 44.694117647058825,
+              "actualColor": 45,
+              "depth": 0.35935935,
+              "rasterDepth": 0.35935935
+            },
+            {
+              "Label": "untextured-control",
+              "pixelX": 294,
+              "pixelY": 140,
+              "sourceNode": 0,
+              "sourceInstancePlusOne": 3,
+              "sourceTrianglePlusOne": 2,
+              "expectedPlaneZ": 0,
+              "expectedColor": 96,
+              "actualColor": 96,
+              "depth": 0.3993994,
+              "rasterDepth": 0.3993994
+            }
+          ],
+          "noPresentations": 0
+        },
+        "routeOwners": 3,
+        "allDisposed": true,
+        "sourceDisposalAttempts": 1,
+        "limitations": "Synthetic current-reader contract only. Embedded palette gray is 131, not exact 128; expected display product is about 65.75. Original PC/DC raster rounding, game parity, dynamic lighting and GUI are not qualified."
+      },
+      "loadedProjectAssemblies": [
+        {
+          "name": "NeversoftMultitool",
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+          "sha256": "173746bfc3efbe9f0f929c3c8506ccb8194bef98f69bb7d945bccacd9ad218bd"
+        },
+        {
+          "name": "Slfx77.Multitool.Core",
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+          "sha256": "979f883310096ca977728a07b422be4a7aad014593b9143513bb1d4700199ed0"
+        },
+        {
+          "name": "Slfx77.Multitool.WinUI.Direct3D12",
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+          "sha256": "0ad0b7c092bb69b72af289051afa33f6e0760c8a59ab1331930d0e549c49749d"
+        },
+        {
+          "name": "Slfx77.Multitool.Media",
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+          "sha256": "07de32e49e3a3cb650ca86acf1d8d411309b58cc12a0ea14c10ee85e6f698bf1"
+        },
+        {
+          "name": "Slfx77.Multitool.WinUI",
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+          "sha256": "7f5d99c11588f1d0cb0b11bc86df287f5a966e04406f078459e248516756c80b"
+        },
+        {
+          "name": "Slfx77.Multitool.WinUI.Direct3D12.Shaders",
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+          "sha256": "4704ed494685760420f862e9ae995a2abae68b7992b71fa7e28163441e816e3d"
+        }
+      ],
+      "passed": true,
+      "elapsedSeconds": 4.5541922,
+      "finishedUtc": "2026-10-18T00:36:30.4583439+00:00"
+    },
+    "representativeImage": "docs/validation/images/nmt-psx-v6-textured-static-20261017.png",
+    "representativePngSha256": "cb35ce25739a6a362e446ab2c866c706749d04469aea716770768d9e69f1ed9f",
+    "callableReview": {
+      "path": "docs/complexity/nmt-psx-v6-textured-static-20261017.json",
+      "sha256": "99b401a5440714b97d600af77a9f48510962c47c81fa838e8a52cd1593ba6f53",
+      "managed": 48,
+      "hlslSeparate": 6
+    },
+    "limitations": [
+      "Synthetic current-reader contract, not independent engine/raster evidence or real-game PC/Dreamcast appearance",
+      "No GUI interaction, keyboard or desktop test",
+      "Dynamic/unknown lighting, skins, animation, blend/effects, unresolved or unsupported surfaces retain compatibility",
+      "No complete migration, clean-recursive publish, platform or release acceptance"
+    ]
+  },
+  "preservation": {
+    "originalNmtStatusRecords": 312,
+    "indexUnchanged": true,
+    "protectedNmtHashes": {
+      "README.md": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+      "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+      "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+      "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+      "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.DevTools/packages.lock.json": "e5cffbdcaa58337ec36014a42fdf5807f351cfeb5717576a859dc66773943265",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/packages.lock.json": "5adee23d7513f0190bac191edbc3af2839592215ae22df9026c428559f98a401",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/packages.lock.json": "0d54c8bab2e303ce31e287352d001600111190bb59339c42288ce01000629c36",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media/packages.lock.json": "0819e94cae857d29bf428e4001ff58eace2739ae6fcd958aef3f82fcdd61152c",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/packages.lock.json": "59992d831053fa149fb9588585801762327ed88def2c97c9fe6195efbbda101e",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/packages.lock.json": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348",
+      "shared/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/packages.lock.json": "15dd1c956bb7da0107946f729f02b903495fbeffc265cb53d5557c98f6dbd9f1",
+      "shared/Multitool.Shared/tests/Slfx77.Multitool.DevTools.Tests/packages.lock.json": "06516fd745f8cf8d6ea5e82b2f98cde52c0080ccc08a9d816aad01a7b3eb9656",
+      "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Blender.Tests/packages.lock.json": "0fd84bc0745fb05b63cb868a2118baf6a5ed9ceec3f3988cac06d27a001ad7c6",
+      "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/packages.lock.json": "93cf1588879a7f98963473ce2cfca221cac37f84191f7a42ea5e7295e11241da",
+      "shared/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/packages.lock.json": "5960fb24651da936897583082b82ce984476cc5d1a61c312c6a91f06a1b184a5",
+      "shared/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Tests/packages.lock.json": "1956c0e0d0d651d0981cf71ed768fbb787bad1961bd8c21f49685270886bbbf3",
+      "shared/Multitool.Shared/third_party/SharpGLTF/packages.lock.json": "a29c6aa8cfb81874ff8bb78dc369d7416f28c9b8cc47e99592bfc019b20c41eb",
+      "shared/Multitool.Shared/tools/Slfx77.Multitool.ControlGallery/packages.lock.json": "7bd917f1b0105f02bc1f0c52fa672b1c4204288cf7e55fbcb0c7745f0bb62eea",
+      "shared/Multitool.Shared/tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c",
+      "shared/Multitool.Shared/tools/benchmarks/Selection/packages.lock.json": "0d54c8bab2e303ce31e287352d001600111190bb59339c42288ce01000629c36",
+      "shared/Multitool.Shared/tools/validation/neutral-scene-consumer/packages.lock.json": "a43748e0dbdf58b4010ac4917cdd7e37d3a9e90011de5428f8a60d608c2471bb",
+      "shared/Multitool.Shared/tools/validation/package-consumer/packages.lock.json": "e23215db27ed745dbed65ef8f33c3c644cfbfdbb32e28063874080a862f134ab",
+      "shared/Multitool.Shared/tools/validation/thumbnail-cache-worker/packages.lock.json": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+    },
+    "sharedInheritedHashes": {
+      "docs/bethesda-session-handoff.md": "b8b1bbd948346bc12fedcf48495324e7b6d77e562be5044e1aa840c263fa5099",
+      "src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2",
+      "src/Slfx77.Multitool.WinUI/packages.lock.json": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348",
+      "tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c"
+    },
+    "noSharedSourceOrPinEdits": true,
+    "noDesktopWslPayloadCopiesOrPublicOperations": true,
+    "closedLogs": {
+      "archiveSha256": "1f5fdaa74c06eb7c8f0d22f14ea3e48c506a51c3f758711b8a599317bd5f282f",
+      "beforeBytes": 2253961,
+      "archiveBytes": 81946,
+      "allReadbackMatched": true,
+      "retiredOnlyOwnedClosedLogs": [
+        {
+          "path": "build-portable-tests.log",
+          "bytes": 754052,
+          "sha256": "e6458de3dc5c1d6e0e4b593d2d9e169e911b2ba698302632307b8cb39f8d9697"
+        },
+        {
+          "path": "build-portable-tests-r2.log",
+          "bytes": 2376,
+          "sha256": "ae5f9d18320fe810d8a0a5ae2f21fa15b0ab89fcd0b5227fde1434e8a2f9becd"
+        },
+        {
+          "path": "build-portable-tests-r3.log",
+          "bytes": 751186,
+          "sha256": "2c0c3e95ab2f260d55e95a0f8a456b03a46a518013f6f1674d7c4f3c0dd92394"
+        },
+        {
+          "path": "build-portable-tests-r4.log",
+          "bytes": 505764,
+          "sha256": "d18e1366028b142a487e773571a676defa9f47e74c3d29a37a26cdc0ad8f5b34"
+        },
+        {
+          "path": "build-windows-r3.log",
+          "bytes": 221342,
+          "sha256": "605a2b19c1f0f34e8dba3f739764f3d512f8080de846f4f253b40a67f5a180d9"
+        },
+        {
+          "path": "textured-static-tests.log",
+          "bytes": 18165,
+          "sha256": "3e3245b1c55cedd30c42cb58e68b1922b4f29bf90c8d49bf5382c12949232e1f"
+        },
+        {
+          "path": "run-tests-r3.log",
+          "bytes": 1076,
+          "sha256": "becdcbe5722487f7ba13351057a499ecdbe21dd71b3589aa328fd2e10975e6e0"
+        }
+      ]
+    }
+  },
+  "historicalAttempts": {
+    "initialFullBuild": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-psx-v6-textured-static-20261017\\build-portable-tests.ps1"
+      ],
+      "startedUtc": "2026-10-18T00:19:26.138628+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-18T00:24:03.924719+00:00",
+      "logSha256": "e6458de3dc5c1d6e0e4b593d2d9e169e911b2ba698302632307b8cb39f8d9697"
+    },
+    "initialFindings": [
+      "S3267",
+      "CA1859 x2 in adapter",
+      "CA1859 and CA1861 in new test helper"
+    ],
+    "canceledR2": {
+      "command": [
+        "C:/Program Files/PowerShell/7/pwsh.exe",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-psx-v6-textured-static-20261017\\build-portable-tests-r2.ps1"
+      ],
+      "startedUtc": "2026-10-18T00:24:24.278864+00:00",
+      "exitCode": 4294967295,
+      "finishedUtc": "2026-10-18T00:25:27.942425+00:00",
+      "logSha256": "ae5f9d18320fe810d8a0a5ae2f21fa15b0ab89fcd0b5227fde1434e8a2f9becd"
+    },
+    "cancellationReason": "Root caught missing Count-to-Length updates in its concrete-array repair; owned process tree canceled, no acceptance claimed.",
+    "runnerRefusal": "Middle wildcard is unsupported; zero tests in that refused attempt. Replaced only selector with two exact classes; same117 expected cases."
+  },
+  "nextAction": "Retain native GUI and real-game fidelity gates; defer additional heavy batches for Bethesda quiet window. Full M1-M6/TB1-TB6 remains active."
+}

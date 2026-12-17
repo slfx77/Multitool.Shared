@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-23T01:20:25.026033+00:00",
+  "status": "TEN_MERGED_FOUNDATION_WORKING_COPIES_RETIRED",
+  "scope": "Completed foundation codex/work branches inside canonical Shared .worktrees only. No peer, external, detached, implementation or evidence-carrying worktree removed.",
+  "worktreesBefore": 66,
+  "worktreesAfter": 56,
+  "removed": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\browser-filter-v1",
+      "branch": "refs/heads/work/browser-filter-v1",
+      "head": "91d451237e68252e26e8e1a3ccd8171abecc30d5"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\checked-gallery-v1",
+      "branch": "refs/heads/work/checked-gallery-v1",
+      "head": "f280ba08e1eab8fa01a354ca34b611248216061d"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\poster-timing-v1",
+      "branch": "refs/heads/work/poster-timing-v1",
+      "head": "a8d441c6dca00bf330bd932110c0bdfedb2e8865"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\video-posters-v1",
+      "branch": "refs/heads/work/video-posters-v1",
+      "head": "975553ca7a97bfc0382df4735a76cb806d31114c"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\window-retirement-v1",
+      "branch": "refs/heads/codex/window-retirement-v1",
+      "head": "cfdba8425421bd67b9bf2c32565942f35c4461b8"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\cache-process-acceptance-v1",
+      "branch": "refs/heads/work/cache-process-acceptance-v2",
+      "head": "1318110c8f3a690f90606c04e2b341f8aa574dca"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\native-material-admission-v1",
+      "branch": "refs/heads/codex/native-material-admission-v1",
+      "head": "8215fc9b5102417b956f321f34967c82940618f9"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\original-asset-export-v1",
+      "branch": "refs/heads/work/original-asset-export-v1",
+      "head": "1c5a95bf808278b8a4e71a6a3f2ce47abf776aca"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\str-posters-v1",
+      "branch": "refs/heads/work/str-posters-v1",
+      "head": "dd2f8514bc5fc4bbb2b743ba782aefc202fbd556"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\video-gallery-v1",
+      "branch": "refs/heads/work/video-gallery-v1",
+      "head": "7ead1fac733044af311112aa611624364cf65911"
+    }
+  ],
+  "logicalFileBytesRemoved": 72677170,
+  "logicalMiBRemoved": 69.31,
+  "physicalSpaceMeasured": false,
+  "checks": [
+    "All ten HEADs reachable from canonical main; branches/commits retained.",
+    "No modified or untracked source, hidden index flags, reparse targets or active-input references in selected copies.",
+    "First five had no ignored files; next five contained only independently checked standard generated build/cache metadata.",
+    "All TestOutput-carrying and Bethesda/external/detached/implementation trees excluded.",
+    "Native Git worktree remove without force, literal resolved paths under the verified parent, no reset/clean/rebase/branch deletion.",
+    "Canonical source/HEAD/index and active inputs unchanged across each removal boundary."
+  ],
+  "receipts": [
+    {
+      "path": "TestOutput/owned-worktree-retirement-20261022/inventory.json",
+      "sha256": "cde4af9d8ae7cb2554484a3157f7fdc90c971db763e8407bc9d527e8290c78f2"
+    },
+    {
+      "path": "TestOutput/owned-worktree-retirement-20261022/dry-run.json",
+      "sha256": "9144ae11e8e1232afaf0d1aa5e16f2815569ea9ec1de919ddd2c8dec6d7d99c5"
+    },
+    {
+      "path": "TestOutput/owned-worktree-retirement-20261022/result.json",
+      "sha256": "b924ebc628d15e12195d982549a2ddd5c0545c684933c80a219ae718591e2225"
+    },
+    {
+      "path": "TestOutput/owned-worktree-retirement-20261022/cache-inventory.json",
+      "sha256": "9755ae2fcf7d21d9b2b5dee0cedd814007e0b1fba2ca2d8e3e5b5c8ad9868a59"
+    },
+    {
+      "path": "TestOutput/owned-worktree-retirement-20261022/cache-dry-run.json",
+      "sha256": "c1647572a069603642c4d86b4ebdc4e2ad543d5a172d5adc45f0a7f687627416"
+    },
+    {
+      "path": "TestOutput/owned-worktree-retirement-20261022/cache-result.json",
+      "sha256": "aac1936d871c6ceb837d83f9b2b86e92a9f2241e908cc99a7fd0924bec49b3b7"
+    }
+  ],
+  "sdkTestsOrGuiExecuted": false,
+  "remaining": [
+    "Remaining worktrees contain evidence, belong to peers or require separate ownership/content review.",
+    "This is bounded source-copy retirement, not a claim that all project storage has been cleaned.",
+    "OTV metadata qualification still requires the separately requested fresh build window."
+  ]
+}

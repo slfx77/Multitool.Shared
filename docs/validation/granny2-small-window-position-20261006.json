@@ -1,0 +1,110 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "fea6f6c3e11733474a5964b6589e06333448faba",
+  "status": "component-and-consumer-build-pass-retail-native-animation-incomplete",
+  "scope": "Reuse destination-only position evidence on charged complete-window retries and exhaustively enclose stored-time domains of at most eight values",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2RestPosition.cs",
+      "sha256": "b17bb4875cb80bdbcb3d24e59e44e777aaf4e3e302e4af8ce90e53b6ecb85cf4"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+      "sha256": "983fd98543d7c9729cf8ef1b012566c086a85b42723d3fe47dc90013c1ec2a9d"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+      "sha256": "59c1ed1fa7e786b6f8efcb9a9d000ceb1e6f0375437286b223ef0d2c7ef7aa83"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsLocals.cs",
+      "sha256": "7579cfef30ab32559dd5a0dcbae65df00f7e1b611fac964905e2247006fb21e0"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2PointPreparationTests.cs",
+      "sha256": "ab86827fab655149dec558b12d831478af0467346525e00ccda09aa1bc21ea5b"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2RestPositionTests.cs",
+      "sha256": "27c17dbe78b1fad26b5fb330e118d65bb41949fba746b5f3ddacbd4dcb474d10"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfWrittenLocalDestinationTests.cs",
+      "sha256": "f3dd53710782ac2573ea184973610b41bd732d9e3bd7d297fd611523353c492d"
+    }
+  ],
+  "premises": [
+    "Complete original native defined-range admission precedes optional destination evidence, retaining all four ordered slots, raw weights, finite checks, exact source-range/palette/skin ownership, work charges, cancellation and bounded palette cache.",
+    "Interval witness enabled only during existing charged useful-position retry; accepted initial passes and normal-only rejections remain unchanged.",
+    "At most eight representable Float32 times are exhaustively visited through existing singleton sampler; this is the complete discrete playback domain, not endpoint sampling. Larger windows retain original range arithmetic and four-ULP sine allowance.",
+    "No tolerance, clip-time budget, source data, output keys, output representation or consumer acceptance changed."
+  ],
+  "diagnostic": {
+    "allStoredTimesAndWitness": 0.0002279662822281862,
+    "initialFailure": "probe01 incorrectly compared complete-geometry maximum with early-decline maximum; preserved. probe02 reproduces admission exactly before measuring complete geometry. probe03 adds exhaustive stored-time union.",
+    "windowFloat32Bits": [
+      0,
+      4
+    ],
+    "priorEarlyDecline": 0.001976943235614708,
+    "rangeWitnessOnly": 0.0007074859597224079,
+    "completeBaseline": 0.013499172260814516,
+    "firstRefinementKeys": 63,
+    "scope": "Exact prior AWE payload and input hashes checked; complete native range preserved. Diagnostic independently composes existing destination evidence. Actual current consumer result recorded separately.",
+    "limit": 0.0005,
+    "vertices": 1395
+  },
+  "build": {
+    "log": "TestOutput/near-zero-position-20261006/component-build1.log",
+    "profile": "Full",
+    "warnings": 698,
+    "seconds": 98.03,
+    "errors": 0,
+    "introducedScopedFindings": 0
+  },
+  "tests": {
+    "skipped": 0,
+    "coverage": [
+      "5/8/9 stored-time domains checked against saved GLB playback",
+      "unchanged cheap/normal-only/charged-retry behavior",
+      "range owner mismatch, zero slots, native overflow, cancellation, budget errors",
+      "matching endpoints with distinct interior native movement",
+      "saved-GLB normal correction and unchanged adaptive partition checks"
+    ],
+    "failed": 0,
+    "run": "TestOutput/near-zero-position-20261006/component-tests1/run.json",
+    "seconds": 9.676,
+    "passed": 73,
+    "junit": "TestOutput/near-zero-position-20261006/component-tests1/tests.xml"
+  },
+  "evidence": [
+    "TestOutput/near-zero-position-20261006/probe01/probe.json",
+    "TestOutput/near-zero-position-20261006/probe02/probe.json",
+    "TestOutput/near-zero-position-20261006/probe03/probe.json"
+  ],
+  "limits": [
+    "Real native Reporter still cancels at unchanged120s limit with no output.",
+    "Accepted AWE pin remains703e34e6; working31945f31 remains a candidate.",
+    "Full M1-M6/TB1-TB6, GUI, Blender and release acceptance remain incomplete."
+  ],
+  "consumer": {
+    "applicationReceiptCommit": "8a2d68e",
+    "receipt": "../AweMultitool/docs/validation/native-small-window-adoption-20261006.json",
+    "sharedCandidate": "31945f319af51b42d1265b8801a891d3b7590898",
+    "buildWarnings": 563,
+    "buildErrors": 0,
+    "buildSeconds": 165.64,
+    "retailElapsedSeconds": 121.2428377,
+    "peakWorkingSetBytes": 124325888,
+    "publicationSucceeded": false,
+    "lastRefusedWindow": [
+      0,
+      2.507722E-39
+    ],
+    "lastRefusedPositionBound": 0.0005008520229178322,
+    "normalDegrees": 0.003930923566814213,
+    "visitedVertices": 379435,
+    "next": "Focused same-payload attribution at vertex149 before another full export."
+  }
+}

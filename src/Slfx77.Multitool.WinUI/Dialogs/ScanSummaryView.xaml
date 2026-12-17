@@ -1,0 +1,66 @@
+<UserControl
+    x:Class="Slfx77.Multitool.WinUI.Dialogs.ScanSummaryView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:dialogs="using:Slfx77.Multitool.WinUI.Dialogs">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="ms-appx:///Slfx77.Multitool.WinUI/Styles/AwtTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <Grid RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock x:Name="SupportedSummary"
+                   AutomationProperties.AutomationId="Dialog.ScanSummary.SupportedCount"
+                   Style="{StaticResource BodyTextBlockStyle}" TextWrapping="Wrap" />
+        <Grid Grid.Row="1" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <FontIcon Glyph="&#xE7BA;" Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                      AutomationProperties.AccessibilityView="Raw" />
+            <TextBlock x:Name="UnsupportedSummary" Grid.Column="1"
+                       AutomationProperties.AutomationId="Dialog.ScanSummary.UnsupportedCount"
+                       Style="{StaticResource BodyTextBlockStyle}" FontWeight="SemiBold"
+                       TextWrapping="Wrap" />
+        </Grid>
+        <ListView x:Name="UnsupportedList" Grid.Row="2" MaxHeight="200"
+                  AutomationProperties.AutomationId="Dialog.ScanSummary.UnsupportedList"
+                  SelectionMode="None" IsItemClickEnabled="False"
+                  ScrollViewer.HorizontalScrollMode="Disabled"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                  HorizontalContentAlignment="Stretch">
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                    <Setter Property="Height" Value="Auto" />
+                    <Setter Property="MinHeight" Value="56" />
+                    <Setter Property="Padding" Value="8,4" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="VerticalContentAlignment" Value="Top" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="dialogs:ScanSummaryEntry">
+                    <StackPanel Spacing="4"
+                                AutomationProperties.Name="{x:Bind Metadata}"
+                                ToolTipService.ToolTip="{x:Bind Metadata}">
+                        <TextBlock Text="{x:Bind FileName}"
+                                   Style="{StaticResource BodyTextBlockStyle}"
+                                   FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{x:Bind Reason}"
+                                   Style="{StaticResource BodyTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</UserControl>

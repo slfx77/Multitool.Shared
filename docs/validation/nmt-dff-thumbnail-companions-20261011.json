@@ -1,0 +1,232 @@
+{
+  "date": "2026-10-11",
+  "component": "DFF thumbnail companion preparation and cache identity",
+  "implementation": "Bounded ordered companion query/content observation preserves original resolver precedence, LOD lookup and nearest-preceding archive fallback; only the DFF cache recipe changes",
+  "consumerIntegration": "Actual NMT thumbnail parser/resolver/native preparation adapter compiled; Shared runtime and source/lease/cache/native ownership unchanged",
+  "acceptance": "111 focused Windows-host portable checks pass; decoded texture pixels prove preparation, not native framebuffer capture",
+  "sourceCommit": "dab86496db5fffae91fb3482cb1a82d15a4ad830",
+  "parent": "2f6f89da4cdd714823f6ffde123ded1a22634e2b",
+  "canonicalSharedBaseline": "421a3064e45ca610e0094802fd8f113599450ae9",
+  "exactSharedPin": "7f043f9a6e3964c86db6611feeb21b2505978022",
+  "sharedRuntimeChanged": false,
+  "sourceReceipt": "TestOutput/nmt-dff-thumbnail-companions-20261011/committed-source.json",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshThumbnailIdentitySource.cs",
+      "sha256": "7a827e2512ac92bfd1da42568e9f6a95af3faf53e79b620eac7b7f74df0206f4",
+      "portableCompiled": true,
+      "windowsCompiled": true,
+      "gitBlobSHA256": "7a827e2512ac92bfd1da42568e9f6a95af3faf53e79b620eac7b7f74df0206f4",
+      "buildBytesMatchCommittedContent": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshCompanionResolver.cs",
+      "sha256": "9cf60d3e66902ba1330a04a96055c49b503f69d6776373bc4b74e95d0e60b6df",
+      "portableCompiled": true,
+      "windowsCompiled": true,
+      "gitBlobSHA256": "97f5906e1fdfbbfdfdfabab2afd7cffae973230ff9609b1d3ca8b2304180fe87",
+      "buildBytesMatchCommittedContent": true
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs",
+      "sha256": "f32a4c6fb00ae263b62bff6e25a4692bd04fe04a070b34600069692126c52a96",
+      "portableCompiled": false,
+      "windowsCompiled": true,
+      "gitBlobSHA256": "2fbaadd1eabdee54d732c501cc61ea23c64b204c2726ff23fef7e3a0996e7e3a",
+      "buildBytesMatchCommittedContent": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DffThumbnailCompanionTests.cs",
+      "sha256": "3855b0ff6d1448cb8e37ba34c3f0175e3e3c4751576de4dce22561bb013ff80e",
+      "portableCompiled": true,
+      "windowsCompiled": false,
+      "gitBlobSHA256": "3855b0ff6d1448cb8e37ba34c3f0175e3e3c4751576de4dce22561bb013ff80e",
+      "buildBytesMatchCommittedContent": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/DffThumbnailCompanionFixture.cs",
+      "sha256": "f28d92eebbd7baf8ee1325060f80ce77a2ce745ff4d887e07ea38b3897734f21",
+      "portableCompiled": true,
+      "windowsCompiled": false,
+      "gitBlobSHA256": "f28d92eebbd7baf8ee1325060f80ce77a2ce745ff4d887e07ea38b3897734f21",
+      "buildBytesMatchCommittedContent": true
+    }
+  ],
+  "builds": [
+    {
+      "receipt": "TestOutput/nmt-dff-thumbnail-companions-20261011/NmtPortableRuntimeFull.json",
+      "framework": "net10.0",
+      "analyzerProfile": "Full",
+      "configuration": "Release",
+      "exitCode": 0,
+      "warnings": 314,
+      "errors": 0,
+      "seconds": 217.3609244,
+      "compiledScope": "Two changed Core runtime files; App producer excluded",
+      "inputsUnchanged": true,
+      "payloads": {
+        "NeversoftMultitool.dll": "ec7447fc2286fd7b4ac82a0eda90bca15a21f454d1cb5e19b7b85c75cb5add81",
+        "Slfx77.Multitool.Core.dll": "f28059c87b7a8d51120bab9632c235a88c0ecfcccab23f0596a38540a1e0005c",
+        "Slfx77.Multitool.Media.dll": "f8c2edce0d731a3033e82cd17d0cf53bf970ea7dbd10448b574a7a2368a23880",
+        "Slfx77.Multitool.Media.Processing.dll": "34e02678b50b75eb2db7f89f86991295ede0f14e200b4bd5e4a758095057dd95"
+      },
+      "scopedDiagnostics": {
+        "receipt": "TestOutput/nmt-dff-thumbnail-companions-20261011/NmtPortableRuntimeFull-scoped-findings.json",
+        "inheritedSignatures": 1,
+        "introducedSignatures": 0
+      }
+    },
+    {
+      "receipt": "TestOutput/nmt-dff-thumbnail-companions-20261011/NmtWindowsFull.json",
+      "framework": "net10.0-windows10.0.19041.0",
+      "analyzerProfile": "Full",
+      "configuration": "Release",
+      "exitCode": 0,
+      "warnings": 334,
+      "errors": 0,
+      "seconds": 207.8414025,
+      "compiledScope": "Three changed runtime files; existing qualified Shared references retained",
+      "inputsUnchanged": true,
+      "payloads": {
+        "NeversoftMultitool.dll": "84b2ea45cfe1e962ef6959376522af277ea9ba5cda80e5b0005789996759634d",
+        "Slfx77.Multitool.Core.dll": "f28059c87b7a8d51120bab9632c235a88c0ecfcccab23f0596a38540a1e0005c",
+        "Slfx77.Multitool.Media.dll": "f8c2edce0d731a3033e82cd17d0cf53bf970ea7dbd10448b574a7a2368a23880",
+        "Slfx77.Multitool.Media.Processing.dll": "34e02678b50b75eb2db7f89f86991295ede0f14e200b4bd5e4a758095057dd95",
+        "Slfx77.Multitool.WinUI.Direct3D12.dll": "597b19b695a29056f79b24a8554a7f4ef98627f0095ed13b7442a48b9434af3d",
+        "Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll": "0d334c45e2083644fcdcc822552495fbb36bd01077b260a4522212c687f31c4b",
+        "Slfx77.Multitool.WinUI.dll": "e40c0fd778b4b2c1533b61e58f542dedbda7207323d17f6843be6953d952bbf4"
+      },
+      "scopedDiagnostics": {
+        "receipt": "TestOutput/nmt-dff-thumbnail-companions-20261011/NmtWindowsFull-scoped-findings.json",
+        "inheritedSignatures": 1,
+        "introducedSignatures": 0
+      },
+      "referencesUnchanged": true,
+      "referenceCount": 6
+    },
+    {
+      "receipt": "TestOutput/nmt-dff-thumbnail-companions-20261011/NmtPortableTestsFull.json",
+      "framework": "net10.0",
+      "analyzerProfile": "Full",
+      "configuration": "Release",
+      "exitCode": 0,
+      "warnings": 620,
+      "errors": 0,
+      "seconds": 182.2193885,
+      "compiledScope": "Two new test files; qualified portable runtime and Shared payloads retained",
+      "inputsUnchanged": true,
+      "payloads": {
+        "NeversoftMultitool.dll": "ec7447fc2286fd7b4ac82a0eda90bca15a21f454d1cb5e19b7b85c75cb5add81",
+        "NeversoftMultitool.Tests.dll": "4bda3d6365049ea06db0d11983c27fcdd96471484bd3bf2f5bc85a59684217f6",
+        "Slfx77.Multitool.Core.dll": "f28059c87b7a8d51120bab9632c235a88c0ecfcccab23f0596a38540a1e0005c",
+        "Slfx77.Multitool.Media.dll": "f8c2edce0d731a3033e82cd17d0cf53bf970ea7dbd10448b574a7a2368a23880",
+        "Slfx77.Multitool.Media.Processing.dll": "34e02678b50b75eb2db7f89f86991295ede0f14e200b4bd5e4a758095057dd95"
+      },
+      "scopedDiagnostics": {
+        "receipt": "TestOutput/nmt-dff-thumbnail-companions-20261011/NmtPortableTestsFull-scoped-findings.json",
+        "inheritedSignatures": 0,
+        "introducedSignatures": 0
+      },
+      "referencesUnchanged": true,
+      "referenceCount": 4,
+      "copiedPortableRuntimePayloadsIdentical": true
+    }
+  ],
+  "tests": {
+    "groups": [
+      {
+        "name": "DffCompanions",
+        "total": 10,
+        "failed": 0,
+        "succeeded": 10,
+        "skipped": 0,
+        "seconds": 5.4451883,
+        "payload": "4bda3d6365049ea06db0d11983c27fcdd96471484bd3bf2f5bc85a59684217f6"
+      },
+      {
+        "name": "Identity",
+        "total": 10,
+        "failed": 0,
+        "succeeded": 10,
+        "skipped": 0,
+        "seconds": 2.6898393,
+        "payload": "4bda3d6365049ea06db0d11983c27fcdd96471484bd3bf2f5bc85a59684217f6"
+      },
+      {
+        "name": "StaticDff",
+        "total": 76,
+        "failed": 0,
+        "succeeded": 76,
+        "skipped": 0,
+        "seconds": 3.6025013,
+        "payload": "4bda3d6365049ea06db0d11983c27fcdd96471484bd3bf2f5bc85a59684217f6"
+      },
+      {
+        "name": "ArchiveSource",
+        "total": 6,
+        "failed": 0,
+        "succeeded": 6,
+        "skipped": 0,
+        "seconds": 2.2108495,
+        "payload": "4bda3d6365049ea06db0d11983c27fcdd96471484bd3bf2f5bc85a59684217f6"
+      },
+      {
+        "name": "FileSource",
+        "total": 2,
+        "failed": 0,
+        "succeeded": 2,
+        "skipped": 0,
+        "seconds": 2.206085,
+        "payload": "4bda3d6365049ea06db0d11983c27fcdd96471484bd3bf2f5bc85a59684217f6"
+      },
+      {
+        "name": "DdmObserved",
+        "total": 7,
+        "failed": 0,
+        "succeeded": 7,
+        "skipped": 0,
+        "seconds": 2.7443307,
+        "payload": "4bda3d6365049ea06db0d11983c27fcdd96471484bd3bf2f5bc85a59684217f6"
+      }
+    ],
+    "total": 111,
+    "failed": 0,
+    "skipped": 0,
+    "limits": [
+      "Windows-host portable tests; no GUI/native capture or Linux published-binary claim.",
+      "Tiny independently encoded DFF/TXD and real loose/in-memory archive resolution; not a full private-corpus rendering claim."
+    ]
+  },
+  "diagnostics": {
+    "introducedScopedSignatures": 0,
+    "inheritedRuntimeSignature": "S6444 in existing MeshCompanionResolver LOD Regex.Replace; retained from baseline",
+    "newTestScopedSignatures": 0,
+    "limit": "Scoped comparison does not clear repository diagnostic debt"
+  },
+  "identityLimits": {
+    "maximumSearchFieldsPerList": 256,
+    "maximumSearchMetadataBytes": 65536,
+    "maximumCompanionBytes": 134217728,
+    "maximumAggregateCompanionBytes": 201326592,
+    "sourceBorrowed": true,
+    "exactNameDdmTranscriptAndRecipesUnchanged": true,
+    "winningCompanionIdentity": "Ordered query and exact returned bytes; no separate winner occurrence provenance record"
+  },
+  "preservation": {
+    "inheritedStagingAndReadmePreserved": true,
+    "otherConsumersAndPinsUnchanged": true,
+    "peerRenderingClaimsUntouched": true
+  },
+  "openAcceptance": [
+    "Native thumbnail pixels, source replacement and capture/lifecycle acceptance",
+    "Full private-corpus rendering, richer material/mip fidelity and engine dictionary/cache precedence",
+    "Original readers allocate returned arrays before the observer payload budget check",
+    "Synchronous source discovery/read cannot be canceled internally",
+    "Companion winner occurrence provenance beyond content-based invalidation",
+    "Linux published-binary and applicable macOS validation; recursive release builds/publishes",
+    "Remaining six-milestone/TB1-TB6 quality, licensing, fidelity and consumer acceptance"
+  ],
+  "previousComponentEvidence": "docs/validation/nmt-dff-texture-sampling-20261011.json",
+  "testCountNote": "The previous 187-check sampler checkpoint overlaps this 111-check cohort; counts are not summed as distinct tests",
+  "closedLogPolicy": "Finished own logs may be losslessly compressed with verified readback; immutable receipt paths are retained and the local compression manifest maps originals to gzip files"
+}

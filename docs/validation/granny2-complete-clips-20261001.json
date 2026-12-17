@@ -1,0 +1,242 @@
+{
+  "schema": "granny2-complete-glb-clips-v1",
+  "date": "2026-10-01",
+  "implementationCommit": "d3ea9ec8f020e2aedf241ede0ed1e7e6e6d3316b",
+  "coreRuntimeCommit": "d3ea9ec8f020e2aedf241ede0ed1e7e6e6d3316b",
+  "mediaRuntimeCommit": "89fbfa70161621da956eacc3a5e411a5c5ab8cd7",
+  "finalTestCommit": "25d05c8892ffcbc76e134ffa6c427377b9c7581d",
+  "scope": "Complete production GLB clip conversion for admitted native Granny 2 content; independent Blender and consumer adoption remain open.",
+  "checks": {
+    "corePassed": 104,
+    "mediaDistinctCasesWithPassingEvidence": 141,
+    "mediaPassingEvidenceIsCombined": true,
+    "mediaBroadRun": {
+      "durationSeconds": 362.542,
+      "passed": 136,
+      "source": "2bbd3c46201a153163a716cdb6344f32436da0c9",
+      "skipped": 0,
+      "failed": 5
+    },
+    "mediaCorrectionRun": {
+      "durationSeconds": 9.63,
+      "passed": 15,
+      "source": "f6d95bf1f79a263d09059a00b3de09b6a2908980",
+      "skipped": 0,
+      "failed": 0
+    },
+    "mediaAnalyzerCorrectionRun": {
+      "durationSeconds": 0.865,
+      "passed": 4,
+      "source": "25d05c8892ffcbc76e134ffa6c427377b9c7581d",
+      "skipped": 0,
+      "failed": 0
+    },
+    "fullWarnings": {
+      "Media": 201,
+      "Core": 197,
+      "CoreTests": 313,
+      "MediaTests": 254
+    },
+    "errors": 0,
+    "newFinalDiagnostics": [],
+    "profile": "Full",
+    "isolated": true,
+    "minFreeGiB": 4,
+    "runtimeReusedForTestOnlyChanges": true,
+    "allRunSourceHashesUnchanged": true
+  },
+  "priorFailures": [
+    "Run 01: Core build/tests passed; Media LastKey double-to-float compile error and six introduced analyzer warnings. Corrected at 89fbfa70. First-run native compiler output was not fully captured; available excerpts are explicitly incomplete.",
+    "Run 02: Media runtime build passed; tests lacked an export-contract namespace and introduced cancellation/exception analyzer findings. Corrected in test-only commits.",
+    "Run 03: 136/141 passed; four metadata tests constructed unrelated skin joints and one map test still expected blanket raw refusal. Source controls and production checks unchanged by corrections.",
+    "Run 04: all 15 affected cases passed; injected exception still triggered S3928. Run 05 used the message/inner-exception constructor and returned to the 254-warning baseline."
+  ],
+  "coverage": [
+    "Complete original/prepared/final clip identity, duplicate names and metadata-only clips; no partial geometry clip publication.",
+    "Actual production writer and saved GLB readback, retained source/native bits and ordinary descendant animation.",
+    "One persistent source-work allowance across partition, failed windows and native candidate refinement; retained factor memory charged across original/current/final owners.",
+    "Separate fixed position/direction allowances and finite reported raw normal-amplitude loss.",
+    "Interior singularity, malformed raw slots, source work/key ceilings, pre-cancellation and staging cancellation retain existing output.",
+    "Immutable candidate refinement; callback exceptions and cancellation propagate without publishing partial state.",
+    "Animated source metadata v3 retains controls, clocks, flags, precisions and palettes while static v1/v2 remain unchanged."
+  ],
+  "payload": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "DF948B5CFAD691D8A49CB61325D57AB30DF3443B0143714F4752D2534B412BC9",
+      "version": "0.1.0-preview.20260910.1+d3ea9ec8f020e2aedf241ede0ed1e7e6e6d3316b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "E06CCACD9E333488FC41A0B3623D53A27EC921DD7AA439CF8E9F3DB8A569BBD5",
+      "version": "0.1.0-preview.20260910.1+89fbfa70161621da956eacc3a5e411a5c5ab8cd7"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "ED191F807E49691BA96CA28D78BB26FAFF4DCDF6F03C1CC2F649FBE9CA8C9402",
+      "version": "0.1.0-preview.20260910.1+d3ea9ec8f020e2aedf241ede0ed1e7e6e6d3316b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+      "sha256": "438B58AA539479683BE644341B81B1E9B2E1D9C461B28A5D3386B942380E0A3F",
+      "version": "0.1.0-preview.20260910.1+25d05c8892ffcbc76e134ffa6c427377b9c7581d"
+    }
+  ],
+  "sourceHashes": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SourceWindows.cs",
+      "sha256": "C56B454DC813778ECD1F0281672B2C4344A5FC1D2EFE97316CF60193A6BBA404"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGlbPlan.cs",
+      "sha256": "C16E28EE7338C1C6782C4488D790E86AA5598514E332602CBAF63A394861EF10"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGlbWriter.cs",
+      "sha256": "CE4E31EA1EDFB1387304419834807BE4D7EBB08AFE57ED865D140C34DF05E065"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAdmission.cs",
+      "sha256": "F6030068FD4858F2E1EB471A8C9285E85B0011403B60C1271CFC7C803F3BAD60"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAnimatedAffineConversion.cs",
+      "sha256": "D61E09A78FCEB8C386E63EE93FC20E7104E0CCE74EE519BF61C794DB32E1441E"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAnimationMetadata.cs",
+      "sha256": "B5E5DB0068AA8EBFE178D26BEFC6E438FE68471FDA26F21CB8ABE9EDB426A3CB"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfClockLowering.cs",
+      "sha256": "D216DAC07D886830A86F6CA5E3805BA824D1B2619703D9825AD41394F11D4D78"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationConversion.cs",
+      "sha256": "FA908A6BC3DA92C3E7D01D3167662D8F8A1C8A2CCC6DF83F63DDADCE064398D2"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationInput.cs",
+      "sha256": "A83746074181E6F8762D220B3A121915B382DD28FE54A6D824ADA961AF6474CD"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2AnimationMetadata.cs",
+      "sha256": "BD2E761280E581192D2827E19D5BD2E911914D5E4586492448F58CDE70659DCA"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+      "sha256": "F778CEF7A3E4D8E70BDBA2E16610D13CB5289441ABF303FE9DFFB6A41C596474"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticLowering.cs",
+      "sha256": "051EC5871A38F4F932BFEEA25C152BEF42C2A293D05127ABE465C811F1998117"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMetadata.cs",
+      "sha256": "984845228951043D267BE672872993F06394A9DC0E80A515A17A33F270C54FA2"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtAnimation.cs",
+      "sha256": "F13AE5D2CF7A48CA6D690A3010E8944F78550212FB1657B91C992AD7AB2A530F"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtPlan.cs",
+      "sha256": "31C62F4A06202588282CAFA7C0B54EEBD46B801039CB381E210DEFF0F1993DD0"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfLowering.cs",
+      "sha256": "1A662537EF8F7DDE5C232E9AD9C8624416534A0A0484B3D967F68794C3D99A7A"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfLoweringResult.cs",
+      "sha256": "C443E3EACE2A4CD3A8F2A3984C0FC7CEB04AD9173E4C5778B369DE5A803CEDA9"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfTransformChannels.cs",
+      "sha256": "3FE88B0672A975278F756FCF38490DF7ED0CF321435D9E799AD2DDCDBB356C88"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2AdmissionTests.cs",
+      "sha256": "A65169597255F14587479BC5FBC8A7A5C6B24CD18DD30B87E7243ADB60321D18"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2AnimationTests.cs",
+      "sha256": "E00E22AE900147181D04A69A27891F33453E6CC29E6ABAD6DDD3EF5ABABAF43D"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2StaticTests.cs",
+      "sha256": "FF4538F6BB09B0DD5FF9F0A3814FDC17B789839CB6E7F3C8B8A99E36053D82A8"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfAnimationMapTests.cs",
+      "sha256": "2DCD70931FD938834778D459EBBC1EE476BF52E7E2B7F9F07D037DFF9B441717"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2AnimationMetadataTests.cs",
+      "sha256": "3039B121F04827DBD7CA6AEA4DBD7ACDDB7255290601E82FBE88C9D0E51D363E"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2CandidateFactorTests.cs",
+      "sha256": "DFC093BF3E4A34DE46981EBAAF9122DA141EED24A1179EF527AF4A1D0F44E634"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2CandidatePlanTests.cs",
+      "sha256": "8202F35C697EBBF60DEF10A9CC5E017BC79933EE7007E8A49B7D61332AE2ABE0"
+    }
+  ],
+  "attempts": [
+    {
+      "directory": "TestOutput/archive-waveform-20260914/Granny2CompleteClips01",
+      "sourceCommit": "d3ea9ec8f020e2aedf241ede0ed1e7e6e6d3316b",
+      "status": "failed",
+      "exitCode": 1
+    },
+    {
+      "directory": "TestOutput/archive-waveform-20260914/Granny2CompleteClips02",
+      "sourceCommit": "89fbfa70161621da956eacc3a5e411a5c5ab8cd7",
+      "status": "failed",
+      "exitCode": 1
+    },
+    {
+      "directory": "TestOutput/archive-waveform-20260914/Granny2CompleteClips03",
+      "sourceCommit": "2bbd3c46201a153163a716cdb6344f32436da0c9",
+      "status": "failed",
+      "exitCode": 1
+    },
+    {
+      "directory": "TestOutput/archive-waveform-20260914/Granny2CompleteClips04",
+      "sourceCommit": "f6d95bf1f79a263d09059a00b3de09b6a2908980",
+      "status": "completed",
+      "exitCode": 0
+    },
+    {
+      "directory": "TestOutput/archive-waveform-20260914/Granny2CompleteClips05",
+      "sourceCommit": "25d05c8892ffcbc76e134ffa6c427377b9c7581d",
+      "status": "completed",
+      "exitCode": 0
+    }
+  ],
+  "limitations": [
+    "No independent Blender raw-animation implementation or saved .blend acceptance.",
+    "No AWE pin change, private-corpus export, GUI/rendered-pixel parity or release check.",
+    "Unsupported source policies, tangent/morph data, undefined normal domains and exceeded limits remain explicit refusals.",
+    "Broad run took 6m02s; observed test working set about 115 MiB. Functional observation only, not a controlled throughput benchmark.",
+    "Full source-hashed callable review and remaining M6 inventories remain open."
+  ],
+  "storage": {
+    "retainedExecutionBytes": 131027,
+    "logsDecodedHashVerified": true,
+    "run01CompilerLogComplete": false,
+    "ownedFixtureDirectoriesRemaining": 0,
+    "newClones": 0,
+    "newBackups": 0,
+    "payloadCopies": 0,
+    "blockedCleanupRetried": false
+  },
+  "consumer": {
+    "aweSharedPin": "056372dfde9331b8a082e2590e456d100d93fb4a",
+    "aweHead": "c63e7e721f5c00bc495fec3edbcde1581dcfdafc",
+    "unchanged": true,
+    "aweRuntime": "b3613aa"
+  }
+}

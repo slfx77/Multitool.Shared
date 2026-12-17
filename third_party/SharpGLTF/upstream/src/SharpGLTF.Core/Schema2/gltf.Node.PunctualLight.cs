@@ -1,52 +1,40 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿namespace SharpGLTF.Schema2;
 
-namespace SharpGLTF.Schema2
+partial class Node
 {
-    partial class _NodePunctualLight
+    /// <summary>
+    ///     Gets or sets the <see cref="Schema2.PunctualLight" /> of this <see cref="Node" />.
+    /// </summary>
+    /// <remarks>
+    ///     This is part of
+    ///     <see href="https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_lights_punctual" />
+    ///     extension.
+    /// </remarks>
+    public PunctualLight PunctualLight
     {
-        #pragma warning disable CA1801 // Review unused parameters
-        internal _NodePunctualLight(Node node) { }
-        #pragma warning restore CA1801 // Review unused parameters
-
-        public int LightIndex
+        get
         {
-            get => _light;
-            set => _light = value;
+            var ext = GetExtension<_NodePunctualLight>();
+            if (ext == null) return null;
+
+            return LogicalParent.LogicalPunctualLights[ext.LightIndex];
         }
-    }
-
-    partial class Node
-    {
-        /// <summary>
-        /// Gets or sets the <see cref="Schema2.PunctualLight"/> of this <see cref="Node"/>.
-        /// </summary>
-        /// <remarks>
-        /// This is part of <see href="https://github.com/KhronosGroup/glTF/tree/master/extensions/2.0/Khronos/KHR_lights_punctual"/> extension.
-        /// </remarks>
-        public PunctualLight PunctualLight
+        set
         {
-            get
+            if (value == null)
             {
-                var ext = this.GetExtension<_NodePunctualLight>();
-                if (ext == null) return null;
-
-                return this.LogicalParent.LogicalPunctualLights[ext.LightIndex];
+                RemoveExtensions<_NodePunctualLight>();
+                return;
             }
-            set
-            {
-                if (value == null) { this.RemoveExtensions<_NodePunctualLight>(); return; }
 
-                Guard.MustShareLogicalParent(this, value, nameof(value));
+            Guard.MustShareLogicalParent(this, value, nameof(value));
 
-                // this.UsingExtension(typeof(_NodePunctualLight));
+            // this.UsingExtension(typeof(_NodePunctualLight));
 
-                var ext = new _NodePunctualLight(this);
-                ext.LightIndex = value.LogicalIndex;
+            var ext = new _NodePunctualLight(this);
+            ext.LightIndex = value.LogicalIndex;
 
-                this.SetExtension(ext);
-            }
+            SetExtension(ext);
         }
     }
 }

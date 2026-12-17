@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "status": "SCOPED_D1_WARNING_CLEANUP_PASS_TWO_EXACT_DIAGNOSTIC_EXCEPTIONS_NATIVE_UNEXECUTED",
+  "createdUtc": "2026-10-21T06:06:11.398175+00:00",
+  "canonicalSourceHead": "be9da30e01f7e8e0f43a427e65d9925c69de8563",
+  "sourceCommitted": false,
+  "uncommittedDeliveryPaths": 31,
+  "additionalNativeRepairPaths": 3,
+  "heldPeerPaths": [
+    "docs/world-viewer.md",
+    "src/Slfx77.Multitool.Core/Resources/en-US.json",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/NativeWorldScenePresenter.cs",
+    "tools/Slfx77.Multitool.ControlGallery/README.md",
+    "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeWindow.cs"
+  ],
+  "sourceManifest": {
+    "path": "TestOutput/d1-canonical-integration-20261021/warning-cleanup-r1/source.json",
+    "sha256": "67fd8169d153d569f4d8a8b67fa70162adb83186180728c01f1a56a121553bf1",
+    "files": [
+      {
+        "path": "src/Slfx77.Multitool.Media/Images/RgbaDisplayMipChain.cs",
+        "bytes": 43159,
+        "sha256": "ec20b1aa6a4df1aa99520621f0c6c6b2b71c8e7d6cb34c1181ee378514279487"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/RgbaDisplayMipChainTests.cs",
+        "bytes": 17876,
+        "sha256": "fd19912f5f2895fd0eb2034f7dd80f99b83ef6dc83df0b1f1d6c92a247dbc689"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+        "bytes": 21078,
+        "sha256": "92f8f795fb7bd94eeb4128686e6a98fcd397b8d2035af60a4fef94c3d1edb523"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexelWindows.cs",
+        "bytes": 14382,
+        "sha256": "103e1048fe25a0abf2d8337dcba8e5d3bedc5c8761379d0751eb0b39f92ade7b"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexturePixels.cs",
+        "bytes": 61453,
+        "sha256": "8d71591ccecf27e05ffd1a57fb176a6bc299aaa7743d69713f486014ef7cae43"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+        "bytes": 59386,
+        "sha256": "818913b878cf43e62a0bdcf2595004ad45080d34134acd70082b0203dc1bc253"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneTextureComponentPlanTests.cs",
+        "bytes": 6659,
+        "sha256": "f3131b1476dc8dc59ab482954183f755214feb41b004ea5c55811a3d5af61785"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Worlds/WorldSceneCompositionOwnerTests.cs",
+        "bytes": 21674,
+        "sha256": "bd1eb03f553e9b5c0c4ac7410ef084496f76a2cef9ad985a091cecbca596c0bf"
+      }
+    ]
+  },
+  "candidateSnapshotSha256": "e7260871b9371a3ed0d778e913c0250c64bbc6347ba3404b0664fff521504f5f",
+  "builds": {
+    "media-build.log": {
+      "warnings": 206,
+      "errors": 0,
+      "elapsed": "00:01:50.67",
+      "exitCode": 0,
+      "logSha256": "e206045f3673b2828fc0224f4f506d3431e4bce73c0f939a1c85efac9fe788bb",
+      "fileCopyRetryOrAnalyzerCrashCodes": []
+    },
+    "media-tests-build.log": {
+      "warnings": 291,
+      "errors": 0,
+      "elapsed": "00:03:07.59",
+      "exitCode": 0,
+      "logSha256": "b0ce4592a01871d5cd6ba7c65fc2caa07447f7ef22d0e025be55f63a710ea903",
+      "fileCopyRetryOrAnalyzerCrashCodes": []
+    },
+    "d3d-tests-build.log": {
+      "warnings": 57,
+      "errors": 0,
+      "elapsed": "00:01:00.05",
+      "exitCode": 0,
+      "logSha256": "50970540127ac30a0e329b0dc3cb0015289b67865033c3f6a562559be10910ef",
+      "fileCopyRetryOrAnalyzerCrashCodes": []
+    },
+    "renderer-windows-build.log": {
+      "warnings": 107,
+      "errors": 0,
+      "elapsed": "00:01:30.57",
+      "exitCode": 0,
+      "logSha256": "edce51e222820196138ded73e10c0ad7007421c89154ffb5a2a3594f5f6177e2",
+      "fileCopyRetryOrAnalyzerCrashCodes": []
+    }
+  },
+  "tests": [
+    {
+      "kind": "Media",
+      "report": "TestOutput/d1-canonical-integration-20261021/warning-cleanup-r1/media-results/d1-warning-media.xunit.xml",
+      "sha256": "d72697079c34f8ce8deb981099984f4c5ceae19ebccb6402cf405f3d64c263c2",
+      "cases": 43,
+      "methods": 21,
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "leaseReleased": true
+    },
+    {
+      "kind": "PortableRenderer",
+      "report": "TestOutput/d1-canonical-integration-20261021/warning-cleanup-r1/d3d-results/d1-warning-d3d.xunit.xml",
+      "sha256": "d52105b518e0cdb8c6355e139df9d0462f8b6d30d69f9a6e749dd696c8768807",
+      "cases": 97,
+      "methods": 41,
+      "passed": 97,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "leaseReleased": true
+    }
+  ],
+  "currentAffectedManagedCases": 140,
+  "currentAffectedManagedMethods": 62,
+  "historicalOriginalManagedCases": {
+    "passed": 178,
+    "methods": 87,
+    "receipt": "TestOutput/d1-canonical-integration-20261021/qualification.pre-warning-cleanup.json",
+    "sha256": "34d0ad9970e18e34efabbfe764164e138e91afceb31630c66289fe5ceb9b3b13",
+    "unchangedCasesNotRepeated": 38
+  },
+  "bindings": [
+    {
+      "receipt": "TestOutput/d1-canonical-integration-20261021/warning-cleanup-r1/media-runtime-binding.json",
+      "sha256": "166e1e3cc6ca726aec57cf28c12ed7af60208c33e50cb28a3b973a4c9648463b",
+      "assemblySha256": "1C9FF1AC881942B4162FA31F31F03FD12008C983C7BED371419C42CA49721448",
+      "pdbSha256": "6EA019FAF1A0A7A12A209E4AAB033405DE09C6E6655C85014E6D396CA3DF21DA",
+      "verifiedSourceFiles": 421,
+      "virtualGeneratedDocuments": 0
+    },
+    {
+      "receipt": "TestOutput/d1-canonical-integration-20261021/warning-cleanup-r1/media-tests-binding.json",
+      "sha256": "7650fb17dc2d03447ce0ba56d0dbdb24b6bb86497366d0645a03c110639f396c",
+      "assemblySha256": "F6850E765C759E7BF4C6B4E5318B93BE8BF20E52FB474465398F3E6A5387568B",
+      "pdbSha256": "91435F41882A981AD74A4858A48EA11D8AB5782988BFB620FAC5C581A3E1ECC2",
+      "verifiedSourceFiles": 414,
+      "virtualGeneratedDocuments": 0
+    },
+    {
+      "receipt": "TestOutput/d1-canonical-integration-20261021/warning-cleanup-r1/d3d-tests-binding.json",
+      "sha256": "59c880fbd4fbb07dede62e1951799286dd2a2f84b7b7ee4cb4aaf5d5b561381d",
+      "assemblySha256": "3735EF82A78A483B41FB700E9BA1E0A1ACF438B9614D2826B694CEA396C7CF07",
+      "pdbSha256": "96EB42A41281C57033EFE34F61DDA260799313F9748366AACD16C91DBCB66055",
+      "verifiedSourceFiles": 152,
+      "virtualGeneratedDocuments": 0
+    },
+    {
+      "receipt": "TestOutput/d1-canonical-integration-20261021/warning-cleanup-r1/renderer-windows-binding.json",
+      "sha256": "b495ed6cec9066a59f42ac2a7ca0a21236fd5f5c649170284cc6e9567db6db2d",
+      "assemblySha256": "30A50D788F319DD1F0C03DCAB87D651E8BD6B8CE27142CF8B774E8626F1A1C9A",
+      "pdbSha256": "4A42FB2D34F050EE0EA8BE71AB061AAF6B6B65176D011280A88317CE1AB44F53",
+      "verifiedSourceFiles": 143,
+      "virtualGeneratedDocuments": 3
+    }
+  ],
+  "dependencyBindings": {
+    "path": "TestOutput/d1-canonical-integration-20261021/warning-cleanup-r1/dependency-bindings.json",
+    "sha256": "1f4eba2ff9fba002debb9997540d3dd52f316dbabab2b463f3e63fee2096eab1",
+    "currentMediaCopiesMatched": 3
+  },
+  "diagnostics": {
+    "receipt": "TestOutput/d1-canonical-integration-20261021/warning-cleanup-r1/diagnostics.json",
+    "sha256": "ca051825239bdcc197d3a4dc2832055367c209ee2207fb32f1e5120787a578ea",
+    "previousChangedLineFindings": 18,
+    "fixedChangedLineFindings": 16,
+    "currentRawChangedLineFindings": 2,
+    "intentionalChangedLineExceptions": 2,
+    "actionableChangedLineFindings": 0,
+    "scopedFileFindings": 26,
+    "inheritedFileFindings": 24,
+    "exceptions": [
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+        "sourceSha256": "92f8f795fb7bd94eeb4128686e6a98fcd397b8d2035af60a4fef94c3d1edb523",
+        "line": 263,
+        "column": 87,
+        "code": "S1244",
+        "expression": "alpha.Equals(1f)",
+        "justification": "Cutout coverage is only safe at exactly unit vertex alpha. A nearby value changes the alpha test; non-finite alpha remains rejected by the adjacent finite check. Introducing an epsilon would admit unsupported coverage cases.",
+        "invalidation": "Any source edit invalidates this exception until exact source/line/contract is rechecked."
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexelWindows.cs",
+        "sourceSha256": "103e1048fe25a0abf2d8337dcba8e5d3bedc5c8761379d0751eb0b39f92ade7b",
+        "line": 181,
+        "column": 29,
+        "code": "S1244",
+        "expression": "high.Equals(interval + 1)",
+        "justification": "The exact right endpoint wraps to zero; adjacent representable coordinates keep their own texels. The method rejects non-finite bounds first. An epsilon would widen or shift the sampled window incorrectly.",
+        "invalidation": "Any source edit invalidates this exception until exact source/line/contract is rechecked."
+      }
+    ],
+    "allRawWarningsRetained": true,
+    "programQualityComplete": false
+  },
+  "m6": [
+    {
+      "path": "docs/complexity/scene-background-display-mip-admission-20261021.json",
+      "sha256": "f8a5d5bfd06b549d3e38aed08cccf7b041073eb008d6cbf01ab09cae97cca47f",
+      "callableGroups": 17,
+      "programM6Complete": false
+    },
+    {
+      "path": "docs/complexity/d1-warning-cleanup-20261021.json",
+      "sha256": "35c3afa44b8d5813a1b3c6b55d3f95a528f14fac0e37f30b63bf62c4d0cebbb8",
+      "callableGroups": 16,
+      "programM6Complete": false
+    }
+  ],
+  "native": {
+    "executed": false,
+    "plannedAttempts": 36,
+    "plannedPngs": 28,
+    "additionalBackgroundBudgetAttempts": 4,
+    "galleryCompiled": false,
+    "consumerAdopted": false
+  },
+  "sdkAndTestWorkloadsTerminal": true,
+  "pinsChanged": false,
+  "consumerAdopted": false,
+  "releaseReady": false,
+  "qualityComplete": false,
+  "nextAction": "Preserve S2-first integration order; apply prepared overlaps/catalog after peer merge, compile Gallery, then perform native/actual-consumer acceptance when desktop and memory are available. Do not repeat the unchanged managed cohort as reassurance."
+}

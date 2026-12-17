@@ -1,0 +1,149 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "d65cc523750612622a9ec4a64fc0caedc9597e9e",
+  "status": "focused-tests-and-real-image-payload-smoke-pass",
+  "scope": "Share byte-identical encoded image storage within one GLB build while preserving separate image/sampler/material/fallback identities.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/SceneGltfBuilder.cs",
+      "sha256": "81b7fb785fb9da61b86af13ba5f2df6d5664abc145ff4695082d7c3dae0a73c2"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/SceneGltfImagePayloads.cs",
+      "sha256": "3ef90b606df2acb7fb23a10f7c937b141508adf001fee6e685e93ac30f6f10e5"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SceneGltfImagePayloadTests.cs",
+      "sha256": "368a51f576706efe09374847b56ece04a967c873b272901a0d8043198dcaedd0"
+    }
+  ],
+  "premises": [
+    "SHA256 selects candidates only; full encoded-byte equality is required for reuse. Labels, decoded appearance and hash equality alone never establish sharing.",
+    "One build-local pool owns canonical arrays; source bytes remain immutable and miss copies isolate them from the graph. ReuseOwned transfers an already encoded array whose caller relinquishes writes. No cache survives independently of the graph.",
+    "Every source-ordered image remains a distinct image record with its own name/extras, material binding, sampler and texture transform. Authored DDS alternatives and their individual PNG fallbacks retain their indices and identities.",
+    "Existing source-form rejection, image admission and the 512 MiB authored-DDS working-payload ceiling remain. Encoding/conversion still runs per source; deduplication does not bypass budget charges or merge material semantics."
+  ],
+  "build": {
+    "profile": "Full",
+    "framework": "net10.0",
+    "warnings": 456,
+    "errors": 0,
+    "elapsed": "00:01:19.47",
+    "newScopedDiagnostics": 0,
+    "inheritedBuilderWarnings": 5,
+    "diagnosticVerification": "Filename(line,column): warning/error matches only. Prior stored-products-core-build1.log contains CA1068 at85, S1244 at321/327/368 and S8969 at487; current positions85,322/328/369,489 contain exact unchanged source lines. New SceneGltfImagePayloads and SceneGltfImagePayloadTests have no diagnostics."
+  },
+  "tests": {
+    "passed": 153,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 4,
+    "seconds": 4.975,
+    "runnerSeconds": 10.1776896,
+    "xmlAggregateSeconds": 2.604,
+    "filters": [
+      "*SceneGltfImagePayloadTests",
+      "*SceneGltfBuilderTests",
+      "*SceneGltfAuthoredMipTests",
+      "*ModelGltfImageTests",
+      "*SceneSamplerRoundTripTests",
+      "*SceneTextureCoordinateTests",
+      "*SceneTextureTransformTests"
+    ],
+    "recordedRunSharedCommit": "6d0bf9484afc3d9a533bacb99928f18f2b2f5ca3",
+    "sourceIdentity": "The run records its pre-checkpoint HEAD; the exact component source hashes and executed payload hashes identify this dirty-source validation."
+  },
+  "payload": [
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "276eb20fbc81b09b1153378711db9797195f10197d0d8d1c55415b844d70c786"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.dll",
+      "sha256": "999a99c32d7c5a1670ecf97951258462b5afc61514bec312ef45a53f4a4ef444"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.Tests.dll",
+      "sha256": "36214290929b6723a04f1fba8bd0959a5ac228dd7b5922049d51c16505eceedb"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "TestOutput/native-motion-images-20261005/image-payload-build1.log",
+      "sha256": "5b3388521092174d2df01b529cc8fae3e4d61e3dadc03c00837fa9b2a6f2ca20"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/image-payload-tests1/tests.xml",
+      "sha256": "875d686a3385287f1c68a95effea8ebc322488adf3c6935a5a4a6c37f44f6c33"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/image-payload-tests1/tests.log",
+      "sha256": "83c95331a85d777a3dd3a2151daf2c5cd310da736489adfcab135f9093edc940"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/image-payload-tests1/run.json",
+      "sha256": "69598d32d2860186f70321097dea78863a31d6dc0fb468874517624557221eff"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/stored-products-core-build1.log",
+      "sha256": "e5474810f59ce97540d75383ad69409841913823d1162003a50bf3b959f6d4ba"
+    },
+    {
+      "path": "TestOutput/image-payload-smoke-20261006/real-png-01/smoke.json",
+      "sha256": "47719a80c2151945482e8a8632d0a0f662af21962b756670c4dcbb02d1686c6a"
+    },
+    {
+      "path": "TestOutput/image-payload-smoke-20261006/real-png-01/run.json",
+      "sha256": "d1c8a1573d7fd8bf74179fe426b4300da21b80816ae08823f976a9cae126878a"
+    },
+    {
+      "path": "TestOutput/image-payload-smoke-20261006/admission-01.json",
+      "sha256": "db181d408d7a7d4a5c0e082a659fc3dfcdb7a86fa23bbfadf867f13b9a00aff5"
+    },
+    {
+      "path": "TestOutput/image-payload-smoke-20261006/run.ps1",
+      "sha256": "d69108eb8e3fd8201a20cc7998ba99cf84fbe6f3c6b7a0ec341ed004a4c1ee7e"
+    },
+    {
+      "path": "TestOutput/image-payload-smoke-20261006/Program.cs",
+      "sha256": "b5fe2af13095336737f3d8a688ae1507e64f76563d2e49dfcf3833c7a011a682"
+    }
+  ],
+  "realPayloadSmoke": {
+    "status": "passed",
+    "scope": "Image-payload-only fixture with minimal geometry and one base-color material per original texture. This does not establish full NIF conversion, shader, skin or animation parity.",
+    "source": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\landing-20261003\\gate-4\\samples\\0116_20.2.0.7_uv11_bs34_LE_creatures_dog_nv_mongrel.nif\\model.glb\\Fallout - Meshes\\meshes\\creatures\\dog\\nv_mongrel.nif.glb",
+    "sourceImages": 23,
+    "sourceTextureBindings": 23,
+    "sourcePngBytes": 15979093,
+    "baselineBytes": 16006848,
+    "optimizedBytes": 3580848,
+    "savedBytes": 12426000,
+    "savedPercent": 77.62927467044105,
+    "baselineImageBufferViews": 23,
+    "optimizedImageBufferViews": 4,
+    "allImageBytesEqual": true,
+    "allImageRecordsEqualExceptBufferView": true,
+    "materialTextureSamplerGeometryJsonEqual": true,
+    "baseline": {
+      "path": "TestOutput/image-payload-smoke-20261006/real-png-01/independent-payloads.glb",
+      "sha256": "44497e292f731330c9df640da2b9c6b34a0af129a680819d0f1576e4cd1b13e1",
+      "deleted": true,
+      "control": "The maintained builder/writer recreated the earlier independent-copy allocation behavior for the same image-only fixture. Cleanup verified the exact run-local path and recorded hash before deletion."
+    },
+    "optimized": {
+      "path": "TestOutput/image-payload-smoke-20261006/real-png-01/shared-payloads.glb",
+      "sha256": "5e853073f5e7504593c15109fa4f69cb93cbde5e1023f25ff6ab6e70baa5b227",
+      "liveBytesAndHashVerified": true
+    },
+    "mediaSha256": "999a99c32d7c5a1670ecf97951258462b5afc61514bec312ef45a53f4a4ef444",
+    "sourcePreservation": "The original Bethesda GLB was read only; all outputs were confined to the Shared smoke run directory.",
+    "admission": {
+      "firstAttempt": "Timed out before smoke build/run under the old 4 GiB physical/4 GiB commit gate; admission-01.json retained.",
+      "retry": "Succeeded under the accepted 1 GiB physical/4 GiB current commit-headroom gate."
+    }
+  },
+  "complexity": "docs/complexity/gltf-image-payloads.json",
+  "acceptance": "The 23-PNG image-only fixture shrank from 16,006,848 to 3,580,848 bytes (12,426,000 bytes; 77.6293%) with all image bytes, metadata, fixture geometry and bindings/samplers preserved. This measures encoded-storage savings for this fixture, not full original-NIF parity, authentic rendering, universal performance or application adoption. The concurrent AWE build22 uses numerical candidate d65cc523 and excludes this image component."
+}

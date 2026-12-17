@@ -1,15 +1,18 @@
-using Slfx77.Multitool.Media.Images;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Slfx77.Multitool.Media.Images;
 
 namespace Slfx77.Multitool.WinUI.Images;
 
 /// <summary>Creates WinUI images from validated pixel buffers on the presentation thread.</summary>
-/// <remarks>Adapted from AWT and NMT under the scoped MIT notices in this directory.</remarks>
+/// <remarks>Owned AWT/NMT adaptation under the repository's 0BSD license; source provenance is recorded in NOTICE.md.</remarks>
 public static class BitmapHelper
 {
     /// <summary>Converts decoded RGBA off the UI thread before bitmap construction.</summary>
-    public static byte[] ToPremultipliedBgra(ReadOnlySpan<byte> rgba) => PixelBuffers.PremultiplyRgba(rgba);
+    public static byte[] ToPremultipliedBgra(ReadOnlySpan<byte> rgba)
+    {
+        return PixelBuffers.PremultiplyRgba(rgba);
+    }
 
     /// <summary>Copies exactly one premultiplied BGRA image into a new WinUI bitmap.</summary>
     /// <exception cref="ArgumentException">The buffer does not match the positive dimensions.</exception>
@@ -43,6 +46,8 @@ public static class BitmapHelper
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(width);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(height);
         if ((long)width * height * channels != length)
+        {
             throw new ArgumentException("Pixel data does not match the image dimensions.", nameof(length));
+        }
     }
 }

@@ -17,11 +17,12 @@ internal sealed class SceneBufferProbeReadback(Direct3D12Device device, int byte
         new HeapProperties(HeapType.Readback), HeapFlags.None,
         ResourceDescription.Buffer(checked((ulong)byteLength)), ResourceStates.CopyDest);
 
-    /// <summary>Records the actual whole-buffer copy; the caller submits through the production device owner.</summary>
+    /// <summary>Records the actual copy of one packed range; the caller submits through the production device owner.</summary>
     /// <param name="commands">Borrowed active production recorder.</param>
-    /// <param name="source">Borrowed frozen scene upload resource in GENERIC_READ, including COPY_SOURCE.</param>
-    internal void Record(ID3D12GraphicsCommandList commands, ID3D12Resource source) =>
-        commands.CopyBufferRegion(_resource!, 0, source, 0, checked((ulong)byteLength));
+    /// <param name="source">Borrowed frozen scene upload page in GENERIC_READ, including COPY_SOURCE.</param>
+    /// <param name="sourceOffset">The range's byte offset in the page.</param>
+    internal void Record(ID3D12GraphicsCommandList commands, ID3D12Resource source, int sourceOffset) =>
+        commands.CopyBufferRegion(_resource!, 0, source, checked((ulong)sourceOffset), checked((ulong)byteLength));
 
     /// <summary>Maps only after callback-free production fence proof, then copies into owned managed evidence.</summary>
     /// <returns>Actual GPU-written bytes; Map itself is never treated as synchronization.</returns>
@@ -52,5 +53,5 @@ internal sealed class SceneBufferProbeReadback(Direct3D12Device device, int byte
     /// <summary>Borrows the actual native scene resource for CopyBufferRegion without reading mapped upload memory.</summary>
     /// <param name="buffer">Exact upload owner retained by the graph.</param>
     /// <returns>Borrowed COM resource; graph ownership remains unchanged.</returns>
-    internal static ID3D12Resource Resource(SceneUploadBuffer buffer) => Field<ID3D12Resource>(buffer, "_resource");
+    internal static ID3D12Resource Resource(SceneUploadBuffer buffer) => buffer.Resource;
 }

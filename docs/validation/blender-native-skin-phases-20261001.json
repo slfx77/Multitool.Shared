@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-02T02:46:19.4380902Z",
+  "canonicalRepository": "C:/dev/Multitool/Multitool.Shared",
+  "sourceCommit": "315947c6e20d2abad1986440d660e0c01c65259a",
+  "implementation": [
+    "badebc3b: all-original-clip coordinator, explicit resource failures, conditional Blender armature and original-byte skin displacement",
+    "315947c6: remove redundant equality test; stored-time adjacency includes singleton windows"
+  ],
+  "verification": {
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "locked": true,
+    "isolated": true,
+    "buildProjectReferences": false,
+    "minFreeGiB": 4,
+    "core": {
+      "sourceCommit": "badebc3badf47bc28d95812cf49b2e59d9cbbd3d",
+      "runtimeWarnings": 197,
+      "testWarnings": 314,
+      "errors": 0,
+      "passed": 96,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 2.75,
+      "builds": [
+        {
+          "project": "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj",
+          "startedUtc": "2026-10-02T02:37:44.2289018Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T02:38:57.1837646Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj",
+          "startedUtc": "2026-10-02T02:38:57.1852971Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T02:40:30.6176783Z"
+        }
+      ],
+      "test": [
+        {
+          "tests": "Core",
+          "startedUtc": "2026-10-02T02:41:22.3389011Z",
+          "status": "completed",
+          "started": true,
+          "admittedFreeGiB": 6.583736419677734,
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T02:41:28.9127464Z"
+        }
+      ],
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "B45C46E16EE67713FF2EA4854EB3EFCAFF543E81F2857519183F626F8017A321",
+          "version": "0.1.0-preview.20260910.1+badebc3badf47bc28d95812cf49b2e59d9cbbd3d"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "379AD6E3CBFFB8BC9F1EDC326B06C2E98E4AEE52458F0A01C8ADA87145BA8E87",
+          "version": "0.1.0-preview.20260910.1+badebc3badf47bc28d95812cf49b2e59d9cbbd3d"
+        }
+      ]
+    },
+    "blenderFirst": {
+      "sourceCommit": "badebc3badf47bc28d95812cf49b2e59d9cbbd3d",
+      "runtimeWarnings": 104,
+      "testWarnings": 112,
+      "errors": 0,
+      "passed": 376,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 15.011,
+      "stages": [
+        {
+          "project": "src/Slfx77.Multitool.Media.Blender/Slfx77.Multitool.Media.Blender.csproj",
+          "startedUtc": "2026-10-02T02:41:28.9230263Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T02:41:59.8569959Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Media.Blender.Tests/Slfx77.Multitool.Media.Blender.Tests.csproj",
+          "startedUtc": "2026-10-02T02:41:59.8570934Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T02:42:43.8808233Z"
+        },
+        {
+          "tests": "Media.Blender",
+          "startedUtc": "2026-10-02T02:42:44.8668996Z",
+          "status": "completed",
+          "started": true,
+          "admittedFreeGiB": 5.76385498046875,
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T02:43:04.6373645Z"
+        }
+      ],
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "391263407243FAD040CD6F1EF974F953598789787DFD4F2A276EC55B7175F464",
+          "version": "0.1.0-preview.20260910.1+badebc3badf47bc28d95812cf49b2e59d9cbbd3d"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.Tests.dll",
+          "sha256": "0ED372EFF11B659E6FEBEFA2D469BD2F991574FB8E722233F460D01C9B70220E",
+          "version": "0.1.0-preview.20260910.1+badebc3badf47bc28d95812cf49b2e59d9cbbd3d"
+        }
+      ]
+    },
+    "blenderFinal": {
+      "sourceCommit": "315947c6e20d2abad1986440d660e0c01c65259a",
+      "runtimeWarnings": 103,
+      "testWarnings": 112,
+      "errors": 0,
+      "introducedWarnings": 0,
+      "passed": 376,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 11.218,
+      "stages": [
+        {
+          "project": "src/Slfx77.Multitool.Media.Blender/Slfx77.Multitool.Media.Blender.csproj",
+          "startedUtc": "2026-10-02T02:43:33.5920377Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T02:44:04.991619Z"
+        },
+        {
+          "project": "tests/Slfx77.Multitool.Media.Blender.Tests/Slfx77.Multitool.Media.Blender.Tests.csproj",
+          "startedUtc": "2026-10-02T02:44:04.993297Z",
+          "status": "completed",
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T02:44:48.657731Z"
+        },
+        {
+          "tests": "Media.Blender",
+          "startedUtc": "2026-10-02T02:44:49.3598747Z",
+          "status": "completed",
+          "started": true,
+          "admittedFreeGiB": 6.387584686279297,
+          "exitCode": 0,
+          "finishedUtc": "2026-10-02T02:45:04.4339353Z"
+        }
+      ],
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "F4ACAB36880797F35B1C129AC4C106854E808A4B544535F951F5D0061CC02F66",
+          "version": "0.1.0-preview.20260910.1+315947c6e20d2abad1986440d660e0c01c65259a"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.Tests.dll",
+          "sha256": "1C512012713B589A5770074B4399589D643C0EF8AEF9E95FB74409221226F48C",
+          "version": "0.1.0-preview.20260910.1+315947c6e20d2abad1986440d660e0c01c65259a"
+        }
+      ]
+    },
+    "python": {
+      "command": "python -B -m unittest test_native_skin_groups.py",
+      "workingDirectory": "tests/Slfx77.Multitool.Media.Blender.Tests/Python",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "durationSeconds": 0.357,
+      "scope": "Actual importer _write_weights; RNA Float32 storage explicitly mocked; no real Blender invocation."
+    },
+    "initialHarnessFailure": "Core builds passed; test runner refused the interior wildcard in *SceneClock*Tests with exit 5 before execution. Corrected filters reused the same Core binaries. No source or test expectation was changed for this failure.",
+    "sourceUnchanged": true,
+    "sourceHashes": [
+      {
+        "Algorithm": "SHA256",
+        "Hash": "57857067D9F8A6CFF588BE16792A0EA112B294D76DB1385BD2602C2EE1103044",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Models\\Export\\SceneBoundResourceFailure.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "F7D6220A74FA65AFC104A781CF4E1244C2265229742A829A78130A4E464E85B5",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Models\\Export\\SceneClockMap.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "453A02D508E6E2EA32424257F7DF2FFA21FBDD8BE4004302668B283B71FC3F00",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Models\\Export\\SceneClockSampling.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "EDA2B53EB68BE3567CEE898C2A898EEB57C57596CFBFD4C79F2FDD1E35C06449",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Models\\Export\\SceneGranny2SourceWindows.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "BDE46BC46E1AA9F3A7CFE7C1892AA9F3BD7DE1751B5D1D5212F82FA169DE6AD3",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Models\\Export\\SceneSourcePoseBounds.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "C9ACB858B899778EC33BD8DCEAEA2CDC64C8C85F1A41DAC1B553E841ADD815D2",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\BlendArmatureDestinationArithmetic.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "1D64AFC52702A7481CE10E4BE79E4757E5A2F074D1791147631D7685FB122FC8",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\BlendArmatureDestinationBounds.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "5DD132694CC6CE9B086098E93F454F41382A5736C17F3431BDBD824E23F63A38",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\BlendArmatureDestinationPalette.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "BBBE05C7A2A383ED23681A200C29EAE8A874B07EEC187BD5FF262B4A639A716C",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\BlendNativeHierarchyPhase.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "72E79FC008E0A5D57BA28890D366D53B26E036D887DBAF6E6BB098508295AD63",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\BlendNativeHierarchyPreparation.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "16FA680A0FACEBA4A06363203E5614F73F8E982B157A731ABA6600B1785F0DF9",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\BlendNativeHierarchyResult.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "FA3EAE74D41ED1A17403DE78DA806D5DF1969609EAF4A89943B5D5B5FD7CE3C6",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\BlendNativeSkinGroup.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "43B9D8C2A8DFB9F3211B40F03547E4B420B3B5D3DFCB81CFD318A30FE8F9B378",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\BlendNativeSkinPositionBounds.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "CEDF5DC06386A23984865320C959B96BD68825DDBB92F6E271BC44C1B8AA8963",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\BlendNativeSkinWeights.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "FCA36B2E5A43C311491F91CBF00BE1A0CE3A0166E741DBF6B2B921974522ECF1",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Models\\SceneBoundResourceFailureTests.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "E05DFFD72855914401D73B0D06781890FAC70AFB45067A5BCE441F119E4C3A83",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\BlendArmatureDestinationBoundsTests.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "4610610F9F7084A142EA2592D05849806F1186FF6271D407293F76740803548C",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\BlendNativeHierarchyPreparationTests.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "AE793C8EA15018B02272C43CFFA424A85B5369BF28E0C3FDD68E15475023269D",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\BlendNativeSkinPositionBoundsTests.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "DC4D09CBB1B156014BB593A239AF8E906122BBB10F05DC3B9F064C7B21559D89",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\BlendNativeSkinWeightsTests.cs"
+      },
+      {
+        "Algorithm": "SHA256",
+        "Hash": "078876C4EA2024FA61F3E18D3D714D3D8E80F2616206A814ABA79D519FC7EE17",
+        "Path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\Python\\test_native_skin_groups.py"
+      }
+    ]
+  },
+  "limitations": [
+    "Conditional runtime palettes are required; actual helper placement, stored edit-bone rest and inverse derivation remain open.",
+    "Coordinator subdivides fixed candidate windows; native-key refinement and final writer admission remain open.",
+    "Existing animation weight guards and production raw admission remain unchanged.",
+    "Morph point domains, weld correspondence, normals, rigid bindings, additional source layouts and saved .blend readback remain open.",
+    "No GUI, consumer migration or release acceptance from this pass."
+  ],
+  "retention": {
+    "newBackups": 0,
+    "newWorktrees": 0,
+    "newPayloadCopies": 0,
+    "newTestDirectories": [],
+    "compressedLogs": [
+      {
+        "originalFile": "native-skin-build.log",
+        "originalBytes": 315698,
+        "sha256": "2E961000541AA39ED72869E8B6CDAB162E774C7AC49167A71212761BDAA516DB",
+        "compressedFile": "native-skin-build.log.gz",
+        "compressedBytes": 21821,
+        "decodedSha256": "2E961000541AA39ED72869E8B6CDAB162E774C7AC49167A71212761BDAA516DB",
+        "verified": true
+      },
+      {
+        "originalFile": "native-skin-resume-build.log",
+        "originalBytes": 141676,
+        "sha256": "24D9441C5E64B0EA402BC12D9F59FD1F75378D345B621C65D95250940BC227F7",
+        "compressedFile": "native-skin-resume-build.log.gz",
+        "compressedBytes": 6785,
+        "decodedSha256": "24D9441C5E64B0EA402BC12D9F59FD1F75378D345B621C65D95250940BC227F7",
+        "verified": true
+      },
+      {
+        "originalFile": "native-skin-final-build.log",
+        "originalBytes": 140487,
+        "sha256": "934474CAE0455687C96C192B9C1F7B22A5D18763BC06AB6F763EBD819E94B40A",
+        "compressedFile": "native-skin-final-build.log.gz",
+        "compressedBytes": 6521,
+        "decodedSha256": "934474CAE0455687C96C192B9C1F7B22A5D18763BC06AB6F763EBD819E94B40A",
+        "verified": true
+      }
+    ],
+    "artifacts": [
+      {
+        "path": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/executed-native-skin-script.ps1",
+        "bytes": 7076,
+        "sha256": "80C637B28588E760D0DEDD19FC124016E007336013E69F98C25C0B4C6619D57F"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/executed-native-skin-resume-script.ps1",
+        "bytes": 7214,
+        "sha256": "2C73DD47168DD4D471147D2C133E43005A020DD93667F3EFD880D60DBAF37BD8"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/native-skin-build.log.gz",
+        "bytes": 21821,
+        "sha256": "ACF50DCE9D96768E3DD8A42615D168DF4814A5E898EE0341161AEDF632E4D20C"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/native-skin-resume-build.log.gz",
+        "bytes": 6785,
+        "sha256": "1C9EEEC5EC41B4BA9327DEBC7603D035A0B698B79DA2E4FCE7815C4859CA7769"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/native-skin-final-build.log.gz",
+        "bytes": 6521,
+        "sha256": "7B5188CEA646FB63D19EE92CA4F0359F7D870F7EF9E49E14ABCD316B2ABB06C8"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/native-skin-log-retention.json",
+        "bytes": 1121,
+        "sha256": "459314E46C94337F3C0F4F465C4147F0D715E65DC7EA0CF8F675D36EC76F557D"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/result-Core-Media.Blendernative-skin-phases.json",
+        "bytes": 7023,
+        "sha256": "0CCF26D5A09C89510B88CAF93A4F01C038C89F87538C4DAE841365E9D08428D0"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/result-Core-Media.Blendernative-skin-resume.json",
+        "bytes": 7938,
+        "sha256": "F103D3E0F5B8AF55128017193A80BBCB461E7ECF88A93F83B53F49B2189072DF"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/result-Media.Blendernative-skin-final.json",
+        "bytes": 7021,
+        "sha256": "2ED1C14720A203D704440341DA0CD1A86811142F312A9DDA12A072E0D462D7C0"
+      }
+    ],
+    "artifactBytes": 72520.0,
+    "oldBlockedCleanupRetried": false
+  },
+  "consumerAdoption": "No application source or submodule pin changed. Retained AWE runtime b3613aa, documentation c63e7e7, Shared pin 056372df."
+}

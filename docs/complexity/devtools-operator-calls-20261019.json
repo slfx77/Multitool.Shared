@@ -1,0 +1,2907 @@
+{
+  "schema": "scoped-callable-review-v1",
+  "recordedUtc": "2026-10-20T03:08:31.999943+00:00",
+  "scope": "Changed SourceAnalyzer.AddCalls/new AddResolvedCall; all11 OperatorCallSites helpers; all22 host test methods/helpers; explicit assertion/LINQ lambda owner coverage; separately grouped quoted fixture declarations. README whole-file hash only. No old-file/repository census.",
+  "status": {
+    "implementation": "source-only frozen four-path candidate",
+    "build": "not run",
+    "tests": "not run",
+    "inventoryEvaluation": "not run",
+    "analyzerDebt": "Not established; no zero-warning/zero-debt claim"
+  },
+  "sourceNormalization": "Full sourceSha256 hashes raw on-disk bytes. Inclusive line ranges hash UTF-8 after CRLF-to-LF normalization, preserving complete lines including ending LF when present. Full range bytes include strings/comments. Lexical masking only locates host declarations, not hashed text.",
+  "sources": [
+    {
+      "source": "src/Slfx77.Multitool.DevTools/SourceAnalyzer.cs",
+      "sourceSha256": "1a966121807cd51eb68cb78ac904feb1d872ae10a2ae11ee65f19fcd3b4d6e69",
+      "rawByteLength": 44504,
+      "rawLineEndings": "LF",
+      "lfNormalizedSha256": "1a966121807cd51eb68cb78ac904feb1d872ae10a2ae11ee65f19fcd3b4d6e69"
+    },
+    {
+      "source": "src/Slfx77.Multitool.DevTools/OperatorCallSites.cs",
+      "sourceSha256": "1021a1049db23761be66bf4bc0de9c3e0b6016cf762960fd820d1f8aa672ac47",
+      "rawByteLength": 13109,
+      "rawLineEndings": "LF",
+      "lfNormalizedSha256": "1021a1049db23761be66bf4bc0de9c3e0b6016cf762960fd820d1f8aa672ac47"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "rawByteLength": 30057,
+      "rawLineEndings": "LF",
+      "lfNormalizedSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897"
+    },
+    {
+      "source": "src/Slfx77.Multitool.DevTools/README.md",
+      "sourceSha256": "0260b86c94cf1f60c91d2f3fd2067e0b84f6555b4c16a134744420548b1fc00a",
+      "rawByteLength": 11183,
+      "rawLineEndings": "LF",
+      "lfNormalizedSha256": "0260b86c94cf1f60c91d2f3fd2067e0b84f6555b4c16a134744420548b1fc00a"
+    }
+  ],
+  "inputVariables": {
+    "S": "Existing callable scoped syntax nodes",
+    "O": "Admitted operation nodes",
+    "H": "Maximum semantic parent-chain height",
+    "S_nameof": "Nameof syntax explicitly covered as compile-time",
+    "K": "Reported symbol occurrences, at most3 per compound operation before dedup",
+    "B": "Path/symbol/ID/display text length",
+    "Q": "External Roslyn semantic/root queries, not measured or bounded here",
+    "C_old": "Unchanged syntax-scan/source-scope/semantic/identity/graph-insertion costs",
+    "D": "Total fixture source/project bytes",
+    "q": "Fixture file count",
+    "F": "Fixture projects, at most3 authored",
+    "T": "Fixture syntax/semantic size",
+    "R": "Executing-runtime metadata-reference count",
+    "M": "Fixture method records",
+    "N": "Fixture graph nodes",
+    "E": "Fixture graph edges",
+    "IO": "External enumeration/read/write/hash and metadata IO",
+    "A": "Actual SourceAnalyzer/MSBuild source analysis external cost; unexecuted",
+    "V": "Roslyn validity compilation/diagnostics external cost, may be nonlinear"
+  },
+  "namedCallableCount": 35,
+  "namedCallables": [
+    {
+      "source": "src/Slfx77.Multitool.DevTools/SourceAnalyzer.cs",
+      "sourceSha256": "1a966121807cd51eb68cb78ac904feb1d872ae10a2ae11ee65f19fcd3b4d6e69",
+      "callable": "AddCalls",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 517,
+        "lineEnd": 566,
+        "rangeSha256": "fb3abbd57eb224fbcdfdbc13e7684f63f5be5f5bd93031242d69e613a2bcaed3",
+        "normalizedByteLength": 2911
+      },
+      "bodyRange": {
+        "lineStart": 520,
+        "lineEnd": 566,
+        "rangeSha256": "83193fa7c49908f8e4136fbf8455f9b20a2383d8f29f0e6e7788d66f035c7eae",
+        "normalizedByteLength": 2655
+      },
+      "costProfile": "AddCalls",
+      "time": "O(S*H + O + K*B) + Q + C_old",
+      "auxiliarySpace": "O(S + O + K*B)",
+      "assumptionsAndExternalCosts": "Includes existing invocation/constructor/reflection scan and source-scope traversal; two new scoped arrays. Semantic queries, source identity/graph insertion and string rendering remain external C_old. No globally linear traversal claim.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "src/Slfx77.Multitool.DevTools/SourceAnalyzer.cs",
+      "sourceSha256": "1a966121807cd51eb68cb78ac904feb1d872ae10a2ae11ee65f19fcd3b4d6e69",
+      "callable": "AddResolvedCall",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 574,
+        "lineEnd": 592,
+        "rangeSha256": "2dfc91627a68a3d1c928da3caf0a9568acdb49e01b38e8190a8f993a89f2a3d4",
+        "normalizedByteLength": 1013
+      },
+      "bodyRange": {
+        "lineStart": 576,
+        "lineEnd": 592,
+        "rangeSha256": "ced904c2ff494546b6eb8b5ecd6633fbaf67e396c16e00599a96f283a2473e56",
+        "normalizedByteLength": 811
+      },
+      "costProfile": "AddResolvedCall",
+      "time": "O(B) + Q_format + Q_owner",
+      "auxiliarySpace": "O(B)",
+      "assumptionsAndExternalCosts": "Existing reduced/original definition, symbol ID and assembly ownership reused. Roslyn formatting/documentation-ID and AssemblyOwner costs remain external. Graph strings retained.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "src/Slfx77.Multitool.DevTools/OperatorCallSites.cs",
+      "sourceSha256": "1021a1049db23761be66bf4bc0de9c3e0b6016cf762960fd820d1f8aa672ac47",
+      "callable": "Enumerate",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 19,
+        "lineEnd": 45,
+        "rangeSha256": "b1a2ebc5a14409655cce3da7eab750975c5cb3c7ac46ca7c652d0c5f16d9ca06",
+        "normalizedByteLength": 1229
+      },
+      "bodyRange": {
+        "lineStart": 21,
+        "lineEnd": 45,
+        "rangeSha256": "3d24895f2025c1bf4ffeebf37d08b318d53799569ae6905627d305341e2bbff2",
+        "normalizedByteLength": 1007
+      },
+      "costProfile": "Enumerate",
+      "time": "O(S*H + O + K) + Q",
+      "auxiliarySpace": "O(S + O + K)",
+      "assumptionsAndExternalCosts": "Includes Operations. At most three method references per compound operation; expected hash lookup bound, with symbol equality costs supplied externally by Roslyn.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "src/Slfx77.Multitool.DevTools/OperatorCallSites.cs",
+      "sourceSha256": "1021a1049db23761be66bf4bc0de9c3e0b6016cf762960fd820d1f8aa672ac47",
+      "callable": "Operations",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 51,
+        "lineEnd": 75,
+        "rangeSha256": "f41148ad336be9e1a7cd2ffa80bf9384395a86903c3c2b221c36188d039de1e3",
+        "normalizedByteLength": 989
+      },
+      "bodyRange": {
+        "lineStart": 53,
+        "lineEnd": 75,
+        "rangeSha256": "206b379bb6f499251a12d6100c57e30947214d6f2866fee8f8878f7b5e157f0f",
+        "normalizedByteLength": 818
+      },
+      "costProfile": "Operations",
+      "time": "O(S*H + O) + Q",
+      "auxiliarySpace": "O(S + O)",
+      "assumptionsAndExternalCosts": "Scoped syntax keys plus covered/visited sets and stack. Repeated semantic root queries/parent climbing may be S*H; no globally linear bound asserted.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "src/Slfx77.Multitool.DevTools/OperatorCallSites.cs",
+      "sourceSha256": "1021a1049db23761be66bf4bc0de9c3e0b6016cf762960fd820d1f8aa672ac47",
+      "callable": "Root",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 81,
+        "lineEnd": 96,
+        "rangeSha256": "517a9465711406455bea15b41a6692b6524965ca4f3c8e292086cb8a467a0d74",
+        "normalizedByteLength": 655
+      },
+      "bodyRange": {
+        "lineStart": 84,
+        "lineEnd": 96,
+        "rangeSha256": "20b982d1b3c66100878e9b67003fe9a8b03e93256d3d0dca01cd195addb46d3b",
+        "normalizedByteLength": 422
+      },
+      "costProfile": "Root",
+      "time": "O(H) + Q_getOperation",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "One SemanticModel.GetOperation external query and bounded allowed/uncovered semantic-parent chain.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "src/Slfx77.Multitool.DevTools/OperatorCallSites.cs",
+      "sourceSha256": "1021a1049db23761be66bf4bc0de9c3e0b6016cf762960fd820d1f8aa672ac47",
+      "callable": "Walk",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 102,
+        "lineEnd": 131,
+        "rangeSha256": "c9dc888f1ce5ee7e724b5f3096086baa4e60bd55b47a3fcbc479367e175e0b59",
+        "normalizedByteLength": 1163
+      },
+      "bodyRange": {
+        "lineStart": 104,
+        "lineEnd": 131,
+        "rangeSha256": "4038e9859bb32c2a300f2a7830fe4c4d414ff86aa1d52ee33c8de60917fef0f1",
+        "normalizedByteLength": 920
+      },
+      "costProfile": "Walk",
+      "time": "O(O + S_nameof)",
+      "auxiliarySpace": "O(S + O)",
+      "assumptionsAndExternalCosts": "Explicit operation stack, visited identities and syntax coverage; nameof descendants marked covered without runtime traversal. Roslyn enumerations external.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "src/Slfx77.Multitool.DevTools/OperatorCallSites.cs",
+      "sourceSha256": "1021a1049db23761be66bf4bc0de9c3e0b6016cf762960fd820d1f8aa672ac47",
+      "callable": "Methods",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 136,
+        "lineEnd": 166,
+        "rangeSha256": "8591ad9c3c74e5313be209b1908956ab0995dc5a9b18cca93f92ef2ce36ff898",
+        "normalizedByteLength": 1021
+      },
+      "bodyRange": {
+        "lineStart": 137,
+        "lineEnd": 166,
+        "rangeSha256": "2b12378cf74560c1db4ed2adbdd1da94d291c0f3c5fb646fa0cf2e0606e757f5",
+        "normalizedByteLength": 945
+      },
+      "costProfile": "Methods",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed five operation families; up to input conversion/operator/output conversion for compound assignment. No runtime target lookup.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "src/Slfx77.Multitool.DevTools/OperatorCallSites.cs",
+      "sourceSha256": "1021a1049db23761be66bf4bc0de9c3e0b6016cf762960fd820d1f8aa672ac47",
+      "callable": "Limitation",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 171,
+        "lineEnd": 181,
+        "rangeSha256": "6875bc54d74daebb402c65d22575d7cc6e24d88a7c71770303d0466c5889e8f9",
+        "normalizedByteLength": 374
+      },
+      "bodyRange": {
+        "lineStart": 172,
+        "lineEnd": 181,
+        "rangeSha256": "6efc5ff7b1d157f871943fc479e9544ff2fb2ae17cc50d3f0e9f3d258a4dd662",
+        "normalizedByteLength": 314
+      },
+      "costProfile": "Limitation",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed type/property tests and literals; no inferred implementation.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "src/Slfx77.Multitool.DevTools/OperatorCallSites.cs",
+      "sourceSha256": "1021a1049db23761be66bf4bc0de9c3e0b6016cf762960fd820d1f8aa672ac47",
+      "callable": "ConditionalTruthLimitation",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 186,
+        "lineEnd": 200,
+        "rangeSha256": "13ac414bffef150a6205693e374b5236fdf86f357b6932de071fe3e2c9423dee",
+        "normalizedByteLength": 695
+      },
+      "bodyRange": {
+        "lineStart": 187,
+        "lineEnd": 200,
+        "rangeSha256": "45b02b7672e0776fa627137f6b3789d1c3602cfb96af580eb369fd70b279c11c",
+        "normalizedByteLength": 619
+      },
+      "costProfile": "ConditionalTruthLimitation",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Known bitwise operator handled separately; missing implicit false/true MethodSymbol disclosed explicitly.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "src/Slfx77.Multitool.DevTools/OperatorCallSites.cs",
+      "sourceSha256": "1021a1049db23761be66bf4bc0de9c3e0b6016cf762960fd820d1f8aa672ac47",
+      "callable": "HasUnknownTarget",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 204,
+        "lineEnd": 217,
+        "rangeSha256": "85aa8b2c9612f8c2aa81747fb15ee02632a326a491371c5106617857b02b9cd0",
+        "normalizedByteLength": 1023
+      },
+      "bodyRange": {
+        "lineStart": 204,
+        "lineEnd": 217,
+        "rangeSha256": "85aa8b2c9612f8c2aa81747fb15ee02632a326a491371c5106617857b02b9cd0",
+        "normalizedByteLength": 1023
+      },
+      "costProfile": "HasUnknownTarget",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed operation/type tests plus IsOperatorSyntax; external property implementation cost not measured.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "src/Slfx77.Multitool.DevTools/OperatorCallSites.cs",
+      "sourceSha256": "1021a1049db23761be66bf4bc0de9c3e0b6016cf762960fd820d1f8aa672ac47",
+      "callable": "IsOperatorSyntax",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 222,
+        "lineEnd": 235,
+        "rangeSha256": "0ad8869067b26496ff05cf68d90880e5b0a523f2c15a8b7d3f80f402f333c8ff",
+        "normalizedByteLength": 928
+      },
+      "bodyRange": {
+        "lineStart": 222,
+        "lineEnd": 235,
+        "rangeSha256": "0ad8869067b26496ff05cf68d90880e5b0a523f2c15a8b7d3f80f402f333c8ff",
+        "normalizedByteLength": 928
+      },
+      "costProfile": "IsOperatorSyntax",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed syntax-kind whitelist/exclusions; no candidate resolution.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "src/Slfx77.Multitool.DevTools/OperatorCallSites.cs",
+      "sourceSha256": "1021a1049db23761be66bf4bc0de9c3e0b6016cf762960fd820d1f8aa672ac47",
+      "callable": "Unknown",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 239,
+        "lineEnd": 239,
+        "rangeSha256": "ae50543bb4784ba491535bc8bb2fa5289512ddc4b945ab17fcb46985e7c22a54",
+        "normalizedByteLength": 108
+      },
+      "bodyRange": {
+        "lineStart": 239,
+        "lineEnd": 239,
+        "rangeSha256": "ae50543bb4784ba491535bc8bb2fa5289512ddc4b945ab17fcb46985e7c22a54",
+        "normalizedByteLength": 108
+      },
+      "costProfile": "Unknown",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Nullable dynamic/error TypeKind test only.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "src/Slfx77.Multitool.DevTools/OperatorCallSites.cs",
+      "sourceSha256": "1021a1049db23761be66bf4bc0de9c3e0b6016cf762960fd820d1f8aa672ac47",
+      "callable": "Key",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 244,
+        "lineEnd": 245,
+        "rangeSha256": "0853002c30edada821ee063f4671bc54627fa1d5597f62f3e0bbdb9fb8ee8921",
+        "normalizedByteLength": 143
+      },
+      "bodyRange": {
+        "lineStart": 244,
+        "lineEnd": 245,
+        "rangeSha256": "0853002c30edada821ee063f4671bc54627fa1d5597f62f3e0bbdb9fb8ee8921",
+        "normalizedByteLength": 143
+      },
+      "costProfile": "Key",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Kind/exact span tuple in one captured syntax tree; no text allocation.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "ResolvedOperatorsUseTheirActualDeclaredTargets",
+      "kind": "test method",
+      "callableRange": {
+        "lineStart": 58,
+        "lineEnd": 68,
+        "rangeSha256": "a2812f2d1c54cf8caa62c43d4253abbc1609029585f6cec25889bc3ec1a941ff",
+        "normalizedByteLength": 640
+      },
+      "bodyRange": {
+        "lineStart": 59,
+        "lineEnd": 68,
+        "rangeSha256": "31d9f4537c6d70904e1379cc8df7889751a25784a9fda89bd7ae2d4c69e24596",
+        "normalizedByteLength": 531
+      },
+      "costProfile": "test",
+      "time": "A(F,T) + V(F,T,R) + O(D + E*(M+N+1)*B) + IO",
+      "auxiliarySpace": "A_space + V_space + O(D + M + N + E + R*B)",
+      "assumptionsAndExternalCosts": "Loose bound includes repeated Caller/Target predicate scans, nested node lookup and graph projections; fixed authored assertions do not bound external compiler/MSBuild/IO. Quoted source analyzed, not invoked.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established",
+      "literalCases": 16,
+      "testMetadataRange": {
+        "lineStart": 41,
+        "lineEnd": 57,
+        "rangeSha256": "7de3ef0b3fa59e07c204c4a189be115a2f89ae254b59d4a53577e51c3b0279f0",
+        "normalizedByteLength": 736
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "LiftedOperatorsRetainTheirUnderlyingMethod",
+      "kind": "test method",
+      "callableRange": {
+        "lineStart": 76,
+        "lineEnd": 86,
+        "rangeSha256": "57bfe9bc84171aacf98a55d2afecf0a3904bcb8d1cc3125bc2029559fc4829ea",
+        "normalizedByteLength": 702
+      },
+      "bodyRange": {
+        "lineStart": 77,
+        "lineEnd": 86,
+        "rangeSha256": "f7a40d11fbc56c874198c0cddf7ce8f57c8fbdeafe145034906de9e840e35a90",
+        "normalizedByteLength": 616
+      },
+      "costProfile": "test",
+      "time": "A(F,T) + V(F,T,R) + O(D + E*(M+N+1)*B) + IO",
+      "auxiliarySpace": "A_space + V_space + O(D + M + N + E + R*B)",
+      "assumptionsAndExternalCosts": "Loose bound includes repeated Caller/Target predicate scans, nested node lookup and graph projections; fixed authored assertions do not bound external compiler/MSBuild/IO. Quoted source analyzed, not invoked.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established",
+      "literalCases": 2,
+      "testMetadataRange": {
+        "lineStart": 73,
+        "lineEnd": 75,
+        "rangeSha256": "a3687dfaba7b9b6e8b07d8b30973503ecb2b39a89647fce29eb022b72ea6f9e5",
+        "normalizedByteLength": 60
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "ImplicitConversionsInAssignmentsArgumentsAndReturnsAreRetained",
+      "kind": "test method",
+      "callableRange": {
+        "lineStart": 91,
+        "lineEnd": 113,
+        "rangeSha256": "0e3b2ee47d58777243a04090b3cbba2e487069c948a8ef278c6510ab686da790",
+        "normalizedByteLength": 1116
+      },
+      "bodyRange": {
+        "lineStart": 92,
+        "lineEnd": 113,
+        "rangeSha256": "e1832986d680e01798eb39c53847ed0e69f381ca91bcf5d56031acd7db9ac2fe",
+        "normalizedByteLength": 1029
+      },
+      "costProfile": "test",
+      "time": "A(F,T) + V(F,T,R) + O(D + E*(M+N+1)*B) + IO",
+      "auxiliarySpace": "A_space + V_space + O(D + M + N + E + R*B)",
+      "assumptionsAndExternalCosts": "Loose bound includes repeated Caller/Target predicate scans, nested node lookup and graph projections; fixed authored assertions do not bound external compiler/MSBuild/IO. Quoted source analyzed, not invoked.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established",
+      "literalCases": 1,
+      "testMetadataRange": {
+        "lineStart": 90,
+        "lineEnd": 90,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "CompoundAssignmentIncludesInputAndOutputConversions",
+      "kind": "test method",
+      "callableRange": {
+        "lineStart": 118,
+        "lineEnd": 145,
+        "rangeSha256": "928406e9ea200826c3296ecc83ad2de502871a004a270ded938a2f6b25c571e8",
+        "normalizedByteLength": 1400
+      },
+      "bodyRange": {
+        "lineStart": 119,
+        "lineEnd": 145,
+        "rangeSha256": "f6ff37b07ecaf3820aec91f22d52658db8657dddad9c9e31503a4ecf766d2244",
+        "normalizedByteLength": 1324
+      },
+      "costProfile": "test",
+      "time": "A(F,T) + V(F,T,R) + O(D + E*(M+N+1)*B) + IO",
+      "auxiliarySpace": "A_space + V_space + O(D + M + N + E + R*B)",
+      "assumptionsAndExternalCosts": "Loose bound includes repeated Caller/Target predicate scans, nested node lookup and graph projections; fixed authored assertions do not bound external compiler/MSBuild/IO. Quoted source analyzed, not invoked.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established",
+      "literalCases": 1,
+      "testMetadataRange": {
+        "lineStart": 117,
+        "lineEnd": 117,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "ConditionalOperatorsExposeTheirPublicModelLimit",
+      "kind": "test method",
+      "callableRange": {
+        "lineStart": 155,
+        "lineEnd": 168,
+        "rangeSha256": "201df2b40dc91a315fa843950fdd6ca9d230f00e0dd1f2be71c97e4268bf5661",
+        "normalizedByteLength": 1040
+      },
+      "bodyRange": {
+        "lineStart": 156,
+        "lineEnd": 168,
+        "rangeSha256": "aff5bea77ee0c5c234c881b09858bff0fceba56243e1fa58d2fbe232961af3ae",
+        "normalizedByteLength": 917
+      },
+      "costProfile": "test",
+      "time": "A(F,T) + V(F,T,R) + O(D + E*(M+N+1)*B) + IO",
+      "auxiliarySpace": "A_space + V_space + O(D + M + N + E + R*B)",
+      "assumptionsAndExternalCosts": "Loose bound includes repeated Caller/Target predicate scans, nested node lookup and graph projections; fixed authored assertions do not bound external compiler/MSBuild/IO. Quoted source analyzed, not invoked.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established",
+      "literalCases": 2,
+      "testMetadataRange": {
+        "lineStart": 152,
+        "lineEnd": 154,
+        "rangeSha256": "01ec3d9ab8d2c4f64bbe90b398d469eb418f09b9c1dc0d06be945880d2488c89",
+        "normalizedByteLength": 117
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "DirectConditionRetainsItsExposedTruthMethod",
+      "kind": "test method",
+      "callableRange": {
+        "lineStart": 173,
+        "lineEnd": 182,
+        "rangeSha256": "182083fe3a365d1f88eaf867d57ed5af914fc808d0bab64669f35e9a0e1565f3",
+        "normalizedByteLength": 570
+      },
+      "bodyRange": {
+        "lineStart": 174,
+        "lineEnd": 182,
+        "rangeSha256": "2aef1d0ab5d8b67e2fe581c9e455f04d393f5caaeb2edce922e353d13834708c",
+        "normalizedByteLength": 502
+      },
+      "costProfile": "test",
+      "time": "A(F,T) + V(F,T,R) + O(D + E*(M+N+1)*B) + IO",
+      "auxiliarySpace": "A_space + V_space + O(D + M + N + E + R*B)",
+      "assumptionsAndExternalCosts": "Loose bound includes repeated Caller/Target predicate scans, nested node lookup and graph projections; fixed authored assertions do not bound external compiler/MSBuild/IO. Quoted source analyzed, not invoked.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established",
+      "literalCases": 1,
+      "testMetadataRange": {
+        "lineStart": 172,
+        "lineEnd": 172,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "DynamicAndUnresolvedOperatorsAreNotGuessed",
+      "kind": "test method",
+      "callableRange": {
+        "lineStart": 191,
+        "lineEnd": 200,
+        "rangeSha256": "bf3b9a96b86bb835a8982cd60e4ff51bdfeaf59d1c1124b229a7b67f170d2dbe",
+        "normalizedByteLength": 731
+      },
+      "bodyRange": {
+        "lineStart": 192,
+        "lineEnd": 200,
+        "rangeSha256": "a1a0a5c75d6f6c7b99c91dae67e575b4c6811a4b097e39f13782d5b2b97c63b8",
+        "normalizedByteLength": 646
+      },
+      "costProfile": "test",
+      "time": "A(F,T) + V(F,T,R) + O(D + E*(M+N+1)*B) + IO",
+      "auxiliarySpace": "A_space + V_space + O(D + M + N + E + R*B)",
+      "assumptionsAndExternalCosts": "Loose bound includes repeated Caller/Target predicate scans, nested node lookup and graph projections; fixed authored assertions do not bound external compiler/MSBuild/IO. Quoted source analyzed, not invoked.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established",
+      "literalCases": 3,
+      "testMetadataRange": {
+        "lineStart": 187,
+        "lineEnd": 190,
+        "rangeSha256": "c707d934ae071ef703b55a2ceb1e282e974b1f024c367fcd478fd140efc00ffb",
+        "normalizedByteLength": 238
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "BuiltinsAndNameofOperandsDoNotInventCalls",
+      "kind": "test method",
+      "callableRange": {
+        "lineStart": 205,
+        "lineEnd": 224,
+        "rangeSha256": "94f8973a2afb14d145ad890ccf1f315ac61f6a43b5d0532cbcc54323703690d7",
+        "normalizedByteLength": 730
+      },
+      "bodyRange": {
+        "lineStart": 206,
+        "lineEnd": 224,
+        "rangeSha256": "1a9bd28089355f5468dc6c244781a14eb25e081bcd11ec0251a7ec619ca02885",
+        "normalizedByteLength": 664
+      },
+      "costProfile": "test",
+      "time": "A(F,T) + V(F,T,R) + O(D + E*(M+N+1)*B) + IO",
+      "auxiliarySpace": "A_space + V_space + O(D + M + N + E + R*B)",
+      "assumptionsAndExternalCosts": "Loose bound includes repeated Caller/Target predicate scans, nested node lookup and graph projections; fixed authored assertions do not bound external compiler/MSBuild/IO. Quoted source analyzed, not invoked.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established",
+      "literalCases": 1,
+      "testMetadataRange": {
+        "lineStart": 204,
+        "lineEnd": 204,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "InvalidNameofConversionDoesNotInventRuntimeCalls",
+      "kind": "test method",
+      "callableRange": {
+        "lineStart": 229,
+        "lineEnd": 235,
+        "rangeSha256": "bddfa664d5d3ea3949bf0d7bf744bcfaf1380e5b2befa12297a3a4c2449161aa",
+        "normalizedByteLength": 432
+      },
+      "bodyRange": {
+        "lineStart": 230,
+        "lineEnd": 235,
+        "rangeSha256": "5465557f3acd7ef36917b5c10463734132337cd3aece237b84a9148f814947b4",
+        "normalizedByteLength": 359
+      },
+      "costProfile": "test",
+      "time": "A(F,T) + V(F,T,R) + O(D + E*(M+N+1)*B) + IO",
+      "auxiliarySpace": "A_space + V_space + O(D + M + N + E + R*B)",
+      "assumptionsAndExternalCosts": "Loose bound includes repeated Caller/Target predicate scans, nested node lookup and graph projections; fixed authored assertions do not bound external compiler/MSBuild/IO. Quoted source analyzed, not invoked.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established",
+      "literalCases": 1,
+      "testMetadataRange": {
+        "lineStart": 228,
+        "lineEnd": 228,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+      "kind": "test method",
+      "callableRange": {
+        "lineStart": 240,
+        "lineEnd": 265,
+        "rangeSha256": "a6ca7182c0b492125ef4cf5a92971cdf232004f0816b8ced252850d432978a97",
+        "normalizedByteLength": 1354
+      },
+      "bodyRange": {
+        "lineStart": 241,
+        "lineEnd": 265,
+        "rangeSha256": "cc930d062d1dba631996a02556da63f06271f0beafec62de859a429b78512b6c",
+        "normalizedByteLength": 1267
+      },
+      "costProfile": "test",
+      "time": "A(F,T) + V(F,T,R) + O(D + E*(M+N+1)*B) + IO",
+      "auxiliarySpace": "A_space + V_space + O(D + M + N + E + R*B)",
+      "assumptionsAndExternalCosts": "Loose bound includes repeated Caller/Target predicate scans, nested node lookup and graph projections; fixed authored assertions do not bound external compiler/MSBuild/IO. Quoted source analyzed, not invoked.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established",
+      "literalCases": 1,
+      "testMetadataRange": {
+        "lineStart": 239,
+        "lineEnd": 239,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "SameLineOperatorSitesRemainDistinct",
+      "kind": "test method",
+      "callableRange": {
+        "lineStart": 273,
+        "lineEnd": 296,
+        "rangeSha256": "55cd121653c48d9e96166c2445b3ad78d71acc5ff395ae9ebdb7724234e3569e",
+        "normalizedByteLength": 1469
+      },
+      "bodyRange": {
+        "lineStart": 274,
+        "lineEnd": 296,
+        "rangeSha256": "a1ce9530b6a16cf469601195dfccc6d862eb90422e76a4e29d62815a6309d9fc",
+        "normalizedByteLength": 1396
+      },
+      "costProfile": "test",
+      "time": "A(F,T) + V(F,T,R) + O(D + E*(M+N+1)*B) + IO",
+      "auxiliarySpace": "A_space + V_space + O(D + M + N + E + R*B)",
+      "assumptionsAndExternalCosts": "Loose bound includes repeated Caller/Target predicate scans, nested node lookup and graph projections; fixed authored assertions do not bound external compiler/MSBuild/IO. Quoted source analyzed, not invoked.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established",
+      "literalCases": 2,
+      "testMetadataRange": {
+        "lineStart": 270,
+        "lineEnd": 272,
+        "rangeSha256": "a3687dfaba7b9b6e8b07d8b30973503ecb2b39a89647fce29eb022b72ea6f9e5",
+        "normalizedByteLength": 60
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+      "kind": "test method",
+      "callableRange": {
+        "lineStart": 301,
+        "lineEnd": 328,
+        "rangeSha256": "f0f356830b30772ff019ec1ca5a367e7cd59377564eb06e1f02dc445e9fb1aab",
+        "normalizedByteLength": 1594
+      },
+      "bodyRange": {
+        "lineStart": 302,
+        "lineEnd": 328,
+        "rangeSha256": "b03a10e721e865a942028016969e2d22e816dfa199bf3f6070a38c940ac162ca",
+        "normalizedByteLength": 1515
+      },
+      "costProfile": "test",
+      "time": "A(F,T) + V(F,T,R) + O(D + E*(M+N+1)*B) + IO",
+      "auxiliarySpace": "A_space + V_space + O(D + M + N + E + R*B)",
+      "assumptionsAndExternalCosts": "Loose bound includes repeated Caller/Target predicate scans, nested node lookup and graph projections; fixed authored assertions do not bound external compiler/MSBuild/IO. Quoted source analyzed, not invoked.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established",
+      "literalCases": 1,
+      "testMetadataRange": {
+        "lineStart": 300,
+        "lineEnd": 300,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "PrimaryConstructorInitializersRetainTheirExistingOwner",
+      "kind": "test method",
+      "callableRange": {
+        "lineStart": 333,
+        "lineEnd": 349,
+        "rangeSha256": "5f8e0ac91933339b693b94ddbc57144a32378ea75be83c53e660fd33e90308e1",
+        "normalizedByteLength": 846
+      },
+      "bodyRange": {
+        "lineStart": 334,
+        "lineEnd": 349,
+        "rangeSha256": "d6b12359aa942c95f7624f16b4ba66d6c39da18bf3705cce02e957f6eeaca086",
+        "normalizedByteLength": 767
+      },
+      "costProfile": "test",
+      "time": "A(F,T) + V(F,T,R) + O(D + E*(M+N+1)*B) + IO",
+      "auxiliarySpace": "A_space + V_space + O(D + M + N + E + R*B)",
+      "assumptionsAndExternalCosts": "Loose bound includes repeated Caller/Target predicate scans, nested node lookup and graph projections; fixed authored assertions do not bound external compiler/MSBuild/IO. Quoted source analyzed, not invoked.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established",
+      "literalCases": 1,
+      "testMetadataRange": {
+        "lineStart": 332,
+        "lineEnd": 332,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "StaticAbstractOperatorsRetainDeclaredRuntimeDispatch",
+      "kind": "test method",
+      "callableRange": {
+        "lineStart": 354,
+        "lineEnd": 380,
+        "rangeSha256": "4b02ace04e17181b4c73e9d3924ae6712dc5f52514c1a415b8d11576ec9fd058",
+        "normalizedByteLength": 1418
+      },
+      "bodyRange": {
+        "lineStart": 355,
+        "lineEnd": 380,
+        "rangeSha256": "fa5c2e7bed0c3bdb865b4f387949d8c68fec184b048afec5beaab43f3c6f21af",
+        "normalizedByteLength": 1341
+      },
+      "costProfile": "test",
+      "time": "A(F,T) + V(F,T,R) + O(D + E*(M+N+1)*B) + IO",
+      "auxiliarySpace": "A_space + V_space + O(D + M + N + E + R*B)",
+      "assumptionsAndExternalCosts": "Loose bound includes repeated Caller/Target predicate scans, nested node lookup and graph projections; fixed authored assertions do not bound external compiler/MSBuild/IO. Quoted source analyzed, not invoked.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established",
+      "literalCases": 1,
+      "testMetadataRange": {
+        "lineStart": 353,
+        "lineEnd": 353,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "SameNamedSourceAndExternalOperatorsKeepExactOwnership",
+      "kind": "test method",
+      "callableRange": {
+        "lineStart": 385,
+        "lineEnd": 420,
+        "rangeSha256": "e0c376d288f09ea15bb430b600d97dada51be92ee052d1699248736487bb4f23",
+        "normalizedByteLength": 2174
+      },
+      "bodyRange": {
+        "lineStart": 386,
+        "lineEnd": 420,
+        "rangeSha256": "91d01df7e9a97269f892c132197faa24971c20aeab97fee03fe3c51c4b76b22f",
+        "normalizedByteLength": 2096
+      },
+      "costProfile": "test",
+      "time": "A(F,T) + V(F,T,R) + O(D + E*(M+N+1)*B) + IO",
+      "auxiliarySpace": "A_space + V_space + O(D + M + N + E + R*B)",
+      "assumptionsAndExternalCosts": "Loose bound includes repeated Caller/Target predicate scans, nested node lookup and graph projections; fixed authored assertions do not bound external compiler/MSBuild/IO. Quoted source analyzed, not invoked.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established",
+      "literalCases": 1,
+      "testMetadataRange": {
+        "lineStart": 384,
+        "lineEnd": 384,
+        "rangeSha256": "67c0a0b2cf56c6faec2468134c3960b8445a90295411a2c6f0edb0e74a9c9ea9",
+        "normalizedByteLength": 11
+      }
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "Fixture",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 426,
+        "lineEnd": 436,
+        "rangeSha256": "7feb45ce84f0e8558a5e8257b0ed6cd86ddcb8bc0e1d4848b3dc34985a196605",
+        "normalizedByteLength": 417
+      },
+      "bodyRange": {
+        "lineStart": 427,
+        "lineEnd": 436,
+        "rangeSha256": "da4e8b21487949eddc919b52feb0fc0dcb8d459b9d96f87a42408ea79c29db2f",
+        "normalizedByteLength": 326
+      },
+      "costProfile": "Fixture",
+      "time": "O(D) + IO_write",
+      "auxiliarySpace": "O(D)",
+      "assumptionsAndExternalCosts": "At most one project and two source files through this helper. TemporaryRepository lifecycle and write/delete costs external.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "Analyze",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 442,
+        "lineEnd": 452,
+        "rangeSha256": "417240658759174b53e84824b42e30c39435674f3fd41c70b11c4362dfd3ae08",
+        "normalizedByteLength": 694
+      },
+      "bodyRange": {
+        "lineStart": 443,
+        "lineEnd": 452,
+        "rangeSha256": "6a6b8ed78c3c4c639ede6eb2de2d01c0560d04e3eaeb0a910692bd12a905591e",
+        "normalizedByteLength": 577
+      },
+      "costProfile": "Analyze",
+      "time": "A(F,T) + V(F,T,R) + O(D + q*log(q)*B) + IO",
+      "auxiliarySpace": "A_space + V_space + O(D + q*B)",
+      "assumptionsAndExternalCosts": "Before/after exact file hashes, independent validity diagnostics and actual evaluated SourceAnalyzer; no bin/obj allowed. Uninvoked here.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "ValidateSource",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 459,
+        "lineEnd": 481,
+        "rangeSha256": "cb5e895798e81f0e9e09a53ecfff390e57e091407aaa965eeee0b5b850d94971",
+        "normalizedByteLength": 1482
+      },
+      "bodyRange": {
+        "lineStart": 460,
+        "lineEnd": 481,
+        "rangeSha256": "4554ac4eca7e0a280f86f6180738f542fc094ddbea844de38223542598cb78d7",
+        "normalizedByteLength": 1411
+      },
+      "costProfile": "ValidateSource",
+      "time": "V(F,T,R) + O(D + q*log(q)*B + R*B) + IO",
+      "auxiliarySpace": "V_space(F,T,R) + O(D + R*B)",
+      "assumptionsAndExternalCosts": "Compiler diagnostics may be nonlinear; parse/current-runtime reference IO external. Same-TFM trees combined only for fixture validity, not project ownership; no emit/build/restore.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "Caller",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 485,
+        "lineEnd": 486,
+        "rangeSha256": "e9bc158726e872862d0863f0377999d9d7c91d8d9bd0b68ed2d058442a2ca23c",
+        "normalizedByteLength": 188
+      },
+      "bodyRange": {
+        "lineStart": 485,
+        "lineEnd": 486,
+        "rangeSha256": "e9bc158726e872862d0863f0377999d9d7c91d8d9bd0b68ed2d058442a2ca23c",
+        "normalizedByteLength": 188
+      },
+      "costProfile": "Caller",
+      "time": "O(M*B)",
+      "auxiliarySpace": "O(1) plus external assertion diagnostics",
+      "assumptionsAndExternalCosts": "Predicate scan matches Consumer.Read; failure diagnostics external xUnit cost.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "Target",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 491,
+        "lineEnd": 492,
+        "rangeSha256": "d1ee5cc43149222868b1eeaeb0abd9f0e51147259524eb619c8efa75789b0933",
+        "normalizedByteLength": 232
+      },
+      "bodyRange": {
+        "lineStart": 491,
+        "lineEnd": 492,
+        "rangeSha256": "d1ee5cc43149222868b1eeaeb0abd9f0e51147259524eb619c8efa75789b0933",
+        "normalizedByteLength": 232
+      },
+      "costProfile": "Target",
+      "time": "O(M*B)",
+      "auxiliarySpace": "O(B) plus external assertion diagnostics",
+      "assumptionsAndExternalCosts": "Exact Fixture.Number metadata-name predicate; preserves full returned project/framework identity.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "Project",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 497,
+        "lineEnd": 503,
+        "rangeSha256": "9a9c5ac8baf40c0de7cd99bae300bce71456150f9bcd928266c4b4b4e6f29599",
+        "normalizedByteLength": 497
+      },
+      "bodyRange": {
+        "lineStart": 497,
+        "lineEnd": 503,
+        "rangeSha256": "9a9c5ac8baf40c0de7cd99bae300bce71456150f9bcd928266c4b4b4e6f29599",
+        "normalizedByteLength": 497
+      },
+      "costProfile": "Project",
+      "time": "O(D_reference)",
+      "auxiliarySpace": "O(D_reference)",
+      "assumptionsAndExternalCosts": "Constant XML plus authored project references; net10.0, rejects accidental Build/Restore. Returned input XML is not evaluated evidence.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+      "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+      "callable": "Files",
+      "kind": "method",
+      "callableRange": {
+        "lineStart": 507,
+        "lineEnd": 508,
+        "rangeSha256": "dd9182997d8d96e40f25959ae29381d050e0f1251d89d63fcf2a340e4ee7f790",
+        "normalizedByteLength": 248
+      },
+      "bodyRange": {
+        "lineStart": 507,
+        "lineEnd": 508,
+        "rangeSha256": "dd9182997d8d96e40f25959ae29381d050e0f1251d89d63fcf2a340e4ee7f790",
+        "normalizedByteLength": 248
+      },
+      "costProfile": "Files",
+      "time": "O(D + q*log(q)*B) + IO",
+      "auxiliarySpace": "O(q*B) plus external hash read buffer",
+      "assumptionsAndExternalCosts": "Fixture file enumeration/sort and all bytes hashed; general sizes symbolic, no throughput claim.",
+      "status": "source-only; unbuilt; unexecuted; analyzer status not established"
+    }
+  ],
+  "lambdaCoverage": {
+    "count": 62,
+    "policy": "Complete nested assertion/LINQ lambdas covered by hashed named owner ranges; each real host lambda site explicitly located/hash-guarded below. OperatorCallSites has switch arms/expression-body arrows, no lambdas. Quoted fixture lambdas separate. Site line alone is not a lambda-body range.",
+    "sites": [
+      {
+        "source": "src/Slfx77.Multitool.DevTools/SourceAnalyzer.cs",
+        "owner": "AddCalls",
+        "ownerCallableRangeSha256": "fb3abbd57eb224fbcdfdbc13e7684f63f5be5f5bd93031242d69e613a2bcaed3",
+        "parameter": "child",
+        "arrowLine": 522,
+        "arrowColumnOneBased": 42,
+        "siteLineRange": {
+          "lineStart": 522,
+          "lineEnd": 522,
+          "rangeSha256": "6340469c17bec276bf3843bfd9e9b8b312f3b922ba055d26cddf2ff9b3033829",
+          "normalizedByteLength": 124
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "O(1) syntax predicate",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "src/Slfx77.Multitool.DevTools/SourceAnalyzer.cs",
+        "owner": "AddCalls",
+        "ownerCallableRangeSha256": "fb3abbd57eb224fbcdfdbc13e7684f63f5be5f5bd93031242d69e613a2bcaed3",
+        "parameter": "child",
+        "arrowLine": 551,
+        "arrowColumnOneBased": 41,
+        "siteLineRange": {
+          "lineStart": 551,
+          "lineEnd": 551,
+          "rangeSha256": "4041b5616dba08aa46450c33b464be6ee70ff1c0fcf348c48fe6126d7309d80d",
+          "normalizedByteLength": 80
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "O(1) syntax predicate",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "ResolvedOperatorsUseTheirActualDeclaredTargets",
+        "ownerCallableRangeSha256": "a2812f2d1c54cf8caa62c43d4253abbc1609029585f6cec25889bc3ec1a941ff",
+        "parameter": "edge",
+        "arrowLine": 65,
+        "arrowColumnOneBased": 51,
+        "siteLineRange": {
+          "lineStart": 65,
+          "lineEnd": 65,
+          "rangeSha256": "9cb5f25948b24344a7659fd8664919a7a56f42fd6c97d0caafc0b69dd0b5f39e",
+          "normalizedByteLength": 106
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "LiftedOperatorsRetainTheirUnderlyingMethod",
+        "ownerCallableRangeSha256": "57bfe9bc84171aacf98a55d2afecf0a3904bcb8d1cc3125bc2029559fc4829ea",
+        "parameter": "edge",
+        "arrowLine": 83,
+        "arrowColumnOneBased": 51,
+        "siteLineRange": {
+          "lineStart": 83,
+          "lineEnd": 83,
+          "rangeSha256": "8128e5e259707c089035ee060a726f7bc228cae36184740b8a0c47ca3f9016ca",
+          "normalizedByteLength": 117
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "ImplicitConversionsInAssignmentsArgumentsAndReturnsAreRetained",
+        "ownerCallableRangeSha256": "0e3b2ee47d58777243a04090b3cbba2e487069c948a8ef278c6510ab686da790",
+        "parameter": "edge",
+        "arrowLine": 109,
+        "arrowColumnOneBased": 40,
+        "siteLineRange": {
+          "lineStart": 109,
+          "lineEnd": 109,
+          "rangeSha256": "93fb1c89ea7487e5015aec7b3f772eb65eebe601effdfd1ef258c227275a665e",
+          "normalizedByteLength": 119
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "ImplicitConversionsInAssignmentsArgumentsAndReturnsAreRetained",
+        "ownerCallableRangeSha256": "0e3b2ee47d58777243a04090b3cbba2e487069c948a8ef278c6510ab686da790",
+        "parameter": "edge",
+        "arrowLine": 110,
+        "arrowColumnOneBased": 42,
+        "siteLineRange": {
+          "lineStart": 110,
+          "lineEnd": 110,
+          "rangeSha256": "af21c7ab3bb6f5dae97f2cb240aa4dc5f1a28bb40a23079a9efe0fb22f4688b2",
+          "normalizedByteLength": 95
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "ImplicitConversionsInAssignmentsArgumentsAndReturnsAreRetained",
+        "ownerCallableRangeSha256": "0e3b2ee47d58777243a04090b3cbba2e487069c948a8ef278c6510ab686da790",
+        "parameter": "edge",
+        "arrowLine": 112,
+        "arrowColumnOneBased": 48,
+        "siteLineRange": {
+          "lineStart": 112,
+          "lineEnd": 112,
+          "rangeSha256": "edc679bba0c953bfda088f51d6e7d60a92f503b1f014a3e630f13110f139fb6a",
+          "normalizedByteLength": 115
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "ownerCallableRangeSha256": "928406e9ea200826c3296ecc83ad2de502871a004a270ded938a2f6b25c571e8",
+        "parameter": "method",
+        "arrowLine": 139,
+        "arrowColumnOneBased": 47,
+        "siteLineRange": {
+          "lineStart": 139,
+          "lineEnd": 139,
+          "rangeSha256": "56f86afba7ba9b9fc475ce160326aa87daf28bbc8739ef6cfe124f84f4921191",
+          "normalizedByteLength": 129
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "ownerCallableRangeSha256": "928406e9ea200826c3296ecc83ad2de502871a004a270ded938a2f6b25c571e8",
+        "parameter": "method",
+        "arrowLine": 140,
+        "arrowColumnOneBased": 21,
+        "siteLineRange": {
+          "lineStart": 140,
+          "lineEnd": 140,
+          "rangeSha256": "5e467047a465d92b732285e8a2a8813094fc299118c826a3ab2f4fb9a8fbe733",
+          "normalizedByteLength": 82
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "ownerCallableRangeSha256": "928406e9ea200826c3296ecc83ad2de502871a004a270ded938a2f6b25c571e8",
+        "parameter": "edge",
+        "arrowLine": 142,
+        "arrowColumnOneBased": 43,
+        "siteLineRange": {
+          "lineStart": 142,
+          "lineEnd": 142,
+          "rangeSha256": "c419ccd875ef994291875034f3a591a2aca8b389ac49f6c1aceef6dc8eb32bf4",
+          "normalizedByteLength": 108
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "ownerCallableRangeSha256": "928406e9ea200826c3296ecc83ad2de502871a004a270ded938a2f6b25c571e8",
+        "parameter": "edge",
+        "arrowLine": 143,
+        "arrowColumnOneBased": 44,
+        "siteLineRange": {
+          "lineStart": 143,
+          "lineEnd": 143,
+          "rangeSha256": "c905f93af245adba2f84ad70291cc8d71e4ac7d9d08fa8a1bea67719c40e0b88",
+          "normalizedByteLength": 92
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "ownerCallableRangeSha256": "928406e9ea200826c3296ecc83ad2de502871a004a270ded938a2f6b25c571e8",
+        "parameter": "edge",
+        "arrowLine": 144,
+        "arrowColumnOneBased": 27,
+        "siteLineRange": {
+          "lineStart": 144,
+          "lineEnd": 144,
+          "rangeSha256": "c0a8c6d86d0cd3006e682ebc937e7c095f148ed8c70199d045f249301c8c1a45",
+          "normalizedByteLength": 78
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "ConditionalOperatorsExposeTheirPublicModelLimit",
+        "ownerCallableRangeSha256": "201df2b40dc91a315fa843950fdd6ca9d230f00e0dd1f2be71c97e4268bf5661",
+        "parameter": "edge",
+        "arrowLine": 161,
+        "arrowColumnOneBased": 42,
+        "siteLineRange": {
+          "lineStart": 161,
+          "lineEnd": 161,
+          "rangeSha256": "8961892f2d1445a8835134fed4c170dfa021c00639ccdb7a3cde52e28940d55f",
+          "normalizedByteLength": 121
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "ConditionalOperatorsExposeTheirPublicModelLimit",
+        "ownerCallableRangeSha256": "201df2b40dc91a315fa843950fdd6ca9d230f00e0dd1f2be71c97e4268bf5661",
+        "parameter": "edge",
+        "arrowLine": 164,
+        "arrowColumnOneBased": 13,
+        "siteLineRange": {
+          "lineStart": 164,
+          "lineEnd": 164,
+          "rangeSha256": "98069158d5d6d5f63b590ab8426b6831d9a8aa01d4ee2cdfcf9d025b83882ef4",
+          "normalizedByteLength": 103
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "ConditionalOperatorsExposeTheirPublicModelLimit",
+        "ownerCallableRangeSha256": "201df2b40dc91a315fa843950fdd6ca9d230f00e0dd1f2be71c97e4268bf5661",
+        "parameter": "edge",
+        "arrowLine": 166,
+        "arrowColumnOneBased": 48,
+        "siteLineRange": {
+          "lineStart": 166,
+          "lineEnd": 166,
+          "rangeSha256": "849b08530db8c00179f0a3a5340b6da342af70faa37e148f27d84046694ffa9d",
+          "normalizedByteLength": 78
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "DirectConditionRetainsItsExposedTruthMethod",
+        "ownerCallableRangeSha256": "182083fe3a365d1f88eaf867d57ed5af914fc808d0bab64669f35e9a0e1565f3",
+        "parameter": "edge",
+        "arrowLine": 179,
+        "arrowColumnOneBased": 51,
+        "siteLineRange": {
+          "lineStart": 179,
+          "lineEnd": 179,
+          "rangeSha256": "8128e5e259707c089035ee060a726f7bc228cae36184740b8a0c47ca3f9016ca",
+          "normalizedByteLength": 117
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "DynamicAndUnresolvedOperatorsAreNotGuessed",
+        "ownerCallableRangeSha256": "bf3b9a96b86bb835a8982cd60e4ff51bdfeaf59d1c1124b229a7b67f170d2dbe",
+        "parameter": "edge",
+        "arrowLine": 196,
+        "arrowColumnOneBased": 42,
+        "siteLineRange": {
+          "lineStart": 196,
+          "lineEnd": 196,
+          "rangeSha256": "af21c7ab3bb6f5dae97f2cb240aa4dc5f1a28bb40a23079a9efe0fb22f4688b2",
+          "normalizedByteLength": 95
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "DynamicAndUnresolvedOperatorsAreNotGuessed",
+        "ownerCallableRangeSha256": "bf3b9a96b86bb835a8982cd60e4ff51bdfeaf59d1c1124b229a7b67f170d2dbe",
+        "parameter": "edge",
+        "arrowLine": 198,
+        "arrowColumnOneBased": 48,
+        "siteLineRange": {
+          "lineStart": 198,
+          "lineEnd": 198,
+          "rangeSha256": "be7f95d34e1fb6dc65fa96ce3062bdb276ad475daa8a63a1eaf544fedd8519f1",
+          "normalizedByteLength": 101
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "BuiltinsAndNameofOperandsDoNotInventCalls",
+        "ownerCallableRangeSha256": "94f8973a2afb14d145ad890ccf1f315ac61f6a43b5d0532cbcc54323703690d7",
+        "parameter": "edge",
+        "arrowLine": 223,
+        "arrowColumnOneBased": 48,
+        "siteLineRange": {
+          "lineStart": 223,
+          "lineEnd": 223,
+          "rangeSha256": "5635d04e1155cbb5640d96ada25154ccd1bfc2d0e97d1ece94b1bd4c6824032e",
+          "normalizedByteLength": 114
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "InvalidNameofConversionDoesNotInventRuntimeCalls",
+        "ownerCallableRangeSha256": "bddfa664d5d3ea3949bf0d7bf744bcfaf1380e5b2befa12297a3a4c2449161aa",
+        "parameter": "edge",
+        "arrowLine": 234,
+        "arrowColumnOneBased": 48,
+        "siteLineRange": {
+          "lineStart": 234,
+          "lineEnd": 234,
+          "rangeSha256": "5635d04e1155cbb5640d96ada25154ccd1bfc2d0e97d1ece94b1bd4c6824032e",
+          "normalizedByteLength": 114
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+        "ownerCallableRangeSha256": "a6ca7182c0b492125ef4cf5a92971cdf232004f0816b8ced252850d432978a97",
+        "parameter": "method",
+        "arrowLine": 258,
+        "arrowColumnOneBased": 54,
+        "siteLineRange": {
+          "lineStart": 258,
+          "lineEnd": 258,
+          "rangeSha256": "72c1b3b2c31cf881f642248c7c482ded5c623056028e0ad94b358c4534ff9e8f",
+          "normalizedByteLength": 105
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+        "ownerCallableRangeSha256": "a6ca7182c0b492125ef4cf5a92971cdf232004f0816b8ced252850d432978a97",
+        "parameter": "edge",
+        "arrowLine": 261,
+        "arrowColumnOneBased": 40,
+        "siteLineRange": {
+          "lineStart": 261,
+          "lineEnd": 261,
+          "rangeSha256": "0180e8ecbea520200eaf125be6c0d06debe9b297719ccf8b5d9d45b1f1638d23",
+          "normalizedByteLength": 124
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+        "ownerCallableRangeSha256": "a6ca7182c0b492125ef4cf5a92971cdf232004f0816b8ced252850d432978a97",
+        "parameter": "edge",
+        "arrowLine": 262,
+        "arrowColumnOneBased": 48,
+        "siteLineRange": {
+          "lineStart": 262,
+          "lineEnd": 262,
+          "rangeSha256": "952d8893a9debedfbdef9f41a821013b004b542c977fffa062775da6ea73fc06",
+          "normalizedByteLength": 109
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+        "ownerCallableRangeSha256": "a6ca7182c0b492125ef4cf5a92971cdf232004f0816b8ced252850d432978a97",
+        "parameter": "edge",
+        "arrowLine": 263,
+        "arrowColumnOneBased": 40,
+        "siteLineRange": {
+          "lineStart": 263,
+          "lineEnd": 263,
+          "rangeSha256": "240cd8306fa057c375fdf88ca1ea1a5c83515aa4b2c37f9305bd6ecb2a724eb8",
+          "normalizedByteLength": 123
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+        "ownerCallableRangeSha256": "a6ca7182c0b492125ef4cf5a92971cdf232004f0816b8ced252850d432978a97",
+        "parameter": "edge",
+        "arrowLine": 264,
+        "arrowColumnOneBased": 48,
+        "siteLineRange": {
+          "lineStart": 264,
+          "lineEnd": 264,
+          "rangeSha256": "41207dc388d2070fae1a00ae644db856cb2851c3784cf5facd155cfbeb0b2051",
+          "normalizedByteLength": 108
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "ownerCallableRangeSha256": "55cd121653c48d9e96166c2445b3ad78d71acc5ff395ae9ebdb7724234e3569e",
+        "parameter": "edge",
+        "arrowLine": 280,
+        "arrowColumnOneBased": 43,
+        "siteLineRange": {
+          "lineStart": 280,
+          "lineEnd": 280,
+          "rangeSha256": "89e1361f5c76f8e94c489c5f4665c60f0b8f891fde829c2ec28123797fd9540c",
+          "normalizedByteLength": 119
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "ownerCallableRangeSha256": "55cd121653c48d9e96166c2445b3ad78d71acc5ff395ae9ebdb7724234e3569e",
+        "parameter": "name",
+        "arrowLine": 284,
+        "arrowColumnOneBased": 25,
+        "siteLineRange": {
+          "lineStart": 284,
+          "lineEnd": 284,
+          "rangeSha256": "2a6d6c23b933e27a2bd54d6bdf92d5ee44fa57fd32b62cabc2797f52a6f28a24",
+          "normalizedByteLength": 101
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "ownerCallableRangeSha256": "55cd121653c48d9e96166c2445b3ad78d71acc5ff395ae9ebdb7724234e3569e",
+        "parameter": "edge",
+        "arrowLine": 285,
+        "arrowColumnOneBased": 49,
+        "siteLineRange": {
+          "lineStart": 285,
+          "lineEnd": 285,
+          "rangeSha256": "a0935e1e52ec88ad9b780f071e7c7915e2b2d2562c2c5968fc80b9fbf6589608",
+          "normalizedByteLength": 97
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "ownerCallableRangeSha256": "55cd121653c48d9e96166c2445b3ad78d71acc5ff395ae9ebdb7724234e3569e",
+        "parameter": "edge",
+        "arrowLine": 286,
+        "arrowColumnOneBased": 31,
+        "siteLineRange": {
+          "lineStart": 286,
+          "lineEnd": 286,
+          "rangeSha256": "aa35b7c2743bfd5c20b864cedcfd1f2debdf7ddb8db0747c37ae17d9a647afd7",
+          "normalizedByteLength": 82
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "ownerCallableRangeSha256": "55cd121653c48d9e96166c2445b3ad78d71acc5ff395ae9ebdb7724234e3569e",
+        "parameter": "edge",
+        "arrowLine": 291,
+        "arrowColumnOneBased": 42,
+        "siteLineRange": {
+          "lineStart": 291,
+          "lineEnd": 291,
+          "rangeSha256": "b71934068476ab5c0189338af534d0734e42150815de2d44010b3e52862c6c0e",
+          "normalizedByteLength": 101
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "ownerCallableRangeSha256": "55cd121653c48d9e96166c2445b3ad78d71acc5ff395ae9ebdb7724234e3569e",
+        "parameter": "edge",
+        "arrowLine": 292,
+        "arrowColumnOneBased": 31,
+        "siteLineRange": {
+          "lineStart": 292,
+          "lineEnd": 292,
+          "rangeSha256": "13269354a56bc9a699888404ed185749f46de483bb33f1ca0d2448abcce38f68",
+          "normalizedByteLength": 84
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "ownerCallableRangeSha256": "55cd121653c48d9e96166c2445b3ad78d71acc5ff395ae9ebdb7724234e3569e",
+        "parameter": "edge",
+        "arrowLine": 293,
+        "arrowColumnOneBased": 36,
+        "siteLineRange": {
+          "lineStart": 293,
+          "lineEnd": 293,
+          "rangeSha256": "1b7941106d797e3025d8f4ffec67ce41334c240f52b9c1017e2ce59a0b0ec582",
+          "normalizedByteLength": 113
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "ownerCallableRangeSha256": "55cd121653c48d9e96166c2445b3ad78d71acc5ff395ae9ebdb7724234e3569e",
+        "parameter": "node",
+        "arrowLine": 293,
+        "arrowColumnOneBased": 67,
+        "siteLineRange": {
+          "lineStart": 293,
+          "lineEnd": 293,
+          "rangeSha256": "1b7941106d797e3025d8f4ffec67ce41334c240f52b9c1017e2ce59a0b0ec582",
+          "normalizedByteLength": 113
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "ownerCallableRangeSha256": "55cd121653c48d9e96166c2445b3ad78d71acc5ff395ae9ebdb7724234e3569e",
+        "parameter": "edge",
+        "arrowLine": 294,
+        "arrowColumnOneBased": 36,
+        "siteLineRange": {
+          "lineStart": 294,
+          "lineEnd": 294,
+          "rangeSha256": "69cdcfcb88866368f6fd4e888ffd8dde7b926eae5987a5d73d9a917d1e59cefd",
+          "normalizedByteLength": 113
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "SameLineOperatorSitesRemainDistinct",
+        "ownerCallableRangeSha256": "55cd121653c48d9e96166c2445b3ad78d71acc5ff395ae9ebdb7724234e3569e",
+        "parameter": "node",
+        "arrowLine": 294,
+        "arrowColumnOneBased": 67,
+        "siteLineRange": {
+          "lineStart": 294,
+          "lineEnd": 294,
+          "rangeSha256": "69cdcfcb88866368f6fd4e888ffd8dde7b926eae5987a5d73d9a917d1e59cefd",
+          "normalizedByteLength": 113
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "ownerCallableRangeSha256": "f0f356830b30772ff019ec1ca5a367e7cd59377564eb06e1f02dc445e9fb1aab",
+        "parameter": "method",
+        "arrowLine": 318,
+        "arrowColumnOneBased": 54,
+        "siteLineRange": {
+          "lineStart": 318,
+          "lineEnd": 318,
+          "rangeSha256": "46c78430f590055908e5e54018ade6ce3f024a54c16bec3ce5bc17bc863a3365",
+          "normalizedByteLength": 101
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "ownerCallableRangeSha256": "f0f356830b30772ff019ec1ca5a367e7cd59377564eb06e1f02dc445e9fb1aab",
+        "parameter": "method",
+        "arrowLine": 319,
+        "arrowColumnOneBased": 54,
+        "siteLineRange": {
+          "lineStart": 319,
+          "lineEnd": 319,
+          "rangeSha256": "72c1b3b2c31cf881f642248c7c482ded5c623056028e0ad94b358c4534ff9e8f",
+          "normalizedByteLength": 105
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "ownerCallableRangeSha256": "f0f356830b30772ff019ec1ca5a367e7cd59377564eb06e1f02dc445e9fb1aab",
+        "parameter": "edge",
+        "arrowLine": 323,
+        "arrowColumnOneBased": 40,
+        "siteLineRange": {
+          "lineStart": 323,
+          "lineEnd": 323,
+          "rangeSha256": "9dad108aab2db1036d83166e160f2b9b6899d6878f3e0d8b0da11b53f9731771",
+          "normalizedByteLength": 117
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "ownerCallableRangeSha256": "f0f356830b30772ff019ec1ca5a367e7cd59377564eb06e1f02dc445e9fb1aab",
+        "parameter": "edge",
+        "arrowLine": 325,
+        "arrowColumnOneBased": 13,
+        "siteLineRange": {
+          "lineStart": 325,
+          "lineEnd": 325,
+          "rangeSha256": "e4c21ccfc5cef177abbcefef66227c40685db094122985f21cea1cbfb5d5d0b0",
+          "normalizedByteLength": 104
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "ownerCallableRangeSha256": "f0f356830b30772ff019ec1ca5a367e7cd59377564eb06e1f02dc445e9fb1aab",
+        "parameter": "edge",
+        "arrowLine": 326,
+        "arrowColumnOneBased": 40,
+        "siteLineRange": {
+          "lineStart": 326,
+          "lineEnd": 326,
+          "rangeSha256": "240cd8306fa057c375fdf88ca1ea1a5c83515aa4b2c37f9305bd6ecb2a724eb8",
+          "normalizedByteLength": 123
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "ownerCallableRangeSha256": "f0f356830b30772ff019ec1ca5a367e7cd59377564eb06e1f02dc445e9fb1aab",
+        "parameter": "edge",
+        "arrowLine": 327,
+        "arrowColumnOneBased": 48,
+        "siteLineRange": {
+          "lineStart": 327,
+          "lineEnd": 327,
+          "rangeSha256": "d0ed2e4886d7404de175eb015b3ee080c48ec28ac0a438f20a1b6a27259a4c77",
+          "normalizedByteLength": 102
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "PrimaryConstructorInitializersRetainTheirExistingOwner",
+        "ownerCallableRangeSha256": "5f8e0ac91933339b693b94ddbc57144a32378ea75be83c53e660fd33e90308e1",
+        "parameter": "method",
+        "arrowLine": 345,
+        "arrowColumnOneBased": 60,
+        "siteLineRange": {
+          "lineStart": 345,
+          "lineEnd": 345,
+          "rangeSha256": "3a22d122644356b82640ebdfa36b90a43bf74c11339fd817f968a4289fdbd5eb",
+          "normalizedByteLength": 105
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "PrimaryConstructorInitializersRetainTheirExistingOwner",
+        "ownerCallableRangeSha256": "5f8e0ac91933339b693b94ddbc57144a32378ea75be83c53e660fd33e90308e1",
+        "parameter": "edge",
+        "arrowLine": 347,
+        "arrowColumnOneBased": 40,
+        "siteLineRange": {
+          "lineStart": 347,
+          "lineEnd": 347,
+          "rangeSha256": "ddf3b09c74820e1943f398a39879477f56848f0c30d201b52aa2f63c7292deb0",
+          "normalizedByteLength": 121
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "PrimaryConstructorInitializersRetainTheirExistingOwner",
+        "ownerCallableRangeSha256": "5f8e0ac91933339b693b94ddbc57144a32378ea75be83c53e660fd33e90308e1",
+        "parameter": "edge",
+        "arrowLine": 348,
+        "arrowColumnOneBased": 48,
+        "siteLineRange": {
+          "lineStart": 348,
+          "lineEnd": 348,
+          "rangeSha256": "68da372c29ab0e6edfee51ff5e2ada40fcf1537a6d6fab018470a7df114cdf13",
+          "normalizedByteLength": 112
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "StaticAbstractOperatorsRetainDeclaredRuntimeDispatch",
+        "ownerCallableRangeSha256": "4b02ace04e17181b4c73e9d3924ae6712dc5f52514c1a415b8d11576ec9fd058",
+        "parameter": "method",
+        "arrowLine": 373,
+        "arrowColumnOneBased": 13,
+        "siteLineRange": {
+          "lineStart": 373,
+          "lineEnd": 373,
+          "rangeSha256": "3a7b292540463db666e2b2193cb4a2002062123c3fa632969564fd6e5d0b9654",
+          "normalizedByteLength": 119
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "StaticAbstractOperatorsRetainDeclaredRuntimeDispatch",
+        "ownerCallableRangeSha256": "4b02ace04e17181b4c73e9d3924ae6712dc5f52514c1a415b8d11576ec9fd058",
+        "parameter": "method",
+        "arrowLine": 375,
+        "arrowColumnOneBased": 13,
+        "siteLineRange": {
+          "lineStart": 375,
+          "lineEnd": 375,
+          "rangeSha256": "4cf418105b0f598b5a2885ef4c913d6618d66a0b750fd63f0525091fb842ece1",
+          "normalizedByteLength": 120
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "StaticAbstractOperatorsRetainDeclaredRuntimeDispatch",
+        "ownerCallableRangeSha256": "4b02ace04e17181b4c73e9d3924ae6712dc5f52514c1a415b8d11576ec9fd058",
+        "parameter": "edge",
+        "arrowLine": 376,
+        "arrowColumnOneBased": 51,
+        "siteLineRange": {
+          "lineStart": 376,
+          "lineEnd": 376,
+          "rangeSha256": "8128e5e259707c089035ee060a726f7bc228cae36184740b8a0c47ca3f9016ca",
+          "normalizedByteLength": 117
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "StaticAbstractOperatorsRetainDeclaredRuntimeDispatch",
+        "ownerCallableRangeSha256": "4b02ace04e17181b4c73e9d3924ae6712dc5f52514c1a415b8d11576ec9fd058",
+        "parameter": "edge",
+        "arrowLine": 379,
+        "arrowColumnOneBased": 48,
+        "siteLineRange": {
+          "lineStart": 379,
+          "lineEnd": 379,
+          "rangeSha256": "456c1e1efeb82c0dac3f72a1039382b514846aaad7a62b7d422f09356f172133",
+          "normalizedByteLength": 117
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "SameNamedSourceAndExternalOperatorsKeepExactOwnership",
+        "ownerCallableRangeSha256": "e0c376d288f09ea15bb430b600d97dada51be92ee052d1699248736487bb4f23",
+        "parameter": "edge",
+        "arrowLine": 411,
+        "arrowColumnOneBased": 43,
+        "siteLineRange": {
+          "lineStart": 411,
+          "lineEnd": 411,
+          "rangeSha256": "89e1361f5c76f8e94c489c5f4665c60f0b8f891fde829c2ec28123797fd9540c",
+          "normalizedByteLength": 119
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "SameNamedSourceAndExternalOperatorsKeepExactOwnership",
+        "ownerCallableRangeSha256": "e0c376d288f09ea15bb430b600d97dada51be92ee052d1699248736487bb4f23",
+        "parameter": "edge",
+        "arrowLine": 413,
+        "arrowColumnOneBased": 32,
+        "siteLineRange": {
+          "lineStart": 413,
+          "lineEnd": 413,
+          "rangeSha256": "eef5f6149ffcc6d271e502915cbb0534b4f2e297eed6c8210c9c9265c125fca4",
+          "normalizedByteLength": 152
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "SameNamedSourceAndExternalOperatorsKeepExactOwnership",
+        "ownerCallableRangeSha256": "e0c376d288f09ea15bb430b600d97dada51be92ee052d1699248736487bb4f23",
+        "parameter": "edge",
+        "arrowLine": 415,
+        "arrowColumnOneBased": 32,
+        "siteLineRange": {
+          "lineStart": 415,
+          "lineEnd": 415,
+          "rangeSha256": "4cb4259483c2c7814b36fd010678cbec8b7623ec3af92bcf005fdd5bdbac6975",
+          "normalizedByteLength": 157
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "SameNamedSourceAndExternalOperatorsKeepExactOwnership",
+        "ownerCallableRangeSha256": "e0c376d288f09ea15bb430b600d97dada51be92ee052d1699248736487bb4f23",
+        "parameter": "edge",
+        "arrowLine": 417,
+        "arrowColumnOneBased": 32,
+        "siteLineRange": {
+          "lineStart": 417,
+          "lineEnd": 417,
+          "rangeSha256": "1b177424ff7d43d110e6689c6c7f6854b24d9893b6374d0f2d1ed80b2cf84b81",
+          "normalizedByteLength": 97
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "Analyze",
+        "ownerCallableRangeSha256": "417240658759174b53e84824b42e30c39435674f3fd41c70b11c4362dfd3ae08",
+        "parameter": "path",
+        "arrowLine": 450,
+        "arrowColumnOneBased": 13,
+        "siteLineRange": {
+          "lineStart": 450,
+          "lineEnd": 450,
+          "rangeSha256": "1bb2e425291743937ff6c4c6234244baec3fc085786dd3ddf4faf3b1f53cf39e",
+          "normalizedByteLength": 63
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "ValidateSource",
+        "ownerCallableRangeSha256": "cb5e895798e81f0e9e09a53ecfff390e57e091407aaa965eeee0b5b850d94971",
+        "parameter": "path",
+        "arrowLine": 463,
+        "arrowColumnOneBased": 21,
+        "siteLineRange": {
+          "lineStart": 463,
+          "lineEnd": 463,
+          "rangeSha256": "263bd8e2d4e82dfb259a86d7b28692c94718800227deb44916f11352593e7dcd",
+          "normalizedByteLength": 79
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "ValidateSource",
+        "ownerCallableRangeSha256": "cb5e895798e81f0e9e09a53ecfff390e57e091407aaa965eeee0b5b850d94971",
+        "parameter": "path",
+        "arrowLine": 467,
+        "arrowColumnOneBased": 20,
+        "siteLineRange": {
+          "lineStart": 467,
+          "lineEnd": 467,
+          "rangeSha256": "644e32619df40cae8d800c786f35ff195d8c90ec436b92758140141fa7abb1ed",
+          "normalizedByteLength": 67
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "ValidateSource",
+        "ownerCallableRangeSha256": "cb5e895798e81f0e9e09a53ecfff390e57e091407aaa965eeee0b5b850d94971",
+        "parameter": "path",
+        "arrowLine": 468,
+        "arrowColumnOneBased": 21,
+        "siteLineRange": {
+          "lineStart": 468,
+          "lineEnd": 468,
+          "rangeSha256": "acfd2a3ac9f294f1c029ba9d3ff8188b521751521c8424e97927dd9723a07c01",
+          "normalizedByteLength": 79
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "ValidateSource",
+        "ownerCallableRangeSha256": "cb5e895798e81f0e9e09a53ecfff390e57e091407aaa965eeee0b5b850d94971",
+        "parameter": "tree",
+        "arrowLine": 469,
+        "arrowColumnOneBased": 36,
+        "siteLineRange": {
+          "lineStart": 469,
+          "lineEnd": 469,
+          "rangeSha256": "e82fa2425e6a44fd6d2a4be08cafc7d71adc703a108e5a9620c6d8560730ad47",
+          "normalizedByteLength": 126
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "ValidateSource",
+        "ownerCallableRangeSha256": "cb5e895798e81f0e9e09a53ecfff390e57e091407aaa965eeee0b5b850d94971",
+        "parameter": "diagnostic",
+        "arrowLine": 472,
+        "arrowColumnOneBased": 62,
+        "siteLineRange": {
+          "lineStart": 472,
+          "lineEnd": 472,
+          "rangeSha256": "24974fa03372828167fe7524d17f5985b9c49572a2115d634aef6cb960d51233",
+          "normalizedByteLength": 135
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "ValidateSource",
+        "ownerCallableRangeSha256": "cb5e895798e81f0e9e09a53ecfff390e57e091407aaa965eeee0b5b850d94971",
+        "parameter": "error",
+        "arrowLine": 479,
+        "arrowColumnOneBased": 77,
+        "siteLineRange": {
+          "lineStart": 479,
+          "lineEnd": 479,
+          "rangeSha256": "b98a4b439d3df24a8b541138afc56ef3649fe2cf4d0552f89e210246b82d0741",
+          "normalizedByteLength": 106
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "Caller",
+        "ownerCallableRangeSha256": "e9bc158726e872862d0863f0377999d9d7c91d8d9bd0b68ed2d058442a2ca23c",
+        "parameter": "method",
+        "arrowLine": 486,
+        "arrowColumnOneBased": 9,
+        "siteLineRange": {
+          "lineStart": 486,
+          "lineEnd": 486,
+          "rangeSha256": "76e71606f1c648edab77dcd687d9a41623ea8706a0cccbb2e1a940610699815e",
+          "normalizedByteLength": 86
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "Target",
+        "ownerCallableRangeSha256": "d1ee5cc43149222868b1eeaeb0abd9f0e51147259524eb619c8efa75789b0933",
+        "parameter": "method",
+        "arrowLine": 492,
+        "arrowColumnOneBased": 9,
+        "siteLineRange": {
+          "lineStart": 492,
+          "lineEnd": 492,
+          "rangeSha256": "b0378230a8100dac9205727fb09b67e6eff49ddad4344f86cdea2d230c0d4f77",
+          "normalizedByteLength": 109
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "owner": "Files",
+        "ownerCallableRangeSha256": "dd9182997d8d96e40f25959ae29381d050e0f1251d89d63fcf2a340e4ee7f790",
+        "parameter": "path",
+        "arrowLine": 508,
+        "arrowColumnOneBased": 47,
+        "siteLineRange": {
+          "lineStart": 508,
+          "lineEnd": 508,
+          "rangeSha256": "f2c0dcdb0f2ea749b85ac5e35a603d173db8df6a580b34faffb66f180599675e",
+          "normalizedByteLength": 133
+        },
+        "coverage": "Entire expression and nested/multiline body covered by hashed named owner callable/body. Site line is locator, not an independently complete lambda body.",
+        "time": "Owner bound applies; comparisons O(B), Caller/Target O(M*B), nested node Single O(N*B), external syntax/IO/diagnostic costs retained.",
+        "auxiliarySpace": "Primitive predicate O(1); owner covers projection/string/diagnostic/external allocations."
+      }
+    ]
+  },
+  "fixtureDeclarationCoverage": {
+    "count": 48,
+    "numberSourceConstantRange": {
+      "lineStart": 13,
+      "lineEnd": 35,
+      "rangeSha256": "56d90b952d930701f285f1efb7cd7826750476db9f74dc7121ef7c5cc83e2908",
+      "normalizedByteLength": 1382
+    },
+    "policy": "Quoted analyzed declarations/templates, primary-constructor/initializer and top-level/anonymous scopes are input, not executed host callables. Grouped ranges may include enclosing scaffolding; NumberSource17 operators independently hashed. Dynamic expression parameters remain templates, not fabricated evaluated source.",
+    "declarations": [
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number unary +",
+        "inputRange": {
+          "lineStart": 17,
+          "lineEnd": 17,
+          "rangeSha256": "4359652bab8ed48331a9e071139cd7124da816405e003410e7f064e59a3536f5",
+          "normalizedByteLength": 68
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number unary -",
+        "inputRange": {
+          "lineStart": 18,
+          "lineEnd": 18,
+          "rangeSha256": "fefc2b48ca049f2b9720615653c2da3443939e50441432d34e3929f29aa4a8d0",
+          "normalizedByteLength": 68
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number unary !",
+        "inputRange": {
+          "lineStart": 19,
+          "lineEnd": 19,
+          "rangeSha256": "35a08f2f2e85586199b1c3be82fc519cceeb78f5d60ebe1281511616819e7447",
+          "normalizedByteLength": 68
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number unary ~",
+        "inputRange": {
+          "lineStart": 20,
+          "lineEnd": 20,
+          "rangeSha256": "782343601ee8eb887950dee72cb0750d51b653c1a808da2ab27efd3018b4163c",
+          "normalizedByteLength": 68
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number binary +",
+        "inputRange": {
+          "lineStart": 21,
+          "lineEnd": 21,
+          "rangeSha256": "06f6d9bec9bb8b52c2edca10b5123f32b24ca6564612c4457cae0d1b068d6bda",
+          "normalizedByteLength": 80
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number left shift",
+        "inputRange": {
+          "lineStart": 22,
+          "lineEnd": 22,
+          "rangeSha256": "78a8ba9a688264da8075c0b91aee0aef0592b70be56d72622f9e66a070a72ac4",
+          "normalizedByteLength": 78
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number increment",
+        "inputRange": {
+          "lineStart": 23,
+          "lineEnd": 23,
+          "rangeSha256": "82583efd3ad8f8bf33dd43f616ae45c7c270214b2699ed445133ae9f0006c44f",
+          "normalizedByteLength": 69
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number decrement",
+        "inputRange": {
+          "lineStart": 24,
+          "lineEnd": 24,
+          "rangeSha256": "d623031b7ef59fc2b03d9ea9b9587d9c64f57a1909e84613e7f59c678dec2a6c",
+          "normalizedByteLength": 69
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number checked addition",
+        "inputRange": {
+          "lineStart": 25,
+          "lineEnd": 25,
+          "rangeSha256": "2abe203a946171b44b7b37806ee30551265342a0fe8140cd267fa5251ec99bb3",
+          "normalizedByteLength": 88
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number checked increment",
+        "inputRange": {
+          "lineStart": 26,
+          "lineEnd": 26,
+          "rangeSha256": "818cdcfdd341ed6002cff53f6d1f44677b800c5a824a8559fac5b240ab413741",
+          "normalizedByteLength": 77
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number implicit from int",
+        "inputRange": {
+          "lineStart": 27,
+          "lineEnd": 27,
+          "rangeSha256": "b999e8b766d25d80e3af2bd4480a2f034ee4053160c19e7bb1af7632cf63d3d3",
+          "normalizedByteLength": 74
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number explicit to int",
+        "inputRange": {
+          "lineStart": 28,
+          "lineEnd": 28,
+          "rangeSha256": "4f43d6b89200c8ca267ce8561b101ba989d96b7d4db846bc13276cf40fe46389",
+          "normalizedByteLength": 68
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number checked explicit to int",
+        "inputRange": {
+          "lineStart": 29,
+          "lineEnd": 29,
+          "rangeSha256": "e7767371d71fa78a0dabef7b75b5d017539166d6d7aa645747f85956cd715c40",
+          "normalizedByteLength": 76
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number true",
+        "inputRange": {
+          "lineStart": 30,
+          "lineEnd": 30,
+          "rangeSha256": "728920385efb3b2b2861f6a8421b6d9774bf4eb975400903910824f4c82109ac",
+          "normalizedByteLength": 68
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number false",
+        "inputRange": {
+          "lineStart": 31,
+          "lineEnd": 31,
+          "rangeSha256": "88027f50e21ae13d3bc7d37873949f381d25313453ddd1fafd7578b51451db64",
+          "normalizedByteLength": 70
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number bitwise &",
+        "inputRange": {
+          "lineStart": 32,
+          "lineEnd": 32,
+          "rangeSha256": "016154e06badc40048fae62f4391b9af84d652965dc75c69b9418e691c93ced0",
+          "normalizedByteLength": 80
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "NumberSource",
+        "fixtureDeclaration": "Number bitwise |",
+        "inputRange": {
+          "lineStart": 33,
+          "lineEnd": 33,
+          "rangeSha256": "221f175a4ddc072913699176e87eb06f2cde33b0ce52a15c654138a46d4eb72c",
+          "normalizedByteLength": 80
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "ResolvedOperatorsUseTheirActualDeclaredTargets",
+        "fixtureDeclaration": "Consumer.Read expression template",
+        "inputRange": {
+          "lineStart": 60,
+          "lineEnd": 61,
+          "rangeSha256": "6b357e3ece5c0b57e66e47f1d4156239114bbd67d5a186f2bbf719b09f37d8bb",
+          "normalizedByteLength": 178
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Known fixed source scaffold plus unresolved/external dispatch/boxing/lifted implementation cost.",
+        "auxiliarySpace": "Unknown external runtime allocation",
+        "assumptionsAndExternalCosts": "No inferred concrete/runtime implementation or measured timing.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "LiftedOperatorsRetainTheirUnderlyingMethod",
+        "fixtureDeclaration": "Consumer.Read nullable template",
+        "inputRange": {
+          "lineStart": 79,
+          "lineEnd": 80,
+          "rangeSha256": "1126a79c47b5c4342efa047a3a57f2ffbd38dc86f5f27f0ccfece2d1fc9cd1fc",
+          "normalizedByteLength": 181
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Known fixed source scaffold plus unresolved/external dispatch/boxing/lifted implementation cost.",
+        "auxiliarySpace": "Unknown external runtime allocation",
+        "assumptionsAndExternalCosts": "No inferred concrete/runtime implementation or measured timing.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "ImplicitConversionsInAssignmentsArgumentsAndReturnsAreRetained",
+        "fixtureDeclaration": "Consumer.Read assignment/argument/return conversions",
+        "inputRange": {
+          "lineStart": 97,
+          "lineEnd": 102,
+          "rangeSha256": "5caae76f037a727b99f5e3284e3abbbf57dcaba966bb7efcd80985ec15be7ed1",
+          "normalizedByteLength": 207
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "ImplicitConversionsInAssignmentsArgumentsAndReturnsAreRetained",
+        "fixtureDeclaration": "Consumer.Accept identity",
+        "inputRange": {
+          "lineStart": 103,
+          "lineEnd": 103,
+          "rangeSha256": "e52259ff0019ab0f86c04cf68a741b8572f65213ab24649989594fd4b9488352",
+          "normalizedByteLength": 68
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "fixtureDeclaration": "Target implicit to Operand",
+        "inputRange": {
+          "lineStart": 124,
+          "lineEnd": 124,
+          "rangeSha256": "e22f40da21a6cc81aefd385411f72c9633278a25c02e9fe95c116fcf58776f74",
+          "normalizedByteLength": 82
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "fixtureDeclaration": "Target implicit from Result",
+        "inputRange": {
+          "lineStart": 125,
+          "lineEnd": 125,
+          "rangeSha256": "ec47af6e09ae1d417e3ccf2a976780ab3c0aaa3718774a29e55292d532d2cc8f",
+          "normalizedByteLength": 81
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "fixtureDeclaration": "Operand binary addition",
+        "inputRange": {
+          "lineStart": 129,
+          "lineEnd": 129,
+          "rangeSha256": "6775e0ba8c952f25ce80e3290fdfa6af5167ceee3109c380545e039368246543",
+          "normalizedByteLength": 89
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "CompoundAssignmentIncludesInputAndOutputConversions",
+        "fixtureDeclaration": "Consumer.Read compound assignment",
+        "inputRange": {
+          "lineStart": 134,
+          "lineEnd": 134,
+          "rangeSha256": "4a4b066e60c5046fe1a74966b1b4d56d83370b33862b71e090f857cdb780286c",
+          "normalizedByteLength": 102
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "ConditionalOperatorsExposeTheirPublicModelLimit",
+        "fixtureDeclaration": "Consumer.Read conditional template",
+        "inputRange": {
+          "lineStart": 157,
+          "lineEnd": 158,
+          "rangeSha256": "f82652b8e23ee89c5f97938635619975fd5837cc5153fbd1385ddcc2d776df10",
+          "normalizedByteLength": 177
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Known fixed source scaffold plus unresolved/external dispatch/boxing/lifted implementation cost.",
+        "auxiliarySpace": "Unknown external runtime allocation",
+        "assumptionsAndExternalCosts": "No inferred concrete/runtime implementation or measured timing.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "DirectConditionRetainsItsExposedTruthMethod",
+        "fixtureDeclaration": "Consumer.Read direct truth condition",
+        "inputRange": {
+          "lineStart": 175,
+          "lineEnd": 176,
+          "rangeSha256": "ad5321be36fe111812dcd462646caa4c724a91ecd86aae9f623efce996ce04d0",
+          "normalizedByteLength": 181
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "DynamicAndUnresolvedOperatorsAreNotGuessed",
+        "fixtureDeclaration": "Consumer.Read dynamic binary input",
+        "inputRange": {
+          "lineStart": 188,
+          "lineEnd": 188,
+          "rangeSha256": "1a0ef0ba1bb507d312b740e107a32e8fc3db5500e560451efc5fe050d30e1a79",
+          "normalizedByteLength": 79
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Known fixed source scaffold plus unresolved/external dispatch/boxing/lifted implementation cost.",
+        "auxiliarySpace": "Unknown external runtime allocation",
+        "assumptionsAndExternalCosts": "No inferred concrete/runtime implementation or measured timing.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "DynamicAndUnresolvedOperatorsAreNotGuessed",
+        "fixtureDeclaration": "Consumer.Read dynamic conversion input",
+        "inputRange": {
+          "lineStart": 189,
+          "lineEnd": 189,
+          "rangeSha256": "850a5a5b6cbeb3b92597749a2f206eeabc9fe5f2c77d6b197d5e701a335cbabf",
+          "normalizedByteLength": 68
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Known fixed source scaffold plus unresolved/external dispatch/boxing/lifted implementation cost.",
+        "auxiliarySpace": "Unknown external runtime allocation",
+        "assumptionsAndExternalCosts": "No inferred concrete/runtime implementation or measured timing.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "DynamicAndUnresolvedOperatorsAreNotGuessed",
+        "fixtureDeclaration": "Consumer.Read erroneous Missing-type input",
+        "inputRange": {
+          "lineStart": 190,
+          "lineEnd": 190,
+          "rangeSha256": "36a5b5dab0f09263076590eafad6b0e462603edbc52a2681bf5f74679db9094a",
+          "normalizedByteLength": 78
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Not valid executable source; diagnostic analysis is external.",
+        "auxiliarySpace": "External compiler diagnostics",
+        "assumptionsAndExternalCosts": "Explicit erroneous input must produce errors; not described as positive runtime coverage.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "BuiltinsAndNameofOperandsDoNotInventCalls",
+        "fixtureDeclaration": "Consumer.Read builtins/nameof",
+        "inputRange": {
+          "lineStart": 211,
+          "lineEnd": 219,
+          "rangeSha256": "6399546c6ece81f00558ae689ec1f6c7b7d06184048cec4a2c2576e629a83cec",
+          "normalizedByteLength": 332
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "InvalidNameofConversionDoesNotInventRuntimeCalls",
+        "fixtureDeclaration": "Consumer.Read invalid nameof",
+        "inputRange": {
+          "lineStart": 231,
+          "lineEnd": 232,
+          "rangeSha256": "8fdc4bc4983744fa70c069c58807fb5d7a6fc1cfe7dba4abdb27239ac0728e75",
+          "normalizedByteLength": 159
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Not valid executable source; diagnostic analysis is external.",
+        "auxiliarySpace": "External compiler diagnostics",
+        "assumptionsAndExternalCosts": "Explicit erroneous input must produce errors; not described as positive runtime coverage.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+        "fixtureDeclaration": "Consumer.Read outer scaffold including anonymous/local declarations",
+        "inputRange": {
+          "lineStart": 247,
+          "lineEnd": 253,
+          "rangeSha256": "370b183ee3da5d3b554fe355eaaeb8a19e2b63000a90acb5cd90ee9fa1153d2b",
+          "normalizedByteLength": 282
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Known fixed source scaffold plus unresolved/external dispatch/boxing/lifted implementation cost.",
+        "auxiliarySpace": "Unknown external runtime allocation",
+        "assumptionsAndExternalCosts": "No inferred concrete/runtime implementation or measured timing.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+        "fixtureDeclaration": "Local explicit conversion",
+        "inputRange": {
+          "lineStart": 249,
+          "lineEnd": 249,
+          "rangeSha256": "f3a0e7c2344c17993e51596518b165a931099e3c568a9bece2519fe396e6d6dc",
+          "normalizedByteLength": 59
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "LambdaAndLocalFunctionOperatorsKeepTheirExistingCallableOwners",
+        "fixtureDeclaration": "factory anonymous conversion",
+        "inputRange": {
+          "lineStart": 250,
+          "lineEnd": 250,
+          "rangeSha256": "12cf084e8f30bf571f95f2b007814d2c95b660bde3c171662845bb01acb83155",
+          "normalizedByteLength": 56
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "SameLineOperatorSitesRemainDistinct",
+        "fixtureDeclaration": "Alternative resolved same-line Consumer.Read",
+        "inputRange": {
+          "lineStart": 276,
+          "lineEnd": 276,
+          "rangeSha256": "d4e719f95744841f445aebac5156ca8c583ccf44f8496b18d4e7bcd4261c48fd",
+          "normalizedByteLength": 95
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Known fixed source scaffold plus unresolved/external dispatch/boxing/lifted implementation cost.",
+        "auxiliarySpace": "Unknown external runtime allocation",
+        "assumptionsAndExternalCosts": "No inferred concrete/runtime implementation or measured timing.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "SameLineOperatorSitesRemainDistinct",
+        "fixtureDeclaration": "Alternative dynamic same-line Consumer.Read",
+        "inputRange": {
+          "lineStart": 277,
+          "lineEnd": 277,
+          "rangeSha256": "633eacde02927b332324e90c638f967b0e65d2d16788887bbc6330902a91e4e7",
+          "normalizedByteLength": 94
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Known fixed source scaffold plus unresolved/external dispatch/boxing/lifted implementation cost.",
+        "auxiliarySpace": "Unknown external runtime allocation",
+        "assumptionsAndExternalCosts": "No inferred concrete/runtime implementation or measured timing.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "fixtureDeclaration": "Top-level entry statements",
+        "inputRange": {
+          "lineStart": 308,
+          "lineEnd": 311,
+          "rangeSha256": "00b57d6806dcad7a5803e56fc34aa985052f5fa5b171fb16ec14fa457a5ca41c",
+          "normalizedByteLength": 148
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Known fixed source scaffold plus unresolved/external dispatch/boxing/lifted implementation cost.",
+        "auxiliarySpace": "Unknown external runtime allocation",
+        "assumptionsAndExternalCosts": "No inferred concrete/runtime implementation or measured timing.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "fixtureDeclaration": "Top-level Local conversion",
+        "inputRange": {
+          "lineStart": 310,
+          "lineEnd": 310,
+          "rangeSha256": "8671336d3d91248f308456fab49ec21c5ff14c2df2ce5b6938b11853ae501275",
+          "normalizedByteLength": 51
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "TopLevelOperatorsRespectExistingLocalAndTypeBoundaries",
+        "fixtureDeclaration": "Unrelated static Field initializer",
+        "inputRange": {
+          "lineStart": 314,
+          "lineEnd": 314,
+          "rangeSha256": "206b5e610b0db9f65bcadd645aea49fbc2d991b56da340bc36fd9e199de02aa2",
+          "normalizedByteLength": 48
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "PrimaryConstructorInitializersRetainTheirExistingOwner",
+        "fixtureDeclaration": "Consumer primary constructor with field/property initializers",
+        "inputRange": {
+          "lineStart": 337,
+          "lineEnd": 340,
+          "rangeSha256": "792c5fc2fbdd4413157abdc4f96b8e856bfba8e652c4b2a7638374f63423332f",
+          "normalizedByteLength": 161
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Known fixed source scaffold plus unresolved/external dispatch/boxing/lifted implementation cost.",
+        "auxiliarySpace": "Unknown external runtime allocation",
+        "assumptionsAndExternalCosts": "No inferred concrete/runtime implementation or measured timing.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "PrimaryConstructorInitializersRetainTheirExistingOwner",
+        "fixtureDeclaration": "Consumer.Read field",
+        "inputRange": {
+          "lineStart": 341,
+          "lineEnd": 341,
+          "rangeSha256": "0ccc9d9daa18b302d7cceaf22c2520c9c4cc3c516141d60ae5c0895d60c0da22",
+          "normalizedByteLength": 47
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "StaticAbstractOperatorsRetainDeclaredRuntimeDispatch",
+        "fixtureDeclaration": "IValue<T> static abstract addition declaration without body",
+        "inputRange": {
+          "lineStart": 360,
+          "lineEnd": 360,
+          "rangeSha256": "8ef7b9f10e1cb3e0481131881bd9f1979dbcff34c7134f86be970dafad05c727",
+          "normalizedByteLength": 63
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Known fixed source scaffold plus unresolved/external dispatch/boxing/lifted implementation cost.",
+        "auxiliarySpace": "Unknown external runtime allocation",
+        "assumptionsAndExternalCosts": "No inferred concrete/runtime implementation or measured timing.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "StaticAbstractOperatorsRetainDeclaredRuntimeDispatch",
+        "fixtureDeclaration": "Value addition implementation",
+        "inputRange": {
+          "lineStart": 364,
+          "lineEnd": 364,
+          "rangeSha256": "532c8e70c1d85b27ba50ac0c5045f47b4347c4b504d73c6ae648880040a12757",
+          "normalizedByteLength": 81
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "StaticAbstractOperatorsRetainDeclaredRuntimeDispatch",
+        "fixtureDeclaration": "Generic Consumer.Read<T> constrained dispatch",
+        "inputRange": {
+          "lineStart": 368,
+          "lineEnd": 368,
+          "rangeSha256": "54941bf4e1aaf89283e0ff3d5de152c51823eed45780b9535b1e489e99cde89f",
+          "normalizedByteLength": 94
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Known fixed source scaffold plus unresolved/external dispatch/boxing/lifted implementation cost.",
+        "auxiliarySpace": "Unknown external runtime allocation",
+        "assumptionsAndExternalCosts": "No inferred concrete/runtime implementation or measured timing.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "SameNamedSourceAndExternalOperatorsKeepExactOwnership",
+        "fixtureDeclaration": "First.TimeSpan identity addition",
+        "inputRange": {
+          "lineStart": 389,
+          "lineEnd": 390,
+          "rangeSha256": "132ee364fe4a7f837eb047d52a13ac4c4d403c5c9b43c0683679f5d989cd8e8a",
+          "normalizedByteLength": 182
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "SameNamedSourceAndExternalOperatorsKeepExactOwnership",
+        "fixtureDeclaration": "Second.TimeSpan identity addition",
+        "inputRange": {
+          "lineStart": 392,
+          "lineEnd": 393,
+          "rangeSha256": "d100e58a30c6da80c9879081bcfa80c2325846f5b89c1152ed1d735a8ac64ccb",
+          "normalizedByteLength": 184
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Fixed-size constant/identity body; O(1) if invoked, but not executed by tests.",
+        "auxiliarySpace": "O(1) if invoked",
+        "assumptionsAndExternalCosts": "Binding/semantic analysis remains external compiler cost, not this hypothetical body cost.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      },
+      {
+        "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs",
+        "sourceSha256": "177f5737c6b840ffc51c1df280c101893875bb61c302f8d53228d45f8fc86897",
+        "hostOwner": "SameNamedSourceAndExternalOperatorsKeepExactOwnership",
+        "fixtureDeclaration": "Consumer.Read three source/external additions",
+        "inputRange": {
+          "lineStart": 402,
+          "lineEnd": 407,
+          "rangeSha256": "f32d5140d0ed61441da6cdbea7c0551d3bbfbd3887f957ba45769fe1e849bb25",
+          "normalizedByteLength": 273
+        },
+        "kind": "quoted analyzed input; not a host test-assembly callable",
+        "time": "Known fixed source scaffold plus unresolved/external dispatch/boxing/lifted implementation cost.",
+        "auxiliarySpace": "Unknown external runtime allocation",
+        "assumptionsAndExternalCosts": "No inferred concrete/runtime implementation or measured timing.",
+        "status": "unexecuted input; future tests analyze declarations without invoking fixtures"
+      }
+    ],
+    "source": "tests/Slfx77.Multitool.DevTools.Tests/OperatorCallTests.cs"
+  },
+  "testCoverage": {
+    "methods": 15,
+    "literalCases": 35,
+    "privateHelpers": 7,
+    "executedCases": 0,
+    "fixtureValidity": "Future Analyze validates positive source with in-memory Roslyn diagnostics before actual evaluated SourceAnalyzer; same-TFM trees combined solely for language validity, project ownership separately asserted. Missing-type and invalid-nameof negatives permit and require errors. No invocation/evaluation this session.",
+    "notEstablished": [
+      "Compile/API compatibility",
+      "All35 authored cases pass",
+      "No new analyzer debt",
+      "Complete dynamic/generated/runtime call graph",
+      "Concrete static-abstract/virtual/delegate implementation"
+    ]
+  },
+  "apiEvidence": {
+    "path": "C:\\Users\\mmc99\\.nuget\\packages\\microsoft.codeanalysis.common\\5.0.0\\lib\\net8.0\\Microsoft.CodeAnalysis.xml",
+    "rawSha256": "6aeaedcd654bb6ae2afe77649773b6eb5cebba84f3f47bac9854d69e6146965b",
+    "basis": "Locally installed Roslyn5.0.0 XML read only; no SDK evaluation",
+    "members": [
+      "IBinaryOperation.OperatorMethod",
+      "IUnaryOperation.OperatorMethod",
+      "IConversionOperation.OperatorMethod",
+      "IIncrementOrDecrementOperation.OperatorMethod",
+      "ICompoundAssignmentOperation.InConversion",
+      "ICompoundAssignmentOperation.OperatorMethod",
+      "ICompoundAssignmentOperation.OutConversion",
+      "CommonConversion.MethodSymbol",
+      "IOperation.Parent",
+      "IOperation.ChildOperations",
+      "INameOfOperation"
+    ]
+  },
+  "preservedPolicies": [
+    "Old invocation/constructor/reflection semantics and current source/external ownership reused",
+    "Anonymous functions folded into enclosing callable; local functions separate; existing top-level/primary-constructor boundaries retained",
+    "Reduced/original symbol identity and declared virtual/static-abstract/delegate dispatch labels retained",
+    "Prior target-framework/language fixes untouched",
+    "Builtins do not invent calls; dynamic/error operator dispatch explicit unresolved",
+    "No CFG/generated property/disposal/await call inference or replacement graph engine"
+  ],
+  "preciseOpenLimit": "User-defined &&/|| public IBinaryOperation provides bitwise OperatorMethod but not implicit false/true method symbol. Record known target plus explicit unresolved truth limitation, never infer by name. Direct unary truth OperatorMethod remains recorded. No runtime implementation fidelity claim."
+}

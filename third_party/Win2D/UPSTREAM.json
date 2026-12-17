@@ -1,0 +1,76 @@
+{
+  "schema": "win2d-source-recipe-v1",
+  "upstream": "https://github.com/microsoft/Win2D",
+  "version": "1.4.0",
+  "commit": "25680382dd2136779e10ea6084f0c5ba437ae288",
+  "tree": "1594242a34561b7d3c4a25b4914e52faa15c4d67",
+  "license": "MIT",
+  "originalLicensePath": "LICENSE.txt",
+  "originalLicenseSha256": "c3ba493105fa52657c4c60d9b1680da7c01b188a8665d7a823c2a187fd259808",
+  "package": {
+    "id": "Microsoft.Graphics.Win2D",
+    "version": "1.4.0-multitool.source.x64.20261024.2",
+    "path": "packages/Microsoft.Graphics.Win2D.1.4.0-multitool.source.x64.20261024.2.nupkg",
+    "bytes": 1369578,
+    "sha256": "141dadd080ab8f31eb9b27ee65e42531bc2ed3626209e047132644c797842f70",
+    "architecture": "x64",
+    "recipeCommit": "5ffbae38",
+    "payloadCount": 19,
+    "metadataCount": 4,
+    "archiveInspectionPassed": true,
+    "consumerAcceptance": false,
+    "embeddedDocumentsAreImmutablePreparationSnapshots": true,
+    "embeddedNoticeSha256": "f6d74ed9167c29b15b2b7e1089247477264035eee8b69f7c693dbe72d602a42a",
+    "embeddedProvenanceSha256": "659af86ffa435ab1a346414f45240fb58a21f8ce674cfd4d7e4cc165c45e2baa"
+  },
+  "acquisition": {
+    "receipt": "TestOutput/deadline-win2d-source-20261024/acquisition.json",
+    "sourceDirectory": "TestOutput/deadline-win2d-source-20261024/source",
+    "verifiedOriginalFiles": 1174,
+    "verifiedOriginalBytes": 9732992,
+    "archiveSha256": "38818c99e2655737be1d45aa06803f43fd57ce195ff189b9231f41a65233a945",
+    "archiveRetained": false,
+    "sourcePayloadCopiedIntoThisDirectory": false
+  },
+  "recipeOrigin": {
+    "build": "TestOutput/deadline-win2d-source-20261024/build-x64-production-r4.ps1",
+    "buildSha256": "5b8c81bff3cf527c85732b771335ab0c1ab18b643a3c7d14dd2b544bcb7844c7",
+    "projectionAdapterSha256": "7fa5df2221677e9999891a4adf2d47214545993d53560f113a7765adbbea4e37",
+    "upstreamNuspec": "build/nuget/Microsoft.Graphics.Win2D.nuspec",
+    "upstreamNuspecSha256": "bc20418dcf9f4301f31474628afd5197174da4d43653484f52ebee47dea719f4"
+  },
+  "toolchain": {
+    "msbuild": "C:/Program Files/Microsoft Visual Studio/18/Community/MSBuild/Current/Bin/amd64/MSBuild.exe",
+    "dotnetSdk": "10.0.401",
+    "platformToolset": "v145",
+    "vcToolsVersion": "14.44.35207",
+    "windowsSdk": "10.0.26100.0",
+    "minimumWindowsVersion": "10.0.17763.0",
+    "projectionTargetFramework": "net6.0-windows10.0.19041.0",
+    "projectionPlatform": "AnyCPU",
+    "nativePlatform": "x64"
+  },
+  "upstreamDependencies": {
+    "Microsoft.WindowsAppSDK.WinUI": "1.8.260204000",
+    "Microsoft.WindowsAppSDK.InteractiveExperiences": "1.8.260125001",
+    "Microsoft.WindowsAppSDK.Foundation": "1.8.260203002",
+    "Microsoft.Windows.CsWinRT": "2.2.0",
+    "Microsoft.Windows.SDK.NET.Ref": "10.0.19041.55",
+    "Microsoft.SourceLink.AzureRepos.Git": "1.1.1",
+    "Microsoft.Web.WebView2": "1.0.3800.47",
+    "Microsoft.Windows.AbiWinRT": "2.0.210330.2",
+    "Microsoft.Windows.MidlRT": "2.0.200924.1"
+  },
+  "historicalR4Outputs": [
+    {
+      "path": "bin/uapx64/release/winrt.dll.uap/Microsoft.Graphics.Canvas.dll",
+      "bytes": 1723904,
+      "sha256": "a10bc76d532499b83c5c52c109cfb6941cc44ef282bd42baa3e436a4464ee4cf"
+    },
+    {
+      "path": "bin/anycpu/release/winrt.projection/Microsoft.Graphics.Canvas.Interop.dll",
+      "bytes": 1183232,
+      "sha256": "e22d92beb727d4447e955187b9955b2c520b8ba5ddece46e1ca847b70e19079a"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "119381fe35fdc9aef1eef6998479f3d965f2af1f",
+  "status": "focused-tests-pass-consumer-pending",
+  "scope": "Contract polynomial normalization factors with every stored Float32 norm in an admitted domain of at most 256 values.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneGranny2PoseMath.cs",
+      "sha256": "08b829e68b6f60c565df256f31648bd6cecc77e81b60e23e2390fe42a0c1467d"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2NormalizationImages.cs",
+      "sha256": "3b5085e7f4fec562e6ae463f4c48cdcd87c081d2897e8ccfd5d1725a26acf991"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtBounds.cs",
+      "sha256": "4a23ba9566b2835459f4969806f2fa044470b676f7901538849f86ce91d0f458"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseBounds.cs",
+      "sha256": "b0f0ace41cc5ac5fa549a15ec184bc6054c30749ebb53f8815a0df45f726a51e"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2StoredNormImageTests.cs",
+      "sha256": "05b805cc3f84c06fd1ab55c0e53c7479bd5fb8a9ee4219db201a316d3c46b06c"
+    }
+  ],
+  "preserved": [
+    "Native branch thresholds and original six ordered factor operations, including retained PC53 factor precision.",
+    "Original interval admission and centered-polynomial fallback; no sampled prefix, new source assumptions or accuracy/work-cap changes.",
+    "Original quantum and singleton handling; cancellation before, during and after complete enumeration."
+  ],
+  "build": {
+    "seconds": 77.78,
+    "warnings": 758,
+    "errors": 0,
+    "profile": "Full Release",
+    "changedFileDiagnostics": 0
+  },
+  "tests": {
+    "skipped": 0,
+    "coverage": "Both native precisions, branch endpoints, exponent transition, exact 256-value cap, complete 257-value fallback, retained PC53 factor, cancellation and existing captured pose/curve/hierarchy/skin controls.",
+    "failed": 0,
+    "seconds": 4.707,
+    "newCases": 5,
+    "passed": 420
+  },
+  "payload": [
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "f861778f913d887094c6c910d0923b1b7b5dcbaa04d00105c280cdab2265a0dd"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "fb1430505e33e4c5b04a2ddd20defafc34e3467bf16cc1658dde1714398c4902"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "TestOutput/near-zero-position-20261006/stored-norm-core-build1.log",
+      "sha256": "88039e4242a466cb543174b01329dbc74f7302d62c3400c8a84bcca98e0525e9"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/stored-norm-core-tests1/tests.xml",
+      "sha256": "ed4284089db874190c077f316d9232509a900e6287ea733e7a5c8cb762a8362a"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/stored-norm-core-tests1/run.json",
+      "sha256": "36b75204b17e4ef29c9a28d48ca29129cab0f1733fb0bdebd098b548537b75d1"
+    },
+    {
+      "path": "TestOutput/near-zero-position-20261006/stored-norm-core-tests1/component-sources.json",
+      "sha256": "d2ba436d4649a81a2bfba78f269ed01b59f260dd950e0e3679d17d0f4b613dbc"
+    }
+  ],
+  "complexity": [
+    {
+      "callables": "SceneGranny2PoseMath.PolynomialNormalizationFactor",
+      "time": "O(1), six ordered scalar operations",
+      "auxiliarySpace": "O(1)",
+      "sourceHash": "08b829e68b6f60c565df256f31648bd6cecc77e81b60e23e2390fe42a0c1467d",
+      "review": "Reviewed unchanged arithmetic order and absence of added Float32 store."
+    },
+    {
+      "time": "O(min(K,256)), with constant-time refusal above the complete-domain cap",
+      "callables": "SceneGranny2NormalizationImages.Polynomial and StoredNormImage",
+      "sourceHash": "3b5085e7f4fec562e6ae463f4c48cdcd87c081d2897e8ccfd5d1725a26acf991",
+      "review": "Reviewed complete-domain enumeration, preceding proof intersection, retained grid and atomic cancellation.",
+      "assumptions": "K is the count of all admitted stored norms; independent native scalar evaluations, no I/O; fixed stage belongs to existing source-cell charge.",
+      "auxiliarySpace": "O(1)"
+    },
+    {
+      "callables": "SceneGranny2SrtBounds existing call graph",
+      "time": "Existing logarithmic control selection plus fixed bounded image stages",
+      "auxiliarySpace": "O(1)",
+      "sourceHash": "4a23ba9566b2835459f4969806f2fa044470b676f7901538849f86ce91d0f458",
+      "review": "Only token threading and optional image integration changed; original admission and singleton skips retained."
+    },
+    {
+      "time": "O(K), fixed test domains of at most 257 values",
+      "callables": "All SceneGranny2StoredNormImageTests methods and helpers",
+      "sourceHash": "05b805cc3f84c06fd1ab55c0e53c7479bd5fb8a9ee4219db201a316d3c46b06c",
+      "review": "Reviewed all five executed cases and bounded helper allocations.",
+      "externalCosts": "xUnit assertions and existing native arithmetic",
+      "auxiliarySpace": "O(K) for explicit native oracle factors"
+    }
+  ],
+  "acceptance": {
+    "retailAnimatedOutput": false,
+    "release": false,
+    "actualConsumer": false,
+    "sharedImplementation": true
+  },
+  "next": "Rebuild exact AWE candidate and measure the fixed Reporter window before any full export retry."
+}

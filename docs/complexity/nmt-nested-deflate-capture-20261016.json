@@ -1,0 +1,735 @@
+{
+  "schemaVersion": 1,
+  "component": "NMT nested Deflate PAK/PAB capture and exact focused-test profile",
+  "coverage": "Scoped new/changed authored callable bodies and changed legacy theory admission only; not repository-wide review or unchanged parser/codec certification.",
+  "sourceHashPolicy": "Physical bytes as read; any file edit invalidates that file's rows until reviewed again. Declaration lines identify unique callables within each physical source hash.",
+  "reviewStatus": "reviewed-under-stated-assumptions",
+  "variablesNote": "Symbols are per-row; bounds include variable fixture sizes rather than treating current small fixtures as constant-time proof. File latency, codec internals, parser work, hashing, scheduling, GC and prerequisite disposal are explicitly composed where applicable.",
+  "lambdaPolicy": "C# lambda/callback and Python comprehension/generator bodies are charged to containing callables; no separately declared local functions or explicit accessors were introduced in this slice. Implicit constructors/generated accessors are not authored bodies.",
+  "sources": {
+    "captured": {
+      "repository": "NMT",
+      "relativePath": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "absolutePath": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\CapturedArchiveFileSystem.cs",
+      "physicalSourceSha256": "5da22af0d5a8e6afd2b1edf4223ebc200a9179cc4810102b4d69849061421f2c"
+    },
+    "decoder": {
+      "repository": "NMT",
+      "relativePath": "src/NeversoftMultitool/Core/Formats/ArchiveFs/PakDeflateSnapshot.cs",
+      "absolutePath": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\ArchiveFs\\PakDeflateSnapshot.cs",
+      "physicalSourceSha256": "31b7aa563616e6c0a18f9f28e8d092cda0f7e027a98e89853530ebe194c3bd2d"
+    },
+    "snapshotTests": {
+      "repository": "NMT",
+      "relativePath": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/PakDeflateSnapshotTests.cs",
+      "absolutePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\PakDeflateSnapshotTests.cs",
+      "physicalSourceSha256": "b294f8d6dd3f7c32b43c4a1e9a82eac694f4e3537e46a0881fefc24927c498ee"
+    },
+    "captureTests": {
+      "repository": "NMT",
+      "relativePath": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakDeflateCaptureTests.cs",
+      "absolutePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\NestedPakDeflateCaptureTests.cs",
+      "physicalSourceSha256": "8c40de9b77e4f6cf7b474a77e91c9d6da2f5a131581c27d0fb610531b7e1d0ec"
+    },
+    "legacyTests": {
+      "repository": "NMT",
+      "relativePath": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPakWrappedCoordinateTests.cs",
+      "absolutePath": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\NestedPakWrappedCoordinateTests.cs",
+      "physicalSourceSha256": "71382bca03bfe9e5208ed4afba86ca9c38bc46ad321bab722cc909c2b7e5526f"
+    },
+    "planner": {
+      "repository": "Shared",
+      "relativePath": "tools/scripts/focused_test_build.py",
+      "absolutePath": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\scripts\\focused_test_build.py",
+      "physicalSourceSha256": "a8bbe6a35eb59e3f571474f73eff8091c83b25151f00dee2e799c5535ac9dfb7"
+    },
+    "plannerTests": {
+      "repository": "Shared",
+      "relativePath": "tools/tests/test_focused_test_build.py",
+      "absolutePath": "C:\\dev\\Multitool\\Multitool.Shared\\tools\\tests\\test_focused_test_build.py",
+      "physicalSourceSha256": "b6cbd57b7558d7bae688516d366b2531e1f6e7c36646f88cf40759ecc5024e7d"
+    },
+    "toolDocs": {
+      "repository": "Shared",
+      "relativePath": "docs/focused-test-builds.md",
+      "absolutePath": "C:\\dev\\Multitool\\Multitool.Shared\\docs\\focused-test-builds.md",
+      "physicalSourceSha256": "df7ac4496173281a2606fe8262798f5b32b9552ef44c7080c97348528dad8631"
+    }
+  },
+  "proseOnlySources": [
+    "toolDocs"
+  ],
+  "callableCount": 30,
+  "reviews": [
+    {
+      "sourceKey": "captured",
+      "declarationLine": 38,
+      "declaration": "private CapturedArchiveFileSystem(IArchiveFileSystem parent, ArchiveEntry entry, ArchiveAssetType type, List<ArchiveEntry> entries,",
+      "callable": "CapturedArchiveFileSystem..ctor",
+      "changeScope": "changed constructor and adopted stream fields",
+      "physicalSourceSha256": "5da22af0d5a8e6afd2b1edf4223ebc200a9179cc4810102b4d69849061421f2c",
+      "inputSizeVariables": [
+        "P: parent display path and selected member name characters"
+      ],
+      "timeBound": "O(P) display identity construction plus existing base constructor cost",
+      "auxiliaryMemoryBound": "O(P) newly constructed identity; entry list, streams and owner are borrowed references",
+      "temporaryDiskBound": "none added",
+      "assumptions": "No catalog, primary or companion payload copy; callers already admitted inputs.",
+      "externalCosts": [
+        "Existing ArchiveFileSystemBase constructor stores the catalog and allocates fixed lazy index wrappers; later index construction is not charged here."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "captured",
+      "declarationLine": 60,
+      "declaration": "internal static CapturedArchiveFileSystem? TryOpenNestedPak(IArchiveFileSystem parent, ArchiveEntry entry,",
+      "callable": "CapturedArchiveFileSystem.TryOpenNestedPak",
+      "changeScope": "changed admission orchestration",
+      "physicalSourceSha256": "5da22af0d5a8e6afd2b1edf4223ebc200a9179cc4810102b4d69849061421f2c",
+      "inputSizeVariables": [
+        "A: encoded primary bytes",
+        "C: selected encoded companion bytes",
+        "D: decoded primary bytes",
+        "U: decoded companion bytes",
+        "E: emitted catalog entries",
+        "P: accumulated path/name characters",
+        "F: reachable failure graph nodes",
+        "R: retained retirement prerequisites"
+      ],
+      "timeBound": "O(P) driver work plus Capture(A+C), Deflate(A,D)+Deflate(C,U), Table(D,E,P), CompanionLookup(E_parent,P), and Retirement(F,R)",
+      "auxiliaryMemoryBound": "O(P) driver strings/fixed owner count plus external bounded capture/codec scratch and TableMemory(E,P); no whole encoded/decoded arrays in admitted Deflate path",
+      "temporaryDiskBound": "O(A+C+D+U) upper bound for owned capture/decoded files; raw route retains encoded snapshots; borrowed parent OpenRead preparation is separate",
+      "assumptions": "One primary and at most one selected companion; seekable stable private captures; original source cursors retire before table inspection; LZSS/unsupported decline is separate legacy route, not a bounded-array claim.",
+      "externalCosts": [
+        "Parent OpenRead may itself decode/capture and has its own time/memory/disk costs.",
+        "Shared snapshot copying/hashing/storage costs scale with consumed bytes, with fixed copy windows; filesystem latency is external.",
+        "Existing PAK parser and catalog/name allocation are composed as Table/TableMemory, not newly certified.",
+        "Parent lazy path index may cost O(E_parent + P_parent) on first lookup; later lookup depends on dictionary/string hashing.",
+        "Codec internals, original cursor retirement, pending error graph traversal and synchronous scheduling are external costs."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "captured",
+      "declarationLine": 148,
+      "declaration": "private static void RetirePakInput(MediaInputOwner owner)",
+      "callable": "CapturedArchiveFileSystem.RetirePakInput",
+      "changeScope": "new cleanup boundary",
+      "physicalSourceSha256": "5da22af0d5a8e6afd2b1edf4223ebc200a9179cc4810102b4d69849061421f2c",
+      "inputSizeVariables": [
+        "R: unfinished owner prerequisites",
+        "F: failure graph if outer caller projects it"
+      ],
+      "timeBound": "O(1) own dispatch/marker assignment plus Retirement(R)",
+      "auxiliaryMemoryBound": "O(1) local state and one retained marker; owner traversal/scheduling state external",
+      "temporaryDiskBound": "releases existing files; allocates no payload file",
+      "assumptions": "Actual owner cleanup may throw, block or require explicit retry; no automatic retry is claimed.",
+      "externalCosts": [
+        "AssetInputRetirement.RetireOwner / MediaInputOwner task scheduling and each prerequisite disposer; disposal wall time is not bounded by R alone."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "captured",
+      "declarationLine": 213,
+      "declaration": "internal static CapturedArchiveFileSystem OpenNested(IArchiveFileSystem parent, ArchiveEntry entry,",
+      "callable": "CapturedArchiveFileSystem.OpenNested",
+      "changeScope": "changed constructor argument while preserving existing admission",
+      "physicalSourceSha256": "5da22af0d5a8e6afd2b1edf4223ebc200a9179cc4810102b4d69849061421f2c",
+      "inputSizeVariables": [
+        "A: encoded primary bytes",
+        "C: selected encoded companion bytes",
+        "D: decoded primary bytes",
+        "U: decoded companion bytes",
+        "E: emitted catalog entries",
+        "P: accumulated path/name characters",
+        "F: reachable failure graph nodes",
+        "R: retained retirement prerequisites"
+      ],
+      "timeBound": "O(P) driver plus parent preparation/capture(A), selected parser(A,E,P), and failure Retirement(F,R)",
+      "auxiliaryMemoryBound": "O(P) driver plus parser catalog/name state and fixed capture/codec scratch",
+      "temporaryDiskBound": "O(A) owned encoded snapshot; parent OpenRead and selected parser preparation disk are external and not newly bounded here",
+      "assumptions": "Unchanged selected PKR/PRE/SDAT/mobile grammar remains external; this review does not certify all those parsers.",
+      "externalCosts": [
+        "Parent OpenRead, ArchiveSnapshotPreparation, selected metadata parser, codec work and retirement costs are composed separately."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "captured",
+      "declarationLine": 430,
+      "declaration": "private (Stream Source, long Position, int StoredSize) ResolveStoredRange(ArchiveEntry entry)",
+      "callable": "CapturedArchiveFileSystem.ResolveStoredRange",
+      "changeScope": "changed raw/decoded primary and companion stream selection",
+      "physicalSourceSha256": "5da22af0d5a8e6afd2b1edf4223ebc200a9179cc4810102b4d69849061421f2c",
+      "inputSizeVariables": [
+        "P: formatted path/entry identity characters"
+      ],
+      "timeBound": "O(1) successful coordinate checks; O(P) when formatting failure diagnostics, plus stream Length getter costs",
+      "auxiliaryMemoryBound": "O(1) successful locals; O(P) diagnostic string on failure",
+      "temporaryDiskBound": "none",
+      "assumptions": "Stream Length is stable for admitted private snapshots; arithmetic uses checked stored-size conversion and existing range helper.",
+      "externalCosts": [
+        "ArchiveEntryDecoder.GetStoredSize and stream metadata access are existing implementations; no source reads occur in this body."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "decoder",
+      "declarationLine": 31,
+      "declaration": "internal static SeekableInputSnapshot? TryCreate(Stream borrowed, CancellationToken cancellationToken = default)",
+      "callable": "PakDeflateSnapshot.TryCreate",
+      "changeScope": "new bounded wrapper adapter",
+      "physicalSourceSha256": "31b7aa563616e6c0a18f9f28e8d092cda0f7e027a98e89853530ebe194c3bd2d",
+      "inputSizeVariables": [
+        "A: consumed encoded bytes including opaque tail",
+        "D: emitted decoded bytes up to Array.MaxLength",
+        "T: encoded tail bytes after codec read-ahead",
+        "F: reachable failure graph nodes",
+        "R: retained retirement prerequisites"
+      ],
+      "timeBound": "O(T) tail-read driver plus Deflate(A,D), SnapshotCopyHash(D), and Retirement(F,R)",
+      "auxiliaryMemoryBound": "Fixed snapshot/tail copy windows plus fixed driver state and codec state; failure-owner projection may require O(F+R)",
+      "temporaryDiskBound": "O(D) decoded private file, removed on clean empty/rejection/failure unless marked cleanup remains pending",
+      "assumptions": "Headerless .NET Deflate semantics; caller serializes readable seekable input; source remains borrowed; Array.MaxLength overflow can consume one extra decoded probe byte; no maximum-extent fixture was executed.",
+      "externalCosts": [
+        ".NET Deflate decompression cost is external, not assigned a newly proven bit-level bound.",
+        "Shared SeekableInputSnapshot copy/hash/storage and BorrowedReadOnlyRangeStream position restoration are external implementations.",
+        "File I/O latency, exception graph projection and prerequisite cleanup/task scheduling are not constant-time assertions."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "decoder",
+      "declarationLine": 86,
+      "declaration": "private static bool IsCleanRejection(Exception failure) =>",
+      "callable": "PakDeflateSnapshot.IsCleanRejection",
+      "changeScope": "new cleanup-aware verdict",
+      "physicalSourceSha256": "31b7aa563616e6c0a18f9f28e8d092cda0f7e027a98e89853530ebe194c3bd2d",
+      "inputSizeVariables": [
+        "F: reachable aggregate/preparation failure graph nodes",
+        "R: recognized retained resource markers"
+      ],
+      "timeBound": "O(F+R) expected dictionary/hash-set traversal on first projection; O(1) cached-owner/type fast paths",
+      "auxiliaryMemoryBound": "O(F+R) first projection; cached projection adds no new owner graph",
+      "temporaryDiskBound": "none",
+      "assumptions": "Existing marker collections and exception graph are finite; expected hash-set behavior; only known marker keys participate.",
+      "externalCosts": [
+        "AssetInputRetirement / Shared MediaInputRetirement graph traversal and synchronous-owner adaptation."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "snapshotTests",
+      "declarationLine": 21,
+      "declaration": "public void BoundedPreparationMatchesLegacyBytesAndFinalPosition(int length)",
+      "callable": "PakDeflateSnapshotTests.BoundedPreparationMatchesLegacyBytesAndFinalPosition",
+      "changeScope": "new theory body",
+      "physicalSourceSha256": "b294f8d6dd3f7c32b43c4a1e9a82eac694f4e3537e46a0881fefc24927c498ee",
+      "inputSizeVariables": [
+        "N: decoded fixture bytes",
+        "A: encoded fixture bytes",
+        "T: opaque suffix bytes"
+      ],
+      "timeBound": "O(N+A+T) fixture/assertion work plus two Deflate decodes and one snapshot copy/hash",
+      "auxiliaryMemoryBound": "O(N+A+T) fixture, legacy decoded and comparison arrays plus bounded decoder/snapshot scratch",
+      "temporaryDiskBound": "O(N) candidate snapshot",
+      "assumptions": "Treat N as variable despite current three bounded test inputs; legacy baseline intentionally allocates an array; does not prove all files/corpus.",
+      "externalCosts": [
+        "Independent framework fixture encoding and application decoder/parser costs are external and included symbolically.",
+        "Assertions comparing arrays/enumerables inspect their observed lengths; xUnit scheduling/assertion framework costs are external.",
+        "Temporary-file I/O, disposal and cancellation scheduling have external latency."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "snapshotTests",
+      "declarationLine": 60,
+      "declaration": "public void CleanInvalidOrEmptyInputDeclinesAfterTailVerification(bool malformed)",
+      "callable": "PakDeflateSnapshotTests.CleanInvalidOrEmptyInputDeclinesAfterTailVerification",
+      "changeScope": "new theory body; explicit empty final-block fixture",
+      "physicalSourceSha256": "b294f8d6dd3f7c32b43c4a1e9a82eac694f4e3537e46a0881fefc24927c498ee",
+      "inputSizeVariables": [
+        "A: stored fixture bytes including suffix",
+        "F,R: marked failure state if encountered"
+      ],
+      "timeBound": "O(A) fixture fill/tail verification plus two codec verdicts",
+      "auxiliaryMemoryBound": "O(A) stored fixture plus codec/snapshot scratch",
+      "temporaryDiskBound": "up to codec-produced decoded bytes before rejection; empty case private extent zero",
+      "assumptions": "Explicit [0x03,0x00] is the final empty raw Deflate block; malformed branch stays independent; no universal malformed-input timing claim.",
+      "externalCosts": [
+        "Independent framework fixture encoding and application decoder/parser costs are external and included symbolically.",
+        "Assertions comparing arrays/enumerables inspect their observed lengths; xUnit scheduling/assertion framework costs are external.",
+        "Temporary-file I/O, disposal and cancellation scheduling have external latency."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "snapshotTests",
+      "declarationLine": 87,
+      "declaration": "public void OriginalInputFailureNeverBecomesUnsupported(bool malformed, bool duringTail)",
+      "callable": "PakDeflateSnapshotTests.OriginalInputFailureNeverBecomesUnsupported",
+      "changeScope": "new theory body",
+      "physicalSourceSha256": "b294f8d6dd3f7c32b43c4a1e9a82eac694f4e3537e46a0881fefc24927c498ee",
+      "inputSizeVariables": [
+        "N: decoded fixture size",
+        "A: encoded fixture plus suffix",
+        "D_seen: decoded bytes before injected failure"
+      ],
+      "timeBound": "O(N+A) fixture/assertion work plus codec and consumed snapshot/tail prefix",
+      "auxiliaryMemoryBound": "O(N+A) fixtures plus bounded staging/codec state",
+      "temporaryDiskBound": "O(D_seen), retired after original failure",
+      "assumptions": "Deterministic original I/O exception is injected before decode or beyond payload during tail; no claimed global disk-failure coverage.",
+      "externalCosts": [
+        "Independent framework fixture encoding and application decoder/parser costs are external and included symbolically.",
+        "Assertions comparing arrays/enumerables inspect their observed lengths; xUnit scheduling/assertion framework costs are external.",
+        "Temporary-file I/O, disposal and cancellation scheduling have external latency."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "snapshotTests",
+      "declarationLine": 120,
+      "declaration": "public async Task CancellationPreservesTokenAndBorrowedSource(string phase)",
+      "callable": "PakDeflateSnapshotTests.CancellationPreservesTokenAndBorrowedSource",
+      "changeScope": "new theory body and callback",
+      "physicalSourceSha256": "b294f8d6dd3f7c32b43c4a1e9a82eac694f4e3537e46a0881fefc24927c498ee",
+      "inputSizeVariables": [
+        "N: decoded fixture size",
+        "A: encoded fixture plus suffix",
+        "D_seen: decoded bytes before observed cancellation"
+      ],
+      "timeBound": "O(N+A) fixture work plus consumed codec/snapshot/tail prefix and cancellation scheduling",
+      "auxiliaryMemoryBound": "O(N+A) fixtures; fixed callback state plus bounded staging/codec scratch",
+      "temporaryDiskBound": "O(D_seen), retired when cancellation is observed",
+      "assumptions": "Lambda callback charged to this method; current cases cancel before, during codec input, or after tail starts; language/runtime token identity remains explicitly asserted.",
+      "externalCosts": [
+        "Independent framework fixture encoding and application decoder/parser costs are external and included symbolically.",
+        "Assertions comparing arrays/enumerables inspect their observed lengths; xUnit scheduling/assertion framework costs are external.",
+        "Temporary-file I/O, disposal and cancellation scheduling have external latency."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "snapshotTests",
+      "declarationLine": 170,
+      "declaration": "public void MarkedUnsupportedFailureRetainsOriginalCauseAndOwner(bool snapshotMarker)",
+      "callable": "PakDeflateSnapshotTests.MarkedUnsupportedFailureRetainsOriginalCauseAndOwner",
+      "changeScope": "new theory body",
+      "physicalSourceSha256": "b294f8d6dd3f7c32b43c4a1e9a82eac694f4e3537e46a0881fefc24927c498ee",
+      "inputSizeVariables": [
+        "N: independent fixture size",
+        "A: compressed fixture bytes",
+        "F: exception graph nodes",
+        "R: marker-owned resources"
+      ],
+      "timeBound": "O(N+A) fixture work plus codec entry, O(F+R) owner projection, and explicit retirement",
+      "auxiliaryMemoryBound": "O(N+A+F+R) fixture/projection state; fixed scratch",
+      "temporaryDiskBound": "one initially empty partial snapshot file, cleaned on first source-read failure",
+      "assumptions": "The injected first-read NotSupportedException carries an existing owner; this tests marker propagation/explicit retry rather than forcing an actual OS handle-close failure.",
+      "externalCosts": [
+        "Independent framework fixture encoding and application decoder/parser costs are external and included symbolically.",
+        "Assertions comparing arrays/enumerables inspect their observed lengths; xUnit scheduling/assertion framework costs are external.",
+        "Temporary-file I/O, disposal and cancellation scheduling have external latency."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "snapshotTests",
+      "declarationLine": 201,
+      "declaration": "private static byte[] Payload(int length)",
+      "callable": "PakDeflateSnapshotTests.Payload",
+      "changeScope": "new fixture helper",
+      "physicalSourceSha256": "b294f8d6dd3f7c32b43c4a1e9a82eac694f4e3537e46a0881fefc24927c498ee",
+      "inputSizeVariables": [
+        "N: desired fixture length"
+      ],
+      "timeBound": "O(N) allocation and deterministic random fill",
+      "auxiliaryMemoryBound": "O(N) returned fixture bytes",
+      "temporaryDiskBound": "none",
+      "assumptions": "Random.NextBytes and array zeroing costs scale with fixture length; no game-format claim.",
+      "externalCosts": [
+        "System.Random byte generation and allocator."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "snapshotTests",
+      "declarationLine": 211,
+      "declaration": "private static byte[] Compress(ReadOnlySpan<byte> payload)",
+      "callable": "PakDeflateSnapshotTests.Compress",
+      "changeScope": "new fixture helper",
+      "physicalSourceSha256": "b294f8d6dd3f7c32b43c4a1e9a82eac694f4e3537e46a0881fefc24927c498ee",
+      "inputSizeVariables": [
+        "N: uncompressed fixture bytes",
+        "A: emitted encoded bytes"
+      ],
+      "timeBound": "O(A) output copying plus framework DeflateEncode(N,A)",
+      "auxiliaryMemoryBound": "O(A) MemoryStream backing/result arrays plus codec state; borrowed N-byte input excluded",
+      "temporaryDiskBound": "none",
+      "assumptions": "Small independent fixtures intentionally use arrays; this test encoder is not production streaming.",
+      "externalCosts": [
+        "Framework Deflate encoder and MemoryStream capacity growth/ToArray copy."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "snapshotTests",
+      "declarationLine": 224,
+      "declaration": "private static byte[] WithTail(byte[] encoded)",
+      "callable": "PakDeflateSnapshotTests.WithTail",
+      "changeScope": "new fixture helper",
+      "physicalSourceSha256": "b294f8d6dd3f7c32b43c4a1e9a82eac694f4e3537e46a0881fefc24927c498ee",
+      "inputSizeVariables": [
+        "A: encoded fixture length",
+        "T: opaque suffix length (currently 70001)"
+      ],
+      "timeBound": "O(A+T) allocation/copy/fill",
+      "auxiliaryMemoryBound": "O(A+T) returned fixture",
+      "temporaryDiskBound": "none",
+      "assumptions": "Treat fixture extent as variable rather than declaring constant complexity from chosen test sizes.",
+      "externalCosts": [
+        "Array allocation/zeroing, span fill and copy."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "captureTests",
+      "declarationLine": 19,
+      "declaration": "public async Task CapturesOriginalOccurrencesAndRetainsMembersAfterRetirement()",
+      "callable": "NestedPakDeflateCaptureTests.CapturesOriginalOccurrencesAndRetainsMembersAfterRetirement",
+      "changeScope": "new integration body and adapters",
+      "physicalSourceSha256": "8c40de9b77e4f6cf7b474a77e91c9d6da2f5a131581c27d0fb610531b7e1d0ec",
+      "inputSizeVariables": [
+        "N1,N2: authored member lengths",
+        "A,C: encoded primary/companion sizes",
+        "E: catalog entry count",
+        "P: catalog/name text"
+      ],
+      "timeBound": "O(N1+N2+A+C+E+P) fixture/assertion work plus fixture encoding, nested capture/decode/parser and retirement",
+      "auxiliaryMemoryBound": "O(N1+N2+A+C+E+P) fixture/array-read/assertion payloads plus bounded production scratch",
+      "temporaryDiskBound": "O(A+C+decoded primary+decoded companion+captured selected member) peak upper bound",
+      "assumptions": "Original arrays deliberately mutate only after complete admission; callback/lambda bodies charged here; fixed two-entry fixture is not proof for arbitrary corpus.",
+      "externalCosts": [
+        "Independent framework fixture encoding and application decoder/parser costs are external and included symbolically.",
+        "Assertions comparing arrays/enumerables inspect their observed lengths; xUnit scheduling/assertion framework costs are external.",
+        "Temporary-file I/O, disposal and cancellation scheduling have external latency."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "captureTests",
+      "declarationLine": 84,
+      "declaration": "public void MalformedCompanionClosesBothOriginalsWithoutArrayFallback()",
+      "callable": "NestedPakDeflateCaptureTests.MalformedCompanionClosesBothOriginalsWithoutArrayFallback",
+      "changeScope": "new integration body and opener lambda",
+      "physicalSourceSha256": "8c40de9b77e4f6cf7b474a77e91c9d6da2f5a131581c27d0fb610531b7e1d0ec",
+      "inputSizeVariables": [
+        "N1,N2: member fixture lengths",
+        "A,C: original wrapper fixture extents",
+        "D: decoded primary extent"
+      ],
+      "timeBound": "O(N1+N2+A+C) fixture/assertion work plus primary decode/table work and malformed companion verdict",
+      "auxiliaryMemoryBound": "O(N1+N2+A+C) fixture arrays plus parser/snapshot/codec state",
+      "temporaryDiskBound": "O(A+C+D) temporary upper bound until failure cleanup",
+      "assumptions": "Exact opener lambda charged here; selected companion fails with no legacy array fallback; complete encoded capture still precedes codec rejection.",
+      "externalCosts": [
+        "Independent framework fixture encoding and application decoder/parser costs are external and included symbolically.",
+        "Assertions comparing arrays/enumerables inspect their observed lengths; xUnit scheduling/assertion framework costs are external.",
+        "Temporary-file I/O, disposal and cancellation scheduling have external latency."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "captureTests",
+      "declarationLine": 102,
+      "declaration": "public void CancellationRetiresOriginalWithoutStartingCompanion()",
+      "callable": "NestedPakDeflateCaptureTests.CancellationRetiresOriginalWithoutStartingCompanion",
+      "changeScope": "new integration body and callbacks",
+      "physicalSourceSha256": "8c40de9b77e4f6cf7b474a77e91c9d6da2f5a131581c27d0fb610531b7e1d0ec",
+      "inputSizeVariables": [
+        "N1,N2: fixture member extents",
+        "A,C: encoded fixture sizes",
+        "A_seen: bytes captured before callback cancels"
+      ],
+      "timeBound": "O(N1+N2+A+C) fixture work plus prefix capture/retirement",
+      "auxiliaryMemoryBound": "O(N1+N2+A+C) fixture arrays plus bounded capture state",
+      "temporaryDiskBound": "O(A_seen) partial private capture, retired on cancellation",
+      "assumptions": "Current cancellation callback acts during original encoded capture; this is not standalone coverage of every later cancellation boundary.",
+      "externalCosts": [
+        "Independent framework fixture encoding and application decoder/parser costs are external and included symbolically.",
+        "Assertions comparing arrays/enumerables inspect their observed lengths; xUnit scheduling/assertion framework costs are external.",
+        "Temporary-file I/O, disposal and cancellation scheduling have external latency."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "captureTests",
+      "declarationLine": 120,
+      "declaration": "public async Task FailedOriginalCloseKeepsExplicitRetryOwner()",
+      "callable": "NestedPakDeflateCaptureTests.FailedOriginalCloseKeepsExplicitRetryOwner",
+      "changeScope": "new integration body and opener lambda",
+      "physicalSourceSha256": "8c40de9b77e4f6cf7b474a77e91c9d6da2f5a131581c27d0fb610531b7e1d0ec",
+      "inputSizeVariables": [
+        "N1,N2: fixture payloads",
+        "A,C: encoded fixture extents",
+        "F,R: projected failure/resource graph sizes"
+      ],
+      "timeBound": "O(N1+N2+A+C) fixture work plus encoded capture, failure projection O(F+R), and one explicit cleanup retry",
+      "auxiliaryMemoryBound": "O(N1+N2+A+C+F+R) fixtures/projection plus bounded copy state",
+      "temporaryDiskBound": "O(A) encoded captured snapshot retained until explicit owner retry",
+      "assumptions": "One deterministic original-close failure is injected; original cursor cleanup retry precedes later release; not an OS-wide close-failure proof.",
+      "externalCosts": [
+        "Independent framework fixture encoding and application decoder/parser costs are external and included symbolically.",
+        "Assertions comparing arrays/enumerables inspect their observed lengths; xUnit scheduling/assertion framework costs are external.",
+        "Temporary-file I/O, disposal and cancellation scheduling have external latency."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "legacyTests",
+      "declarationLine": 22,
+      "declaration": "public async Task WeakCoordinatesReloadFromOriginalParentAndKeepIndependentMembers(int layout)",
+      "callable": "NestedPakWrappedCoordinateTests.WeakCoordinatesReloadFromOriginalParentAndKeepIndependentMembers",
+      "changeScope": "changed theory attributes/documentation: LZSS-only; body retained",
+      "physicalSourceSha256": "71382bca03bfe9e5208ed4afba86ca9c38bc46ad321bab722cc909c2b7e5526f",
+      "inputSizeVariables": [
+        "A,C: LZSS wrapper sizes",
+        "D,U: decoded coordinate sizes",
+        "N: read member extent",
+        "H: total runtime managed heap/finalizer work",
+        "D_probe: any bytes emitted by rejected initial Deflate attempt"
+      ],
+      "timeBound": "O(A+C+D+U+N) fixture/assertion work plus initial DeflateProbe(A,D_probe), repeated LZSS decode/reload, member snapshots, and G(H)",
+      "auxiliaryMemoryBound": "O(A+C+D+U+N) test/carrier/legacy decoded buffers plus codec state",
+      "temporaryDiskBound": "O(A+D_probe+N) initial encoded capture, any rejected Deflate probe snapshot, and member snapshots when alive",
+      "assumptions": "Deflate case was replaced by dedicated captured-Deflate integration; retained weak-array assertions apply only to LZSS. Lambdas attributed to containing method.",
+      "externalCosts": [
+        "Independent framework fixture encoding and application decoder/parser costs are external and included symbolically.",
+        "Assertions comparing arrays/enumerables inspect their observed lengths; xUnit scheduling/assertion framework costs are external.",
+        "Temporary-file I/O, disposal and cancellation scheduling have external latency.",
+        "Forced full GC/finalizer waits in the unchanged helper cost G(total managed heap, finalizer work); they are not bounded by fixture size.",
+        "Unchanged reflection helpers and LZSS decode/reload implementations retain their own external costs."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "legacyTests",
+      "declarationLine": 60,
+      "declaration": "public void PrimaryReloadRetainsCapturedWrapperInterpretation()",
+      "callable": "NestedPakWrappedCoordinateTests.PrimaryReloadRetainsCapturedWrapperInterpretation",
+      "changeScope": "changed fixture selection from Deflate to LZSS",
+      "physicalSourceSha256": "71382bca03bfe9e5208ed4afba86ca9c38bc46ad321bab722cc909c2b7e5526f",
+      "inputSizeVariables": [
+        "A,C: encoded primary/companion bytes",
+        "D,U: decoded coordinate bytes",
+        "D_probe: any bytes emitted by rejected initial Deflate attempt"
+      ],
+      "timeBound": "O(A+C+D+U) fixture/mutation/assertion work plus initial DeflateProbe(A,D_probe), LZSS decode and failing reload/probe",
+      "auxiliaryMemoryBound": "O(A+C+D+U) intentional legacy fixture/carrier/weak-buffer arrays plus codec state",
+      "temporaryDiskBound": "O(A+D_probe) initial capture and any decoded probe bytes before legacy LZSS fallback",
+      "assumptions": "Existing expected failure text/exit behavior unchanged; current test forces codec interpretation mismatch rather than certifying all possible wrappers.",
+      "externalCosts": [
+        "Independent framework fixture encoding and application decoder/parser costs are external and included symbolically.",
+        "Assertions comparing arrays/enumerables inspect their observed lengths; xUnit scheduling/assertion framework costs are external.",
+        "Temporary-file I/O, disposal and cancellation scheduling have external latency.",
+        "Existing reflection and legacy LZSS decode/reload/parser costs are external."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "planner",
+      "declarationLine": 218,
+      "declaration": "def validate_profile(sources: list[str], classes: list[str], helpers: list[str]) -> None:",
+      "callable": "validate_profile",
+      "changeScope": "changed exact third-cohort admission",
+      "physicalSourceSha256": "a8bbe6a35eb59e3f571474f73eff8091c83b25151f00dee2e799c5535ac9dfb7",
+      "inputSizeVariables": [
+        "P: compared/hashed path and class characters"
+      ],
+      "timeBound": "O(P) for fixed inspected profile sizes; wrong list cardinalities reject without scanning arbitrary helper bodies",
+      "auxiliaryMemoryBound": "O(1) item references/sets under fixed profile cardinalities; existing string storage excluded",
+      "temporaryDiskBound": "none; planner reads inputs and returns data, synthetic tests do not create payloads",
+      "assumptions": "Profile constants are fixed; Python string equality/hash costs depend on characters; exact sets use expected hash behavior. No semantic dependency inference.",
+      "externalCosts": [
+        "Python string hashing/equality and fixed set construction."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "planner",
+      "declarationLine": 235,
+      "declaration": "def validate_initial_profile_count(sources: list[str], helpers: list[str], actual_count: int) -> None:",
+      "callable": "validate_initial_profile_count",
+      "changeScope": "new fixed-support cardinality guard",
+      "physicalSourceSha256": "a8bbe6a35eb59e3f571474f73eff8091c83b25151f00dee2e799c5535ac9dfb7",
+      "inputSizeVariables": [
+        "S: selected-source count",
+        "K: explicit-helper count"
+      ],
+      "timeBound": "O(1) list length/count arithmetic under machine-sized container counts",
+      "auxiliaryMemoryBound": "O(1) locals/error formatting under machine-sized counts",
+      "temporaryDiskBound": "none; planner reads inputs and returns data, synthetic tests do not create payloads",
+      "assumptions": "List lengths are metadata; this guard does not traverse source files or establish dependency completeness.",
+      "externalCosts": [
+        "Python length/arithmetic/error construction."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "planner",
+      "declarationLine": 246,
+      "declaration": "def prepare_plan(root: Path, sources: list[str], classes: list[str], helpers: list[str]) -> dict:",
+      "callable": "prepare_plan",
+      "changeScope": "changed cardinality and profile-specific expectedCases",
+      "physicalSourceSha256": "a8bbe6a35eb59e3f571474f73eff8091c83b25151f00dee2e799c5535ac9dfb7",
+      "inputSizeVariables": [
+        "W: directory entries walked",
+        "T: total inventoried test-source characters",
+        "J: project-assets JSON size",
+        "X: project XML size",
+        "Q: dependency/analyzer file metadata",
+        "B: total bytes hashed from selected/project/restore/import sources",
+        "S: selected/helper/support source items"
+      ],
+      "timeBound": "O(W+T+J+X+Q+B+S log S) file/parse/hash work plus V(T,S), the unchanged membership/regular-expression validation cost",
+      "auxiliaryMemoryBound": "O(T+J+X+Q+S) retained source/parse/plan data; file hashing uses bounded streaming buffers",
+      "temporaryDiskBound": "none; planner reads inputs and returns data, synthetic tests do not create payloads",
+      "assumptions": "Directory enumeration and filesystem reads/hashes are external I/O; expected dictionary/set operations assumed. V is composed rather than re-certifying unchanged validators. No SDK or test execution occurs.",
+      "externalCosts": [
+        "Filesystem walk/metadata/resolution and file reads.",
+        "ElementTree/JSON parsing; existing validate_membership including regular-expression search and support sorting.",
+        "hashlib.file_digest; no private corpus or dependency payload is copied."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "plannerTests",
+      "declarationLine": 176,
+      "declaration": "def test_pak_deflate_profile_accepts_only_its_ordered_test_pairs(self) -> None:",
+      "callable": "test_pak_deflate_profile_accepts_only_its_ordered_test_pairs",
+      "changeScope": "new synthetic planner test",
+      "physicalSourceSha256": "b6cbd57b7558d7bae688516d366b2531e1f6e7c36646f88cf40759ecc5024e7d",
+      "inputSizeVariables": [
+        "P: profile path/class characters",
+        "K: tested explicit profile variants (fixed in this body)"
+      ],
+      "timeBound": "O(K*P) fixture/assertion work plus exact profile/count validators",
+      "auxiliaryMemoryBound": "O(P) small copied list/set/variant references under fixed profile sizes",
+      "temporaryDiskBound": "none; planner reads inputs and returns data, synthetic tests do not create payloads",
+      "assumptions": "Comprehension/generator bodies charged to the containing test; expected exception checks run only pure planner functions, not the SDK.",
+      "externalCosts": [
+        "unittest/subTest/assertRaises, Python list/set/string operations and explicit pure validators."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "plannerTests",
+      "declarationLine": 181,
+      "declaration": "def test_pak_deflate_profile_rejects_missing_extra_and_duplicate_helpers(self) -> None:",
+      "callable": "test_pak_deflate_profile_rejects_missing_extra_and_duplicate_helpers",
+      "changeScope": "new synthetic planner test",
+      "physicalSourceSha256": "b6cbd57b7558d7bae688516d366b2531e1f6e7c36646f88cf40759ecc5024e7d",
+      "inputSizeVariables": [
+        "P: profile path/class characters",
+        "K: tested explicit profile variants (fixed in this body)"
+      ],
+      "timeBound": "O(K*P) fixture/assertion work plus exact profile/count validators",
+      "auxiliaryMemoryBound": "O(P) small copied list/set/variant references under fixed profile sizes",
+      "temporaryDiskBound": "none; planner reads inputs and returns data, synthetic tests do not create payloads",
+      "assumptions": "Comprehension/generator bodies charged to the containing test; expected exception checks run only pure planner functions, not the SDK.",
+      "externalCosts": [
+        "unittest/subTest/assertRaises, Python list/set/string operations and explicit pure validators."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "plannerTests",
+      "declarationLine": 189,
+      "declaration": "def test_pak_deflate_profile_rejects_partial_reordered_and_crossed_pairs(self) -> None:",
+      "callable": "test_pak_deflate_profile_rejects_partial_reordered_and_crossed_pairs",
+      "changeScope": "new synthetic planner test",
+      "physicalSourceSha256": "b6cbd57b7558d7bae688516d366b2531e1f6e7c36646f88cf40759ecc5024e7d",
+      "inputSizeVariables": [
+        "P: profile path/class characters",
+        "K: tested explicit profile variants (fixed in this body)"
+      ],
+      "timeBound": "O(K*P) fixture/assertion work plus exact profile/count validators",
+      "auxiliaryMemoryBound": "O(P) small copied list/set/variant references under fixed profile sizes",
+      "temporaryDiskBound": "none; planner reads inputs and returns data, synthetic tests do not create payloads",
+      "assumptions": "Comprehension/generator bodies charged to the containing test; expected exception checks run only pure planner functions, not the SDK.",
+      "externalCosts": [
+        "unittest/subTest/assertRaises, Python list/set/string operations and explicit pure validators."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "plannerTests",
+      "declarationLine": 201,
+      "declaration": "def test_mobile_profile_rejects_duplicate_helpers_before_membership(self) -> None:",
+      "callable": "test_mobile_profile_rejects_duplicate_helpers_before_membership",
+      "changeScope": "new synthetic planner test",
+      "physicalSourceSha256": "b6cbd57b7558d7bae688516d366b2531e1f6e7c36646f88cf40759ecc5024e7d",
+      "inputSizeVariables": [
+        "P: profile path/class characters",
+        "K: tested explicit profile variants (fixed in this body)"
+      ],
+      "timeBound": "O(K*P) fixture/assertion work plus exact profile/count validators",
+      "auxiliaryMemoryBound": "O(P) small copied list/set/variant references under fixed profile sizes",
+      "temporaryDiskBound": "none; planner reads inputs and returns data, synthetic tests do not create payloads",
+      "assumptions": "Comprehension/generator bodies charged to the containing test; expected exception checks run only pure planner functions, not the SDK.",
+      "externalCosts": [
+        "unittest/subTest/assertRaises, Python list/set/string operations and explicit pure validators."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "plannerTests",
+      "declarationLine": 207,
+      "declaration": "def test_each_profile_retains_its_exact_case_minimum_and_initial_count(self) -> None:",
+      "callable": "test_each_profile_retains_its_exact_case_minimum_and_initial_count",
+      "changeScope": "new synthetic planner test",
+      "physicalSourceSha256": "b6cbd57b7558d7bae688516d366b2531e1f6e7c36646f88cf40759ecc5024e7d",
+      "inputSizeVariables": [
+        "P: profile path/class characters",
+        "K: tested explicit profile variants (fixed in this body)"
+      ],
+      "timeBound": "O(K*P) fixture/assertion work plus exact profile/count validators",
+      "auxiliaryMemoryBound": "O(P) small copied list/set/variant references under fixed profile sizes",
+      "temporaryDiskBound": "none; planner reads inputs and returns data, synthetic tests do not create payloads",
+      "assumptions": "Comprehension/generator bodies charged to the containing test; expected exception checks run only pure planner functions, not the SDK.",
+      "externalCosts": [
+        "unittest/subTest/assertRaises, Python list/set/string operations and explicit pure validators."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    },
+    {
+      "sourceKey": "plannerTests",
+      "declarationLine": 220,
+      "declaration": "def test_pak_deflate_explicit_membership_retains_only_selected_and_fixed_support(self) -> None:",
+      "callable": "test_pak_deflate_explicit_membership_retains_only_selected_and_fixed_support",
+      "changeScope": "new synthetic planner test",
+      "physicalSourceSha256": "b6cbd57b7558d7bae688516d366b2531e1f6e7c36646f88cf40759ecc5024e7d",
+      "inputSizeVariables": [
+        "T: synthetic inventory characters",
+        "S: explicit synthetic source/support items",
+        "P: path/class characters"
+      ],
+      "timeBound": "O(T+P+S log S) fixture/assertion work plus unchanged membership validator V(T,S)",
+      "auxiliaryMemoryBound": "O(T+P+S) synthetic bodies, lists, sets and result dictionary",
+      "temporaryDiskBound": "none; planner reads inputs and returns data, synthetic tests do not create payloads",
+      "assumptions": "Fixed cohort values are checked structurally, not treated as runtime compile/test evidence; no filesystem fixture or SDK is invoked.",
+      "externalCosts": [
+        "unittest assertions and unchanged validate_membership/regex implementation."
+      ],
+      "reviewStatus": "reviewed-under-stated-assumptions"
+    }
+  ],
+  "remainingQualityGaps": [
+    "No full-repository callable coverage claim.",
+    "Existing PAK/LZSS/Deflate parsers/codecs and framework internals are composed as external costs, not newly certified.",
+    "Array.MaxLength actual decoded boundary remains unexercised.",
+    "OS retirement faults, corpus/native GUI fidelity, platform publishes and complete analyzer/licensing acceptance remain separate."
+  ]
+}

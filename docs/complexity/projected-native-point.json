@@ -1,0 +1,98 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "date": "2026-10-13",
+  "baseCommit": "1f2e4646e739d6211456ceb25c011c592b5ff0b0",
+  "sourceState": "Centered hierarchy/test changes are qualified working-tree descendants of baseCommit; exact reviewed checkout bytes are identified below. The projected image helpers remain unchanged from runtime commit 031417f7d6739c13407820186e103a5d57fbb077.",
+  "scope": "Twenty-two changed/new runtime callables and three test methods plus their two assertion callbacks across the projected and centered refinements. The centered successor adds five private runtime callables and strengthens two existing interval-input cases. Unchanged callables and broader scene/export behavior are outside this review.",
+  "sourceHashDefinition": "Exact checkout file-byte SHA-256 and length, including checkout newlines. A containing-file edit invalidates its review rows; hashes identify reviewed source, not consumer acceptance.",
+  "productionCallableCount": 22,
+  "testCallableCount": 5,
+  "newTestCases": 7,
+  "strengthenedTestCases": 2,
+  "sources": {
+    "images": { "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SsePointImages.cs", "sourceSha256": "f53c83e60543e688865a1a6590e5a06c27717125f5e7c53d8308acf5abd52609", "sourceBytes": 24509 },
+    "hierarchy": { "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs", "sourceSha256": "3dae3afe0fb0ed7f67a08216acc059cee42262ff8a5831de54bd955788c2a87d", "sourceBytes": 82686 },
+    "tests": { "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2LocalDefectComparisonTests.cs", "sourceSha256": "e27c45c388a76b33b9e29750691ba9d8d7d731fcc97e54bbfb96a0bc7f73fac0", "sourceBytes": 38226 }
+  },
+  "dimensions": {
+    "pointAndResult": "Three spatial lanes; hierarchy queries retain a fourth homogeneous lane.",
+    "quaternion": "Four stored or raw lanes; at most two complete contribution-sign alternatives.",
+    "projectionAndBasis": "Nine row-major linear coefficients/errors; existing affine owners have sixteen lanes.",
+    "D": "Existing ancestor depth, still capped at MaximumDepth = 256; no additional hierarchy walk or samples."
+  },
+  "invariants": [
+    "The projected polynomial retains a common quaternion through the complete scalar output column. Point and projection intervals are Cartesian parameter bounds, held fixed along each quaternion mean-value segment; no shared time relationship is assumed.",
+    "Normalized evidence uses the same admitted raw box, polynomial normalization factor and native basis errors. The original empty-projection arithmetic remains available unchanged.",
+    "The existing local and mapped written-minus-native defects complete first. The optional projected candidate includes native local translation; exact homogeneous one permits cancellation of the identical parent translation before enclosure.",
+    "The centered successor uses the exact identity p*(L-N)*C = (p0*L-p0*N)*C0 + (p-p0)*(L-N)*C0 + E*(C-C0), with the already completed local-axis E = p*(L-N). Finite chosen constants acquire no assumed source/time relationship; the point remainder has homogeneous zero.",
+    "Stored-basis uncertainty remains enclosed in every decomposition term; repeated interval allowances are conservative and no error budget is subtracted as a duplicate. Native/destination world-operation losses, output-root losses, original unsigned candidates, signed-prefix accumulation and traversal admission remain unchanged.",
+    "Unsupported dispatch, nonfinite arithmetic or disjoint intersections retain the completed prior images atomically. Cancellation propagates before publication. No source mutation, point cache, retained owner, changed tolerance or increased work/depth limit is introduced."
+  ],
+  "reviews": [
+    {
+      "source": "images",
+      "callables": ["TryContract", "TryContractProjected", "TryContractCore"],
+      "time": "O(1) per query: fixed shape/finite checks, at most two complete quaternion alternatives, and three-lane intersections.",
+      "auxiliarySpace": "O(1) fixed stack spans and scalar state; no per-query heap or retained cache.",
+      "externalCosts": "Each admitted alternative delegates to one complete existing nine-lane SSE arithmetic graph; optional normalized evidence delegates to its existing fixed polynomial helpers. Cancellation/exception dispatch and interval operations are external primitive costs.",
+      "fallback": "Original result lanes publish only after all stored-quaternion intersections complete. Unavailable normalized evidence retains that completed result; unsupported or inconsistent projected evidence cannot replace the old hierarchy defect."
+    },
+    {
+      "source": "images",
+      "callables": ["TryEnclose", "TryContractNormalized"],
+      "time": "O(1): three outputs by four quaternion increments; projected basis errors use at most three point rows by three basis columns per output. The normalized path uses four raw components and the existing normalization polynomial, without reevaluating native normalization.",
+      "auxiliarySpace": "O(1): fixed three-/four-/nine-lane stack scratch, including a nine-double copy of already computed basis errors.",
+      "externalCosts": "TryEnclose executes the existing CopySseRotation graph once per complete alternative. TryContractNormalized consumes immutable evidence and fixed interval polynomial kernels; neither introduces an executed point store or native sample.",
+      "fallback": "Finite complete images are intersected atomically. Parent coefficients and point values remain independent intervals throughout each scalar proof."
+    },
+    {
+      "source": "images",
+      "callables": ["Coordinate", "QuadraticCoordinate", "Gradient", "BasisError", "CopyColumn", "Dot", "ProjectedTranslation", "ProjectedQuadratic", "ProjectedGradient", "ProjectedCross"],
+      "time": "O(1) each: fixed three-lane dots/cross products or a three-by-three error sum; no data-dependent traversal.",
+      "auxiliarySpace": "O(1) scalar interval state; CopyColumn writes only its three caller-owned scratch lanes.",
+      "externalCosts": "Outward-rounded interval primitives and immutable evidence indexing. BasisError preserves the original unprojected addition order and projects only existing basis uncertainty with absolute coefficient bounds.",
+      "fallback": "These private algebra helpers do not publish caller results; their enclosing complete-image query checks finiteness and intersection consistency."
+    },
+    {
+      "source": "hierarchy",
+      "callables": ["AccumulateNative", "RefineNativeProjectedDifference"],
+      "time": "O(1) per existing native edge. The new optional query adds at most two fixed nine-lane native graphs and three normalized scalar bounds, plus fixed affine dots/intersections. Existing total hierarchy query cost remains O(D), with unchanged prepaid visits and cap.",
+      "auxiliarySpace": "O(1) additional fixed stack scratch: four four-lane point buffers, one nine-lane projection and one three-lane completed intersection; nested image scratch is also fixed. No per-node or per-vertex retained allocation.",
+      "externalCosts": "Existing TransformPoint and projected image helpers, fixed interval arithmetic, cancellation and immutable reference access. Extra constant work is not a measured speed improvement.",
+      "fallback": "The parent linear map is used only after the old mapped defect completes. The candidate retains written-minus-native sign and the exact homogeneous premise. A failed optional intersection leaves all old mapped lanes and every independent rounding charge intact."
+    },
+    {
+      "source": "hierarchy",
+      "callables": ["RefineNativeCenteredDifference", "TryCenterNativeCoefficients", "TryCenteredNativeProjection", "TryNativeLinearRemainder", "TryNativeLinearProjection"],
+      "time": "O(1) per existing native edge: fixed three-/four-/nine-lane splits, affine dots and intersections. A nonexact point or parent-linear input adds at most two existing fixed nine-lane native graphs and three normalized scalar bounds; wholly bit-exact inputs skip that duplicate query. Combined with the prior independent projection, at most four extra fixed native graphs occur per admitted edge. The original O(D) traversal, prepaid visits and 256-depth cap remain unchanged.",
+      "auxiliarySpace": "O(1) fixed stack scratch: the centered entry owns 44 interval lanes; its projection helper owns another ten while active, plus the unchanged nested native-query scratch. Scalar helpers retain no heap allocation, cache or owner.",
+      "externalCosts": "The existing projected quaternion/normalization proof, exact-real TransformPoint, outward interval primitives and cancellation checks. Repeated stored-basis evaluation is extra constant work, not a measured performance improvement.",
+      "fallback": "The coefficient-wise mapped result and prior independent-image intersection complete first. The centered candidate preserves local translation and written-minus-native sign. Nonfinite centers/remainders/images or a disjoint lane discard the entire optional candidate; all four mapped lanes publish together after the final cancellation check. World rounding is neither moved into the centering identity nor subtracted."
+    },
+    {
+      "source": "tests",
+      "callables": ["ProjectedQuaternionPointImageRetainsCrossAxisCancellation", "ProjectedNormalizedSourceContainsExecutedSamples", "ProjectedPointFailuresRemainAtomic"],
+      "time": "O(1) for fixed fixtures: four stored-quaternion theory cases each visit at most 3 point samples x 3 shear samples x 33 stored W samples; two normalized cases each visit 3 times x 3 point samples x 3 shear samples; one bounded failure/cancellation case.",
+      "auxiliarySpace": "O(1) fixed-size fixture arrays, one-node hierarchy/evidence owners and assertion data; no corpus or growing sample collection.",
+      "externalCosts": "Actual source SampleFrame/ComposeWorld execution, fixed certificate preparation, System.Numerics matrix operations, xUnit assertions/diagnostics and allocation/GC.",
+      "coverage": "The original exact mixed-axis assertion is unchanged. Both PC24/PC53 interval-input cases now also require the complete Y bound below mismatch + max(x)*((.5-lowW) + max(shear)*(highW-.5)), the asymmetric independent-axis floor, while retaining the same Cartesian sample containment and actual center-W translation mismatch. Genuine normalized-source evidence still contains independently executed samples. Existing invalid shapes, nonfinite/disjoint images and cancellation retain original results; samples are regression evidence, not a full-domain proof."
+    },
+    {
+      "source": "tests",
+      "callables": ["ProjectedPointFailuresRemainAtomic: Assert.Throws<ArgumentException> callback", "ProjectedPointFailuresRemainAtomic: Assert.Throws<OperationCanceledException> callback"],
+      "time": "O(1): invalid-shape or pre-canceled entry paths.",
+      "auxiliarySpace": "O(1) fixed captured arrays/delegate state; the shape callback creates an eight-lane invalid projection.",
+      "externalCosts": "Exception dispatch and xUnit assertion handling. No hierarchy/native graph runs on either entry failure."
+    }
+  ],
+  "validation": {
+    "provenance": "Root qualified the frozen centered successor with a Full locked isolated Core.Tests build and the same four-class test cohort. Exact checkout source hashes below matched after execution.",
+    "priorQualification": {
+      "sourceCommit": "031417f7d6739c13407820186e103a5d57fbb077",
+      "build": { "profile": "Full", "locked": true, "warnings": 764, "errors": 0, "diagnosticsInChangedFiles": 0 },
+      "tests": { "affectedPassed": 54, "newCasesPassed": 7, "failed": 0 }
+    },
+    "centeredSuccessor": "Full locked build: 764 warnings, zero errors, no diagnostics in the changed files, elapsed 00:01:27.16. All 54 affected cases pass, zero failures/skips, including both strengthened interval-input discriminators. Root reviewed the saved implementation after independent algebra review. Actual Reporter improvement remains unproven.",
+    "acceptance": "No centered performance improvement, reduced Reporter-window success, full conversion, consumer adoption or complete migration acceptance is established by this complexity review."
+  }
+}

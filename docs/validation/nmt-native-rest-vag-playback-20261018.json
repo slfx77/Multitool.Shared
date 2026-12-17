@@ -1,0 +1,143 @@
+{
+  "recordedUtc": "2026-10-18T06:37:30.150946+00:00",
+  "application": "NeversoftMultitool",
+  "applicationCommit": "f80be9226532caedee5efbcca497afc9135027f7",
+  "sourceParent": "83859a5c5d553105b136ce5601b18d4e867b29d5",
+  "exactSharedPin": "9dc5490df1f82923ed7563bda6a2322c495c5a4c",
+  "canonicalSharedSourceParent": "8078461f99acb432049c0e65692f9997586619c0",
+  "scope": "Native prepared THPS3 rest thumbnails and headered legacy-mono VAGp BYOC audition through existing Shared implementations.",
+  "sourceFreezeSha256": "39d0fcca797da98928ea89b4acc7c7863553c4d06531bddb7c7fc83886efd2ac",
+  "implementation": {
+    "thps3Rest": "Existing adapter, native preparation and gallery producer now admit complete prepared static rider source, preserve owning archive lifetimes and use versioned positiveZ front with Shared prop framing.",
+    "vagpPlayback": "Application decoder/provider and bounded encoded staging reuse existing header/SPU kernel; Shared retains Windows-first native player, optional FFmpeg priority, sample delivery/clock/timeline/waveforms and retirement.",
+    "sharedApiOrPinChanged": false,
+    "independentApplicationPlayerAdded": false,
+    "newFocusedCases": 59
+  },
+  "consumerIntegration": {
+    "committedSourceBlobsMatch": true,
+    "sourceOccurrences": 31,
+    "testDeploymentMatched": true,
+    "qualificationSha256": "573ad38ba281d9b8ff4013635f2e95730f937668a4c7f6d5bdcc7cb650bf89dc",
+    "portableTests": {
+      "execution": "build-portable-tests-final-execution.json",
+      "executionSha256": "1833d2fb4268bade4a6832c540957870fb67d4f6ea0037390b26daba882a9e15",
+      "logSha256": "76fbe6eea4d59c9782f64dcb9a40f7a9f0cee486d46f1c250aa99e6e56add2f2",
+      "warnings": 625,
+      "errors": 0,
+      "changedSourceFindings": 0
+    },
+    "windows": {
+      "execution": "build-windows-framing-execution.json",
+      "executionSha256": "778df9ceb44bd1bce07c74bf9709c45dc685fbf474d3e220615b447e7f058296",
+      "logSha256": "fcb0ba4004d1e468fa76c3aede3fe0b229fab09b8c496e8a2ea80db057867dda",
+      "warnings": 293,
+      "errors": 0,
+      "changedSourceFindings": 0
+    },
+    "tests": {
+      "path": "cases-final.json",
+      "sha256": "1ee8f0d828efa5c60f8c787743e22da6ea71bc1ace898f6138e7d9791ffd8066",
+      "summary": {
+        "tests": 77,
+        "passed": 77,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792304719822,
+        "stop": 1792304720790
+      },
+      "uniqueNames": 77,
+      "sameNamesAsInitialPass": true,
+      "newCases": 59,
+      "processAbsent": true,
+      "leaseReleased": true
+    },
+    "windowsOnlyFramingReuse": {
+      "reason": "Only Windows MeshBrowserThumbnailProducer family-front request/cache recipe changed. All portable and test source hashes and their compiled PE/PDB payloads are identical to prior qualified77-case result.",
+      "samePortableTestPayloadBindings": true,
+      "testsRerunAfterFramingChange": false,
+      "sourceFrameReview": "visual-probe/root-framing-source-review.json",
+      "sourceFrameReviewSha256": "dc2b2623e3607036f7e3c03afda8a8415f6529ca4ceebb84e8dfb320f36597ce"
+    },
+    "warningsRemainDebt": true
+  },
+  "nativeVisual": {
+    "beforeSha256": "3c9b86c4e236aa088f1ce842b25b3189740b7d12835820f9b71cd83301f22306",
+    "afterSha256": "688165c8133aa90029a345e9fbd8662cffca36b3739ee91fa582db45ac55d26e",
+    "beforeFramingAccepted": false,
+    "afterFramingAccepted": true,
+    "actualArchiveSourceAndProducer": true,
+    "geometry": {
+      "triangles": 243,
+      "materials": 14,
+      "images": 1,
+      "animations": 0
+    },
+    "dimensions": [
+      384,
+      384
+    ],
+    "sourceGeneration": 1,
+    "sourceOccurrence": "nmt-archive-entry-v1:00000009::models/00_rider.chr.gba",
+    "producerSourceOwnerSessionRetired": true,
+    "compilerNativeProcessAndLeaseClosed": true,
+    "cleanupIntervention": false,
+    "visualReviewSha256": "9ee297afd9e245cfff1443de68b2a1b591b725a42d423375dc84ab42540cb822",
+    "privateReport": "TestOutput/nmt-native-browser-audio-20261018/visual-review.html",
+    "privateGeneratedImagesNotBundled": true
+  },
+  "preservation": {
+    "original312StatusRecordsByteExact": true,
+    "originalStagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "protectedNmtHashes": 26,
+    "protectedSharedHashes": 4,
+    "exactSubmoduleClean": true,
+    "releaseReadmeUntouched": true
+  },
+  "quality": {
+    "vagSourceReviewSha256": "1155e41f6f9738733c250702b483289473d0e4b9347c5e976aa4d9d5cd7fadbb",
+    "winuiSourceReviewSha256": "0c808c266fc1618983684016285a5a728bffad1157fc5c4df20c19c665c1a312",
+    "framingSourceReviewSha256": "dc2b2623e3607036f7e3c03afda8a8415f6529ca4ceebb84e8dfb320f36597ce",
+    "currentScopedCostRows": 162,
+    "costDocuments": [
+      {
+        "path": "docs/complexity/nmt-vagp-native-core-20261018.json",
+        "sha256": "64e85eb4ad6021b9a4273ac0d16cbefcee4f4839b8fba94ddd708041e19b417b"
+      },
+      {
+        "path": "docs/complexity/nmt-thps3-rest-native-20261018.json",
+        "sha256": "7adf1782df83e7a3e788cf5a2aec96dc5ef3ea43dfc41430094ef09ffffcbbd7"
+      },
+      {
+        "path": "docs/complexity/nmt-vagp-native-preparation-20261018.json",
+        "sha256": "c05dbaeb3ae2fa3018d992ddc2229dddce463e95a96d2d2c676d54c0f96582a9"
+      }
+    ],
+    "repositoryWideQualityAccepted": false
+  },
+  "historicalRepairs": [
+    "Six initial test-only analyzer findings repaired; original940/0 build and77-pass result retained.",
+    "Initial staging command newline assertion and absent WindowsR2 wrapper invocation are preserved authoring/orchestration failures; no failed runtime/build is relabeled.",
+    "First actual rest capture passed source/lifetime checks but failed visual front-direction review. Windows-only front/cache repair was rebuilt and recaptured."
+  ],
+  "evidence": {
+    "path": "docs/validation/evidence/nmt-native-rest-vag-playback-20261018.zip",
+    "sha256": "bb93524641d032f4739fa5ada826a6376ebb5a3170caff3e2121ff86026c4cac",
+    "bytes": 272325,
+    "entries": 102,
+    "fullReadbackPassed": true,
+    "closedLogFilesRetired": 21,
+    "closedLogBytesRetired": 1705766,
+    "corpusOrApplicationPayloadCopied": false
+  },
+  "acceptanceOpen": [
+    "Native VAG playback/listening, Windows fallback, timeline/waveform publication, pause/seek and pane deactivation.",
+    "Interactive GUI/language/theme/layout, source replacement/cancellation/disposal races, cache hits and invalidation, broad archive/corpus coverage.",
+    "THPS3 actor identity, resolved appearance, engine idle, head-and-shoulders face anchoring, gaze and independent engine/export fidelity.",
+    "Locked clean recursive builds, platform publishes/smoke tests, full M6/licensing/diagnostic coverage and release readiness."
+  ],
+  "fullProgramAccepted": false
+}

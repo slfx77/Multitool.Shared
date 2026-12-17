@@ -1,0 +1,101 @@
+{
+  "date": "2026-10-13",
+  "component": "Keyboard column copying through existing native table controls",
+  "sharedCommit": "d7080cceff754bc0c04a9a83447a235b52aa6022",
+  "applicationAdoptionCommit": "0ef2bea6ecf0267d8b5c602f329593e67c3f2dd1",
+  "applicationCommit": "51c906263aa38c2b6d4c48162f592c9d31bf5719",
+  "recordedPin": "d7080cceff754bc0c04a9a83447a235b52aa6022",
+  "workingPin": "d7080cceff754bc0c04a9a83447a235b52aa6022",
+  "committedSourceMatches": true,
+  "implementation": "committed",
+  "consumerIntegration": "committed and actual Windows consumer compiled",
+  "nativeAcceptance": "pending; Bethesda owns desktop",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+      "gitBlob": "c664d21b3a7ec544ba61d4a11be1acbcff85caec",
+      "sha256": "fce2976f6cd9332fe78bb52782e5e38da15d4c6f2e4541e40ee0e1cc878f648e"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.xaml.cs",
+      "gitBlob": "b63aa53dd3974033c7b8c1d27db6ac0764000020",
+      "sha256": "98d25121b1da749bcd66e8b67e8be4fe214af2af7a2d56782a1fcf9c82eaa73d"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/TableLocalizationProbe.cs",
+      "gitBlob": "c76d3ab7e848cb1458098c6f2efc2f376dd2934b",
+      "sha256": "48367fb1bf6b8c92c1b6487a947054c533e45778825029900d10527b0ccc6079"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/GalleryContextProbeWindow.cs",
+      "gitBlob": "39f0e58935c33ade44fe9e2520fc8450fad39fe1",
+      "sha256": "d477294981497e29488adf5161ef05780ede7afc95cc9b2df86a61c04717a43c"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\OregonTrailViewer.dll",
+      "bytes": 655872,
+      "sha256": "82b1058139ec55acda747538d8d8c76d8817a3f9f5b62f3036ea7b4b6c50443c"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "bytes": 1100800,
+      "sha256": "45dbe22fd682dff42f540cec2c75960144c99c8e24aca68162ccc4cc7afcee35"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\App\\Pages\\BatchConverterPage.xbf",
+      "bytes": 11240,
+      "sha256": "3c7ee65c97c5889243c341f63ee8dc89b7394a28c074c8fa6be1b51a62de480a"
+    }
+  ],
+  "checks": {
+    "sharedGalleryFull": {
+      "warnings": 952,
+      "errors": 0,
+      "elapsed": "00:03:18.18",
+      "log": "shared-windows.log.gz",
+      "introducedLineDiagnostics": [],
+      "existingChangedFileDiagnostics": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Browsing\\ThumbnailGallery.xaml.cs(1157,30): warning S3267: Loops should be simplified using the \"Where\" LINQ method [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Browsing\\ThumbnailGallery.xaml.cs(968,31): warning S3267: Loops should be simplified using the \"Where\" LINQ method [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Browsing\\ThumbnailGallery.xaml.cs(978,30): warning S3267: Loops should be simplified using the \"Where\" LINQ method [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]"
+      ]
+    },
+    "consumerWindowsFull": {
+      "warnings": 558,
+      "errors": 0,
+      "elapsed": "00:02:22.13",
+      "log": "otv-windows.log.gz",
+      "introducedLineDiagnostics": [],
+      "existingChangedFileDiagnostics": [
+        "C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Browsing\\ThumbnailGallery.xaml.cs(1157,30): warning S3267: Loops should be simplified using the \"Where\" LINQ method [C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]",
+        "C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Browsing\\ThumbnailGallery.xaml.cs(968,31): warning S3267: Loops should be simplified using the \"Where\" LINQ method [C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]",
+        "C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Browsing\\ThumbnailGallery.xaml.cs(978,30): warning S3267: Loops should be simplified using the \"Where\" LINQ method [C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Slfx77.Multitool.WinUI.csproj]"
+      ]
+    }
+  },
+  "portableChecks": "Not repeated: portable source and processing unchanged.",
+  "review": "Focused pre-build source review completed; native editor guard moved after keyboard focus fallback before build. No remaining introduced issue found.",
+  "pending": [
+    "Native Shift+F10/Menu and automation origin behavior",
+    "Unselected row, check focus and text-editor context ownership",
+    "Clipboard invocation after source replacement or container recycling",
+    "Live captions, gallery single-popup composition, disposal and remount",
+    "Full application acceptance, diagnostic debt and M1-M6/TB1-TB6 rollout gates"
+  ],
+  "storage": [
+    {
+      "path": "shared-windows.log.gz",
+      "originalBytes": 1231199,
+      "retainedBytes": 99087,
+      "lossless": true
+    },
+    {
+      "path": "otv-windows.log.gz",
+      "originalBytes": 812053,
+      "retainedBytes": 68448,
+      "lossless": true
+    }
+  ]
+}

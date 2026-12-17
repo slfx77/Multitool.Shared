@@ -1,0 +1,82 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "date": "2026-10-06",
+  "baseCommit": "d65cc523750612622a9ec4a64fc0caedc9597e9e",
+  "status": "focused-tests-and-real-image-payload-smoke-pass",
+  "scope": "Seven changed/new production methods; seven authored test methods and four explicit test lambdas. No authored constructor/accessor; implicit pool construction initializes one dictionary. Constants have no callable body.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/SceneGltfBuilder.cs",
+      "sha256": "81b7fb785fb9da61b86af13ba5f2df6d5664abc145ff4695082d7c3dae0a73c2"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/SceneGltfImagePayloads.cs",
+      "sha256": "3ef90b606df2acb7fb23a10f7c937b141508adf001fee6e685e93ac30f6f10e5"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SceneGltfImagePayloadTests.cs",
+      "sha256": "368a51f576706efe09374847b56ece04a967c873b272901a0d8043198dcaedd0"
+    }
+  ],
+  "premises": [
+    "SHA256 selects candidates only; full encoded-byte equality is required for reuse. Labels, decoded appearance and hash equality alone never establish sharing.",
+    "One build-local pool owns canonical arrays; source bytes remain immutable and miss copies isolate them from the graph. ReuseOwned transfers an already encoded array whose caller relinquishes writes. No cache survives independently of the graph.",
+    "Every source-ordered image remains a distinct image record with its own name/extras, material binding, sampler and texture transform. Authored DDS alternatives and their individual PNG fallbacks retain their indices and identities.",
+    "Existing source-form rejection, image admission and the 512 MiB authored-DDS working-payload ceiling remain. Encoding/conversion still runs per source; deduplication does not bypass budget charges or merge material semantics."
+  ],
+  "reviews": [
+    {
+      "callables": [
+        "SceneGltfImagePayloads.CopyOrReuse",
+        "SceneGltfImagePayloads.ReuseOwned",
+        "SceneGltfImagePayloads.GetOrAdd",
+        "SceneGltfImagePayloads.Hash",
+        "SceneGltfImagePayloads.Equal"
+      ],
+      "inputs": "Payload length L; k same-SHA256 bucket candidates; K unique payloads with U total canonical bytes.",
+      "time": "Hash O(L); each equal-length candidate comparison O(L), lookup expected O(1); a call costs O((k+1)L). Across N inputs totaling B bytes, ordinary distinct buckets cost O(B), while worst collision comparisons can cost O(N*B).",
+      "auxiliarySpace": "Pool retains O(U+K) bytes/index state; duplicate hits add no encoded array. Hash/equality use constant scratch; a legacy miss allocates L bytes, while an owned miss transfers its array.",
+      "externalCosts": "Incremental SHA256 provider, 64-character key strings, dictionary/list operations, full byte comparisons and one unchunked ToArray on a legacy miss.",
+      "assumptions": "Stable source bytes and relinquished owned-array writes. Hash/comparison cancellation polls every 64 KiB and before completion; the miss copy has checks before/after, not within the copy. Source-form rejection remains original."
+    },
+    {
+      "callables": [
+        "SceneGltfBuilder.AddMaterials",
+        "SceneGltfBuilder.AddAuthoredMipImages"
+      ],
+      "unchangedContextCallable": "AddAuthoredMipImages reserve lambda",
+      "inputs": "N images, M materials/bindings, total encoded bytes B; authored mip pixels/levels P.",
+      "time": "Adds pool hashing/comparison above to existing O(N+M) graph creation, metadata cloning and per-image DDS encoding/decoding costs dependent on P.",
+      "auxiliarySpace": "One O(U+K) build-local pool; existing O(N) image/alternative records and result array remain. DDS conversion retains its original bounded transient payloads.",
+      "externalCosts": "SharpGLTF MemoryImage/image/material graph construction, extras JSON cloning and RgbaDdsMipChain.Encode; reserve callback O(1) per charge.",
+      "assumptions": "Storage identity changes only. Identical DDS encodings are still generated before reuse; no universal CPU, memory or file-size improvement is claimed."
+    },
+    {
+      "callables": [
+        "SceneGltfImagePayloadTests.EqualBytesShareStorageWithoutMergingImageOrSamplerIdentity",
+        "SceneGltfImagePayloadTests.AuthoredAlternativesShareBytesAndRetainEachFallback",
+        "SceneGltfImagePayloadTests.PoolOwnershipAndCancellationRemainLocalToTheGraph",
+        "PoolOwnershipAndCancellationRemainLocalToTheGraph: two Assert.Throws lambdas"
+      ],
+      "inputs": "Four fixed cases: both builder entry points, authored DDS alternatives/fallbacks, ownership and canceled hit/owned paths; at most three PNG inputs.",
+      "time": "Fixed fixture size; includes full GLB encoding, parsing and byte/metadata assertions.",
+      "auxiliarySpace": "Fixed fixture arrays, encoded GLB and restored graph objects",
+      "externalCosts": "PNG/DDS codecs, public builder paths, SharpGLTF ParseGLB and xUnit. Saved bufferView sharing and independent image/sampler/binding identities are checked."
+    },
+    {
+      "callables": [
+        "SceneGltfImagePayloadTests.Document",
+        "Document: material Select lambda",
+        "Document: primitive Select lambda",
+        "SceneGltfImagePayloadTests.Png",
+        "SceneGltfImagePayloadTests.Json",
+        "SceneGltfImagePayloadTests.View"
+      ],
+      "inputs": "n fixture images, square pixel size s, JSON chunk length J; callers use n <= 3 and s <= 2.",
+      "time": "Document O(n) with O(1) lambda bodies; Png O(s^2) plus codec cost; Json O(J) parse; View O(1) lookup.",
+      "auxiliarySpace": "O(n) fixture graph, O(s^2) pixels plus encoded PNG, O(J) JSON DOM; View O(1).",
+      "externalCosts": "ModelDocument construction, LINQ enumeration, PngExporter.Encode, BinaryPrimitives and JsonNode parsing. Triangle indices are a reused constant-size array."
+    }
+  ],
+  "validation": "Media Full build1: 456 warnings/0 errors in 1:19.47; 153 focused cases pass, 0 failed/skipped, 4.975 s. Five Builder warnings are inherited; new pool/tests have none. Real 23-PNG image-only fixture passes: 16,006,848 -> 3,580,848 bytes, saved 12,426,000 (77.6293%); image bufferViews 23 -> 4 while bytes, metadata, bindings/samplers and fixture geometry remain equal. Original Bethesda GLB untouched; hashed run-local baseline deleted after comparison. Initial old 4 GiB admission timeout retained; accepted 1/4 GiB retry passed. No full NIF/shader/skin/animation parity or universal performance claim. Receipt: docs/validation/gltf-image-payloads-20261006.json."
+}

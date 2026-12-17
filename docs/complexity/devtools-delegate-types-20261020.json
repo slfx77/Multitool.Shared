@@ -1,0 +1,619 @@
+{
+  "schemaVersion": 1,
+  "scope": "Incremental authored delegate type graph: AddTypes only plus three reduced fixture tests/two test helpers and all nested callbacks. No graph schema, runtime-dispatch, callable inventory, package, pin or imported-source policy change.",
+  "status": "FROZEN_SOURCE_REVIEW_ONLY_UNBUILT_UNEXECUTED",
+  "sourceCommit": null,
+  "wholeProgramReviewComplete": false,
+  "variables": {
+    "S": "Syntax nodes in this source tree, including declarations.",
+    "D": "Authored base-type and delegate declarations discovered.",
+    "M": "Total semantic members/parameters visited by existing GetMembers branches.",
+    "R_i": "References accumulated for one declaration from base/interfaces/members and its owned TypeSyntax nodes.",
+    "E_i": "Named/array/pointer/generic type expansions visited for declaration i before symbol deduplication.",
+    "U_i": "Distinct expanded semantic dependency symbols for declaration i.",
+    "L": "Total emitted type-id/label/path string characters.",
+    "C_bind": "Existing Roslyn declared-symbol, type/symbol information, equality/hash and source assembly ownership work.",
+    "C_fixture": "Existing SDK evaluation/runtime metadata/Roslyn compilation work for one tiny trusted project; no Build/Restore target or process is authored by this slice.",
+    "F_fixture": "Two bounded fixture source/project files, at most a few KiB, plus small inventory/assertion metadata."
+  },
+  "costProfiles": {
+    "delegateTypeTraversal": {
+      "time": "O(S+M+sum(R_i+E_i+U_i)+L) expected collection/hash overhead plus C_bind. Namespace and nested delegate declarations use the same semantic signature/constraint expansion as existing types; nested body walks prune both type and delegate declarations.",
+      "space": "O(max(R_i+U_i)+syntax traversal depth) working references/dedup state plus retained inventory nodes/edges/strings O(D+sum(U_i)+L). Existing syntax/compilation/type graph and C_bind allocations remain external. No claim that semantic binding or generic expansion is constant."
+    },
+    "typeTraversalCallback": {
+      "time": "Included in delegateTypeTraversal: constant syntax-kind/ownership tests, member parameter projection, existing type semantic lookup, nonnull filtering and generic expansion; semantic/expansion work is charged above.",
+      "space": "Included iterator/captured references and current declaration expansion/dedup state; no extra owner or body inventory."
+    },
+    "reducedSemanticTest": {
+      "time": "C_fixture plus bounded source analysis/assertion traversal over one tiny project. Includes every predicate/loop callback and the fixtureAnalyzer helper. Three cases have fixed tiny authored declarations; no corpus/whole-repository scan or GUI.",
+      "space": "Existing fixture/compiler/reference metadata and bounded inventory plus F_fixture; no actual measured performance/allocation result."
+    },
+    "fixtureWriter": {
+      "time": "O(F_fixture text length) existing synchronous file writes and directory creation; original trusted target guard rejects Build/Restore if accidentally invoked in future tests.",
+      "space": "O(F_fixture) supplied strings plus existing filesystem encoding buffers; fixture ownership remains with TemporaryRepository."
+    },
+    "fixtureAnalyzer": {
+      "time": "Existing C_fixture analysis plus O(F_fixture) original text reads/comparisons and fixed directory existence checks. Runtime unresolved edges do not imply incomplete authored discovery.",
+      "space": "Existing source inventory/semantic state plus two bounded text comparisons; no binary emission or output directory is requested."
+    },
+    "includedAssertionCallback": {
+      "time": "Included in enclosing reducedSemanticTest: constant edge/node identity, kind, path, resolution or string checks, with scan/string lengths bounded by its fixture inventory.",
+      "space": "Fixed captured identity/loop values and existing assertion enumerator state."
+    }
+  },
+  "assumptions": [
+    "Captured SDK/project inputs remain trusted under the existing evaluation-only contract. Concurrent filesystem mutation remains outside the source snapshot guarantee.",
+    "Existing finite semantic type-expansion behavior and runtime-reference limitations remain unchanged; source-owned signature targets use existing IDs.",
+    "A nested delegate contributes its own declared dependencies; its containing type can still depend on it or those types through separately authored fields/methods. The fixture intentionally has no such parent use.",
+    "Delegate Invoke/BeginInvoke/etc semantic members are not authored method records because callable discovery remains syntax-based and unchanged. Actual invocation still uses the declared-target delegate-runtime-dispatch policy.",
+    "Raw selected AST declaration/body/callback spans parse locally without errors; this is source span extraction, not compilation/analyzer or executed test acceptance."
+  ],
+  "externalCosts": [
+    "Existing project evaluation, Roslyn compilation and declared/type symbol binding, framework/package metadata and assembly ownership.",
+    "Existing ExpandTypes recursion/deduplication, graph node/edge/string accumulation and later inventory deduplication.",
+    "Existing trusted fixture file I/O and TemporaryRepository safe cleanup; tests use the current cancellation token for analyzer/read operations.",
+    "Existing GraphReports JSON/text/DOT/SVG emission and dynamic/virtual/reflection limitations; no new projection or graph run was executed."
+  ],
+  "callableSpanRule": "Exact raw UTF-8 tree-sitter C# spans, declaration modifiers through declaration end excluding attributes/XML; exact body bytes additionally bound. Lambda spans retain their parameter/arrow/body. Callback costs are included in enclosing declarations and are not extra test methods.",
+  "sourceBindings": [
+    {
+      "path": "src/Slfx77.Multitool.DevTools/SourceAnalyzer.cs",
+      "sha256": "154a0e8b8fc3d6912a94652c1afeacea7b3586d56a35ea84af4b969a9d844581",
+      "bytes": 44634,
+      "changedOrNewCallables": [
+        {
+          "name": "AddTypes",
+          "kind": "method_declaration",
+          "line": 422,
+          "endLine": 474,
+          "byteOffset": 25314,
+          "byteLength": 3232,
+          "sha256": "91d8c477e84c9c7c3415bb50e173af66b86400a4243d486f9f2f3be8915deb88",
+          "costProfile": "delegateTypeTraversal",
+          "body": {
+            "kind": "block",
+            "line": 425,
+            "endLine": 474,
+            "byteOffset": 25554,
+            "byteLength": 2992,
+            "sha256": "c04312d03c805e14e131f1fca3412ba907a6e8d08bac8d85b198090b41c9ce20"
+          }
+        }
+      ],
+      "nestedCallbackBindings": [
+        {
+          "name": "AddTypes.callback1",
+          "kind": "lambda_expression",
+          "line": 427,
+          "endLine": 427,
+          "byteOffset": 25645,
+          "byteLength": 72,
+          "sha256": "c8fe99102600a843008b4e060575f68af845235e539a73eb42d0ddaae1bd6f48",
+          "costProfile": "typeTraversalCallback",
+          "body": {
+            "kind": "is_pattern_expression",
+            "line": 427,
+            "endLine": 427,
+            "byteOffset": 25654,
+            "byteLength": 63,
+            "sha256": "816b61e92d70e9931a1da967f84c9960a1025f65f96ccb56abe831a5a562f153"
+          },
+          "enclosingCallable": "AddTypes"
+        },
+        {
+          "name": "AddTypes.callback2",
+          "kind": "lambda_expression",
+          "line": 453,
+          "endLine": 453,
+          "byteOffset": 27233,
+          "byteLength": 27,
+          "sha256": "b491e900ebc21b61dcdf436187871f8da952b6744ac6d74422ea7c1d906b047b",
+          "costProfile": "typeTraversalCallback",
+          "body": {
+            "kind": "member_access_expression",
+            "line": 453,
+            "endLine": 453,
+            "byteOffset": 27246,
+            "byteLength": 14,
+            "sha256": "a15ed88643d03cd7fcca5b6246827763ffdc2efcf102d2809315ce33a8a873be"
+          },
+          "enclosingCallable": "AddTypes"
+        },
+        {
+          "name": "AddTypes.callback3",
+          "kind": "lambda_expression",
+          "line": 458,
+          "endLine": 459,
+          "byteOffset": 27391,
+          "byteLength": 122,
+          "sha256": "7c30d04aa98ef909be723c5966edd37292dd59a52d84631ad32a2caa1dc86291",
+          "costProfile": "typeTraversalCallback",
+          "body": {
+            "kind": "binary_expression",
+            "line": 458,
+            "endLine": 459,
+            "byteOffset": 27400,
+            "byteLength": 113,
+            "sha256": "0da9044fd6d9adbe8125a941b495895da0718717bdce9cd9f713a74652a60088"
+          },
+          "enclosingCallable": "AddTypes"
+        },
+        {
+          "name": "AddTypes.callback4",
+          "kind": "lambda_expression",
+          "line": 460,
+          "endLine": 460,
+          "byteOffset": 27559,
+          "byteLength": 73,
+          "sha256": "ced1568c8e56c89dc43890793ce3b39be4f4685dcf94bfe305b26566bc26c1c1",
+          "costProfile": "typeTraversalCallback",
+          "body": {
+            "kind": "prefix_unary_expression",
+            "line": 460,
+            "endLine": 460,
+            "byteOffset": 27573,
+            "byteLength": 59,
+            "sha256": "b4856bef5d6ee95b67a0ab4222d79cf63474429905787296a9a32cb6fe1c6667"
+          },
+          "enclosingCallable": "AddTypes"
+        },
+        {
+          "name": "AddTypes.callback5",
+          "kind": "lambda_expression",
+          "line": 461,
+          "endLine": 461,
+          "byteOffset": 27658,
+          "byteLength": 67,
+          "sha256": "d306683406a91ebe81617d65461903156e03b01931de95ac75251d6861879fdd",
+          "costProfile": "typeTraversalCallback",
+          "body": {
+            "kind": "member_access_expression",
+            "line": 461,
+            "endLine": 461,
+            "byteOffset": 27672,
+            "byteLength": 53,
+            "sha256": "8972f3fc5f21f4c1f2e991d5172c5b257d7cc29a23b82fc65db003523a1ce2ad"
+          },
+          "enclosingCallable": "AddTypes"
+        },
+        {
+          "name": "AddTypes.callback6",
+          "kind": "lambda_expression",
+          "line": 462,
+          "endLine": 462,
+          "byteOffset": 27785,
+          "byteLength": 36,
+          "sha256": "6f7dc9ce44959e1b2a2b11cdad4be9db659d502323ea1a2f0cb001f0eb9d2222",
+          "costProfile": "typeTraversalCallback",
+          "body": {
+            "kind": "is_pattern_expression",
+            "line": 462,
+            "endLine": 462,
+            "byteOffset": 27799,
+            "byteLength": 22,
+            "sha256": "c3844cafbcbfade47a755c53319765efd401bbf6c3e2603e4d8d7b79be73c9d5"
+          },
+          "enclosingCallable": "AddTypes"
+        },
+        {
+          "name": "AddTypes.callback7",
+          "kind": "lambda_expression",
+          "line": 463,
+          "endLine": 463,
+          "byteOffset": 27860,
+          "byteLength": 38,
+          "sha256": "6d705d9092fa43322c519024d40cfb654bc9830678df52c2bf2eae3b8605ec78",
+          "costProfile": "typeTraversalCallback",
+          "body": {
+            "kind": "invocation_expression",
+            "line": 463,
+            "endLine": 463,
+            "byteOffset": 27874,
+            "byteLength": 24,
+            "sha256": "4752b2e49f7898fb048ce5fbcb133e9f04a181aacec4780e38510e308614e49a"
+          },
+          "enclosingCallable": "AddTypes"
+        }
+      ],
+      "parserLocalErrors": false,
+      "unchangedCallablesOutsideSlice": true
+    },
+    {
+      "path": "tests/Slfx77.Multitool.DevTools.Tests/DelegateTypeGraphTests.cs",
+      "sha256": "dc6912ac8eb8f3c027966851f68e180022a54e5ad33723cd81920ec34c6f9084",
+      "bytes": 8658,
+      "changedOrNewCallables": [
+        {
+          "name": "NamespaceDelegateOwnsSignatureAndPreservesRuntimeDispatch",
+          "kind": "method_declaration",
+          "line": 23,
+          "endLine": 54,
+          "byteOffset": 1203,
+          "byteLength": 2116,
+          "sha256": "34eb97fd52d06d19c999c0601c6c0335407db5a0f0e106d42c388e6d4ebb2263",
+          "costProfile": "reducedSemanticTest",
+          "body": {
+            "kind": "block",
+            "line": 24,
+            "endLine": 54,
+            "byteOffset": 1285,
+            "byteLength": 2034,
+            "sha256": "8f6186ade6dff46450357891d5aeeeb26ed5991fd58330a2baedfe4fe51eb9be"
+          }
+        },
+        {
+          "name": "NestedGenericDelegateOwnsConstraintsWithoutContaminatingParent",
+          "kind": "method_declaration",
+          "line": 59,
+          "endLine": 98,
+          "byteOffset": 3606,
+          "byteLength": 2173,
+          "sha256": "6f60b5ef52d2fabb24a960cb2aa71a2d340ded8f9d6520527d6d5dbfdd93f9f2",
+          "costProfile": "reducedSemanticTest",
+          "body": {
+            "kind": "block",
+            "line": 60,
+            "endLine": 98,
+            "byteOffset": 3693,
+            "byteLength": 2086,
+            "sha256": "32cc1ddac42326fb60f09a6fdd94cab0f87f4e0d13786820520efee99b8223b7"
+          }
+        },
+        {
+          "name": "MissingDelegateSignatureTypesRemainUnresolved",
+          "kind": "method_declaration",
+          "line": 103,
+          "endLine": 119,
+          "byteOffset": 6067,
+          "byteLength": 855,
+          "sha256": "d0c11731114f8c7b42353f7078e84a7df69844ae4eefe187c708bd6ab7b36c38",
+          "costProfile": "reducedSemanticTest",
+          "body": {
+            "kind": "block",
+            "line": 104,
+            "endLine": 119,
+            "byteOffset": 6137,
+            "byteLength": 785,
+            "sha256": "d13c352399e204d3288e47f4e0c44bc8e384816964eb3668bd865224ecc1cfe5"
+          }
+        },
+        {
+          "name": "WriteFixture",
+          "kind": "method_declaration",
+          "line": 124,
+          "endLine": 128,
+          "byteOffset": 7219,
+          "byteLength": 206,
+          "sha256": "6b2f899d000e5a8530f38adc46412545972705e401171709ffdd9e19e24a2d68",
+          "costProfile": "fixtureWriter",
+          "body": {
+            "kind": "block",
+            "line": 125,
+            "endLine": 128,
+            "byteOffset": 7300,
+            "byteLength": 125,
+            "sha256": "1a0e21a273e775a49249d68de1401fa8bc56c4cff7de812fb72b4ba5d5afdd38"
+          }
+        },
+        {
+          "name": "Analyze",
+          "kind": "method_declaration",
+          "line": 134,
+          "endLine": 143,
+          "byteOffset": 7826,
+          "byteLength": 829,
+          "sha256": "63046924bd88b0c81e71d601888de437d7e724788b71b9e4a71ac61d850d66be",
+          "costProfile": "fixtureAnalyzer",
+          "body": {
+            "kind": "block",
+            "line": 135,
+            "endLine": 143,
+            "byteOffset": 7925,
+            "byteLength": 730,
+            "sha256": "85ec581a74d8f37742d96e0408be7161f9e9b3ebd0793c1deb92d61a0d268900"
+          }
+        }
+      ],
+      "nestedCallbackBindings": [
+        {
+          "name": "NamespaceDelegateOwnsSignatureAndPreservesRuntimeDispatch.callback1",
+          "kind": "lambda_expression",
+          "line": 42,
+          "endLine": 42,
+          "byteOffset": 2227,
+          "byteLength": 86,
+          "sha256": "68cd47410b40bd9e104d8743c7789b61397b6c02dc817cc554d9e3f74bce9a7f",
+          "costProfile": "includedAssertionCallback",
+          "body": {
+            "kind": "binary_expression",
+            "line": 42,
+            "endLine": 42,
+            "byteOffset": 2235,
+            "byteLength": 78,
+            "sha256": "603a143a19819a2815b190a0b1ba208749a3f4a5c7251e5da5ae4866e48f3534"
+          },
+          "enclosingCallable": "NamespaceDelegateOwnsSignatureAndPreservesRuntimeDispatch"
+        },
+        {
+          "name": "NamespaceDelegateOwnsSignatureAndPreservesRuntimeDispatch.callback2",
+          "kind": "lambda_expression",
+          "line": 43,
+          "endLine": 44,
+          "byteOffset": 2357,
+          "byteLength": 135,
+          "sha256": "585524b1bee2bd60fdb93fda08a7250341c81e7e63e919a82fb1c1da7e3a0006",
+          "costProfile": "includedAssertionCallback",
+          "body": {
+            "kind": "binary_expression",
+            "line": 43,
+            "endLine": 44,
+            "byteOffset": 2365,
+            "byteLength": 127,
+            "sha256": "b206ef903ccc9c198b2fb10092a9c0686af31781d7291f24e6a582202af6e3e1"
+          },
+          "enclosingCallable": "NamespaceDelegateOwnsSignatureAndPreservesRuntimeDispatch"
+        },
+        {
+          "name": "NamespaceDelegateOwnsSignatureAndPreservesRuntimeDispatch.callback3",
+          "kind": "lambda_expression",
+          "line": 45,
+          "endLine": 46,
+          "byteOffset": 2536,
+          "byteLength": 152,
+          "sha256": "6b0c85f7029581fbdd8ece1f32439d734c509719e5624c4f6b5328f37ae550ee",
+          "costProfile": "includedAssertionCallback",
+          "body": {
+            "kind": "binary_expression",
+            "line": 45,
+            "endLine": 46,
+            "byteOffset": 2544,
+            "byteLength": 144,
+            "sha256": "8e3d4ed14edf83f68c40a74cd9d1e62b868dc76cb1dc4dadd72a92e2a3d83a3c"
+          },
+          "enclosingCallable": "NamespaceDelegateOwnsSignatureAndPreservesRuntimeDispatch"
+        },
+        {
+          "name": "NamespaceDelegateOwnsSignatureAndPreservesRuntimeDispatch.callback4",
+          "kind": "lambda_expression",
+          "line": 47,
+          "endLine": 48,
+          "byteOffset": 2732,
+          "byteLength": 153,
+          "sha256": "e460927685a9fa0df4b283ee6758e15862c6b9b5f6d146765e0a1e1d78e1c13e",
+          "costProfile": "includedAssertionCallback",
+          "body": {
+            "kind": "binary_expression",
+            "line": 47,
+            "endLine": 48,
+            "byteOffset": 2740,
+            "byteLength": 145,
+            "sha256": "f05d037c709482caa2daa4104f4664116eebde773d7dc1e887f58fec425c8e7e"
+          },
+          "enclosingCallable": "NamespaceDelegateOwnsSignatureAndPreservesRuntimeDispatch"
+        },
+        {
+          "name": "NamespaceDelegateOwnsSignatureAndPreservesRuntimeDispatch.callback5",
+          "kind": "lambda_expression",
+          "line": 50,
+          "endLine": 52,
+          "byteOffset": 2984,
+          "byteLength": 200,
+          "sha256": "4ce5044024454ee8e36fb23cfa29f6ae87cc83b40b7f19e383d1b56ef795ac86",
+          "costProfile": "includedAssertionCallback",
+          "body": {
+            "kind": "binary_expression",
+            "line": 50,
+            "endLine": 52,
+            "byteOffset": 2992,
+            "byteLength": 192,
+            "sha256": "9b1e8efe3978c03c30be03ff590f703144173694c3cb8f0a58af78407a404c7b"
+          },
+          "enclosingCallable": "NamespaceDelegateOwnsSignatureAndPreservesRuntimeDispatch"
+        },
+        {
+          "name": "NamespaceDelegateOwnsSignatureAndPreservesRuntimeDispatch.callback6",
+          "kind": "lambda_expression",
+          "line": 53,
+          "endLine": 53,
+          "byteOffset": 3236,
+          "byteLength": 75,
+          "sha256": "15fa2a78b7cf133c2b1f81782fd94affee7107a368c66c18276f4e354faf3d81",
+          "costProfile": "includedAssertionCallback",
+          "body": {
+            "kind": "invocation_expression",
+            "line": 53,
+            "endLine": 53,
+            "byteOffset": 3246,
+            "byteLength": 65,
+            "sha256": "d5d4322a7f39bede2322307b1a2c018103586da44831bc59d0b6d434232030fb"
+          },
+          "enclosingCallable": "NamespaceDelegateOwnsSignatureAndPreservesRuntimeDispatch"
+        },
+        {
+          "name": "NestedGenericDelegateOwnsConstraintsWithoutContaminatingParent.callback1",
+          "kind": "lambda_expression",
+          "line": 85,
+          "endLine": 85,
+          "byteOffset": 4904,
+          "byteLength": 48,
+          "sha256": "9fde1943e9c9a4d75a84680c66d96d0abb7c77f930b0f6d06e2c050f99f27986",
+          "costProfile": "includedAssertionCallback",
+          "body": {
+            "kind": "binary_expression",
+            "line": 85,
+            "endLine": 85,
+            "byteOffset": 4912,
+            "byteLength": 40,
+            "sha256": "57e6ec8398eb0cc4da36fa87b2568ec2c3f327bd74c41d43e45e2eb5353b69b9"
+          },
+          "enclosingCallable": "NestedGenericDelegateOwnsConstraintsWithoutContaminatingParent"
+        },
+        {
+          "name": "NestedGenericDelegateOwnsConstraintsWithoutContaminatingParent.callback2",
+          "kind": "lambda_expression",
+          "line": 86,
+          "endLine": 87,
+          "byteOffset": 4996,
+          "byteLength": 133,
+          "sha256": "9c5814b8ae9ca407fe5428fb9449f4afeb39d24ff7574c5291807b52a1449868",
+          "costProfile": "includedAssertionCallback",
+          "body": {
+            "kind": "binary_expression",
+            "line": 86,
+            "endLine": 87,
+            "byteOffset": 5004,
+            "byteLength": 125,
+            "sha256": "2c8554edab475f3dd53fb319e8295719689ffec238f1e19fae93b67af3de8960"
+          },
+          "enclosingCallable": "NestedGenericDelegateOwnsConstraintsWithoutContaminatingParent"
+        },
+        {
+          "name": "NestedGenericDelegateOwnsConstraintsWithoutContaminatingParent.callback3",
+          "kind": "lambda_expression",
+          "line": 91,
+          "endLine": 92,
+          "byteOffset": 5329,
+          "byteLength": 130,
+          "sha256": "ab645226e69b1a4443fd1b96d25804454418d1bb69730ca44fd9fdc281f22917",
+          "costProfile": "includedAssertionCallback",
+          "body": {
+            "kind": "binary_expression",
+            "line": 91,
+            "endLine": 92,
+            "byteOffset": 5337,
+            "byteLength": 122,
+            "sha256": "8451406803542ebfee6bc71f001b76b6ba8a65113fa0eb68343fdc8c2d568d08"
+          },
+          "enclosingCallable": "NestedGenericDelegateOwnsConstraintsWithoutContaminatingParent"
+        },
+        {
+          "name": "NestedGenericDelegateOwnsConstraintsWithoutContaminatingParent.callback4",
+          "kind": "lambda_expression",
+          "line": 93,
+          "endLine": 94,
+          "byteOffset": 5513,
+          "byteLength": 95,
+          "sha256": "99dd0d8f551b96abbb9aaa8986cfc0c455a48d6a7bede78d97db70e33aa5f9fb",
+          "costProfile": "includedAssertionCallback",
+          "body": {
+            "kind": "binary_expression",
+            "line": 93,
+            "endLine": 94,
+            "byteOffset": 5521,
+            "byteLength": 87,
+            "sha256": "d351eafc6fe50126af8efd074a4f6909e8dda97a1e10c559ddec3cf4a2b34a43"
+          },
+          "enclosingCallable": "NestedGenericDelegateOwnsConstraintsWithoutContaminatingParent"
+        },
+        {
+          "name": "NestedGenericDelegateOwnsConstraintsWithoutContaminatingParent.callback5",
+          "kind": "lambda_expression",
+          "line": 96,
+          "endLine": 96,
+          "byteOffset": 5668,
+          "byteLength": 62,
+          "sha256": "6f9ac9ae99db68363592780deef090a3dabdcd074ca874af6f170c7e9d46e440",
+          "costProfile": "includedAssertionCallback",
+          "body": {
+            "kind": "binary_expression",
+            "line": 96,
+            "endLine": 96,
+            "byteOffset": 5676,
+            "byteLength": 54,
+            "sha256": "e5b48652024b05970c754b86fb0b316d9032a96626e03977ad7cd836d933f128"
+          },
+          "enclosingCallable": "NestedGenericDelegateOwnsConstraintsWithoutContaminatingParent"
+        },
+        {
+          "name": "MissingDelegateSignatureTypesRemainUnresolved.callback1",
+          "kind": "lambda_expression",
+          "line": 112,
+          "endLine": 112,
+          "byteOffset": 6508,
+          "byteLength": 49,
+          "sha256": "3811f7d0785184c81d25f9ebb3203953d04fd2f6ba5a1a2d0c743aa05ad57750",
+          "costProfile": "includedAssertionCallback",
+          "body": {
+            "kind": "binary_expression",
+            "line": 112,
+            "endLine": 112,
+            "byteOffset": 6516,
+            "byteLength": 41,
+            "sha256": "0587079fb60b5a1e2ade6e387e47993e9f2447f9a8cebce1cf006c97c31a4278"
+          },
+          "enclosingCallable": "MissingDelegateSignatureTypesRemainUnresolved"
+        },
+        {
+          "name": "MissingDelegateSignatureTypesRemainUnresolved.callback2",
+          "kind": "lambda_expression",
+          "line": 115,
+          "endLine": 116,
+          "byteOffset": 6687,
+          "byteLength": 176,
+          "sha256": "9107750003e4d8130cc88cae2fdd6d1b724461ea1fdcc90e2ca53957efbda7c7",
+          "costProfile": "includedAssertionCallback",
+          "body": {
+            "kind": "binary_expression",
+            "line": 115,
+            "endLine": 116,
+            "byteOffset": 6695,
+            "byteLength": 168,
+            "sha256": "844df620e1a1fdc69e86c81fe8c6a5e84dd59ce71b6dd74d2faed442c53420ca"
+          },
+          "enclosingCallable": "MissingDelegateSignatureTypesRemainUnresolved"
+        }
+      ],
+      "parserLocalErrors": false,
+      "unchangedCallablesOutsideSlice": false
+    }
+  ],
+  "referencedContractBindings": [
+    {
+      "path": "tests/Slfx77.Multitool.DevTools.Tests/TemporaryRepository.cs",
+      "sha256": "452d6a952091ccc43f7740788f7be73d838a7222960df326318b7668df84b31c",
+      "scope": "Existing bounded test repository ownership/writes/verified cleanup; reused unchanged."
+    },
+    {
+      "path": "src/Slfx77.Multitool.DevTools/GraphReports.cs",
+      "sha256": "1e6243b84fdbd0b54b5ea2df7ae874ece06256ddf448b47a114c687145eb8af9",
+      "scope": "Existing projection/schema contract; new type-kind nodes follow the unchanged graph JSON/text/DOT/SVG path, not re-executed by this review."
+    },
+    {
+      "path": "src/Slfx77.Multitool.DevTools/GraphNode.cs",
+      "sha256": "297c9de4cf65c0ace5214e59187822feb822c68879e57c3894da335b5698e3f1",
+      "scope": "Existing stable node Id/Kind/Label record, unchanged."
+    },
+    {
+      "path": "src/Slfx77.Multitool.DevTools/GraphEdge.cs",
+      "sha256": "695a56a31146621648e2b54154af391df839ffd1a900a1e1eae4b018189ad1ad",
+      "scope": "Existing edge identity/resolution/path-detail record, unchanged."
+    }
+  ],
+  "coverage": {
+    "changedRuntimeDeclarations": 1,
+    "newTestMethods": 3,
+    "testHelpers": 2,
+    "declarations": 6,
+    "nestedCallbacks": 20
+  },
+  "newTests": {
+    "cases": 3,
+    "methods": 3,
+    "selectors": [
+      "Slfx77.Multitool.DevTools.Tests.DelegateTypeGraphTests.NamespaceDelegateOwnsSignatureAndPreservesRuntimeDispatch",
+      "Slfx77.Multitool.DevTools.Tests.DelegateTypeGraphTests.NestedGenericDelegateOwnsConstraintsWithoutContaminatingParent",
+      "Slfx77.Multitool.DevTools.Tests.DelegateTypeGraphTests.MissingDelegateSignatureTypesRemainUnresolved"
+    ],
+    "executed": false,
+    "scope": "Source-owned node/path/signature and nested generic constraint ownership; missing symbols unresolved; declared delegate invocation policy and no generated authored method; exact fixture bytes/no bin/obj."
+  },
+  "acceptance": {
+    "sdkBuildRun": false,
+    "testsRun": false,
+    "graphScanRun": false,
+    "guiRun": false,
+    "overallAccepted": false,
+    "wholeProgramReviewComplete": false
+  }
+}

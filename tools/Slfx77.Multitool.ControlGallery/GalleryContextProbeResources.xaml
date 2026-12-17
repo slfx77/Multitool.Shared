@@ -1,0 +1,19 @@
+<ResourceDictionary x:Class="Slfx77.Multitool.ControlGallery.GalleryContextProbeResources"
+                    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:images="using:Slfx77.Multitool.WinUI.Images"
+                    xmlns:tables="using:Slfx77.Multitool.WinUI.Tables">
+    <!-- A compiled dictionary supplies the same binding and row-marker lifecycle as consumer templates. -->
+    <DataTemplate x:Key="GalleryContextProbeRowTemplate" x:DataType="images:ThumbnailTile">
+        <Grid Padding="8,6" MinHeight="36" tables:FileTableBehavior.IsRow="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{x:Bind DisplayName, Mode=OneWay}"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="1" Text="{x:Bind Caption, Mode=OneWay}"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        </Grid>
+    </DataTemplate>
+</ResourceDictionary>

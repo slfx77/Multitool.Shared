@@ -1,0 +1,335 @@
+{
+  "recordedUtc": "2026-10-09T12:06:59.429559+00:00",
+  "applicationCommit": "6fc78ae80e119bd8021179f3643a572e585a80e3",
+  "sharedPin": "09f6610ca10afb936c926e3ad578a0fbe92de201",
+  "scope": "Committed five-path localization; actual dirty consumer builds and partial GUI acceptance, not clean recursive or release qualification",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs",
+      "bytes": 31054,
+      "sha256": "af7d13fc89ef502bc66f2e6fd4c4576b08eab28b2295ecf0623678d2ba127211",
+      "committedBlobSha256": "72048857ee534785ba940e104005361379f300169b1016a0c8e83beea98963de"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/Models/BaseFileEntry.cs",
+      "bytes": 2026,
+      "sha256": "d9624a978921248cc3e5dbd49147047e73c674af3f76a12c632d9c0959a3068a",
+      "committedBlobSha256": "a3479d3f7fcd6e50ebdc2b5e8d21b73f0f3e3db359c7dcfab15b3aea5785b309"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/Models/ArchiveFileEntry.cs",
+      "bytes": 2449,
+      "sha256": "798cfa416246f5b788c0bf5371131a8907a365b9d8b8d4f7a0cfacdcc6cead14",
+      "committedBlobSha256": "fffa7bb6af6a365bb9ec770eec519462f0d3e6e7d8aad453b7b86201fe1a5b68"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/HashReviewerTab.xaml.cs",
+      "bytes": 25417,
+      "sha256": "1b9ce38436024a7dec8b952edf8d6f6a14fa3af33b794977a47295d71c1e5387",
+      "committedBlobSha256": "1b9ce38436024a7dec8b952edf8d6f6a14fa3af33b794977a47295d71c1e5387"
+    },
+    {
+      "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+      "bytes": 24001,
+      "sha256": "e0e8bea55c14791a346326c68091afa4cc15b736c7b47a10ef7cc60f651866db",
+      "committedBlobSha256": "27df036d9dd1a68dab8fb535e3976767a50376e94b674acd0594ef235fa899ef"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 31980032,
+      "sha256": "f9908f21189c1c8c970c55d504c4329f84b7f89af5cb72ada15458bfaed813bf"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33223168,
+      "sha256": "dc9cae76a98968313af135ccc96edb0b945d9591e264b1259395bb9ae63eb00c"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.exe",
+      "bytes": 492032,
+      "sha256": "d59b252cc4c33787bb5fea7e2eff757dd5b8719e6effdf16aee0b29848e03dfc"
+    }
+  ],
+  "builds": {
+    "windows": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 234.232,
+      "warnings": 344,
+      "errors": 0
+    },
+    "portable": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 98.661,
+      "warnings": 314,
+      "errors": 0
+    }
+  },
+  "catalog": {
+    "newReferencedKeys": 24,
+    "missingKeys": 0,
+    "duplicateKeys": 0
+  },
+  "scopedDiagnostics": {
+    "windows": {
+      "scopedDiagnostics": 0,
+      "diagnostics": []
+    },
+    "portable": {
+      "scopedDiagnostics": 0,
+      "diagnostics": []
+    }
+  },
+  "tests": "No new portable test run for this display-only slice; previous archive tests remain historical",
+  "gui": {
+    "planned": 13,
+    "reached": 9,
+    "passed": 8,
+    "failed": 1,
+    "attempts": 3,
+    "fixAndRerunCycles": 2,
+    "checks": [
+      {
+        "status": "PASS",
+        "name": "Exact owned launch and immutable bounded fixtures"
+      },
+      {
+        "status": "PASS",
+        "name": "Record original language/theme and native navigation identities"
+      },
+      {
+        "status": "PASS",
+        "name": "Reviewer loaded native texture preview, filter, page 2 and unaccepted manual text"
+      },
+      {
+        "status": "PASS",
+        "name": "Reviewer numeric progress is explicit"
+      },
+      {
+        "status": "PASS",
+        "name": "Reviewer live localization preserves preview, page, filter, manual input and raw identities"
+      },
+      {
+        "status": "PASS",
+        "name": "primary: explicit archive input/output, unchanged extraction and retained source"
+      },
+      {
+        "status": "PASS",
+        "name": "primary: terminal numeric progress is explicit"
+      },
+      {
+        "status": "FAIL",
+        "name": "primary: completed rows/global status localize without retiring input or resetting output",
+        "detail": "{\n  \"found\": false,\n  \"waitedMs\": 5042,\n  \"timedOut\": true\n}"
+      },
+      {
+        "status": "PASS",
+        "name": "Restore exact original language and theme in cleanup"
+      }
+    ],
+    "retirement": {
+      "acceptanceComplete": false,
+      "normalClose": true,
+      "preferencesRestored": true,
+      "inputs": [
+        {
+          "exclusiveRead": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\tool-localization-20261009\\gui-fixtures\\review.psx",
+          "unchanged": true
+        },
+        {
+          "exclusiveRead": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\tool-localization-20261009\\gui-fixtures\\review_candidates.json",
+          "unchanged": true
+        },
+        {
+          "exclusiveRead": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\tool-localization-20261009\\gui-fixtures\\review_session.json",
+          "unchanged": true
+        },
+        {
+          "exclusiveRead": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\ddx-retention-20261009\\gui-fixtures\\primary.ddx",
+          "unchanged": true
+        },
+        {
+          "exclusiveRead": true,
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\ddx-retention-20261009\\gui-fixtures\\replacement.ddx",
+          "unchanged": true
+        }
+      ]
+    },
+    "exit": {
+      "exited": "2026-10-09T07:03:09.4875866-05:00",
+      "pid": 13160,
+      "exitCode": 0,
+      "stderrBytes": 0
+    },
+    "capture": "settings-after-restoration.png shows restored preferences only; it does not prove Archive localization",
+    "knownGap": "Repeated Settings.Language lookup failure prevents localized terminal-row/global-status acceptance. Existing MainWindow navigation clears global status, so the harness completion-retention expectation also needs correction before reuse.",
+    "preflightFailures": "Two output/artifact preservation guard failures occurred before interaction; no suite loop after the two fix/rerun cap"
+  },
+  "review": "Existing window localization and raw-binding retirement reused; row identity/status, captured format, source/job guards, and synchronous event unsubscription retained. No XAML/layout or machine-format change.",
+  "complexity": {
+    "refreshLanguage": "O(N) status notifications for N retained rows, O(1) additional auxiliary storage excluding observer costs",
+    "bindUpdates": "O(1) captured arguments plus catalog formatting/output length",
+    "completeCallableReview": "Open"
+  },
+  "cleanup": {
+    "exports": [
+      {
+        "removed": true,
+        "sha256": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\tool-localization-20261009\\gui-output\\primary\\primary\\alpha.dds",
+        "bytes": 16
+      },
+      {
+        "removed": true,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\tool-localization-20261009\\gui-output\\primary\\primary\\empty.dds",
+        "bytes": 0
+      },
+      {
+        "removed": true,
+        "sha256": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\tool-localization-20261009\\gui-output-final\\primary\\primary\\alpha.dds",
+        "bytes": 16
+      },
+      {
+        "removed": true,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\tool-localization-20261009\\gui-output-final\\primary\\primary\\empty.dds",
+        "bytes": 0
+      }
+    ],
+    "logs": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\tool-localization-20261009\\windows-1.log",
+        "bytes": 252591,
+        "compressedBytes": 9749,
+        "sha256": "87996C6AC7B6BB8A2388D47F0F865F49F0D01BD87EC17E0F72B124B3A71D76E3",
+        "removed": true,
+        "compressed": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\tool-localization-20261009\\windows-1.log.gz",
+        "independentRoundTripVerified": true
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\tool-localization-20261009\\portable-1.log",
+        "bytes": 246962,
+        "compressedBytes": 10120,
+        "sha256": "8361722DA4006D4D2E6FEA387A45D6CC50A8753B3A4034ACEA34B08F0D84682A",
+        "removed": true,
+        "compressed": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\tool-localization-20261009\\portable-1.log.gz",
+        "independentRoundTripVerified": true
+      }
+    ],
+    "compiler": {
+      "pipe": "multitool-v1-d3a7b3c4556ac06a35b9fa6444d04cf4",
+      "shutdownIssued": false,
+      "processAbsent": true,
+      "checkedUtc": "2026-10-09T12:06:27.5013004Z"
+    },
+    "recursiveDeletion": false,
+    "retainedBytes": 208886
+  },
+  "remaining": [
+    "Archive live-language and active-job labels, broader tool localization and loaded navigation/cancellation races",
+    "Original-corpus fidelity; BON1/wrapper/ReadAllEntries buffering; semantic map classification",
+    "Rest-hidden node rendering repair; wider fidelity, quality, licensing and clean locked/platform/publish/release checks"
+  ],
+  "evidence": [
+    {
+      "path": "TestOutput/tool-localization-20261009/gui-results.json",
+      "bytes": 1132,
+      "sha256": "ffbd46c544341cfaa17a8f52ee032bc4326131564a835c8548138cd25b23137a"
+    },
+    {
+      "path": "TestOutput/tool-localization-20261009/gui-attempt1-results.json",
+      "bytes": 437,
+      "sha256": "a6480411223e90f83c01d69afcde2a9f30e8cbbd42e1142ed4d0dcf8ddc47e60"
+    },
+    {
+      "path": "TestOutput/tool-localization-20261009/gui-attempt2-gui-results.json",
+      "bytes": 1102,
+      "sha256": "93c3cc2b883169940f1cf1ec5cad0b1ca8c139c2f2696294316cf11d6a5ec42e"
+    },
+    {
+      "path": "TestOutput/tool-localization-20261009/gui-final-retirement.json",
+      "bytes": 1097,
+      "sha256": "92227c6e5aca755e987492719509869c33de2167b368735da1cca669787786f3"
+    },
+    {
+      "path": "TestOutput/tool-localization-20261009/gui-exit.json",
+      "bytes": 111,
+      "sha256": "d42970fbaa29ccf46f05985fe42ed546d1ddc491a962b8be6da67c0cb3cb0e6f"
+    },
+    {
+      "path": "TestOutput/tool-localization-20261009/gui-fixtures.json",
+      "bytes": 5736,
+      "sha256": "7d316d328dbf011b6d23d3a2320a44b1e1b5328b509bf47ac0a88b44e52df50b"
+    },
+    {
+      "path": "TestOutput/tool-localization-20261009/settings-after-restoration.png",
+      "bytes": 125919,
+      "sha256": "27949bbc7412c5a525573a76e8b778cd3cfa309d7d7a2d053055b9c89f126d47"
+    },
+    {
+      "path": "TestOutput/tool-localization-20261009/windows-1.log.gz",
+      "bytes": 9749,
+      "sha256": "c534cfc591dd97ceb55fd088059678001fe7d21be1745a5f4f797219e553f09e"
+    },
+    {
+      "path": "TestOutput/tool-localization-20261009/portable-1.log.gz",
+      "bytes": 10120,
+      "sha256": "d68b635817a311c103e5c48e2d952f6267ada52979eead75bffe22fb29ff080f"
+    },
+    {
+      "path": "TestOutput/tool-localization-20261009/cleanup.ps1",
+      "bytes": 3439,
+      "sha256": "358b398df5949290c8d82f7fbc16f61fd1020e33491de0c05d3c25f0a1852224"
+    },
+    {
+      "path": "TestOutput/tool-localization-20261009/gui-checks.ps1",
+      "bytes": 20773,
+      "sha256": "ecab2b87c7f123e40a6db94c3c2520f00aca21aa2594502325faff60dbaffa69"
+    }
+  ]
+}

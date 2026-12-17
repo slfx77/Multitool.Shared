@@ -1,0 +1,150 @@
+{
+  "scope": "Nested NMT JAR admission through existing Shared snapshot ownership; no Shared pin or GUI change",
+  "applicationCommit": "6da042acb0781573a62c48c8164bcfa5c72fe8c8",
+  "baseCommit": "fbebabf7747ac4deef6222e6db2a87655a4cb4fe",
+  "sharedCommit": "8e7fe705633ae390a5d8cc657ba3fdddcb800bf8",
+  "source": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs": "d6a4a3cd69cda3c33f5c3bb55906ffd7f98e269cb1b159b3d53e7e5642153f39",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/JarArchiveFileSystem.cs": "350d3eeb07490fb98d2db2c3c6afd8c93af3c91619b5f96b330c899d3e37cdd7",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedJarCapturedInputTests.cs": "f3c2a76a21d55c739e603ad9cf48c5dd3b857932c7bf7f32f6da4f01839e58e4"
+  },
+  "committedBlobs": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs": "f8e9669562afab033eb359ddbc7fa8e22797f86c",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/JarArchiveFileSystem.cs": "86415b607f6f75311c074e48ba7e2b5785c76116",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedJarCapturedInputTests.cs": "8a2642ee682408317a97bc4fec0c7ed56b9320ab"
+  },
+  "unrelatedIndexPreserved": true,
+  "builds": [
+    {
+      "log": "portable-build.log.gz",
+      "warnings": 923,
+      "errors": 0,
+      "elapsed": "00:04:53.42"
+    },
+    {
+      "log": "portable-final-build.log.gz",
+      "warnings": 921,
+      "errors": 0,
+      "elapsed": "00:04:19.21"
+    },
+    {
+      "log": "windows-build.log.gz",
+      "warnings": 311,
+      "errors": 0,
+      "elapsed": "00:04:15.68"
+    }
+  ],
+  "finalChangedFileDiagnostics": 0,
+  "tests": {
+    "tests": 56,
+    "passed": 56,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791923896054,
+    "stop": 1791923896486
+  },
+  "newCases": 14,
+  "initialAttempt": {
+    "buildExitCode": 0,
+    "introducedFindings": [
+      "S1854 intermediate owner assignment required by constructor-failure cleanup; one-statement documented suppression",
+      "S927 SynchronizationContext.Post parameter corrected to match base"
+    ],
+    "testExitCode": -1073741571,
+    "failure": "Test-only ObservedInput span/array virtual dispatch recursion caused stack overflow; replaced with explicit base array read and fixed 17-byte scratch. No acceptance from the aborted attempt."
+  },
+  "limits": [
+    "Bounded copy staging, not constant ZIP metadata: O(entry count + name bytes) metadata and O(package bytes) captured disk remain.",
+    "Parent adapters can add another captured/decoded input; non-JAR nested admission and public array reads unchanged.",
+    "Existing synchronous API; caller token API unchanged. Source cancellation still propagates.",
+    "No native interaction or allocation benchmark; clean recursive/platform/publish gates and inherited diagnostic debt remain open."
+  ],
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "bytes": 32281600,
+      "sha256": "3f0557267803d3c505200e0b27989dfa854d89cd5f25c9902db6cffeb448f895"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+      "bytes": 11444736,
+      "sha256": "0a54a638ec44277a6c6a27b3c59e2a89ef6bb86171e6b3bcf2eb52b1fdde2100"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "bytes": 33725952,
+      "sha256": "d925cb700cd8d7a78046451ffd7d893aa192a5fdac2d9d81dc0bbe62118a870b"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-nested-jar-20261013\\portable-build.log.gz",
+      "bytes": 24821,
+      "sha256": "b285dffaabcc37f1a1d2613aabdf29b6e9100e4c51d0e8c8c760bcc32f6e3ce5"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-nested-jar-20261013\\portable-final-build.log.gz",
+      "bytes": 23857,
+      "sha256": "896a8307916ecd9e8a4c1ac6450b77bc5d185f079e238dcae36f3ec4da3ae516"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-nested-jar-20261013\\source-final.json",
+      "bytes": 685,
+      "sha256": "6487434da62b506cf19c98fdfe398e0f155b02d0a87e0fa51498506fb6fae284"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-nested-jar-20261013\\source.json",
+      "bytes": 685,
+      "sha256": "f5e9c17edf855b17caf62e7cf56dfd333edce490ea80b0b42324e75e48e752b9"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-nested-jar-20261013\\tests-final.json",
+      "bytes": 54188,
+      "sha256": "722254d96dec58becf53753d044494030238cae6881f00769b66acf4c5b807d4"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-nested-jar-20261013\\tests-final.log.gz",
+      "bytes": 247,
+      "sha256": "e94ee37eaa59130d1911c027f71bd1f53ecde4b26288c94861afb2197d1235a1"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-nested-jar-20261013\\tests.log.gz",
+      "bytes": 9993,
+      "sha256": "b6dc800a8db5d000014a44e8e99e4dd17a6200ab8ede27265d5de9cb338110a3"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-nested-jar-20261013\\windows-build.log.gz",
+      "bytes": 9548,
+      "sha256": "3c4c1e432866e3d473f67ad505fd9551058f7c028fa47995f991a889f09b43cc"
+    }
+  ],
+  "compressedClosedLogs": [
+    {
+      "path": "portable-build.log",
+      "rawBytes": 741742,
+      "gzipBytes": 24821,
+      "rawSha256": "096fe76881dc2e4475f1bdce0295d8de7a8117ce9e339a36674490e3c4b925f5"
+    },
+    {
+      "path": "portable-final-build.log",
+      "rawBytes": 740506,
+      "gzipBytes": 23857,
+      "rawSha256": "0b161b16207cfb19615969a0e761200c6ad28073408d041475d128c28504f517"
+    },
+    {
+      "path": "tests-final.log",
+      "rawBytes": 374,
+      "gzipBytes": 247,
+      "rawSha256": "a387fa311f8c33f2d557a8514ec9529f01522a93a559b7f839b10d5a7b251a0c"
+    },
+    {
+      "path": "windows-build.log",
+      "rawBytes": 236677,
+      "gzipBytes": 9548,
+      "rawSha256": "beae644b84526d8a22847f986cca59298178de86bf1530cb99bab7867921f13f"
+    }
+  ]
+}

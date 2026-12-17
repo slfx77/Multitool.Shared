@@ -1,0 +1,2218 @@
+{
+  "schema": "nmt-table-extraction-source-v1",
+  "createdUtc": "2026-09-13T03:36:05.128378+00:00",
+  "states": {
+    "Shared": {
+      "head": "0aee56736c1b2d0c29dc0987b8bde43152d2c85e",
+      "indexPath": "C:\\dev\\Multitool\\Multitool.Shared\\.git\\worktrees\\checked-gallery-v1\\index",
+      "indexSha256": "577a19ff53a5ea4b5504ac53f56cbe9e67883f906045d67b91ac4d8fc282f877"
+    },
+    "NMT": {
+      "head": "b342410992723f10ca98211ba2d4188ae729adfb",
+      "indexPath": "C:\\dev\\Multitool\\NeversoftMultitool\\.git\\worktrees\\NeversoftMultitool1\\index",
+      "indexSha256": "c50ace501dd3109cd5f66af1f0d2a0932f8c75ae06fd537db12a779b56791ee5"
+    }
+  },
+  "files": [
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "length": 17764,
+      "workingTreeSha256": "96be1a7ccfa5d5ee0440cf8d500c9fe9b57d09e05953661259f13622ead976f9",
+      "lfNormalizedSourceSha256": "96be1a7ccfa5d5ee0440cf8d500c9fe9b57d09e05953661259f13622ead976f9",
+      "prospectiveGitBlob": "90809d726004f2e3d70ac0ae75bd4410d438d1bf"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortGroup.cs",
+      "length": 564,
+      "workingTreeSha256": "c924297b61ab25b0363b924b79447835698df4e4944c5de7448c95a7cd92070a",
+      "lfNormalizedSourceSha256": "c924297b61ab25b0363b924b79447835698df4e4944c5de7448c95a7cd92070a",
+      "prospectiveGitBlob": "02ed1160feda949a93f908afe36ae0cd7cd1037a"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/KeyedSortGroup.cs",
+      "length": 362,
+      "workingTreeSha256": "24cfbad3a2453fa093443c8c6a85f30aeb77806165824b69c5d6af21758969d3",
+      "lfNormalizedSourceSha256": "24cfbad3a2453fa093443c8c6a85f30aeb77806165824b69c5d6af21758969d3",
+      "prospectiveGitBlob": "d368dfccabe42ff6950f945ccf15d9f7604284d1"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/TablePropertyValue.cs",
+      "length": 1403,
+      "workingTreeSha256": "45f8fb36defd29011dd2e4814dbe2665bad4c43118ea898e2539a1a9c68652f7",
+      "lfNormalizedSourceSha256": "45f8fb36defd29011dd2e4814dbe2665bad4c43118ea898e2539a1a9c68652f7",
+      "prospectiveGitBlob": "9fe02913f541f1a47d74a19d095c6807f98c48f2"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/DisplayValueComparer.cs",
+      "length": 5162,
+      "workingTreeSha256": "d97fcc46cec59607007761085e52b8925abd2f23f87d77455e897a38d2b6ae64",
+      "lfNormalizedSourceSha256": "d97fcc46cec59607007761085e52b8925abd2f23f87d77455e897a38d2b6ae64",
+      "prospectiveGitBlob": "7fc58f28eac04a4282fb5c3c464d033b640f4063"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/NaturalStringComparer.cs",
+      "length": 3873,
+      "workingTreeSha256": "5c136430ca0e3c0523aa48d2ac00ca585bbd03b1ce45613e97d6d227454631bd",
+      "lfNormalizedSourceSha256": "5c136430ca0e3c0523aa48d2ac00ca585bbd03b1ce45613e97d6d227454631bd",
+      "prospectiveGitBlob": "13dc2c4ef20d75fbdbd3116058df870ea6d93004"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/IGroupedListEntry.cs",
+      "length": 446,
+      "workingTreeSha256": "70d569793508449dc8290ab1489b2a07b8b9f2bd5d9d5a7a00e31d70065b80dd",
+      "lfNormalizedSourceSha256": "70d569793508449dc8290ab1489b2a07b8b9f2bd5d9d5a7a00e31d70065b80dd",
+      "prospectiveGitBlob": "8a0385582cf1770507712759a55efd5eaa2889b0"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Tables/FileTableBehavior.cs",
+      "length": 7919,
+      "workingTreeSha256": "b1efa8b90abd8a14d1e0b58a4ccf72ed548fb6ad58132cc53e1f243c203fc217",
+      "lfNormalizedSourceSha256": "b1efa8b90abd8a14d1e0b58a4ccf72ed548fb6ad58132cc53e1f243c203fc217",
+      "prospectiveGitBlob": "656f40440f101deba0793ed1f540a9011a3d1ccc"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+      "length": 33630,
+      "workingTreeSha256": "2c9f592832278ed66ed8666c7c948b86dfba539d28f8bd5158cc09a0f41d3913",
+      "lfNormalizedSourceSha256": "2c9f592832278ed66ed8666c7c948b86dfba539d28f8bd5158cc09a0f41d3913",
+      "prospectiveGitBlob": "29ab1e7e075d7490e950338adc9a39a5793dcfa5"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Tables/HeaderRegistration.cs",
+      "length": 561,
+      "workingTreeSha256": "44bdb91d495921cca73f7d709f5acc39cda0378691cee887639e09ef0300030a",
+      "lfNormalizedSourceSha256": "44bdb91d495921cca73f7d709f5acc39cda0378691cee887639e09ef0300030a",
+      "prospectiveGitBlob": "a2918b56fef5d1fa89efa495bf26eaa6853c2559"
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/NaturalStringComparerTests.cs",
+      "length": 3826,
+      "workingTreeSha256": "eaaf98a8defe9333c2e060bab8d6eab919f0f66f2c2dcdcfb9de73425c73bcb5",
+      "lfNormalizedSourceSha256": "eaaf98a8defe9333c2e060bab8d6eab919f0f66f2c2dcdcfb9de73425c73bcb5",
+      "prospectiveGitBlob": "f8c4ba2cb058a33848c4a725d849e9c6886a70f3"
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewIdentityTests.cs",
+      "length": 6409,
+      "workingTreeSha256": "0ae66012efa755dfe153a35660b969a53f312a236e03eeb79273846634820a3e",
+      "lfNormalizedSourceSha256": "0ae66012efa755dfe153a35660b969a53f312a236e03eeb79273846634820a3e",
+      "prospectiveGitBlob": "ea6de81faf5fd89c11297ff0b539a6cbf5b10062"
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewQueueTests.cs",
+      "length": 4068,
+      "workingTreeSha256": "53fa5fd8cd9e2d8a06af9786cf8bfabde248ca916c2b87e60a30f87679238436",
+      "lfNormalizedSourceSha256": "53fa5fd8cd9e2d8a06af9786cf8bfabde248ca916c2b87e60a30f87679238436",
+      "prospectiveGitBlob": "68fcfac0b68e047d527ef9d391b8e526660df577"
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewGroupingTests.cs",
+      "length": 3391,
+      "workingTreeSha256": "c05c47b21ba61747c2eb19ed7b56a5cf7f03d4454a71976f7e638d51c514216f",
+      "lfNormalizedSourceSha256": "c05c47b21ba61747c2eb19ed7b56a5cf7f03d4454a71976f7e638d51c514216f",
+      "prospectiveGitBlob": "fd323f8df3f5e1e65f0622a2ad5b0cf7834cef91"
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableValueTests.cs",
+      "length": 4848,
+      "workingTreeSha256": "12927d791f08e6c0c13982516865a1ed7f372231f7a4ac59b815b2174b34a7b2",
+      "lfNormalizedSourceSha256": "12927d791f08e6c0c13982516865a1ed7f372231f7a4ac59b815b2174b34a7b2",
+      "prospectiveGitBlob": "1debb5f1882f9c9afe59b99ecaac3f41b79ecfd5"
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableTestQueue.cs",
+      "length": 1381,
+      "workingTreeSha256": "872718b6d2b93453a0de469ab02b74df1c3a70e420ddb80ec772004e03b445c6",
+      "lfNormalizedSourceSha256": "872718b6d2b93453a0de469ab02b74df1c3a70e420ddb80ec772004e03b445c6",
+      "prospectiveGitBlob": "9bfa0d2f53fd8287c072f7e691bc6863cff38929"
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableTestRow.cs",
+      "length": 1679,
+      "workingTreeSha256": "9855decac7f6dbb3d371f12ae92ac23d4abfa630031dd01f266ae2c80f0e17c9",
+      "lfNormalizedSourceSha256": "9855decac7f6dbb3d371f12ae92ac23d4abfa630031dd01f266ae2c80f0e17c9",
+      "prospectiveGitBlob": "11a5fd3eee24c251abbcf78929f7bf44c800ac6b"
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/ISortedTableTestEntry.cs",
+      "length": 265,
+      "workingTreeSha256": "a9973a5ba6ea958e14eda18fe42a66e3db8df22f5b3a6f7e93bafaf1a0f4a7a7",
+      "lfNormalizedSourceSha256": "a9973a5ba6ea958e14eda18fe42a66e3db8df22f5b3a6f7e93bafaf1a0f4a7a7",
+      "prospectiveGitBlob": "bd4d90eef2ac143a014e3ecb52b98e4c8f8c6ba7"
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableTestGroupRow.cs",
+      "length": 728,
+      "workingTreeSha256": "5bb6279f6a06fcd36b4e42f04871c9cf402e6b72b2ad9cd61f060bb941d678ee",
+      "lfNormalizedSourceSha256": "5bb6279f6a06fcd36b4e42f04871c9cf402e6b72b2ad9cd61f060bb941d678ee",
+      "prospectiveGitBlob": "06320089324681009e37c37cdaaf24f26a512e48"
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/App/Helpers/FileTableBehavior.cs",
+      "length": 4127,
+      "workingTreeSha256": "e1ade67611b0313a2a141677fb4676b4c9372cd39136b5874871acf10393f603",
+      "lfNormalizedSourceSha256": "e1ade67611b0313a2a141677fb4676b4c9372cd39136b5874871acf10393f603",
+      "prospectiveGitBlob": "9ddbae6aa26a9002a3a6129e8aea238792809e96"
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/Core/NaturalStringComparer.cs",
+      "length": 1020,
+      "workingTreeSha256": "852674792a10917e7a7927aeaa4218a3e04883bab9b754e848188fcfcb49a8c5",
+      "lfNormalizedSourceSha256": "adeb88d93c956cc60251bc2c24dc03f745fbfe1414e17e12716a050ce0bc9671",
+      "prospectiveGitBlob": "d8b348618d6b760ed2df701f071cc2443a36f19e"
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/App/Tabs/Models/IListEntry.cs",
+      "length": 267,
+      "workingTreeSha256": "3cb11cd951ea35f75e4563c06043df24319115274c58980f2d890273d6dbfcac",
+      "lfNormalizedSourceSha256": "a1fcab9616f4f2aeb8f8c9161028985b8d4c9cf67301334d0454bc10438b15e2",
+      "prospectiveGitBlob": "937274317623fdb9582aaf981f79dd87d99bb383"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Resources/en-US.json",
+      "length": 3072,
+      "workingTreeSha256": "ff7ba25293445253b561171c0b65a4abc1eaf55ad2b3a2233d383e3ec9733b46",
+      "lfNormalizedSourceSha256": "ff7ba25293445253b561171c0b65a4abc1eaf55ad2b3a2233d383e3ec9733b46",
+      "prospectiveGitBlob": "1c39e6e27dba62d15e9134019f92958f8fd00082"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj",
+      "length": 1481,
+      "workingTreeSha256": "b14048db5fce09580964efbf934779c0175e7074b672cf92e24f4f36d52fbe31",
+      "lfNormalizedSourceSha256": "b14048db5fce09580964efbf934779c0175e7074b672cf92e24f4f36d52fbe31",
+      "prospectiveGitBlob": "c4200b99ff1952c0ed590211a3e02b565b6021b6"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/NOTICE.md",
+      "length": 1438,
+      "workingTreeSha256": "455cd5023ffdfe76bc979d424e169630e26e9fc1395b8c8ab37c341f8e03a9e1",
+      "lfNormalizedSourceSha256": "455cd5023ffdfe76bc979d424e169630e26e9fc1395b8c8ab37c341f8e03a9e1",
+      "prospectiveGitBlob": "386bc207128b4dec7d8256e3981ea4d71af33854"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/LICENSE.NMT.md",
+      "length": 1388,
+      "workingTreeSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "lfNormalizedSourceSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "prospectiveGitBlob": "af39f60f8289b488d98ead5cf03519264e9313d0"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Tables/NOTICE.md",
+      "length": 1190,
+      "workingTreeSha256": "7bbeeb0db65217946202b7833da25f565a1ec6c0097b33de75289d95da51fc38",
+      "lfNormalizedSourceSha256": "7bbeeb0db65217946202b7833da25f565a1ec6c0097b33de75289d95da51fc38",
+      "prospectiveGitBlob": "2c0a74f6470c17c967fc7f1ae9a8eaf145a0529b"
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Tables/LICENSE.NMT.md",
+      "length": 1388,
+      "workingTreeSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "lfNormalizedSourceSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "prospectiveGitBlob": "af39f60f8289b488d98ead5cf03519264e9313d0"
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+      "length": 16503,
+      "workingTreeSha256": "d6898666948760747d1b7f889899a8ba9c99bee6e0a9361ab0c1756157fd8ce2",
+      "lfNormalizedSourceSha256": "d6898666948760747d1b7f889899a8ba9c99bee6e0a9361ab0c1756157fd8ce2",
+      "prospectiveGitBlob": "72a1ac079b813b2aaaa61313a2c3166b70a53e6b"
+    }
+  ],
+  "preservedNmtFiles": [
+    {
+      "repository": "NMT",
+      "path": "README.md",
+      "length": 54637,
+      "workingTreeSha256": "d6e07e38409a14d6ba3684bb87b6ae81b557d46cf0a6d78ee9b0fedb0bf5e34f",
+      "lfNormalizedSourceSha256": "63980d3485c8e7910e1d639b7a9a9c1e47f07c1bb16f4ffc1b18d78861283e2e",
+      "prospectiveGitBlob": "8c04fa4d35c259c449d2ab6d6df5e3bf346cab20",
+      "baseGitBlobSha256": "63980d3485c8e7910e1d639b7a9a9c1e47f07c1bb16f4ffc1b18d78861283e2e",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "LICENSE.md",
+      "length": 1417,
+      "workingTreeSha256": "2c4a9350923688430b9cf0c4426747babb8a49c1ae1be15fde032114ab72a617",
+      "lfNormalizedSourceSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "prospectiveGitBlob": "af39f60f8289b488d98ead5cf03519264e9313d0",
+      "baseGitBlobSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/App/Localization/LiveText.cs",
+      "length": 4221,
+      "workingTreeSha256": "dc22e1d689e1811ada5117dea5bb85ad6f1d200af9e9ce31639b3120efe961eb",
+      "lfNormalizedSourceSha256": "3c9a729ffa3a62ec6d23b3cb36400e950097979f26a34912a62539074df52ce6",
+      "prospectiveGitBlob": "3b25cb49ae01bc63a749bedfe9ec12fdc7b6bef2",
+      "baseGitBlobSha256": "3c9a729ffa3a62ec6d23b3cb36400e950097979f26a34912a62539074df52ce6",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "length": 48020,
+      "workingTreeSha256": "0dec3683bbf21c7d101d9e0751394aeeeba1cc8929247718e02c905de363da20",
+      "lfNormalizedSourceSha256": "53dbc6a1844f5379da565ca3b8f27c704cf39eefab63df452d3443896a45a24b",
+      "prospectiveGitBlob": "41e649c6b1ddc135852d08d78968c23ee1b08fd9",
+      "baseGitBlobSha256": "53dbc6a1844f5379da565ca3b8f27c704cf39eefab63df452d3443896a45a24b",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml",
+      "length": 18417,
+      "workingTreeSha256": "495c8bae1f4ca0e34d1f21adccd02b985860794aee398820bf3e3b5b1d6e35ad",
+      "lfNormalizedSourceSha256": "8bb560fa2c5306eee005448d9dae43e35e28327ddda1e455314edb72854e6aea",
+      "prospectiveGitBlob": "8a295e23d67c85be91759d95b682d6a5efb8dd51",
+      "baseGitBlobSha256": "8bb560fa2c5306eee005448d9dae43e35e28327ddda1e455314edb72854e6aea",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionController.cs",
+      "length": 8917,
+      "workingTreeSha256": "bb65c176883d4bf80fcd56567198e46e6d06cd8482fae37edcc176bf6a16ff4b",
+      "lfNormalizedSourceSha256": "949eea919caed269e1983afb209024b9bc142e48ecfb082b1a498d73aebc3821",
+      "prospectiveGitBlob": "4a24560a3248d5c6a3b69e23ea6fa6b047fe9d53",
+      "baseGitBlobSha256": "949eea919caed269e1983afb209024b9bc142e48ecfb082b1a498d73aebc3821",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "length": 39157,
+      "workingTreeSha256": "fbff1a78ddc4a0c9346620c52c3cb61c84fe8abcd679d45dc004ac81a060eabf",
+      "lfNormalizedSourceSha256": "8e8fd8a8610b40a732798ec07008fa716ce85b9d665271d1f42b91b3c6a38c6f",
+      "prospectiveGitBlob": "0d0f16d62d6f09f01fd464dadb8f1a53e999b403",
+      "baseGitBlobSha256": "8e8fd8a8610b40a732798ec07008fa716ce85b9d665271d1f42b91b3c6a38c6f",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTabConversionController.cs",
+      "length": 5111,
+      "workingTreeSha256": "50f2ad6e6d7b1290f96356aa3c76724d9b9f778338e8963ac21a56b69adab956",
+      "lfNormalizedSourceSha256": "6d92467d0e986942e50895d52b797919c614b96f3fe3139f72d27f0236c8116a",
+      "prospectiveGitBlob": "447dbdc155ac6defcb669255d82b36f82d341567",
+      "baseGitBlobSha256": "6d92467d0e986942e50895d52b797919c614b96f3fe3139f72d27f0236c8116a",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTabPreviewController.cs",
+      "length": 44334,
+      "workingTreeSha256": "ace8cb7edfd68349608aabf394fef1b7ca7bb44e5693b3eb83769d1134a18c9d",
+      "lfNormalizedSourceSha256": "0cffbe0cd63e9e076fa339cd5282172d05277ecf56a9c2b93f4892a0c9343dca",
+      "prospectiveGitBlob": "a623242e42091998c0e18d37d6ba1afe0eb673c4",
+      "baseGitBlobSha256": "0cffbe0cd63e9e076fa339cd5282172d05277ecf56a9c2b93f4892a0c9343dca",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTabOperations.cs",
+      "length": 10843,
+      "workingTreeSha256": "4ac478fba79ec3c5d73255b2b699dc8fa5b71bb396a20a66d81851a556fd8052",
+      "lfNormalizedSourceSha256": "c83d3b37a31a6959988b7e9995ffa4a3e1b5dbd41c99e0d8ae360883c6d9a4cc",
+      "prospectiveGitBlob": "4ff66abbfa02893e2b1191f0b19ae4af6846ba71",
+      "baseGitBlobSha256": "c83d3b37a31a6959988b7e9995ffa4a3e1b5dbd41c99e0d8ae360883c6d9a4cc",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "tests/NeversoftMultitool.Tests/Core/NaturalStringComparerTests.cs",
+      "length": 2279,
+      "workingTreeSha256": "89706e3e963d43251e6c2aed2fa260449e8b88e230007f0d75a49485b2401b1d",
+      "lfNormalizedSourceSha256": "5f012a560b04b703af3d7eac8a3bac9eee347c3411438e4f5767d0d04f6832d8",
+      "prospectiveGitBlob": "dccaa7df3757306dc2cde0bc489f3b11f7377901",
+      "baseGitBlobSha256": "5f012a560b04b703af3d7eac8a3bac9eee347c3411438e4f5767d0d04f6832d8",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ArchiveCommand.cs",
+      "baseGitBlobSha256": "5af6098a3eb4b34e87ba5de05dc1ac3c0ccbbc292b17d8a42a793ee24d96584d",
+      "workingTreeSha256": "45d8272bfa515d5b2eb681a54efc452dff205fdf8f4fc605c4be2bd0db2e2ad7",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/AudioCommand.cs",
+      "baseGitBlobSha256": "1c55bcb7c01bdcbfc25565f73a675970be4e097029071bcec7d5b75ca5c317ec",
+      "workingTreeSha256": "5caadb1a4c4f0e3247b99a831fe6ebea3bea05583af9105a34efdc26e9420a00",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/CasCommand.cs",
+      "baseGitBlobSha256": "97466532165637bddc25071f75d77f19ebe47d40e4f00ca8a75bf52a840ae7d7",
+      "workingTreeSha256": "0f5fe4e8e9ac905acb660b07dd4fad97d21c3623e3b06b9dedd06344543618be",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ColCommand.cs",
+      "baseGitBlobSha256": "4bd5c3fdd82da11884458ce9cd38e1066fab783cda3d4be2fbda75bf0886daa7",
+      "workingTreeSha256": "0da57a561e6bcc33d75cb0dc496ef95572d32860d9d132a3c8414e7c143e63bc",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/DdmCommand.cs",
+      "baseGitBlobSha256": "975b3b787d78a4862aa51707b803ddb98c8fbb74cf47cc44531d28fe5c17d038",
+      "workingTreeSha256": "3b4ef31de664b36170057e8097f7e2532cfac6542d5cc29fdcde6593e4e59fd2",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/DhjAnimationCommand.cs",
+      "baseGitBlobSha256": "64ea0dec20a58573de6cfbe29faa0b47b3035fd6681ce2e8b219ec9bdfedaede",
+      "workingTreeSha256": "6361c857de0ba5bc5bf715be710047bdc9b58d03ccce91c461a6b8a9368ce7a3",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/DhjAnimationJsonContext.cs",
+      "baseGitBlobSha256": "7288b58f18e02cf61a514bb6e23596572d7112e03e5ae8c7627797dacbde70f1",
+      "workingTreeSha256": "36e8f0b17d6123f52d07aa4a600ac67d218f44e03e0b14d92e2a2b3de8605743",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/DhjAnimationManifest.cs",
+      "baseGitBlobSha256": "38310e54bfcbc12c01403074b270b595b3b8731bda245ee92468295a53ff4bf7",
+      "workingTreeSha256": "66f5039418f948455e8fe940e821261079a8c4bb6b46906da9e73bf6e3ddf5aa",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/DhjOmittedTriangle.cs",
+      "baseGitBlobSha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "workingTreeSha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/DhjPoseRecord.cs",
+      "baseGitBlobSha256": "0e498ab7516831797d6e97f66b2708a61a109b80e0eee2678f2777e4d13667b9",
+      "workingTreeSha256": "2a5e488ad7c0bf470840813258d6244d1f0080f2aa26c1c4cf872b61a2d17337",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/DhjSceneCommand.cs",
+      "baseGitBlobSha256": "0820e45be8d65f863142747a51d88e5671af593aa5ae6885c2010d294694c2b9",
+      "workingTreeSha256": "d33b9b9669d3add34040c7ae465bcf1b6b12342f21261c680b0aadb7948985fc",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/DhjSceneJsonContext.cs",
+      "baseGitBlobSha256": "68f81247f169ff283de64bd2299843ee12246b9b4ba6cc86f228b14f86adcfe2",
+      "workingTreeSha256": "dfd4b6ae53a65f1c51344910a7c8ac7210c9748dce9677836f1cb033cf9d7d37",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/DhjSceneManifest.cs",
+      "baseGitBlobSha256": "952512d6d5a71540a5538ab6b54280a337438336106547a61f8d969118aca407",
+      "workingTreeSha256": "1993494dcfeb4527dabda332a7751218418aee2104c4af92ace600cb2b337806",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/DhjSceneOutputManifest.cs",
+      "baseGitBlobSha256": "9e508b511c195a13839f8cdec28e030c3e4d196743640f35db4ccd64fb72ef75",
+      "workingTreeSha256": "2b063c679c8683b2562eb0306f0ed21d07bb2dcaa02e74d346a2ecf34946ae16",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/DhjSceneSkyManifest.cs",
+      "baseGitBlobSha256": "19365e157b595af79cd9c04ea0156da87d32b97d69242708c51c78fa1a89d193",
+      "workingTreeSha256": "697980ae27f4edea6d7459aa96e4d6b25f919bdf5e3ad0de07870574aa40639a",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/FntCommand.cs",
+      "baseGitBlobSha256": "812b6cbcf83cb51863483fcb4deeae04afda6125d2381263d66553d23e627f60",
+      "workingTreeSha256": "28d60deff479e71e804dc9c7c7707b0fe681499577afff1f97eab776b09983b7",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbaDhjLevelCommand.cs",
+      "baseGitBlobSha256": "e4f954e7c7bc8a1306d0eb58a2684e615dfde74613f6a6bfaf9b2061b8851494",
+      "workingTreeSha256": "3ef08e960414b6fcaad5e0af10b2c877237efcd83a6e4068346f732b3aac27b0",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbaDhjModelCommand.cs",
+      "baseGitBlobSha256": "29171483285d4865c5dca6b9117195bc180eb20d8db8f141cf88e02a248a786c",
+      "workingTreeSha256": "cc4439f9f1de20cfa0c227d3e501bcc7d9f8739ff87b4016c5df7f16cf7ea45b",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbaGaxCommand.cs",
+      "baseGitBlobSha256": "7c6ff88fe60fb378dd8426099face715f2145bfb0da3292fa99e290a8c5c5f5c",
+      "workingTreeSha256": "16348e40c3e866ab18a1608ac6ddb6c8827a2b0d5f2e7fa61f8774c7c9fe435d",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbaImageCommand.cs",
+      "baseGitBlobSha256": "1b0f57d4f1e29ddd86b794068fd3ab7a8f72c1ed51e6e70bb2ed57beb523d37f",
+      "workingTreeSha256": "f0cf6d470bcb042f67bb87a5288f516b158ee4b3c31be091f7b80d58005ce965",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbaLevelCommand.cs",
+      "baseGitBlobSha256": "8c9c9f5ccb8b8bbc3ca0ddf4172abeb717fd9036dbe37ea2cac092929226bd76",
+      "workingTreeSha256": "6d6add9972ddac467d320b73436bc56d835636329f6e9cf88a4741b17836fe1f",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbaLevelEntitiesCommand.cs",
+      "baseGitBlobSha256": "059d9d9f716d2530c247f145802f11ba430da51c7bdf7c67f4f9e73958846b4b",
+      "workingTreeSha256": "491983f79344831a47c050b442e7cedbc2c2173c7298a00bbc6924c4f241ecf8",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbaMusicCommand.cs",
+      "baseGitBlobSha256": "8991154495fbc5598d3e30684724f0058b0865cae0c3e9f2536b14b6896b5ccc",
+      "workingTreeSha256": "8412198b53533558ed939d74ad81ac0e87da31cfd2c7390d3a473a3368c290a3",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcAudioEventsCommand.cs",
+      "baseGitBlobSha256": "f1d83737a83e77e0aa404119bbd2fddf384ec1ae355f97cceb832790d594f49a",
+      "workingTreeSha256": "41885b4f36dedad530317e50667cf7d47c484604a432ae9a2548abd07fbc9a68",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcAudioEventsJsonContext.cs",
+      "baseGitBlobSha256": "592bb776d47787723b0216a435ed7d1538274e3c334edff04982ebab779a1fff",
+      "workingTreeSha256": "01acac33e85555afd0f49323c57bf5d0e5129a1c8bd541b1988103df83ad1da6",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcAudioEventsThps3Export.cs",
+      "baseGitBlobSha256": "fe797f21070f49c72b68326e4f4406abcdb86bacc2f6f47ba93199ac63e13bef",
+      "workingTreeSha256": "b531d7c7f2a884550fb9caecf59061737f23bc4d13d13ac5342a3fb33163e65e",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcAudioEventsThps3JsonContext.cs",
+      "baseGitBlobSha256": "a18dcd5eff9948bfaf6b8d7b580eb79a64b8e38fa30d064c96551841dcaa4373",
+      "workingTreeSha256": "16e302a50528079c34ea3741007a2df884f466c992b040c301c915435f40d73c",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcAudioProgramCommand.Parsing.cs",
+      "baseGitBlobSha256": "f4350855c27d0aaaa60b3f55a15084df4ed60d3862c6d8caa28eb0924e3a2041",
+      "workingTreeSha256": "89d0855dee5420a81a7b42d46bb7dfc7aa79896ad0284ad988c2f901c75c86e1",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcAudioProgramCommand.cs",
+      "baseGitBlobSha256": "a3e5ef6924c54761da323ac511dee6746ad526f8851a823dea5995dbdfd292c3",
+      "workingTreeSha256": "6ebe5d3d1e314bff9154e78cd28f1ef25d50c5fbf49ea73c2cf8978163f8c003",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcAudioProgramJsonContext.cs",
+      "baseGitBlobSha256": "0c42027f198214a8efdf6614398feae3e211793640f3d7ea71dd718a03148719",
+      "workingTreeSha256": "b83592382673781ed198ec84c2c10afb7318c5bcebf84b2070e367ef47b5a46c",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcAudioStreamsCommand.cs",
+      "baseGitBlobSha256": "a1426681af22888e1c2c403912474de82d383a15237d1244bc9c149ec3f099db",
+      "workingTreeSha256": "ffc34444b70c989a30d56b2837591fb69a46d32ba406f66e67fa6e37b1bc4478",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcAudioStreamsJsonContext.cs",
+      "baseGitBlobSha256": "6349bb8f8bcdf51000d4ede76db48a5193cb9e43d72a6dd7c761fcc4c220f980",
+      "workingTreeSha256": "e8136c43afdcf696a83516b12d3baf2adb69d069a78035b31bab669578ec396c",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcBitmapsCommand.ExtraScrolling.cs",
+      "baseGitBlobSha256": "2701c3b2b00590fb62b492b64f146c7e2ab53059f20e2217e6d38ae6bba3c3f5",
+      "workingTreeSha256": "4de7f5f34fa92649adad478db66f40b3f83962b2c5f8f7bb8376010a56416f61",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcBitmapsCommand.cs",
+      "baseGitBlobSha256": "c8b3a49b361de352749da9e2d9e467ee53ef3a643213cd23a130222364cea463",
+      "workingTreeSha256": "72aeda6963f47a48eed6ce743dea3dcc875643c2c4db10131eab65bb1d46d917",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcBitmapsJsonContext.cs",
+      "baseGitBlobSha256": "7e8a276eb2fa2a4a412436bdb44f16479cd905b3cb7ef8460bfdec9feb1b6f33",
+      "workingTreeSha256": "107fe0f88ea2135256582cbbc00e972f3d515dd4e8a3bcc992808c3e77bb4427",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcCollisionCommand.cs",
+      "baseGitBlobSha256": "d0147b9bcf69c51bfbce17dee18c3a9b6e381e754a81a43baea7f3dea113a2d0",
+      "workingTreeSha256": "f401e9610ae72a5b7d7a7ef3cf93999b96da17ce8ad8efc0f42b1bff6a9c00f9",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcCollisionJsonContext.cs",
+      "baseGitBlobSha256": "ca729857fca900f76b9113da293a6835e5cf4bed9b11893789ccae4b1c8d6827",
+      "workingTreeSha256": "5eae3ca05fc19f101c7dcb9f1a4ba1e6c7e8061e53dd2dbda5b770f44aed2ffe",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcExtraScrollingJsonContext.cs",
+      "baseGitBlobSha256": "45b600993cd1ac1659633295f621615abf2a1859fc005f2d8354b4461070d0e2",
+      "workingTreeSha256": "26f55ab26423cb58af05798dd96130fb8012032e8b84f714a8ea5834a94f5b55",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcGenericSpritesCommand.Plans.cs",
+      "baseGitBlobSha256": "a264f44313ad14b60eaa1bbb5e3538f284ecfcadc95bddb8e2e0316112714a44",
+      "workingTreeSha256": "dca6486b30f54ad3b9cfc217c93010c11e4bfd804cfd03a3fd2fb0c707d73fad",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcGenericSpritesCommand.cs",
+      "baseGitBlobSha256": "0237187a1d009d12f362f42108dc7bab3fa2bd6ff50fa8a995f5c2c833fe8c9a",
+      "workingTreeSha256": "0f3981ceb0678159e15e32fd191cf6f5a2f33ddf06a9d139760a28b66df445e8",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcGenericSpritesJsonContext.cs",
+      "baseGitBlobSha256": "90b75769e45ad75dab91d546b78dec39f630d5ad734cbcee80d1ec292f5cd4a2",
+      "workingTreeSha256": "7dfc4028109f1bdf515f878a688365914f20dcd0c99d67abbdf809b3d5ef5dd0",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcLevelsCommand.cs",
+      "baseGitBlobSha256": "3235c60750cf7458b2675ce1871c34d6e7ca12e6a9e52e0216d64c5fa0b86b83",
+      "workingTreeSha256": "1dc66fbddfd3768aa63cf605469237a46785468477c4cf7b7b68bf9b825b4de6",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcLevelsJsonContext.cs",
+      "baseGitBlobSha256": "2bc426114fe6fd491ff8de5806ea580d0b7c631fec365c3364c0b100323c789e",
+      "workingTreeSha256": "0c7a21db854efcc8bc6e9288e03d46b9ef29c9c8f7d3a516f3fec1ecb276b9ec",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcMapCopiesCommand.cs",
+      "baseGitBlobSha256": "355b205f5340fd8e63457894ffe453594a1ff1e83fbcce757244cf5a53b4464e",
+      "workingTreeSha256": "c2e57b2f6de221e3648aa83eba2deb986c472e686ec68cbe47ebaa24668350c4",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcMapCopiesJsonContext.cs",
+      "baseGitBlobSha256": "0f74c8cb23d68d9346afabffeb9ec10e1486ed099292bcefc2291f90708a2c90",
+      "workingTreeSha256": "5f38d8ad879560191f92116c8af8b5419c77a4ce75f56821923673ff5937ca5e",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcSpriteAnimationCommand.cs",
+      "baseGitBlobSha256": "8c5eee7c49ee9cc04f2171ff93f1d677b49d20a25da533ccb1cc38a9645c7482",
+      "workingTreeSha256": "c39eafde007cf31ab1ba9fa9615813be3c57904755e4eae10b1cb9f1fdfc8724",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcSpriteAnimationJsonContext.cs",
+      "baseGitBlobSha256": "c273e531ac56cfe5bb4fbc026f74124ba4df3e310c9070868fd002e1ed646dfa",
+      "workingTreeSha256": "94eb27451ca5362ed39ace75bb03606c41ac8582d2af2dc5e63bf4e2b7d94a1d",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcSpriteOamCommand.cs",
+      "baseGitBlobSha256": "e241305a312f26f46434f24a6d037e036244db49493a07c1c06a1e00ba2e118b",
+      "workingTreeSha256": "055ba64bd13f40c2d5d5ac8411f8a425d394e8877072fa1323b608436a768a07",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcSpriteOamJsonContext.cs",
+      "baseGitBlobSha256": "0f64f9b9c62e31cf05df1d48cf6a06ed4dec0adf605bf3988200775d5f25a01c",
+      "workingTreeSha256": "42cfbbd87c03944afe5c4048c73f1aaa03519958ca1274ecfc33c7027a317bb4",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcSpritesCommand.cs",
+      "baseGitBlobSha256": "bcb43dec67ec09720ce41e007f9a47939b09d7e7d97de13c266f0b00de07c434",
+      "workingTreeSha256": "564372b46a0e37df830ea2099d982081026d9c68b47312b1ebe3a6783ddf6821",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcSpritesJsonContext.cs",
+      "baseGitBlobSha256": "fad1913edd867442bcbc741a87aaa6c16a737e106be871471a9cc2e7f071253b",
+      "workingTreeSha256": "faeb6e3ca2614b1d72fed78b99aaabad3e1d8c7ccaa0946e210fddde64f955b9",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcSpritesThps1Export.cs",
+      "baseGitBlobSha256": "72dd1eb37e4cd86a665d188d2bdb3a3e01c63f7d7e31480137b982da24384e6a",
+      "workingTreeSha256": "8a2da2133ff90741156302a7c2ce5cbf5bb91dc8b606012a0c87e3bbe95575f0",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcSpritesThps1JsonContext.cs",
+      "baseGitBlobSha256": "2c8f2511f9d643bfcbd42568af51b5382ca657de65fde86fb679d9e4bdb6f26c",
+      "workingTreeSha256": "d2be81c4d0f8236a87041eedc04669f44b681576284315cd5f36169416fe6150",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcSpritesThps2JsonContext.cs",
+      "baseGitBlobSha256": "d2675cf9228ec9a1605211ab3284be55527ddb4b7efe938b9b752077575cdf29",
+      "workingTreeSha256": "7fc42c82ae33937f74f7cdd251c65155d28487d2728a7143299120b37d44a28b",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcSpritesThps3Export.cs",
+      "baseGitBlobSha256": "d492c745b8b10194fd94e7c4a456f6442cdf34de90cfbdb1cfe9ad2d5bae0545",
+      "workingTreeSha256": "6e0cbd91fe0313308f47c5291fe0eb404f4b3aa514c02249c244e72de556e148",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcSpritesThps3JsonContext.cs",
+      "baseGitBlobSha256": "ff2d365e8063a4c6667e5e01546228bb94382a19f4b70b9148d196d70381403d",
+      "workingTreeSha256": "466e2371fc2710cc2061641af627c7d954a7b6778697922354a19130d20c814e",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcTerrainCommand.Profiles.cs",
+      "baseGitBlobSha256": "1037704e271999331add2132c17ef5efdf97b36cf5acbd92b81982e8f5164cf9",
+      "workingTreeSha256": "5cba66430ad34f9c7fdc033198ffc864ebb435e608b358d2f3f2c1b2c5e0be65",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcTerrainCommand.Segments.cs",
+      "baseGitBlobSha256": "740285305cf61cdbe2f48a5d11a6ac2cbb920ba7bd5e8930b279809471f6faf2",
+      "workingTreeSha256": "65cc14f6bc520703319706539bd13d5e2e1c098194b815cf7224388e8261527f",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcTerrainCommand.cs",
+      "baseGitBlobSha256": "9f2cbf793cc01a475b00e8428b8b5466d253c138bebd472e0d2f8df31469ac6b",
+      "workingTreeSha256": "a92b5708566c46c8246a0a1b9ff1d12e954eb9f1fd9c1466e84a41efccd2252d",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcTerrainJsonContext.cs",
+      "baseGitBlobSha256": "21aa877463cf30f809ebbb92c12a766dcdf04a863c8b464a1c0b16ce361f2d7f",
+      "workingTreeSha256": "cc579942a32cd46241dd9b0691cfdbdb6bb4cf9ddd86b22e9aea8d249aa7ff38",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcTextCommand.cs",
+      "baseGitBlobSha256": "14e629066be8c2b824feda402bdb25805e6a3208baf7c0a2a3800acd1b0ff12b",
+      "workingTreeSha256": "86c644b34f96bac0be09bc90411d6a1ebe0816d83b066d7f2d7b81bb194b69fa",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcTextJsonContext.cs",
+      "baseGitBlobSha256": "f91a1a2afd3d95c78daef2956698127f1afde454afcd2fd20e6988b7fd728129",
+      "workingTreeSha256": "aa72350cbf66f8685a09bacf57143f66424879a04d96153689dd4c067a9bd811",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcThps12LevelsExport.Thps1.cs",
+      "baseGitBlobSha256": "f91490dacf83bd042a09460eae713c27c08253eb34c747b1ff0a07016c70aa67",
+      "workingTreeSha256": "6ad11b4d0f1365b5e09ffb5bbbac308f73d465e3849b22c913ea04dc14f4130c",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcThps12LevelsExport.cs",
+      "baseGitBlobSha256": "c45e04e70cc8306a1f8dda0cf1eb9951a179a24a81d76e661af47f0504a40a25",
+      "workingTreeSha256": "ee34246a83ddc54dbd2192293886f53240c4ceac1f715f40d6e5fe3f4810899c",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcThps12LevelsExportJsonContext.cs",
+      "baseGitBlobSha256": "a33507be536fa044fdde85e98f69927b1b29fa6d531ad658acdcce6d3648660d",
+      "workingTreeSha256": "197e5f39fd55a25fb67764fc8eb09a98055d2d25bca9bc4ca1442fb9bc11c4d9",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcThps1LevelsExportJsonContext.cs",
+      "baseGitBlobSha256": "8b1d50e33b828f877ca5bbe60f603a4480bc65c798b018c1ce5fc2291f1062eb",
+      "workingTreeSha256": "4f301a4a82d4883446a46326085e1604a4f44d8b51ecf47dfa151fe2feca47db",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcThps2LevelsExportJsonContext.cs",
+      "baseGitBlobSha256": "f4bf0882aa6067da49c5730332167e2eccf2d995b109d8e180a01431df263bc0",
+      "workingTreeSha256": "32b888108c3d52e3ac1bb08c2361e7f890e91d8df73e5f156e97835a29e69296",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GbcThps3HighColorJsonContext.cs",
+      "baseGitBlobSha256": "56a72e8e337121dbd7810d31d5262d2b11c0d9a7e37498d999c73736a40b0f03",
+      "workingTreeSha256": "4ad7647555d772550c0072941fdcfe3f7d921af117ea118b78b4fd5eb3d1e440",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GlbGifCommand.cs",
+      "baseGitBlobSha256": "5378f410cd8eee59c2b904a7ad2aca46ae77bad6207de3d40ce09a72cf1b6f42",
+      "workingTreeSha256": "18eab20e0f5457c06a6dd06cd95e958f2ca60de15c9a3f6eaed91d325af56fce",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GlbRenderCommand.cs",
+      "baseGitBlobSha256": "a6f8bfd36385d20410ae4a16a86f228c0eb7accb4651a56b1344de21657716c3",
+      "workingTreeSha256": "cc630c0d74db5d034f6a4b797f77d1eda34ac49f1797235be953fe6187e25e3f",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/GsDumpCommand.cs",
+      "baseGitBlobSha256": "6a187e49e058b50098f6ba72110b3e60a997b61aafeed2d56a52ba2c8f822e7e",
+      "workingTreeSha256": "1fa35c3f5de77080211b39b9bcd8391b22dce6857f1e6f7cd74205ff93a2856c",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ImageCommand.cs",
+      "baseGitBlobSha256": "19769631bb7fb46f1c7dbf9222129d9e7f8e555d185c1df9b217b97d72575aff",
+      "workingTreeSha256": "d52ef6d209439512296c4b1313d5dbe642468dcb7f7cacc606c006a5432023e2",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/InfospaceImageCommand.cs",
+      "baseGitBlobSha256": "25a67ea06f68bd16f55a4576e495cd9fb29573dcb7a518243231d9ccef15cade",
+      "workingTreeSha256": "42ba218d1d350ce0e67f00fecd6405b76e5fa0a0174843d762cb26fe176dd90a",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/MascotModelCommand.cs",
+      "baseGitBlobSha256": "8309d44caacdda2ccf2dd63cd93b5225f5e63475c1ca9684268eeddd5e97f7af",
+      "workingTreeSha256": "1daaa4d92042774f701e8018320b9681dcd7b55b4b9f26edd557fbb2f380bcd5",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/MeshAnimationExportOptions.cs",
+      "baseGitBlobSha256": "b970750660d548ec81bc0a363a091dcaffb9f47bd7eebc5e072c392c805a2b2d",
+      "workingTreeSha256": "99db4c4cc7469e8989cb783853966b32c2a804b2ae75a4843df19dda303a95b9",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/MeshCommand.cs",
+      "baseGitBlobSha256": "63339120716ab1dbc053f57764590913cc29fdddadd5d73fe0160c90a34457d3",
+      "workingTreeSha256": "ee0507461aad97290bc1cbd33a16d5bf49a4b4ff81530c8769caf069cef5872e",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/MeshExportCliOptions.cs",
+      "baseGitBlobSha256": "f256e6c8a0cd8d5c1de4924a6a28ccb23bd6849785c3c137283868e3f0f57395",
+      "workingTreeSha256": "a58c71743a7f82725a1fa6b7d0979ebc69048e6021be768a9babcf2b17371afd",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/MidiRenderCommand.cs",
+      "baseGitBlobSha256": "aa95baa8c1dde88ae5e31ac3c881f2fa75d4e74e0acc687a55fe573c177c3ade",
+      "workingTreeSha256": "20303b27dfa51ae52f88aba5058b6bce83e65331d9a9c2c1f1c4ca058b709d18",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/N64AudioDecodeCommand.cs",
+      "baseGitBlobSha256": "bb475e33402f2fd8662919cda32beb25c72dbf08c4c2f8e34e70fd8a6711e2d3",
+      "workingTreeSha256": "2b02eff76980202694cd02ee2d5d803b7530464492f4ec48eb0c0f296969d4a7",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/N64AudioFxInspectCommand.cs",
+      "baseGitBlobSha256": "9558d597776452cf7c714e410bca8b5b77955633cb2e0eaf7d9d1cc472e258d7",
+      "workingTreeSha256": "dd9a8e63f44be21cec89e8f8a6c07bf98b3784a127ce368c755162e249258436",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/N64AudioInspectCommand.cs",
+      "baseGitBlobSha256": "d3b12f7986e534bbd3c20bc59753c7c5061108ef1fbbdf96fffbc6e875867f4c",
+      "workingTreeSha256": "a90e746accf4b0257d01a59ee05cdcb0efb9bc6b9f620541f248413dd108dc51",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/N64AudioOutput.cs",
+      "baseGitBlobSha256": "3c35e4337654a747caf58545e028c31a5ca530749c83a92cc7c8e6d9a9e4fd2d",
+      "workingTreeSha256": "94ed5d4d4f2fc70afac5b10aff565183d09928cbed7e8520216bcdd659773122",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/N64AudioRuntimeInspectCommand.cs",
+      "baseGitBlobSha256": "28423c95254d80cde64fa3a122192b9e80e12b0c4785d41ddb502b50fc923565",
+      "workingTreeSha256": "890ed0ce403af7a0e19d8a58f14fb2771da6a9c041a200fb3178c47ba913654a",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/N64SfxCueInputSources.cs",
+      "baseGitBlobSha256": "8afeca45c9c9214391ac607e72b6c19b104cade844c2384a7d565ca3b2745f64",
+      "workingTreeSha256": "e099f51b761f461a4a7e8d990d5cd6fda4fce1042b5e41c7ccfe1753d9b20ae8",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/N64SfxInspectCommand.cs",
+      "baseGitBlobSha256": "6b6ae7138638d3179e7a1a7d432526a5ce6c177a516e2dd3603654e70f952152",
+      "workingTreeSha256": "23ea96b85d2ad5b2a519dac67357e76083617752b77428f7bc04eba1188b0779",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/N64SoundToolsFxInputResolver.cs",
+      "baseGitBlobSha256": "4acb76ee5daf086a472b0c177954b8240101acc8b991d469775d9456d9ad0e2a",
+      "workingTreeSha256": "b4138dc26c3731db89c3c39e7d5adac1226e8f9e94f883eec2a663f96d190ad3",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/N64SoundToolsFxInputSources.cs",
+      "baseGitBlobSha256": "0d09fb0d88107cd1b00032216b599a72dc6f38cff2a5046cbc9b745f8b2df5c0",
+      "workingTreeSha256": "e9bc30d45db98a16327e02c0f2998a12e5ce98cf1a95f6afc454144bbad49492",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/N64SoundToolsInputResolver.cs",
+      "baseGitBlobSha256": "fe93e472ba97966f8441bd87056aa942f302b5a0f44c50bdd65690ed3bfa0b87",
+      "workingTreeSha256": "1924c4645ed47956b1e11866c327a10e75c77dad410d4ddd9c3adbb2d396e8c9",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/N64SoundToolsInputSources.cs",
+      "baseGitBlobSha256": "9595afce21da5c4d03db6388ff421b94f0842d0f5178d3fc3ca83101f266164d",
+      "workingTreeSha256": "218e93426a28efed82f252c64a55ce3abf56cb8a6bd2f737328b6877d9868ce1",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/N64TexCommand.cs",
+      "baseGitBlobSha256": "4611624f1a5fdfbea1586c62d0d5b9d0bc11f4669ed6fb3e1b168d6869dadddb",
+      "workingTreeSha256": "86464b7e70b5cc3d62221f6c4f34d3a23e018bd4de204767753d865cad2e78d0",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/NdsClipSource.cs",
+      "baseGitBlobSha256": "362a030e0bb85fd1a20e69bf47d6f763a164d8a7ece193e9924f7690f9d6c852",
+      "workingTreeSha256": "4f4ff7657e61fd899a461164e05e01be5c0d7ea97c1d957177dad1426d88eef5",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/NdsContainer.cs",
+      "baseGitBlobSha256": "8b1e6d42eb840280c3dbbc9d787adce9741dc954d44829a6c6a1f9e1ffe8211c",
+      "workingTreeSha256": "2363be5d594796c1397931d87203d5f7c6d17eb9fcfa4f6145fe4567d92cee95",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/NdsLevelCompositor.cs",
+      "baseGitBlobSha256": "bdfd1211b3ca9529e33f7f5bb0e6a7a4dc247dd89bf0654f6470ddd3da43499b",
+      "workingTreeSha256": "54dec2f378a2a424b94cb65a3517e8023cfcf47d05cb963e8e395abc9a48adb3",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/NdsMeshCommand.cs",
+      "baseGitBlobSha256": "04fa9b77ae258c4af0eee813155838c5acc567d63e5b0a67e285bb9035aa5fc8",
+      "workingTreeSha256": "da52cb9e30a77ae40883096d2a17dc6b8b9bc9f15b33965ca332e432e47b5c95",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/NdsTextureCommand.cs",
+      "baseGitBlobSha256": "1e24e188e7db9a8928af50b0e53d15b882089a763885f8e199a2a7cc7ab1b791",
+      "workingTreeSha256": "efe804dce89fd846f88d59647e6f7cf0c3a7ff15e7e602cfae7189c37822e6dd",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/NgageSceneCommand.cs",
+      "baseGitBlobSha256": "a50392f6075c492bd667c2fdf5e444bac0a46530c2d30cd4a60c6571857cd6bd",
+      "workingTreeSha256": "9106ff3bf3e60e3731789d7e9123f69b21c04ca21a0c6c68ea6f9de31d811cd9",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/NgageSceneWorkBudget.cs",
+      "baseGitBlobSha256": "36aeace49f1956b8538735fb9571f10ef48b91760348003660d07d4634ea8ce0",
+      "workingTreeSha256": "9be0b5601e5b4dc4d75d6247ee2cb5f4a9b1fcaea14095aceac00bfd14330fda",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/NgcColCommand.cs",
+      "baseGitBlobSha256": "abe0f4a3de5cc305c5e8f3d7323e529ff97e23b3b55f0ea12db2e766657ed9e1",
+      "workingTreeSha256": "8f56341b9faf0d261a50692ecf3897344e18401cd0ddd6e0f0f2d8b9d741a5aa",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/NgcTexCommand.cs",
+      "baseGitBlobSha256": "c3eeaa51498e8735940c259709e4b7f8bce3c4536cebea6482bcf4a9b1e88528",
+      "workingTreeSha256": "8712bc50310f294f5a989c4c5c0f44734fc9e8a9713e550d7d12440d1641e6a2",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/NokiaOtaOutputProtection.cs",
+      "baseGitBlobSha256": "347b7f0849cc8c84f0f8297a1af57f4a22e9008659385c03f5798d1be06d5388",
+      "workingTreeSha256": "6b83b2ecf4f5bfadede5c43e8bde37aef297507f58ecfc02995888db7288bb1d",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/P8AnimationCommand.cs",
+      "baseGitBlobSha256": "af1449acafbae0f9f53d1daa619e661bfa16b0ec4a0639c1f74e370144dadbcb",
+      "workingTreeSha256": "c7087b58577c63c6c84214f82d49d4609aad7fe85f9f9e43796f1ca1e95f7e37",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/P8AnimationFrame.cs",
+      "baseGitBlobSha256": "42f34f8d7506c4457b8aed557400fd94f14a23a817f636b539367eae04685190",
+      "workingTreeSha256": "390c59e59b7b0feb7e233aa727c3bca58e31d0dccd6809a98b6df2a1e0cb9fc3",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/P8AnimationJsonContext.cs",
+      "baseGitBlobSha256": "3f62658d799cdcdc131420eb3545e5772d5da883c5f3d9b71636d870c11f7764",
+      "workingTreeSha256": "fe6b057d2ae328aa282f1d922186e4972ee8afbadbce9cb1a26e325ebe75f2bf",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/P8AnimationManifest.cs",
+      "baseGitBlobSha256": "f2051eec4d2fa5d18fe833d24364e546d614532a2b5030598434532b9c0fad25",
+      "workingTreeSha256": "5b624abf49547c8639750fffb0f56c0950f984d0ca129cfbd6600ea7c550d673",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/P8BodyCommand.cs",
+      "baseGitBlobSha256": "2b504f8043dad8a352c5ef6b58aef833247fdb7aea8e0470a4844b81dadd1c8f",
+      "workingTreeSha256": "00780a11c203511db7bc8f47ef71c134c71caa5d61fd2b35307054242f6e4c5e",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/P8BodyJsonContext.cs",
+      "baseGitBlobSha256": "910c68ae0346103b7a4b0e99c4c1db61ad484e0ca1f0bcbb5d05cbb689a983c5",
+      "workingTreeSha256": "2f3ba90283ef4d53e26a5b43a9097651a8436b90af718ebcc2e92bdfbae0c1a9",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/P8BodyManifest.cs",
+      "baseGitBlobSha256": "6124c6986ded06c6f40730533cc97c7bc1f44e4190319d712d6a31cf7d549ecd",
+      "workingTreeSha256": "25e5adf30f7df0f456bc0969bbbd604517fb87cbf63da0b390452c2a28b2597e",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/P8PoseCommand.cs",
+      "baseGitBlobSha256": "a9970df9b41fda5ba20a6a8985584e700c42ac70a83a3681e256603bc537819c",
+      "workingTreeSha256": "7a60607e782032d1e8be6aad258777abd37e00436b0581317f0528e84d009c70",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/P8PoseJsonContext.cs",
+      "baseGitBlobSha256": "fb441bdb3139b1cb9eb7d7c4ae1f3e88cf278e0e83f670210b3005573fe518e2",
+      "workingTreeSha256": "3eee16bf3b00544d4bbe8482f14c1819b8f568ce62395bf6f6b0d97b66c5f2f2",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/P8PoseManifest.cs",
+      "baseGitBlobSha256": "ef46de765485d6a604fe0ef54284627ba7838682c89c253bc4991aabd7d115d3",
+      "workingTreeSha256": "377cbd85d860130ede9fde1ecb79d51a75c059a8a4a48df758979ac279eb9068",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/P8PoseRenderCommand.cs",
+      "baseGitBlobSha256": "1a5d7a8c7a1ffb0e4e32efbbf07701c760cd0cb0d758fcbe59bd27eb7220b368",
+      "workingTreeSha256": "6a5fcedc200b7e13c91b55724944f9d6aeb7ddc10091b16e58d0dfcb53aadf2a",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/P8PoseRenderJsonContext.cs",
+      "baseGitBlobSha256": "223fb60d1a1d5045b49af40944bb744a3389491c992806be453b91455839a8bc",
+      "workingTreeSha256": "779e5a2187d7f25794426cf3da718dcd96ab8d46967211855e799ae99a7199ce",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/P8PoseRenderManifest.cs",
+      "baseGitBlobSha256": "1c3f6fbd3d951a1c38d747a64c9a008f5aced5fb627059f4eebbca791e10c0de",
+      "workingTreeSha256": "121a2cbe33cfc3cb9f63d056d742f6f74351726ec55c23dd39bf3a80ce8f72bf",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/P8SceneCommand.cs",
+      "baseGitBlobSha256": "ab19126b6614a14dec3eedda6ef73aac333fba670cf0c49b25ccb4e82f753587",
+      "workingTreeSha256": "9fcdc3b3232ae8c420b633c2e2bbedc7a7c103c9d85f1dc13e743977cae90f01",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/P8SceneJsonContext.cs",
+      "baseGitBlobSha256": "0b514abc09caed89dabd1764d8e2ca1388804d9baf899c0d0247c04d5b64a004",
+      "workingTreeSha256": "36a71bb8ab4ac0978d6b53f7b773e694829e9847855e412b9228d380562b657f",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/P8SceneManifest.cs",
+      "baseGitBlobSha256": "b143832e2a5daa90d96238f1f5f33c0e4035b8adfda3868a963ec1a0e8ab5c6a",
+      "workingTreeSha256": "1dd6e9f4a21ef2f59002625a0befe9364baa0f0d3a0174006069d917dd0c7b5d",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PgAnimationCommand.cs",
+      "baseGitBlobSha256": "21e88183b6bf19a842393e84fbe09cf423a7bf4319ff568f7db23d348e8a6bf8",
+      "workingTreeSha256": "a3b80243a6a7a2a664f630cecf99d3d72d43bd903c159ed0afe7bfd115157fa4",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PgAnimationFrame.cs",
+      "baseGitBlobSha256": "aaf2941b71ccb37f780ebfb5c05124405c28f9f7cccb9edea8ebfc764fc8ddb0",
+      "workingTreeSha256": "5bf5aeaeffca6a9c2c6e20f401ff6f8b7c19b4dcaaf6a9c212611d5427cdaf6a",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PgAnimationJsonContext.cs",
+      "baseGitBlobSha256": "369736f2fb4b409d060f8c5bf8e599dad72abec010f6c9195096f25ef517e7e7",
+      "workingTreeSha256": "b97e29ef097c30e82910127f3ff517d11c47df309264bfd381716108f2de6f42",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PgAnimationManifest.cs",
+      "baseGitBlobSha256": "a667b59060d1aca98dced64c8f291cf2321f1597e670761e9f572fdcb87c802e",
+      "workingTreeSha256": "733a158bf3b831e85fc0c78e1afab3336f64406e92ccf310de6e1b3166b5e5e7",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PgBodyCommand.cs",
+      "baseGitBlobSha256": "53d3cfa09ee8b6167a45c25f623df30d4914bee2c5272a885b660933d42ba88d",
+      "workingTreeSha256": "80e39c2267eaaa2cf64bde7a8a4c40cb721877fed1d8bd319aaeaf44b511b9f9",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PgBodyJsonContext.cs",
+      "baseGitBlobSha256": "20c541a6e75a9f1b488739d8cd81e1ca40a9a0b1e820384db429b9c9af7bf8c7",
+      "workingTreeSha256": "41dc5e19dcdb8ae2405391480833c1a0a6ad2c4be4c390064f4a9177a9139f39",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PgBodyManifest.cs",
+      "baseGitBlobSha256": "324f006bca70242bf2d46a4b5429c932677fb593c46e01d0a10b6de9f02e6309",
+      "workingTreeSha256": "db198ab3ed087cc4fd6e426cc416ec6602b1e064d96c25a69ea14cdf3f8979b0",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PgPoseRenderCommand.cs",
+      "baseGitBlobSha256": "0fac537e764633d6bc2b79b49fd8ef3ecc48b85d8d01b6519edb658189643e76",
+      "workingTreeSha256": "51be6046f5c30f59ea9a5fdb472a219a6592c8f9d5b5b4500d2e0b1e7002de1a",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PgPoseRenderJsonContext.cs",
+      "baseGitBlobSha256": "ccdcea39f2ed04b105dace72f555f18e398fa257a36e6f92c9095dfc1be1f2c0",
+      "workingTreeSha256": "621978fe5bde24ce3256aa93f67b3167e12d07597715c1d55d0c2281cb177f67",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PgPoseRenderManifest.cs",
+      "baseGitBlobSha256": "eb357e0e411ce36408aa5ef96eb0753de9953778ef9c40779cfd01a912f5f769",
+      "workingTreeSha256": "34ac9abd3ef50b545070a0c0e444ee38255cf1ad113e16af697fee5fa3e7bb03",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PgSceneCommand.cs",
+      "baseGitBlobSha256": "e5327310354cea001f4ec44bc5d1d15c1106e78597ab881cbcfec995a6752307",
+      "workingTreeSha256": "d2cf4ab9ff54411345c3ede3e6a89a01568b271b485a6ad1ca7429cd06e2a4ff",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PgSceneExportImage.cs",
+      "baseGitBlobSha256": "abb9e359bfb155a664291b86b7500a615ab1c5e258942209928192dd4535304b",
+      "workingTreeSha256": "b5e0e0a2d3ea0f9aaa4be372299a2058d54717d1b5f968c5b5c93aa700cea109",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PgSceneExportManifest.cs",
+      "baseGitBlobSha256": "d89825cd92ec4e01a14cc052759e8d96cade05f1a68585d9524569b6c28deeac",
+      "workingTreeSha256": "06e7c941ab4511e29ad1f7b668b8f9b5a25f8c0aaa20549d6a0c22412368e512",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PgSceneExportView.cs",
+      "baseGitBlobSha256": "b926161f93dc15a878343d2c0ed20f2065978e23dbb0e2b2edf0d0351bfc4dad",
+      "workingTreeSha256": "9c5800d92bdce7ff503cc4695855a4c2136bcde033105b5eda7855b15d5ba72f",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PgSceneJsonContext.cs",
+      "baseGitBlobSha256": "eab3bc204d7df2d22beb9096b634a582527ed732b9a1032661d7ea9046d6428d",
+      "workingTreeSha256": "8c99c18f93314f6a12871b3e87e3a44c5278888e616fc23bdf065653286162d8",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ProbeReporter.cs",
+      "baseGitBlobSha256": "71b4d4c82966907c3a07086d37aa6cd979225d39fafae48190f3270c13d67ca4",
+      "workingTreeSha256": "2c3693f324bfc59157bc51a0ca15aee55c96644a165f5049569bbbdfd307fa18",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ProbeRequest.cs",
+      "baseGitBlobSha256": "25e8278082eae2a25e689a2e922c0ebbc492d68a1b430b11eccb313b84868a32",
+      "workingTreeSha256": "bbcf9f0834cddb92029cd5e93f6bd2688316769cc6350c5af1e68976251ab959",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/Ps2GeomCommand.cs",
+      "baseGitBlobSha256": "a66c6d268df1c85f6cc9f6e818e417d1f9e788354b9734fcb483ca201c502df7",
+      "workingTreeSha256": "6bee8887e2d04fbf871bf5f28c8bb2a4f9ac993d7165402fbe94bbc1649e6a64",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/Ps2SceneCommand.cs",
+      "baseGitBlobSha256": "903f9e4a87400ce8c27fd0b8164887abdb025a98dad4ac5b749fa3d100575fb5",
+      "workingTreeSha256": "557bbe4b5f8966729f525214c806abc7f0e4e68d54c65fc0ffa7edafdec9defc",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/Ps2TexCommand.cs",
+      "baseGitBlobSha256": "724b4637a6755afd3f33dd2834c9fb32aab4c0a2f1583d81ea58ca93371801d6",
+      "workingTreeSha256": "c0a904b7d1be313ef9a16c50aae8f560825a598f19fb8ed048c5eba1d5df855d",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/Ps2TextureLoader.cs",
+      "baseGitBlobSha256": "d0b9baa2700751dd5f9c961dd4968a7f1c7199eb03a5d8e508769838cc68b11c",
+      "workingTreeSha256": "2061759cfbf94e08e140e764c512866228c9e5e83a9cdd4a72b8dd1c6636ad51",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PsxAnimDumpCommand.cs",
+      "baseGitBlobSha256": "4bbfe0e720829d645d281058034dfd14b05eed55622686462d524fef7df969f8",
+      "workingTreeSha256": "5357efc135891d77a510802b37a074203d59d4bf0c19dbb2ceed81a2cdcebba9",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PsxAnimDumpDecoder.cs",
+      "baseGitBlobSha256": "c8e45261240a1eea3693c5bf41a7c16789f07d25e06941eb163fb5837a0dafd6",
+      "workingTreeSha256": "2bdff0e806834b2053d7474c6a5dbceef84b87d32d1b3ccdc23f9c8a9a3b50d0",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PsxAnimDumpWalker.cs",
+      "baseGitBlobSha256": "a9d9b37e1da69b585fafb7386642d45fe7f87b0771c84f78399ce52132f12cc7",
+      "workingTreeSha256": "cf1cd36c516c78515c3b8846e554c0c01b79bcf61d989c88e07c1344ff2d8e37",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PsxAnimExportCommand.cs",
+      "baseGitBlobSha256": "7503f65938445141c75570d9676f775528ca31592b18cc1406e55a233a4295ef",
+      "workingTreeSha256": "caa8ebaf862cdfa88d1fa774fc58a0bfa8774942908aa2db92ed561d256a0858",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PsxAnimExportRunner.cs",
+      "baseGitBlobSha256": "0b8920e19c54e27aeccab5587cc0cc09a70ed22ab7e90fe27bb1c474e04621c5",
+      "workingTreeSha256": "5cd261ef037668dde8ca4b4cfe26209506badcde2606d563ee4e4a770bd867d2",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PsxAnimHierLocation.cs",
+      "baseGitBlobSha256": "7a2392a5ee0145dd4026a00093ce468f87447a0170e0db386140fb3cd790b133",
+      "workingTreeSha256": "86b74ee13138110b2151c37f90a0bb71d7d3f76a9b0c8a320b1ed3962b6a2180",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PsxAnimSurveyCommand.cs",
+      "baseGitBlobSha256": "9e1087a5ddd573e39ba74908891fbb85a2ddaa01fc012542f5cbcb57c7e1b3ec",
+      "workingTreeSha256": "daab806fa35c0423d619b6fcca7c6e7d6a29e5a8e676f9874b6f4f37f7950bfa",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PsxAnimTraceCommand.cs",
+      "baseGitBlobSha256": "d7a36db27a3c0fc31dc381c4007f0f3244ddfd3340bcb6aebec209452cb8086b",
+      "workingTreeSha256": "5d3bd54d661652a4ad9ef4018aa00dd6cd03ec509e86122e2466ed3a890bfdb3",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PsxCommand.cs",
+      "baseGitBlobSha256": "b245f400c8deb78778ac9eb0729b4387ef6e873fe745f8b17667be74a50308d4",
+      "workingTreeSha256": "859af726ec81e7def2ff22fc84c500097d1945be1cc3c2d89262bb0b67dfdab7",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PsxMeshCommand.cs",
+      "baseGitBlobSha256": "e6d4ef0a84db54d01231ac5732c73be5518a6095ac2f66f209907d805df1033f",
+      "workingTreeSha256": "fa0e7e1525704e01bfcb0bf35895659e78aa3d8c4bc25d8beda2b961b337d0d2",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PsxMeshDumpCommand.cs",
+      "baseGitBlobSha256": "49014adabc98eaefa96d12f8d38e545694a5b77c80b8f5294870461f14e23274",
+      "workingTreeSha256": "c2ef7a8758dc784f30c02f8017d29fe2337c4d32f8a394b4e1450164273bc253",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/PvrCommand.cs",
+      "baseGitBlobSha256": "f4cd468009fc2eefdd80b7e37a1084e6e054296a67ce34ecf15594fa66a83c92",
+      "workingTreeSha256": "440006597711391d12ff89accd8aa7c3b54a78b9e810be8eaee4a8589958f6a8",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/QbCommand.cs",
+      "baseGitBlobSha256": "c647f9247303ee32342c42e508476f03dbb554fad4fe6f752b0f33d3268639af",
+      "workingTreeSha256": "0187ae20759c9ef67fbdbe5ed0e130a16d497256a47e501491c017701fc58c61",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/QbKeyCommand.cs",
+      "baseGitBlobSha256": "92dfef57fe33b7a67e7c7762342367e30ea919b3087313e4514bf3c2f63e81c7",
+      "workingTreeSha256": "ac450360c8030a9a213a227be8e53a0b234d3c3a87a151c387a943cf6341b997",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/QbKeyCrossRefCommand.cs",
+      "baseGitBlobSha256": "07d30186d886f99640f809acd2c65e4bba227ce0a4bd13c047047de72a1fffe4",
+      "workingTreeSha256": "16a942a340add4b76df09a9b36e0867eb5560cccc13d2c672eff30792717ede5",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/QbKeyImportCommand.cs",
+      "baseGitBlobSha256": "530b0677a84cf0064e9f762d4f26c0d0d7da9787c19412e728168fe2e003a194",
+      "workingTreeSha256": "f90fa21666cbadaf393f010cb2fcb397856ddc784f4b7e7b70a0803c9c4a076b",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/RleCommand.cs",
+      "baseGitBlobSha256": "16bc63bae9b709a985b0fd2f0bff576a8d28c969ec6c1bf6fc4934dd9a1d62fe",
+      "workingTreeSha256": "d2f3b5994feeb232e0920f0d50030480825a5db1575764ff477d3597563b57d4",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/RwBspCommand.cs",
+      "baseGitBlobSha256": "985725e31d33b55ae4e3684ff369432b36fe2f134abcbca2ee7a00d7b62a183a",
+      "workingTreeSha256": "94041070ef24ce20bb6e1c35d54af107c565a6166c647ddab6a087d110aedefe",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/RwDffCommand.cs",
+      "baseGitBlobSha256": "3921302b362e4ba8d514d4a20698a2418bd46e546c05de1f0ab9b8cb4516a154",
+      "workingTreeSha256": "85ab64f9db9c7b73092473ba841a83ebad1d8cda411d605f37a3dc3817ed6399",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/SfdCommand.cs",
+      "baseGitBlobSha256": "cc5b57aa558f22928977a83fe05aaf4078882653cf9ef033f2eb24106b95df18",
+      "workingTreeSha256": "914bab9c6ccd5646c1531e5f23e2501005315ecc7e5bde9aa821e53433e5dfc1",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/SkaCommand.cs",
+      "baseGitBlobSha256": "398ea904535c5bab042c18387673cdc445b9fd3d0e2f1df35f17f777ac71f9fe",
+      "workingTreeSha256": "990f281901bc36e9cfaaec64434876e571f0154e82e75b66eea9d7c989572b6c",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/SmafRenderCommand.cs",
+      "baseGitBlobSha256": "5a6c01516cc480522c1673a6e12ea2e68c5d262f0765a3897c153c5d43f98ebf",
+      "workingTreeSha256": "9331b987e0f486844d4183905ed9d8b4709f6c9c1b9ac1f87243700146a2e39d",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/SourceSafeOutputFile.cs",
+      "baseGitBlobSha256": "f15e7de98fd3863a557c13033cf9793986834bb06ef2409f2dc5f4b4f382c534",
+      "workingTreeSha256": "e43ed74b9f627acf2479fcccc3fccf02026f61d7c4406eef3511da5ee791dccc",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/StrCommand.cs",
+      "baseGitBlobSha256": "6c615e4a87942c01f195a08726f0dc0e68574c6da454dd83bdbf2b98465a724b",
+      "workingTreeSha256": "434dc0b8f5a86eafe3a9ffea2d53bb69cfc751b9c8fdc646956d35ca2bf37731",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawAnimationCommand.cs",
+      "baseGitBlobSha256": "d151adb2a95da23c2cddfae73f3ae9fd6d3ba1eb44efd997b02466baf1dd1bbe",
+      "workingTreeSha256": "c042388395f019805182d841249e4ba54295f15831a6120eb03cce6f6a72d643",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawAnimationJsonContext.cs",
+      "baseGitBlobSha256": "c8bdf240dd683f8c707f0a0dde3a4cb8f48e014de58aef2b75a8e14f04440318",
+      "workingTreeSha256": "812844bf8b4b94a84f7f8940ef665da0e113de82a869ffe1210a4f9dc752e981",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawAnimationManifest.cs",
+      "baseGitBlobSha256": "4c1708a84600ac9e8cc5cce2302e34726dacaf91d28a19a6bc9b1ffd9fac4125",
+      "workingTreeSha256": "08171fd065a10f3ee10a36cc5b84d0a2bf2c0154aeabbaf6af7155040b7caa14",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawAnimationOriginal.cs",
+      "baseGitBlobSha256": "cbb4cafac6b26289db2df243a82c100c5b76ca011d82b284e00a8a1732aa0d77",
+      "workingTreeSha256": "d2c27cd3d951ab8181f15a8dd8bb80be7877f5100b78dbe6837351d32c20cde0",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawAnimationPoseExport.cs",
+      "baseGitBlobSha256": "56e0a72f65bd2e510461e051b20b53f3676eb5e06d095d35d1fe713d691b3448",
+      "workingTreeSha256": "3e745ed1689af8bda62442c320bb2c771c61d41f6a83b56838d924762e747975",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawGraphBundleManifest.cs",
+      "baseGitBlobSha256": "ceab7912630cc5e5064aec3f0e066a0c1c2214747a669f185417dfd81c19f4d8",
+      "workingTreeSha256": "c37d5163806c1207f3a5d2f971a35e94061dd7e71dbce37393599ad16f2fd847",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawGraphCommand.cs",
+      "baseGitBlobSha256": "02d2c4317d0899e2379ae8cbec355f8aa31848699cb820d4566b1d1f4f349b87",
+      "workingTreeSha256": "cad5aa48cba5b54a1a61c73bbf146409cb868857f9449b1ffbd41ee96b2bee4c",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawGraphJsonContext.cs",
+      "baseGitBlobSha256": "b7813110627d1a7deb6a7cb96851ad3735182964cde0ad1c1eacae2d10f51a54",
+      "workingTreeSha256": "107a3dad8f7eb4f6a0b452f04ded7c4c0036016f2cda66ee582da0a64c215719",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawGraphMemberManifest.cs",
+      "baseGitBlobSha256": "ecf97e4b0ca55c5d2bf9965d2588c11bc0b91726a396b12f9d5afffdc198b906",
+      "workingTreeSha256": "0be0aea7b3e61c6a0859a17d69e532c448d920364d1dc7262b42de40adadb67f",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawGraphMemberSummary.cs",
+      "baseGitBlobSha256": "4c2a578b3b34c1e998733914df7e8befc61558adb7e3740ec6eb8570936d57ec",
+      "workingTreeSha256": "06c6693d401cc7d30ed6dac47fa53bdeead78376d68017481576b9a1973c3d63",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawSceneCommand.cs",
+      "baseGitBlobSha256": "6c8577afa3fbb7a53e58778556e53d0cc8681cb12fd6fb068fa8727172fb5150",
+      "workingTreeSha256": "9a3272140b112eecf661d234c412c47463b7381bc044926fc88008717069e9e6",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawSceneExport.cs",
+      "baseGitBlobSha256": "bcbf81a79468b1f1fee4183624cf1d1e5ee677d85ea6368e38fb5d931bfffbba",
+      "workingTreeSha256": "94119e8860f9031e3ee45517e4e2803a7f77779778be465881ace77bd4a9b428",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawSceneFrameExport.cs",
+      "baseGitBlobSha256": "656b792f82df9f484c801edcdadf44579e139c21714687c3a810b898dbac4fb0",
+      "workingTreeSha256": "e88ec26f12b636937695f84f5780e5f93438f9eb1d7741c1598bd6a04ea9a865",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawSceneJsonContext.cs",
+      "baseGitBlobSha256": "2a7a1fbd07568ab72db72600f6cb98002b6747705a5cc9b7b6eee129dbfef585",
+      "workingTreeSha256": "fe9846c9d7688c8bea7190d8bec906b449b07642ac5ff4946ab64616dd740f09",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawSceneManifest.cs",
+      "baseGitBlobSha256": "95501aa049e1f76d96c158d92d65df99022113b8535fac7b804f6c62e7ff8550",
+      "workingTreeSha256": "019748a8148ad6734f9543abb058589774bfd1be00ce3cef16365b8395d8c8a8",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawSceneOriginal.cs",
+      "baseGitBlobSha256": "587ad21e8d25ceacc39aead98444f2bc381be0ae94f93b7e1e06d8b59de41d18",
+      "workingTreeSha256": "fa8a9fee95465beda8cc9f79a9bcef30af5638fd3d694c0ce4e40475bd83c58c",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawSceneSpriteExport.cs",
+      "baseGitBlobSha256": "16fe9f92e352d23b3869e496cd7330c50d0f1eccabeca1889b9fbda9e387427a",
+      "workingTreeSha256": "0a6695370c8bcc5c731dbe276c1bba0820ce21451dc795c653fa4b32ee1ea4a0",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThawSceneTimingExport.cs",
+      "baseGitBlobSha256": "61b73535e2d83cfb9f62588c3ad43f861d31cb6f1f0786309eb4e2eb33bc4af3",
+      "workingTreeSha256": "36d9ff5d4cc78a5291d1c8f9c5613a771597bd7435aa60af184d6b44cb612fd9",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/Thps2xFrontendAnimCommand.cs",
+      "baseGitBlobSha256": "4d30a1ec11ab55b44c41c99e5a03ae482354836256be0daf06d307142e48c08f",
+      "workingTreeSha256": "75432ab03da1fca5e9776329a1947975959b9bd6e5509cc5faacb1fa9f13ea79",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/Thps4J2MeExportAnimation.cs",
+      "baseGitBlobSha256": "0c4a97e66cfb12e9a80071237592afdfa48bf188638212df05082ad8b2e87d3b",
+      "workingTreeSha256": "127682e46e7a51f453414fad18f38d81bf3af5bec0f45d3998396d70581f8251",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/Thps4J2MeSceneCommand.cs",
+      "baseGitBlobSha256": "fe7966d7ddee87b483550daeaa7bed99b13d72c35e38c83498f120f9f0e6fda5",
+      "workingTreeSha256": "b21e99c13789efe865e62090b0ffd71f7f11c005ea7aed372d80691323119fb9",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/Thps4J2MeSpriteCommand.cs",
+      "baseGitBlobSha256": "5a270449648d4d412461d2a4679853286fb5acc874e81c52b6ed9fc4bb0f5ab8",
+      "workingTreeSha256": "f356fc61db8607c3028748c5a3d1811e68b838b6dc1a170e98f435be0b3bdb3d",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/Thps4J2MeSpriteJsonContext.cs",
+      "baseGitBlobSha256": "30c49ddbe9dad8a281f797a5d0e208c216d0b1d91041605a98773f92ed17d9ab",
+      "workingTreeSha256": "e99314d42c1c0ba99c9ecd6a786ddcf148bf443d6df431f3395ccd8d6c01d45b",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/Thps4J2MeSpriteManifest.cs",
+      "baseGitBlobSha256": "ce604c9d55134f9d9cf00044dcef28bb721e9fc5705fa55a2ee86a2d1e2ba43a",
+      "workingTreeSha256": "f0e2d9c53261cc2758b91f0332145b23450aa8089d91ba92dde6078b403aa5ec",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/Thps4J2MeSpriteReport.cs",
+      "baseGitBlobSha256": "583177db63d4a934659fd2a09c66c20aaaae3f10ea5919826cc5a1951fb360eb",
+      "workingTreeSha256": "fab5899fb0d814aba7211a16efdb1a2ddeed83b953282a0023e66336244d2428",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThugAnimationManifest.cs",
+      "baseGitBlobSha256": "605fbb365b129b09bc3f94332619fc9d2dfc42f3acbe8f2f393549d382263b16",
+      "workingTreeSha256": "176fc0119cb176e57144a391be32683b5f780d265b4b410eddad1c1e1530a906",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThugGameMidletAnimationManifest.cs",
+      "baseGitBlobSha256": "3e7070c423f8ec19877bcb696865271443e3c9214a96e494ba76bd66115eabe4",
+      "workingTreeSha256": "1fc30e37488fa44b46f06659e249cae2cb80eb7d77ccec5940f7e43bd2fb04f1",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThugGameMidletCommand.cs",
+      "baseGitBlobSha256": "ae28ead131e29e8b178db389a302cb2c9af398a21286de67e70aa8cc62203bf0",
+      "workingTreeSha256": "6c01aec99a82ba3331605ecfd8836902b9cdac21e68f2dd269c6a41d1080222a",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThugGameMidletEmbeddedAudioManifest.cs",
+      "baseGitBlobSha256": "15d48fa1b172aa4e3122c69069943cf6561e93b01fd174092d5fa3ab93f983fc",
+      "workingTreeSha256": "376251269b10f98ed48c4cac4266293e2a03f4ac6451b69937e046f9d4de9199",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThugGameMidletJsonContext.cs",
+      "baseGitBlobSha256": "99f568a9635647c4d90174096856af1eadf3db74814715ac2029d3195b588111",
+      "workingTreeSha256": "a19a296a56adc4a3012c8ed1acd57a49cf93e9cfd8b5ff5057f80b409c5fdae6",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThugGameMidletResourceManifest.cs",
+      "baseGitBlobSha256": "cb76871215d8cba2b24dbb6c30c0236e3fd24e4f220d8244d8b4e8502332c170",
+      "workingTreeSha256": "421188e3de4afbbd4c300175eafd4476faf76f7149dcd1a098a4f245b861d93d",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThugGameMidletSceneCommand.cs",
+      "baseGitBlobSha256": "4bca952d9f464601754bd3729adb6547f2de2b6d66b403dd357491c6698980b9",
+      "workingTreeSha256": "9665e956399c970d4aad4226e7bc94e8df4aff504d3943b48fdff0e0a71fa390",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThugGameMidletSceneJsonContext.cs",
+      "baseGitBlobSha256": "e42cf87b63e7faeaf75e40fded957119aaa05af5ffeced0eb96474196e0a2971",
+      "workingTreeSha256": "0164c6284880f6a0fee0e1424d6c979216d3e7de802b5a93d497fece16f31245",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThugGameMidletSceneManifest.cs",
+      "baseGitBlobSha256": "bf1eddbbffb1a5c033ce993b0cde8e88b4f5de2085e49251f027a565ff7505a1",
+      "workingTreeSha256": "949fe374d577721167771a5bc59385589f37e0672d8657e381ed8c097a3aeb5c",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThugGameMidletSpriteManifest.cs",
+      "baseGitBlobSha256": "b934204732e07e2dab84e64986c80b562416688bc06e464d0b5b93a384af5c99",
+      "workingTreeSha256": "0b8664c7ec6e1a34ecd2d12b180855c043d2363e3b5fe337061976a2cbbaf98e",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThugSceneCommand.cs",
+      "baseGitBlobSha256": "f452b47738ad2a636ad7eaf5aa630573e685726c494ff2323ab6f98df536f8eb",
+      "workingTreeSha256": "992211ff0d9f6e8e907a2ae9ad6febaa8513256e93cf99a4c5bb96d1fc8f57a9",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThugSceneJsonContext.cs",
+      "baseGitBlobSha256": "dc17cc15bdcee2ffaef4c776bac6b54962c99d1c73da3bc116db90c9a1cd300c",
+      "workingTreeSha256": "d8c6ed3250f09cc5ba7a21847d61e22837d6ac9f5fd5ec4de7c77cec3ec83f66",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThugSceneManifest.cs",
+      "baseGitBlobSha256": "c25b89b1c244ee48b36a63fe8eaee0738627d468a75b31654d357d9d2e34d588",
+      "workingTreeSha256": "3236ffd1da1ea500afe69d78ab771966629e5c524fb73317805e48861988c1c1",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThugSpriteCommand.cs",
+      "baseGitBlobSha256": "31f5433688aa2fd073f9d2d30ebdc0c85a739cfa25fbf046e1a97b7294a837c7",
+      "workingTreeSha256": "f141621fc535a4b9090fc433d67a0417c15629733d696c192ea7ec116b316a6d",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThugSpriteJsonContext.cs",
+      "baseGitBlobSha256": "54a3efdfe0ad8efdb0104e91fbabc6c9610e20b46ec901076ac9c101f1f0857e",
+      "workingTreeSha256": "4344084b3b724d1be0d9b1924a3c52f164ccfad209a49221ef8aaa63117bf1d3",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ThugSpriteManifest.cs",
+      "baseGitBlobSha256": "ae48587a8cbcedffca732cb11d15da59791daa3d71e50383767f4dc0321a12b3",
+      "workingTreeSha256": "1ca9a7391f9c0b1c8c83855414b096e26e8c39f5b902e02d33f817863624ac71",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/TrgCommand.cs",
+      "baseGitBlobSha256": "edfec06bb4bd91321050f01607a5073245470c21b4b58b120e5a6ddd8e26de09",
+      "workingTreeSha256": "6891ea5b419de79ddc4f7478387b1978b27c3e0706135e7ac751ca1192d0497c",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/UnpackCommand.cs",
+      "baseGitBlobSha256": "dc66d48488ad0f7eb256c8870b9bfc91c197f2f4d4e2de37eb5a85b067c2cd1d",
+      "workingTreeSha256": "36cb3b3860a603c433de39d0b0739914fe5617b008778c0ae7aa39c7e5f06082",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/VidCommand.cs",
+      "baseGitBlobSha256": "a4a743798fd7ea608013fcfd69227c605d437ac98471ac76f0bdbfa139381b1c",
+      "workingTreeSha256": "027fa5163cc6148248c90b6cdf310019e31431c6323d622b6b28cf1215ff9843",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/WgtCommand.cs",
+      "baseGitBlobSha256": "b9151f717f8ce1ecf93f2b4d23d7d2b7e6bfb7c0f2583a39ca6bae4c46efde06",
+      "workingTreeSha256": "f43d81f7aa8ffcc7c0225bba423a4ff0b6d2811861f115def7dcda7870bed915",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/XbxSceneCommand.cs",
+      "baseGitBlobSha256": "09abd801cab5a43bb89debff8f1a19f0c9f619bddd3969760fd1abe2fbbc5f32",
+      "workingTreeSha256": "692698ddb863671f3ac4e08b266ae7f9e8266f122daa4d1c1b7be210395ade20",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/XbxTexCommand.cs",
+      "baseGitBlobSha256": "42c74d8a97730015a35caea582c4f8f4717d0cb428234a0de8fefcd60124e946",
+      "workingTreeSha256": "3af43478a16677efdfe27559a8732f2a04cf220a6d2e7988e4bb2c5aef5a2b71",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ZodiacActorSceneCommand.cs",
+      "baseGitBlobSha256": "19cef35c604c16d57e5c811f1e2bffb913a1f11cf74afad6fff6073d604422f4",
+      "workingTreeSha256": "3dcedec40d457b39062c44b61457673582febe234dce06176c71c73e9237877b",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ZodiacActorSceneJsonContext.cs",
+      "baseGitBlobSha256": "16c337649212c06dfdd4c6f38d68aa0c17fcb6326623921bdc158a7e65c8e2cd",
+      "workingTreeSha256": "1ae242af6270af1a20eb478f4c395a0a4344d767119e656ea67e3cf93decf5ab",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ZodiacAnimationCommand.cs",
+      "baseGitBlobSha256": "3d3c4d8a92662fa44d54037eea8d302097ca3f5d841009db06978872650fa0a1",
+      "workingTreeSha256": "e65a8bcd4ebddaf8d8903a19912b0b856dd49bf51b3589a8961982ab06f00773",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ZodiacAnimationJsonContext.cs",
+      "baseGitBlobSha256": "1be49a71f8dab713bd80b06a120db584ee5af258a341f2922a5bd1d6fb0250a5",
+      "workingTreeSha256": "fe58790e6af43c737b770c7c32ee528ecdf9280dc5812d11c3c40f702d824044",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ZodiacFontsCommand.cs",
+      "baseGitBlobSha256": "46fc0f76cf4ad62d0192689b0d5459964b09e747393a0d04cd23e00a2fea4067",
+      "workingTreeSha256": "c96027d48b932e942383fc14baf7f52229751ca58775a88b9fee3d7c7d2e62a6",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ZodiacFontsJsonContext.cs",
+      "baseGitBlobSha256": "11aac5360d8880504d885c2eec6ca2e67b659884051d797b4a719bc30a695092",
+      "workingTreeSha256": "5403cfafc6fc4a6207841a457ff13087bb9dda23182a59188953a301d3693641",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ZodiacLvcCommand.cs",
+      "baseGitBlobSha256": "2ad971a7e7d952b28ea3e8f038624bbc0bfa10ca2a2b56469cb3d02983799d42",
+      "workingTreeSha256": "f6b2545632b428c4e18360c63b24f5d0a54a80eadbef6b4fe2dff348a1477797",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ZodiacModelCommand.cs",
+      "baseGitBlobSha256": "636be0451c4fe09b65f3061cff0f7dde1b57c80f4cd6f496810533576e3a92b6",
+      "workingTreeSha256": "f1da5270722bf75120a7f7aff51cf960f3dcf788ea7affe3ed822e300c6f02f6",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ZodiacNativeCommand.cs",
+      "baseGitBlobSha256": "c695a4ab761b13ff886e84a8b65b2e24f9822efea37a751e3605a250b16c3e3c",
+      "workingTreeSha256": "db5b71d9b7f50375a1a6fba8b93995d0cf37c91fb5b6f629265886ef70c2a82a",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ZodiacPedestriansCommand.cs",
+      "baseGitBlobSha256": "ec32b8f841409edabb05b25d1651098d05fa5abc1e4edf5b603802ef998ad7b9",
+      "workingTreeSha256": "789685a9463310b34c864353097e25cfdd14049a4f88890004b4415bcd42753d",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ZodiacPedestriansJsonContext.cs",
+      "baseGitBlobSha256": "80dea5883a705cd3d1c3448ffed58f1e64378ae62d7269c90c43be62a876885d",
+      "workingTreeSha256": "93b4b8b8db394b5d18dcb112bd439a1750c334c9a10ec4929038ce8ee57f6e37",
+      "normalizedMatchesBase": true
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/CLI/ZodiacSceneCommand.cs",
+      "baseGitBlobSha256": "454f4665763717f7d0050457b73c25872889db05cbae383db11c4f5eba3bff5a",
+      "workingTreeSha256": "ee314e9a65cc292b4b6d50dc47343a5ad02897ae2c290ca9378360635bd5ef09",
+      "normalizedMatchesBase": true
+    }
+  ],
+  "preservedCliFileCount": 220,
+  "bodyParityReceipt": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\table-extraction-nmt-v1\\body-parity.json",
+    "sha256": "68e417b62f0c25a7f6dd17bc7e82d2990001ffe348609170e0d170821b9b76af",
+    "equalMethods": 55,
+    "adaptedMethods": 7
+  },
+  "callableCount": 130,
+  "authoredTestCases": 34,
+  "tests": [
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/NaturalStringComparerTests.cs",
+      "method": "SyntheticPairsPreserveOrdering",
+      "cases": 13,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/NaturalStringComparerTests.cs",
+      "method": "ArbitrarilyLongDigitRunsKeepNumericOrdering",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/NaturalStringComparerTests.cs",
+      "method": "StableSortUsesNaturalNumbersAndCaseInsensitiveTies",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/NaturalStringComparerTests.cs",
+      "method": "TerminalNumericRunKeepsSuffixOrderingTransitive",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/NaturalStringComparerTests.cs",
+      "method": "NonAsciiDigitsKeepTextOrderingTransitive",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewIdentityTests.cs",
+      "method": "RetainedSelectedObjectUsesMovesWithoutReset",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewIdentityTests.cs",
+      "method": "SortingWithoutSelectionUsesOneReset",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewIdentityTests.cs",
+      "method": "SelectedRowPropertyChangeKeepsIdentityThroughQueuedMove",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewIdentityTests.cs",
+      "method": "DuplicateNamesAndReferencesRemainDistinctOccurrences",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewIdentityTests.cs",
+      "method": "RemovingOneRepeatedOccurrencePreservesRemainingIdentity",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewQueueTests.cs",
+      "method": "QueuedChangesCoalesceAndObserveLatestSource",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewQueueTests.cs",
+      "method": "DisposalRetiresQueuedCallbackAndSubscriptions",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewQueueTests.cs",
+      "method": "SchedulerRefusalAllowsRetryOnLaterSourceChange",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewGroupingTests.cs",
+      "method": "ParentFilterRetainsWholeGroupAndOriginalChildOrder",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewGroupingTests.cs",
+      "method": "OrdinaryRowsAndLeadingOrphansStartIndependentGroups",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewGroupingTests.cs",
+      "method": "ChildOnlyListSortsEachRowIndependently",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableValueTests.cs",
+      "method": "ByteSizesUseBinaryUnitsAndStableEqualValueTies",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableValueTests.cs",
+      "method": "DisplayDurationsUseMinutesBelowHourAndStableEquivalentValues",
+      "cases": 1,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableValueTests.cs",
+      "method": "MissingPropertyPathsPreserveSourceOrder",
+      "cases": 3,
+      "executed": false
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableValueTests.cs",
+      "method": "NestedPropertyPathsOrderNullsAndNaturalNames",
+      "cases": 1,
+      "executed": false
+    }
+  ],
+  "complexityPath": "C:\\dev\\Multitool\\Multitool.Shared\\.worktrees\\checked-gallery-v1\\docs\\complexity\\nmt-table-extraction-v1.json",
+  "complexitySha256": "5554f204fb2aff43a7be01f42c75677144520addbea636cd295bf28648bc9630",
+  "syntaxObservations": [
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortedTableView.cs",
+      "rootHasError": true,
+      "terminalFlags": [
+        {
+          "line": 21,
+          "kind": "identifier",
+          "text": "",
+          "knownEmptyCollectionGrammarGap": true
+        },
+        {
+          "line": 376,
+          "kind": "identifier",
+          "text": "",
+          "knownEmptyCollectionGrammarGap": true
+        }
+      ]
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/SortGroup.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/KeyedSortGroup.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/TablePropertyValue.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/DisplayValueComparer.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/NaturalStringComparer.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.Core/Presentation/IGroupedListEntry.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Tables/FileTableBehavior.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+      "rootHasError": true,
+      "terminalFlags": [
+        {
+          "line": 25,
+          "kind": "identifier",
+          "text": "",
+          "knownEmptyCollectionGrammarGap": true
+        },
+        {
+          "line": 26,
+          "kind": "identifier",
+          "text": "",
+          "knownEmptyCollectionGrammarGap": true
+        },
+        {
+          "line": 29,
+          "kind": "identifier",
+          "text": "",
+          "knownEmptyCollectionGrammarGap": true
+        }
+      ]
+    },
+    {
+      "repository": "Shared",
+      "path": "src/Slfx77.Multitool.WinUI/Tables/HeaderRegistration.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/NaturalStringComparerTests.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewIdentityTests.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewQueueTests.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableViewGroupingTests.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableValueTests.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableTestQueue.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableTestRow.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/ISortedTableTestEntry.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/SortedTableTestGroupRow.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/App/Helpers/FileTableBehavior.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/Core/NaturalStringComparer.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    },
+    {
+      "repository": "NMT",
+      "path": "src/NeversoftMultitool/App/Tabs/Models/IListEntry.cs",
+      "rootHasError": false,
+      "terminalFlags": []
+    }
+  ],
+  "syntaxLimit": "Tree-sitter/XML parsing only; valid [] grammar gaps are recorded. No compilation/API/WinUI behavior claim.",
+  "licenseBlobSha256": "96067f3106811df912258e3d3aac33526e55c3c9d3e27ab4c6fc55dd5a8328bd",
+  "movedResourceKeys": [
+    "Table.SortBy",
+    "Table.SortedAscending",
+    "Table.SortedDescending"
+  ],
+  "allOtherGitBaseAndPreExtractionWorkingResourceValuesPreserved": true,
+  "preExtractionResourceDifferencesFromGitBase": [],
+  "sourceHashesStable": true,
+  "headsAndIndexesUnchangedDuringReview": true,
+  "sdkInvoked": false,
+  "testsExecuted": 0,
+  "nativeInvoked": false,
+  "scriptSha256": "63b0e25f279abcf7c194ab0f6cdb929a738fb7c32df71997bfb2f7f3c64d75d8",
+  "artifactReceiptPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\table-extraction-nmt-v1\\source-verification.json",
+  "artifactReceiptSha256": "8ceb9e9e95519ce2ee3b3235f5f16d05ecba464a6991fe52a8df5812bf746c55"
+}

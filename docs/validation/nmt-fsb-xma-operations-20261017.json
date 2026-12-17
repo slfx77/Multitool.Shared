@@ -1,0 +1,222 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-17T03:45:52.483551+00:00",
+  "sourceCommit": "a8befda4a190de3f88d87a39e391743237464774",
+  "handoffCommit": "5b43a695171a32c4cbe15eb6b12bdb8e6967f6f3",
+  "sourceBaselineCommit": "0363b16f157174a2df22ebf787bc215fd2e08b54",
+  "sharedPin": "10a768a0f41df9dbbcfa921a6012a9b0adb0acd1",
+  "implementation": "FSB3 and THAW XMA whole-bank and selected-sample conversion are registered executable audio operations. The GUI worker delegates selected ordinals through the same request and uses the actual published path from internal result metadata.",
+  "consumerIntegration": "Eight NMT paths and its workflow handoff committed; exact Shared pin retained.",
+  "acceptance": "Focused operation routing, prepared/source ownership, selected-WAV compatibility, capability and build/source qualification passed. Native interaction and independent decoder fidelity remain open.",
+  "packet": "TestOutput/nmt-fsb-xma-operations-20261017",
+  "compatibility": {
+    "capabilities": [
+      {
+        "id": "audio.convert.fsb3",
+        "displayNameKey": "Audio.Convert.FSB3",
+        "requiredDependencies": [
+          "ffmpeg"
+        ]
+      },
+      {
+        "id": "audio.convert.thaw-xma",
+        "displayNameKey": "Audio.Convert.ThawXma",
+        "requiredDependencies": [
+          "ffmpeg",
+          "thaw-xma-dat-companion"
+        ]
+      }
+    ],
+    "dependencyMeaning": "Declared invariant workflow requirements, not current-machine availability probes.",
+    "selection": "BankSampleIndex null retains whole-bank behavior; supplied values retain the original zero-based FSB3/THAW sample ordinal. Missing/invalid selections never fall back to the whole bank.",
+    "preserved": "Prepared payload wins over physical/source reads; THAW keeps original DAT companion identity and missing-companion result. Caller retains source ownership and original retirement failures.",
+    "output": "Internal nullable AudioConvertResult.OutputPath carries the exact published selected path. The five public result properties and serialized schema remain unchanged."
+  },
+  "builds": {
+    "portable": {
+      "finishedUtc": "2026-10-17T03:35:25.3152083+00:00",
+      "startedUtc": "2026-10-17T03:33:12.6557264+00:00",
+      "exitCode": 0,
+      "phase": "portable",
+      "warnings": 313,
+      "errors": 0,
+      "touchedDiagnostics": 0,
+      "unresolvedOrIntroduced": 0,
+      "receipt": "portable-build.json",
+      "diagnostics": "portable-diagnostics.json"
+    },
+    "tests": {
+      "startedUtc": "2026-10-17T03:38:29.7024402+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T03:40:14.9155711+00:00",
+      "phase": "tests",
+      "warnings": 625,
+      "errors": 0,
+      "touchedDiagnostics": 0,
+      "unresolvedOrIntroduced": 0,
+      "receipt": "tests-build.json",
+      "diagnostics": "tests-diagnostics.json"
+    },
+    "windows": {
+      "startedUtc": "2026-10-17T03:40:24.7903576+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-17T03:43:28.6267418+00:00",
+      "phase": "windows",
+      "warnings": 290,
+      "errors": 0,
+      "touchedDiagnostics": 0,
+      "unresolvedOrIntroduced": 0,
+      "receipt": "windows-build.json",
+      "diagnostics": "windows-diagnostics.json"
+    }
+  },
+  "buildPolicy": {
+    "analyzers": "Full",
+    "configuration": "Release",
+    "compiler": "Isolated",
+    "maxNodes": 1,
+    "restore": "locked/no-restore",
+    "projectReferences": "Application/test-only compiles reuse exact qualified Shared producers.",
+    "memoryAdmission": "Maintained coordinator defaults"
+  },
+  "tests": {
+    "execution": {
+      "finishedUtc": "2026-10-17T03:40:24.2930633+00:00",
+      "startedUtc": "2026-10-17T03:40:17.7331796+00:00",
+      "exitCode": 0
+    },
+    "summary": {
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792208421377,
+      "stop": 1792208423544
+    },
+    "syntheticCases": 10,
+    "explicitRealCases": 2,
+    "capabilityCases": 4,
+    "selectionSha256": "ec04f7acafd4692c4024f0aaec7731cc1522d756de283dfa34738ba2d94e5f36",
+    "reportSha256": "9f3f9c19217b7ab0e246750842a6c14191e8c065a4b7344a62c8905e6c057a54",
+    "coverage": [
+      "Prepared FSB payload/source precedence (2).",
+      "Prepared THAW original DAT identity and missing companion (2).",
+      "Invalid ordinal without whole-bank fallback (2).",
+      "Pre-cancellation before source/companion access (2).",
+      "Read failures retain original error/cleanup owner (2).",
+      "Two explicit real selected XMA WAV comparisons to legacy helper output and actual OutputPath.",
+      "Four capability/schema/output/cancellation cases."
+    ],
+    "comparisonLimit": "Legacy and operation WAVs use the existing decoder helpers. Byte equality proves selected conversion/routing compatibility; it does not independently establish waveform or decoder fidelity."
+  },
+  "repairPreserved": {
+    "rejectedAttempt": "Initial test compilation completed with 626 warnings/zero errors but qualification rejected one introduced S8969 at new test line 287.",
+    "initialTestsBuild": {
+      "finishedUtc": "2026-10-17T03:37:08.7395766+00:00",
+      "startedUtc": "2026-10-17T03:35:26.7294930+00:00",
+      "exitCode": 0,
+      "phase": "tests",
+      "warnings": 626,
+      "errors": 0,
+      "touchedDiagnostics": 1,
+      "unresolvedOrIntroduced": 1,
+      "receipt": "attempt1-tests-build.json",
+      "diagnostics": "attempt1-tests-diagnostics.json"
+    },
+    "repair": {
+      "code": "S8969",
+      "source": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/FsbThawAudioOperationTests.cs",
+      "line": 287,
+      "change": "Remove redundant null-forgiving operator after Assert.SkipWhen establishes a non-null root.",
+      "oldSha256": "db52d1529db39f335358cbca16aa30360660d1ff56c665fa03edf965a8c63a6a",
+      "newSha256": "01d64109d20b91e7609fe7a15d4d63189e51f1faaeb809e118ad01f9c12daede",
+      "portableBuildRetained": true,
+      "testExecutionBeforeRepair": "unrun",
+      "windowsBeforeRepair": "unrun"
+    },
+    "repairMetadataSha256": "62ab7ffef24ebf771013b503a64acbeed4c6361ffd3ac264e0e4d4bf1e1ecf08",
+    "initialSourceManifestSha256": "e32f31c2e58854f41ec0093efe3b05c01d7dc9432c5ae3dfa5bba94e8b7733a4",
+    "portableBuildRetained": true,
+    "portableReplay": false,
+    "testCasesExecutedBeforeRepair": 0,
+    "windowsBeforeRepair": "unrun",
+    "resumedQualification": "Only tests compilation, the exact 16 cases and Windows compilation ran after the single-character test-only repair. Seven other frozen source hashes remained unchanged."
+  },
+  "sourceProof": {
+    "rawCompiledSourceHashes": {
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionRequest.cs": "d05c5071dc4eb3e1c39c182b957109ba08ef3d448cc1184cf43d7b6199adc329",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConvertResult.cs": "3c6164b01bee4740f361bc47d5936df2c5048f4de017d0c704cc1e70bd641398",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "d5aba18a00431300ddfb2c70738fbccc19744484a5ca6ce52087ccd96a73d608",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperations.cs": "2e382c8bae540abe12381b9051f505bb61ec49a7237127a3f08f1efc39349164",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "316bef01528d6755dbece318cc80de1df2d2499fb7eea46cd0c2e1193ecd37f7",
+      "src/NeversoftMultitool/Resources/Explore.en-US.json": "1be4ea078995aefc4898fc17c513939aa596448b2c3ce311146c4316bfe92002",
+      "tests/NeversoftMultitool.Tests/CLI/CapabilitiesCommandTests.cs": "b7a993e0d6e3aaad235e0242604bd68b4f90c62d29b54b44ab556f4d1d8cf6a8",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/FsbThawAudioOperationTests.cs": "01d64109d20b91e7609fe7a15d4d63189e51f1faaeb809e118ad01f9c12daede"
+    },
+    "sourceManifestSha256": "eaabb48facdae456dafc0856cec41ccb02ea75edf82bf30b0851f173c486fb46",
+    "committedTextCorrespondence": "LF-normalized Git blobs match raw compiled source hashes in source.json",
+    "commitProofSha256": "adff84758713a114701275120179538fd8212d091ce205a91a171c0a5f815ead",
+    "sourceCorrespondenceSha256": "414f5299b77b0578dbb92efcd613ceff544fdf3662824d1a63639aefa65333cb",
+    "pdbBindings": {
+      "tests": 11,
+      "portable": 4,
+      "windows": 5
+    },
+    "totalPdbBindings": 20,
+    "deployedProducerPairs": 24,
+    "embeddedChangedCatalogs": 2,
+    "qualifiedSharedProducerEvidenceSha256": "a25a6ac86b15c0504e12186e36f5d0980192b5f8c0df2d75f2e06f352a85faca",
+    "scope": "Frozen compiled bytes and normalized a8befda4 source commit; no comparison to later GBA or other working changes."
+  },
+  "originalFixtures": {
+    "identityMetadataSha256": "6a126938fc21fca560c2c4be1f4c32f071e08f68f6e5452916f9b3b5fdd1cd8b",
+    "guard": "Three exact read-only original paths, existence/length/LastWriteTimeUtc ticks and unset corpus-profile override; no whole large-payload hashes or copies.",
+    "realSelections": [
+      {
+        "bank": "Proving Ground X360 vo_English.fsb.xen",
+        "ordinal": 686,
+        "encodedBytes": 4096,
+        "offset": 20801744,
+        "sampleRate": 48000,
+        "channels": 1
+      },
+      {
+        "bank": "THAW X360 xma.wad with original xma.dat",
+        "ordinal": 14,
+        "encodedBytes": 2048,
+        "offset": 23365632,
+        "sampleRate": 22050,
+        "channels": 1
+      }
+    ],
+    "limits": "Identity guards and original read-only helper behavior are narrower than cryptographic hashing of whole corpus inputs."
+  },
+  "preservation": {
+    "originalStatusRecordsPreserved": 310,
+    "protectedFilesPreserved": 26,
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "changedSourcePaths": 8,
+    "noUnrelatedInheritedChangesCommittedByThisSlice": true
+  },
+  "retention": {
+    "manifest": "TestOutput/nmt-fsb-xma-operations-20261017/log-retention.json",
+    "sha256": "144061fa9c92feee86886bd51daed333acf497db9fdbb7e80df2ac0fd14f3e52",
+    "logs": 5,
+    "originalBytes": 1471877,
+    "retainedBytes": 49138,
+    "verifiedLossless": true,
+    "rawRemovedOnlyAfterFullReadback": true,
+    "binaryCorpusOrPayloadCopies": 0
+  },
+  "open": [
+    "Actual GUI selected playback, pane navigation and native lifecycle interaction.",
+    "Independent decoder/waveform fidelity evidence; same-helper comparison does not establish it.",
+    "Linux and applicable macOS execution, Windows publishes and release validation.",
+    "Remaining workflows and full quality/licensing/migration acceptance."
+  ],
+  "noGuiByThisQualification": true,
+  "noPublicOperation": true
+}

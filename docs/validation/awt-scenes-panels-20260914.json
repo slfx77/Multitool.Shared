@@ -1,0 +1,1283 @@
+{
+  "schema": "awt-scenes-panel-layer-acceptance-v1",
+  "recordedUtc": "2026-09-14T16:51:36.135850+00:00",
+  "status": "passed-bounded-native-panel-accessibility-and-layer-action-layout-with-explicit-gaps",
+  "scope": "Scenes native panels, layer identities/checks, responsive selector and count/action rows, shared splitter names; not complete map migration, localization, exports or fidelity.",
+  "source": {
+    "application": "4404803b00688d6d7054fdfcdc0976b809b7a26c",
+    "sharedPin": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+    "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+    "cleanBeforeAndAfterBuild": true,
+    "cleanAfterRecordedGui": true,
+    "currentWorkingTreeClaimedClean": false,
+    "note": "Subsequent active Models/LatestOnlyJob work does not change these historical build/GUI observations.",
+    "rowRepairCommit": "37650cdc6a2edfc798b5a881b64b013fce19f526",
+    "compositionSources": [
+      {
+        "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/src/AweMultitool/App/Tabs/ScenesTab.xaml",
+        "sha256": "299dbafc4f33cc1695a19d0c2dec5c8ea26bda8dd89711120d08422da1ccfa80",
+        "bytes": 13077
+      },
+      {
+        "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/src/AweMultitool/App/Tabs/ScenesTab.xaml.cs",
+        "sha256": "6b688acbb2c1c0d06d530301d2bc507eae24a0de903b5eca5319ce5dd2cf4160",
+        "bytes": 13740
+      }
+    ],
+    "sourceReviews": [
+      {
+        "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/scenes-layer-actions-review-20260914.json",
+        "sha256": "4cefc23aa3b798958c33820720c9facc7c82c2b2e6afe2715b611071d1b06724",
+        "bytes": 1133
+      },
+      {
+        "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/scenes-panel-composition-review-20260914.json",
+        "sha256": "2761c72c8dfdd9ad3fcef6be5985843049eab491e28b5bfd85f7b662460bded1",
+        "bytes": 9530
+      }
+    ],
+    "reviewScope": "Row repair retains 35 named controls, bindings and handlers; no authored callable changes. Prior panel review remains historical source-hashed evidence, not global review coverage."
+  },
+  "build": {
+    "run": "ScenesSplitterGuiBuild1",
+    "result": {
+      "path": "TestOutput/archive-waveform-20260914/ScenesSplitterGuiBuild1/result.json",
+      "sha256": "78caec31123528007ef2759c721a9b8cbdfbca7ebeebdc2b679c9d82892861f5",
+      "bytes": 596
+    },
+    "stdout": {
+      "path": "TestOutput/archive-waveform-20260914/ScenesSplitterGuiBuild1/stdout.txt",
+      "sha256": "1557c93c04b24842ff77bac43d2d89d2f053dbe52976e9acbe3a3c910197bfcf",
+      "bytes": 47474
+    },
+    "stderr": {
+      "path": "TestOutput/archive-waveform-20260914/ScenesSplitterGuiBuild1/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "configuration": "Release",
+    "framework": "net10.0-windows10.0.26100.0",
+    "runtime": "win-x64",
+    "exitCode": 0,
+    "warnings": 48,
+    "errors": 0,
+    "sdkElapsedSeconds": 83.05,
+    "wallElapsedSeconds": 85.536,
+    "warningScope": "Warnings remain; no quality completion or new exception is granted.",
+    "memoryAdmission": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged."
+  },
+  "payload": {
+    "manifest": {
+      "path": "TestOutput/archive-waveform-20260914/ScenesSplitterGuiBuild1/payload-runtime-correspondence.json",
+      "sha256": "3a5a1b8a0c868bb33beb865bc87dbe1851c137d518ec540acf574b8263e0e450",
+      "bytes": 114664
+    },
+    "files": 641,
+    "bytes": 248957543,
+    "sourceMatchedAssemblies": [
+      {
+        "verifiedSourceFiles": 332,
+        "name": "AweMultitool",
+        "virtualGeneratedDocuments": 52,
+        "pdbSha256": "E14171E071CBBA9F90BD1CC6D466F3E064C774CEF6F03554D239758BF7A1C119",
+        "assemblySha256": "975D9B7012E7EFE3387E9062BAD352C5D5FD3DF9AB670820D700DE790B733DD5"
+      },
+      {
+        "verifiedSourceFiles": 118,
+        "name": "SharpGLTF.Core",
+        "virtualGeneratedDocuments": 0,
+        "pdbSha256": "2C8AAFA1D27E45440AFDF23B51A3DBC113FD254AAF2C6F172C0620FB5D80CB70",
+        "assemblySha256": "011293609CFE84CD46C735D5566DD4543973393891C678518E83286E9B233FED"
+      },
+      {
+        "verifiedSourceFiles": 144,
+        "name": "Slfx77.Multitool.Core",
+        "virtualGeneratedDocuments": 17,
+        "pdbSha256": "60128FCDFA640BF942B241302A937A7E92C4628F0B903C5FB85FC0EE254BC671",
+        "assemblySha256": "269812A51D612DB58D1D51B309ABE554F26FE3494A2B88666AEE24200FE430B9"
+      },
+      {
+        "verifiedSourceFiles": 47,
+        "name": "Slfx77.Multitool.Media",
+        "virtualGeneratedDocuments": 0,
+        "pdbSha256": "7ECECFAC3C0EB7B8D691F0B93678C8313B015480137DC8B9E63B1FE871A1DD11",
+        "assemblySha256": "D76701460D366B427760C31363728F7BBC564D00787FA80790EDF78269C8765D"
+      },
+      {
+        "verifiedSourceFiles": 88,
+        "name": "Slfx77.Multitool.WinUI",
+        "virtualGeneratedDocuments": 28,
+        "pdbSha256": "1F804B0A95C9DB7D7FF0721B7CCBFFBA9EEE94C7965A058D8FCDE4BEF69E8041",
+        "assemblySha256": "F0660BAD5083D192870F4864921D6A9448E78F5A99FA68E738E3FF7F245AFF03"
+      },
+      {
+        "verifiedSourceFiles": 53,
+        "name": "Slfx77.Multitool.WinUI.Direct3D12",
+        "virtualGeneratedDocuments": 2,
+        "pdbSha256": "4F80539FCFCB610C1FB1763D31A1CC238BA0516B5349D2DBBBBC36DDD3999080",
+        "assemblySha256": "701AA9C4D8CE0D55E7E05D8FC78AC07A417EF6B77BA948C4E97253F1D10367D6"
+      }
+    ],
+    "executableSha256": "099ca9cd1657048e10d25bcd7e363982e88ac49c7b5a8d4adf353c9816508155",
+    "mutableDataExclusions": [
+      {
+        "filesAtInventory": 204,
+        "reason": "Runtime WebView2 user data, preserved in place. Not compiled code or distributed viewer assets.",
+        "path": "AweMultitool.exe.WebView2",
+        "bytesAtInventory": 14170236.0
+      }
+    ],
+    "unchangedAfterRecordedGui": true
+  },
+  "fixtures": {
+    "scene": {
+      "path": "C:/dev/Multitool/AweMultitool/Sample/Builds/SpongeBob SquarePants Battle for Bikini Bottom (2003-9-17, PC - Final)/DATA1/Scenes/bbmgc01.scn3",
+      "sha256": "e1011facdc9435144b62f47eaf9cbe37b6d2bbb1e6a0cb7ff1f14503b8372c83",
+      "bytes": 14232,
+      "copied": false,
+      "private": true
+    },
+    "companion": {
+      "path": "C:/dev/Multitool/AweMultitool/Sample/Builds/SpongeBob SquarePants Battle for Bikini Bottom (2003-9-17, PC - Final)/DATA1/Sceneart/bbmgc01.omt",
+      "sha256": "337d7597d4023fe79b981125ff340e62f3f4cb814925d88abcc7a6a67e3d14ec",
+      "bytes": 13794771,
+      "copied": false,
+      "private": true
+    },
+    "postflightHashesUnchanged": true,
+    "scope": "Existing scene/OMT read in place from real DATA1; no copies or exports."
+  },
+  "currentRun": {
+    "name": "ScenesPanelsGui8",
+    "receipt": {
+      "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui8/acceptance.json",
+      "sha256": "21b54ab24c71af0dbeaab46339369673196cfd327178990705c4224ae5a31183",
+      "bytes": 456436
+    },
+    "helper": {
+      "path": "TestOutput/awt-post-gui-20260914/scenes-panels-v9.ps1",
+      "sha256": "00bdab6761922438c8d5a53060b34c37628acb23ad949133cf09893cf994613a",
+      "bytes": 85077
+    },
+    "commonHelper": {
+      "path": "TestOutput/pending-native-viewer/native-camera-gallery-native-v1/camera-native-common-v3.ps1",
+      "sha256": "88cb20ebcecff879425c0b5241c9832452cf159a0557c7f3386851815cc57f70",
+      "bytes": 15282
+    },
+    "captureHelper": {
+      "path": "TestOutput/archive-browser-acceptance-20260914/capture-passive.py",
+      "sha256": "caa1bf9236592e2c922d3cbd9e8c9bdb23afc2b050a22da35404c11d94bed931",
+      "bytes": 2972
+    },
+    "stdout": {
+      "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui8/stdout.txt",
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2",
+      "bytes": 40
+    },
+    "stderr": {
+      "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui8/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "startedUtc": "2026-09-14T16:44:16.6106533Z",
+    "finishedUtc": "2026-09-14T16:46:14.5459586Z",
+    "completed": true,
+    "observationCount": 636,
+    "applicationClose": {
+      "processId": 48828,
+      "hwnd": 20907478,
+      "exitCode": 0,
+      "hwndGone": true
+    },
+    "preferencesRestored": true,
+    "cleanupFailures": []
+  },
+  "acceptance": {
+    "baseline": {
+      "exportWritten": false,
+      "source": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Battle for Bikini Bottom (2003-9-17, PC - Final)\\DATA1",
+      "rowRuntimeId": [
+        42,
+        20385172,
+        4,
+        171
+      ],
+      "scrollPercent": 65.00000000000001,
+      "imagePeerExposed": true,
+      "bitmapIdentityExposed": false,
+      "relativePath": "Scenes\\bbmgc01.scn3",
+      "background": true,
+      "name": "bbmgc01",
+      "dimensions": "640 \u00d7 6720",
+      "widths": {
+        "Inspector": 360.0,
+        "Browser": 280.0
+      },
+      "included": 21,
+      "total": 22
+    },
+    "layerAccessibilityCount": 22,
+    "duplicatePlacements": [
+      {
+        "name": "oil01",
+        "summary": "depth 0 \u00b7 record 0x2AE6",
+        "offset": 10982,
+        "runtimeId": [
+          42,
+          20385172,
+          4,
+          561
+        ]
+      },
+      {
+        "name": "oil01",
+        "summary": "depth 0 \u00b7 record 0x30D4",
+        "offset": 12500,
+        "runtimeId": [
+          42,
+          20385172,
+          4,
+          570
+        ]
+      }
+    ],
+    "layerGestures": [
+      {
+        "expectedCount": 21,
+        "summary": "depth 0 \u00b7 record 0x2AE6",
+        "offset": 10982,
+        "total": 22,
+        "included": false,
+        "runtimeId": [
+          42,
+          20385172,
+          4,
+          561
+        ],
+        "input": "Space with Click handler",
+        "summaryActual": "21 of 22 layers shown",
+        "name": "oil01"
+      },
+      {
+        "expectedCount": 20,
+        "summary": "depth 0 \u00b7 record 0x30D4",
+        "offset": 12500,
+        "total": 22,
+        "included": false,
+        "runtimeId": [
+          42,
+          20385172,
+          4,
+          570
+        ],
+        "input": "Space with Click handler",
+        "summaryActual": "20 of 22 layers shown",
+        "name": "oil01"
+      },
+      {
+        "expectedCount": 21,
+        "summary": "depth 0 \u00b7 record 0x2AE6",
+        "offset": 10982,
+        "total": 22,
+        "included": true,
+        "runtimeId": [
+          42,
+          20385172,
+          4,
+          561
+        ],
+        "input": "Space with Click handler",
+        "summaryActual": "21 of 22 layers shown",
+        "name": "oil01"
+      }
+    ],
+    "panelTransitions": [
+      {
+        "panel": "Browser",
+        "focusId": "Scenes.BrowserPanel.Expand",
+        "focusRuntimeId": [
+          42,
+          20385172,
+          4,
+          608
+        ],
+        "collapsed": true,
+        "focusRestored": true,
+        "width": null,
+        "input": "Space"
+      },
+      {
+        "panel": "Inspector",
+        "focusId": "Scenes.InspectorPanel.Expand",
+        "focusRuntimeId": [
+          42,
+          20385172,
+          4,
+          610
+        ],
+        "collapsed": true,
+        "focusRestored": true,
+        "width": null,
+        "input": "Space"
+      },
+      {
+        "panel": "Browser",
+        "focusId": "",
+        "focusRuntimeId": [
+          42,
+          20385172,
+          4,
+          171
+        ],
+        "collapsed": false,
+        "focusRestored": true,
+        "width": 280.0,
+        "input": "Space"
+      },
+      {
+        "panel": "Inspector",
+        "focusId": "",
+        "focusRuntimeId": [
+          42,
+          20385172,
+          4,
+          516
+        ],
+        "collapsed": false,
+        "focusRestored": true,
+        "width": 360.0,
+        "input": "Space"
+      },
+      {
+        "panel": "Browser",
+        "focusId": "Scenes.BrowserPanel.Expand",
+        "focusRuntimeId": [
+          42,
+          20385172,
+          4,
+          608
+        ],
+        "collapsed": true,
+        "focusRestored": true,
+        "width": null,
+        "input": "Space"
+      },
+      {
+        "panel": "Inspector",
+        "focusId": "Scenes.InspectorPanel.Expand",
+        "focusRuntimeId": [
+          42,
+          20385172,
+          4,
+          610
+        ],
+        "collapsed": true,
+        "focusRestored": true,
+        "width": null,
+        "input": "Space"
+      },
+      {
+        "panel": "Browser",
+        "focusId": "",
+        "focusRuntimeId": [
+          42,
+          20385172,
+          4,
+          171
+        ],
+        "collapsed": false,
+        "focusRestored": true,
+        "width": 280.0,
+        "input": "Space"
+      },
+      {
+        "panel": "Inspector",
+        "focusId": "",
+        "focusRuntimeId": [
+          42,
+          20385172,
+          4,
+          516
+        ],
+        "collapsed": false,
+        "focusRestored": true,
+        "width": 360.0,
+        "input": "Space"
+      }
+    ],
+    "retainedStateChecks": 11,
+    "scrollRetentionChecks": 6,
+    "scrollBaseline": {
+      "focusOffset": 1498,
+      "metrics": {
+        "viewSize": 61.49377593360996,
+        "percent": 65.00000000000001,
+        "viewportBottom": 1121.0,
+        "height": 741.0,
+        "range": 463.99999999999994,
+        "viewportTop": 380.0,
+        "offset": 301.6
+      },
+      "percent": 65.00000000000001,
+      "runtimeId": [
+        42,
+        20385172,
+        4,
+        516
+      ]
+    },
+    "actionInspectionRestorationMaxDifferencePixels": 4.959106433943816e-06,
+    "scrollScope": "Top inspections restore actual pixel offset using current extent. Deliberate minimum-width resize records but does not assert scroll-offset retention.",
+    "headers": [
+      {
+        "stage": "initial-wide-reference",
+        "language": "en-US",
+        "panelWidthDip": 360.0,
+        "rowCount": 1,
+        "selectedId": "LayersPanelItem",
+        "violations": [],
+        "minimum": false,
+        "itemWidths": {
+          "DetailsPanelItem": 66.0,
+          "LayersPanelItem": 63.0,
+          "ExportPanelItem": 64.0
+        }
+      },
+      {
+        "stage": "restored-wide-reference",
+        "language": "qps-ploc",
+        "panelWidthDip": 360.0,
+        "rowCount": 2,
+        "selectedId": "LayersPanelItem",
+        "violations": [],
+        "minimum": false,
+        "itemWidths": {
+          "DetailsPanelItem": 113.0,
+          "LayersPanelItem": 110.0,
+          "ExportPanelItem": 111.0
+        }
+      },
+      {
+        "stage": "300-DIP-minimum",
+        "language": "qps-ploc",
+        "panelWidthDip": 300.0,
+        "rowCount": 2,
+        "selectedId": "LayersPanelItem",
+        "violations": [],
+        "minimum": true,
+        "itemWidths": {
+          "DetailsPanelItem": 113.0,
+          "LayersPanelItem": 110.0,
+          "ExportPanelItem": 111.0
+        }
+      },
+      {
+        "stage": "300-DIP-minimum",
+        "language": "en-US",
+        "panelWidthDip": 300.0,
+        "rowCount": 1,
+        "selectedId": "DetailsPanelItem",
+        "violations": [],
+        "minimum": true,
+        "itemWidths": {
+          "DetailsPanelItem": 66.0,
+          "LayersPanelItem": 63.0,
+          "ExportPanelItem": 64.0
+        }
+      },
+      {
+        "stage": "300-DIP-minimum-layers-body",
+        "language": "en-US",
+        "panelWidthDip": 300.0,
+        "rowCount": 1,
+        "selectedId": "LayersPanelItem",
+        "violations": [],
+        "minimum": true,
+        "itemWidths": {
+          "DetailsPanelItem": 66.0,
+          "LayersPanelItem": 63.0,
+          "ExportPanelItem": 64.0
+        }
+      }
+    ],
+    "actions": [
+      {
+        "stage": "initial-wide-reference",
+        "language": "en-US",
+        "panelWidthDip": 360.0,
+        "minimum": false,
+        "commandsInvoked": false,
+        "violations": [],
+        "controls": [
+          {
+            "id": "LayerSummary",
+            "caption": "21 of 22 layers shown",
+            "rect": [
+              1659.0,
+              517.0,
+              334.0,
+              16.0
+            ],
+            "runtimeId": [
+              42,
+              20385172,
+              4,
+              503
+            ],
+            "contained": true,
+            "referenceWidthPixels": null,
+            "widthDifferencePixels": null,
+            "textPatternAvailable": true
+          },
+          {
+            "id": "ShowAllLayersButton",
+            "caption": "Show all",
+            "rect": [
+              1838.0,
+              541.0,
+              76.0,
+              32.0
+            ],
+            "runtimeId": [
+              42,
+              20385172,
+              4,
+              505
+            ],
+            "contained": true,
+            "referenceWidthPixels": null,
+            "widthDifferencePixels": null,
+            "textPatternAvailable": false
+          },
+          {
+            "id": "HideAllLayersButton",
+            "caption": "Hide all",
+            "rect": [
+              1922.0,
+              541.0,
+              71.0,
+              32.0
+            ],
+            "runtimeId": [
+              42,
+              20385172,
+              4,
+              507
+            ],
+            "contained": true,
+            "referenceWidthPixels": null,
+            "widthDifferencePixels": null,
+            "textPatternAvailable": false
+          }
+        ]
+      },
+      {
+        "stage": "restored-wide-reference",
+        "language": "qps-ploc",
+        "panelWidthDip": 360.0,
+        "minimum": false,
+        "commandsInvoked": false,
+        "violations": [],
+        "controls": [
+          {
+            "id": "LayerSummary",
+            "caption": "[21 of 22 layers shown~~~~~~~]",
+            "rect": [
+              1659.0,
+              588.0,
+              334.0,
+              16.0
+            ],
+            "runtimeId": [
+              42,
+              20385172,
+              4,
+              503
+            ],
+            "contained": true,
+            "referenceWidthPixels": null,
+            "widthDifferencePixels": null,
+            "textPatternAvailable": true
+          },
+          {
+            "id": "ShowAllLayersButton",
+            "caption": "[Show all~~~~]",
+            "rect": [
+              1744.0,
+              612.0,
+              123.0,
+              32.0
+            ],
+            "runtimeId": [
+              42,
+              20385172,
+              4,
+              505
+            ],
+            "contained": true,
+            "referenceWidthPixels": null,
+            "widthDifferencePixels": null,
+            "textPatternAvailable": false
+          },
+          {
+            "id": "HideAllLayersButton",
+            "caption": "[Hide all~~~~]",
+            "rect": [
+              1875.0,
+              612.0,
+              118.0,
+              32.0
+            ],
+            "runtimeId": [
+              42,
+              20385172,
+              4,
+              507
+            ],
+            "contained": true,
+            "referenceWidthPixels": null,
+            "widthDifferencePixels": null,
+            "textPatternAvailable": false
+          }
+        ]
+      },
+      {
+        "stage": "300-DIP-minimum",
+        "language": "qps-ploc",
+        "panelWidthDip": 300.0,
+        "minimum": true,
+        "commandsInvoked": false,
+        "violations": [],
+        "controls": [
+          {
+            "id": "LayerSummary",
+            "caption": "[21 of 22 layers shown~~~~~~~]",
+            "rect": [
+              1388.0,
+              588.0,
+              274.0,
+              16.0
+            ],
+            "runtimeId": [
+              42,
+              20385172,
+              4,
+              503
+            ],
+            "contained": true,
+            "referenceWidthPixels": null,
+            "widthDifferencePixels": null,
+            "textPatternAvailable": true
+          },
+          {
+            "id": "ShowAllLayersButton",
+            "caption": "[Show all~~~~]",
+            "rect": [
+              1413.0,
+              612.0,
+              123.0,
+              32.0
+            ],
+            "runtimeId": [
+              42,
+              20385172,
+              4,
+              505
+            ],
+            "contained": true,
+            "referenceWidthPixels": 123.0,
+            "widthDifferencePixels": 0.0,
+            "textPatternAvailable": false
+          },
+          {
+            "id": "HideAllLayersButton",
+            "caption": "[Hide all~~~~]",
+            "rect": [
+              1544.0,
+              612.0,
+              118.0,
+              32.0
+            ],
+            "runtimeId": [
+              42,
+              20385172,
+              4,
+              507
+            ],
+            "contained": true,
+            "referenceWidthPixels": 118.0,
+            "widthDifferencePixels": 0.0,
+            "textPatternAvailable": false
+          }
+        ]
+      },
+      {
+        "stage": "300-DIP-minimum",
+        "language": "en-US",
+        "panelWidthDip": 300.0,
+        "minimum": true,
+        "commandsInvoked": false,
+        "violations": [],
+        "controls": [
+          {
+            "id": "LayerSummary",
+            "caption": "21 of 22 layers shown",
+            "rect": [
+              1388.0,
+              517.0,
+              274.0,
+              16.0
+            ],
+            "runtimeId": [
+              42,
+              20385172,
+              4,
+              503
+            ],
+            "contained": true,
+            "referenceWidthPixels": null,
+            "widthDifferencePixels": null,
+            "textPatternAvailable": true
+          },
+          {
+            "id": "ShowAllLayersButton",
+            "caption": "Show all",
+            "rect": [
+              1507.0,
+              541.0,
+              76.0,
+              32.0
+            ],
+            "runtimeId": [
+              42,
+              20385172,
+              4,
+              505
+            ],
+            "contained": true,
+            "referenceWidthPixels": 76.0,
+            "widthDifferencePixels": 0.0,
+            "textPatternAvailable": false
+          },
+          {
+            "id": "HideAllLayersButton",
+            "caption": "Hide all",
+            "rect": [
+              1591.0,
+              541.0,
+              71.0,
+              32.0
+            ],
+            "runtimeId": [
+              42,
+              20385172,
+              4,
+              507
+            ],
+            "contained": true,
+            "referenceWidthPixels": 71.0,
+            "widthDifferencePixels": 0.0,
+            "textPatternAvailable": false
+          }
+        ]
+      }
+    ],
+    "nativeTextRangeTypes": [
+      {
+        "types": [
+          "System.Windows.Rect"
+        ],
+        "id": "LayerSummary",
+        "count": 1
+      },
+      {
+        "types": [
+          "System.Windows.Rect"
+        ],
+        "id": "LayerSummary",
+        "count": 1
+      },
+      {
+        "types": [
+          "System.Windows.Rect"
+        ],
+        "id": "LayerSummary",
+        "count": 1
+      },
+      {
+        "types": [
+          "System.Windows.Rect"
+        ],
+        "id": "LayerSummary",
+        "count": 1
+      }
+    ],
+    "splitterNames": [
+      {
+        "stage": "baseline-english",
+        "scope": "Native accessible name and retained peer; no additional physical drag assertion.",
+        "id": "Scenes.BrowserSplitter",
+        "expected": "Resize panel widths",
+        "pseudo": false,
+        "runtimeId": [
+          42,
+          20385172,
+          4,
+          206
+        ],
+        "actual": "Resize panel widths"
+      },
+      {
+        "stage": "baseline-english",
+        "scope": "Native accessible name and retained peer; no additional physical drag assertion.",
+        "id": "Scenes.InspectorSplitter",
+        "expected": "Resize panel widths",
+        "pseudo": false,
+        "runtimeId": [
+          42,
+          20385172,
+          4,
+          214
+        ],
+        "actual": "Resize panel widths"
+      },
+      {
+        "stage": "restored-pseudo",
+        "scope": "Native accessible name and retained peer; no additional physical drag assertion.",
+        "id": "Scenes.BrowserSplitter",
+        "expected": "[Resize panel widths~~~~~~]",
+        "pseudo": true,
+        "runtimeId": [
+          42,
+          20385172,
+          4,
+          206
+        ],
+        "actual": "[Resize panel widths~~~~~~]"
+      },
+      {
+        "stage": "restored-pseudo",
+        "scope": "Native accessible name and retained peer; no additional physical drag assertion.",
+        "id": "Scenes.InspectorSplitter",
+        "expected": "[Resize panel widths~~~~~~]",
+        "pseudo": true,
+        "runtimeId": [
+          42,
+          20385172,
+          4,
+          214
+        ],
+        "actual": "[Resize panel widths~~~~~~]"
+      },
+      {
+        "stage": "returned-english",
+        "scope": "Native accessible name and retained peer; no additional physical drag assertion.",
+        "id": "Scenes.BrowserSplitter",
+        "expected": "Resize panel widths",
+        "pseudo": false,
+        "runtimeId": [
+          42,
+          20385172,
+          4,
+          206
+        ],
+        "actual": "Resize panel widths"
+      },
+      {
+        "stage": "returned-english",
+        "scope": "Native accessible name and retained peer; no additional physical drag assertion.",
+        "id": "Scenes.InspectorSplitter",
+        "expected": "Resize panel widths",
+        "pseudo": false,
+        "runtimeId": [
+          42,
+          20385172,
+          4,
+          214
+        ],
+        "actual": "Resize panel widths"
+      }
+    ],
+    "nativeTextScope": "Rect[] bounds and captions are supporting evidence; buttons expose no TextPattern. Full visible glyph presentation is separately reviewed."
+  },
+  "visualReview": {
+    "reviewer": "root",
+    "completed": true,
+    "individuallyViewedImages": 11,
+    "rawReceiptUnmodified": true,
+    "rawReceiptVisualReviewCompleted": false,
+    "scope": "External root review; immutable automated visualReview.completed=false is retained.",
+    "accepted": [
+      "English/pseudo count and both commands fully visible and nonoverlapping at 300 DIP.",
+      "Details/Layers/Export headers wrap without clipping; same-language command widths retained from 360-DIP references.",
+      "Central preview remains visible through collapsed/pseudo and Details/Export presentation."
+    ],
+    "remainingFinding": "Existing pseudo Layers explanatory text has a visibly cut middle line at 300 DIP. Repaired count/buttons are readable; broader long-string visual acceptance remains open.",
+    "images": [
+      {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui8/scene-default-details.png",
+        "sha256": "de939d63b74190a25c5d611e73c6fd6c7418bc33c2ef33f7d5c7caf024e93580",
+        "bytes": 254700,
+        "size": [
+          1484,
+          932
+        ],
+        "reviewer": "root",
+        "individuallyViewed": true
+      },
+      {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui8/scene-layers-selected.png",
+        "sha256": "34d76b67088e2ac79eec15c8f02eb336d4b0ab46086cc988eda3f7840e855806",
+        "bytes": 448012,
+        "size": [
+          1484,
+          932
+        ],
+        "reviewer": "root",
+        "individuallyViewed": true
+      },
+      {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui8/scene-both-collapsed.png",
+        "sha256": "1c12bf4cbf5c018ef92c0955203ad7bc405bdaeb256164b88ee23ca9ea923e37",
+        "bytes": 407795,
+        "size": [
+          1484,
+          932
+        ],
+        "reviewer": "root",
+        "individuallyViewed": true
+      },
+      {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui8/scene-collapsed-pseudo.png",
+        "sha256": "fe2dc800bef29fa2dcd1e9a63328710d4f24bf36eafa6943a649cba5b3f2f7a6",
+        "bytes": 412696,
+        "size": [
+          1484,
+          932
+        ],
+        "reviewer": "root",
+        "individuallyViewed": true
+      },
+      {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui8/scene-layers-pseudo.png",
+        "sha256": "80b403cd4f248982160c9f87af7a260d5a9613a505981f45750a89629aac6655",
+        "bytes": 453747,
+        "size": [
+          1484,
+          932
+        ],
+        "reviewer": "root",
+        "individuallyViewed": true
+      },
+      {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui8/scene-minimum-pseudo.png",
+        "sha256": "6ab3cf5097314e3eb85a199bace8e36a652ad403c1eeaf9bc62e78b550e3e62c",
+        "bytes": 333445,
+        "size": [
+          1153,
+          932
+        ],
+        "reviewer": "root",
+        "individuallyViewed": true
+      },
+      {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui8/scene-layer-actions-minimum-pseudo.png",
+        "sha256": "b49c49ee2e598137d28379345108f60338f9ebba9bbc520b290bb4c1b74393af",
+        "bytes": 333963,
+        "size": [
+          1153,
+          932
+        ],
+        "reviewer": "root",
+        "individuallyViewed": true
+      },
+      {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui8/scene-export-pseudo.png",
+        "sha256": "c7ffa6a836a35699b4cc804665aa8a6f80dc183a5134de3d1f990a07381993a8",
+        "bytes": 308657,
+        "size": [
+          1153,
+          932
+        ],
+        "reviewer": "root",
+        "individuallyViewed": true
+      },
+      {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui8/scene-details-pseudo.png",
+        "sha256": "b2d08a346d85ea92eb1e82d24a02ef4d9039f532a016f5c5af90c4d2cc7cded4",
+        "bytes": 308388,
+        "size": [
+          1153,
+          932
+        ],
+        "reviewer": "root",
+        "individuallyViewed": true
+      },
+      {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui8/scene-minimum-english.png",
+        "sha256": "a15d97cba8e5beb630fbaa0a8ed529cb75ba5d6ff59088a2f5acbe916f98919e",
+        "bytes": 299081,
+        "size": [
+          1153,
+          932
+        ],
+        "reviewer": "root",
+        "individuallyViewed": true
+      },
+      {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui8/scene-layer-actions-minimum-english.png",
+        "sha256": "5e1115b287130a864b66c26652bb93d480caac498501148d59fd2dfb3159bd11",
+        "bytes": 332556,
+        "size": [
+          1153,
+          932
+        ],
+        "reviewer": "root",
+        "individuallyViewed": true
+      }
+    ]
+  },
+  "history": [
+    {
+      "run": "ScenesPanelsGui1",
+      "status": "failed-helper-peer-assumption",
+      "detail": "Expected LayerList automation peer; the native ItemsControl exposes checkbox children through LayersPane.",
+      "application": "c38f542ac92c2fa44820ffe7cfcaa86d7eead8fc",
+      "sharedPin": "fd614a6d5d29c385cb47ee09d228308a1ce8709c",
+      "receipt": {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui1/acceptance.json",
+        "sha256": "ecb16ad25b3684370acf127720f8fb9579df081854e81c10e1d969b4c3fa7451",
+        "bytes": 83923
+      },
+      "helper": {
+        "path": "TestOutput/awt-post-gui-20260914/scenes-panels-v1.ps1",
+        "sha256": "89c3820597f7317b1a1ea633228a40b679180de2c91b403ac61964d737162bd3",
+        "bytes": 62834
+      },
+      "completed": false,
+      "failure": "Timed out: visible owned peer LayerList",
+      "applicationClose": {
+        "processId": 4048,
+        "hwnd": 25235426,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "sourceCleanAfter": true,
+      "payloadUnchanged": true,
+      "cleanupFailures": []
+    },
+    {
+      "run": "ScenesPanelsGui2",
+      "status": "failed-helper-scroll-oracle",
+      "detail": "Percentage comparison failed across localized layout changes; Gui3 compares pixel offsets using the current extent.",
+      "application": "c38f542ac92c2fa44820ffe7cfcaa86d7eead8fc",
+      "sharedPin": "fd614a6d5d29c385cb47ee09d228308a1ce8709c",
+      "receipt": {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui2/acceptance.json",
+        "sha256": "1b6445d5f79fc17a0d3892f108bcfc9f9b9cf985e625abc6b2dc5c91c223c87a",
+        "bytes": 270995
+      },
+      "helper": {
+        "path": "TestOutput/awt-post-gui-20260914/scenes-panels-v2.ps1",
+        "sha256": "1be73552341b200d98b7fcd13d2b8449e17a1c27f4a9e5060990970a58928f83",
+        "bytes": 63119
+      },
+      "completed": false,
+      "failure": "Layers scroll position was not retained.",
+      "applicationClose": {
+        "processId": 56744,
+        "hwnd": 32374932,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "sourceCleanAfter": true,
+      "payloadUnchanged": true,
+      "cleanupFailures": []
+    },
+    {
+      "run": "ScenesPanelsGui3",
+      "status": "passed-historical-limited-panel-check",
+      "detail": "Completed at c38f542/fd614a6 with then-empty accessible layer names. Does not close later accessibility or count/action-row work.",
+      "application": "c38f542ac92c2fa44820ffe7cfcaa86d7eead8fc",
+      "sharedPin": "fd614a6d5d29c385cb47ee09d228308a1ce8709c",
+      "receipt": {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui3/acceptance.json",
+        "sha256": "7b14436f871d0c8697182fd1ba5db7e73c764ede067561971e4ff6ed8e04534d",
+        "bytes": 304847
+      },
+      "helper": {
+        "path": "TestOutput/awt-post-gui-20260914/scenes-panels-v3.ps1",
+        "sha256": "fe16aa95fac9c309249fe034f4801246e9832f397999f9fd75cfac29073ad23f",
+        "bytes": 64310
+      },
+      "completed": true,
+      "failure": null,
+      "applicationClose": {
+        "processId": 18332,
+        "hwnd": 16258326,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "sourceCleanAfter": true,
+      "payloadUnchanged": true,
+      "cleanupFailures": []
+    },
+    {
+      "run": "ScenesPanelsGui4",
+      "status": "passed-historical-checkbox-and-selector-check",
+      "detail": "Completed at 8b8791a/18e7115 with 22 checkbox names/help, duplicate placements, retention and wrapped headers. The older count/action row remained cramped.",
+      "application": "8b8791afc071ad2f752a26151d312c1421693d88",
+      "sharedPin": "18e711538cec13eb8355b04c9ce7d653b5196adb",
+      "receipt": {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui4/acceptance.json",
+        "sha256": "374a8b2dda5bd83983f0c1de02272f67ff1ddc6af684d0a72878dc736db15b61",
+        "bytes": 343730
+      },
+      "helper": {
+        "path": "TestOutput/awt-post-gui-20260914/scenes-panels-v4.ps1",
+        "sha256": "df0617cdfe358c2677db2ade299e3a1fdb0dc56dd986f4c2bc08e067f0ea33b6",
+        "bytes": 71335
+      },
+      "completed": true,
+      "failure": null,
+      "applicationClose": {
+        "processId": 12984,
+        "hwnd": 13309122,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "sourceCleanAfter": true,
+      "payloadUnchanged": true,
+      "cleanupFailures": []
+    },
+    {
+      "run": "ScenesPanelsGui5",
+      "status": "failed-helper-foreground-precondition",
+      "detail": "The exact owned HWND was not foreground at language selection; corrected helper activates it immediately before existing foreground/input guards.",
+      "application": "4404803b00688d6d7054fdfcdc0976b809b7a26c",
+      "sharedPin": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+      "receipt": {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui5/acceptance.json",
+        "sha256": "ae1ab01182a7cb1b21711022cb4e1ed41355f31c3274906bf9a612343bc19df0",
+        "bytes": 14645
+      },
+      "helper": {
+        "path": "TestOutput/awt-post-gui-20260914/scenes-panels-v6.ps1",
+        "sha256": "9bd18953e39c4aad3b4fa24c08c2c8a891fb39925a8262e83d30a030ba962c3d",
+        "bytes": 83650
+      },
+      "completed": false,
+      "failure": "Exact camera HWND is not foreground.",
+      "applicationClose": {
+        "processId": 31024,
+        "hwnd": 11998056,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "sourceCleanAfter": true,
+      "payloadUnchanged": true,
+      "cleanupFailures": []
+    },
+    {
+      "run": "ScenesPanelsGui6",
+      "status": "failed-helper-text-encoding",
+      "detail": "Default cp1252 decoding corrupted the UTF-8 multiplication-sign dimensions oracle although the raster rendered. v8 was rebuilt explicitly from UTF-8 v6 with the activation correction.",
+      "application": "4404803b00688d6d7054fdfcdc0976b809b7a26c",
+      "sharedPin": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+      "receipt": {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui6/acceptance.json",
+        "sha256": "1c1aa251f2cfca961fd4f13b98dae38a99f56127de5b89e41835993c93d97183",
+        "bytes": 195619
+      },
+      "helper": {
+        "path": "TestOutput/awt-post-gui-20260914/scenes-panels-v7.ps1",
+        "sha256": "c7daabacf9b209f93d66f78a5ea1c76381862858108012940dbd0848ea29af17",
+        "bytes": 84765
+      },
+      "completed": false,
+      "failure": "Timed out: selected scene raster has dimensions and no pending loading indicator",
+      "applicationClose": {
+        "processId": 9568,
+        "hwnd": 24379728,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "sourceCleanAfter": true,
+      "payloadUnchanged": true,
+      "cleanupFailures": []
+    },
+    {
+      "run": "ScenesPanelsGui7",
+      "status": "failed-helper-managed-uia-type",
+      "detail": "Managed TextPatternRange returned Rect[]; helper expected flat numbers. v9 retains caption/containment assertions and a 16-rectangle bound.",
+      "application": "4404803b00688d6d7054fdfcdc0976b809b7a26c",
+      "sharedPin": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+      "receipt": {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui7/acceptance.json",
+        "sha256": "87a8cd9fc500fdb9ce306f7e139b5a680fc3968738b59907b6f019575dd89b00",
+        "bytes": 76299
+      },
+      "helper": {
+        "path": "TestOutput/awt-post-gui-20260914/scenes-panels-v8.ps1",
+        "sha256": "00c4ec3bf4edca2027517ac9f883abae48b301aa044bdc06e98fb5433fc182f3",
+        "bytes": 84760
+      },
+      "completed": false,
+      "failure": "Caption range exceeds bounded native rectangle scope.",
+      "applicationClose": {
+        "processId": 33848,
+        "hwnd": 25891912,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "sourceCleanAfter": true,
+      "payloadUnchanged": true,
+      "cleanupFailures": []
+    },
+    {
+      "run": "ScenesPanelsGui8",
+      "status": "passed-current-bounded-native-check",
+      "detail": "v9 completes unchanged 4404803/bc7 payload; external root screenshot review accepts the row/header slice with broader pseudo explanatory-text clipping still open.",
+      "application": "4404803b00688d6d7054fdfcdc0976b809b7a26c",
+      "sharedPin": "bc7a71ec7ac1820ceb341d06dab7a2a10f573e56",
+      "receipt": {
+        "path": "TestOutput/awt-post-gui-20260914/ScenesPanelsGui8/acceptance.json",
+        "sha256": "21b54ab24c71af0dbeaab46339369673196cfd327178990705c4224ae5a31183",
+        "bytes": 456436
+      },
+      "helper": {
+        "path": "TestOutput/awt-post-gui-20260914/scenes-panels-v9.ps1",
+        "sha256": "00bdab6761922438c8d5a53060b34c37628acb23ad949133cf09893cf994613a",
+        "bytes": 85077
+      },
+      "completed": true,
+      "failure": null,
+      "applicationClose": {
+        "processId": 48828,
+        "hwnd": 20907478,
+        "exitCode": 0,
+        "hwndGone": true
+      },
+      "preferencesRestored": true,
+      "sourceCleanAfter": true,
+      "payloadUnchanged": true,
+      "cleanupFailures": []
+    }
+  ],
+  "limitations": [
+    "No Scenes physical splitter drag or restart-default verification.",
+    "No export writes or acceptance of selected-layer versus Export all semantics, output validity or cancellation.",
+    "No source-replacement/cancellation race, internal source-lease/bitmap identity, exact compositing/alpha correctness or full corpus fidelity proof.",
+    "Layer summaries, depth/detail values and explanatory notes are not all localized; pseudo explanatory-text clipping remains open.",
+    "No complete portable map/native renderer migration, picking, camera, performance, publication or milestone completion.",
+    "No fresh portable tests, global analyzer or callable census for this report.",
+    "One private fixture at measured 96 DPI; broader themes, DPI and platforms unverified."
+  ]
+}

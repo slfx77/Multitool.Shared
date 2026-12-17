@@ -1,0 +1,208 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "7c230948f78599c991e6e5936687824703905fee",
+  "reviewedThroughCommit": "18cd4c0781df0947f46656a8da9ab3246ef662cf",
+  "scope": "Only the two named source files. All 17 production methods, 11 test methods, 10 helpers and 14 assertion lambdas are grouped below. Names are unique within their containing file. No broad inventory or renewed review of unchanged dependencies.",
+  "sourceHashDefinition": "SHA256 of exact committed Git blob bytes at each file sourceCommit, without checkout newline conversion; sourceBlob is the verified Git SHA1 blob identity. Sources use text=auto/eol=lf with no content filter or working-tree encoding. One containing-file hash covers its grouped callables; edits invalidate that review. Production remains at 7c230948; corrected tests are at 18cd4c0.",
+  "callableCount": 52,
+  "productionCallableCount": 17,
+  "testCallableCount": 35,
+  "testMethodCount": 11,
+  "testHelperCount": 10,
+  "testAssertionLambdaCount": 14,
+  "parameterization": {
+    "testRowsFromSource": 51,
+    "inlineDataRows": 48,
+    "factRows": 3,
+    "counting": "Counts fixture rows, not assertions or inner-loop invocations. C rows require O(C) fixed-dimension row work plus the stated sampling loops. Framework discovery/retained serialized arguments add external O(C) costs for these bounded metadata arrays. Source row counts are not executed pass counts."
+  },
+  "reviewStatus": "source-reviewed; focused Full build and tests passed",
+  "validation": {
+    "status": "completed",
+    "summary": "Runtime 7c230948 and test correction 18cd4c07 pass Full isolated builds with final [197, 313] existing warnings, zero errors or changed-file diagnostics. All 109 focused cases pass without skips. No consumer or GUI acceptance.",
+    "receipts": [
+      {
+        "path": "TestOutput/archive-waveform-20260914/Granny2TransformBounds01/result.json",
+        "sha256": "d8e69086858ad306688684169ff81a2404f3c21dd25c826c2290a05556dd9408"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/Granny2TransformBounds02/result.json",
+        "sha256": "f2fa0d3325396cb02568ecf6a803c49cca39a2a4e4114f92b8f070e7584e2bf3"
+      }
+    ],
+    "runtimePayload": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "4AB119C21B8CF3D6DDF00B15B6B46A4ADAAFF8068D5AFE77415147916D712185",
+      "version": "0.1.0-preview.20260910.1+7c230948f78599c991e6e5936687824703905fee"
+    },
+    "testPayload": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "42663882F067E7FE4BB8E2FB538604397878EA8971B46299C9B3F38602A99754",
+      "version": "0.1.0-preview.20260910.1+18cd4c0781df0947f46656a8da9ab3246ef662cf"
+    }
+  },
+  "benchmarkStatus": "No benchmark; costs are source-derived.",
+  "rangeContract": {
+    "inputs": "Finite binary64 intervals enclose stored Float32 values. Endpoints need not be Float32 and are not narrowed before native operations; inverse bind is an explicit Matrix4x4.",
+    "outputs": "Encloses successful finite native-policy PC24/PC53 x87 and separately stored binary32 SSE evaluations. Correlated self-squares safely tighten ranges; other lost correlation only loosens bounds or causes conservative refusal.",
+    "limits": "Finite endpoint arithmetic does not prove every interior input is defined; PC24 subnormal-domain refusal remains. These ranges alone cannot authorize continuous export. Clocks, destination interpolation/error, hierarchy traversal, deformation, normals and whole-domain/writer admission remain separate. Singleton zero bits are tested; nonpoint numeric intervals do not encode arbitrary signed-zero state sets."
+  },
+  "sharedAssumptions": [
+    "All production dimensions are fixed: four quaternion, nine basis, three translation and sixteen affine lanes; private stride is three/four. No bone/key count or clip duration is traversed.",
+    "Constructed frame/envelope inputs own finite ordered ranges, known flags/precision and exact affine borders. Internal collections are array-backed with O(1) access; fixed ownership/copy costs are included.",
+    "Nearest-rounded endpoint maps and corner products enclose successful stored outputs. Reduction order and explicit stores are retained; no ideal-real derivative, normalization, generic matrix product, FMA or process rounding-mode change is introduced.",
+    "Primitive arithmetic/casts, enum/cancellation, exception, allocation/JIT/GC and assertion/discovery implementation costs are external. Constant dimensions do not imply zero allocation or a timing guarantee."
+  ],
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2TransformBounds.cs",
+      "sourceCommit": "7c230948f78599c991e6e5936687824703905fee",
+      "sourceBlob": "c3ffeafadd1170aabef70c2ec23f43085603eaa2",
+      "sourceSha256": "12ddfdb40781f0e65d451f348dd0d531017b36d72e149e84d569f56d9ce6e94a",
+      "sourceBytes": 19096,
+      "authoredCallableCount": 17,
+      "reviews": [
+        {
+          "callables": [
+            "BuildLocalComposite",
+            "ComposeWorld",
+            "ComposeSkinMatrix"
+          ],
+          "inputVariables": "One sixteen-lane frame and/or sixteen-lane affine matrices, fixed flags and precision.",
+          "time": "O(1); fixed validation and one bounded arithmetic path.",
+          "auxiliarySpace": "O(1); fixed arrays/spans and copied immutable result; None world dispatch returns the existing parent.",
+          "assumptionsAndExternalCosts": "Array-backed owned inputs have O(1) indexing. Local export always reads translation/rotation. World prioritizes scale, translation-only, none-copy, then SSE; palette dispatch uses only scale. Inverse bind is validated without reconstruction. Final cancellation precedes publication. No curve or hierarchy traversal."
+        },
+        {
+          "callables": [
+            "BuildComposite",
+            "X87Rotation",
+            "Twice",
+            "X87Product",
+            "ComposeFull",
+            "ComposeTranslation",
+            "TranslationLane"
+          ],
+          "inputVariables": "Four quaternion, nine basis, three translation or sixteen affine lanes; private stride is three or four.",
+          "time": "O(1); fixed copies, at most nine three-term basis reductions and three translation reductions.",
+          "auxiliarySpace": "O(1); fixed spans/arrays, including ToArray copies.",
+          "assumptionsAndExternalCosts": "Preserves scale/output transpose, correlated squares, four partial x87 spills, retained addition doubling, all nine product permutations and the distinct full/translation-only translation orders. Parent translation is added last; final stores remain explicit. Full border is literal +0/1; translation-only copies parent border. Internal lists are owned arrays/read-only wrappers, not arbitrary expensive indexers; scratch/stride preconditions come from private callers."
+        },
+        {
+          "callables": [
+            "ComposeSseAffine",
+            "SseRotation",
+            "SseDoubledSquare",
+            "SseDoubledProduct",
+            "SseAdd",
+            "SseSubtract",
+            "SseMultiply"
+          ],
+          "inputVariables": "Nine basis, three translation, sixteen parent or four quaternion lanes; one/two intervals for primitives.",
+          "time": "O(1); fixed 3x4 basis dots, four translation dots and quaternion polynomial.",
+          "auxiliarySpace": "O(1); sixteen output intervals and fixed scratch.",
+          "assumptionsAndExternalCosts": "Each SSE operation uses PC53 endpoint arithmetic followed by Float32 Store. Product stores precede doubling; self-squares retain correlation. Translation adds parent translation before the third product. All four columns, including zero signs, are computed. Incoming binary64 endpoints are not prematurely narrowed. Primitive/cast implementation costs are external."
+        }
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/SceneGranny2TransformBoundsTests.cs",
+      "sourceCommit": "18cd4c0781df0947f46656a8da9ab3246ef662cf",
+      "sourceBlob": "3a050078b05c030139f26180537fa085c8b5be2c",
+      "sourceSha256": "99a709218c5cebd730b91e83fe13ec492e63246e8d1088471800168bbd687d09",
+      "sourceBytes": 36496,
+      "authoredCallableCount": 35,
+      "reviews": [
+        {
+          "callables": [
+            "SyntheticFlagsMatchNativeBits",
+            "CapturedFramesMatchNativeBits",
+            "NonidentityParentMatchesNativeBits",
+            "CapturedBox09PaletteRetainsNativeBits"
+          ],
+          "inputVariables": "Captured fixture rows: sixteen expected matrix encodings and optional seventeen frame/sixteen parent/inverse-bind encodings; two precision iterations where specified.",
+          "time": "O(1) per fixed-width fixture row, including decoding and comparisons.",
+          "auxiliarySpace": "O(1) per row; fixed decoded frames/matrices and envelopes.",
+          "assumptionsAndExternalCosts": "Existing native captures are copied InlineData/static arrays. No file/JSON parsing, native DLL or process executes. Captured-case decoding is direct fixed-index bit reinterpretation and one scale-layout transpose, accounted in the helpers below. Framework discovery/materialization and retention depend separately on case count C."
+        },
+        {
+          "callables": [
+            "TinyStoredTranslationsAreNotFlushedToZero",
+            "AllFlagPathsRetainSingletonRuntimeBits",
+            "PaletteReductionRetainsIndependentCancellationResult",
+            "InvalidInputsAndPoliciesRemainRejected",
+            "CancellationLeavesRetainedInputsUsable",
+            "NonfiniteOutputIsNotClampedOrHidden"
+          ],
+          "inputVariables": "Literal fixed-width frames/matrices, flags and two-element precision/overflow-mask loops.",
+          "time": "O(1) per concrete row, including bounded refusal paths.",
+          "auxiliarySpace": "O(1); bounded owners, snapshots, delegates and result arrays.",
+          "assumptionsAndExternalCosts": "Covers singleton runtime bits, signed zeros, Float32 subnormals, hand-derived cancellation/reduction, all masks, invalid inputs/policies, cancellation and unclamped overflow. Runtime comparisons are separate from independent captured or hand-derived oracles. The 18cd4c0 correction only replaces a nested conditional with equivalent assignment/if statements."
+        },
+        {
+          "callables": [
+            "SampledFramesAndVariableParentsRemainEnclosed"
+          ],
+          "inputVariables": "Literal two-control curves, zero/three scale rows, two precisions, two windows, 65 clocks and five parent parameters.",
+          "time": "O(1) per concrete row; explicitly 2x2x65 source samples and 2x2x65x5 parent/palette observations.",
+          "auxiliarySpace": "O(1) peak live data; fixed loops still allocate frames/envelopes/arrays.",
+          "assumptionsAndExternalCosts": "Includes ownership and validation of actual source curves, source SRT bounds, transform bounds and independently varying parent observations. Fixed literal fixture sizes justify this bound; generalized sample/source counts would add their corresponding costs. Sample containment is regression evidence, not whole-domain proof."
+        },
+        {
+          "callables": [
+            "Source",
+            "Parent",
+            "ParentEnvelope",
+            "Values",
+            "Bits",
+            "FromNativeBits",
+            "MatrixFromBits",
+            "Float"
+          ],
+          "inputVariables": "Source uses literal two-control arrays; matrices have sixteen lanes. Private captured-input contracts are seventeen frame or sixteen matrix encodings.",
+          "time": "O(1); fixed owning construction/row validation, arithmetic, bit decoding and copies.",
+          "auxiliarySpace": "O(1); bounded source owners, zero/three row references, sixteen-lane arrays and envelopes.",
+          "assumptionsAndExternalCosts": "ParentEnvelope uses monotone endpoint lanes of its fixed affine fixture. Values/Bits allocate sixteen entries. Captured decoding preserves raw bits and transposes only native scale layout; it is not variable-size document parsing. BitConverter method-group arguments are not authored lambdas."
+        },
+        {
+          "callables": [
+            "AssertContains",
+            "AssertMatrixBits"
+          ],
+          "inputVariables": "Sixteen actual lanes; E=expected.Length for AssertMatrixBits, privately supplied as sixteen.",
+          "time": "AssertContains O(16); AssertMatrixBits O(E) until completion/refusal, E=16 for valid fixtures.",
+          "auxiliarySpace": "O(1); fixed value array and scalar comparison state.",
+          "assumptionsAndExternalCosts": "Containment checks finite numeric ranges. Singleton comparison checks both endpoint binary64 encodings of exact widened Float32 values, including negative zero. The expected-array length loop is explicitly accounted; framework comparison/diagnostic costs are external."
+        },
+        {
+          "callables": [
+            "InvalidInputsAndPoliciesRemainRejected: assertion lambdas [8]",
+            "CancellationLeavesRetainedInputsUsable: assertion lambdas [3]",
+            "NonfiniteOutputIsNotClampedOrHidden: assertion lambdas [3]"
+          ],
+          "inputVariables": "Fixed captured fixtures and one expected-refusal operation per expression; one overflow lambda runs for two masks.",
+          "time": "O(1) per invocation, including fixed-size callees.",
+          "auxiliarySpace": "O(1); captured delegate and bounded exception/callee state.",
+          "assumptionsAndExternalCosts": "Fourteen authored expressions, not loop execution count. Method groups and generated closure bodies are excluded. Assert.Throws and exception implementation costs are external."
+        }
+      ],
+      "testMethodCount": 11,
+      "testHelperCount": 10,
+      "testAssertionLambdaCount": 14,
+      "generatedAccounting": {
+        "staticReadonlyFields": [
+          "Precisions [2]",
+          "ParentParameters [5]",
+          "SampleWindows [2 pairs]",
+          "SkinOverflowFlags [2]",
+          "JointWorldBits [16]",
+          "InverseBindBits [16]",
+          "PaletteBits [16]"
+        ],
+        "time": "O(1) once for these fixed initializers.",
+        "retainedSpace": "O(1); seven fixed arrays.",
+        "excluded": "Generated type initializer, implicit test-class constructor and closure classes have no additional authored bodies. Initializer/delegate work is accounted separately. InlineData arrays belong to runner discovery. Neither scoped file declares a constructor or auto-property accessor."
+      }
+    }
+  ]
+}

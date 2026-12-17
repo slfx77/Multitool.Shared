@@ -1,0 +1,106 @@
+{
+  "component": "NMT live video status display localization",
+  "date": "2026-10-11",
+  "requirements": [
+    "M2 live localization",
+    "TB metadata presentation"
+  ],
+  "source": {
+    "commit": "5388fc68965b5ab96e13caedc13e58de997046e8",
+    "sharedPin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/Models/VideoBrowserTile.cs",
+        "sha256": "d86a727d4cdc74d3010534edaa633adaa8c3a39d2a770dc2d35cdf4ef73bb60e"
+      }
+    ],
+    "builtInputsMatchCommittedContent": true,
+    "artifact": {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33551872,
+      "sha256": "1308d2b08bd6cc29777ec08c7b6c370ccb103674fba9b8febef18d68db96527c"
+    },
+    "catalog": {
+      "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+      "sha256": "1d5604618ef137a744acfcc1eb602436c44efcc62de0349cca8c3dc4fad0d1f6",
+      "existingLabels": {
+        "BitmapBrowser.StatusProcessing": "Converting...",
+        "BitmapBrowser.StatusDone": "Done",
+        "BitmapBrowser.StatusError": "Error",
+        "BitmapBrowser.StatusSkipped": "Skipped",
+        "VideoBrowser.Pending": "Pending"
+      }
+    }
+  },
+  "implementation": "VideoBrowserTile uses the existing Audio/Bitmap status catalog mapping and emits StatusDisplay before the existing Shared caption/badge/tooltip refresh. Existing entry notifications still drive job-state updates. Pending table/badge remains empty; its metadata uses the existing Pending label.",
+  "build": {
+    "exitCode": 0,
+    "seconds": 197.35798219998833,
+    "warnings": 333,
+    "errors": 0,
+    "changedFileDiagnostics": [
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\Models\\VideoBrowserTile.cs(64,13): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\Models\\VideoBrowserTile.cs(98,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\Models\\VideoBrowserTile.cs(112,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\Models\\VideoBrowserTile.cs(137,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+    ],
+    "inputsUnchanged": true,
+    "stagingPreserved": true,
+    "readmePreserved": true,
+    "referencesUnchanged": true,
+    "logSha256": "cc0439961b65816d0928c755be4eec25e47bef8cb4daf9d10e16c75fd0af6a02"
+  },
+  "diagnosticComparison": {
+    "baselineLog": "TestOutput/nmt-video-discovery-20261011/windows-app.log.gz",
+    "findings": [
+      {
+        "diagnostic": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\Models\\VideoBrowserTile.cs(64,13): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "presentInPreviousBuild": true
+      },
+      {
+        "diagnostic": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\Models\\VideoBrowserTile.cs(98,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "presentInPreviousBuild": true
+      },
+      {
+        "diagnostic": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\Models\\VideoBrowserTile.cs(112,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "presentInPreviousBuild": true
+      },
+      {
+        "diagnostic": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\Models\\VideoBrowserTile.cs(137,9): warning IDE0011: Add braces to 'if' statement. (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/style-rules/ide0011) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "presentInPreviousBuild": true
+      }
+    ],
+    "introduced": []
+  },
+  "review": "Scoped WinUI review confirms the existing OneWay status bindings and Shared ThumbnailTile metadata notification reachability. Enum/sort identity, reference, source/checks, status colors, playback, jobs, serialized fields and CLI were not changed. No new XAML, catalog or localization owner.",
+  "testDecision": "No new implementation-mirroring tests for a reversible display-only change. VideoBrowserTile is excluded from portable compilation; one affected Windows build and scoped review are the current gate. No codec or portable suites repeated.",
+  "preservation": {
+    "nmtIndex": true,
+    "nmtReadme": true,
+    "sharedIndex": true,
+    "sharedReadme": true,
+    "peerSuffix": true,
+    "pin": true,
+    "qualifiedReferences": true
+  },
+  "storage": {
+    "closedLogs": [
+      {
+        "path": "TestOutput/nmt-video-status-20261011/windows-app.log.gz",
+        "originalBytes": 241759,
+        "gzipBytes": 8914,
+        "sha256": "cc0439961b65816d0928c755be4eec25e47bef8cb4daf9d10e16c75fd0af6a02"
+      }
+    ],
+    "originalBytes": 241759,
+    "gzipBytes": 8914,
+    "payloadCopies": 0
+  },
+  "acceptance": {
+    "implementationAndAffectedBuild": "qualified for this slice",
+    "open": [
+      "actual native English/pseudo switch on a retained nonpending video row: status cell, badge, tooltip/accessibility and original selection/playback/checks",
+      "full M1-M6/TB1-TB6/fidelity/quality/licensing/platform/release"
+    ]
+  }
+}

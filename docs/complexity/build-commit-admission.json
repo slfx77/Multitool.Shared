@@ -1,0 +1,133 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Windows commit-headroom admission, physical-memory concurrency defaults, wrapper parameters and the changed maintained coordinator tests. Unchanged coordinator functions and broader tooling quality remain outside this increment.",
+  "hashDefinition": "SHA-256 of each exact current source file; any edit invalidates every row for that file. Named embedded PowerShell helpers and enclosing test script blocks are included. The two script entry points are reviewed as maintained executable bodies.",
+  "costVariables": {
+    "L": "Total relevant path, argument, property and diagnostic characters.",
+    "A": "Argument/property count; P is existing analyzer-policy resolution cost.",
+    "F": "Entries enumerated in the checkout root when no explicit project is provided.",
+    "S": "Memory-provider result count, expected to be one but materialized before that check; C is the total size of its three counter representations.",
+    "R": "Admission polling rounds before success, deadline or failure; each round considers at most two slots.",
+    "M": "Size of /proc/meminfo read by the retained non-Windows physical-memory path.",
+    "H": "External CIM/provider, filesystem, PowerShell binding/import, mutex, process/SDK, console and test-framework costs, stated per row. External process memory is not coordinator auxiliary space.",
+    "O": "Captured test stdout/stderr and diagnostic output size. Test subprocess timeouts are operational bounds, not algorithmic bounds on the SDK or OS."
+  },
+  "executionStatus": "Source-reviewed only by this agent; parent owns serialized execution and receipts. No test or build was executed for this review.",
+  "reviews": [
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "sourceSha256": "7413d5911477da739cce764b1a456d967f204f72a395275be83c628e5e08fb73",
+      "callables": [
+        "Get-MultitoolFreeMemoryGB",
+        "Get-MultitoolBuildMemory"
+      ],
+      "time": "Windows O(S + C) + native CIM H; non-Windows O(M) + filesystem H",
+      "auxiliarySpace": "Windows O(S + C) provider results/conversion scratch; non-Windows O(M) retained file lines",
+      "assumptionsAndExternalCosts": "One Windows provider call supplies physical availability, current committed bytes and current commit limit. The three counters must be present, finite and nonnegative, with positive limit at least committed bytes. Headroom subtracts committed bytes once; physical memory and configured future pagefile growth are never added. FreeGB stays physical. Non-Windows calls the retained /proc reader and publishes no invented commit estimate. Provider failures propagate; there is no WSL, pagefile write or external process launch.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "sourceSha256": "7413d5911477da739cce764b1a456d967f204f72a395275be83c628e5e08fb73",
+      "callables": [
+        "Get-MultitoolBuildMemoryStatus"
+      ],
+      "time": "O(1) for the fixed number of finite primitive numeric fields",
+      "auxiliarySpace": "O(1) bounded numeric/status strings",
+      "assumptionsAndExternalCosts": "Formats current physical/headroom values and their thresholds without reacquiring counters. A null sample explicitly reports not sampled. Only human diagnostics are formatted; this helper does not determine admission or change leases.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "sourceSha256": "7413d5911477da739cce764b1a456d967f204f72a395275be83c628e5e08fb73",
+      "callables": [
+        "Enter-MultitoolBuildSlot"
+      ],
+      "time": "O(L + R * (S + C)) + checkout/slot mutex waits, polling sleeps and R native measurement H",
+      "auxiliarySpace": "O(L + S + C); one lease and at most one candidate slot handle per iteration",
+      "assumptionsAndExternalCosts": "Preserves two shared slots, per-checkout exclusion and abandoned-owner recovery. Memory is remeasured under each acquired candidate; failed candidates release and dispose in finally, and admission failure releases checkout ownership. Windows checks physical and commit floors independently; non-Windows checks physical only. A single requested deadline covers polling/checkout waits, but it is not an interruptible timeout for a blocking CIM call. A lease is a sampled admission decision, not a memory reservation or total application-memory bound.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "sourceSha256": "7413d5911477da739cce764b1a456d967f204f72a395275be83c628e5e08fb73",
+      "callables": [
+        "Get-MultitoolBuildPlan"
+      ],
+      "time": "O(L + A + F) + P + path/directory H; added low-physical-memory branch O(1)",
+      "auxiliarySpace": "O(L + A + F) plus existing policy-resolution scratch",
+      "assumptionsAndExternalCosts": "Only the default node-selection branch changes: all profiles use one node below 4 GiB physical availability, while explicit node settings and existing heap/conservation/isolation policies remain. No commit quantity drives compiler parallelism. Existing argument/path validation, root enumeration and analyzer policy remain external to this narrow change.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "sourceSha256": "7413d5911477da739cce764b1a456d967f204f72a395275be83c628e5e08fb73",
+      "callables": [
+        "Invoke-MultitoolBuild"
+      ],
+      "time": "Existing planning, admission and SDK/owned-server H plus O(S + C) initial measurement and O(L) diagnostic serialization",
+      "auxiliarySpace": "Existing plan/environment/server-result storage plus O(S + C + L); child SDK and compiler memory accounted separately",
+      "assumptionsAndExternalCosts": "Dry run reads counters but acquires no mutex, starts no SDK and writes no policy/environment. Actual invocation passes both floors into admission and recomputes physical-memory node policy from the slot-held lease. Existing environment/location restoration, primary failure retention, owned-pipe retirement and unconditional release remain. SDK execution and cleanup calls may block or allocate independently; their costs are not constant.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tools/scripts/build.ps1",
+      "sourceSha256": "01ededefc813d673243302e937ac93e538bcef9e1fb97ad23ff5bffbc524fa5d",
+      "callables": [
+        "build.ps1 script entry point"
+      ],
+      "time": "O(L + A) argument forwarding plus module import and Invoke-MultitoolBuild costs",
+      "auxiliarySpace": "O(L + A) wrapper arguments, excluding imported module and invoked coordinator/child costs",
+      "assumptionsAndExternalCosts": "Adds MinCommitHeadroomGB and platform-specific physical defaults. Explicit parameters are forwarded through PSBoundParameters; omitted defaults are resolved by the same module. Does not implement a second admission owner.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tools/scripts/application-build.ps1",
+      "sourceSha256": "6e80c1e6386176ad6ab50f5368c2689ef926281a814783a8781f4e1b788b94ab",
+      "callables": [
+        "application-build.ps1 script entry point"
+      ],
+      "time": "O(L + A) argument forwarding plus fixed source-path probes, module import and Invoke-MultitoolBuild costs",
+      "auxiliarySpace": "O(L + A) wrapper arguments, excluding imported module and invoked coordinator/child costs",
+      "assumptionsAndExternalCosts": "Same threshold forwarding as Shared; existing application-profile detection and recorded-submodule module ownership are preserved. Consumer adoption and pin validation remain separate.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "sourceSha256": "9618b7d2e90b2b1f2a2ce7de9221182306addcfa910cf7db4ef5f2ea616b5afd",
+      "callables": [
+        "BuildCoordinationTests.invoke",
+        "BuildCoordinationTests.worker",
+        "MEMORY_FIXTURE: script:Get-CimInstance"
+      ],
+      "time": "O(L + O) harness assembly/capture plus PowerShell import, process and real mutex H; worker polling until release or test timeout",
+      "auxiliarySpace": "O(L + O) scripts/captured output, plus separate PowerShell worker memory",
+      "assumptionsAndExternalCosts": "Injects deterministic memory counters into existing synthetic workers. The mock permits the memory class and empty owned-process enumeration only; other native queries fail. Workers retain real cross-process mutex behavior. This does not mock SDK resource use into a memory-performance claim. Each case supplies a UUID-named Local mutex namespace through its module instance; worker processes retain the same namespace. Production pool identity is asserted unchanged before the fixture substitutes its own namespace. Real exclusion/abandonment/disposal stay under test without taking real build slots.",
+      "status": "source-reviewed; execution recorded separately"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "sourceSha256": "9618b7d2e90b2b1f2a2ce7de9221182306addcfa910cf7db4ef5f2ea616b5afd",
+      "callables": [
+        "BuildCoordinationTests.test_dry_run_has_no_sdk_locks_or_environment_changes",
+        "BuildCoordinationTests.test_selected_framework_reaches_fake_sdk_without_replacing_restore_graph",
+        "test_selected_framework_reaches_fake_sdk_without_replacing_restore_graph: script:Enter-MultitoolBuildSlot",
+        "BuildCoordinationTests.test_memory_timeout_releases_checkout_and_slots",
+        "BuildCoordinationTests.test_low_physical_memory_admits_with_current_commit_headroom",
+        "BuildCoordinationTests.test_commit_exhaustion_refuses_despite_plentiful_physical_memory",
+        "BuildCoordinationTests.test_invocation_remeasures_physical_memory_and_forwards_thresholds",
+        "test_invocation_remeasures_physical_memory_and_forwards_thresholds: script:Get-CimInstance",
+        "test_invocation_remeasures_physical_memory_and_forwards_thresholds: global:dotnet",
+        "BuildCoordinationTests.test_invalid_windows_memory_snapshot_releases_checkout",
+        "test_invalid_windows_memory_snapshot_releases_checkout: script:Exit-MultitoolBuildSlot",
+        "BuildCoordinationTests.test_non_windows_admission_retains_four_gib_physical_default",
+        "test_non_windows_admission_retains_four_gib_physical_default: script:Get-CimInstance",
+        "test_non_windows_admission_retains_four_gib_physical_default: script:Get-MultitoolFreeMemoryGB"
+      ],
+      "time": "Fixed test matrices of the corresponding plan/admission/invocation costs plus O(L + O) assertions and process H",
+      "auxiliarySpace": "O(L + O) captured text/assertions plus fixed counter/lease matrices and PowerShell worker storage",
+      "assumptionsAndExternalCosts": "Covers physical/commit exact default boundaries, configured growth exclusion, independent explicit floors, slot-held remeasurement, node/heap preservation, malformed/missing/multiple/nonfinite counters and disposed failed-checkout leases. Existing dry-run mutation traps, selected-framework fake SDK assertions and physical refusal remain. Simulated non-Windows rejects all CIM access and retains a 4 GiB physical default. Embedded callbacks use bounded fixture counts; fake SDK scans its actual argument array, and Exit delegates to real cleanup rather than pretending it is constant-time OS work. Each case supplies a UUID-named Local mutex namespace through its module instance; worker processes retain the same namespace. Production pool identity is asserted unchanged before the fixture substitutes its own namespace. Real exclusion/abandonment/disposal stay under test without taking real build slots.",
+      "status": "source-reviewed; execution recorded separately"
+    }
+  ]
+}

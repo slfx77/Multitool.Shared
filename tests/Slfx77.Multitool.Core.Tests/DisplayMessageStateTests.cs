@@ -75,7 +75,10 @@ public sealed class DisplayMessageStateTests
         Assert.Throws<InvalidOperationException>(() => value.Render(Catalog("fr-FR")));
     }
 
-    /// <summary>Independent window catalogs resolve the common settings, image and transport vocabulary without leaking pseudo mode.</summary>
+    /// <summary>
+    ///     Independent window catalogs resolve the common settings, image and transport vocabulary without leaking pseudo
+    ///     mode.
+    /// </summary>
     [Fact]
     public void CommonCatalogsKeepWindowSelectionsIndependent()
     {
@@ -87,6 +90,7 @@ public sealed class DisplayMessageStateTests
             Assert.StartsWith("[", pseudo.GetString(key));
             Assert.DoesNotContain("[", english.GetString(key));
         }
+
         Assert.Contains("layout test", english.GetString("Settings.Pseudo"), StringComparison.Ordinal);
     }
 
@@ -94,10 +98,15 @@ public sealed class DisplayMessageStateTests
     /// <param name="name">The display culture.</param>
     /// <param name="pseudo">Whether to expand the formatted display text.</param>
     /// <returns>The bounded fixture catalog.</returns>
-    private static StringCatalog Catalog(string name, bool pseudo = false) => new(
-        new Dictionary<string, IReadOnlyDictionary<string, string>>
-        {
-            ["en-US"] = new Dictionary<string, string> { ["Loaded"] = "Loaded {0:N1} from {1}", ["Empty"] = "Select a record" },
-            ["fr-FR"] = new Dictionary<string, string> { ["Loaded"] = "Chargé {0:N1} depuis {1}", ["Empty"] = "Choisir un enregistrement" }
-        }, CultureInfo.GetCultureInfo(name), pseudo);
+    private static StringCatalog Catalog(string name, bool pseudo = false)
+    {
+        return new StringCatalog(
+            new Dictionary<string, IReadOnlyDictionary<string, string>>
+            {
+                ["en-US"] = new Dictionary<string, string>
+                    { ["Loaded"] = "Loaded {0:N1} from {1}", ["Empty"] = "Select a record" },
+                ["fr-FR"] = new Dictionary<string, string>
+                    { ["Loaded"] = "Chargé {0:N1} depuis {1}", ["Empty"] = "Choisir un enregistrement" }
+            }, CultureInfo.GetCultureInfo(name), pseudo);
+    }
 }

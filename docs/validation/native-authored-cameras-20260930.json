@@ -1,0 +1,127 @@
+{
+  "schema": "native-authored-cameras-evidence-v1",
+  "date": "2026-09-30",
+  "sharedCanonical": "04324be63e50837957c05595d1de7283dd84752a",
+  "consumer": "d07cd9829c144a7d6df3fbdfde0737aebfc495fd",
+  "sharedPin": "91d6b0c6c46e59a1b45f90601f5633afb1ffb5f7",
+  "implementation": "Shared scene-camera resolver, exact lenses, existing native view/menu/playback ownership, capture JSON v3 and picking",
+  "build": {
+    "configuration": "Release",
+    "analyzers": "Full",
+    "locked": true,
+    "restore": false,
+    "cleanCheckout": false,
+    "windowsGui": true,
+    "warnings": 762,
+    "errors": 0,
+    "payload": [
+      {
+        "path": "src/AweMultitool/bin/Release/net10.0-windows10.0.26100.0/win-x64/AweMultitool.dll",
+        "sha256": "C947F794F52D551B430D72E2BA8FD36F404D783B6BE70A63585073FB569A3153",
+        "version": "0.1.0+d07cd9829c144a7d6df3fbdfde0737aebfc495fd"
+      },
+      {
+        "path": "src/AweMultitool/bin/Release/net10.0-windows10.0.26100.0/win-x64/Slfx77.Multitool.Core.dll",
+        "sha256": "0F355AF18A0D88A68610D335A718715E9C3B5A1D07DCA80BA5DBD9509A320BCA",
+        "version": "0.1.0-preview.20260910.1+91d6b0c6c46e59a1b45f90601f5633afb1ffb5f7"
+      },
+      {
+        "path": "src/AweMultitool/bin/Release/net10.0-windows10.0.26100.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "AD271E604B0018FFFF736572D6A48FB908B5A1415DA614F21B147E0F8BBFC265",
+        "version": "0.1.0-preview.20260910.1+91d6b0c6c46e59a1b45f90601f5633afb1ffb5f7"
+      }
+    ]
+  },
+  "focusedTests": {
+    "corePassed": 156,
+    "nativePolicyPassed": 93,
+    "skipped": 0
+  },
+  "gui": {
+    "passed": true,
+    "checks": [
+      "paused authored perspective at t0 and t2 with exact source eyes",
+      "infinite far preserved",
+      "signed orthographic near-zero and winding preserved",
+      "invalid camera refused while retaining prior pose/lens",
+      "free camera pose/lens restored and navigation enabled",
+      "authored camera rasterized node2 inspection",
+      "natural playback follows existing pose clock",
+      "normal shutdown and zero retained graphics leases"
+    ],
+    "playingPresentedSamples": 95,
+    "maximumCameraClockPositionError": 4.0000000023354687e-07,
+    "visualReview": "Root viewed perspective t0/t2, orthographic, invalid, free restore, authored menu and inspection captures; actual native renderer with synthetic opaque unlit landmark geometry.",
+    "retainedFailures": [
+      "Fixture01 sheared matrix rejected by GLB reader; Fixture02 uses legal TRS reflection to exercise camera admission.",
+      "Ui02 harness tried to select the already selected sole clip by name.",
+      "Ui03 invalid-camera assertion compared projection despite status row changing viewport aspect; continuation compares exact pose/lens."
+    ],
+    "gaps": [
+      "Physical keyboard/locale/source-replacement tests specific to authored camera remain open.",
+      "Camera instruction still describes free-camera dragging while following an authored camera.",
+      "Not a game-material, skeletal-animation or release parity claim."
+    ],
+    "traceSha256": "efc8583b734df1952549f67d0699fdde8de5da29f047a2ae96a958c343a8086d",
+    "evidence": [
+      "AuthoredCameraAweGuiBuild01/result.json",
+      "AuthoredCameraAweGui02/process.json",
+      "AuthoredCameraAweUi03/authored-camera-ui.json",
+      "AuthoredCameraAweUiContinuation01/authored-camera-ui.json"
+    ]
+  },
+  "inspection": {
+    "sourceGeneration": 1,
+    "node": 2,
+    "kind": "RasterizedTriangle",
+    "primitive": 0,
+    "triangle": 1
+  },
+  "processExitCode": 0,
+  "nativeCliCaptures": [
+    {
+      "name": "02-perspective-t0",
+      "exitCode": 0,
+      "sha256": "F59E8EA09C23AC6DFE22F9B83C1D968F8D7E3ED2932238C316F12CF11B854FAE"
+    },
+    {
+      "name": "03-perspective-t2",
+      "exitCode": 0,
+      "sha256": "F8F6FF083013CAD9EEF6415E9DEE37B1782391D6DEDA684C95107D32AC1F1A88"
+    },
+    {
+      "name": "04-mirrored-orthographic",
+      "exitCode": 0,
+      "sha256": "ADB6B7CD7BEB8BC44F01B705B4A4F4BDB4EF91B1FEE3C804C633285035E37671"
+    }
+  ],
+  "captionReviewException": "S1244 at NativeSceneCameraInput.SameCamera: exact source lens identity is required, not approximate geometric equality.",
+  "fixtureSha256": "C60991156BABFF8EB00BAD5D21AA5AA8E82060A31ACE62734288BFF925F677EC",
+  "scope": "Synthetic opaque unlit scene; no completed migration, retail fidelity, clean checkout, publish or platform release claim.",
+  "cameraPolish": {
+    "canonicalCommits": [
+      "66f12e0e",
+      "4e89ef41"
+    ],
+    "consumerCommit": "2b5a89704230f649391ed68ac08f76974a26772a",
+    "sharedPin": "6bd2d2fe2644befef26fd508684f7de5e169f67c",
+    "buildReceipt": "AuthoredCameraPolishAweBuild02/result.json",
+    "guiReceipt": "AuthoredCameraPolishAweGui02/process.json",
+    "interactionReceipt": "AuthoredCameraPolishAweUi04/interaction-acceptance.json",
+    "captureReplay": "AuthoredCameraCopiedReplay02/result.json",
+    "layoutReview": "Actual English and pseudo-localized prompt fully visible at1486x933; settings restored.",
+    "passed": [
+      "source replacement clears authored camera",
+      "invalid animated camera pauses and disables capture",
+      "seek0and4 recovers without reselecting",
+      "language retains source/pose/lens atzero",
+      "copiedv3capture command replays natively",
+      "zero graphics leases and owner failures on normal shutdown"
+    ],
+    "remaining": [
+      "physical keyboard focus was refused byWindows",
+      "nonzero-time in-place language change was not isolated from navigation",
+      "GUI Save image picker interaction remains untested"
+    ]
+  }
+}

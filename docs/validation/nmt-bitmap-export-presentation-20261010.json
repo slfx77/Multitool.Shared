@@ -1,0 +1,141 @@
+{
+  "sourceCommit": "05bdbc42840a52b507bea1985b63c950da765727",
+  "sourceParent": "4349b8e3932de11ec76fd6416632228ebae07cb0",
+  "sharedPin": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs",
+      "sha256": "a0b33abed498ddc3319c077b8bd9f5dd42b519b3d246eff878b860022da5f6b0",
+      "committedSha256": "0e565150f7ad656ce836812a92f3e7336c61423270ae57b4be43b3551a0daa72"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml",
+      "sha256": "24014933449457749149682d4ca7a3f3bf516a2581c2eb74c585b7bd5628b503",
+      "committedSha256": "55566e473896da28896ff1bea93e2f53bfb33904c07ef11837628f5da1ccc22a"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTabConversionOperation.cs",
+      "sha256": "47734aa0c206efd5f718f2dd2b81f36fe7ba655ec73e8e163b49ecc1163d57dc",
+      "committedSha256": "fbc3ffa7ed1eecffae6a2fbf4ab46673616519995fd9914cfcee494d0a94934d"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapConversionOperation.cs",
+      "sha256": "af8f884b0e135beb53f434fc7980f7699aca621bedeccff4cfe380d9c7a4b294"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Rle/BitmapConversionOutcome.cs",
+      "sha256": "585fddaee154cf99619d55d61851f5f9bff4e623a32badee4f68a2c7e1cbc096"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Operations/TypedExportJobPresenter.cs",
+      "sha256": "8af926cb7975a39108f3142fffd9f75fc973e1214c87bc212d540001820cb763"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Operations/TypedExportPresentationResult.cs",
+      "sha256": "f6fc387fc6d1eabde6d1b2bbb00b730f975b665fec802ce40cee8c91d50f0d7b"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Operations/OwnedSequentialJob.cs",
+      "sha256": "b93beec3c380c7a9d9d7a2ccf6bbd55aaa9632130aa8d60e7548479dffd11819"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Operations/SequentialOperation.cs",
+      "sha256": "21a9cf862949515a198c2bd40e4a5a570d06c897d7aa3cafedabef9014c5e067"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Workflows/ExclusiveWorkflowOperation.cs",
+      "sha256": "2859c839bbc7d0bab39566e27244ca1e0811875921dc227c124f50dcf3c8d21c"
+    }
+  ],
+  "frozenCount": 36,
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "sha256": "abc320d443f2e641bd31748e5e331b6bad8886c9c2964441f6f8dbb8fd68a307",
+      "bytes": 33349120
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+      "sha256": "b35a49343205cfd5e396f8c5adad9a7e5acc5b5859d2dc65f137ddd908c44a02",
+      "bytes": 1058304
+    }
+  ],
+  "build": {
+    "startUtc": "2026-10-10T16:39:41.8236323Z",
+    "endUtc": "2026-10-10T16:44:53.3252796Z",
+    "seconds": 311.5018088,
+    "warnings": 338,
+    "errors": 0,
+    "exitCode": 0,
+    "changedFrozenInputs": []
+  },
+  "diagnostics": {
+    "introduced": 0,
+    "inherited": []
+  },
+  "logRetention": [
+    {
+      "path": "windows-build-attempt1.log",
+      "sha256": "40c81ebe0e661dd83048a75dfc93dc8d6488da1711f3f71c502e2d379a9ca911",
+      "bytes": 248185,
+      "gzipBytes": 9404
+    },
+    {
+      "path": "windows-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 54
+    }
+  ],
+  "scope": [
+    "BitmapConverterTab borrows pinned typed ExportJobPresenter with the existing per-window LocalizationController; new inline wrapping native caption uses default Shared strings.",
+    "Existing ExclusiveWorkflowOperation still owns full action admission/reporting/drain; Core bitmap conversion, planning, expected failures, output publication, check selection and source catalog are unchanged.",
+    "One thin App worker delegates existing BitmapConversionOperation through Task.Run, strictly one item at a time; the synchronous portable implementation never moves onto UI. No new source/session owner.",
+    "The existing source child lease transfers only after successful RunAsync admission. Shared attempts its release once after worker/observer/cancellation drainage; exact FailedInputOwner returns to existing retry list before failure reporting.",
+    "Original explicit CTS remains independent of source browsing. Source reset uses ClearPresentation and a separate per-write display-generation fence without canceling accepted export. Existing UpdateUiState keeps Cancel available until the exclusive action ends."
+  ],
+  "compatibilityRequirements": {
+    "synchronousAdmissionRejection": "Local lease remains nonnull and is retired in finally; release failure retains the exact handle for existing retry. No false ownership transfer.",
+    "completedOutputAndReleaseFailure": "Shared waits for lease release before native terminal status. Completed outputs/rows stay; original release failure is rethrown alone or aggregated after original execution failure, matching existing ordering. No success global terminal is emitted on failure. Retained cleanup/cancellation/presentation failures are thrown after the outer cooperative-cancellation filter, so a lone cleanup OperationCanceledException remains reportable.",
+    "lateCancellation": "Original global terminal still checks the explicit token after retirement and reports completed-observer processed/failure counts. Shared inline caption describes its own fully retired result; a user cancellation after Shared froze completion can still select the original global canceled message.",
+    "postCancelResultAccounting": "Shared retains normal handler returns before its cancellation check for internal accounting/default caption. Bitmap rows, processed/failure counters and terminal percentage deliberately continue using only original completed observers; no new terminal replay of extra retained results.",
+    "sourceDisplayClear": "Reset revokes inline progress/captions before source retirement. Per-write source/generation checks reject old bar restoration after reentry. If setup replaced source before presenter admission, the returned admitted task is still drained while its obsolete presentation is immediately cleared.",
+    "sourceOwnership": "Caller asset/archive owner remains borrowed; its existing child lease keeps accepted work alive after replacement. Failed leases remain reachable in _failedJobLeases for retry, including source reset and window shutdown.",
+    "shutdown": "Existing explicit CancelAsync and exclusive action drain finish first; presenter then detaches idle controls/localization. All cleanup owners continue to receive release attempts even after an earlier failure.",
+    "progress": "Shared uses confirmed item counts during processing and coalesces native progress. Terminal code restores original 0..100 percentage from completed callbacks, including partial cancellation/failure; no unconditional 100 on interrupted work.",
+    "errors": "New native presenter/cancellation-dispatch failures remain observable in addition to original operation/release failures; no errors are interpreted as successful output. Existing scoped global elapsed/status localization remains unchanged."
+  },
+  "callables": [
+    {
+      "names": [
+        "BitmapConverterTab.ConfigureStatus",
+        "ClearExportPresentation",
+        "CanPresentExport",
+        "ApplyExportPresentation",
+        "GetExportFailure",
+        "ResetSourceAsync and CompleteDisposalAsync changed integration"
+      ],
+      "time": "O(1) normal presentation/lifetime dispatch; existing source/lease drains await owned work. Failure aggregation is O(F) in reported exceptions.",
+      "auxiliary": "One retained Shared presenter and display generation; O(F) failure references. No retained pixel or source payload added."
+    },
+    {
+      "names": [
+        "BitmapConverterTab.ConvertAsync and existing starting/completed callbacks",
+        "BitmapConverterTabConversionOperation.ExecuteAsync"
+      ],
+      "time": "Existing O(N) request/row planning and ordered conversion cost. One worker task per item, no parallel decoding; external codec/file I/O unchanged. Native Shared progress has one replaceable queued slot.",
+      "auxiliary": "Existing O(N) rows/requests/plans remain. Shared additionally retains O(N) typed result records until completion; each result is compact metadata, not pixels. Existing source child lease and retry list remain."
+    }
+  ],
+  "textureBoundary": "Untouched. Texture uses up to min(processorCount,4) concurrent containers with out-of-order completion, original result slots and partial accounting. Pinned presenter owns sequential execution and has no parallel or external-progress option. No NativeExportJobStatus type/name exists in inspected pinned or canonical Shared src.",
+  "review": "Post-build WinUI review: retained native styles, 4px spacing, stable IDs, polite wrapping caption, borrowed per-window live localization; no added bindings or UI-thread processing. Game conversion remains in Core; App helper coordinates background execution. Admission, reentry, terminal percentage and cleanup-failure ordering reviewed.",
+  "preflight": "Build driver initially stopped before compilation because its expected-pin text file was absent; explicit exact pin restored, no source change or bypass.",
+  "tests": "No unrelated portable tests/builds repeated; App-only component excluded from portable target.",
+  "nativeAcceptance": "queued: job/reset/cancellation/reentry/language/keyboard/resizing/failed-lease retry/shutdown",
+  "inheritedIndexPreserved": true,
+  "readmePreserved": true,
+  "acceptance": "M1-M6/TB1-TB6, fidelity, platform publishes, quality, licensing and release remain open",
+  "applicationHandoffCommit": "1be1996ece03c5f890a99f2fdaf7fb126898125f"
+}

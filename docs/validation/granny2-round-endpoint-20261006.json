@@ -1,0 +1,72 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "383f4d745913a9b2154fd721349516abf1a6cce7",
+  "scope": "Avoid expected PC24 optional-endpoint exceptions for binary64-subnormal outward bounds; preserve the existing fallback bit for bit.",
+  "status": "full-build-and-125-focused-cases-pass",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2ImageRefinement.cs",
+      "sha256": "5c93a1d7295964c50cc8df69e0ecd346b269fe73cafe9cf254a67e61e9ea14fd"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2RoundImageTests.cs",
+      "sha256": "e626b800ce265358c1fcd84aa2ef06b6d8c5a4175aa658dc4e161ddf73c63771"
+    }
+  ],
+  "build": {
+    "profile": "Full",
+    "configuration": "Release",
+    "isolated": true,
+    "warnings": 758,
+    "errors": 0,
+    "seconds": 100,
+    "changedFileDiagnostics": 0,
+    "log": "TestOutput/near-zero-position-20261006/round-endpoint-build1.log"
+  },
+  "tests": {
+    "passed": 125,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 2.881,
+    "runnerSeconds": 8.1079694,
+    "filters": [
+      "*SceneGranny2RoundImageTests",
+      "*SceneGranny2CurveTaylorTests",
+      "*SceneGranny2SrtTaylorTests",
+      "*SceneSourcePoseTaylorTests",
+      "*SceneGranny2TransformTaylorTests",
+      "*SceneGranny2SkinTaylorTests",
+      "*SceneGranny2MotionComparisonTests",
+      "*SceneGranny2SkinMotionTests",
+      "*SceneMotionRuntimeErrorTests",
+      "*SceneGranny2SamplerImageTests"
+    ],
+    "payload": [
+      {
+        "file": "Slfx77.Multitool.Core.dll",
+        "sha256": "795e5394069852b23c8b785b592b6566e8505f41a1017fe081743ff6e4500ddf"
+      },
+      {
+        "file": "Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "f4edd5cb6e97157f866e51b6a05ee61b0b67091bdf85b8536ee9e98c8bea3090"
+      }
+    ],
+    "result": "TestOutput/near-zero-position-20261006/round-endpoint-tests1/tests.xml"
+  },
+  "equivalence": [
+    "The new check runs after the same finite-result admission and after the unchanged PC53 early return.",
+    "For either binary64-subnormal endpoint, the original PC24 kernel threw ArithmeticException and the existing catch returned the already constructed result. The new branch returns that same result directly.",
+    "Zero is not subnormal. All supported endpoint operations and their monotone image contraction remain; other arithmetic failures still use the original catch.",
+    "Existing tests retain bit-identical fallback error/reference/derivative checks for positive/negative zero and minimum-normal slack; PC53 subnormals and original nonfinite refusals remain covered."
+  ],
+  "callableReview": {
+    "callable": "SceneGranny2ImageRefinement.Round",
+    "time": "O(1)",
+    "auxiliarySpace": "O(1)",
+    "assumptions": "Fixed binary64 and PC24 operation graphs; no arrays retained by the new guard.",
+    "externalCosts": "Original interval arithmetic and optional native endpoint execution remain. Known unsupported endpoints avoid exception allocation/dispatch."
+  },
+  "performance": "Repeated caught endpoint exceptions were directly observed in the actual frozen Reporter motion probe. No wall-time speedup or full conversion completion is claimed from this component test.",
+  "acceptance": "Portable arithmetic-equivalent optimization only. No AWE pin adoption or new real animated output. Full M1-M6 and TB1-TB6 remain active."
+}

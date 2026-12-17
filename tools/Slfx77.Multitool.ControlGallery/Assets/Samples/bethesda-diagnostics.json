@@ -1,0 +1,13 @@
+[
+  {"name":"LandscapeTexturePalette","category":"CpuCache","bytes":1572864,"entries":48,"hits":282,"misses":18,"evictions":3},
+  {"name":"ObjectLodBlockCache","category":"CpuCache","bytes":8912896,"entries":34,"hits":117,"misses":13,"evictions":0},
+  {"name":"WorldRenderCache","category":"CpuCache","bytes":23068672,"entries":176,"hits":0,"misses":0,"evictions":0},
+  {"name":"Model textures","category":"GpuResident","bytes":67108864,"entries":32,"hits":61,"misses":3,"evictions":2},
+  {"name":"Preview textures","category":"GpuAttributed","bytes":16777216,"entries":8,"hits":0,"misses":0,"evictions":0},
+  {"name":"Scene descriptors","category":"GpuMeta","bytes":32768,"entries":512,"hits":0,"misses":0,"evictions":0},
+  {"name":"Thumbnail cache","category":"DiskCache","bytes":195035136,"entries":3250,"hits":1671,"misses":129,"evictions":4},
+  {"name":"FalloutNV.esm","category":"MappedFile","bytes":131072000,"entries":1,"hits":0,"misses":0,"evictions":0},
+  {"name":"Model previews","category":"Queue","queueDepth":3,"inFlight":1,"processed":128,"failures":2},
+  {"name":"Thumbnail decoding","category":"Queue","queueDepth":0,"inFlight":0,"processed":3250,"failures":0},
+  {"name":"Explore session","category":"SessionScope","bytes":0,"entries":1,"hits":0,"misses":0,"evictions":0}
+]

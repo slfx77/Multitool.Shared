@@ -2,8 +2,9 @@ using System.Buffers.Binary;
 using System.Numerics;
 using System.Reflection;
 using SharpGLTF.Memory;
-using SharpGLTF.Schema2;
 using SharpGLTF.Scenes;
+using SharpGLTF.Schema2;
+using SharpGLTF.Validation;
 using Slfx77.Multitool.Media.Models;
 using Xunit;
 
@@ -110,6 +111,7 @@ public sealed class SharpGltfValidationPatchTests
             primitive.SetVertexAccessor("JOINTS_3", joints);
             primitive.SetVertexAccessor("WEIGHTS_3", weights);
         }
+
         Assert.ThrowsAny<Exception>(() => GltfExporter.Encode(document, TestContext.Current.CancellationToken));
     }
 
@@ -126,7 +128,8 @@ public sealed class SharpGltfValidationPatchTests
         Assert.Equal(new Version(1, 0, 0, 0), name.Version);
         Assert.Equal("6F8B67557D279FE6", Convert.ToHexString(name.GetPublicKeyToken()!));
         Assert.Contains("multitool.validation.1", typeof(ModelRoot).Assembly
-            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion, StringComparison.Ordinal);
+                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion,
+            StringComparison.Ordinal);
         Assert.Equal("1.0.0.1", typeof(ModelRoot).Assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()!.Version);
         Assert.Single(AppDomain.CurrentDomain.GetAssemblies(), assembly => assembly.GetName().Name == "SharpGLTF.Core");
     }
@@ -134,7 +137,7 @@ public sealed class SharpGltfValidationPatchTests
     /// <summary>Checks strict defaults, complete primitive attributes, palette identities and raw source buffer immutability.</summary>
     private static void AssertRoundTrip(GltfDocument document)
     {
-        Assert.Equal(SharpGLTF.Validation.ValidationMode.Strict, new WriteSettings().Validation);
+        Assert.Equal(ValidationMode.Strict, new WriteSettings().Validation);
         var primitive = document.Model.LogicalMeshes[0].Primitives[0];
         var before = primitive.VertexAccessors.ToDictionary(pair => pair.Key, pair =>
             pair.Value.SourceBufferView.Content.ToArray());
@@ -146,13 +149,22 @@ public sealed class SharpGltfValidationPatchTests
             Assert.Equal(before[name], input.SourceBufferView.Content.ToArray());
             Assert.Equal(input.Encoding, output.GetVertexAccessor(name).Encoding);
             Assert.Equal(input.Normalized, output.GetVertexAccessor(name).Normalized);
-            if (name == "POSITION") Assert.Equal(input.AsVector3Array(), output.GetVertexAccessor(name).AsVector3Array());
-            else Assert.Equal(input.AsVector4Array(), output.GetVertexAccessor(name).AsVector4Array());
+            if (name == "POSITION")
+            {
+                Assert.Equal(input.AsVector3Array(), output.GetVertexAccessor(name).AsVector3Array());
+            }
+            else
+            {
+                Assert.Equal(input.AsVector4Array(), output.GetVertexAccessor(name).AsVector4Array());
+            }
         }
+
         Assert.Equal(document.Model.LogicalSkins[0].JointsCount, restored.LogicalSkins[0].JointsCount);
         for (var joint = 0; joint < restored.LogicalSkins[0].JointsCount; joint++)
+        {
             Assert.Equal(document.Model.LogicalSkins[0].GetJoint(joint).Joint.LogicalIndex,
                 restored.LogicalSkins[0].GetJoint(joint).Joint.LogicalIndex);
+        }
     }
 
     /// <summary>Builds an independently authored complete skin using public schema APIs and three repeated vertex weight rows.</summary>
@@ -170,13 +182,21 @@ public sealed class SharpGltfValidationPatchTests
         positionArray[0] = Vector3.Zero;
         positionArray[1] = Vector3.UnitX;
         positionArray[2] = Vector3.UnitY;
-        primitive.SetVertexAccessor("POSITION", Attribute(model, positions, DimensionType.VEC3, EncodingType.FLOAT, false));
+        primitive.SetVertexAccessor("POSITION",
+            Attribute(model, positions, DimensionType.VEC3, EncodingType.FLOAT, false));
         var weightRow = new float[count];
         var total = encoding == EncodingType.UNSIGNED_BYTE ? 255 : encoding == EncodingType.UNSIGNED_SHORT ? 65535 : 1;
-        var small = encoding == EncodingType.UNSIGNED_BYTE ? 16 : encoding == EncodingType.UNSIGNED_SHORT ? 4096 : count <= 8 ? 1f / count : .0625f;
+        var small = encoding == EncodingType.UNSIGNED_BYTE ? 16 :
+            encoding == EncodingType.UNSIGNED_SHORT ? 4096 :
+            count <= 8 ? 1f / count : .0625f;
         Array.Fill(weightRow, small);
         weightRow[^1] = total - small * (count - 1);
-        if (count == 10 && encoding == EncodingType.FLOAT) { weightRow[8] = .25f; weightRow[9] = .25f; }
+        if (count == 10 && encoding == EncodingType.FLOAT)
+        {
+            weightRow[8] = .25f;
+            weightRow[9] = .25f;
+        }
+
         for (var set = 0; set < (count + 3) / 4; set++)
         {
             using var jointBytes = new MemoryStream();
@@ -184,18 +204,31 @@ public sealed class SharpGltfValidationPatchTests
             using var jointWriter = new BinaryWriter(jointBytes);
             using var weightWriter = new BinaryWriter(weightBytes);
             for (var vertex = 0; vertex < 3; vertex++)
-                for (var slot = 0; slot < 4; slot++)
+            for (var slot = 0; slot < 4; slot++)
+            {
+                var index = set * 4 + slot;
+                jointWriter.Write((ushort)(index < count ? index : 0));
+                var value = index < count ? weightRow[index] : 0;
+                if (encoding == EncodingType.UNSIGNED_BYTE)
                 {
-                    var index = set * 4 + slot;
-                    jointWriter.Write((ushort)(index < count ? index : 0));
-                    var value = index < count ? weightRow[index] : 0;
-                    if (encoding == EncodingType.UNSIGNED_BYTE) weightWriter.Write((byte)value);
-                    else if (encoding == EncodingType.UNSIGNED_SHORT) weightWriter.Write((ushort)value);
-                    else weightWriter.Write(value);
+                    weightWriter.Write((byte)value);
                 }
-            primitive.SetVertexAccessor("JOINTS_" + set, Attribute(model, jointBytes.ToArray(), DimensionType.VEC4, EncodingType.UNSIGNED_SHORT, false));
-            primitive.SetVertexAccessor("WEIGHTS_" + set, Attribute(model, weightBytes.ToArray(), DimensionType.VEC4, encoding, encoding != EncodingType.FLOAT));
+                else if (encoding == EncodingType.UNSIGNED_SHORT)
+                {
+                    weightWriter.Write((ushort)value);
+                }
+                else
+                {
+                    weightWriter.Write(value);
+                }
+            }
+
+            primitive.SetVertexAccessor("JOINTS_" + set,
+                Attribute(model, jointBytes.ToArray(), DimensionType.VEC4, EncodingType.UNSIGNED_SHORT, false));
+            primitive.SetVertexAccessor("WEIGHTS_" + set,
+                Attribute(model, weightBytes.ToArray(), DimensionType.VEC4, encoding, encoding != EncodingType.FLOAT));
         }
+
         var instance = scene.CreateNode("instance");
         instance.Mesh = mesh;
         var skin = model.CreateSkin("skin");
@@ -206,7 +239,8 @@ public sealed class SharpGltfValidationPatchTests
     }
 
     /// <summary>Associates the supplied exact bytes with a complete three-vertex attribute.</summary>
-    private static Accessor Attribute(ModelRoot model, byte[] bytes, DimensionType dimensions, EncodingType encoding, bool normalized)
+    private static Accessor Attribute(ModelRoot model, byte[] bytes, DimensionType dimensions, EncodingType encoding,
+        bool normalized)
     {
         var accessor = model.CreateAccessor();
         accessor.SetVertexData(model.UseBufferView(bytes, target: BufferMode.ARRAY_BUFFER), 0, 3,

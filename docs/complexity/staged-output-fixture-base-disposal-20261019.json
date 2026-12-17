@@ -1,0 +1,88 @@
+{
+  "schema": "callable-review-v1",
+  "repository": "Multitool.Shared",
+  "date": "2026-10-19",
+  "scope": "Only StagedOutputTestStorage.DisposeAsync: two awaited Stream base-cleanup calls; no production/test/assertion changes.",
+  "status": "SOURCE CANDIDATE ONLY; no SDK/build/test/evaluation/native/GUI execution",
+  "baselineHead": "3e1abbeb5af7f7de100622ffccee4c2fb49b2e2b",
+  "source": {
+    "path": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+    "beforeSourceSha256": "af940ccef3d1a98ddc0ff80b5d91a3c657325692c2838990d2b4ed3cd9d2b739",
+    "sourceSha256": "18b481644752bc06898f841105f0f82657eaf65c9ed1e0ac59874082ee468193",
+    "byteLength": 6371,
+    "lineEnding": "LF"
+  },
+  "actualDiagnosticReference": {
+    "path": "TestOutput/prepared-input-retirement-qualification-20261019/shared/portable-build.log",
+    "sha256": "41abc2e5744deaf95eae72ae468955e4b321035bc6c6ba43141956e4d1c94b39",
+    "diagnostic": "CA2215",
+    "sourceLine": 68,
+    "scope": "Actual R1 diagnostic; historical source bytes, not validation of this correction."
+  },
+  "methodology": "Zero-based raw UTF-8 declaration/body ranges without EOL normalization. Removing exactly the two added awaited base calls reconstructs the complete HEAD fixture bytes. Existing tests and assertions are unchanged.",
+  "callableCount": 1,
+  "rawRangeCount": 2,
+  "callables": [
+    {
+      "callable": "StagedOutputTestStorage.DisposeAsync",
+      "declaration": {
+        "offset": 3678,
+        "length": 580,
+        "sha256": "9359d9d2fc2b1666d5dab87e370e86b2239a21171aff2e69efe8319e42319045",
+        "lineStart": 68,
+        "lineEnd": 88
+      },
+      "body": {
+        "offset": 3729,
+        "length": 529,
+        "sha256": "1e81e0c1abc8b60a8a0b5995a8f50a1b9f0013b691bdaa4e0f3a35b84958ec60",
+        "lineStart": 69,
+        "lineEnd": 88
+      },
+      "beforeGitBodySha256": "5800ddaa3e2186fccb8cb1180a77ea4f1a73ffa6e8303e1245b312744446fda1",
+      "inputs": "Existing Closed/_output state, controlled failure count, optional BeforeClose callback and the same FileStream; no payload or corpus admission change.",
+      "time": "O(1) wrapper work per invocation, excluding external callback, FileStream close, Stream base cleanup and async scheduling; no external latency bound asserted.",
+      "auxiliarySpace": "O(1) state/await machinery; no new buffers, lists, tasks explicitly scheduled or recursion.",
+      "contract": "Controlled and real output-close failures occur before either successful base-cleanup path. Failed attempts preserve the exact cursor, Closed=false and existing counters for explicit retry. Successful real-output close sets Closed=true then awaits base; already-closed/unopened paths await base without another real close or counter change. No deletion, source or lease behavior changes."
+    }
+  ],
+  "existingAffectedCoverage": {
+    "methods": 6,
+    "literalCases": 10,
+    "fixtureConstructions": 7,
+    "selectors": [
+      {
+        "method": "Slfx77.Multitool.Core.Tests.OriginalAssetExportOperationTests.NestedOutputRetirementSurvivesOriginalEofBoundary",
+        "cases": 2
+      },
+      {
+        "method": "Slfx77.Multitool.Core.Tests.StagedStreamExportTests.FailedOutputCloseRetainsOriginalFailureAndExactTemporary",
+        "cases": 4
+      },
+      {
+        "method": "Slfx77.Multitool.Core.Tests.StagedStreamExportTests.OutputCloseCompletesBeforeInputRetirementAndPublication",
+        "cases": 1
+      },
+      {
+        "method": "Slfx77.Multitool.Core.Tests.StagedStreamExportTests.FailedTemporaryDeletionPreservesAggregateAndFinalRawOwner",
+        "cases": 1
+      },
+      {
+        "method": "Slfx77.Multitool.Core.Tests.StagedStreamExportTests.NestedOutputFailurePreservesPriorOwnerBeforeOuterStage",
+        "cases": 1
+      },
+      {
+        "method": "Slfx77.Multitool.Core.Tests.StagedStreamExportTests.OutputRetryKeepsSourceLastAndDoesNotRepeatSuccessfulClose",
+        "cases": 1
+      }
+    ],
+    "status": "Existing coverage only; unexecuted for these changed fixture bytes. Seven constructions occur across six methods."
+  },
+  "acceptance": {
+    "currentBuild": false,
+    "currentTests": false,
+    "diagnosticCleared": false,
+    "repositoryWideQualityComplete": false,
+    "note": "Retain a4/R1 review and 144-case/source-binding evidence as historical. Later focused validation must independently confirm the new source and existing retry assertions."
+  }
+}

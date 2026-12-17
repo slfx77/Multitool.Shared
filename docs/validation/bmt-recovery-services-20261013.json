@@ -1,0 +1,112 @@
+{
+  "component": "Bethesda recovery window status and progress services",
+  "state": "implementation ready; peer interaction and application commit pending",
+  "baseCommit": "e22c1199ff6b36f3b3e457f89b2c250ddc4394dc",
+  "sharedPin": "799ea467feac3a7873ff4a1b8713906bc68d3f9f",
+  "paths": [
+    {
+      "path": "src/BethesdaMultitool/App/MainWindow.xaml.cs",
+      "sha256": "ac43426f9f12f00f864bf1c8c6827199cc86a790de05e9e9c1867f4391ec79fa",
+      "baseBlob": "9519479d3e1f848957be296647627ded8e096f6f"
+    },
+    {
+      "path": "src/BethesdaMultitool/App/Tabs/RepackerTab.xaml.cs",
+      "sha256": "f19b31af953169f823903ee731d451cadf40c1ec34c7781dba6e51f61b4418c1",
+      "baseBlob": "fb73723a39bf78b7295d8cd47139fb0dac55b978"
+    },
+    {
+      "path": "src/BethesdaMultitool/App/Tabs/DmpToEsmConverterTab.xaml.cs",
+      "sha256": "5673bcc5a24d7c3f434dee1955d74a6a93524ba308fbd2469d16af8ab41151ab",
+      "baseBlob": "572f1ee51d1bed446a314f481399cb2cfdc510ab"
+    },
+    {
+      "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+      "sha256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "baseBlob": "7b20deeeedc92be91131f3df8ec5522d5cec2c31"
+    }
+  ],
+  "build": {
+    "exitCode": 0,
+    "warnings": 798,
+    "errors": 0,
+    "elapsed": "00:07:19.75",
+    "configuration": "Release",
+    "framework": "net10.0-windows10.0.19041.0",
+    "analyzerProfile": "Development",
+    "isolated": true,
+    "scope": "affected Windows project and references",
+    "payloadPath": "src/BethesdaMultitool/bin/development/Release/net10.0-windows10.0.19041.0/win-x64/BethesdaMultitool.dll",
+    "payloadSha256": "dd356786105ef6934f1420a9a4629df7f3f8e21709a2e0afb0a60700219b2d68",
+    "payloadBytes": 32606208
+  },
+  "diagnostics": {
+    "introducedFindings": 0,
+    "unchangedSourceFindings": [
+      {
+        "path": "src/BethesdaMultitool/App/Tabs/DmpToEsmConverterTab.xaml.cs",
+        "line": 271,
+        "code": "S8949",
+        "message": "Pass the 'this._cts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.",
+        "originalLine": 222,
+        "lineUnchanged": true
+      },
+      {
+        "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+        "line": 128,
+        "code": "S8949",
+        "message": "Pass the 'this._cts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.",
+        "originalLine": 74,
+        "lineUnchanged": true
+      },
+      {
+        "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+        "line": 459,
+        "code": "S8949",
+        "message": "Pass the 'token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.",
+        "originalLine": 343,
+        "lineUnchanged": true
+      },
+      {
+        "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+        "line": 581,
+        "code": "S8949",
+        "message": "Pass the 'this._cts.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly.",
+        "originalLine": 448,
+        "lineUnchanged": true
+      }
+    ],
+    "analyzerCrashes": false,
+    "initialAttempt": "805 warnings/0 errors in 6m07s; five introduced findings repaired before this successor: two null captions, two token-order signatures and one private return type."
+  },
+  "behavior": [
+    "MainWindow supplies existing Shared workflow services and window progress registry to three retained recovery panes",
+    "Independent job display scopes span repacking, DMP conversion plus packing, and batch extraction plus comparison",
+    "Pane/job authority rejects stale queued progress; window closing rejects nonnull native writes while allowing final clear",
+    "Original picker bodies, recovery options, donor/CSV ordering, selected BSA list, algorithms, destinations and cancellation calls preserved",
+    "Expected null repacker captions clear to an empty string",
+    "Display cleanup cannot bypass original CTS/UI cleanup"
+  ],
+  "limits": [
+    "No root GUI interaction; peer acceptance and application commits pending",
+    "Display ownership does not complete admitted job shutdown/drain",
+    "DMP retains its unbounded event channel and final bounded drain",
+    "Dynamic phase strings still require complete localization",
+    "Native picker extraction awaits coordinated Shared pin adoption",
+    "Other consumers, advanced fidelity, full quality and release acceptance remain open"
+  ],
+  "complexityReview": "docs/complexity/bmt-recovery-services-20261013.json",
+  "logs": [
+    {
+      "path": "windows-driver.log.gz",
+      "originalBytes": 565,
+      "compressedBytes": 380,
+      "sha256": "684a2798f69e93a2ba9653977047c310a808652de27462f938ec78b9a0093df3"
+    },
+    {
+      "path": "windows-warnings.log.gz",
+      "originalBytes": 294877,
+      "compressedBytes": 17574,
+      "sha256": "01d5c010fd1f38cea7ce59981de780fbdcd8ef43e8b1625768b7a44f90feefa9"
+    }
+  ]
+}

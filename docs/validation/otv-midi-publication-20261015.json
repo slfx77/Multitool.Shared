@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-15",
+  "component": "Oregon Trail MIDI output uses Shared staged publication",
+  "status": "implementation and consumer integration committed; focused qualification passed; native and release acceptance open",
+  "repository": "C:\\dev\\Multitool\\OTWINRe",
+  "sourceCommit": "402a84b482bf87d55fe5f27039bbde3db3de8cdb",
+  "handoffCommit": "88f6f324953bbfdd37373598c4a56f0a5aba450f",
+  "sharedPin": "43fcf43e16a4e659da802e3398f8077d9366edec",
+  "qualifiedSource": {
+    "src/OregonTrailViewer/Core/Converters/MidiToWavConverter.cs": "2861bafda3c7263ea1c514476db7137b214fb65cc7848ab3310235c002825d1e",
+    "tests/OregonTrailViewer.Tests/Core/MidiPublicationTests.cs": "79e2bfa8ca2be7a5ef8ee18c704bee3ad331ea36b06d0ebb55920ba202f9a6c9",
+    "tests/OregonTrailViewer.Tests/Core/MidiPublicationTestRenderer.cs": "4bfce3db3e77dd6f03b3fff05fce5850a1bd24c746bdb3e83da62c7442925fb8"
+  },
+  "behavior": [
+    "Shared generated-stream staging owns temporary creation/flush/close/final cancellation/Move overwrite/cleanup; public entry points and output path spelling remain.",
+    "ReadMidi and WriteWave bodies unchanged: existing bank parsing, fixed4096-frame synthesis, RIFF limits and PCM quantization remain.",
+    "Own-token canceled-task failures preserve the synchronous OperationCanceledException contract. Marked failures keep their existing source owner.",
+    "Original unmarked producer aggregates remain ordinary item results; independent temporary cleanup failure now retains both original and cleanup instead of masking the original."
+  ],
+  "evidenceRoot": "TestOutput/otv-midi-staging-20261015",
+  "sourceManifest": {
+    "path": "consumer/consumer-source.json",
+    "sha256": "80237ba34cc62928a91df1041be84222cb8bc5639da9c61213ce072baae05702"
+  },
+  "sourceReview": {
+    "path": "draft/independent-source-review-successor.json",
+    "sha256": "885d3db097f155acf4246f00f319f6e5efa73070327960c5d2d55c5c7c2dec3f"
+  },
+  "qualification": {
+    "path": "consumer/qualification.json",
+    "sha256": "2cc0db02ff1e768a7242353d1579a253ef157b769d56ad02c5fd0f3c3926c5e5"
+  },
+  "executedQualifier": {
+    "path": "consumer/qualify.ps1",
+    "sha256": "3b6fe38cd61973bdde63711712ed9bd98df77853f67f460536adc26b033d520a"
+  },
+  "preBuildStoppedAttempt": {
+    "path": "consumer/pre-build-launch-1.json",
+    "sha256": "66c702f07ca4acd426704d843d91564e1477c0472cf3008d5639b3175833a9cf"
+  },
+  "builds": [
+    {
+      "target": "windows-app",
+      "exitCode": 0,
+      "warnings": 20,
+      "errors": 0,
+      "analyzerProfile": "Full",
+      "buildProjectReferences": false,
+      "step": {
+        "path": "consumer/windows-app-step.json",
+        "sha256": "431d3913dd9b63432acd9a5f5ba847f1be5228d941ca5bfe10711465715b1224"
+      },
+      "command": {
+        "path": "consumer/windows-app-command.json",
+        "sha256": "5fdf22c222871cd1c1e898713cee227c2681cb8be6411e38a59b382359d64f50"
+      },
+      "log": {
+        "path": "consumer/windows-app.log",
+        "sha256": "331adcbe5b4f66538e47c4f43e3331162472fce10e22236c8f051b2d6b7be6fa"
+      }
+    },
+    {
+      "target": "portable-app",
+      "exitCode": 0,
+      "warnings": 5,
+      "errors": 0,
+      "analyzerProfile": "Full",
+      "buildProjectReferences": false,
+      "step": {
+        "path": "consumer/portable-app-step.json",
+        "sha256": "88d254e060b555fd5b9d2044fd5bc02b50ae57d5b32ce4122a6d4527f3cd3cc9"
+      },
+      "command": {
+        "path": "consumer/portable-app-command.json",
+        "sha256": "18434cf52e05f7321af694ac9f52b68d939c96387abc36a75d819adf9110463c"
+      },
+      "log": {
+        "path": "consumer/portable-app.log",
+        "sha256": "0863f5830a44ebc5c80ded7a27d6cf572b2ac416ab86c2c4600485dc52d13f3e"
+      }
+    },
+    {
+      "target": "portable-tests",
+      "exitCode": 0,
+      "warnings": 6,
+      "errors": 0,
+      "analyzerProfile": "Full",
+      "buildProjectReferences": false,
+      "step": {
+        "path": "consumer/portable-tests-step.json",
+        "sha256": "3c155ac9fe13a7958755fdf28446fac7e562441a30bfac0c1fe248d7c686870d"
+      },
+      "command": {
+        "path": "consumer/portable-tests-command.json",
+        "sha256": "45d87186dd717bdab65357444a31c86d32bfd5ad1be44661d20a02ab087e017e"
+      },
+      "log": {
+        "path": "consumer/portable-tests.log",
+        "sha256": "7e9cc75d61cad3a1e76f62d3c941e2eaf7185f7e0b7938e9f5e038258119bfa7"
+      }
+    }
+  ],
+  "tests": {
+    "actual": {
+      "tests": 23,
+      "passed": 23,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792101031633,
+      "stop": 1792101033200
+    },
+    "newCases": 9,
+    "report": {
+      "path": "consumer/tests.json",
+      "sha256": "ffebfb35c1b72c40a23495721cacb05fc448e684690e58ce8ae3b66fd896e360"
+    },
+    "runnerOptions": {
+      "path": "consumer/runner-options.json",
+      "sha256": "fb0804759c6a5cd212683590e618970b797a8887bd81a5da6781c277997ee9f8"
+    },
+    "caseGroups": "4existing streaming +10existing batch-bank +9new publication;0skips on this Windows host.",
+    "coverage": [
+      "Actual public SF2 conversion/overwrite",
+      "Literal stereo PCM bytes/RIFF extent/short final block",
+      "Exact own-token render/late cancellation and old/unrelated output retention",
+      "Ordinary and original-aggregate item failures",
+      "Marked original error retains exact existing input owner",
+      "Actual Windows deletion denial retains both original and cleanup"
+    ]
+  },
+  "postBuildReview": {
+    "path": "consumer/post-build-review.json",
+    "sha256": "61014294c4b22f61d3c7945d0f926e117b33b64457c0d63eb47ccbb432390480"
+  },
+  "introducedScopedFindings": 0,
+  "diagnosticDebt": "Existing20/5/6warnings remain; this narrow graph did not rebuild or clear full dependency warnings.",
+  "payload": {
+    "sourceCommit": "402a84b482bf87d55fe5f27039bbde3db3de8cdb",
+    "sourceManifest": {
+      "path": "consumer/consumer-source.json",
+      "sha256": "80237ba34cc62928a91df1041be84222cb8bc5639da9c61213ce072baae05702"
+    },
+    "ownOutputs": {
+      "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": "d4c5d4f72002a668adbccf5e62c27ea4d86ebfdbba6601b5c81218d6061d8ac7",
+      "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": "6898cb86d47f817c385c7f8b8527406dd8e65d02bac2e30935522a238e5f7fd5",
+      "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.pdb": "4896b89d20d83eca4aec3993faf873228dbcbd34fdb1454f3bf2d6f23cfe1c95",
+      "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.pdb": "6688e606d6aec18f769491571d88d27eb579294ea6956cda71574ae8799817bd",
+      "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.dll": "d4c5d4f72002a668adbccf5e62c27ea4d86ebfdbba6601b5c81218d6061d8ac7",
+      "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.pdb": "4896b89d20d83eca4aec3993faf873228dbcbd34fdb1454f3bf2d6f23cfe1c95",
+      "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": "4a921310f28750ac3e4bb93173d4b60af7d2cc939cbebf5e2aa44284a1f2f6a0",
+      "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.pdb": "326b94d2d5d0942a78f07a41b38bcc5aba4be08da22e9093c2b6796dcb807253"
+    },
+    "dependencyProducers": [
+      {
+        "producer": "C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "252f538ee12aa8f939befcb99ae97dc986055ba278d6ac287acc526bd96dd866",
+        "matchingDeployments": [
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll"
+        ]
+      },
+      {
+        "producer": "C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.pdb",
+        "sha256": "7469f9ca9aabcb2dfc9ee09f484cf87807eda8400f638179c8a97e9cf8891bd5",
+        "matchingDeployments": [
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.pdb",
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.pdb",
+          "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.pdb"
+        ]
+      },
+      {
+        "producer": "C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "sha256": "8998867860eb86870b907ff012892d5f91cad7e9c6f3be1a391633d65bf3b5fe",
+        "matchingDeployments": [
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll"
+        ]
+      },
+      {
+        "producer": "C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.pdb",
+        "sha256": "fee0f3713b96a58d4cec27d0265e2efa364613be34ccbcae9e12aa49f6b8a27d",
+        "matchingDeployments": [
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.pdb",
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.pdb",
+          "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.pdb"
+        ]
+      },
+      {
+        "producer": "C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "sha256": "168cc834ecb950c2b14a961ad99f3bd920ba3346d30c7df3c6695456e1c052ca",
+        "matchingDeployments": [
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+          "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll"
+        ]
+      },
+      {
+        "producer": "C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.pdb",
+        "sha256": "548c79bbe91dbd7af354bc98a73ad4d4bf3874ac8947ad1c66a71232d0ea722b",
+        "matchingDeployments": [
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.pdb",
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.pdb",
+          "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.pdb"
+        ]
+      },
+      {
+        "producer": "C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+        "sha256": "c1eaed695f6a6564d438b5328843458588834bb7c20abc9a807318fc0de7a76a",
+        "matchingDeployments": [
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll"
+        ]
+      },
+      {
+        "producer": "C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.pdb",
+        "sha256": "01952582c8679591a00a73d21ba2d1214f79174409e38bec151d6a9e536fe9dc",
+        "matchingDeployments": [
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.pdb"
+        ]
+      },
+      {
+        "producer": "C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\third_party\\SharpGLTF\\bin\\Release\\net10.0\\SharpGLTF.Core.dll",
+        "sha256": "14aa793269236b04ca0e8e2fc49a1251450eb69039b935c9ac4f5ed42a8fc62c",
+        "matchingDeployments": [
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\SharpGLTF.Core.dll",
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0\\SharpGLTF.Core.dll",
+          "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\bin\\Release\\net10.0\\SharpGLTF.Core.dll"
+        ]
+      },
+      {
+        "producer": "C:\\dev\\Multitool\\OTWINRe\\shared\\Multitool.Shared\\third_party\\SharpGLTF\\bin\\Release\\net10.0\\SharpGLTF.Core.pdb",
+        "sha256": "8ff299d0ab65757b55f5041364a0831d7792f0d4f2890c85c60f0316f9b4cd55",
+        "matchingDeployments": [
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\SharpGLTF.Core.pdb",
+          "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0\\SharpGLTF.Core.pdb",
+          "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\bin\\Release\\net10.0\\SharpGLTF.Core.pdb"
+        ]
+      }
+    ],
+    "matchingDependencyDeployments": 26,
+    "portableProducerEqualsTestDeployment": true,
+    "qualificationGuardLimitation": "Executed qualifier guarded ten dependency producers per phase. Its applicability predicate expected a field absent from the final receipt, so deployment checks were skipped. This separate post-run attestation unconditionally checked every listed deployment:26of26match. Executed script/evidence preserved; no rebuild/test rerun was needed."
+  },
+  "payloadReceipt": {
+    "path": "consumer/payload-correspondence.json",
+    "sha256": "b91d3044207efeb46679d09346b9e49afa55df16b2e1caeab30073a72c851ba1"
+  },
+  "sourceCommitReceipt": {
+    "path": "consumer/source-commit.json",
+    "sha256": "d4cf5d8972b35ea39199e6774059917c86d40786ffe351030aca0da3d6d30248"
+  },
+  "handoffCommitReceipt": {
+    "path": "consumer/handoff-commit.json",
+    "sha256": "463ec9a25bc11c46f1ad50cf36bf4cf8b2685a4b6fb01318df1d4d504cc0a3fe"
+  },
+  "scopedCallableCount": 16,
+  "complexityRecord": "docs/complexity/otv-midi-publication-20261015.json",
+  "preservation": {
+    "indexSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "readmeSha256": "731ea8156cc6081cd20f7c73ad6861652b03dcb1db97ba8b67a3d913621d7fb4",
+    "locksAssetsAndLocalNotesPreserved": true,
+    "sharedPinUnchanged": true,
+    "closureDigest": "da9bb69adc89f28f679d4b5ea5e4b5e0774846c63dafa0bc12d20dc8b2266cb2",
+    "closureInputCount": 2679
+  },
+  "limits": [
+    "GUI/native playback, real-bank fidelity, platform publishes and complete application acceptance remain open.",
+    "Parsed MIDI/bank/synth allocations and writer-internal flush/disposal precedence are unchanged.",
+    "Closed-output temporary deletion debt is reported but adds no new input owner.",
+    "Premature launcher stopped before any build/test; actual qualification had no source correction/repeated build.",
+    "Owned logs below64KiB; no compression or copied payloads needed.",
+    "Executed qualifier guarded ten dependency producers per phase. Its applicability predicate expected a field absent from the final receipt, so deployment checks were skipped. This separate post-run attestation unconditionally checked every listed deployment:26of26match. Executed script/evidence preserved; no rebuild/test rerun was needed."
+  ]
+}

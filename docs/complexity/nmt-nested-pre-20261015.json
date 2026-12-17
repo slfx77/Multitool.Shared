@@ -1,0 +1,642 @@
+{
+  "schemaVersion": 1,
+  "title": "Nested PRE captured input: scoped callable complexity review",
+  "status": "Committed source-bound scoped review; focused qualification passed; native and global gates open",
+  "scope": "Changed PRE/PKR dispatch callable, full generalized CapturedArchiveFileSystem (including renamed PKR methods), and new PRE test/fixture. Existing PKR/JAR tests/helpers and original parsers/snapshots are unchanged references, not claimed newly reviewed callable coverage.",
+  "schemaBasis": [
+    "docs/complexity/nmt-table-extraction-v1.json",
+    "TestOutput/nmt-native-png-20261015/complexity-draft.json"
+  ],
+  "basis": {
+    "repository": "NeversoftMultitool",
+    "checkout": "C:\\dev\\Multitool\\NeversoftMultitool",
+    "baseCommit": "47681b23080b263794f1f366571cfd3e7106a1d5",
+    "sharedRecordedPin": "a25fe2d7b376c5acd10383848690e9cbe118a9a8",
+    "baselineManifest": "TestOutput/nmt-process-pre-20261015/baseline.json",
+    "qualification": "Source-only review. Root owns coherent builds/tests; no GUI, corpus, platform, release or repository-wide coverage claim."
+  },
+  "hashDefinition": "Physical SHA256 covers file bytes. LF source/callable hashes normalize CRLF/CR to LF and UTF8. Declaration indentation through closing brace/semicolon excludes trailing newline; declaration/body split before outer body brace/expression arrow. Nested callbacks are charged to enclosing method and included in its hash. Switch arms/expression-bodied method arrows are not anonymous callbacks. Any changed body invalidates its review.",
+  "variables": {
+    "C": "Complete nested encoded bytes.",
+    "C_inner": "Complete inner PRE bytes.",
+    "C_outer": "Complete outer compressed PRE bytes.",
+    "E": "Catalog occurrence count.",
+    "N": "Total catalog name characters.",
+    "L": "Path/extension/display-text characters.",
+    "S": "Selected stored member bytes.",
+    "D": "Selected decoded member bytes.",
+    "K": "Unchanged optional companion bytes.",
+    "F": "Distinct failure graph nodes.",
+    "G": "Failure graph edges.",
+    "Q": "Marked resource occurrences.",
+    "U": "Unique retained resource identities.",
+    "H": "Exception.Data lookup cost; expected constant, custom dictionaries external.",
+    "T_projection": "Existing marked ownership projection: expected O(F*H+G+Q) time and O(F+U) reference space.",
+    "T_dispatch": "Selected original parent/capture/catalog/decoder/lookup and retirement costs.",
+    "T_parent": "Original parent OpenRead, decode/cache/source-retention costs.",
+    "T_retirement": "Ordered retained resource cleanup/retry and arbitrary callbacks.",
+    "T_IO": "Cursor/filesystem reads, seeks, temp writes/delete and scheduler/lock waiting.",
+    "T_codec": "Existing zlib/LZSS processing and state; no novel codec implementation."
+  },
+  "assumptions": [
+    "Caller retains source/archive leases and serializes source access through synchronous capture; workers drain before retirement.",
+    "Full capture uses bounded copy memory plus O(C) disk and O(E+N) catalog/name memory. Requested ReadEntry retains eager O(S+D) arrays.",
+    "Member OpenRead fully prepares independent snapshots; external codec/cache/resource costs are not a total RAM/commit/disk quota or wall-time guarantee.",
+    "Cancellation bounds copying/final admission, not unchanged metadata parsers or arbitrary resource callbacks.",
+    "Eleven test methods expand to thirty PRE cases; source review does not establish pass results."
+  ],
+  "sources": [
+    {
+      "id": 0,
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs",
+      "sourceSHA256": "09585d1bb92ac768e60a161d661c15f7bbbc813a9d00bd4c515273a7372394a6",
+      "lfNormalizedSourceSha256": "6e9fb9f4b7d6d32748478d16de9e9575ade154863854c230026627f9068606a4",
+      "length": 12564
+    },
+    {
+      "id": 1,
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs",
+      "sourceSHA256": "9a43a1b9d0ff4a8dd2caa676d7ade5049112dd69075a4deee9acc2aac42fe2b7",
+      "lfNormalizedSourceSha256": "faed8c75744ae4b319b981a0fb986b91957339875e9a42bb43624d5b1c1c06ec",
+      "length": 15005
+    },
+    {
+      "id": 2,
+      "repository": "NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPreCapturedInputTests.cs",
+      "sourceSHA256": "9d51863d2cebac0f3872282dc585004e576266f2636e5314da687047553274ae",
+      "lfNormalizedSourceSha256": "9d51863d2cebac0f3872282dc585004e576266f2636e5314da687047553274ae",
+      "length": 19298
+    },
+    {
+      "id": 3,
+      "repository": "NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPreCapturedInputFixture.cs",
+      "sourceSHA256": "9d7a74d2d44b7e41316f44e0f0799e2189cac28d656ba27a6384f1abf701f1f1",
+      "lfNormalizedSourceSha256": "9d7a74d2d44b7e41316f44e0f0799e2189cac28d656ba27a6384f1abf701f1f1",
+      "length": 2547
+    }
+  ],
+  "callableCount": 27,
+  "productionCallableCount": 11,
+  "testAndFixtureCallableCount": 16,
+  "authoredNestedAnonymousFunctionCount": 23,
+  "testCaseCountAuthored": 30,
+  "callables": [
+    {
+      "source": 0,
+      "name": "TryOpenNested",
+      "kind": "method_declaration",
+      "line": 68,
+      "endLine": 185,
+      "lfNormalizedDeclarationSha256": "18fdb73186b2576c9d3f58ca9772b7851cdb7da65ea7461026f310d8e11bc0ed",
+      "lfNormalizedBodySha256": "d7bffda1bca7e8927f01e63b39daf6cab30b3c0abd1fabf7938fe66f41863073",
+      "lfNormalizedCallableSha256": "4b1a86b1c360f9d220ab5b0d711e2fe3567286f77c774024e0e256682329416d",
+      "time": "O(L)+T_dispatch; legacy other-format branches can copy O(C+K) bytes and build O(E+N) lazy indexes.",
+      "auxiliarySpace": "Captured PRE/PKR: O(64 KiB+E+N) plus external costs; unchanged legacy branches can retain O(C+K) arrays.",
+      "assumptionsAndExternalCosts": "Depth/extension gates unchanged. Entire callable is hashed; only PRE/PKR branches are changed. Existing deferred reload callbacks borrow parent and incur original ReadEntry costs when invoked.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 172,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        },
+        {
+          "line": 184,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 1,
+      "name": "CapturedArchiveFileSystem",
+      "kind": "constructor_declaration",
+      "line": 35,
+      "endLine": 42,
+      "lfNormalizedDeclarationSha256": "3fdcfc70f2452f5e9398c477cd13844b492ff282377eb1e8dd6e8bb584607916",
+      "lfNormalizedBodySha256": "3789435c3be2035098a59028510cd46a88dfcaab0cd65fe8337f7ceac3b6718d",
+      "lfNormalizedCallableSha256": "6fa50db62a3abbe34ff582cf381be4ba3963fca87ed0ac32dbf3b4c525216057",
+      "time": "O(L) display-path construction; O(1) field/lazy-index holder setup.",
+      "auxiliarySpace": "O(L) display text plus O(1) ownership/index holders; borrows O(E+N) catalog.",
+      "assumptionsAndExternalCosts": "Base constructor retains parent identity/catalog, without building indexes or acquiring parent resource ownership.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 1,
+      "name": "OpenNested",
+      "kind": "method_declaration",
+      "line": 55,
+      "endLine": 95,
+      "lfNormalizedDeclarationSha256": "4dfa52a87f608a98862b0062648b905548cba95fdb0989e1e98f644286098c20",
+      "lfNormalizedBodySha256": "5d1f23050345def5f59204930f5390dfa5ba7663a31fbe9f8e156be7dbc17fb5",
+      "lfNormalizedCallableSha256": "a4a3e3215f187d7215190ee28be1a86c459dfc0eb4a90adcd50a90fc139da322",
+      "time": "O(C+E+N+L)+T_parent+T_IO+T_retirement.",
+      "auxiliarySpace": "O(64 KiB+E+N) copy/catalog storage plus external parent/codec/marker costs.",
+      "assumptionsAndExternalCosts": "Temporary disk O(C). Entire original is admitted and closed before metadata/publication. Existing declared/actual int-sized limits remain. Cancellation bounds copying/final admission, not every metadata parser instruction.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 1,
+      "name": "DetectCapturedType",
+      "kind": "method_declaration",
+      "line": 102,
+      "endLine": 117,
+      "lfNormalizedDeclarationSha256": "054e2cfaf2103fc1fee1d541ab8df9e9bd11154826507911e49733111b016796",
+      "lfNormalizedBodySha256": "d81657a2752a3344a181b8507b8c63357ed2a699c8b0271b1094012ea7885155",
+      "lfNormalizedCallableSha256": "b2be45bfff7cb52ee82a0732149fc81b5fb696af01b653ac490c363c3d58d6d5",
+      "time": "O(1) extension and fixed header probe plus seek/read I/O.",
+      "auxiliarySpace": "O(1) local state; borrows complete private capture.",
+      "assumptionsAndExternalCosts": "PKR unconditional; PRX compressed-only; other PRE-family extensions retain plain fallback. Existing plain parser rejects unknown ABCD-shaped compressed versions.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 1,
+      "name": "OpenOriginal",
+      "kind": "method_declaration",
+      "line": 125,
+      "endLine": 141,
+      "lfNormalizedDeclarationSha256": "72005ea583c4f44b5fcaf90ee10e7465ec83238c270170f9dd8fe84141db5420",
+      "lfNormalizedBodySha256": "b75a90d2e80b5be5e296c30438c744d367c5d5eb8a2c4b3a5ddc194ba6d9d321",
+      "lfNormalizedCallableSha256": "ff422e2f14e1af125aa837760f2f2eea94988675e98c3a6360ffb683fb4fec01",
+      "time": "T_parent; failure-only T_projection.",
+      "auxiliarySpace": "O(1) success state; failure graph O(F+U).",
+      "assumptionsAndExternalCosts": "Exact original entry/token forwarded. No cleanup here: failed encoded/decoded parent snapshots are projected ahead of normalization.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 1,
+      "name": "TakeNestedInput",
+      "kind": "method_declaration",
+      "line": 148,
+      "endLine": 160,
+      "lfNormalizedDeclarationSha256": "b5919657c45211f1d890fa5c7ce2024f825becc1ede8c280b0ba0569e55f73ff",
+      "lfNormalizedBodySha256": "e27834074ceb5a66e4cf03f4a55e476ca32f4ece5d85f38f43885d4dfb22b7d7",
+      "lfNormalizedCallableSha256": "df5782aad0c152cec95c77044b5ed7694ffb6a6fa558425e76bc8c5434a7d6a7",
+      "time": "O(1) holder validation/construction; failure-only T_projection+T_retirement.",
+      "auxiliarySpace": "O(1) holders plus retained failure graph.",
+      "assumptionsAndExternalCosts": "New cursor either transfers, retires once, or remains marked on the original failure. No new ownership framework.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 1,
+      "name": "InitializeNestedInput",
+      "kind": "method_declaration",
+      "line": 165,
+      "endLine": 176,
+      "lfNormalizedDeclarationSha256": "93319d3ec330de24bf597e1d794368b6ba47770921fc34165ec9b673f4ce1ca9",
+      "lfNormalizedBodySha256": "a0b3e3a4ffd32834cd43caa5cf04c7d7355cd2234e235afda47397615cc361ec",
+      "lfNormalizedCallableSha256": "a39f030c07c9ee909b86fa78327d55af67c00810b430dc9abec9767dc1d8e33e",
+      "time": "O(C)+T_IO+T_retirement and optionally one scheduler hop/synchronous join.",
+      "auxiliarySpace": "O(64 KiB) copy buffer plus O(1) scheduling state and retained snapshot/owner graph.",
+      "assumptionsAndExternalCosts": "Disk O(C). Task.Run scheduling uses CancellationToken.None so existing preparation ownership is entered, while actual preparation uses original token. Resource/scheduler/lock waiting unbounded externally.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 174,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 1,
+      "name": "ReadEntry",
+      "kind": "method_declaration",
+      "line": 183,
+      "endLine": 194,
+      "lfNormalizedDeclarationSha256": "73bbb01b3f99314c2d3afc7b070537d4a37a06033daf7b3859472512a9507f33",
+      "lfNormalizedBodySha256": "003da424dced38344b3e50450bf76c079885eec760fdf86ec225e3c473989997",
+      "lfNormalizedCallableSha256": "fb6f346ee79aa0b7f10d81dd8de0ed36f404444a8ed187caf51a7c6be2af4c35",
+      "time": "O(S+D)+T_IO+T_codec+lock contention.",
+      "auxiliarySpace": "O(S+D) requested stored/decoded arrays plus codec state.",
+      "assumptionsAndExternalCosts": "Explicit requested byte-array API intentionally remains eager. Type/range/int validation precedes allocation. Private capture access serialized.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 1,
+      "name": "OpenRead",
+      "kind": "method_declaration",
+      "line": 205,
+      "endLine": 222,
+      "lfNormalizedDeclarationSha256": "7a0ec43e3cd79c1b85d71c6edabb96d27a7672f2fd764684116907917393c011",
+      "lfNormalizedBodySha256": "7f2e897f3a9c344b296b51a7f9749b901660675307494d78449844880dc7abaa",
+      "lfNormalizedCallableSha256": "10be224bfb2eac679e443ceb9148abb70061ee97df3a85f34216bf1fb3e8d50e",
+      "time": "O(S+D)+T_IO+T_codec+lock contention.",
+      "auxiliarySpace": "Fixed copy/LZSS working buffers plus external zlib, snapshot and marker state; adapter adds no member-sized staging arrays.",
+      "assumptionsAndExternalCosts": "Complete independent member capture precedes return. Disk O(S+D) worst-case across temporary encoded/decoded stages. Later reads use own tokens, survive child retirement. Parent/source lease required through admission.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 1,
+      "name": "ValidateStoredRange",
+      "kind": "method_declaration",
+      "line": 229,
+      "endLine": 245,
+      "lfNormalizedDeclarationSha256": "d98e46a8371da34cbe7559c3afcd983f97cc0ef81b745f4b31a5c85e9831490e",
+      "lfNormalizedBodySha256": "96316e8d0fe6dbbf4be245bb49eb3ad2ea3d939639d21eec5b33dbc14b975136",
+      "lfNormalizedCallableSha256": "ba2ad15a3c28c5178d0c7f596202dd60cda422ce691da86340fcc284c06b1e65",
+      "time": "O(1) success; O(L) formatted failure.",
+      "auxiliarySpace": "O(1) success; O(L) failure text.",
+      "assumptionsAndExternalCosts": "Original type-scoped stored-size interpretation, integer conversions and complete range checks; no payload scan.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 1,
+      "name": "Dispose",
+      "kind": "method_declaration",
+      "line": 249,
+      "endLine": 260,
+      "lfNormalizedDeclarationSha256": "c0632b2b846400cacac116fa379da7fb6728c5c54105e747788854ebb5a61a93",
+      "lfNormalizedBodySha256": "299aabe8b36281a31b4db653ba1aa49732e5db32b000228d90502aea44a036ad",
+      "lfNormalizedCallableSha256": "bad04eb0b9a824962ccb7267f30a653a13fdddee95273a4fe06491f0617a660f",
+      "time": "O(1)+T_retirement+lock contention.",
+      "auxiliarySpace": "O(1) local state plus existing owner graph/resources.",
+      "assumptionsAndExternalCosts": "Closes new reads first. Shared retries only unfinished stages. Caller owns source lease and worker drain. Resource-specific I/O/callbacks can block or fail.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 2,
+      "name": "OriginalOccurrenceCapturesCatalogAndMembers",
+      "kind": "method_declaration",
+      "line": 24,
+      "endLine": 68,
+      "lfNormalizedDeclarationSha256": "5b64ab010f8eb746bfdf940b16aa0f36f57fdd9a51a0bb080839acde49ff5456",
+      "lfNormalizedBodySha256": "12ab24b018ac10a9a04b9a0436f20a92b775e349a0be810efc888840ebfb6b71",
+      "lfNormalizedCallableSha256": "23f858f06862abc2b4c7b4f59c7b836eb19a79e3eb97e832769cb22850980f11",
+      "time": "O(C+E+N+sum(S+D))+T_IO.",
+      "auxiliarySpace": "O(C+sum(S+D)+E+N) fixtures/oracle/assertion arrays; private disk O(C).",
+      "assumptionsAndExternalCosts": "Four revisions, >80 KiB member, duplicates, exact parent occurrence/token, full capture/close, old metadata/byte oracle and source mutation/disposal independence.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 34,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        },
+        {
+          "line": 55,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        },
+        {
+          "line": 56,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 2,
+      "name": "ExistingAlternateExtensionsKeepTheirContentGates",
+      "kind": "method_declaration",
+      "line": 81,
+      "endLine": 96,
+      "lfNormalizedDeclarationSha256": "6903715a6fdc85a4032b442fa0a24fe4fe76f7d78a3ba3f7474d5e2e28b70d90",
+      "lfNormalizedBodySha256": "bb25e3c1e5205021b8ba91c587294c5800904e29d4957b6d4c690f75ae918357",
+      "lfNormalizedCallableSha256": "7f430690ad7e762be833a7e089d8afaed15535de8388a6ec6fe1dc06a7d22097",
+      "time": "O(C+D)+T_IO.",
+      "auxiliarySpace": "O(C+D+E+N) fixture/result/catalog memory; disk O(C).",
+      "assumptionsAndExternalCosts": "Seven fixed extension/revision cases, preserving PRD/PRF/PRG identity and valid compressed PRX.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 86,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 2,
+      "name": "RejectedInputsPreserveCompleteOriginalAdmission",
+      "kind": "method_declaration",
+      "line": 108,
+      "endLine": 122,
+      "lfNormalizedDeclarationSha256": "6140a95d1bd86d0becb1ba4491125306fcedfb8c26682167dc0471df5988980e",
+      "lfNormalizedBodySha256": "4e46fc305fde4396a12ba579d8ab51e0613e73ebe8f28f62e2bcdb5a231a556d",
+      "lfNormalizedCallableSha256": "ff76c12b907fcbf899d0fd555ec4ce616488941b97b7fcb202a8e2a013686b32",
+      "time": "O(C)+T_IO+existing parser.",
+      "auxiliarySpace": "O(C) fixture plus fixed capture/metadata state; disk O(C).",
+      "assumptionsAndExternalCosts": "Seven empty/truncated/unknown-version/non-PRE PRX rejection layouts prove full capture and original close.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 114,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 2,
+      "name": "MemberCursorsSurviveArchiveRetirement",
+      "kind": "method_declaration",
+      "line": 130,
+      "endLine": 161,
+      "lfNormalizedDeclarationSha256": "a91e1063d2f864f2bf478b4e60b0c1753550e79e28ced67e763d58817d6f1010",
+      "lfNormalizedBodySha256": "3903bd889c1ae811d9d0505cbe16c082d47e6b6d28330b0e0b71cc71abfd96a4",
+      "lfNormalizedCallableSha256": "88ae8f9f8e9564c33a1523141bbf4b71565754710b5bdc644583be366b77da23",
+      "time": "O(C+2*(S+D)+D)+T_IO+T_codec.",
+      "auxiliarySpace": "O(C+D) test arrays plus fixed decoder/copy state; disk O(C+2*(S+D)).",
+      "assumptionsAndExternalCosts": "Two raw/LZSS cases: independent positions, own read cancellation, admission-token independence and child/parent/source retirement.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 136,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        },
+        {
+          "line": 156,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 2,
+      "name": "CanceledCaptureKeepsExactTokenAndCloseRetry",
+      "kind": "method_declaration",
+      "line": 169,
+      "endLine": 203,
+      "lfNormalizedDeclarationSha256": "c8c05441f1b5c1aa8b173f884a387d385fc62d94f753e5426d473b0f70b07cd6",
+      "lfNormalizedBodySha256": "95d8d4d0e033a990cea3ca1c35c8e5e5d94b5411f0a2c586baa79d94b4caad10",
+      "lfNormalizedCallableSha256": "a4493b7da33565263ec929ad35d52e42d15c08e2711ecad7bdf148f1fff0579a",
+      "time": "O(C) fixture construction; first-fragment capture+T_projection+T_retirement.",
+      "auxiliarySpace": "O(C) fixture plus fixed capture/marker graph; partial disk at most C.",
+      "assumptionsAndExternalCosts": "Two deterministic read-callback cases retain exact cancellation token and optional original close failure, then explicitly retry same owner.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 179,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        },
+        {
+          "line": 181,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 2,
+      "name": "ReadFailureAndCloseFailureRetainOriginalIdentity",
+      "kind": "method_declaration",
+      "line": 211,
+      "endLine": 248,
+      "lfNormalizedDeclarationSha256": "15e3d8c15445134f055db88ef06036c42f776e6a4ee011e504c5a879e68714f6",
+      "lfNormalizedBodySha256": "91840199d13612df64dd6ef22c95df8873e93a8f7db42a25673023f6c543cd37",
+      "lfNormalizedCallableSha256": "b384c4f043f3cf6fea25d9aad0bdb0318a703224c8371bfdca21e92ec180decb",
+      "time": "O(C) fixture generation; fixed 4093-byte prefix+T_projection+T_retirement.",
+      "auxiliarySpace": "O(C) fixture plus fixed capture/marker graph; partial disk at most C.",
+      "assumptionsAndExternalCosts": "Two ordinary/failed-close cases distinguish normal null rejection from exact original read+close failure preservation; parent is never retired.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 222,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        },
+        {
+          "line": 227,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 2,
+      "name": "CancellationAtOriginalClosePreventsChildPublication",
+      "kind": "method_declaration",
+      "line": 252,
+      "endLine": 267,
+      "lfNormalizedDeclarationSha256": "348f8fcca7172e0c3776b2945017162fea731ba249e75554d68c3bfac2b38ce3",
+      "lfNormalizedBodySha256": "bad43fc152ab8d443ce016b8fc03d18ca2f885e9a30928d09c906df392dca61e",
+      "lfNormalizedCallableSha256": "54cd95a9aab7fd40fbc4cbd1beb218e1de249a81240734e8cb25d2f80608ae68",
+      "time": "O(C)+T_IO+T_retirement.",
+      "auxiliarySpace": "O(C) fixture plus fixed capture/marker state; disk O(C).",
+      "assumptionsAndExternalCosts": "Deterministic successful-close callback cancels at final publication gate, without timing assumptions.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 258,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        },
+        {
+          "line": 260,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 2,
+      "name": "ParentSnapshotFailureRemainsRetainable",
+      "kind": "method_declaration",
+      "line": 275,
+      "endLine": 291,
+      "lfNormalizedDeclarationSha256": "dbdf586f246942596f20e18a489f9f883d87262c8e87387aaa8d17b4b8ec90ca",
+      "lfNormalizedBodySha256": "71cf2afa51fc3dec28c15bb5488d4e165e4389344b519b0dec7923326f5e3abb",
+      "lfNormalizedCallableSha256": "7fa78f3b5d6dc19408ac7087e654e20789241a9ea01b36ab747605fba49c83c4",
+      "time": "O(1)+T_projection+T_retirement.",
+      "auxiliarySpace": "O(1) tiny fixture/failure graph.",
+      "assumptionsAndExternalCosts": "Two parent encoded/decoded snapshot markers require exact original error/resource identity and explicit retry before source loss.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 278,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        },
+        {
+          "line": 282,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        },
+        {
+          "line": 284,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 2,
+      "name": "CompressedParentKeepsNestedPlainChildIndependent",
+      "kind": "method_declaration",
+      "line": 296,
+      "endLine": 314,
+      "lfNormalizedDeclarationSha256": "e6a49bc466d698f7330b32cabeb793df6ac2dee1842ec423d2e83848f474ff48",
+      "lfNormalizedBodySha256": "6df83ff4332fed137ff2b0e6c23b1988b12532aaa60d5bc65fbe7e0d41b81310",
+      "lfNormalizedCallableSha256": "823c6a8a656c3c66c8ce0686024df8a86720b16732d8bab7d91ddba76d3c3d60",
+      "time": "O(C_outer+C_inner+D)+T_IO+T_codec.",
+      "auxiliarySpace": "O(C_outer+C_inner+D) test arrays; disk O(C_inner+D) across stages.",
+      "assumptionsAndExternalCosts": "Actual compressed PRE parent route, independent child after outer/inner array clearing and parent disposal.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 2,
+      "name": "CompletedCaptureKeepsFailedOriginalCloseUntilRetry",
+      "kind": "method_declaration",
+      "line": 319,
+      "endLine": 341,
+      "lfNormalizedDeclarationSha256": "086fc94a790d06dcdd8af9c8146053f8f91c794b37fc6301ca733e1c4814cc16",
+      "lfNormalizedBodySha256": "d7abae12889b626dd75c54c15f07e3d8e7063873aebc1c4582eb1db0814bf1fa",
+      "lfNormalizedCallableSha256": "dd6f40ee9b666203e4c4bcc833981ba851c777f3e960210bf0068fe953be05f3",
+      "time": "O(C+D)+T_IO+T_retirement.",
+      "auxiliarySpace": "O(C+D) fixture plus fixed capture/owner state; disk O(C) until retry.",
+      "assumptionsAndExternalCosts": "Full capture does not permit publication or immediate repeated original close. Explicit retry reaches same failed cursor.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 324,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        },
+        {
+          "line": 326,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 2,
+      "name": "PreCanceledAdmissionNeverOpensOriginalCursor",
+      "kind": "method_declaration",
+      "line": 345,
+      "endLine": 357,
+      "lfNormalizedDeclarationSha256": "dee7ac28c7e09c32976a50e554255bb14227c2a80c720742bc33c12ea949f9c9",
+      "lfNormalizedBodySha256": "7165ba9cdab80c6b180e03b6b862c47849fdff56432d64c5d607ea911a16455c",
+      "lfNormalizedCallableSha256": "639238aff1f38fa452fb4ba8f98e4f4261c1491f7ef4d07d8c542f2db90e0fd6",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1) descriptor/token/callback.",
+      "assumptionsAndExternalCosts": "Original token identity; zero parent opens; no capture.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 350,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        },
+        {
+          "line": 352,
+          "cost": "Included in enclosing callable/hash; captured original source/token/assertion, decoder and scheduler costs are charged here or explicitly external."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 2,
+      "name": "RejectedPackage",
+      "kind": "method_declaration",
+      "line": 362,
+      "endLine": 387,
+      "lfNormalizedDeclarationSha256": "426e33335ab786fe1f87d10644be879b8f983fbe388bb74fa2da9f9fe0d247b3",
+      "lfNormalizedBodySha256": "3ed84d2c927128414fc0bbeb58f5d8fcf8cfe2b7a97a326fd3096caab81cdc13",
+      "lfNormalizedCallableSha256": "7a60f9f46f33015c746d7b7af46082fd307af7fc884be2c343490ee3403b9c73",
+      "time": "O(C) construction/slicing; O(1) tiny ELF and header edits.",
+      "auxiliarySpace": "O(C) owned fixture arrays.",
+      "assumptionsAndExternalCosts": "Independent grammar builder, no production parser. Shortened slices allocate separate fixture bytes.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 2,
+      "name": "RetireFailureAsync",
+      "kind": "method_declaration",
+      "line": 392,
+      "endLine": 396,
+      "lfNormalizedDeclarationSha256": "60f401b29aaed02d39210ca2c23446e5b43e440ab7503d052876fb888be8f0b8",
+      "lfNormalizedBodySha256": "b4d794b4059575dce6571a4eb8fbeebb812235c834370b4012951497d041e755",
+      "lfNormalizedCallableSha256": "3289979052d44ba78fe68cd73bdb68679a3a84caf919121407cdef536d5897ac",
+      "time": "O(1) fixed marker/type assertion+T_retirement.",
+      "auxiliarySpace": "O(1) local reference plus retained graph.",
+      "assumptionsAndExternalCosts": "Fresh ValueTask awaited exactly once; actual resource cleanup/retry external.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 3,
+      "name": "Entry",
+      "kind": "method_declaration",
+      "line": 16,
+      "endLine": 17,
+      "lfNormalizedDeclarationSha256": "d67d5fb751d03488a276e5244a098ca3763dd23a0de98e75aaff051587cfb2f5",
+      "lfNormalizedBodySha256": "4c807df5572de146b31bf77928f43376b3a753e7e2ace9f4e8889476b5a40f03",
+      "lfNormalizedCallableSha256": "4e90538d3b39d75b40234ea06e59a26b286e91fdf7b03d9137a6836c9d84ac5f",
+      "time": "O(L).",
+      "auxiliarySpace": "O(L) new name+O(1) descriptor.",
+      "assumptionsAndExternalCosts": "Directory-qualified exact occurrence; no lookup by duplicate name.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 3,
+      "name": "Package",
+      "kind": "method_declaration",
+      "line": 23,
+      "endLine": 41,
+      "lfNormalizedDeclarationSha256": "c127cd7416e9fdb8796054f16dc00b8db352b55d7df2e54dd4f8700687c791f3",
+      "lfNormalizedBodySha256": "e1053c0d2e39f7c351c843c8a5740040b1b0f497bafa8dca082a80df94e090a4",
+      "lfNormalizedCallableSha256": "9638b26da82cfbd9e81066eebfafbc1c823eb718e7664fd960c4ca29c4253786",
+      "time": "O(E+N+C) plain; O(E+N+C+D) compressed literal-only fixture generation.",
+      "auxiliarySpace": "O(C+D+N) writer, encoded/output and name arrays at peak.",
+      "assumptionsAndExternalCosts": "Plain grammar independently written; compressed revisions reuse test-only builder, not a production writer.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    },
+    {
+      "source": 3,
+      "name": "Align",
+      "kind": "method_declaration",
+      "line": 45,
+      "endLine": 51,
+      "lfNormalizedDeclarationSha256": "076fd00c75483c1da1d70e47b22eb9a274b787f7652009ddb191f3799c3b187a",
+      "lfNormalizedBodySha256": "18b0c44832ccfdcafcf1220b470267dec74a57f65483dd137f2f7eea1ada9973",
+      "lfNormalizedCallableSha256": "f17ddbc854e1371acb65e8fa1ed65bd2337cfd69de0e51f4b88db924c076b8ee",
+      "time": "O(1), at most three byte writes.",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Borrowed BinaryWriter remains open; MemoryStream storage charged to Package.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "scoped-source-reviewed; reviewer execution unrun; parent qualification separate"
+    }
+  ],
+  "sourceReview": {
+    "findings": [],
+    "disposition": "No actionable introduced detector/version/PRX, full-capture/cursor, marker-retirement, size/catalog or PKR-parity defect found.",
+    "legacyPkrTestSHA256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+    "unchangedPkrTests": "git diff for three existing PKR test/fixture/stream helpers was empty during review."
+  },
+  "unmappedGaps": [
+    "Reused unchanged parser/snapshot/ownership and fixture bodies retain prior provenance; this scoped artifact does not cover every repository callable.",
+    "Parent build/analyzer/test receipts and GUI/corpus/platform/release acceptance remain separate."
+  ],
+  "provenance": {
+    "frozenDraft": {
+      "path": "TestOutput/nmt-process-pre-20261015/complexity-pre-draft.json",
+      "sha256": "4242a55f53408324815eb425829f9c5001738d11a91a142a98280cd6b9fc56d7"
+    },
+    "historicalDraftStatus": "draft/source-only; no source edits or execution by reviewer",
+    "preservation": "Every original source, callable, cost, assumption, hash, callback and limitation entry is preserved unchanged. New status/qualification/provenance fields do not retroactively alter the source-only reviewer claims."
+  },
+  "qualification": {
+    "basis": "Root verified final source commits, exact pin, frozen inputs, terminal builds/tests and deployed assembly correspondence.",
+    "nmtAffectedCohort": {
+      "passed": 143,
+      "failed": 0,
+      "receipt": "../validation/nmt-probe-pre-adoption-20261015.json"
+    },
+    "sharedAffectedCohort": {
+      "passed": 33,
+      "failed": 0,
+      "receipt": "../validation/shared-owned-process-capture-20261015.json"
+    },
+    "consumerCommit": "c3d2fe9591b347d0e75af4b24f9cff2aa9b32853",
+    "finalConsumerPin": "e525b355b2671b92986e5509534fdc9013ed5ab8",
+    "finalOutputReferences": "../validation/nmt-probe-pre-adoption-20261015.json",
+    "limitations": [
+      "Scoped hashes and focused results do not establish repository-wide review, native GUI, clean recursive/platform or release readiness. Historical review contexts retain their original base/pin observations."
+    ],
+    "consumerHandoffCommit": "9a2cf9ef699ac9a7cc40ad479833e515b697c93c"
+  },
+  "sourceBoundReview": {
+    "boundBy": "Exact physical file and LF-normalized declaration/body/callable hashes retained from frozen review.",
+    "coverage": "Only listed PRE/PKR dispatch/generalized backend and PRE test/fixture callables; not repository-wide coverage.",
+    "changePolicy": "A changed callable body invalidates its review; shifted lines require hash-verified remapping.",
+    "finalReferencesStatus": "Pending root-supplied committed consumer/pin/output/receipt references."
+  }
+}

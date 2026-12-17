@@ -3,13 +3,8 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <Import Project="build/Multitool.Dependencies.props" />
+  <Import Project="build/Multitool.Analyzers.Versions.props" />
   <ItemGroup>
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
-    <PackageVersion Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.4654" />
-    <PackageVersion Include="xunit.v3" Version="3.2.2" />
-    <PackageVersion Include="Vortice.Direct3D12" Version="3.8.2" />
-    <PackageVersion Include="Vortice.D3DCompiler" Version="3.8.3" />
-    <PackageVersion Include="Vortice.DXGI" Version="3.8.3" />
-    <PackageVersion Include="Vortice.WinUI" Version="3.8.3" />
   </ItemGroup>
 </Project>

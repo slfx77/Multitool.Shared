@@ -6,6 +6,16 @@ The [direct pose evaluator](scene-pose.md) consumes the same owned document with
 
 ## Preserved data
 
+`SceneMaterial.EmissiveStrength` is a finite nonnegative scalar, defaulting to one,
+applied after the bounded linear `EmissiveFactor` and decoded emissive texture.
+Zero and HDR values are retained without folding them into RGB or clamping them.
+GLB import/export uses
+[`KHR_materials_emissive_strength`](https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_emissive_strength);
+default-one output omits the extension. Unlit materials cannot carry the extension.
+Additive interchange and native-presentation copies preserve the scalar. Native
+material admission rejects nondefault strengths until renderer support and parity
+are implemented; a portable material contract does not imply rendering support.
+
 Scenes, nodes, meshes, images, samplers, materials, and animation targets use explicit indices. Names are labels and may repeat. The builder retains child-before-parent node order, hierarchy, local matrices, shared mesh instances, coincident vertices, exact triangle indices, and original encoded PNG bytes. Separate image and sampler identities allow one image to be sampled differently by two materials. Colors explicitly select normalized byte, normalized unsigned short, or floating-point components. Scoped JSON metadata is copied independently of the source.
 
 Morph tracks identify an exact node and carry complete key-major weight vectors, including more than eight targets. Each mesh instance can have its own times. Linear, previous-key step, and cubic spline interpolation are explicit. Cubic keys retain incoming derivative, value, and outgoing derivative in that order. Constructors own their input buffers; exporters cannot mutate parser arrays. The builder does not infer frame rates or join animation by mesh names.
@@ -16,7 +26,7 @@ Validation rejects cycles (including unreachable components), multiple parents, 
 
 The scene-fidelity increment adds contracts and encoding paths; it has no application adapter or renderer adoption yet. `SceneSkin` owns an ordered palette of exact node indices, parallel authored inverse-bind matrices, an optional skeleton root, and scoped metadata. `SceneNode.SkinIndex` binds each mesh instance to its own palette. `SceneSkinInfluences` owns complete vertex-major joint indices and weights with an explicit stride. Validation checks palette identity, common ancestry, scene membership, every primitive's influence domain, and nonnegative per-vertex weights summing to one within 0.0001. It does not prune or normalize source values. The writer emits successive `JOINTS_n`/`WEIGHTS_n` VEC4 sets and pads only absent trailing slots with zero weight; joint-palette indices above 65,535 are explicitly unsupported by this glTF encoding.
 
-`SceneTrs` retains authored translation, unit quaternion, and scale, including zero and negative scale. Its row-vector composition is scale times rotation times translation. `SceneTransformTrack` targets one exact node/component; standard transform channels require an explicitly authored `LocalTrs` base, so a matrix-only node is never implicitly decomposed. Translation, rotation, scale, and morph channels retain complete linear, step, or cubic keys. Rotation derivative vectors are preserved without normalization; a runtime must normalize the quaternion produced by cubic evaluation. An optional authored clip duration is retained separately as standard animation extras `multitoolDurationSeconds`, rather than changing key times.
+`SceneTrs` retains authored translation, unit quaternion, and scale, including zero and negative scale. Its row-vector composition is scale times rotation times translation. `SceneTransformTrack` targets one exact node/component; standard transform channels require an explicitly authored `LocalTrs` base or linear-slot components (`LocalLinearTrs`) whose slot is the stored matrix, so a matrix-only node is never implicitly decomposed. `SceneLinearTrs` keeps a source's stored translation, 3x3 rotation slot and scale exactly as stored, for any finite slot, including a non-orthonormal, reflected, sheared or singular one; the node's `LocalTransform` composes them element by element, so its rest is the stored matrix bit for bit. Channels replace components the way Gamebryo's transform controller writes them: a driven quaternion or Euler rotation replaces the whole slot, so that clip composes `SceneTrs(translation, rotation, scale)`; a driven translation or scale replaces only its own component; and every undriven component keeps its stored value, so a translation-only or scale-only clip keeps the stored slot, non-orthonormal included. Translation, rotation, scale, and morph channels retain complete linear, step, or cubic keys. Rotation derivative vectors are preserved without normalization; a runtime must normalize the quaternion produced by cubic evaluation. An optional authored clip duration is retained separately as standard animation extras `multitoolDurationSeconds`, rather than changing key times.
 
 `SceneMatrixTrack` owns one finite affine local matrix per strictly increasing source time. Shear and singular scale remain representable. `SceneMatrixCurve` implements four explicit policies: preceding-key hold; the first key strictly after the sample time; component-wise linear interpolation clamped at both ends; and linear interpolation with only the final pair extrapolated beyond the last key. Repeated native knots require an explicit adapter policy before construction; this increment does not silently deduplicate them. A clip cannot simultaneously drive full matrix and TRS components on the same node.
 
@@ -35,9 +45,15 @@ For a matrix-only static node, the writer tests the pinned `MatrixCheck.LocalTra
 | `multitoolNodeMatrices` | `{ "version": 1, "nodes": [{ "node": 7, "matrix": [16 authored components] }] }`. `node` is the exact logical node index. The standard node carries no replacement transform; the matrix is its preserved local rest transform. |
 | `multitoolMatrixAnimations` | `{ "version": 1, "clips": [{ "clip": 2, "name": "label", "duration": 5, "animation": 1, "tracks": [{ "node": 7, "input": 4, "output": 5, "interpolation": "STEP_NEXT" }] }] }`. `clip` is the exact source clip index. Optional `animation` identifies the standard animation containing that clip's portable channels; a matrix-only clip omits it and creates no invalid empty standard animation. Optional clip `extras` retains source metadata. |
 
-Each matrix-animation `input` references a FLOAT SCALAR accessor containing source seconds; `output` references a FLOAT MAT4 accessor with one complete local matrix per key. Components are written in `Matrix4x4` field order, M11 through M44, matching glTF's column-major representation of the equivalent column-vector transform. Binary values use little-endian single precision. Interpolation identifiers are exactly `STEP_PREVIOUS`, `STEP_NEXT`, `LINEAR_CLAMPED`, and `LINEAR_EXTRAPOLATED_END`; duration is authored when supplied, otherwise the latest time across all channels in that clip. Reserved-key collisions fail rather than overwrite source metadata.
+Each matrix-animation `input` references a FLOAT SCALAR accessor containing source seconds; `output` references a FLOAT MAT4 accessor with one complete local matrix per key. Components are written in `Matrix4x4` field order, M11 through M44, matching glTF's column-major representation of the equivalent column-vector transform. Binary values use little-endian single precision. Interpolation identifiers are `STEP_PREVIOUS`, `STEP_NEXT`, `LINEAR_CLAMPED`, `LINEAR_EXTRAPOLATED_END`, and `GRANNY2_QUADRATIC`; clip duration is authored when supplied, otherwise the latest time across all channels in that clip. Reserved-key collisions fail rather than overwrite source metadata.
+
+`GRANNY2_QUADRATIC` additionally requires a finite nonnegative per-track `curveDuration` in seconds. Zero uses the final source knot. This source duration determines the terminal virtual knot even without control-index cycling; it is independent of the owning clip's playback duration. Knots remain finite and nondecreasing, including negative and repeated values. Controls are retained without linear resampling, and overflow fails explicitly. Other policies reject `curveDuration`, retaining their original four-field declarations. The version remains 1; readers that do not know the policy must reject it. The adapted coefficient calculation retains its [MIT notice](../src/Slfx77.Multitool.Core/Models/NOTICE.md).
 
 These are application protocols stored in `extras`, not registered glTF extensions enforced by `extensionsRequired`. A future compatible viewer must detect them, restore the exact local rest matrix before hierarchy and skin evaluation, apply the selected full-matrix curve as a local-transform replacement, and restore rest state when switching away from a clip that drives that node. It must use source clip/node indices rather than names, retain independent portable channels and authored durations, and reject unsupported protocol versions or policies. A generic viewer may ignore these extras and display an incomplete pose. No generic-viewer fidelity or completed shared playback implementation is claimed.
+
+A linear-slot node that no driven transform channel, Euler channel or transform basis targets is written as its exact `LocalTransform`, through the matrix-only path above. A glTF node that a channel targets may carry only translation, rotation and scale, never `matrix`, so `SceneGltfBuilder` refuses a linear-slot node that a driven transform channel, an Euler channel or a transform basis targets (`ModelGltfAnimationMetadata` performs the check) instead of writing its matrix beside those channels. A writer that writes such a target as translation, rotation and scale writes `SceneLinearRestFidelity.WrittenComponents`: the stored translation and scale with the slot's proper polar rotation; a reflected slot writes the proper factor of the negated slot with every scale component negated, and a singular slot a proper completion. The document itself never changes. A clip that replaces the slot is exact for the node only when the writer composes each sampled rotation with the source's own scale: the sampled scale where the clip drives scale, else the stored scale. A reflected slot's written scale is negated, so a writer that detects one (the written scale differs from `LocalLinearTrs.Scale`) keys the stored scale in each slot-replacing clip that leaves scale undriven and negates the scale it composes with the written rotation, sampled scale keys included; otherwise those poses are point-mirrored. With that, the approximation is confined to rest, to clips that leave the node untouched and to clips that keep the slot.
+
+`SceneLinearRestFidelity` measures that approximation, and `CreateRows` gives every such writer the same rows; a document without targets gets none. Each target node gets a `transform/linear-rest` row bounding the direction change of any local vector or normal under the node: `transform.linear-rest-polar` is Approximated within 0.1 degrees (`MaximumAngleDegrees`) and Degraded above it, and `transform.linear-rest-unbounded` is Degraded when a zero singular value leaves no bound. One `transform/linear-rest-positions` row compares the exact and written rest positions of every scene-reachable node origin and of every vertex of a scene-reachable mesh instance, rigid or skinned, at its default morph weights: `transform.linear-rest-positions-measured` is Approximated when the largest displacement is at most 2^-11 of the rest extent (`MaximumExtentRatio`, following the skin-displacement budget's precedent), `transform.linear-rest-positions-exceeded` is Degraded above it, and `transform.linear-rest-positions-unmeasured` is Degraded, stating why, for Granny 2 frames, rigid palette bindings, non-standard world composition, absolute morph targets, an exceeded measurement bound or rest world arithmetic that is not finite. A Degraded row is written and reported; it never refuses the writer. A writer that has not adopted these rows keeps refusing an animated linear-slot node with its existing message.
 
 ## Current fidelity limits and test boundary
 
@@ -109,6 +125,84 @@ No public NuGet publication, stable release, or macOS validation has been perfor
 `reviews/neutral-scenes.json` contains 49 individually derived, source-hash-bound reviews for every authored callable in Core `Models/` and `SceneGltfBuilder`. Constructors, the explicit image-length getter, and positional records are included. The serializer-context partial class is source-generator infrastructure and has no authored method bodies. Current full shared inventory contains 373 authored callables and zero XML/partial audit findings; this ledger does not claim that all 373 are reviewed. A separate `reviews/neutral-scene-tests.json` ledger covers the 16 current authored scene-test callables. These 65 reviews cover the new scene production/tests. Separate `reviews/exporter-tests.json` and `reviews/neutral-consumer.json` cover 19 existing exporter-test callables and the two final standalone-consumer methods respectively. Both scoped DevTools checks pass against exact current source identities, including the refreshed consumer declaration hash. Application adapters remain in their separate review queue; these scoped ledgers do not claim complete repository coverage.
 
 The bounds distinguish collection enumeration, metadata/geometry sizes, hash-collision cases, retained output buffers, and imported SharpGLTF costs. Registration and accessor validation inside SharpGLTF are explicit additional costs, not assumed constant. Graph validation is iterative; image signature validation examines only eight bytes. The builder stores each mesh definition once even when several nodes instance it. This is source inspection rather than a measured performance guarantee. The exact binding receipt and successful scoped check are `TestOutput/pending-neutral/neutral-review-receipt.json` and `neutral-review-check.log`.
+
+## Model export memory gate: callable cost and lifetime review
+
+Source review, 2026-11-16, at Shared `c1853e94f7637a4bdbab8ca55ae24976875e3550`.
+This covers every authored constructor, method and accessor in the eight files
+below, including internal run state and the writer evidence carrier. It does not
+extend the historical neutral-pilot census or review readers, writers, OS observers
+or external-process watchdog implementations. All eight working files matched
+these committed bytes exactly; SHA-256 values identify Git blob contents.
+
+| File (under `src/Slfx77.Multitool.Core/`) | SHA-256 |
+|---|---|
+| `Models/Export/ModelMemoryGate.cs` | `e5c846fe48c4732182e1750c50cef42f9750c0ce3361118fe3c68e951bba0c04` |
+| `Models/Export/ModelMemoryRunState.cs` | `a666ae779cfc83930f41492743a4364937165cb2885fa4accfcb8d98e6aadfbf` |
+| `Models/Export/ModelMemoryEstimate.cs` | `1816b16c6688a9b4261499b108ece6aff75a8b65bd3c8ed12dec6119680fbc48` |
+| `Models/Export/ModelMemorySample.cs` | `1cb08e98008d1dbc4f47f9b279824b5e74f8d3291e11bbefeadf3792081a248b` |
+| `Models/Export/ModelMemoryUsage.cs` | `9812388105d36210d644a650de29ab2543d9889bc6e4981d664eccc5186167dc` |
+| `Models/Export/ModelMemoryRunResult.cs` | `0af721befae854a089b31df4981b1631185e392b43a702e9c778d64f1d94fb52` |
+| `Models/Export/ModelWriterMemoryUsage.cs` | `ab127e68eede53ef180f3c1193301502fb58c2fd210cef8763d0a9e9ec6f4c43` |
+| `Concurrency/SystemMemoryCapacity.cs` | `eb111fb9771bbdac33b8424ae30148dcba2da47d48eb3c364abf69d9b18694b0` |
+
+Let A be admission observations, M monitor observations, E supplied estimate-text
+length and B item-token cancellation registrations. Bounds below describe local
+managed work; clock/timer operations, thread-pool scheduling, allocation/GC,
+exception construction, the observer, action and cancellation callbacks add their
+own costs. No callback duration or retained result/exception graph is bounded by
+this component.
+
+| Authored callable group | Time and auxiliary/retained space |
+|---|---|
+| `ModelMemoryGate` constructor; `RunAsync` | O(1) validation/reference retention and one worker dispatch. Runs have independent state; the shared observer/clock must support concurrent callers if the caller permits concurrent runs. |
+| `RunWorkerAsync` | O(A) local admission work plus action and monitor work, observation costs and timer waits. O(1) gate state/active task and timer references, plus B runtime cancellation registrations and opaque action/result/failure state. Total task/timer allocation grows with A + M; observation history is not retained. |
+| `MonitorAsync` | O(M) local work, one serialized observer call at a time, plus one five-second delay per ordinary cycle. The immediate sample gates action entry. Cancellation stops polling and drains item callbacks; it is cooperative, not a process kill or allocation limit. |
+| `Capture`; `ModelMemoryRunState.Observe` | One external observation, then O(1) null/policy validation and extrema updates. Policy IDs have fixed length. A changed policy is rejected before replacing accepted evidence; only latest/admission tuples and independent extrema remain. |
+| `CancelItemAsync`; `RunWorkerAsync` cancellation-forwarding callback/finally | O(B) runtime registration dispatch/drain plus callback work, not O(1) elapsed time. Forwarding marks the item token immediately; its callback task and registration are joined before the item CTS is disposed. |
+| `Combine`; `IsFatal` | O(1) local selection/type checks; combining two failures retains two references without flattening their graphs. Exception allocation/stack capture remains external cost. |
+| `ModelMemoryRunState.Snapshot`/state accessors; `ModelMemoryRunResult<T>` constructor/accessors | O(1) local work and fixed-size evidence containers. Results, estimates, capacity tuples and exceptions are retained by reference, not copied or disposed. |
+| `ModelMemoryEstimate` constructor/accessors | O(E) worst-case whitespace validation, checked constant-count arithmetic, O(1) new container space. Accepted evidence is at most 4096 characters; rejected all-whitespace input can be longer because whitespace validation precedes the length check. No copy of the supplied string is made. |
+| Both `ModelMemorySample` constructors/accessors | O(1) counter validation and field access; the physical-only overload creates one capacity tuple. |
+| Both `ModelMemoryUsage` constructors and all getters/init accessor | O(1) count/duration validation and fixed-field retention; derived policy/requirement getters make constant-count capacity checks. Null remains unknown, not zero. |
+| `ModelWriterMemoryUsage` constructor, getters and both validated init accessors | O(1) checks/field retention; optional requirements must be positive and optional measurements nonnegative. Derived getters prefer the latest tuple, then admission. No writer process or memory owner is acquired. |
+| Both `SystemMemoryCapacity` constructors, getters, `MeetsRequirement`, `GetRequiredPhysicalBytes` | O(1) validation/arithmetic and fixed-size state. No OS query, memory reservation or settings mutation. Validated subtraction cannot overflow. Compiler-generated record members are outside the authored-callable scope. |
+
+Admission nominally observes initially and after twelve five-second waits. The source
+has no explicit attempt cap: actual observation count follows clock/timer scheduling
+and the remaining-subinterval delay. It tests capacity before the elapsed-time
+cutoff, so a qualifying last observation can admit even if that observation returns
+after 60 seconds. Blocking observers, timer/scheduler delays and callback drains
+are not bounded by that polling policy. Execution has no gate deadline; polling
+can miss transient peaks between samples. Multiple runs neither reserve memory
+nor serialize one another; batch serialization and stopping after pressure belong
+to callers. R concurrent runs retain O(R) gate bookkeeping plus their own work.
+
+Admission and monitor observation phases do not overlap within a run. After action
+completion, the gate stops and joins the monitor, unregisters/joins caller
+forwarding, then joins its cancellation callback task before snapshot/disposal.
+The action must honor its supplied token and retire all work before returning;
+item callbacks must not wait for the gate's returned task. Immediate caller
+cancellation or a reserve failure can prevent execution after admission, so
+`Admitted` does not mean the action ran. Returned publication survives late
+cancellation/pressure; caller cancellation, memory pressure and failures remain
+separate evidence. Ordinary matching item-token cancellation is not an action
+failure. Source/writer ownership stays with the action/caller.
+
+The estimate remains `max(4 GiB, 8 * sourceBytes + companionBytes + 2 GiB)` and the
+execution reserve 2 GiB. Current Windows pageable admission uses validated current
+commit headroom, with no separate resident-memory veto (`870e1233`); physical-only
+hosts still require the full physical threshold. This does not admit GPU, locked
+or other nonpageable allocations. The earlier
+[processing commit-memory validation](validation/processing-commit-memory-20261006.json)
+retains the six matching gate/evidence file hashes and existing threshold,
+policy-switch, observer-failure, cancellation/drain and reporting evidence; its
+historical 1 GiB Windows resident floor is not the current policy. Existing
+`ModelMemoryGateTests`, `ModelWriterMemoryUsageTests` and `SystemMemoryCapacityTests`
+provide the corresponding behavioral discriminators, including retained publication,
+callback failure/drain, immediate reserve refusal and independent runs. No tests
+were rerun for this source review. No concrete defect was found within this scope;
+this is a callable/cost/ownership review, not a new platform or workload acceptance.
 
 ## NIF adapter: contracts derived 2026-09-12
 

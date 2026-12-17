@@ -1,0 +1,103 @@
+{
+  "component": "Shared owned retained-preview admission and input status",
+  "recordedUtc": "2026-10-16T12:57:49.060561+00:00",
+  "source": "026da4fe15a17ee37266e0863e4eaa29d5c413b8",
+  "baseline": "7044dc8108b7807b2f34b263a467c5bf17721536",
+  "implementation": [
+    "Existing LatestOnlyJob shares its retained admission and retry machinery across caller-owned rejection and an explicit owning variant.",
+    "Closed owned admission retains cleanup failures, preserves original failure history and does not run preparation, acquire a slot or change current selection.",
+    "HasRetainedInputs observes queued, active, failed and retrying ownership without changing it. Argument and duplicate validation do not transfer ownership."
+  ],
+  "sourceHashes": {
+    "src/Slfx77.Multitool.Core/Concurrency/LatestOnlyJob.cs": "728ab19d027eb52c8b776f86991e29c5828d3d6e03195ac16947765b1be57dba",
+    "tests/Slfx77.Multitool.Core.Tests/LatestOnlyOwnedRetainedJobTests.cs": "101a5437cccde068c7939b943bbbc8d5e6752966257d50f8faba352791f2b71a"
+  },
+  "protectedConfigurationUnchanged": {
+    "Directory.Build.props": "28c2c5abd3bf09e421e42b3f69d5e884b9438ff9a685f9094238ddb6a75baffa",
+    "Directory.Packages.props": "27db663942fa03bf3b98d23c1785e86122d3864c80e352db7ad0456a19e6affd",
+    "global.json": "b54f95ccc7a0a2199f7f2ce71cef88c853e633b5f6d0c492095cd16bbf4d8506",
+    "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj": "ad30d6fc0e5dc9798f720ae51a8f8b82fa44b714478f2a0d4472f79a2e3d9f19",
+    "src/Slfx77.Multitool.Core/packages.lock.json": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e",
+    "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj": "b91eb4c2ce1350623380104772bc3ac23f398ae04f693055257e3fa7fbd83c21",
+    "tests/Slfx77.Multitool.Core.Tests/packages.lock.json": "eaac4c9f2c117a74baa2f5da5248035043ba61477849713cd330cc122540da58"
+  },
+  "qualification": {
+    "build": "Full/isolated normal-reference CoreTests764warnings/0errors; test-only analyzer successor331warnings/0errors. Locked restore passed; no versions/locks changed.",
+    "tests": {
+      "distinctPassed": 28,
+      "newCases": 8,
+      "finalChangedTestRepeats": 1,
+      "failed": 0,
+      "skipped": 0,
+      "originalClassUnchanged": true
+    },
+    "introducedScopedDiagnostics": 0,
+    "review": "Independent source review found no actionable defect. New test-only xUnit token warning repaired before final build.",
+    "sourceAndDeployment": {
+      "manifest": "C:/dev/Multitool/Multitool.Shared/TestOutput/shared-owned-retained-20261016/source-v2.json",
+      "sourceBindings": {
+        "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.pdb": {
+          "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/LatestOnlyOwnedRetainedJobTests.cs": {
+            "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\LatestOnlyOwnedRetainedJobTests.cs",
+            "sha256": "101a5437cccde068c7939b943bbbc8d5e6752966257d50f8faba352791f2b71a"
+          }
+        },
+        "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.pdb": {
+          "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Core/Concurrency/LatestOnlyJob.cs": {
+            "pdbDocument": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\LatestOnlyJob.cs",
+            "sha256": "728ab19d027eb52c8b776f86991e29c5828d3d6e03195ac16947765b1be57dba"
+          }
+        }
+      },
+      "deployments": [
+        {
+          "sha256": "325f5db42f2b10b1762ebc08ed79b171d3eeaae0654d462237357da5f4a67a7f",
+          "producer": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "deployed": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll"
+        },
+        {
+          "sha256": "f3f596dd6c2d93aa3e0f3515342a768008cc5d1c5a2d3a487399bce868ab507f",
+          "producer": "C:/dev/Multitool/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+          "deployed": "C:/dev/Multitool/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.pdb"
+        }
+      ],
+      "verifiedManifestFiles": {
+        "global.json": "b54f95ccc7a0a2199f7f2ce71cef88c853e633b5f6d0c492095cd16bbf4d8506",
+        "Directory.Packages.props": "27db663942fa03bf3b98d23c1785e86122d3864c80e352db7ad0456a19e6affd",
+        "tests/Slfx77.Multitool.Core.Tests/packages.lock.json": "eaac4c9f2c117a74baa2f5da5248035043ba61477849713cd330cc122540da58",
+        "src/Slfx77.Multitool.Core/packages.lock.json": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e",
+        "src/Slfx77.Multitool.Core/Concurrency/LatestOnlyJob.cs": "728ab19d027eb52c8b776f86991e29c5828d3d6e03195ac16947765b1be57dba",
+        "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj": "ad30d6fc0e5dc9798f720ae51a8f8b82fa44b714478f2a0d4472f79a2e3d9f19",
+        "Directory.Build.props": "28c2c5abd3bf09e421e42b3f69d5e884b9438ff9a685f9094238ddb6a75baffa",
+        "tests/Slfx77.Multitool.Core.Tests/LatestOnlyOwnedRetainedJobTests.cs": "101a5437cccde068c7939b943bbbc8d5e6752966257d50f8faba352791f2b71a",
+        "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj": "b91eb4c2ce1350623380104772bc3ac23f398ae04f693055257e3fa7fbd83c21"
+      }
+    }
+  },
+  "callableReview": {
+    "sourceHashes": {
+      "src/Slfx77.Multitool.Core/Concurrency/LatestOnlyJob.cs": "728ab19d027eb52c8b776f86991e29c5828d3d6e03195ac16947765b1be57dba",
+      "tests/Slfx77.Multitool.Core.Tests/LatestOnlyOwnedRetainedJobTests.cs": "101a5437cccde068c7939b943bbbc8d5e6752966257d50f8faba352791f2b71a"
+    },
+    "scopedParents": 13,
+    "callbacksReviewedWithParents": true,
+    "bounds": [
+      "Public wrappers and HasRetainedInputs getter: O(1) local time/space, excluding lock wait and external action.",
+      "Admission: expected amortized O(1)+O(C) cancellation-barrier time/space, dictionary collision/expansion worst O(N); N tracked requests/inputs/cancellations, C active cancellation tasks. Cleanup/decoder/context/lock costs remain external.",
+      "Fixed-size test fixtures and callbacks: O(1) local time/space, external scheduler/runner/async waits; deadlines30s do not bound finally drains. CaptureShutdown additionally includes existing O(P+R) bookkeeping."
+    ],
+    "completeRepositoryCoverage": false
+  },
+  "consumerIntegration": "Not yet adopted: AWE Models610e448 and Levelsaf3978f still use exact5fe04772 and outer preparation leases.",
+  "openAcceptance": [
+    "Owning API consumer integration and final-source cleanup-only retry.",
+    "Native GUI/source replacement races and platform/quality/licensing/release gates remain open."
+  ],
+  "evidenceDirectory": "TestOutput/shared-owned-retained-20261016",
+  "storage": {
+    "logs": 7,
+    "originalBytes": 674380,
+    "storedBytes": 48084,
+    "roundTripVerified": true
+  }
+}

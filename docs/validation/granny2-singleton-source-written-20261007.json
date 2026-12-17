@@ -1,0 +1,117 @@
+{
+  "scope": "Reporter node42/primitive0/vertex137 at time0: native source versus written candidate CPU evaluation.",
+  "outcome": "Observed endpoint displacement is below the unchanged limit; historical interval decline remains.",
+  "retainedDirectory": "TestOutput/near-zero-position-20261007/singleton-point-1",
+  "retainedSha256": {
+    "probe.json": "166ee75628348a92a52bcab8b5d4e6a755f59d49cf7c7ff22d529950aa26af62",
+    "run.json": "2608f2e7854b6776843d2246ba99cd205a94a1e2b217596d07d6ce0444652817",
+    "singleton-payload.json": "22df9db8edd26978eeda5d51b9ea3aeb2ac03c22afb485f5d3528fc6c0107005"
+  },
+  "originalDescent": {
+    "path": "TestOutput/near-zero-position-20261006/local-defect-descent-4cb4/probe.json",
+    "sha256": "3f6af27106b9e2f46673cd46cdfd9b8869fc310acea105f96a6b256aaeca370f"
+  },
+  "payload": {
+    "directory": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0",
+    "applicationHead": "15f5e9ccd143b524c173ea7881a5da8c13549f3f",
+    "sharedHead": "532c890caa878d57a32bcf4cd67802f45a8950bd",
+    "referenceSharedRuntime": "4cb4d234cd1293624829e1b61085a7edbdbaafb4",
+    "dllSha256": {
+      "AweMultitool.dll": "6aaf921e53f69711cc0b7780a103e12e4b958e19a26112a03c709cf0090e5d29",
+      "Slfx77.Multitool.Core.dll": "afa99fe0d2778db4a0e9c98004134650bbc04e7fcacae4707ad28e157cc349d2",
+      "Slfx77.Multitool.Media.dll": "daf0e51f8bd5b3acc8e898431c5ab4ebe8b2c8e95e8d4f4d67736abea7105304",
+      "Slfx77.Multitool.Media.Processing.dll": "50580a8b58ce75e8cd11ce958b82784f3c20f44513904f4705f0d82bd935ee20"
+    },
+    "lineage": "Fresh DLL hashes after unchanged source/artifact verification; historical receipts establish lineage only.",
+    "historicalReceiptAppliesToCurrentPayload": false
+  },
+  "keys": {
+    "count": 116,
+    "batches": [
+      64,
+      52
+    ],
+    "originalTimeBitsVerified": true,
+    "sha256": "58afdbbbc8674524af68c8380e319ce814113474e63a7b98ad41fefffbdc7982",
+    "encoding": "ASCII uppercase 8-digit Float32 hex, LF-separated without trailing LF"
+  },
+  "point": {
+    "node": 42,
+    "primitive": 0,
+    "writtenPrimitive": 0,
+    "vertex": 137,
+    "timeBits": "00000000",
+    "sourceSkin": 0,
+    "targetSkin": 0,
+    "slots": [
+      34,
+      0,
+      0,
+      0
+    ],
+    "sourceWeightBytes": [
+      255,
+      0,
+      0,
+      0
+    ],
+    "writtenWeights": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "localPoint": [
+      -80.153275,
+      -4.439473,
+      124.886665
+    ],
+    "nativeSourceBits": [
+      "C20B7D81",
+      "432063F6",
+      "C0890560"
+    ],
+    "sourceKernelMatchesPublishedPose": true,
+    "writtenPointBits": [
+      "C20B7D7E",
+      "432063F5",
+      "C0890566"
+    ],
+    "observedEuclideanDifference": 1.9286869445950207E-05,
+    "limit": 0.0005,
+    "observedWithinLimit": true,
+    "writtenMinusMappedSourceIntervalCenters": [
+      1.1444091796875E-05,
+      -1.52587890625E-05,
+      -2.86102294921875E-06
+    ]
+  },
+  "historicalWindow": {
+    "depth": 11,
+    "timeBits": [
+      "00000000",
+      "345A740F"
+    ],
+    "declinedPositionBound": 0.000576944457654254,
+    "accepted": false
+  },
+  "execution": {
+    "passed": true,
+    "buildExitCode": 0,
+    "runExitCode": 0,
+    "runtimeSeconds": 3.5878006,
+    "peakWorkingSetBytes": 87048192,
+    "recordedSourceWork": 433505,
+    "reconstructionWork": 120049,
+    "chargedSingletonWork": 11589,
+    "sourcePoseWork": 5709,
+    "writtenPoseWork": 5878,
+    "remainingSourceWork": 603482
+  },
+  "conclusion": "No intrinsic endpoint displacement beyond 0.0005 appears on this observed CPU path. This endpoint execution does not reproduce or fully explain the interval decline.",
+  "limits": [
+    "Not a universal GLB Float32/FMA/FTZ profile, interior-time, normal, whole-window or export-acceptance proof.",
+    "No runtime, tolerance, work cap or key-search changes; no whole-window or full-conversion retry.",
+    "Retained probe stores mapped intervals, 116 key bits, palettes and helper hashes; ignored helpers remain preserved."
+  ]
+}

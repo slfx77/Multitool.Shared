@@ -1,0 +1,114 @@
+{
+  "baseCommit": "1c26f06a154fe1548b3611729a70a09b6ff1c6cc",
+  "sharedPin": "d7080cceff754bc0c04a9a83447a235b52aa6022",
+  "sourceManifestSha256": "87c351157e822d0d2aa180facc21cb9b14427766e51bb813b1f44bb55d329649",
+  "phases": {
+    "portable": {
+      "startedUtc": "2026-10-14T02:17:22.9128225+00:00",
+      "name": "portable",
+      "finishedUtc": "2026-10-14T02:18:35.3347686+00:00",
+      "exitCode": 0,
+      "logSha256": "721ae2437c114ff775618c7f99f93690da61223b1e76c21aed530bd01f661c62",
+      "warningTotals": [
+        "6"
+      ],
+      "errorTotals": [
+        "0"
+      ],
+      "restoreServiceWarnings": [],
+      "introducedWarningIdentities": [],
+      "scopedWarningIdentities": []
+    },
+    "tests": {
+      "startedUtc": "2026-10-14T02:18:37.7212371+00:00",
+      "name": "tests",
+      "finishedUtc": "2026-10-14T02:18:45.6756127+00:00",
+      "exitCode": 0,
+      "logSha256": "6da0588bfcaa142aa856748eef4f1be6a095fc94588ebe17041c5fff9be103e1"
+    },
+    "windows": {
+      "exitCode": 0,
+      "name": "windows",
+      "finishedUtc": "2026-10-14T02:22:02.7881485+00:00",
+      "startedUtc": "2026-10-14T02:20:09.4512648+00:00",
+      "logSha256": "8dc9c15813e1842fc7882745ea68f00f4c57d67b677299e75ab7ac977fffa98a",
+      "warningTotals": [
+        "21"
+      ],
+      "errorTotals": [
+        "0"
+      ],
+      "restoreServiceWarnings": [],
+      "introducedWarningIdentities": [],
+      "scopedWarningIdentities": []
+    }
+  },
+  "tests": {
+    "tests": 54,
+    "passed": 54,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791944323547,
+    "stop": 1791944325381
+  },
+  "notRun": [],
+  "newCases": {
+    "total": 22,
+    "passed": 22,
+    "nonPassed": []
+  },
+  "sourceUnchanged": true,
+  "locksUnchanged": true,
+  "indexUnchanged": true,
+  "limits": [
+    "Existing checkout preserved; no clean recursive publish claim.",
+    "Builds use existing restored assets with --no-restore; no fresh locked restore claim.",
+    "No GUI interaction.",
+    "Captures input at OpenRead, not catalog scan; scan-to-open path mutation remains unresolved.",
+    "No private snapshot disposal failure injection was performed; existing ordered ownership is reused."
+  ],
+  "sourceHashes": {
+    "src/OregonTrailViewer/Core/ResourceContainer.cs": "96466bf6a5721b84e4d4d4723fe1fc657541e5d0fe24b63a33364a42eb8595d3",
+    "src/OregonTrailViewer/Core/PeResources.cs": "f9cca041d8b764f7f27169b870793244dee236dfdb866c0fef9a88b1fd3b424b",
+    "src/OregonTrailViewer/Core/NeResources.cs": "ce5d2f98fa48d1def0a589a8860524a4d1a065f8d8e6e3d3e8f1b4ed2bc18bc7",
+    "tests/OregonTrailViewer.Tests/Core/SelectedResourceCaptureTests.cs": "d1c0ee4d5a858bd65df128807fb643cb1af5d7e0e30c658de367b9a5e8ef4119",
+    "tests/OregonTrailViewer.Tests/Core/SelectedResourceCaptureFixture.cs": "8d361c3caf96d33c8e0a6cee21bc80095f8328476f47b146733b57160f9a092a"
+  },
+  "payloads": {
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": {
+      "sha256": "c3f90ddbeaa961fc4a00753f180b4e2f183b02c70d84b663732b5cf1f3fac1d2",
+      "bytes": 547840
+    },
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": {
+      "sha256": "1e8d4a8f040eb1c9d6785530be2ee39052b2a5ea960c176c40d976d1c18216b4",
+      "bytes": 295936
+    },
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": {
+      "sha256": "fe54ad2aae83a6b82cd8461d49aff618430b341fb44783738e913661b26b48bd",
+      "bytes": 665088
+    }
+  },
+  "applicationCommit": "f1c5613188434c0905bc0fff3b31506f74721b58",
+  "review": "Scoped independent ownership, resolution and malformed-boundary review found no actionable defect.",
+  "selectedReadEvidence": {
+    "PE32": {
+      "selectedPayloadBytes": 5,
+      "unrelatedPayloadBytes": 67108864,
+      "unrelatedPayloadBytesRead": 0
+    },
+    "PE64": {
+      "selectedPayloadBytes": 5,
+      "unrelatedPayloadBytes": 67108864,
+      "unrelatedPayloadBytesRead": 0
+    },
+    "NE": {
+      "selectedPayloadBytes": 256,
+      "unrelatedPayloadBytes": 8388608,
+      "unrelatedPayloadBytesRead": 0
+    },
+    "scope": "Sparse authored source fixtures; not a whole-application performance benchmark."
+  }
+}

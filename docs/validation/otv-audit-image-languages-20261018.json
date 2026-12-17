@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-18",
+  "application": "OregonTrailViewer",
+  "sourceCommit": "aade7ed014704013384a130275ae6bc1d3513771",
+  "previousSourceCommit": "c207a93e6479fee0a190038b6917784393ad629f",
+  "sharedPin": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef",
+  "status": {
+    "implementation": "committed",
+    "consumerIntegration": "Full portable/tests/Windows builds and89affected cases passed;19source/PDB/deployment bindings",
+    "nativeAcceptance": "open; no new GUI interaction required or performed for audit change",
+    "releaseReadiness": "open"
+  },
+  "changes": [
+    "Numeric audit image previews retain explicit resource-language identity through existing converter/palette preparation.",
+    "Named image pixels and palettes borrow matching language views from one captured owning module and use the shared PNG exporter.",
+    "Primary CSV columns and ordinary default image paths remain compatible; separate language sidecars include exact language_id and nondefault language_XXXX paths.",
+    "Case-only and unsafe named resource collisions receive distinct portable output filenames.",
+    "Per-image failures retain successful sibling output; palette preparation failures publish all rows before preserving the existing failure exit1."
+  ],
+  "validation": {
+    "builds": {
+      "portable-tests": {
+        "warnings": 6,
+        "errors": 0,
+        "diagnosticIds": [
+          "NU1902",
+          "NU1903",
+          "xUnit1051"
+        ],
+        "changedSourceFindings": 0,
+        "logSha256": "66e0174c46196164c3e2aa76f61ecd42c95be75bd95420adfe6b48044092700c"
+      },
+      "windows": {
+        "warnings": 21,
+        "errors": 0,
+        "diagnosticIds": [
+          "NU1902",
+          "NU1903",
+          "WIN2D0001"
+        ],
+        "changedSourceFindings": 0,
+        "logSha256": "5a9cdef6d54b07a63ee4d2839befdd494706398681a882021258b81bb71ac9ab"
+      }
+    },
+    "affectedTests": {
+      "tests": 89,
+      "passed": 89,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792344007798,
+      "stop": 1792344009971
+    },
+    "newCases": 11,
+    "sourceBindingCount": 19,
+    "testDeploymentMatched": true,
+    "all25LocksUnchanged": true,
+    "complexityScopes": 68,
+    "scope": "89case cohort overlaps the prior78; do not sum as application-wide unique coverage.",
+    "coverage": [
+      "Distinct per-language PNG top/bottom pixels, dimensions and palettes, neutral-present/absent defaults and single-language legacy output.",
+      "Case-only/unsafe named paths, output containment and independent image content.",
+      "Malformed dimensions and palette partial success, retained CSV rows and existing exit1 policy."
+    ],
+    "qualificationResultSha256": "352fcc8c381a4adca84901e379e66e3a18bc4175fdff4d02e9d5bf77ff238cc7",
+    "sourceCorrespondenceSha256": "9aa7f9e947d9250c20e80f9281d8cf64450bc725b773ded659d780a06b7d0854",
+    "closureSha256": "ff9c21140d2e9b983b1638b130746e49db66446a1d9cfda9137d750a10cf2be3",
+    "applicationCheckpointSha256": "8237b116f9e914bad96336e04e1e227ba4fcab5cf12f831a9c3e3a81d7bc2cc6",
+    "complexityReview": {
+      "path": "docs/complexity/otv-audit-image-languages-20261018.json",
+      "sha256": "c37b9485c109e6b0679099837240366041b3bf12e8805fabb0d48a90a44f5cc5",
+      "bounds": "68changed-method/local/lambda/test scopes; prior broader callable coverage remains open."
+    }
+  },
+  "sourceFiles": {
+    "tools/otassetaudit/Program.cs": "f6477e48d62707021178d5209df7a577e390096a214655c5159eb584bc96cf05",
+    "src/OregonTrailViewer/OregonTrailViewer.csproj": "30416b77a50e6b5d01711c5af1e31fc5a120aafed6d5a65bc34db2366593f842",
+    "tests/OregonTrailViewer.Tests/Core/PeFixtures.cs": "f40172d7893b04773d4b80795e24b592f36c1e979b7b74b8d0c98264f38e1e42",
+    "tests/OregonTrailViewer.Tests/Core/AssetAuditImageLanguageTests.cs": "48fd231abeacba99caba5103c3ba2b6d8e82e130abef7f91912d19422664020c"
+  },
+  "preservation": {
+    "exactSharedPinRetained": true,
+    "all25LocksUnchanged": true,
+    "indexEmptyAfterCheckpoint": true,
+    "sixInheritedStatusPathsUnchanged": true,
+    "noPublicPushOrPublication": true,
+    "noBackupClonePayloadCopyWslOrDesktop": true,
+    "originalFailure": "First portable build1 preserved: three ambiguous SearchOption test references plus CA1870. Only test namespace/cache changed; production/assertions unchanged. Corrected builds/tests passed.",
+    "originalFailedExecutionSha256": "e83284e49b1e7a94a8ba88424c75cff3da3eb64e69920db67043ab73320fe8f9"
+  },
+  "remaining": [
+    "Default-manifest classification, cross-binary basename collisions and existing sibling-palette fallback remain unchanged.",
+    "NE buffering/later audit input reopening remain.",
+    "No GUI, real-corpus, platform publication, repository-wide quality or release acceptance.",
+    "Existing NU1902/NU1903,unchanged ScanThumbnailProducerTests xUnit1051 and WIN2D0001 warnings remain. No ImageSharp dependency upgrade.",
+    "The next CLI display-localization increment is patch-only/unapplied and its21declared cases remain unexecuted."
+  ],
+  "privateEvidence": "TestOutput/otv-audit-image-languages-20261018/continuation-r2"
+}

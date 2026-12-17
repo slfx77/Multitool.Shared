@@ -1,0 +1,53 @@
+{
+  "runtime": "fe196a9b6afc10f431923081ab0ee11865ec5aa8",
+  "sharedPin": "52c3ca3765dbeb5a43dfae170124606eb5c7a185",
+  "files": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs",
+      "bytes": 21465,
+      "sha256": "4eb250aea4ca54e14112491d9dfe7edda86c957b90f8b66c70ceadb6073e6669"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrConverterStreamingTests.cs",
+      "bytes": 15714,
+      "sha256": "28755cbfdfd87779f5f262411b084755865c7a73bdec0299955b3caddf7661be"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 31883776,
+      "sha256": "08b1ab6f328fd72022d1356d2642df304fe8c251c7ae58345abe8adddffc85d0"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "bytes": 8992768,
+      "sha256": "6e44a7a9cb40651588ec88c29c87d9d6d8b9921c678fabec15b4f7505f9aa466"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33100288,
+      "sha256": "cdb303f15334df52fa4d00a093e68e5fd13cdcbdd52f679a6621b69b40b9e2ae"
+    }
+  ],
+  "checks": {
+    "windowsFull": {
+      "errors": 0,
+      "warnings": 345
+    },
+    "portableFull": {
+      "errors": 0,
+      "warnings": 932
+    },
+    "focusedTests": {
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "logs": "../../TestOutput/world-viewer-20261008",
+  "gui": "Not run for this conversion-only increment",
+  "limits": [
+    "XA sectors and decoded PCM retain whole buffers",
+    "Single-frame decode remains synchronous",
+    "Live encoder timeout and unconfirmed-exit cleanup not exercised by the focused suite"
+  ]
+}

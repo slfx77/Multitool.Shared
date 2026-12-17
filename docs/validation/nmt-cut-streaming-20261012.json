@@ -1,0 +1,227 @@
+{
+ "schemaVersion": 1,
+ "generatedUtc": "2026-10-12T22:05:57.777847+00:00",
+ "component": "NMT CUT bounded source/metadata and retained GUI/CLI adoption",
+ "applicationCommit": "2918d0c1f0302c1a8291598f9741aa8646c06586",
+ "sharedCommit": "4c75810f992457f1d9540cccafd6758e0164bd45",
+ "implementation": "committed",
+ "consumerIntegration": "committed and consumer-built",
+ "acceptance": "affected managed and CLI gates only; native/corpus/global gates open",
+ "sourceFiles": {
+  "src/NeversoftMultitool/Core/Formats/Archives/CutArchive.cs": {
+   "sha256": "0b27fd10d9a3577179ef02826e3f90743bed76e22e0248a39232d7a77a375952",
+   "gitBlob": "dcce413a8398965f5bdcc4becbb91bfdeb2ae764"
+  },
+  "src/NeversoftMultitool/Core/Formats/Archives/CutPlaintextNameScanner.cs": {
+   "sha256": "ca8dfb77dfcffac35abf1ff6259edf73ffb3b7e29f80c17e1779ba65d0ddc5d5",
+   "gitBlob": "6c283488e117618e3c839a3b413ac304ea23d9d4"
+  },
+  "src/NeversoftMultitool/Core/Formats/Archives/RetainedArchiveInput.cs": {
+   "sha256": "c22721d4848c16cd9806f5df7bced50fcf3e9de35b8b574326733eb1f7a31854",
+   "gitBlob": "c030e9b119586fe064a92b6a662a8e616a2fcbaa"
+  },
+  "src/NeversoftMultitool/Core/Formats/Qb/QbStructBuffer.cs": {
+   "sha256": "f459c02d52ad0776c1d05a1c65eb67be3bcdb62984d42d84976a5fe1fd0b8f91",
+   "gitBlob": "dfe0fb757b1e022187f7378136c1f341c5cc4b02"
+  },
+  "src/NeversoftMultitool/Core/Formats/Qb/QbStructBufferCursor.cs": {
+   "sha256": "990aa9a4eefa91817d7f2dfa9f4a59e6b392ff79029d9250255a2331559496fc",
+   "gitBlob": "6ebe493646c3f6c8b13b7480e79dcfe63a4f317e"
+  },
+  "src/NeversoftMultitool/CLI/ArchiveCommand.cs": {
+   "sha256": "5a097d113045d1fabc5c7cb6ba59ff68ed301a57996093b6653cf1bc5fbbc30d",
+   "gitBlob": "16b7fa2f170a85de53f2fb1ef981ae26a8dd72a2"
+  },
+  "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs": {
+   "sha256": "e44ad476f37843a128ba0726dac7b5510d28c2dc331e210e89903ef3bd25379e",
+   "gitBlob": "f06f944ccb5e88b299b7b6fd166e2f50692b8c22"
+  },
+  "tests/NeversoftMultitool.Tests/Core/Formats/Archives/CutStreamingInputTests.cs": {
+   "sha256": "38d4756b7e867236cdaf27a6d94e5a1f3de9047b4b02885f330ba8344b7aefd8",
+   "gitBlob": "bd23f38b18162f7283c135fe7a15137a8cf8edaf"
+  },
+  "tests/NeversoftMultitool.Tests/Core/Formats/Archives/CutStreamingTestInput.cs": {
+   "sha256": "996092a63cbafaf412defb96dae315c40e0417c53c575e5d109fa06d402b3a34",
+   "gitBlob": "79384165c1e7085b9d47fe51703e2719e0bd5a6b"
+  },
+  "tests/NeversoftMultitool.Tests/Core/Formats/Qb/QbStructBufferStreamTests.cs": {
+   "sha256": "4f92b0876777f2d3363ea9fda2da2e26261d0cda8ef9f0d6cdb46fa818aa27ec",
+   "gitBlob": "815a93ecedb5e14e1be955a7543708fb3cee0d91"
+  },
+  "src/NeversoftMultitool/Core/Formats/Audio/AudioSourceReadStream.cs": {
+   "sha256": "d25898bdc579776b5d26075d5e21225964f568d3fb1e7a9fa1c62c944b7d9b5c",
+   "gitBlob": "fdeb92245810e49bb8c90d81e2db0d541381cffa"
+  },
+  "src/NeversoftMultitool/Core/Formats/Archives/CutArchivePreparation.cs": {
+   "sha256": "9d110eb984ccb8cb0fa4eb2d2600ffba082da563bf3931f12dc7be1450b093c8",
+   "gitBlob": "84c49b884aba9b74533ee3779e3b4a55a803e67e"
+  }
+ },
+ "sharedSourceFiles": {
+  "src/Slfx77.Multitool.Core/IO/SourceReadObservationStream.cs": {
+   "sha256": "0e0de51bfc7e4696aafd816a9f0f9f7a50dbd2ee633045224c12d1012c792678",
+   "gitBlob": "a2f561250500496723fcc1f78abccebb8594f6a2"
+  },
+  "tests/Slfx77.Multitool.Core.Tests/IO/SourceReadObservationStreamTests.cs": {
+   "sha256": "d08c63cf697ddd725518508c4cfed8b4faa4780f079296c7721a7712b2727bf0",
+   "gitBlob": "2f5e57bbbbb85a1704a02e57e29d7408c17ab645"
+  }
+ },
+ "scope": [
+  "Shared borrowed SourceReadObservationStream; thin NMT Audio facade preserves diagnostic keys/messages",
+  "CUT source/metadata reads are bounded; CIFstruct uses one span/stream grammar and embedded QB reuses its stream reader",
+  "One owning CUT snapshot protects physical alias publication; retained source/worker/jobs retire in order",
+  "Existing Archive Extractor and CLI use the retained CUT adapter and shared publication helpers"
+ ],
+ "preservedBehavior": [
+  "Source-size envelope; complete-read/parser-versus-cancellation precedence; original CLI contracts",
+  "Name/hash/platform/duplicate resolution; exact manifest fields and order; path preflight and callbacks",
+  "Earlier successful outputs; overwrite/alias behavior; member-write and final-callback cancellation rules",
+  "Span zero-copy, Latin1 decoding, symbol/nesting/name-compression/exact-EOF errors and source I/O identity"
+ ],
+ "gates": {
+  "runtime.json": {
+   "artifact": "runtime.json",
+   "sha256": "d4fa863a26be281c3b986ea9371b7463c4a98abc2ad1e26c1afc3bb6c54c3ba5",
+   "exitCode": 0,
+   "seconds": 53.872437699996226,
+   "preservationPassed": true,
+   "warnings": 188,
+   "errors": 0
+  },
+  "tests-build.json": {
+   "artifact": "tests-build.json",
+   "sha256": "ccde51d1f7a796963f82319e5f95972580ad6ac4952495b4398df399868540c6",
+   "exitCode": 0,
+   "seconds": 66.10505679999915,
+   "preservationPassed": true,
+   "warnings": 326,
+   "errors": 0
+  },
+  "tests.json": {
+   "artifact": "tests.json",
+   "sha256": "69be36ade04fae2cc6ff413241a1000df6c19419ac36cdf8e40d6edda552eaa8",
+   "exitCode": 0,
+   "seconds": 7.8183461999942665,
+   "preservationPassed": true,
+   "warnings": null,
+   "errors": null
+  },
+  "portable-app-qualified.json": {
+   "artifact": "portable-app-qualified.json",
+   "sha256": "37792fd53917a4bd1b038d28badfd159c14f1eb46941244982858a46dccaede2",
+   "exitCode": 0,
+   "seconds": 257.7162690000041,
+   "preservationPassed": true,
+   "warnings": 311,
+   "errors": 0,
+   "inputsUnchanged": true
+  },
+  "portable-tests-final.json": {
+   "artifact": "portable-tests-final.json",
+   "sha256": "b82036308b2300ddb3ac78e02cd9c5ac69eefeee336c89498f77dfd0b601139f",
+   "exitCode": 0,
+   "seconds": 172.72300689999975,
+   "preservationPassed": true,
+   "warnings": 613,
+   "errors": 0,
+   "inputsUnchanged": true
+  },
+  "tests-final.json": {
+   "artifact": "tests-final.json",
+   "sha256": "f3b9d21023db51111ccf9eb2fd5c29ea50b3d6393bbc400bc30fbde1df36a93d",
+   "exitCode": 0,
+   "seconds": 26.87988100000075,
+   "preservationPassed": true,
+   "warnings": null,
+   "errors": null,
+   "inputsUnchanged": true
+  },
+  "windows-final.json": {
+   "artifact": "windows-final.json",
+   "sha256": "e98ef2545ee2a16f6f29d12154be1103b3d8188e548bd5c3d2b8ac21066df154",
+   "exitCode": 0,
+   "seconds": 319.5858506000004,
+   "preservationPassed": true,
+   "warnings": 308,
+   "errors": 0,
+   "inputsUnchanged": true
+  }
+ },
+ "affectedTests": {
+  "artifact": "tests-final.ctrf.json",
+  "sha256": "51926a5f4a42d8b1452701145efcfb5c81043644fb50853ef28f105378dd0aa6",
+  "total": 97,
+  "passed": 94,
+  "failed": 0,
+  "explicitCorpusUnrun": 3,
+  "new": 35,
+  "newByClass": {
+   "cut": 20,
+   "qb": 15
+  }
+ },
+ "sharedApiTests": {
+  "artifact": "tests.ctrf.json",
+  "sha256": "9e29688d6d346b04db5fe52511c53f6941bf97b46136c62a2047096079d9d89e",
+  "passed": 6,
+  "failed": 0
+ },
+ "cli": {
+  "artifact": "cli-final.json",
+  "sha256": "e3caa03c3e73e8dc961cda233d78e4f556edb35c4f355f3559f14d40f852804f",
+  "exitCode": 0,
+  "malformedExitCode": 1,
+  "binarySha256": "869195a332cac59d784adc8e283c008e44322fd978a23b04bc0b43480898ecb8",
+  "outputs": {
+   "camera.cam": {
+    "length": 4,
+    "sha256": "6ff2c765a84cd1cb50960c12d9c436bac1260375f05fa967e2903197f66c4220"
+   },
+   "object.oba": {
+    "length": 3,
+    "sha256": "95cee872c44c906ec46f0fad618cd7c8c601651be78e6f9d7d2ffe745e910ef9"
+   }
+  },
+  "manifestFieldsPreserved": true,
+  "sourcePreserved": true
+ },
+ "diagnostics": {
+  "newScopedFindingsRepaired": true,
+  "retained": "Two unchanged CUT JSON IL2026 trimming findings; inherited repository debt remains",
+  "finalScopedCodes": {
+   "portable-app-qualified.json": [
+    "IL2026"
+   ],
+   "windows-final.json": []
+  }
+ },
+ "history": {
+  "initialCohortArtifact": "tests-initial.ctrf.json",
+  "initialTotal": 95,
+  "initialFailed": 3,
+  "initialAliasFailures": [
+   "NeversoftMultitool.Tests.Core.Formats.Archives.CutStreamingInputTests.RetainedPhysicalAliasReplacementKeepsLaterMembersAndManifest",
+   "NeversoftMultitool.Tests.Core.Formats.Archives.CutStreamingInputTests.RetainedExecutableJobKeepsOriginalAfterPhysicalPathChanges(deletePath: False)",
+   "NeversoftMultitool.Tests.Core.Formats.Archives.CutCapturedInputTests.PhysicalCapturePreservesLegacyAliasedDestinationOverwrite"
+  ],
+  "passingSuccessor": "tests-final.ctrf.json",
+  "retainedLogs": "Earlier source/adoption/test candidates and their diagnostic repairs remain in this scratch directory"
+ },
+ "preservation": {
+  "originalIndexes": true,
+  "originalReadmes": true,
+  "originalLocks": true,
+  "lockCount": 46,
+  "rawPeerSuffix": true,
+  "peerSha256": "9be82a17ad657391a1caefcdd71299a5e8749a6ee31dd137f54ef11a7705de81",
+  "exactRecordedAndCleanWorkingPin": true
+ },
+ "remaining": [
+  "Native GUI source replacement, alias/cancellation/shutdown and failure drainage",
+  "Three explicit corpus sweeps and broader fixture/fidelity coverage",
+  "Other application workflows; full M1-M6 and TB1-TB6 acceptance",
+  "Repository-wide quality/licensing; final Linux/macOS/Windows publish and release readiness"
+ ],
+ "publication": "No public push, package or release; no GUI execution, WSL or routine backups/copies"
+}

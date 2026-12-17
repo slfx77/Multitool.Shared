@@ -1,0 +1,200 @@
+{
+  "schema": 2,
+  "about": "Chain rehearsal table (design: docs/chain-rehearsal.md, sections 1.4, 1.5 and 1.9). Everything that differs between the applications is here; rehearsal_chain.py composes the 58 links from it. An application with \"windows_source\": \"archive\" builds its Windows links from the committed, allowlisted archive of its HEAD and Shared S (the one its source-archive link delivers), extracted by its windows-source link outside every repository, instead of its live checkout. 'kinds' gives every link kind its gate, memory floor, time limit (wall-clock minutes), estimate ([low, high] minutes) and row 2 role; an application may override a limit or an estimate. --plan prints every composed link.",
+  "defaults": {
+    "configuration": "Release",
+    "admission_minutes": 2,
+    "gate_timeout_seconds": 30,
+    "probe_timeout_seconds": 5,
+    "wait_interval_seconds": 30,
+    "dry_run_timeout_seconds": 120,
+    "busy": "^(dotnet|testhost|MSBuild|VBCSCompiler|BethesdaMultitool.*|NeversoftMultitool.*|AweMultitool.*|OregonTrailViewer.*|BethesdaAudioTranscriber.*)$",
+    "guest_cache": "$HOME/.cache/multitool-modernization-20260909",
+    "build_module": "Multitool.Shared/tools/scripts/Multitool.Build.psm1"
+  },
+  "floors": {
+    "build": {"free_gb": 4, "commit_gb": 4},
+    "linux": {"free_gb": 12, "commit_gb": 12}
+  },
+  "kinds": {
+    "preflight":      {"gate": true,  "hold": false, "floor": "build", "limit": 15, "minutes": [2, 4], "row2": true},
+    "linux-archive":  {"gate": false, "hold": false, "floor": null,    "limit": 15, "minutes": [1, 3], "row2": true},
+    "windows-source": {"gate": true,  "hold": false, "floor": "build", "limit": 15, "minutes": [2, 5], "row2": true},
+    "restore":        {"gate": true,  "hold": false, "floor": "build", "limit": 15, "row2": true,
+                       "runner": {"action": "restore", "max_nodes": 2, "properties": ["Configuration=Release"],
+                                  "build_args": ["--locked-mode", "--configfile", "NuGet.Config"]}},
+    "build":          {"gate": true,  "hold": false, "floor": "build", "limit": 45, "row2": true,
+                       "runner": {"action": "build", "max_nodes": 2, "properties": [],
+                                  "build_args": ["--no-restore", "--no-incremental"]}},
+    "publish":        {"gate": true,  "hold": false, "floor": "build", "limit": 45, "row2": true,
+                       "runner": {"action": "publish", "max_nodes": 1, "properties": [],
+                                  "build_args": ["-r", "win-x64", "--self-contained", "--no-restore"]}},
+    "smoke-cli":      {"gate": true,  "hold": true,  "floor": "build", "limit": 15, "minutes": [1, 3], "row2": true},
+    "linux-prepare":  {"gate": true,  "hold": true,  "floor": "build", "limit": 10, "minutes": [2, 5], "row2": true},
+    "linux-phase":    {"gate": true,  "hold": false, "floor": "linux", "limit": 60, "row2": true},
+    "linux-export":   {"gate": true,  "hold": true,  "floor": "build", "limit": 10, "minutes": [1, 2], "row2": false},
+    "source-archive": {"gate": false, "hold": false, "floor": null,    "limit": 15, "minutes": [1, 2], "row2": false},
+    "relink":         {"gate": false, "hold": false, "floor": null,    "limit": 15, "minutes": [1, 2], "row2": false},
+    "assemble":       {"gate": false, "hold": false, "floor": null,    "limit": 15, "minutes": [1, 3], "row2": false},
+    "check":          {"gate": false, "hold": false, "floor": null,    "limit": 15, "minutes": [1, 3], "row2": false},
+    "delivery-check": {"gate": false, "hold": false, "floor": null,    "limit": 15, "minutes": [1, 3], "row2": false}
+  },
+  "shared": {
+    "key": "shared", "name": "Multitool.Shared", "folder": "AweMultitool/shared/Multitool.Shared", "profile": "Shared",
+    "solution": "Multitool.Shared.slnx",
+    "input_roots": ["src/", "tests/", "third_party/", "build/", "tools/Slfx77.Multitool.NativeRendering.Sample/"],
+    "limits": {},
+    "minutes": {"restore": [1, 2], "build": [10, 15]}
+  },
+  "input_files": ["LICENSE", "LICENSE.md", "THIRD_PARTY_LICENSES", "THIRD-PARTY-NOTICES.md", "DISTRIBUTION-NOTICE.md", "NuGet.Config", "global.json"],
+  "input_suffixes": [".props", ".targets", ".rsp", ".slnx", ".sln", ".json", ".config"],
+  "apps": [
+    {
+      "key": "awe", "label": "awt", "name": "AweMultitool", "folder": "AweMultitool", "profile": "Application",
+      "solution": "AweMultitool.slnx", "project": "src/AweMultitool/AweMultitool.csproj", "exe": "AweMultitool",
+      "version": "0.1.0",
+      "gui_framework": "net10.0-windows10.0.26100.0", "properties": [], "cli_properties": [], "full": false, "extra": [],
+      "phase": "awt", "corpus": true, "fixtures": [],
+      "summary": {"file": "awt-published-summary.json", "key": "BinarySha256"},
+      "smoke": [
+        {"argv": ["{exe}", "--no-gui", "--help"]},
+        {"argv": ["{exe}", "preferences", "--help"]},
+        {"argv": ["{python}", "-I", "-B", "{tools}/awt-archive-smoke.py", "{exe}", "{attempt}/archive-smoke", "--fixture-only"]}
+      ],
+      "texts": ["LICENSE", "THIRD-PARTY-NOTICES.md", "DISTRIBUTION-NOTICE.md"],
+      "notices": {
+        "basis": "from the map",
+        "every": ["LICENSE", "THIRD-PARTY-NOTICES.md", "LICENSES/granny-ro-js-MIT.txt", "LICENSES/LGPL-2.1-or-later.txt", "LICENSES/Apache-2.0.txt"],
+        "gui": ["DISTRIBUTION-NOTICE.md"]
+      },
+      "forbidden": [],
+      "relink_sources": ["src/AweMultitool/Core/Formats/Bink/", "docs/modernization.md (section \"Rebuilding binaries and the Bink decoder\")"],
+      "input_roots": ["src/", "tests/", "shared/", "LICENSES/"],
+      "limits": {},
+      "minutes": {"restore": [1, 2], "build": [9, 14], "publish-gui": [5, 10], "publish-cli": [6, 10], "linux-phase": [12, 25]}
+    },
+    {
+      "key": "otv", "label": "otv", "name": "OregonTrailViewer", "folder": "OTWINRe", "profile": "Application",
+      "solution": "OregonTrailViewer.slnx", "project": "src/OregonTrailViewer/OregonTrailViewer.csproj", "exe": "OregonTrailViewer",
+      "version": null,
+      "gui_framework": "net10.0-windows10.0.19041.0", "properties": [], "cli_properties": ["PublishSingleFile=true"], "full": false, "extra": [],
+      "phase": "otv", "corpus": true, "fixtures": ["otv-dls=C:/Windows/System32/drivers/gm.dls"],
+      "summary": {"file": "otv-published-summary.json", "key": "BinarySha256"},
+      "smoke": [
+        {"argv": ["{exe}", "help"]},
+        {"argv": ["{exe}", "capabilities", "--json"], "stdout": "{attempt}/capabilities.json"},
+        {"argv": ["{python}", "-I", "-B", "{tools}/rehearsal_chain.py", "check-json", "--path", "{attempt}/capabilities.json"]}
+      ],
+      "texts": ["LICENSE", "THIRD-PARTY-NOTICES.md", "DISTRIBUTION-NOTICE.md"],
+      "notices": {
+        "basis": "verified in the project file by the designer",
+        "every": ["LICENSE", "THIRD-PARTY-NOTICES.md", "LICENSES/nuget/meltysynth/2.4.1/LICENSE.txt"],
+        "gui": ["DISTRIBUTION-NOTICE.md"]
+      },
+      "forbidden": ["gm.dls", "*.dls", "*.sf2"],
+      "relink_sources": [],
+      "input_roots": ["src/", "tests/", "tools/otassetaudit/", "tools/otnedump/", "shared/", "LICENSES/"],
+      "source_exclude": ["src/otwin", "docs/recovery", "docs/exact-to-semantic-backlog.md", "docs/small-functions-pass.md", "tools/otmatch/functions*.csv", "tools/ghidra/otwin32/scripts/OtwinApplyInitialGraphicsNames.java", "docs/research/nt4-vc4-source-archaeology.md", "docs/research/vc4-codegen-heuristics.md"],
+      "limits": {},
+      "minutes": {"restore": [1, 1], "build": [3, 6], "publish-gui": [3, 6], "publish-cli": [2, 5], "linux-phase": [6, 12]}
+    },
+    {
+      "key": "nmt", "label": "nmt", "name": "NeversoftMultitool", "folder": "NeversoftMultitool", "profile": "Application",
+      "solution": "NeversoftMultitool.slnx", "project": "src/NeversoftMultitool/NeversoftMultitool.csproj", "exe": "NeversoftMultitool",
+      "version": "1.3.4",
+      "gui_framework": "net10.0-windows10.0.19041.0", "properties": [], "cli_properties": [], "full": false, "extra": [],
+      "windows_source": "archive",
+      "phase": "nmt", "corpus": true, "fixtures": [],
+      "summary": {"file": "nmt-published-summary.json", "key": "BinarySha256"},
+      "smoke": [
+        {"argv": ["{exe}", "--no-gui", "--help"]}
+      ],
+      "texts": ["LICENSE.md", "THIRD-PARTY-NOTICES.md", "DISTRIBUTION-NOTICE.md"],
+      "notices": {
+        "basis": "verified in the project file by the designer",
+        "every": ["LICENSE.md", "THIRD-PARTY-NOTICES.md", "LICENSES/LGPL-2.1-or-later.txt", "LICENSES/nuget/pfim/0.11.2/NOTICE.txt", "BlenderExporter/LICENSE_NOTICE.txt"],
+        "gui": ["DISTRIBUTION-NOTICE.md"]
+      },
+      "forbidden": [],
+      "relink_sources": ["src/NeversoftMultitool/Core/Formats/Video/MdecDecoder.cs", "src/NeversoftMultitool/Core/Formats/Video/MdecTables.cs"],
+      "input_roots": ["src/", "tests/NeversoftMultitool.Tests/", "shared/", "LICENSES/"],
+      "source_exclude": ["tools/safedisc", "tests/NeversoftMultitool.Tests/GoldenFiles", "tests/NeversoftMultitool.Tests/TestData",
+                         "tools/reverse-engineering/ps2/vu1_disasm.py", "tools/reverse-engineering/ps2/vu_disasm.py"],
+      "shared_include": [".editorconfig", ".gitattributes", "LICENSE", "README.md", "NuGet.Config", "global.json",
+                         "docs/image-native-relink.md", "Directory.Build.props", "Directory.Packages.props", "build",
+                         "src/Slfx77.Multitool.Core", "src/Slfx77.Multitool.Media", "src/Slfx77.Multitool.Media.Blender",
+                         "src/Slfx77.Multitool.Media.Processing", "src/Slfx77.Multitool.WinUI", "src/Slfx77.Multitool.WinUI.Direct3D12",
+                         "src/Slfx77.Multitool.WinUI.Direct3D12.Shaders", "third_party/SharpGLTF", "third_party/Win2D",
+                         "tools/validation/native_image_delivery.py", "tools/vendor/gltf-validator/gltf-validator.json",
+                         "tools/scripts/Multitool.Build.psm1", "tools/scripts/NOTICE.md"],
+      "shared_include_if_present": {"target": "build/Multitool.ShaderPack.targets",
+                        "paths": ["tools/Slfx77.Multitool.ShaderPackTool",
+                                  "tools/Slfx77.Multitool.ControlGallery/Worlds/ComponentProbeShaders.cs",
+                                  "tools/Slfx77.Multitool.NativeRendering.Sample/SampleShaders.cs"],
+                        "source_list": "SHARED_SHADER_PACK_INPUTS"},
+      "source_lists": {"file": "tools/validation/release/archive-candidate-source.py", "exclude": "APP_EXCLUSIONS",
+                       "shared_include": "SHARED_INPUTS"},
+      "limits": {},
+      "minutes": {"restore": [1, 2], "build": [8, 14], "publish-gui": [6, 11], "publish-cli": [6, 11], "linux-phase": [10, 25]}
+    },
+    {
+      "key": "bmt", "label": "bmt", "name": "BethesdaMultitool", "folder": "BethesdaMultitool", "profile": "Bethesda",
+      "solution": "BethesdaMultitool.slnx", "project": "src/BethesdaMultitool/BethesdaMultitool.csproj", "exe": "BethesdaMultitool",
+      "version": null,
+      "gui_framework": "net10.0-windows10.0.19041.0", "properties": ["Platform=x64"], "cli_properties": [], "full": true,
+      "extra": [
+        {"id": "transcriber", "name": "BethesdaAudioTranscriber", "project": "src/BethesdaAudioTranscriber/BethesdaAudioTranscriber.csproj",
+         "exe": "BethesdaAudioTranscriber", "minutes": [3, 8], "texts": ["LICENSE", "THIRD_PARTY_LICENSES"]}
+      ],
+      "legacy_submodules": [{"path": "src/DDXConv", "tag": "ddxconv"}],
+      "phase": "bmt", "corpus": false, "fixtures": [],
+      "summary": {"file": "bmt-published-summary.json", "key": "sha256"},
+      "smoke": [
+        {"argv": ["{python}", "-I", "-B", "{tools}/bmt-published-smoke.py", "{exe}", "{attempt}/bmt-smoke"]},
+        {"argv": ["{python}", "-I", "-B", "{tools}/actor-published-smoke.py", "{exe}", "{attempt}/actor-smoke"]},
+        {"argv": ["{python}", "-I", "-B", "{tools}/tri-published-smoke.py", "--binary", "{exe}", "--output", "{attempt}/tri-smoke"]}
+      ],
+      "texts": ["LICENSE", "THIRD_PARTY_LICENSES", "DISTRIBUTION-NOTICE.md"],
+      "notices": {
+        "basis": "verified in the project file by the designer, GUI part from the map",
+        "every": ["LICENSE", "THIRD_PARTY_LICENSES", "licenses/Magick.NET-Q16-AnyCPU/Notice.txt", "licenses/MeltySynth/LICENSE.txt", "GeneralUser-GS/LICENSE.txt", "GeneralUser-GS/README.md"],
+        "gui": ["DISTRIBUTION-NOTICE.md"]
+      },
+      "forbidden": [],
+      "relink_sources": [],
+      "input_roots": ["src/", "tests/BethesdaMultitool.Tests/", "tools/EsmAnalyzer/", "tools/Shared/", "shared/", "data/", "LICENSES/"],
+      "source_exclude": ["tools/NvseRuntimeBridge"],
+      "limits": {"build": 120, "publish": 60, "linux-phase": 90},
+      "minutes": {"restore": [2, 4], "build": [25, 40], "publish-gui": [10, 20], "publish-cli": [12, 20], "linux-phase": [15, 40]}
+    }
+  ],
+  "delivery": {
+    "root_entries": ["AweMultitool", "OregonTrailViewer", "NeversoftMultitool", "BethesdaMultitool", "README.md", "REHEARSAL-RESULT.md", "REHEARSAL-RESULT.json"],
+    "superseded": ".superseded",
+    "forbidden_everywhere": [".git", "Sample", "*.nupkg"],
+    "binding_sidecar": "IMAGE-NATIVE-SOURCE.md",
+    "materials_folder": "native-image-source",
+    "native": {"win-x64": "Magick.Native-Q16-x64.dll", "linux-x64": "Magick.Native-Q16-x64.dll.so"}
+  },
+  "tooling": [
+    "tools/scripts/Multitool.Build.psm1", "tools/scripts/build.ps1", "tools/scripts/application-build.ps1",
+    "tools/validation/prepare-linux-acceptance.py", "tools/validation/run-linux-acceptance.ps1", "tools/validation/linux-acceptance.sh",
+    "tools/validation/verify-source-snapshot.py", "tools/validation/check-shared-consumer.py", "tools/validation/verify-build-pdb.ps1",
+    "tools/validation/dependency-license-inventory.py", "tools/validation/native_image_delivery.py",
+    "tools/validation/awt-archive-smoke.py", "tools/validation/bmt-published-smoke.py", "tools/validation/actor-published-smoke.py",
+    "tools/validation/tri-published-smoke.py",
+    "tools/validation/Invoke-RehearsalLink.ps1", "tools/validation/rehearsal_chain.py", "tools/validation/build_log_warnings.py",
+    "tools/validation/rehearsal_delivery.py", "tools/validation/export-linux-publish.sh", "tools/validation/rehearsal-links.json"
+  ],
+  "tooling_compare": ["tools/validation", "tools/scripts", "build", "third_party/Win2D/packages"],
+  "tooling_ignore": ["tools/scripts/inter-session*", "tools/scripts/test_inter_session.py"],
+  "tooling_own": [
+    "tools/validation/Invoke-RehearsalLink.ps1", "tools/validation/rehearsal_chain.py", "tools/validation/build_log_warnings.py",
+    "tools/validation/rehearsal_delivery.py", "tools/validation/export-linux-publish.sh", "tools/validation/rehearsal-links.json",
+    "tools/validation/test_rehearsal_chain.py", "tools/validation/test_build_log_warnings.py", "tools/validation/test_rehearsal_delivery.py",
+    "tools/validation/prepare-linux-acceptance.py", "tools/validation/test_prepare_linux_acceptance.py"
+  ],
+  "toolchain": {
+    "basis": "WORKING-STATE, November 24, 01:12: every session builds with the EXACT SDK 10.0.401 of C:/dev/tools/dotnet10.0.401 (DOTNET_ROOT, DOTNET_MULTILEVEL_LOOKUP=0, that folder first on PATH); the machine's own SDK moved to 10.0.404 and wrote implicit packages at 10.0.15 into lock files, which breaks locked restores; no lock file is committed with those versions."
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "date": "2026-10-11",
+  "scope": "Shared retained progress localization plus thirteen NMT workflow adapters and animation terminal results",
+  "sharedRuntimeCommit": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+  "nmtCommit": "2224af5985b9e65ea21c9ea4abf860495dea25a6",
+  "recordedEqualsWorkingPin": true,
+  "sourceMatchesCommittedBuild": true,
+  "sharedSourceAndTests": [
+    "Multitool.Shared\\src\\Slfx77.Multitool.Core\\Workflows\\WindowProgressController.cs",
+    "Multitool.Shared\\src\\Slfx77.Multitool.Core\\Workflows\\WindowProgressScope.cs",
+    "Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Workflows\\IWindowWorkflowServices.cs",
+    "Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Workflows\\WindowWorkflowServices.cs",
+    "Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\Workflows\\ScopedWindowWorkflowServices.cs",
+    "Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Workflows\\WindowProgressLocalizationTests.cs"
+  ],
+  "consumerSource": [
+    "NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\MeshConverterTabOperationCoordinator.cs",
+    "NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\MeshConverterTabBatchRunner.cs",
+    "NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\MeshConverterTabAnimationExporter.cs",
+    "NeversoftMultitool\\src\\NeversoftMultitool\\Resources\\Explore.en-US.json",
+    "NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\AudioConverterTabConversionController.cs",
+    "NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\VideoConverterTabConversionController.cs",
+    "NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\TextureTab.xaml.cs",
+    "NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\BitmapConverterTab.xaml.cs",
+    "NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\ScriptDecompilerTab.xaml.cs",
+    "NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\ScriptDecompilerTabExporter.cs",
+    "NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\ArchiveExtractorTab.xaml.cs",
+    "NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\UnpackTab.xaml.cs",
+    "NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\LevelsTab.xaml.cs"
+  ],
+  "behavior": [
+    "Existing progress controller retains immutable raw/resource DocumentText labels; formats outside its state lock; revisions fence stale reentrant writes",
+    "One borrowed DisplayLanguage listener per controller; retirement detaches before native clear including failed clear",
+    "Same fractions, determinate/indeterminate state, hidden scope restoration, dispatcher coalescing and independent job/source/cancellation owners",
+    "All actual NMT workflow progress labels now use shared retained resource admission; archive/unpack manual progress relabeling and associated fields removed",
+    "Animation GLB/Blender terminal results use existing resource status and uncanceled/latest lease guard; original clips, filenames, converter/writers, source/rig leases and successful outputs remain"
+  ],
+  "tests": {
+    "tests": 21,
+    "failed": 0,
+    "skipped": 0,
+    "newLocalizationCases": 11,
+    "originalControllerCases": 10,
+    "xmlSha256": "1e1527dbf4e6b762f2826119bbe6f76d81dfb85e3c6ea59211772503ef9d7d29",
+    "sourceMatchesCommittedShared": true,
+    "initialRunnerRejections": [
+      "report option names",
+      "interior filter wildcard"
+    ],
+    "nativeInteraction": "not performed"
+  },
+  "builds": {
+    "core-tests": {
+      "exitCode": 0,
+      "seconds": 98.61431510001421,
+      "warnings": 759,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "preserved": true
+    },
+    "shared-winui": {
+      "exitCode": 0,
+      "seconds": 89.42865170002915,
+      "warnings": 537,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "preserved": true
+    },
+    "nmt-windows": {
+      "exitCode": 0,
+      "seconds": 295.29423170001246,
+      "warnings": 978,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "preserved": true
+    }
+  },
+  "diagnostics": {
+    "introducedChangedLineFindings": 0,
+    "sharedInheritedOccurrences": [
+      {
+        "currentLine": 151,
+        "baselineLine": 125,
+        "path": "src/Slfx77.Multitool.WinUI/Workflows/WindowWorkflowServices.cs",
+        "rule": "S3236",
+        "message": "Remove this argument from the method call; it hides the caller information.",
+        "onUnchangedSource": true
+      },
+      {
+        "currentLine": 183,
+        "baselineLine": 157,
+        "path": "src/Slfx77.Multitool.WinUI/Workflows/WindowWorkflowServices.cs",
+        "rule": "S3236",
+        "message": "Remove this argument from the method call; it hides the caller information.",
+        "onUnchangedSource": true
+      }
+    ],
+    "consumerChangedFileFindings": 0,
+    "globalDebtCleared": false,
+    "imageSharp": "3.1.12 retained; five advisory findings and legitimate update key prerequisite remain open"
+  },
+  "catalog": {
+    "addedKeys": [
+      "Progress.AudioConverting",
+      "Progress.LevelExportingPng",
+      "Progress.MeshAnimationBlend",
+      "Progress.MeshAnimationGlb",
+      "Progress.MeshConverting",
+      "Progress.MeshRenderingGif",
+      "Progress.MeshRenderingGifs",
+      "Progress.MeshRenderingPng",
+      "Progress.MeshRenderingPngs",
+      "Progress.TextureExtracting",
+      "Progress.VideoConverting",
+      "Status.MeshAnimationBlendFailed",
+      "Status.MeshAnimationBlendNoOutput",
+      "Status.MeshAnimationConversionFailed",
+      "Status.MeshAnimationDiagnostic",
+      "Status.MeshAnimationExportCanceled",
+      "Status.MeshAnimationExportFailed",
+      "Status.MeshAnimationExported",
+      "Status.MeshAnimationGbaClipsExported",
+      "Status.MeshAnimationGbaNoClips",
+      "Status.MeshAnimationNoChecked"
+    ],
+    "existingValuesUnchanged": true,
+    "allReferenced": true,
+    "kind": "static catalog validation, not GUI behavior"
+  },
+  "independentReview": "Shared five production paths and all thirteen NMT paths reviewed under winui-code-review; frozen source hashes matched successful builds; no introduced blocker",
+  "preservation": {
+    "nmtInheritedStagingAndReadme": true,
+    "sharedInheritedSourceStagingAndReadme": true,
+    "otherConsumerPins": "not changed",
+    "peerMailbox": "raw suffix preserved"
+  },
+  "acceptanceOpen": [
+    "Actual native language/pseudo updates during running jobs, multiple scopes/windows, source replacement and shutdown",
+    "GBA per-clip invalid/failed/canceled partial output reporting retains existing limitation; not solved by this presentation change",
+    "Custom codec/native media/rendering/export/dialogue fidelity and queued GUI checks",
+    "Clean recursive publish, Linux/macOS tests and published binaries, architecture/complexity/analyzers/duplication/licensing/release",
+    "All six milestones and TB1-TB6 remain incomplete"
+  ],
+  "nonActions": [
+    "No GUI/GPU interaction, WSL, external publication, routine backup/clone/worktree/payload copy",
+    "No decoder/writer, CLI contract, game renderer or peer R6 change"
+  ],
+  "evidenceDirectory": "TestOutput/nmt-live-progress-20261011",
+  "logCompression": {
+    "originalBytes": 1477252,
+    "compressedBytes": 87675,
+    "lossless": true
+  }
+}

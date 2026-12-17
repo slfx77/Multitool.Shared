@@ -10,5 +10,10 @@ namespace Slfx77.Multitool.DevTools;
 /// <param name="Trees">Authored trees included in method coverage; generated support trees remain compilation-only.</param>
 /// <param name="FileHashes">Raw-byte hashes captured from the same reads that produced the authored trees.</param>
 /// <param name="Compilation">Immutable in-memory compilation; no assembly emission or project build occurs.</param>
-internal sealed record ProjectCompilation(EvaluatedProject Project, string Path, string Id,
-    IReadOnlyList<SyntaxTree> Trees, IReadOnlyDictionary<string, string> FileHashes, CSharpCompilation Compilation);
+internal sealed record ProjectCompilation(
+    EvaluatedProject Project,
+    string Path,
+    string Id,
+    IReadOnlyList<SyntaxTree> Trees,
+    IReadOnlyDictionary<string, string> FileHashes,
+    CSharpCompilation Compilation);

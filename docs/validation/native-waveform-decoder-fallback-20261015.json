@@ -1,0 +1,65 @@
+{
+  "status": "implemented-and-compiled; native acceptance open",
+  "baseCommit": "5d1cc1408979ca2015091efc2b79106f0310b71b",
+  "source": {
+    "tests/Slfx77.Multitool.Core.Tests/NativeWaveformDecoderFallbackTestDecoder.cs": "15dcc6877014bc291e07a62f84e1a17fd67113a9eeec0dd0b8d665799c03a8b8",
+    "tests/Slfx77.Multitool.Core.Tests/NativeWaveformDecoderFallbackTests.cs": "b7a7aa0aef1cbdf4e4bc05cb87e23f7f102cf6167719e88d46b78bbd3816f202",
+    "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj": "b91eb4c2ce1350623380104772bc3ac23f398ae04f693055257e3fa7fbd83c21",
+    "src/Slfx77.Multitool.WinUI/Playback/NativeMediaUnsupportedException.cs": "939794fc95a3989863605ec5dd49d4b38855c0889a83209a462edd663cde8778",
+    "src/Slfx77.Multitool.WinUI/Playback/NativeWaveformDecoderFallback.cs": "c26ac9a96243da40ac4ea39aa0cd4936c78fe07452f6e1261423adf4a122578b",
+    "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaInput.cs": "e974b0d72d4ae9414ae20d9e0709462b7561b9e1f7e0f3b0641e59ce8d522d79",
+    "src/Slfx77.Multitool.WinUI/Playback/MediaFoundation/MfPcmDecoder.cs": "36dc4badbde4caffea153eed2556d45f418e1d4b64c68af22f5f4efbd68897c6"
+  },
+  "change": "Independent native waveform PCM falls back to registered decoded providers only after structured unsupported/profile refusal and clean native retirement. Active playback is unchanged.",
+  "tests": {
+    "distinctPassing": 95,
+    "newCases": 13,
+    "initialCompileFailure": "New fixture used nonexistent Exact enum; no tests or native build ran. Fixed to existing Indexed.",
+    "qualifiedRun": "TestOutput/media-waveform-fallback-final-20261015/tests.json",
+    "qualifiedRunCount": 95,
+    "privateHelperSuccessor": "TestOutput/media-waveform-helper-20261015/tests.json",
+    "successorCount": 13,
+    "note": "The private helper return type was made concrete after native compilation. Same13cases rerun; other82source bodies unchanged. Not108distinctcases. Prior95test assembly hash was not separately captured before its test-only successor."
+  },
+  "builds": {
+    "initialDependenciesAndFailedTests": {
+      "warnings": 774,
+      "errors": 1
+    },
+    "correctedTests": {
+      "warnings": 332,
+      "errors": 0
+    },
+    "windowsWinUI": {
+      "warnings": 111,
+      "errors": 0,
+      "runtimeSourceUnchangedByFinalTestOnlyFix": true
+    },
+    "finalTests": {
+      "warnings": 331,
+      "errors": 0
+    }
+  },
+  "checks": {
+    "closureInputs": 2538,
+    "locksAndAssetsUnchanged": true,
+    "inheritedIndexPreserved": true,
+    "nativePayload": "TestOutput/media-waveform-helper-20261015/actual-payload.json",
+    "nativePayloadSha256": "49f257e5ef045502396ea4cad90c04f54b87fffe931bd0dcdc8d4d0d9b5aa673",
+    "sourceReview": "TestOutput/media-waveform-fallback-20261015/independent-source-review.json",
+    "scopedCallables": 32,
+    "narrowExceptions": [
+      "CA2201 only around exact native HRESULT and operational exception fixtures; these categories/identities are behavior under test."
+    ],
+    "noIntroducedRuntimeDiagnostics": "Unchanged complete-callable proof at TestOutput/media-waveform-helper-20261015/warning-source-proof.json",
+    "postBuildReview": "TestOutput/media-waveform-helper-20261015/post-build-review.json",
+    "postBuildReviewSha256": "7a796930e2e2c6d65f051208e50bc60c45bdce96210a0d989022bf6a8eccb6d8",
+    "terminalLogCompression": "TestOutput/media-waveform-evidence-compression-20261015.json"
+  },
+  "limits": [
+    "Native COM codec/PCM negotiation and installed optional-codec execution not exercised.",
+    "Missing or ambiguous track correspondence remains a refusal; no guessing.",
+    "Fallback waveform source remains uncached; existing native cache unchanged.",
+    "AllM1-M6/TB1-TB6 and consumer/native/platform/quality/licensing/release work remain active."
+  ]
+}

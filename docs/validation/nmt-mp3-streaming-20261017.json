@@ -1,0 +1,143 @@
+{
+  "date": "2026-10-17",
+  "application": "NeversoftMultitool",
+  "sourceCommit": "d8bbff4d2fb09fcbfc20de45234733b280dccef2",
+  "exactSharedPin": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+  "implementation": "MP3 discovery, conversion and converted audition use existing Shared source ownership, generated snapshots, selected ranges and prepared process inputs. Native-first playback, strict MPEG admission and mobile recovery remain adapters.",
+  "sourceHashes": {
+    "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs": "b382b98056d375940f6af753196a2886737b1b9f4fbc765f8912d7e4cb882a59",
+    "src/NeversoftMultitool/Core/Formats/Audio/LatePlatformAudio.cs": "3e4405ec712282c155ccba1a97a869b53ebebefcb4818df01d73853c5c46e7dc",
+    "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "a60ad9f25c78e6598962bb8f295826ec12dcc7d4624fd212360602cfa52ba4c3",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "ab5bf19011dafd2fd14a42741c998679b9b62de76a5c4aac02a55d8aab050a45",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "058468557fd5762a27564ff65374c04c33daa506cdc77511ef2a86116c1a3a45",
+    "src/NeversoftMultitool/CLI/AudioCommand.cs": "f91ce9acd9d3f45177cdcaf76910a9dbfd6b3b22e8741515bb62dfc13e5fba42",
+    "src/NeversoftMultitool/Core/Formats/Audio/MobileMp3StreamProbe.cs": "33e245cd9ce6f3380e456451dca20033461bdff16e508409416ff31dd70f6f0a",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Mp3SourceConversionTests.cs": "10c75a2b7370dd8bf828c1324ac08cfc240d1ce7388454daca3579271894788c"
+  },
+  "tests": {
+    "uniqueQualifiedCases": 101,
+    "newCases": 33,
+    "retainedUnchangedR2Cases": 99,
+    "freshR3FixtureCases": 2,
+    "failuresRemaining": 0,
+    "skips": 0,
+    "initialRun": {
+      "tests": 101,
+      "passed": 100,
+      "failed": 1,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792277466342,
+      "stop": 1792277468718
+    },
+    "fixtureRerun": {
+      "tests": 2,
+      "passed": 2,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792277621984,
+      "stop": 1792277622170
+    },
+    "qualification": "Production source is unchanged between R2 and R3. Only the two-case declared-extent fixture adds actualLength=encoded.Length instead of a real sparse zero trailer; every assertion is retained. The 99 unchanged case bodies were not replayed."
+  },
+  "builds": {
+    "portable-tests-r2": {
+      "warnings": 934,
+      "errors": 0,
+      "scopedFindings": [],
+      "initialLocalFunctionXmlWarnings": false
+    },
+    "portable-tests-r3": {
+      "warnings": 625,
+      "errors": 0,
+      "scopedFindings": [],
+      "initialLocalFunctionXmlWarnings": false
+    },
+    "windows-r2": {
+      "warnings": 293,
+      "errors": 0,
+      "newScopedDiagnosticIdentities": [],
+      "retainedScopedDiagnosticIdentities": [
+        "S1244: Do not check floating point equality with exact values, use a range instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+      ]
+    }
+  },
+  "buildPolicy": {
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "normalProjectReferences": true,
+    "lockedNoRestore": true,
+    "memoryOverride": false,
+    "coordinator": "consumer-pinned maintained implementation"
+  },
+  "sourceCorrespondence": {
+    "count": 18,
+    "testDeploymentMatched": true,
+    "payloads": {
+      "portable": {
+        "pdbSha256": "22ab14e3987f1ad8cf9407120e788bdd3d711666641bfe1458965d4346486b13",
+        "assemblySha256": "405caf967bcf6ee66be93acdf4224df8a307fa30d5a73e80a499fba67e29a750",
+        "pdbGuid": "03001307-bcdf-41b9-a7a4-215a1645dae6"
+      },
+      "tests": {
+        "pdbSha256": "3d68a33b24fbef377e04b0c01cf83a09565f30e39f59590b3cd1a840fee27c25",
+        "assemblySha256": "71489699dea693b41b16b35a08c98fa136d8554dd70288271ac47b6cd406fb71",
+        "pdbGuid": "f3612dd4-081f-4e9b-b9f9-a2dc82f57be6"
+      },
+      "testDeployed": {
+        "pdbSha256": "22ab14e3987f1ad8cf9407120e788bdd3d711666641bfe1458965d4346486b13",
+        "assemblySha256": "405caf967bcf6ee66be93acdf4224df8a307fa30d5a73e80a499fba67e29a750",
+        "pdbGuid": "03001307-bcdf-41b9-a7a4-215a1645dae6"
+      },
+      "windows": {
+        "pdbSha256": "4b78870c55f7dcdb0db2aac3d960f79598c2d9fb518ef2d199d43514f9a82357",
+        "assemblySha256": "a2c6fb52acae2aa87f0bcb3260a96a476d0dbd1342ed8ef5c0f175c72f8b2c82",
+        "pdbGuid": "240c76fc-e11d-4d33-af32-575d11b9e85d"
+      }
+    },
+    "qualification": "Source hashes match actual candidate PE/PDB documents and test deployment; assemblies were built before the ordinary source checkpoint. No postcommit rebuild, clean-recursive build or published binary is claimed."
+  },
+  "preservation": {
+    "inheritedExpandedStatusRecords": 312,
+    "protectedFileHashes": 26,
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "consumerPinClean": true,
+    "postcommitInheritedStatusExact": true,
+    "peerSourceAndClaimsUntouched": true
+  },
+  "postBuildWinUIReview": "No scoped blocker. All changed GUI work stays under existing background preparation, dispatcher/generation checks and retirement. R2 core source separately reviewed; actual App source hashes unchanged after its postbuild review. No new XAML, controls, bindings, theme or localization resources.",
+  "historicalAttempts": [
+    "Both R1 builds succeeded; portable build939warnings/0errors included5new CS1587 local-function XML warnings. Ordinary structured local documentation removes those invalid XML attachments without code/assertion changes.",
+    "The R1 metadata prefix then reopened a source; source inspection replaced that with the same original cursor. All R2 source behavior is final.",
+    "First101-case run100pass/1fail. The declared-truncation fixture actually supplied one real sparse zero byte, correctly admitted by the existing mobile recovery rule. ActualLength was corrected; two-case rerun2pass, no assertions waived."
+  ],
+  "reviewScope": {
+    "callableRows": 39,
+    "completeRepositoryCensus": false,
+    "languageException": "C# CS1587 rejects XML documentation on local functions. Five local test decoder callbacks use structured ordinary documentation; new methods and helper types retain XML documentation."
+  },
+  "storage": {
+    "rawClosedLogBytes": 2453711,
+    "retainedCompressedLogBytes": 86627,
+    "allLogsReadbackVerified": true,
+    "privatePacket": "TestOutput/nmt-mp3-streaming-20261017",
+    "privatePacketBytesAtRecord": 364496,
+    "routineBackups": false,
+    "payloadCopies": 0
+  },
+  "acceptanceGaps": [
+    "Native GUI interaction/listening, actual Windows/FFmpeg codec behavior and real mobile corpus remain open; no desktop application or codec was launched by this new cohort.",
+    "Forward-only metadata needs O(input) temporary disk up to the existing practical Array.MaxLength ceiling before64MiB format refusal. Conversion may require a separate selected-range process input. ReadBytes-only sources and non-MP3 fallback paths retain existing buffering.",
+    "The existing byte parser remains a compatibility path and independent parity oracle. Strict metadata reads frame headers/extents, not every frame interior or codec state.",
+    "Two pre-existing S1244 positions in the strict parser retain their original warning identity. Builds still contain broader analyzer/dependency debt.",
+    "No Linux/macOS, publish, complete quality/licensing or final release acceptance is claimed."
+  ],
+  "programStatus": "All M1-M6 and TB1-TB6 remain active; this is one implementation/integration checkpoint."
+}

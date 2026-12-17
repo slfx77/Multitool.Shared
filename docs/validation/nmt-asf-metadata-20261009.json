@@ -1,0 +1,700 @@
+{
+  "schemaVersion": 1,
+  "component": "Bounded ASF/WMA catalog metadata",
+  "createdAtUtc": "2026-10-09T21:23:40.582333+00:00",
+  "states": {
+    "sharedImplementation": "committed",
+    "nmtIntegration": "committed",
+    "focusedChecks": "passed",
+    "currentGuiAcceptance": "not run",
+    "programAndReleaseReadiness": "incomplete"
+  },
+  "commits": {
+    "shared": "eb59dad449d7761341b38f72d3dac42bcb45097e",
+    "nmtRuntime": "dc7e62526beaecba2e642bd1a94b31e968d6e653",
+    "recordedAndWorkingSharedPin": "eb59dad449d7761341b38f72d3dac42bcb45097e"
+  },
+  "frozenSourcesAndLocks": [
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Audio/WavePassthroughExporter.cs",
+      "bytes": 4104,
+      "sha256": "6fe9b68aae2c5a27bd1095595f96b2cb4a802ca6347e87f48b83496db52eeda2",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "0d677b4fcd514cfe88e8d56bfa1cd456ad2abe7a53ff4dac364909b725e3c478"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Audio/InvalidWaveContainerException.cs",
+      "bytes": 1384,
+      "sha256": "ed66f7165f1fa6a076c45a0089442ac8e3c772a314fee36a6813cb1556783803",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "ed66f7165f1fa6a076c45a0089442ac8e3c772a314fee36a6813cb1556783803"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/WavePassthroughExporterTests.cs",
+      "bytes": 17172,
+      "sha256": "84c4314dc77f6e2369b218e8843c5709405ec3ce7f5de413c866bbcb494195d6",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "84c4314dc77f6e2369b218e8843c5709405ec3ce7f5de413c866bbcb494195d6"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/WavePassthroughTestStream.cs",
+      "bytes": 5981,
+      "sha256": "d930dd00827fbd32d793b22ffe689105bc1950aa313979d0d8493ef80e20f343",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "d930dd00827fbd32d793b22ffe689105bc1950aa313979d0d8493ef80e20f343"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/WavePassthroughFixture.cs",
+      "bytes": 7458,
+      "sha256": "564838d490754ca2ca20bd8deb200a5bc9beea970a4fb3b3c4318652f34a2acf",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "564838d490754ca2ca20bd8deb200a5bc9beea970a4fb3b3c4318652f34a2acf"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/StandardAudioFormatSupport.cs",
+      "bytes": 16382,
+      "sha256": "7dfccac201bb82f3b44ef01acc49a80a58d901eb86b0324107563927c9614a8e",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "7dfccac201bb82f3b44ef01acc49a80a58d901eb86b0324107563927c9614a8e"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+      "bytes": 11381,
+      "sha256": "861afddf5d839254852666c84cfffa815893944c3fa93b90767638cb71e1cfbe",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "a104be21ae7e6c7cae488a6c0e792c51f98e585fdcf20d504ae64b25622e91e8"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/WaveSourceReadStream.cs",
+      "bytes": 3196,
+      "sha256": "089cc12f27c65a5de87070d4c93fad2ef2223f6a9017b2cad469a521dd3e7a7c",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "089cc12f27c65a5de87070d4c93fad2ef2223f6a9017b2cad469a521dd3e7a7c"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "bytes": 39254,
+      "sha256": "cf459efd0e6aa1daf7a7fcdfbc163ac234d92383dc69cfadbc28de11cbe85692",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "cf459efd0e6aa1daf7a7fcdfbc163ac234d92383dc69cfadbc28de11cbe85692"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WavePassThroughOperationTests.cs",
+      "bytes": 14889,
+      "sha256": "32b9d81645dd5a0cbd23bf2d6c8e92e60a5147574b1aecda5dde2bcc6fd7f571",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "0c390cd5d15eaef9e08ccee0a9c53ec1d8177f78f2ca946c547cf84a2b59037e"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WavePassThroughTestSource.cs",
+      "bytes": 6039,
+      "sha256": "17e5d9a44768884712a09e00bae52286a5739d78c99c6be4bd7a34d1e835d802",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "17e5d9a44768884712a09e00bae52286a5739d78c99c6be4bd7a34d1e835d802"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WavePassThroughTestStream.cs",
+      "bytes": 5111,
+      "sha256": "1b20ce09a58ae882af19a2ab74ae019fffd553801dd99aec8ac6409094c4631a",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "1b20ce09a58ae882af19a2ab74ae019fffd553801dd99aec8ac6409094c4631a"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WavePassThroughTestData.cs",
+      "bytes": 4869,
+      "sha256": "a3825ce49092889c2c80be2418190d03a2679ebf87082ecc04acb06bbb87039d",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "a3825ce49092889c2c80be2418190d03a2679ebf87082ecc04acb06bbb87039d"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/packages.lock.json",
+      "bytes": 25038,
+      "sha256": "09af5773a40f3173114ccaaef756132bbaf5368c8b8269ddae0cf5b240725fa0"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/packages.lock.json",
+      "bytes": 10244,
+      "sha256": "109848538cca160e4c6b43366404120f31c00c22b2263820f065ce9e6a193ebc"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tools/research/gbc/windows-level-route-oracle/packages.lock.json",
+      "bytes": 66,
+      "sha256": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json",
+      "bytes": 567,
+      "sha256": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.DevTools/packages.lock.json",
+      "bytes": 1508,
+      "sha256": "e5cffbdcaa58337ec36014a42fdf5807f351cfeb5717576a859dc66773943265"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/packages.lock.json",
+      "bytes": 818,
+      "sha256": "5adee23d7513f0190bac191edbc3af2839592215ae22df9026c428559f98a401"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/packages.lock.json",
+      "bytes": 635,
+      "sha256": "0d54c8bab2e303ce31e287352d001600111190bb59339c42288ce01000629c36"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/packages.lock.json",
+      "bytes": 1710,
+      "sha256": "0819e94cae857d29bf428e4001ff58eace2739ae6fcd958aef3f82fcdd61152c"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/packages.lock.json",
+      "bytes": 2813,
+      "sha256": "59992d831053fa149fb9588585801762327ed88def2c97c9fe6195efbbda101e"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json",
+      "bytes": 16644,
+      "sha256": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/packages.lock.json",
+      "bytes": 13327,
+      "sha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Core.Tests/packages.lock.json",
+      "bytes": 7069,
+      "sha256": "15dd1c956bb7da0107946f729f02b903495fbeffc265cb53d5557c98f6dbd9f1"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.DevTools.Tests/packages.lock.json",
+      "bytes": 6569,
+      "sha256": "06516fd745f8cf8d6ea5e82b2f98cde52c0080ccc08a9d816aad01a7b3eb9656"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Blender.Tests/packages.lock.json",
+      "bytes": 6904,
+      "sha256": "0fd84bc0745fb05b63cb868a2118baf6a5ed9ceec3f3988cac06d27a001ad7c6"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.Media.Tests/packages.lock.json",
+      "bytes": 7670,
+      "sha256": "93cf1588879a7f98963473ce2cfca221cac37f84191f7a42ea5e7295e11241da"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/packages.lock.json",
+      "bytes": 9601,
+      "sha256": "5960fb24651da936897583082b82ce984476cc5d1a61c312c6a91f06a1b184a5"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tests/Slfx77.Multitool.WinUI.Tests/packages.lock.json",
+      "bytes": 5453,
+      "sha256": "1956c0e0d0d651d0981cf71ed768fbb787bad1961bd8c21f49685270886bbbf3"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/third_party/SharpGLTF/packages.lock.json",
+      "bytes": 61,
+      "sha256": "a29c6aa8cfb81874ff8bb78dc369d7416f28c9b8cc47e99592bfc019b20c41eb"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/Slfx77.Multitool.ControlGallery/packages.lock.json",
+      "bytes": 14954,
+      "sha256": "7bd917f1b0105f02bc1f0c52fa672b1c4204288cf7e55fbcb0c7745f0bb62eea"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json",
+      "bytes": 17257,
+      "sha256": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/benchmarks/Selection/packages.lock.json",
+      "bytes": 133,
+      "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/validation/neutral-scene-consumer/packages.lock.json",
+      "bytes": 981,
+      "sha256": "a43748e0dbdf58b4010ac4917cdd7e37d3a9e90011de5428f8a60d608c2471bb"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/validation/package-consumer/packages.lock.json",
+      "bytes": 976,
+      "sha256": "e23215db27ed745dbed65ef8f33c3c644cfbfdbb32e28063874080a862f134ab"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "shared/Multitool.Shared/tools/validation/thumbnail-cache-worker/packages.lock.json",
+      "bytes": 133,
+      "sha256": "8a4749c8b68662cf582be4fa46e392ae4a2bebfd5c95c60db3e365106a7013bd"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/packages.lock.json",
+      "bytes": 585,
+      "sha256": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/packages.lock.json",
+      "bytes": 1761,
+      "sha256": "725d91da97e6b3ff65c09aa657351f60bbef3af69661838f5386a3f890627177"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.WinUI/packages.lock.json",
+      "bytes": 13327,
+      "sha256": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/packages.lock.json",
+      "bytes": 7870,
+      "sha256": "b911f9a3da002c6aefee8b219da8988daba5a15105aa7f70ef1023e895dda4e4"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Audio/WaveContainerReader.cs",
+      "bytes": 22348,
+      "sha256": "8f3614f799c2e313434e74be432256b562850e99e913f7384450c4695df09a5c",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "8f3614f799c2e313434e74be432256b562850e99e913f7384450c4695df09a5c"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Audio/WaveContainerInfo.cs",
+      "bytes": 2993,
+      "sha256": "db21af612e2edc042107fce36148ee1e999d611c93835e5e35a1aaa3f20d272a",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "db21af612e2edc042107fce36148ee1e999d611c93835e5e35a1aaa3f20d272a"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/WaveContainerReaderTests.cs",
+      "bytes": 18581,
+      "sha256": "27b7f26bd744b7ec8adebcc38df2487b07a759de8729465fddd4b43253e84016",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "27b7f26bd744b7ec8adebcc38df2487b07a759de8729465fddd4b43253e84016"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/WaveContainerReaderTestStream.cs",
+      "bytes": 8121,
+      "sha256": "f4850b2af4dc8c8741cb7c4d6ea74f67af1c4b0494c72c8c4a0e6bf2c6f30e60",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "f4850b2af4dc8c8741cb7c4d6ea74f67af1c4b0494c72c8c4a0e6bf2c6f30e60"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/FormatProbeAudio.cs",
+      "bytes": 23026,
+      "sha256": "5cd877c2b5ee14ab259a94a8ba3cbe98850f3159b62e4f3c5864b9492e056dca",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "5cd877c2b5ee14ab259a94a8ba3cbe98850f3159b62e4f3c5864b9492e056dca"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "bytes": 68807,
+      "sha256": "62bbcd6d5101cc343c39cb9ec3670e36cba788aec205ba441cd375177863bdfc",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "62bbcd6d5101cc343c39cb9ec3670e36cba788aec205ba441cd375177863bdfc"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/Models/AudioFileEntry.cs",
+      "bytes": 5069,
+      "sha256": "9acb54ccddcd567540f84aa01039a579a80c2c4b693bb8c6236e8155aa4fde5a",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "9acb54ccddcd567540f84aa01039a579a80c2c4b693bb8c6236e8155aa4fde5a"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/StandardWaveSourceProbeTests.cs",
+      "bytes": 18675,
+      "sha256": "68ffaed86cfa2a86c0b5eb56d2065b88561776602e1d21f47b57407c7ae4fb92",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "68ffaed86cfa2a86c0b5eb56d2065b88561776602e1d21f47b57407c7ae4fb92"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/N64AudioGuiSourceContractTests.cs",
+      "bytes": 26238,
+      "sha256": "614be8272712cd4589c0874fbe82f661eedf9dfb7515c045dd5b5f57ad2abc6f",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "962d46befb5f8a64ee617551a2af2ad525b67603c9c2d9d8f43afde9a771a084"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Audio/AsfAudioContainerReader.cs",
+      "bytes": 27074,
+      "sha256": "8457c5630d7ad2d280a49c95f313b329fd3145f62533dd381bfc6bfa32c37c5c",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "e073b71dd12a3ac34dca94232cd4b606eae0eee68d02618ca69196ad3f4bdb24"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Audio/AsfAudioContainerInfo.cs",
+      "bytes": 1087,
+      "sha256": "cddb979edf1be31822630128116618b5709ab0ab5a53796d115bfed1d03d2573",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "7d0829239014e24b338eb3861f4968cd57975a963c67377d3a7c35cc1eecbabc"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/AsfAudioContainerReaderTests.cs",
+      "bytes": 23103,
+      "sha256": "900e915e4df59c2aea1eda652d94e0bd6fdc10a052b08d2e4abf834cf2708b53",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "1b6a90e37d543a615a3ffcb42d859c6f8e7d987ac90a4e3784397f8b6bc64f83"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/AsfAudioContainerTestStream.cs",
+      "bytes": 15401,
+      "sha256": "01b8d7532082f1e2a4ee6d60bf237dce3b6d7e1248b3ddf5b1edb5d66bf09dd5",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "90b10665fb893c9913c5cd4aa670c1fb4ccae4eb5e895aee9843876e5726481c"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/StandardAsfSourceProbeTests.cs",
+      "bytes": 16215,
+      "sha256": "9581769b4391ec7eec30cb4d070472c3a90b0df94af5e5e9ff48825930816f14",
+      "normalizedCheckoutEqualsCommittedBlob": true,
+      "committedBlobSha256": "9581769b4391ec7eec30cb4d070472c3a90b0df94af5e5e9ff48825930816f14"
+    }
+  ],
+  "builds": [
+    {
+      "mode": "portable",
+      "attempt": 1,
+      "startUtc": "2026-10-09T21:10:20.1896068Z",
+      "endUtc": "2026-10-09T21:16:12.4241897Z",
+      "seconds": 352.2347919,
+      "exitCode": 0,
+      "changedFrozenInputs": [],
+      "project": "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "sharedPinBefore": "eb59dad449d7761341b38f72d3dac42bcb45097e",
+      "inputsDifferentFromFinal": [
+        "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs"
+      ],
+      "warnings": 1364,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-asf-metadata-20261009\\portable-build-attempt1.json",
+        "bytes": 15331,
+        "sha256": "d29ecb5a47571f939b3138da3fbb1201ba1b40de679ea78bca815406a2418d3a"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-asf-metadata-20261009\\portable-build-attempt1.log.gz",
+        "bytes": 40385,
+        "sha256": "5c6d9c88c981a81ed2d2ac1a11cf29fd86264f6d046b6072fcff2cdfafad4eb8",
+        "originalPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-asf-metadata-20261009\\portable-build-attempt1.log",
+        "originalBytes": 1037009,
+        "originalSha256": "953f8c7f5d0d554ddd06a7b70729f2e32bd60e7e774b557287b173fa08cccb66",
+        "originalRetained": false
+      }
+    },
+    {
+      "mode": "shared",
+      "attempt": 1,
+      "startUtc": "2026-10-09T21:07:16.8781640Z",
+      "endUtc": "2026-10-09T21:08:41.8160249Z",
+      "seconds": 84.9381765,
+      "exitCode": 0,
+      "changedFrozenInputs": [],
+      "project": "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tools\\scripts\\build.ps1",
+        "-Project",
+        "tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "sharedPinBefore": null,
+      "inputsDifferentFromFinal": [
+        "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs"
+      ],
+      "warnings": 687,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-asf-metadata-20261009\\shared-build-attempt1.json",
+        "bytes": 15304,
+        "sha256": "e1588a2a479f277a143032eb56569c4f39caf8f39fb6c5e7d2dde45e13f84155"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-asf-metadata-20261009\\shared-build-attempt1.log.gz",
+        "bytes": 23298,
+        "sha256": "7a24946a8ef22c527b2c85307e472cf56b48c6978bfc65e8d35ab69977ced259",
+        "originalPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-asf-metadata-20261009\\shared-build-attempt1.log",
+        "originalBytes": 425788,
+        "originalSha256": "cf39ca2cb13874a010373610824bd8e9a839f249463795c40e7e6036f7363461",
+        "originalRetained": false
+      }
+    },
+    {
+      "mode": "windows",
+      "attempt": 1,
+      "startUtc": "2026-10-09T21:17:00.2438805Z",
+      "endUtc": "2026-10-09T21:23:03.4335011Z",
+      "seconds": 363.1897301,
+      "exitCode": 0,
+      "changedFrozenInputs": [],
+      "project": "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "sharedPinBefore": "eb59dad449d7761341b38f72d3dac42bcb45097e",
+      "inputsDifferentFromFinal": [],
+      "warnings": 983,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-asf-metadata-20261009\\windows-build-attempt1.json",
+        "bytes": 15396,
+        "sha256": "5c40ceb7de53e07b50498eefc8bc18ab1344771f9705d5df3256b54be5adc8e7"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-asf-metadata-20261009\\windows-build-attempt1.log.gz",
+        "bytes": 33912,
+        "sha256": "67f498ba995bf443709998123343c7ee47dff5eb10314f66de1cd9aebd0cefd7",
+        "originalPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-asf-metadata-20261009\\windows-build-attempt1.log",
+        "originalBytes": 693819,
+        "originalSha256": "7ea4872ddcaa40611451b64e589f1f9060da186ff169b3f379b00c0861abebc2",
+        "originalRetained": false
+      }
+    }
+  ],
+  "tests": [
+    {
+      "exitCode": 0,
+      "seconds": 5.5406325,
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.WavePassThroughOperationTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.StandardAudioFormatSupportTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.AudioConversionOperationTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.StandardWaveSourceProbeTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.StandardAsfSourceProbeTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.AudioDurationProbeTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.FormatProbeAudioMissingPathTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.N64AudioGuiSourceContractTests"
+      ],
+      "testDllSha256": "8e6001a3d7ab3b5e0bc577e0e6e1be017857c728865e59043b179691df089124",
+      "counts": {
+        "total": 110,
+        "failed": 0,
+        "succeeded": 110,
+        "skipped": 0
+      },
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-asf-metadata-20261009\\portable-tests-attempt1.json",
+        "bytes": 1113,
+        "sha256": "25ea3f5f82cda04cfc1d98c499265c838190b11510b414e5fb234084c6b2ebf7"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-asf-metadata-20261009\\portable-tests-attempt1.log",
+        "bytes": 242,
+        "sha256": "84e031a2d655f4c483fd523d6b2d5805370d799d99be30d6107a638738c3b803"
+      }
+    },
+    {
+      "exitCode": 0,
+      "seconds": 4.2685697,
+      "command": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.exe",
+        "--filter-class",
+        "Slfx77.Multitool.Media.Tests.AsfAudioContainerReaderTests"
+      ],
+      "testDllSha256": "d9d5bc59e4cc160d01bc0c603d5dbefc9dc08c920d913e882f13a79875ff7b8c",
+      "counts": {
+        "total": 66,
+        "failed": 0,
+        "succeeded": 66,
+        "skipped": 0
+      },
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-asf-metadata-20261009\\shared-tests-attempt1.json",
+        "bytes": 385,
+        "sha256": "288fbad10495a1bd01827d83be755e20300de0ef5a6ae63aa7102128d280279c"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-asf-metadata-20261009\\shared-tests-attempt1.log",
+        "bytes": 339,
+        "sha256": "b8ca70dce7c07a4ae18eb61ca467e53e300de6aadd1c2f6f85cb27fa74ab2f53"
+      }
+    }
+  ],
+  "payloads": {
+    "windowsConsumer": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+        "bytes": 492032,
+        "sha256": "4ef38d0b581bb30d197445e468772ca3ce10f684b031b4d03dff208568931568"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+        "bytes": 33242624,
+        "sha256": "43d475349b378d20efa5b37f2f9f94add2d32162e845d066551edb10188d337e"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+        "bytes": 2658816,
+        "sha256": "a902bd9a83248c36548604803eba6bd9f240fffae2fc532377e776f822b52cbf"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+        "bytes": 1527296,
+        "sha256": "ab542bf0921684a6eb9c2f3a06dfd4f99ba98fedc6144bc2c1c768d085c9547d"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+        "bytes": 1058304,
+        "sha256": "2a877a9e5548e4df611047b978b49aa6eaeff3a7d2d49a5b908e380d949dca41"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "bytes": 596992,
+        "sha256": "bbf5175f6c382559d3894d30d6d51ec9a32a860b3009dee19d11dc9873919370"
+      }
+    ],
+    "portableCli": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.exe",
+        "bytes": 355328,
+        "sha256": "b3d5a02ceb5ba056ea935db679bad7376b22122adcd82d5a1e4ec6c2fffc5c8d"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+        "bytes": 31990784,
+        "sha256": "f502c68c3206389d83b7e31724c3c3fa0cb998522c7b67e0314291c43d5a0637"
+      }
+    ]
+  },
+  "sourceReview": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-asf-metadata-20261009\\review.json",
+    "bytes": 4950,
+    "sha256": "173f1c82edec0e89b1b81a116b5422f6f2b4af745f793dab904be02be8018189"
+  },
+  "sparseInspection": {
+    "dataPayloadBytes": 2147495992,
+    "suffixBytes": 65541,
+    "sourceBytesRead": 279,
+    "maximumRequestedReadBytesBound": 104,
+    "eofChecks": 1,
+    "restoredPosition": 0,
+    "borrowedDisposals": 0,
+    "actualSampleBodyReadOrAllocated": false,
+    "boundary": "Synthetic sparse source; not a private-corpus benchmark."
+  },
+  "compatibility": [
+    "Same header/subobject intMax caps and object graph bounds, audio WAVEFORMATEX gate, last file identity/count, retained positive preroll-adjusted duration and opaque suffix.",
+    "Loose WAV/WMA admission stores completed unknown duration; archived WMA uses existing metadata worker and source cursor.",
+    "No native player, transport, waveform, WMA transcoder, game codec, CLI fields or recovery change."
+  ],
+  "repairs": [
+    "Pre-build review found near-longMax data extents overflowing before available-bound admission; repaired and covered by both read modes.",
+    "New control statements were braced before build; GUI format dispatch was expanded before Windows build to avoid a nested-conditional diagnostic."
+  ],
+  "boundaries": [
+    "Builds preceded commits; frozen compiled source is compared with committed blobs after line-ending normalization. Not a clean recursive restore/publish or release check.",
+    "Final portable build excludes GUI files; the GUI-only dispatch cleanup is identified in input correspondence and tested by the later Windows build.",
+    "Source snapshots and complexity review are scoped; inherited diagnostics and package vulnerability debt remain.",
+    "No new GUI interaction/export/private fixture/source copies. Prior WAV visual receipt remains historical.",
+    "OpenRead fallback implementations may buffer; WMA conversion and other format payload buffering remain outside this metadata extraction.",
+    "All broader M1-M6/TB1-TB6, GUI, fidelity, quality, licensing and platform gates remain open."
+  ],
+  "storage": {
+    "newBackupsPayloadCopiesOrGuiOutputs": 0,
+    "verifiedLogCompressionBytesFreed": 2059021,
+    "priorRejectedProbeCleanup": "Unchanged explicit gap; no retry or bypass."
+  }
+}

@@ -1,0 +1,559 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-23T13:25:03.541450+00:00",
+  "status": "QUALIFIED_AUTHORED_SAMPLER_AND_BOUNDED_NATIVE_COMPONENT; CONSUMER_AND_RELEASE_GATES_OPEN",
+  "sourceBaseHead": "bf94049b21eee8e9fcc22817e24e3ddcf4eba24c",
+  "headBeforeCheckpoint": "9e7075fabfc6a3e8a64974494a755deece7a8348",
+  "implementation": {
+    "sourceFiles": [
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Inspection/Dump/ModelDumpJsonContext.cs",
+        "bytes": 11192,
+        "sha256": "9260a8ebaf359f4c69b80bb4b87efde8c92aa42877d914811b97b34a68b1c532"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/Inspection/Dump/ModelDumpSamplerJsonConverter.cs",
+        "bytes": 1666,
+        "sha256": "d182a70ed4bec6e9af87304ec9a14318b01e75106ef4f02c79d65a2cc11f88f5"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAdmission.cs",
+        "bytes": 40065,
+        "sha256": "48056cb2f4edcf4518a9d3d462dbc48b55f853a6298457fa07b13e0e23d4adda"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfSamplerFidelity.cs",
+        "bytes": 1853,
+        "sha256": "bbd23954d08fe70009247dbdeedfc695d0ad443b14481acb219fe27bc4e2f8cf"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/SceneGltfBuilder.cs",
+        "bytes": 60063,
+        "sha256": "605fb6d70a3fa466533cfcc51554527f9ab2714e4ee3a967ef84453fac7a86da"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/BlendAdmission.cs",
+        "bytes": 160666,
+        "sha256": "ca40fcbe188c352f83f17ebab610528c9363d1ed8cfcff393a7b5fece072301b"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/BlendReasonCodes.cs",
+        "bytes": 33275,
+        "sha256": "51ec956b03a1a6936ac4ce9f02addf440de38ebc9d8e73ded2af0dc930bea9dc"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageAnisotropyManifest.cs",
+        "bytes": 481,
+        "sha256": "fea08bede3d93b93b71d252cae47c02a9e4a635008002adb6f0662f437847392"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageSamplerManifest.cs",
+        "bytes": 989,
+        "sha256": "0c20bdc926e271ed412d2d718b4b7157d151ae9bcd9f217b578788131a6667a1"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageManifestBuilder.cs",
+        "bytes": 24555,
+        "sha256": "63d254cd733ae922d1a068be1a91987ab81c1ff7fffa85114b95903a7a4d2267"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/ModelDumpSamplerTests.cs",
+        "bytes": 2230,
+        "sha256": "5d2a71ee063cbd72769a7981a1557b95f19b1d4cf30ebae61368949c19e6f38b"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbSamplerAnisotropyTests.cs",
+        "bytes": 6773,
+        "sha256": "4f0f00a1d6e0d1b5552b80a382b764e53e42b21d270be1b542db357b44f03b53"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendSamplerAnisotropyTests.cs",
+        "bytes": 4237,
+        "sha256": "726551d8cf03f7644714cecb1a4c283c35aeca696ab2e41bd265f87afbdacbb2"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/SceneSampler.cs",
+        "bytes": 1397,
+        "sha256": "12d561e1f826875cc3583ea083610dda5ba54c0ee6e3af3fdfb4fd22d1c22f71"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/SceneTextureAnisotropy.cs",
+        "bytes": 513,
+        "sha256": "476ba8966d61bc0fd2eb3ced357f326208c9ed9c3178e56b8b478b643c55d203"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Models/SceneValidation.cs",
+        "bytes": 42417,
+        "sha256": "56156a080f82e11c0eab4adc56091ec43ef19ecb3f7d14d0f1b39c73a569d54e"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Core/Worlds/WorldSceneTextureFiltering.cs",
+        "bytes": 3606,
+        "sha256": "01eef9620be9570ea2bce91834550dd829c1ef5782c1688c2e0f2c6b72b90308"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDisplayFiltering.cs",
+        "bytes": 4370,
+        "sha256": "ace91bd9cfdf83ca2c1103b8435af5c308d2e79ee46d5e13005ead38cdd1159a"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDisplayFilteringReport.cs",
+        "bytes": 7153,
+        "sha256": "c2262cbdea19d1dc88a97af1d3d8bd652c69f41ea9c522334ddc75c8ba6aa000"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs",
+        "bytes": 17878,
+        "sha256": "7444dffb0cf75b585a0c0470a500096a9e26d3ab8f084100ece60ba49bce30b6"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+        "bytes": 27568,
+        "sha256": "f001bd607761760ecd3898b8894b42631626da90a809673a03baefbb9b7d50ea"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+        "bytes": 63955,
+        "sha256": "dab74772acfac26a9007805d34e4d9595043226e7902810fdb4b3cf682e46baf"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneShaderConstants.cs",
+        "bytes": 10033,
+        "sha256": "4e181ef0ceb130b9042e0124003eb5248008d82379f12451d3af05e5e4d8e88c"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexturePixels.cs",
+        "bytes": 62480,
+        "sha256": "4cb21997960660d0189aec3145e174ccad639f7651ff4f993c530f0268078845"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+        "bytes": 70448,
+        "sha256": "4dfda52fff305ec5ef2cdc5559c12d967e29d63a8755abb50956268d41426e0e"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/Scene.hlsl",
+        "bytes": 36376,
+        "sha256": "fa5a44324d0d5472da9b0d2ecd0b66e6c1fcb1e586c34a13ce7fa125c2cc086a"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/SceneSamplerTests.cs",
+        "bytes": 7318,
+        "sha256": "0eba1ac44e1ebc54ae8f1655458752dfbe2ecd5781016ea08a3998bb75e47c63"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneShaderConstantsTests.cs",
+        "bytes": 14148,
+        "sha256": "6f4ce8e99c1b0a6e2e308aea935f59c1055b6f5652a6f968dc48caa87c6d2fc1"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplaySamplerTests.cs",
+        "bytes": 13509,
+        "sha256": "c1822a927cbb970373580c549571655289ffc1698b5fd2f4356c14e0c4ddc442"
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneSampling.cs",
+        "bytes": 47401,
+        "sha256": "2f6dcb8d1159e685677b314a71b041dc5fc68b292d239ffe4c4b2c632fe58bcd"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneThumbnailIdentity.cs",
+        "bytes": 7066,
+        "sha256": "21e28c4f645e8ce1eaa98c72d626cdb1b1133ef4ebbee73b77362e6113fb1065"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneThumbnailIdentityTests.cs",
+        "bytes": 26680,
+        "sha256": "45b867126ade4e687f4f35a9f9db5069cac2d48234842b4531f7a29081aad815"
+      }
+    ],
+    "preservesOrdinaryFourArgumentSampler": true,
+    "preservesAbsentAnisotropyDumpBytes": true,
+    "portableIntentDistinguishesAbsentUnspecifiedAndPositiveCap": true,
+    "defaultDeclaredUnchanged": true,
+    "recommendedMaximumRemainsOne": true,
+    "nativeMaximumPolicy": 16,
+    "customPointPolicy": "Explicit display-only fallback reports N1; unsupported authored custom-point anisotropy is refused, never claimed to honor the default helper.",
+    "thumbnailIdentity": "Renderer revisionv9 hashes filtering and exact normal policy; only filtered recipes hash optional CPU-pixel/GPU-texture budgets. Other admission-only budgets remain excluded.",
+    "exportPolicy": "GLB and Blender remain independent. Anisotropy source intent/cap are retained; unsupported rendered appearance is reported as unbounded loss with no new conversion refusal. Metadata retention is not appearance fidelity."
+  },
+  "managed": {
+    "currentDistinctCases": 192,
+    "currentMethods": 56,
+    "executedCasesByBatch": {
+      "r1": 142,
+      "r2": 137,
+      "r3": 0
+    },
+    "totalCaseExecutions": 279,
+    "currentRetainedOrFreshBasis": "R2 fresh137cases36methods plus unchanged R1Media27/8 and ShaderConstants28/12. R3 retains all192/56 after HLSL-only repair, rerunning no portable tests.",
+    "currentProducers": [
+      {
+        "producer": "core",
+        "qualifiedBatch": "r1",
+        "assembly": {
+          "path": "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "bytes": 3013632,
+          "sha256": "d934e670653dd616972b0106fac0ce7b07babe63511e9bfafe71039fc5c17e9f"
+        },
+        "pdb": {
+          "path": "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+          "bytes": 1215116,
+          "sha256": "9b68fa8780849a3861f8406a3f8c7307fd0043562fab70fc74336e0478afa0a0"
+        },
+        "binding": {
+          "path": "TestOutput/sampler-anisotropy-20261023/actual-r1/core-binding.json",
+          "bytes": 2478,
+          "sha256": "ebc61c0434747a7592661bc39953550c6311023b6d39078f47af332ec2bbdfa8"
+        },
+        "warnings": 187,
+        "errors": 0
+      },
+      {
+        "producer": "media",
+        "qualifiedBatch": "r1",
+        "assembly": {
+          "path": "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+          "bytes": 1682944,
+          "sha256": "2df226a9c79f52c2799df2536f1109024cd85ac63fc9df6cf32357fb32191de4"
+        },
+        "pdb": {
+          "path": "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.pdb",
+          "bytes": 423880,
+          "sha256": "a52ee437e4489c39a72b38aec1239c53aa3dfed93863c2312b5b9c13a786f134"
+        },
+        "binding": {
+          "path": "TestOutput/sampler-anisotropy-20261023/actual-r1/media-binding.json",
+          "bytes": 2029,
+          "sha256": "cba0a4e69ab06a79a71819e7248119c6d54ef09b18253d4c7067a4410150209d"
+        },
+        "warnings": 206,
+        "errors": 0
+      },
+      {
+        "producer": "blender",
+        "qualifiedBatch": "r1",
+        "assembly": {
+          "path": "src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll",
+          "bytes": 1603584,
+          "sha256": "6c3d280fcbafdebbcd4e16f35697a8aa6124d6daddff2c684f5faabe45cf2af2"
+        },
+        "pdb": {
+          "path": "src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.pdb",
+          "bytes": 518592,
+          "sha256": "baaa72e1b94f4ff0f272fea668af4a152b890e4085f17b47c87ce083d05f9526"
+        },
+        "binding": {
+          "path": "TestOutput/sampler-anisotropy-20261023/actual-r1/blender-binding.json",
+          "bytes": 2304,
+          "sha256": "1eef0fd76676312540e7fb451cab7e3a2f41a458e958158dd8bcab0526c6aee3"
+        },
+        "warnings": 102,
+        "errors": 0
+      },
+      {
+        "producer": "core-tests",
+        "qualifiedBatch": "r2",
+        "assembly": {
+          "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+          "bytes": 5986304,
+          "sha256": "b6f3337ea88fb53d37e8651fbd0202999d3b0e25e90081d0b02f14a19b5e69be"
+        },
+        "pdb": {
+          "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.pdb",
+          "bytes": 1209476,
+          "sha256": "ad1ceb1c1a1773e9f39e1449948e925fea5df32546bc40bd92700e4983962ef2"
+        },
+        "binding": {
+          "path": "TestOutput/sampler-anisotropy-20261023/actual-r2/core-tests-binding.json",
+          "bytes": 1885,
+          "sha256": "6c18251602fa3accf6a46bd6121c5b0322ab4c12f4897a5ddf5daf86d4213a02"
+        },
+        "warnings": 324,
+        "errors": 0
+      },
+      {
+        "producer": "media-tests",
+        "qualifiedBatch": "r1",
+        "assembly": {
+          "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+          "bytes": 4240896,
+          "sha256": "a0ca3e374220999e678592d60a822d77325ab424a9e77c01a77e080c263009c9"
+        },
+        "pdb": {
+          "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.pdb",
+          "bytes": 815308,
+          "sha256": "b061cc1d8321c29caa8b6b38b26287730f0c45b46cd471bea935fd67d93bb7a5"
+        },
+        "binding": {
+          "path": "TestOutput/sampler-anisotropy-20261023/actual-r1/media-tests-binding.json",
+          "bytes": 1810,
+          "sha256": "89384fc0d325b53150727ff3f06aca6670c5344e286533d67751eda5c74c7ad1"
+        },
+        "warnings": 291,
+        "errors": 0
+      },
+      {
+        "producer": "blender-tests",
+        "qualifiedBatch": "r2",
+        "assembly": {
+          "path": "tests/Slfx77.Multitool.Media.Blender.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.Tests.dll",
+          "bytes": 2191872,
+          "sha256": "1ca3ebdcb850ac7e237166d6ba021bb8cffb073ed22b6bab8e3a1801a343cd10"
+        },
+        "pdb": {
+          "path": "tests/Slfx77.Multitool.Media.Blender.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.Tests.pdb",
+          "bytes": 354968,
+          "sha256": "0a178c2a353cc3c42a32084d12b7ce3bb18f260f3f66fd263bf551b4a03a28e0"
+        },
+        "binding": {
+          "path": "TestOutput/sampler-anisotropy-20261023/actual-r2/blender-tests-binding.json",
+          "bytes": 1835,
+          "sha256": "f4822b6fab97348e4e6f7c9159df95c9a40cbdabaa279e964a26022e66e97a5e"
+        },
+        "warnings": 112,
+        "errors": 0
+      },
+      {
+        "producer": "native-policy-tests",
+        "qualifiedBatch": "r2",
+        "assembly": {
+          "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/bin/Release/net10.0/Slfx77.Multitool.WinUI.Direct3D12.Tests.dll",
+          "bytes": 929792,
+          "sha256": "2222c487d72c4d098fe4b818fec0c4942c62eeb43bfff8598a8c9d8d314818aa"
+        },
+        "pdb": {
+          "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/bin/Release/net10.0/Slfx77.Multitool.WinUI.Direct3D12.Tests.pdb",
+          "bytes": 191588,
+          "sha256": "d01788c3efe7c6e530ba2eef6e365b6c492cd63ef424f2602af844163985bcb5"
+        },
+        "binding": {
+          "path": "TestOutput/sampler-anisotropy-20261023/actual-r2/native-policy-tests-binding.json",
+          "bytes": 3406,
+          "sha256": "3abf013abe6e36d94a9ae2036496b36a6a2a230f658df8e1a0d96f807515311b"
+        },
+        "warnings": 57,
+        "errors": 0
+      },
+      {
+        "producer": "winui",
+        "qualifiedBatch": "r1",
+        "assembly": {
+          "path": "src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll",
+          "bytes": 1267712,
+          "sha256": "0f886d724ae6ce0becb484b2594c388abc1dec5f318a21bda5aad60ec5c399d3"
+        },
+        "pdb": {
+          "path": "src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.pdb",
+          "bytes": 476292,
+          "sha256": "d88cfc3ebf3b6a315326f0bae9bd3fda0ffb3d5f3aa12bea04725f8238f11c39"
+        },
+        "binding": {
+          "path": "TestOutput/sampler-anisotropy-20261023/actual-r1/winui-binding.json",
+          "bytes": 1414,
+          "sha256": "1965fd351bd3eaf1fe52888de0e87b6d27f59287f7aa70a24b9e18ada5840acb"
+        },
+        "warnings": 107,
+        "errors": 0
+      },
+      {
+        "producer": "renderer",
+        "qualifiedBatch": "r3",
+        "assembly": {
+          "path": "src/Slfx77.Multitool.WinUI.Direct3D12/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.dll",
+          "bytes": 801280,
+          "sha256": "3662d74f632aa8ad8b75d82a95b3e51ba15a22cdac1e8a9916cbd708b67b536a"
+        },
+        "pdb": {
+          "path": "src/Slfx77.Multitool.WinUI.Direct3D12/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.pdb",
+          "bytes": 240680,
+          "sha256": "a0f2bb4231af0ffc8cb17b2477bbefbcbb3cfd6176c78aa7399602f7f948b1c9"
+        },
+        "binding": {
+          "path": "TestOutput/sampler-anisotropy-20261023/actual-r3/renderer-binding.json",
+          "bytes": 3583,
+          "sha256": "7e236f11b17658ed9c476c906cb9328933f7cdea5493d99d6d98f121e6dc2b9e"
+        },
+        "warnings": 108,
+        "errors": 0
+      },
+      {
+        "producer": "native-sample",
+        "qualifiedBatch": "r3",
+        "assembly": {
+          "path": "tools/Slfx77.Multitool.NativeRendering.Sample/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.NativeRendering.Sample.dll",
+          "bytes": 50688,
+          "sha256": "68540e7497fed597497382aad7e779bb84f42c49fbe58e8b3fe957d66a7700aa"
+        },
+        "pdb": {
+          "path": "tools/Slfx77.Multitool.NativeRendering.Sample/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.NativeRendering.Sample.pdb",
+          "bytes": 21096,
+          "sha256": "f8217f6bc5481514b1f2ca44e09add9c755a53e21009cf85f230b391c931a30b"
+        },
+        "binding": {
+          "path": "TestOutput/sampler-anisotropy-20261023/actual-r3/native-sample-binding.json",
+          "bytes": 1115,
+          "sha256": "2cfb46dbd02156a1f8358c2c62de03f4b0a6a272b23ee31e80a4aa35b3671349"
+        },
+        "warnings": 15,
+        "errors": 0
+      },
+      {
+        "producer": "gallery-probe-host",
+        "qualifiedBatch": "r3",
+        "assembly": {
+          "path": "tools/Slfx77.Multitool.ControlGallery/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.ControlGallery.dll",
+          "bytes": 2615296,
+          "sha256": "c22a586c4bbb869db4d1526d5a74c5a345101ce6c789eb4df8dcfabea09c6e70"
+        },
+        "pdb": {
+          "path": "tools/Slfx77.Multitool.ControlGallery/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.ControlGallery.pdb",
+          "bytes": 454944,
+          "sha256": "c1dc8629dcec50c6e00bb0ca1625b699d34c2c0903589341ebd889c0a201bcd0"
+        },
+        "binding": {
+          "path": "TestOutput/sampler-anisotropy-20261023/actual-r3/gallery-probe-host-binding.json",
+          "bytes": 2057,
+          "sha256": "912317790f91a44088206d57aac99c92d1ff9a5ac5080cec9a938875fe3bd9c2"
+        },
+        "warnings": 288,
+        "errors": 0
+      }
+    ],
+    "currentProducerPairs": 11,
+    "selectedProducerAndDeploymentLocations": 120,
+    "sourceBindingsPhysicalDocuments": 3507,
+    "changedHunkWarnings": 0,
+    "warningDebtCleared": false
+  },
+  "native": {
+    "acceptedScope": "Default native shader bounded point-magnification/addressing/footprint/anisotropic-minification component only.",
+    "strictHlslCompiled": true,
+    "orderedChecks": 36,
+    "failures": 0,
+    "traceRows": 38,
+    "intentionalSkip": "All-role/data-view parity and representative world/frame cost remain separate.",
+    "sourceItineraryReadbacks": 71,
+    "observedCaptureCounter": false,
+    "addressModeReports": 27,
+    "effectiveMaximumOnPointOracle": 16,
+    "pointAndSamplerFallbackCountOnPointOracle": 0,
+    "sourceUnspecifiedCapPreservedAsNull": true,
+    "pngs": [
+      {
+        "name": "sampling.scene-anisotropy-point-reference.png",
+        "bytes": 988,
+        "sha256": "6d055f13c905c039731b3635a052ff850ff1953c1e7fa410aa19f4497b4486cf",
+        "width": 64,
+        "height": 64
+      },
+      {
+        "name": "sampling.scene-anisotropy-point-actual.png",
+        "bytes": 988,
+        "sha256": "6d055f13c905c039731b3635a052ff850ff1953c1e7fa410aa19f4497b4486cf",
+        "width": 64,
+        "height": 64
+      }
+    ],
+    "pngBytes": 1976,
+    "pngsViewedAtOriginalResolution": true,
+    "referenceAndActualByteIdentical": true,
+    "normalProcessReaderLeaseHoldRetirement": true,
+    "workerKillAttempted": false,
+    "priorFailure": "R2 strictFXC X4000 early-return failure produced0checks/0PNGs; original task-retirementfalse flags and all failed receipts remain untouched. R3 initialized result/single-return repairs that observed compiler path without extra sampling or warning relaxation.",
+    "actualWorkerDurationSeconds": 25.894787
+  },
+  "consumerIntegration": {
+    "newPinsRecorded": false,
+    "bethesdaNifFilesSourceOnly": 4,
+    "bethesdaNifCasesDeferred": 8,
+    "ordinaryExistingConsumerBehaviorNotBlanketQualified": true
+  },
+  "remainingOpen": [
+    "All11material-role/data-view actual pixels",
+    "Representative game-world/frame/register cost",
+    "Extreme finite UV domains beyond bounded point oracle",
+    "Custom-shader anisotropic point magnification aboveone",
+    "Independent GLB/Blender anisotropic appearance fidelity",
+    "Bethesda new-pin/current consumer builds/tests/GUI",
+    "GUI/cache provenance and wider consumer parity",
+    "M6diagnostic debt/licensing/platform/publish/release gates"
+  ],
+  "evidence": [
+    {
+      "path": "TestOutput/sampler-anisotropy-20261023/actual-r1/qualification.json",
+      "bytes": 139118,
+      "sha256": "f7e943f55680c231cde8d0d05aaf4d02e98e3ec7cb3ff04ce0d4b96e1a2bcfd4"
+    },
+    {
+      "path": "TestOutput/sampler-anisotropy-20261023/actual-r2/qualification.json",
+      "bytes": 88668,
+      "sha256": "6ac2c9471daf93c825db1d4f76e21b600f0bc77abe90d0821c6fea8d4bed5403"
+    },
+    {
+      "path": "TestOutput/sampler-anisotropy-20261023/actual-r3/qualification.json",
+      "bytes": 48473,
+      "sha256": "540bef47659b4e2ef3c7afd03e9e702f4034fe0dfc0a230d147cc4c917dfb945"
+    },
+    {
+      "path": "TestOutput/sampler-anisotropy-20261023/activation-r1/result.json",
+      "bytes": 334,
+      "sha256": "bcb89a077cd4dce2b3db02367ba5b99eca7089b8a9cbdde45e6e5f98e8d2bdfe"
+    },
+    {
+      "path": "TestOutput/sampler-anisotropy-20261023/activation-r2/result.json",
+      "bytes": 334,
+      "sha256": "70f93c56fb228e55dfa0e1fb0cbb8a8d3c063f3b3644c883b89a1fb55d563c2d"
+    },
+    {
+      "path": "TestOutput/sampler-anisotropy-20261023/activation-r3/result.json",
+      "bytes": 334,
+      "sha256": "08746fe53c9be227161e8e08a5b8622a541eb1173550955d96ac12bad83775dc"
+    },
+    {
+      "path": "TestOutput/sampler-anisotropy-20261023/review-r2/combined-r1-r2-qualification-proposal.json",
+      "bytes": 28981,
+      "sha256": "bd0622dc26d81b93220b8a1f75b16531354f09258f9a2dfe29f1d38fb06f284b"
+    },
+    {
+      "path": "TestOutput/sampler-anisotropy-20261023/review-r3/r3-supplemental-qualification-proposal.json",
+      "bytes": 19042,
+      "sha256": "c06be5d6d72085474877395817313a8d8c6f97b2fb3f2c1bb7533a689a03d859"
+    },
+    {
+      "path": "TestOutput/sampler-anisotropy-20261023/review-r2/native-r2-failure-review.json",
+      "bytes": 6921,
+      "sha256": "ac9d21a98cf4c9e34a0e61d4f70fa245d29ff0b16de9d9ee12fa671b42424c58"
+    },
+    {
+      "path": "TestOutput/sampler-anisotropy-20261023/review-r3/native-r3-qualified-component-review.json",
+      "bytes": 10744,
+      "sha256": "6cb23d2b420b195f8cc33ad7b7c95a3cf54977102c6d8c7201863fe752b80465"
+    },
+    {
+      "path": "TestOutput/sampler-anisotropy-20261023/native-prepared-r3/outputs/worker-result.json",
+      "bytes": 4170,
+      "sha256": "c1529b289e00608cfbf7b98d97f2971d2e9d2b62ae4fd7019e995ff987b21ae0"
+    },
+    {
+      "path": "TestOutput/sampler-anisotropy-20261023/native-prepared-r3/outputs/capture-result.json",
+      "bytes": 1826,
+      "sha256": "047acfc9a74a778e521afe4a2139b5b7018f700a7dda82b67bbaf0d617e647c6"
+    },
+    {
+      "path": "TestOutput/sampler-anisotropy-20261023/native-prepared-r3/supervisor-result.json",
+      "bytes": 861,
+      "sha256": "289d27d3f2d00b74504e4f8718c612b4171417ae48ab7e351ba81862e77b21a8"
+    },
+    {
+      "path": "TestOutput/sampler-anisotropy-20261023/native-prepared-r3/root-return.json",
+      "bytes": 191,
+      "sha256": "8a8d33525501e8f27c9b51c616aaa176e953f85fbab987096f72332675884c10"
+    },
+    {
+      "path": "TestOutput/sampler-anisotropy-20261023/native-prepared-r3/outputs/sampling.jsonl",
+      "bytes": 39643,
+      "sha256": "fa59d84c19901230e9eb8bb7a956176f243cec500995a4e1f3e82f09c44f4c68"
+    }
+  ]
+}

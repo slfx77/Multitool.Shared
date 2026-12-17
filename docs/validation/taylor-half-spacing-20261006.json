@@ -1,0 +1,48 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "e36392994b85ab980d221b79b34b6f4b0b56ba1f",
+  "scope": "Reuse the existing rigorous Float32 half-spacing bound at scalar Taylor store boundaries; preserve complete original finite admission, carried uncertainty, reference values and both derivatives.",
+  "sources": [
+    {
+      "sha256": "e68771d185035b34a0ff1d25e4a46223a15af11e8811957d9c991378e13039d9",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneScalarTaylorNode.cs"
+    },
+    {
+      "sha256": "006bb6424ce0ab81976e43e49400c62422eadee55e7b1cdcc4389012412fed22",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneScalarTaylorStoreImageTests.cs"
+    }
+  ],
+  "build": {
+    "errors": 0,
+    "seconds": 88.49,
+    "warnings": 758,
+    "profile": "Full Release",
+    "log": "TestOutput/near-zero-position-20261006/half-spacing-core-build1.log",
+    "changedFileDiagnostics": 0
+  },
+  "tests": {
+    "supplementCases": 12,
+    "mainSeconds": 5.884,
+    "mainCases": 181,
+    "newCases": 5,
+    "passed": 193,
+    "skipped": 0,
+    "coverage": "Signed broad ranges over three binades; carried error crossing exponent and gradual-underflow boundaries; midpoint actual casts; unchanged derivative bits; original finite/overflow tests; existing source/destination hierarchy, skin and motion checks.",
+    "supplementSeconds": 1.139,
+    "failed": 0
+  },
+  "evidence": [
+    "TestOutput/near-zero-position-20261006/half-spacing-core-tests1/run.json",
+    "TestOutput/near-zero-position-20261006/half-spacing-core-tests1/tests.xml",
+    "TestOutput/near-zero-position-20261006/half-spacing-supplement1/run.json",
+    "TestOutput/near-zero-position-20261006/half-spacing-supplement1/tests.xml"
+  ],
+  "complexity": {
+    "time": "O(1), existing fixed interval operations plus one Float32 spacing query",
+    "auxiliarySpace": "O(1)",
+    "review": "Runtime radius is the minimum of independent complete bounds. Incoming error is added outward to store-only roundoff; no reference/derivative replacement, rounding policy or admission change.",
+    "callable": "SceneScalarTaylorNode.StoreFloat32"
+  },
+  "acceptance": "Shared focused checks pass. Actual consumer measurement pending; no new animated conversion or threshold change."
+}

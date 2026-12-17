@@ -8,18 +8,118 @@ pinned submodules and portable processing remain required.
 
 ## Current boundary
 
+**AWE adoption, September 29:** canonical AWE `9ec200a` pins Shared `7825bd3`
+and includes the new Shaders project in its solution and dependency lock. Its
+existing SceneRenderer now consumes the extracted compiler/pipeline/pass/recording,
+retirement and descriptor implementation. Locked Windows Release has zero warnings;
+138 affected portable cases pass. Actual ASE, OMT and idle-portrait captures pass,
+and normal WinUI startup presents the scene and closes with zero remaining owners.
+The new resource cache is available but is not adopted by a production world
+streamer. Physical workflow interaction and broader game fidelity remain separate.
+See [consumer evidence](application-migration-workflows.md) and AWE's
+`docs/shared-programmable-rendering-adoption.md`; receipts `RenderingFoundationAwe*`.
+The earlier Shared-only checkpoints below retain their original validation scope.
+
+September 29: [declared native passes](shader-pass-execution.md) execute the
+production opaque snapshot/mip path. Shared `d5cc13b` fixes the discovered MSAA
+transmission edge by retaining original samples; the unchanged comparison now has
+zero differing pixels. [Transmission evidence](native-surface-transmission.md)
+records 128 checks/26 captures, alongside 73 focused cases and the existing
+76-check/17-capture multisample suite. Consumer pins were unchanged at that checkpoint.
+
+Shared `013e96e` adds the [public recording adapter](native-programmable-recording.md)
+over its stock device/surface/fence owners; the existing SceneRenderer now uses it.
+An external non-friend renderer supplies its own shaders and bindings and passes
+53 GPU checks/four captures. The two production suites above also pass on this
+source, with unchanged assertions. BMT already uses the public viewport with its
+own provider. Resource/world residency and actual application adapter adoption
+remain outstanding; the stock serialized owner does not replace BMT's frame slots
+or HDR policy.
+
+Shared `c960c25` adds [submission resource retirement](submission-resource-retirement.md),
+using BMT's execution-boundary rules to release completed texture staging. The real
+filtered-texture fixture sheds 131,072 aligned upload bytes and renders an identical
+later frame. Portable ownership tests and native recording/multisample/transmission
+checks pass; this does not complete world residency or consumer adoption.
+
+Shared `6959576` adds [owned descriptor ranges](descriptor-residency.md), adopted
+by the actual scene texture/material/sampler tables. Shared `d3e162c` adds
+[exact-entry cache publication and retirement](resource-cache-publication.md), with
+preallocation admission, retained retiring charges, pins and retryable release.
+The external native sample exercises real resource replacement and passes 105
+checks/six captures; 52 focused portable cases pass. This is a reusable ownership
+implementation, not a claim of production world-streaming adoption. BMT's
+ReferenceMeshCache12 adapter, texture completion identities, physical arena-block
+budgets and actual game-world workloads remain open. Consumer pins were unchanged
+at that extraction checkpoint; AWE's subsequent adoption is recorded above.
+
 The shared shell, settings, source controls, image controls, thumbnail gallery and
 ordinary audio/video presentation use native WinUI. `NativeMediaPreview` composes
-`MediaPlayerElement` and stock transport controls. AWT's accepted Archive selection
-adoption uses its existing native `ListView` and the shared portable check controller.
-The accepted [native viewport](native-viewport.md) shares real panel, scheduling
-and lifetime behavior through Bethesda's integrated adapter. Its game renderer
-remains application-owned; native AWT/NMT scene rendering is still outstanding.
+`MediaPlayerElement` and stock transport controls. AWE Models, Levels and Files
+use the shared native scene renderer for admitted content, with camera controls,
+animation, inspection and offscreen capture. Unsupported fidelity still retains
+the application browser backend; NMT's complete viewer adoption remains next in
+the application sequence. Current consumer evidence is recorded in
+[the application workflow](application-migration-workflows.md).
 
-AWT and NMT still render their 3D scenes with application-owned WebView/JavaScript
-viewers. Bethesda already has native Direct3D 12 `SwapChainPanel` viewports and a
-Win2D map canvas. Neither the shared neutral scene contracts nor a native window
-around a WebView establishes shared native 3D rendering.
+### Quantized GLB geometry
+
+The importer now admits `KHR_mesh_quantization` through its existing vector
+decoder. Signed/unsigned byte and short position/UV values retain their declared
+normalization; node, inverse-bind and texture transforms remain separate. Normal
+and tangent deltas keep their magnitudes. The admission helper enforces the
+[Khronos attribute tables](https://raw.githubusercontent.com/KhronosGroup/glTF/main/extensions/2.0/Khronos/KHR_mesh_quantization/README.md),
+required declarations and vertex alignment before the pinned schema reader runs.
+Malformed encodings fail explicitly; UV morphs remain outside the scene contract.
+Shared runtime `041b0a7` and test correction `3c89849` pass a locked portable
+build and 37 focused importer/geometry cases. AWE `e781e13 / 041b0a7` passes
+54 preparation, thumbnail, capture-admission and original-export cases; its final
+`a216b18 / 3c89849` pin adds only the corrected Shared test fixtures. The first
+runs repaired reflection-dependent test JSON and an invalid empty scene array;
+production admission remained unchanged. Existing build warnings are 108 in
+Shared and fourteen in AWE's final portable rebuild, with no changed-file findings.
+Receipts: `QuantizedGlbSharedBuild01/02`, `QuantizedGlbSharedTests01/02`,
+`QuantizedGlbAweBuild01/02`, `QuantizedGlbAweTests01/02`.
+`QuantizedGlbAweGuiBuild01` verifies the final pin's locked Windows Release with
+26 existing dependency warnings and zero errors. `QuantizedGlbAweNativeCapture01`
+executes the actual application with `--renderer native`: the independent byte
+POSITION / normalized byte NORMAL/TANGENT / normalized short UV fixture renders
+as a visible green triangle at its node-scaled size. PID44592 exits zero and is
+absent. The image was inspected; no interactive GUI pass or numeric GPU error
+bound is claimed. This closes an imported-GLB browser fallback without adding a
+decoder, renderer or game-format capability; private-game parity remains separate.
+
+### Existing precision and capture evidence
+
+Shared `efb7de1` / AWE `21a5200` also admit sixteen-bit PNG scene textures through
+precision-preserving float GPU resources. The actual AWE GUI renders and inspects
+the synthetic texture at normal window size; its native CLI captures the visible
+side of the same single-sided fixture. See [precision and limits](native-png16-textures.md).
+
+Shared `603b72a` / AWE `f15784a` extend the existing DDS authored-mip path to RGBA16
+UNORM. Public GLB interchange retains authored levels and PNG fallbacks; actual
+AWE model/thumbnail preparation preserves the exact words. Shared `78597ef` and
+AWE `f918746` / pin `09c87a2` additionally support exact direct-DDS16-to-PNG16
+conversion through the registered model writer. That PNG-only profile still
+reports omitted lower mips, and RGBA8 material rewriting remains unsupported for
+these inputs. Portable evidence is recorded in the same component document;
+neither DDS increment adds a GPU parity claim.
+
+Bethesda's specialized Direct3D 12 and Win2D adapters remain application-owned.
+Neither normalized scene contracts nor a native window around a WebView alone
+establishes shared native rendering or complete consumer parity.
+
+AWE `1af373b` applies the actual GPU material admission before capture execution
+for both direct Shared documents and ordinary assembled OMT levels. Only an
+unsupported capability permits automatic fallback. Once native execution begins,
+render, output and retirement failures remain failures. The existing command
+defaults, copied scene state and source animation policies are unchanged.
+Forty-three focused AWE cases and locked Windows Release pass; the latter has
+zero warnings/errors. The rebuilt Windows CLI natively captures the existing
+two-triangle OMT fixture and exits zero (`CaptureAdmissionNativeCli01`). This is
+synthetic route evidence, not additional private-game material parity. Proposed
+legacy multi-scene/lit admission changes were omitted after tracing showed no
+eligible production input required them.
 
 The camera input and inspection bridge are no longer isolated candidates: they are merged
 at `cf2156f` with the native evidence recorded in
@@ -47,7 +147,8 @@ native drawing profile. They do not complete the application viewer migration.
 | --- | --- | --- |
 | [GPU geometry buffers](native-scene-buffer-probe.md) | 24 internal assertions, 28 complete fenced GPU byte comparisons and seven harness checks; independent arithmetic checked 332,825 vertices / 3,993,900 Float32 lanes | Explicit packing/publication inputs; no animation evaluator or material draw claim |
 | [Scene pipeline and textures](native-scene-pipeline-probe.md) | All 12 alpha/sidedness/winding PSOs, 52 fenced pixel readbacks and 101,879 compared pixels; 79 direct indexed draws and 53 Presents | Restricted profile plus one static gray-textured `SceneRenderer` entry path; broader animated rendering and sampler/material parity remain open |
-| [Strict PNG preparation](native-png-admission.md) | 67 required actual Windows cases, including exact positive pixels and rejection of corrupt chunks, incomplete zlib data and invalid filtered lengths | Not full PNG semantic validation; 16-bit input is unsupported, and ancillary semantics, palette-index validity and nondefault APNG frames are outside admission |
+| [Strict PNG preparation](native-png-admission.md) | 67 required actual Windows cases, including exact positive pixels and rejection of corrupt chunks, incomplete zlib data and invalid filtered lengths | Historical eight-bit evidence; sixteen-bit coverage is recorded below. Ancillary semantics, palette-index validity and nondefault APNG frames remain outside admission |
+| [Sixteen-bit PNG textures and authored DDS levels](native-png16-textures.md) | Original renderer: 57 Media cases, 38 actual preparation cases, eight GPU captures/60 assertions, 18 AWE cases, Windows Release and native CLI/GUI rendering. Authored DDS: 234 Media and 22 AWE cases. Direct DDS16 conversion: 112 Media and 13 AWE cases | Synthetic GPU coverage on one adapter; DDS work has no new GPU pass. RGBA8 material rewriting of higher-precision images, PNG-only lower-mip omission, nondefault APNG frames and profile interpretation remain open |
 | [Portable camera frames](camera-frame.md) | 12 camera cases in the Core suite: Windows 224 passed with one existing symlink-privilege skip; Linux 225 passed with no skips | Camera/projection/ray math only; no interaction, collision or source-bound picking implementation |
 | [Posed bounds and framing](native-scene-framing.md) | Twelve new cases; its captured Core suite passes 236/237 on Windows with the existing symlink-privilege skip and 237/237 on Linux; 633 identical captured inputs and four assembly/PDB pairs on each platform | Explicit units, axes and viewport aspect; no native camera gestures, visibility extensions or application cutover |
 | [Orbit, pan and dolly](camera-navigation.md) | Thirty new cases pass on both platforms; Core 266/267 on Windows with the existing skip, 267/267 on Linux; 644 identical source inputs and four assembly/PDB pairs per platform | Portable immutable camera math with explicit limits; native gestures, fly/walk/jump, collision and inspection remain open |
@@ -197,6 +298,55 @@ its repository source license alone does not establish the package's terms. Keep
 existing notices and obligations until the distribution review is complete.
 
 ## Extraction and adoption sequence
+
+### Rendering donor clarification — September 28, 2026
+
+The owner reiterated that Bethesda is the rendering reference, including its
+partial Bring Your Own Shaders design for a programmable world explorer spanning
+simple and demanding games. AWE remains the GUI reference and first application
+migration. It must not define the upper limit of the shared renderer.
+
+At Shared `40054cb` / runtime `a48c9a3`, `SceneShaderCompiler` loads one embedded
+`Scene.hlsl`; `ScenePipelineResources` fixes vertex/resource bindings and pipeline
+families. This is a useful default renderer, not an implemented application shader
+extension API. BMT's current implementation checkout at `abc0c6ac` contains
+per-game shader seams (`GameShaderPair`, water/grass profiles), shader compilation
+and bytecode caching, background world preparation, residency and draw batching.
+Those implementations are the donor; their existing Bethesda-specific dependencies
+must remain behind application adapters. Neither source inspection nor Starfield
+format support proves performance or visual fidelity for a complete Starfield world.
+
+Before further AWE renderer migration:
+
+Shared `67ca4fe` completes the next construction/ownership increment: the default
+scene backend uses `ShaderPipelineResources` for its native root and PSOs, while
+applications can supply complete graphics/compute descriptions and arbitrary
+root layouts. Fourteen new native cases and the actual default-renderer GPU gate
+pass; [the component record](shader-infrastructure.md) separates those checks
+from BMT adoption. Pass scheduling, binding restoration and world residency below
+remain unimplemented at this boundary. A custom shader/pipeline test is not a
+completed BMT world-rendering migration.
+
+1. Extract BMT's reusable device/resource, pipeline, pass and world-residency
+   machinery into the existing Shared graphics family. Preserve the current
+   native host, normalized documents, ownership and application checkpoints.
+2. Establish application-supplied shader/pipeline and resource-binding contracts,
+   including pass dependencies, geometry/deformation, depth and inspection
+   outputs. Keep game interpretation and shader families in adapters; do not
+   require a Core edit or a new branch in the default shader for each game.
+3. Exercise an actual BMT rendering path through that shared implementation,
+   preserving its output, picking and resource lifetime. Use representative
+   world workloads for residency, cancellation, culling and frame-cost evidence.
+   A shader-swapping sample alone does not close this boundary.
+4. Adopt the extracted foundation in AWE, keeping the existing standard material
+   path as a default and retaining richer AWE/NMT deformation semantics. Resume
+   component retirement only after that consumer's parity checks pass.
+
+This refines the rendering work within milestone 4, not the six-milestone scope
+or AWE → NMT → BMT → OTV application order. Existing common UI/media work and
+portable GLB/Blender exports remain in place. The detailed historical sequence
+below describes completed increments; it does not authorize continuing a
+fixed-shader feature chase in place of this programmable boundary.
 
 1. Retain the completed native-host inventory and dependency/provenance boundaries.
    Continue the separate camera, picking and map inventory before extracting those

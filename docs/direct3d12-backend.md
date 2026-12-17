@@ -21,9 +21,11 @@ or the device reports removal. An uncertain wait retains prerequisites. Failed
 child cleanup blocks later dependency stages and can be retried by the owner.
 Native thread checks occur before changes to resources or ownership counts.
 
-Backend renderers record through `BeginFrame` and submit with `Present` for
-the exact same surface. The recorder is borrowed and must not be submitted
-independently. A frame failure stops the existing shared host and releases its
+Application renderers use the public [Direct3D12RenderContext](native-programmable-recording.md)
+for scoped preparation and recording. The production scene renderer uses that
+same adapter; Shared retains internal `BeginFrame`/`Present` authority for the
+exact surface. The recorder is borrowed and must not be submitted independently.
+A frame failure stops the existing shared host and releases its
 surface after graphics retirement. Its renderer and counted graphics lease remain
 owned until final disposal. Retirement closes an unsubmitted recording without executing
 its transitions, allowing a sibling host to reuse the recorder. A close failure
@@ -45,7 +47,7 @@ or errors and a fresh 12-check lifecycle run. Each run closes normally; source,
 PE/PDB, deployed assemblies and license texts are recorded separately.
 
 These checks use actual hardware presentation of generated colors and moving
-rectangles. They establish native ownership and lifecycle behavior. SceneDocument
+rectangles. They establish native ownership and lifecycle behavior. ModelDocument
 drawing, AWT/NMT viewer adoption and material/scene fidelity remain outstanding.
 The portable ScenePoseEvaluator is the scene rendering input. Native scene work
 still includes exact float attributes, 32-bit indices, pose buffers, materials,
@@ -59,6 +61,9 @@ their actual Windows/Linux `4ac81fc` source; input equivalence qualifies the mer
 without relabeling those executions. Arbitrary recorder reentrancy, an actual
 failing native Close and device recovery are outside these checks.
 
-The library retains the extracted MIT provenance and dependency license texts
-beside its project. Package versions are centrally pinned. The gallery references
-this project and no longer owns a second device or surface implementation.
+The acceptance results above retain the license terms of their recorded source.
+The current owned implementation uses the owner's authorized 0BSD terms, with
+donor provenance and genuine Vortice/SharpGen MIT notices retained. See the
+[scoped disposition](owned-source-licensing.md#completed-scope-native-direct3d12-implementation).
+Package versions are centrally pinned. The gallery references this project and
+no longer owns a second device or surface implementation.

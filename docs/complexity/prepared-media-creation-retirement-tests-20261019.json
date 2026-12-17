@@ -1,0 +1,529 @@
+{
+  "schema": "callable-review-v1",
+  "repository": "Multitool.Shared",
+  "createdUtc": "2026-10-20T02:02:21.488801+00:00",
+  "baseCommit": "953bf7c91e6bd5cecebe1fadb6d1988819d29e0e",
+  "scope": "Exactly two existing Core test files. Three new test methods/five cases plus agreed existing excessive-write path oracle adaptation. No production/API/fixture/framework changes by this test author.",
+  "status": "SOURCE REVIEW ONLY: unbuilt / unexecuted. API is separately authored runtime candidate; no build/diagnostic/source-PDB/platform/native acceptance.",
+  "callableCount": 17,
+  "sourceFiles": [
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+      "sourceSha256": "d4a9944eb4e5d495dc9dfada31b6113a35fad5963c863d9470c7e00175e69031",
+      "byteLength": 19094
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaFileTests.cs",
+      "sourceSha256": "fd24230f499498d133738b1ae809f3bfebef3ed136dd26c9d7c75efabbde7495",
+      "byteLength": 15939
+    }
+  ],
+  "inputDefinitions": {
+    "D": "Existing directory names under shared temporary-media parent; serialized Prepared media files collection prevents sibling tests modifying inventory concurrently. Only names/metadata are enumerated, never unrelated payloads.",
+    "L": "Temporary path/name character lengths used in ordinal sorting/hash set differences.",
+    "T_prepare/S_prepare; T_inner_prepare/S_inner_prepare": "Actual public preparation/staging/sealing/cleanup and nested preparation time/storage; unchanged decoder/source costs external.",
+    "T_write/T_io/S_io": "Actual tiny file writes/flush/stat/delete and reading test-owned child/sentinel bytes; no finite IO latency bound.",
+    "T_retire/S_retire": "Existing cached projection and ordered exact-owner explicit retry; no test cleanup loop/timer.",
+    "T_cancel/S_cancel": "Real cancellation callback dispatch or existing read-gate wait; gate readiness has10second test deadline, IO itself is not time-bounded here.",
+    "T_assert/S_assert": "External xUnit assertions/exception reporting. All authored payloads are fixed tiny arrays; parent-directory metadata scales with D."
+  },
+  "methodology": {
+    "selection": "Exact current raw UTF-8 bytes with each existing source file EOL preserved; zero-based offsets/inclusive lines. Brace bodies include braces, lambda bodies include =>. Seventeen authored new/changed bodies, with nested callbacks overlapping parent ranges rather than additive execution. No source-text assertion tests or invented fixture owner.",
+    "qualification": "Only source/hash/range/analytical checks. No SDK, discovery, tests, native/GUI/decoder, process, Git/pin mutation or payload copying. Runtime semantics independently reviewed/implemented by root and remain unqualified."
+  },
+  "requiredApi": {
+    "type": "Slfx77.Multitool.Core.Playback.PreparedMediaFile",
+    "entries": [
+      "RetirementDataKey",
+      "CleanupFailureDataKey",
+      "GetInputRetirement(Exception)"
+    ],
+    "contract": "Public cached ordered partial-output-before-exact-owned-storage retirement, primary failure preserved with independent cleanup diagnostic, no implicit retry of newly failed input. Tests intentionally use a real nonempty owned directory; no path seam."
+  },
+  "authoredTests": {
+    "newMethods": 3,
+    "newCases": 5,
+    "literalCases": [
+      {
+        "method": "ProducerFailureRetainsUnexpectedChildAndRetryableOwnedStorage",
+        "arguments": [
+          [
+            false
+          ],
+          [
+            true
+          ]
+        ]
+      },
+      {
+        "method": "StreamFailureRetainsStorageWithoutTakingBorrowedSource",
+        "arguments": [
+          [
+            false
+          ],
+          [
+            true
+          ]
+        ]
+      },
+      {
+        "method": "NestedAggregateRetainsInnerStorageBeforeEnclosingDirectory",
+        "arguments": [
+          []
+        ]
+      }
+    ],
+    "fileInventories": {
+      "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs": {
+        "before": {
+          "methods": 6,
+          "cases": 10
+        },
+        "current": {
+          "methods": 8,
+          "cases": 13
+        }
+      },
+      "tests/Slfx77.Multitool.Core.Tests/PreparedMediaFileTests.cs": {
+        "before": {
+          "methods": 9,
+          "cases": 17
+        },
+        "current": {
+          "methods": 10,
+          "cases": 19
+        }
+      }
+    },
+    "leaseFixture": "PreparedMediaFileLeaseTests.cs unchanged; existing successful/borrowed/lease behavior is not replaced by new assertions.",
+    "status": "Source inventory only, not runner discovery or pass receipt."
+  },
+  "preservation": {
+    "baseCommit": "953bf7c91e6bd5cecebe1fadb6d1988819d29e0e",
+    "methodChecks": [
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+        "callable": "ProducerWritesExactBytesAndCannotRetainWritableFile",
+        "comparison": "body equal after EOL normalization only",
+        "baseAndCurrentBodySha256Normalized": "2b9743e7df94c026c476cb04740e33973b73de7ed5c717a68fee65298ada9289"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+        "callable": "ZeroLengthProductionOwnsAnEmptyFile",
+        "comparison": "body equal after EOL normalization only",
+        "baseAndCurrentBodySha256Normalized": "ea9e2c3f159cd8e614705e0e02c71752ca6d18a015e873c4cfe194f916b1b131"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+        "callable": "FailedProductionCleansOwnedStorage",
+        "comparison": "body equal after EOL normalization only",
+        "baseAndCurrentBodySha256Normalized": "1cbbb10488f2a90e5e737d1b9aab6d794acfd50cbc4b1414ab1468ebeed3764b"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+        "callable": "ExcessWriteCannotGrowTheTemporaryBeyondItsAllowance",
+        "comparison": "body equal after EOL normalization and reversing ONLY the agreed actual-stage path expression",
+        "baseBodySha256Normalized": "1ee84fb56df9201ab6d73d5529d54f9ec66c79e16b66e879bad370aaf2579903",
+        "twoByteAssertionsRetained": true
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+        "callable": "SeekAndLengthChangesCannotBypassTheBound",
+        "comparison": "body equal after EOL normalization only",
+        "baseAndCurrentBodySha256Normalized": "b36849d798020db372c0d8a90f6fde60f8991bf5eed796438bf840190adb5ce6"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+        "callable": "InvalidArgumentsNeverInvokeTheProducer",
+        "comparison": "body equal after EOL normalization only",
+        "baseAndCurrentBodySha256Normalized": "ea8fea1a621ab227922d7e2e12dfe7f790a78db86d239534e455914c0f348212"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaFileTests.cs",
+        "callable": "StreamPreparationUsesBoundedCopyAndLeavesSourceOpen",
+        "comparison": "body equal after EOL normalization only",
+        "baseAndCurrentBodySha256Normalized": "677e2b57f3778b1f94313a401bb992935952160c46a9b2b07ba5052da9d6397f"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaFileTests.cs",
+        "callable": "FailedStreamPreparationCleansItsDirectory",
+        "comparison": "body equal after EOL normalization only",
+        "baseAndCurrentBodySha256Normalized": "3ce890a1bccc8e82712b937624d22060ab5d8a74a5cc215a829e5018cc148405"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaFileTests.cs",
+        "callable": "CancellationDuringStreamReadCleansOwnedStorage",
+        "comparison": "body equal after EOL normalization only",
+        "baseAndCurrentBodySha256Normalized": "69beedbd0e06e14d5f7090502a43f2e399b0938abdd787430fa7f26ae4c9ff2c"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaFileTests.cs",
+        "callable": "StreamArgumentsAreValidatedBeforeStorageOrReads",
+        "comparison": "body equal after EOL normalization only",
+        "baseAndCurrentBodySha256Normalized": "77f90eb251a1e24c7d3e36a43defd9d0783cfae1b114a22e42edb521055d865f"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaFileTests.cs",
+        "callable": "CopiesMultipleWriteChunksExactlyAndDeletesOnlyOwnedOutput",
+        "comparison": "body equal after EOL normalization only",
+        "baseAndCurrentBodySha256Normalized": "047a4ec880516955a6f00261696a7949296e372ae0de608426e3f3bd0d07b81b"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaFileTests.cs",
+        "callable": "ChangedPayloadCannotReuseEarlierFileBytes",
+        "comparison": "body equal after EOL normalization only",
+        "baseAndCurrentBodySha256Normalized": "aa3c49562b142e22eee53475136f320b27944ffa7db94526bee56500d8d14002"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaFileTests.cs",
+        "callable": "RejectsUnsafeExtensions",
+        "comparison": "body equal after EOL normalization only",
+        "baseAndCurrentBodySha256Normalized": "1c592ecfd798a17050182ab7a08048139aedb9f28337781b03e6e31789fa9aa6"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaFileTests.cs",
+        "callable": "PreCanceledPreparationDoesNotWrite",
+        "comparison": "body equal after EOL normalization only",
+        "baseAndCurrentBodySha256Normalized": "b0f09b8bbd0cfaac8c936f95650bb1188ca1e977fa2f81a1723454de71f39e3d"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaFileTests.cs",
+        "callable": "CanceledSelectionDeletesTheLatePreparedFile",
+        "comparison": "body equal after EOL normalization only",
+        "baseAndCurrentBodySha256Normalized": "047dd3bd3f4a786d88c27540bc26f76819b2cbf0e23c76242b8f5d6dd8449deb"
+      }
+    ],
+    "changeLimit": "All prior method bodies preserved after explicit EOL normalization except single agreed stage-path oracle; its original two-byte stream/file length assertions remain exact. Existing helpers/collection and LeaseTests untouched."
+  },
+  "limitations": [
+    "Unexpected children are removed only by the test that created them; production must refuse nonempty directory deletion. No recursive deletion is introduced.",
+    "Serialized metadata inventory reuses current fixture policy; it is not a cross-process filesystem isolation guarantee.",
+    "No output-close fault seam, real codec, consumer GUI/source replacement, performance/platform/publish/release acceptance is claimed.",
+    "Root production raw-marker/uncached projection changes remain separate; test ledger is not runtime qualification."
+  ],
+  "reviews": [
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaFileTests.cs",
+      "callable": "StreamFailureRetainsStorageWithoutTakingBorrowedSource",
+      "kind": "method",
+      "componentChange": "new or changed authored body",
+      "line": 232,
+      "endLine": 313,
+      "sourceSha256": "fd24230f499498d133738b1ae809f3bfebef3ed136dd26c9d7c75efabbde7495",
+      "callableSha256": "a30a5f2b7090bae9ebfd36a043c01c3e78b51528991fca3e5eb9609faa235f50",
+      "callableByteOffset": 11288,
+      "callableByteLength": 4120,
+      "bodySha256": "4ea614bc9d3e9635fb9f2c7877ae7edb2ea6e6128f18aa33a3f1bae72b0ab0e5",
+      "bodyByteOffset": 11378,
+      "bodyByteLength": 4030,
+      "time": "O(D log(D) * L + T_prepare + T_retire + T_io + T_assert)",
+      "auxiliarySpace": "O(D * L + S_prepare + S_retire + S_assert + 1)",
+      "assumptionsAndExternalCosts": "Two actual borrowed-stream cases pause first read via existing gate, create blocker in exact new directory, then throw exact read IO after two-byte fragment or cancel blocked read. Require original/token, markers/cache, bounded request and exact read counts/position, source still readable and never disposed, no output publication, blocked retry then explicit own-child removal/cleanup. Finally releases gate and observes pending task.",
+      "status": "source-reviewed analytical estimate; unbuilt / unexecuted"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaFileTests.cs",
+      "callable": "StreamFailure.observePreparation",
+      "kind": "lambda",
+      "componentChange": "new or changed authored callback",
+      "line": 262,
+      "endLine": 262,
+      "sourceSha256": "fd24230f499498d133738b1ae809f3bfebef3ed136dd26c9d7c75efabbde7495",
+      "callableSha256": "cac79a22f1868e755cf2056cc238041a39a8f8bccc233586609a341f54b33df9",
+      "callableByteOffset": 13045,
+      "callableByteLength": 13,
+      "bodySha256": "9b524e445ee96de410f305a4f2d4f81df1c026e6023daa2fae9700459574cf91",
+      "bodyByteOffset": 13048,
+      "bodyByteLength": 10,
+      "time": "O(T_prepare)",
+      "auxiliarySpace": "O(S_prepare)",
+      "assumptionsAndExternalCosts": "Observes actual gated public stream overload, preserving primary error/token.",
+      "status": "source-reviewed analytical estimate; unbuilt / unexecuted"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaFileTests.cs",
+      "callable": "StreamFailure.retryWhileBlocked",
+      "kind": "lambda",
+      "componentChange": "new or changed authored callback",
+      "line": 284,
+      "endLine": 284,
+      "sourceSha256": "fd24230f499498d133738b1ae809f3bfebef3ed136dd26c9d7c75efabbde7495",
+      "callableSha256": "f8cc2aa716e2e3168a31f4e7cf9a3cf097ff9558e483557cabc54f9a222e8ebe",
+      "callableByteOffset": 14255,
+      "callableByteLength": 40,
+      "bodySha256": "44a72800c3db40581dd047cae73ed7945ba8f1d0fc4c5ed9bf40ed23070d5a47",
+      "bodyByteOffset": 14258,
+      "bodyByteLength": 37,
+      "time": "O(T_retire)",
+      "auxiliarySpace": "O(S_retire)",
+      "assumptionsAndExternalCosts": "Explicit caller retry while child exists; source remains borrowed.",
+      "status": "source-reviewed analytical estimate; unbuilt / unexecuted"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaFileTests.cs",
+      "callable": "StreamFailure.finallyDrain",
+      "kind": "lambda",
+      "componentChange": "new or changed authored callback",
+      "line": 299,
+      "endLine": 299,
+      "sourceSha256": "fd24230f499498d133738b1ae809f3bfebef3ed136dd26c9d7c75efabbde7495",
+      "callableSha256": "cac79a22f1868e755cf2056cc238041a39a8f8bccc233586609a341f54b33df9",
+      "callableByteOffset": 14985,
+      "callableByteLength": 13,
+      "bodySha256": "9b524e445ee96de410f305a4f2d4f81df1c026e6023daa2fae9700459574cf91",
+      "bodyByteOffset": 14988,
+      "bodyByteLength": 10,
+      "time": "O(T_prepare)",
+      "auxiliarySpace": "O(S_prepare)",
+      "assumptionsAndExternalCosts": "After always releasing gate, observes real pending failure during fixture cleanup; no unobserved worker/task.",
+      "status": "source-reviewed analytical estimate; unbuilt / unexecuted"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+      "callable": "ExcessWriteCannotGrowTheTemporaryBeyondItsAllowance",
+      "kind": "method",
+      "componentChange": "new or changed authored body",
+      "line": 99,
+      "endLine": 121,
+      "sourceSha256": "d4a9944eb4e5d495dc9dfada31b6113a35fad5963c863d9470c7e00175e69031",
+      "callableSha256": "eee3ee5f02fb6c764808da3bfaa214f510970e4b7203758698c8bc2fa13b3a90",
+      "callableByteOffset": 4992,
+      "callableByteLength": 1005,
+      "bodySha256": "681890bc28023afe0336463ee4919cdcc5111e2871d3501f40191259f9777416",
+      "bodyByteOffset": 5068,
+      "bodyByteLength": 929,
+      "time": "O(D log(D) * L + T_prepare + T_retire + T_io + T_assert)",
+      "auxiliarySpace": "O(D * L + S_prepare + S_retire + S_assert + 1)",
+      "assumptionsAndExternalCosts": "Only path oracle changes: bounded single-file inventory identifies actual private stage instead of assuming source.wav exists before publication. Existing oversized write rejection, completed stream length2, actual flushed file length2 and final directory cleanup assertions remain unchanged.",
+      "status": "source-reviewed analytical estimate; unbuilt / unexecuted"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+      "callable": "ExcessWrite.actualProducer",
+      "kind": "lambda",
+      "componentChange": "changed existing callback path oracle",
+      "line": 102,
+      "endLine": 118,
+      "sourceSha256": "d4a9944eb4e5d495dc9dfada31b6113a35fad5963c863d9470c7e00175e69031",
+      "callableSha256": "dc336de2b341eccf35dbc3bfeb0493104bc3c65bb6223e813705d0636c7f5e89",
+      "callableByteOffset": 5168,
+      "callableByteLength": 645,
+      "bodySha256": "59c56a3f7380b8559689a03fe26ff9a5440afc841ef7264124176744fcbd5d99",
+      "bodyByteOffset": 5190,
+      "bodyByteLength": 623,
+      "time": "O(D log(D) * L + T_write + T_assert)",
+      "auxiliarySpace": "O(D * L + S_io + S_assert)",
+      "assumptionsAndExternalCosts": "Existing real bounded-output callback; only temporary-file location uses Assert.Single inventory. Does not weaken the independent on-disk two-byte length assertion.",
+      "status": "source-reviewed analytical estimate; unbuilt / unexecuted"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+      "callable": "ProducerFailureRetainsUnexpectedChildAndRetryableOwnedStorage",
+      "kind": "method",
+      "componentChange": "new or changed authored body",
+      "line": 172,
+      "endLine": 252,
+      "sourceSha256": "d4a9944eb4e5d495dc9dfada31b6113a35fad5963c863d9470c7e00175e69031",
+      "callableSha256": "d3b81ec86f68723492d5d818c081df036cd95728047bdf207edddc3f9e45901c",
+      "callableByteOffset": 8721,
+      "callableByteLength": 4086,
+      "bodySha256": "2c16137c3e3721f0d32738c9ee701b7bd3da435c3f669b6b1018bffec0174f5d",
+      "bodyByteOffset": 8818,
+      "bodyByteLength": 3989,
+      "time": "O(D log(D) * L + T_prepare + T_retire + T_io + T_assert)",
+      "auxiliarySpace": "O(D * L + S_prepare + S_retire + S_assert + 1)",
+      "assumptionsAndExternalCosts": "Two real producer cases throw exact IO or requested-token OCE after writing/flushing a fragment and creating a test-owned unexpected child in the single fresh private directory. Require primary/cleanup marker and cached owner, sealed borrowed view, no published/staged payload, child/sentinel preserved. Explicit retry refuses child; only the test removes its own child before idempotent storage cleanup. No path seam or filename assumption.",
+      "status": "source-reviewed analytical estimate; unbuilt / unexecuted"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+      "callable": "ProducerFailure.actualProducer",
+      "kind": "lambda",
+      "componentChange": "new or changed authored callback",
+      "line": 190,
+      "endLine": 203,
+      "sourceSha256": "d4a9944eb4e5d495dc9dfada31b6113a35fad5963c863d9470c7e00175e69031",
+      "callableSha256": "05f571054db92bf7fcd73985ac869c346b962d11a07e76f21aefb50199a7490b",
+      "callableByteOffset": 9697,
+      "callableByteLength": 641,
+      "bodySha256": "0c854f7be6d60cd3109fe326137d0a8180aaf5f19b40dcab31bd805a3126c282",
+      "bodyByteOffset": 9719,
+      "bodyByteLength": 619,
+      "time": "O(D log(D) * L + T_write + T_cancel + T_assert)",
+      "auxiliarySpace": "O(D * L + S_io + S_cancel + S_assert + 1)",
+      "assumptionsAndExternalCosts": "Writes two bytes through actual borrowed view; inventory only directory names, creates known test-owned blocker, and throws exact failure without cleanup.",
+      "status": "source-reviewed analytical estimate; unbuilt / unexecuted"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+      "callable": "ProducerFailure.observePreparation",
+      "kind": "lambda",
+      "componentChange": "new or changed authored callback",
+      "line": 204,
+      "endLine": 204,
+      "sourceSha256": "d4a9944eb4e5d495dc9dfada31b6113a35fad5963c863d9470c7e00175e69031",
+      "callableSha256": "cac79a22f1868e755cf2056cc238041a39a8f8bccc233586609a341f54b33df9",
+      "callableByteOffset": 10426,
+      "callableByteLength": 13,
+      "bodySha256": "9b524e445ee96de410f305a4f2d4f81df1c026e6023daa2fae9700459574cf91",
+      "bodyByteOffset": 10429,
+      "bodyByteLength": 10,
+      "time": "O(T_prepare)",
+      "auxiliarySpace": "O(S_prepare)",
+      "assumptionsAndExternalCosts": "Observes actual public preparation task through xUnit; no replacement operation.",
+      "status": "source-reviewed analytical estimate; unbuilt / unexecuted"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+      "callable": "ProducerFailure.closedBorrowedWrite",
+      "kind": "lambda",
+      "componentChange": "new or changed authored callback",
+      "line": 225,
+      "endLine": 225,
+      "sourceSha256": "d4a9944eb4e5d495dc9dfada31b6113a35fad5963c863d9470c7e00175e69031",
+      "callableSha256": "a41ea43d1a92e1b92812c97d4e4d2eeb2859999df8cca0c646fdc1328bed7b37",
+      "callableByteOffset": 11698,
+      "callableByteLength": 27,
+      "bodySha256": "87c651bab2633daf9a07583c59d0c1cabe2ee8731727a170cafb24723c7ab7a3",
+      "bodyByteOffset": 11701,
+      "bodyByteLength": 24,
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Probes sealed borrowed view; must reject after producer returns without writing.",
+      "status": "source-reviewed analytical estimate; unbuilt / unexecuted"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+      "callable": "ProducerFailure.retryWhileBlocked",
+      "kind": "lambda",
+      "componentChange": "new or changed authored callback",
+      "line": 226,
+      "endLine": 226,
+      "sourceSha256": "d4a9944eb4e5d495dc9dfada31b6113a35fad5963c863d9470c7e00175e69031",
+      "callableSha256": "f8cc2aa716e2e3168a31f4e7cf9a3cf097ff9558e483557cabc54f9a222e8ebe",
+      "callableByteOffset": 11781,
+      "callableByteLength": 40,
+      "bodySha256": "44a72800c3db40581dd047cae73ed7945ba8f1d0fc4c5ed9bf40ed23070d5a47",
+      "bodyByteOffset": 11784,
+      "bodyByteLength": 37,
+      "time": "O(T_retire)",
+      "auxiliarySpace": "O(S_retire)",
+      "assumptionsAndExternalCosts": "Calls public projected owner explicitly; filesystem must refuse still-present unexpected child.",
+      "status": "source-reviewed analytical estimate; unbuilt / unexecuted"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+      "callable": "NestedAggregateRetainsInnerStorageBeforeEnclosingDirectory",
+      "kind": "method",
+      "componentChange": "new or changed authored body",
+      "line": 257,
+      "endLine": 359,
+      "sourceSha256": "d4a9944eb4e5d495dc9dfada31b6113a35fad5963c863d9470c7e00175e69031",
+      "callableSha256": "220dca5e8ee757e9bbf16ac5c42a3c869dbf9d7f32c6a7ea95a1dc9f7dee5694",
+      "callableByteOffset": 13104,
+      "callableByteLength": 5498,
+      "bodySha256": "546a6a5d36b496fa1b0c3fb2e7d680b78858e77d3bbf798a2ea3db40cd4c4d90",
+      "bodyByteOffset": 13187,
+      "bodyByteLength": 5415,
+      "time": "O(D log(D) * L + T_prepare + T_retire + T_io + T_assert)",
+      "auxiliarySpace": "O(D * L + S_prepare + S_retire + S_assert + 1)",
+      "assumptionsAndExternalCosts": "Actual nested public producers create distinct private directories, with one known child in each. Inner original IO is wrapped by exact outer aggregate. Require both failed storages/markers/views retained. Remove OUTER child first; explicit retry must still leave empty outer directory because inner owner remains blocked. Then remove inner child and require complete ordered/idempotent cleanup with sentinel unchanged.",
+      "status": "source-reviewed analytical estimate; unbuilt / unexecuted"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+      "callable": "NestedAggregate.outerProducer",
+      "kind": "lambda",
+      "componentChange": "new or changed authored callback",
+      "line": 276,
+      "endLine": 299,
+      "sourceSha256": "d4a9944eb4e5d495dc9dfada31b6113a35fad5963c863d9470c7e00175e69031",
+      "callableSha256": "878ed71675474d0dbb94de6838a964373f9a70ee7f4c9a6d853ce1a7867683d1",
+      "callableByteOffset": 13979,
+      "callableByteLength": 1588,
+      "bodySha256": "cd1d7160bba64e204411ac8e4cd575dc1c7c393120413428ef12beae8d476446",
+      "bodyByteOffset": 14011,
+      "bodyByteLength": 1556,
+      "time": "O(D log(D) * L + T_write + T_inner_prepare + T_assert)",
+      "auxiliarySpace": "O(D * L + S_io + S_inner_prepare + S_assert)",
+      "assumptionsAndExternalCosts": "Writes actual outer stage, creates its own child, awaits real inner preparation then throws exact aggregate containing original inner failure; no fake owner graph.",
+      "status": "source-reviewed analytical estimate; unbuilt / unexecuted"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+      "callable": "NestedAggregate.innerProducer",
+      "kind": "lambda",
+      "componentChange": "new or changed authored callback",
+      "line": 285,
+      "endLine": 294,
+      "sourceSha256": "d4a9944eb4e5d495dc9dfada31b6113a35fad5963c863d9470c7e00175e69031",
+      "callableSha256": "24a79b11117768f64114a398d09f025006dc29cbd029c69f0e0a8f0828e6766a",
+      "callableByteOffset": 14624,
+      "callableByteLength": 619,
+      "bodySha256": "63c1b5c8f225e23533af3ab74929da996bcdde285af58dae00771e0681e54b78",
+      "bodyByteOffset": 14656,
+      "bodyByteLength": 587,
+      "time": "O(D log(D) * L + T_write + T_assert)",
+      "auxiliarySpace": "O(D * L + S_io + S_assert)",
+      "assumptionsAndExternalCosts": "Writes actual inner stage, identifies second fresh directory and adds known blocker before throwing exact inner IO.",
+      "status": "source-reviewed analytical estimate; unbuilt / unexecuted"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+      "callable": "NestedAggregate.observeInner",
+      "kind": "lambda",
+      "componentChange": "new or changed authored callback",
+      "line": 295,
+      "endLine": 295,
+      "sourceSha256": "d4a9944eb4e5d495dc9dfada31b6113a35fad5963c863d9470c7e00175e69031",
+      "callableSha256": "bbd3fcd7b7f598fa88e90578783d0cba3be74ab4da310c5374c7efd8a07b2210",
+      "callableByteOffset": 15332,
+      "callableByteLength": 11,
+      "bodySha256": "8cc55cbed66845c3c05325675841830a499773ce6612eda9003c99c46ea6354d",
+      "bodyByteOffset": 15335,
+      "bodyByteLength": 8,
+      "time": "O(T_inner_prepare)",
+      "auxiliarySpace": "O(S_inner_prepare)",
+      "assumptionsAndExternalCosts": "Observes actual nested task; inner failure identity preserved as aggregate child.",
+      "status": "source-reviewed analytical estimate; unbuilt / unexecuted"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+      "callable": "NestedAggregate.observeOuter",
+      "kind": "lambda",
+      "componentChange": "new or changed authored callback",
+      "line": 300,
+      "endLine": 300,
+      "sourceSha256": "d4a9944eb4e5d495dc9dfada31b6113a35fad5963c863d9470c7e00175e69031",
+      "callableSha256": "cac79a22f1868e755cf2056cc238041a39a8f8bccc233586609a341f54b33df9",
+      "callableByteOffset": 15674,
+      "callableByteLength": 13,
+      "bodySha256": "9b524e445ee96de410f305a4f2d4f81df1c026e6023daa2fae9700459574cf91",
+      "bodyByteOffset": 15677,
+      "bodyByteLength": 10,
+      "time": "O(T_prepare)",
+      "auxiliarySpace": "O(S_prepare)",
+      "assumptionsAndExternalCosts": "Observes actual outer public task; no top-only marker or fixed temporary filename assumption.",
+      "status": "source-reviewed analytical estimate; unbuilt / unexecuted"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/PreparedMediaProducerTests.cs",
+      "callable": "NestedAggregate.retryWhileInnerBlocked",
+      "kind": "lambda",
+      "componentChange": "new or changed authored callback",
+      "line": 324,
+      "endLine": 324,
+      "sourceSha256": "d4a9944eb4e5d495dc9dfada31b6113a35fad5963c863d9470c7e00175e69031",
+      "callableSha256": "f8cc2aa716e2e3168a31f4e7cf9a3cf097ff9558e483557cabc54f9a222e8ebe",
+      "callableByteOffset": 17110,
+      "callableByteLength": 40,
+      "bodySha256": "44a72800c3db40581dd047cae73ed7945ba8f1d0fc4c5ed9bf40ed23070d5a47",
+      "bodyByteOffset": 17113,
+      "bodyByteLength": 37,
+      "time": "O(T_retire)",
+      "auxiliarySpace": "O(S_retire)",
+      "assumptionsAndExternalCosts": "Observable order check: outer directory is already empty but must stay while inner cleanup fails.",
+      "status": "source-reviewed analytical estimate; unbuilt / unexecuted"
+    }
+  ]
+}

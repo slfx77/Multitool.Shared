@@ -1,0 +1,228 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "date": "2026-10-06",
+  "baseCommit": "e36007f669fd3b4bfd74da7c166aba4f4c0e9164",
+  "observedHead": "fa2557f69474f6c3c98d591263a4fd7b40abc57d",
+  "status": "full-build-and-focused-tests-pass",
+  "scope": "Exact standard-animation timestamp payload sharing within each owned graph; separate accessors, samplers, channels, output values and clip identities remain. This document combines callable review and validation for this component only.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/SceneGltfAnimationInputs.cs",
+      "sha256": "3717e25a761561419216f7c1739d77580df994cea1365eb434d503ebc8656248"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/SceneGltfBuilder.cs",
+      "sha256": "cbe8d4cbe40da310e967868503c096f4d13975e8c31507105c3d4463a352b39c"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfPropertyAnimationBuilder.cs",
+      "sha256": "4f905547dbfaabb87e3bb60990161096a75e1d9c29008043bf5eef63a6d300c0"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/SceneGltfAnimationInputTests.cs",
+      "sha256": "e347f6d42d2583c949b747e779303ca40b6cce9e0b44860227e0cb27803de8bd"
+    },
+    {
+      "path": "third_party/SharpGLTF/upstream/src/SharpGLTF.Core/Schema2/AnimationSampler.cs",
+      "sha256": "9a9c661dfac65bbbd0229efea36b0fceb04f25d7cc0f9f35a3de2530ec2e3b81"
+    },
+    {
+      "path": "third_party/SharpGLTF/upstream/src/SharpGLTF.Core/Schema2/ModelRoot.cs",
+      "sha256": "b0bd88ff6306dd42ade4c7f94bc62cd7da7b910b9c7c48ac5d22d11b7f27b007"
+    }
+  ],
+  "provenance": [
+    {
+      "path": "third_party/SharpGLTF/patches/0006-enable-animation-input-buffer-factory.patch",
+      "sha256": "fd3da9638c7f3cff8281e0a263ab82b9cb91de8b29718511a009209cb3c7f784"
+    },
+    {
+      "path": "third_party/SharpGLTF/PATCH.json",
+      "sha256": "93fd48c976e7bd807b54882b6a4c5145d10938c918fff5298eba45ec25a40353"
+    },
+    {
+      "path": "third_party/SharpGLTF/PATCHES.md",
+      "sha256": "2750c347f8253609cf49a465e867073cd91353fa14fdc3d63b8b6f8d6160c155"
+    },
+    {
+      "path": "third_party/SharpGLTF/NOTICE.md",
+      "sha256": "97619f85ca809897ff5b42859b8d64592cb0edea8953290a3b19d574c73ac700"
+    },
+    {
+      "path": "third_party/SharpGLTF/SharpGLTF.Core.csproj",
+      "sha256": "52756521dc396b67b87ae19cc0ae487b4774d78011fb8394f4f8ff14ae948960"
+    }
+  ],
+  "premises": [
+    "The count and every Float32 bit enter the hash; complete stored-bit equality authorizes sharing. Signed zero, changed interior timestamps and differing counts remain distinct. Interpolation does not enter the input-payload key.",
+    "The pool copies into graph-owned little-endian bytes, retains no caller timestamp storage, and returns cached views before any allocation on hits. Each sampler still receives a fresh Animation.Input accessor and its unchanged output accessor.",
+    "Two using scopes activate sharing during SceneGltfBuilder.BuildCore animation emission and ModelGltfPropertyAnimationBuilder.Apply. Disposal restores the previous factory and clears the lookup. Graph construction is exclusive; returned bytes must remain immutable.",
+    "The vendor callback defaults to null. Non-null views must share the model, have exactly checked count*4 bytes, zero stride and no target. Validation precedes accessor allocation; callback-created objects remain callback-owned on failure. No graph-wide rewrite or orphan cleanup is used.",
+    "Source time validation, lowering, channel order, morph dimensions, interpolation, cubic endpoint treatment, bounds computation and atomic writer publication are unchanged. No source/native admission is relaxed."
+  ],
+  "callableReview": {
+    "inventory": "Five pool callables including constructor and Dispose; two existing activation methods reviewed for the inserted scope only; one vendor method and the new auto-property getter/setter; ten test methods/helpers and thirteen explicit test lambdas.",
+    "variables": "k timestamps in a call; h candidate views in its hash bucket; u unique sequences holding U total floats; B existing graph buffers and V views. Timestamp lists support constant-time indexing and remain stable during each synchronous call.",
+    "reviews": [
+      {
+        "callables": [
+          "SceneGltfAnimationInputs.ctor",
+          "SceneGltfAnimationInputs.Dispose"
+        ],
+        "timeSpace": "Constructor O(1); Dispose clears O(pool capacity) entries and restores one delegate. Index state O(u); graph owns O(U) timestamp bytes.",
+        "review": "Scoped restoration occurs on success, cancellation and exceptions. No static cache; disposal leaves graph-owned payloads alive."
+      },
+      {
+        "callables": [
+          "SceneGltfAnimationInputs.GetOrAdd",
+          "SceneGltfAnimationInputs.Hash",
+          "SceneGltfAnimationInputs.Equal"
+        ],
+        "timeSpace": "Hash O(k), each candidate comparison O(k), miss copy O(k); per-call O((h+1)*k) plus SharpGLTF UseBufferView miss cost O(B+V). Dictionary lookup is expected O(1), not a worst-case guarantee. Retained pool/index storage O(U+u); a miss allocates 4*k bytes.",
+        "review": "Hash collisions cannot authorize reuse. Checked length prevents wraparound. Loops poll cancellation every 1024 values and before successful completion; cache hits publish no buffer/view. UseBufferView and bounds refresh retain upstream synchronous costs."
+      },
+      {
+        "callables": [
+          "SceneGltfBuilder.BuildCore: inserted scope at line130",
+          "ModelGltfPropertyAnimationBuilder.Apply: inserted scope at line27"
+        ],
+        "timeSpace": "Adds one local pool and the per-channel costs above; existing graph construction and channel emission costs remain external.",
+        "review": "Each path spans all emitted clips in that graph, including presentation or pointer/visibility channels where applicable. Sampler/channel/output construction is unchanged; no claim that unrelated existing callable bodies were re-audited."
+      },
+      {
+        "callables": [
+          "ModelRoot.AnimationInputBufferFactory.get/set",
+          "AnimationSampler._CreateInputAccessor"
+        ],
+        "timeSpace": "Property access and view layout/ownership checks O(1); callback cost above plus existing O(k) bounds update. Null branch retains upstream independent buffer allocation/copy. One accessor per call remains.",
+        "review": "Factory branch validates before CreateAccessor, binds populated storage without recopy, and never removes or renumbers objects. Default behavior is opt-in compatible; callback is not serialized or cloned."
+      },
+      {
+        "callables": [
+          "SceneGltfAnimationInputTests.SharedTimesRetainChannelsAndStoredValues",
+          "SceneGltfAnimationInputTests.EncodedBinarySavingsEqualRepeatedTimestampBytes",
+          "SceneGltfAnimationInputTests.CompleteFloatBitsAndCountDetermineSharing",
+          "SceneGltfAnimationInputTests.PoolOwnsBytesAndCancelsHitsThenRestoresPriorFactory",
+          "SceneGltfAnimationInputTests.InvalidFactoryViewFailsBeforeAccessorAllocation",
+          "Thirteen test lambdas: seven projection/assertion lambdas in SharedTimes, two view/accessor predicates in EncodedBinarySavings, two prior-factory/cancellation lambdas in PoolOwnsBytes, two factory/failure lambdas in InvalidFactoryView"
+        ],
+        "timeSpace": "Ten fixed executed cases. Fixture loops are bounded; complete GLB encoding/parsing, filesystem I/O, xUnit and callback work remain external costs.",
+        "review": "Public builder and property-aware ModelGlbWriter saved bytes retain four/six distinct input accessor IDs on one view, two equal-named clips and all interpolation modes. Output translation/cubic tuples are checked. Direct four-channel comparison measures 36 BIN bytes saved, eight accessors retained, eight views reduced to five, every resulting view referenced. Ownership, canceled hits, restoration and five invalid factory layouts are checked."
+      },
+      {
+        "callables": [
+          "SceneGltfAnimationInputTests.RepeatedChannels",
+          "SceneGltfAnimationInputTests.Document",
+          "SceneGltfAnimationInputTests.Json",
+          "SceneGltfAnimationInputTests.BinBytes",
+          "SceneGltfAnimationInputTests.DeleteOwnedFolder"
+        ],
+        "timeSpace": "Fixed four-channel/two-clip fixtures; JSON parse O(J) time/space for JSON length J; BIN header lookup O(1). Temp cleanup is bounded to the verified test-owned directory, with filesystem work external.",
+        "review": "Fixture values are literal and source-derived. BIN length is read independently from the GLB chunk header. The direct callback discriminator isolates bit/count behavior; it is not claimed as a source-admission test."
+      }
+    ]
+  },
+  "builds": [
+    {
+      "attempt": "animation-input-build1",
+      "profile": "Full",
+      "framework": "net10.0",
+      "warnings": 700,
+      "errors": 0,
+      "elapsed": "00:01:28.96",
+      "result": "passed before two introduced warning repairs",
+      "repairs": "This component S3267 candidate enumeration changed to indexed traversal. The separate animated-affine component moved its cancellation token last to fix CA1068; that arithmetic work is outside this review."
+    },
+    {
+      "attempt": "animation-input-build2",
+      "profile": "Full",
+      "framework": "net10.0",
+      "warnings": 202,
+      "errors": 0,
+      "elapsed": "00:00:14.68",
+      "result": "passed final incremental build",
+      "newPoolAndTestDiagnostics": 0,
+      "inheritedBuilderDiagnostics": [
+        "CA1068 at85",
+        "S1244 at323/329/370",
+        "S8969 at490"
+      ],
+      "diagnosticVerification": "Matched filename(line,column): warning/error records. Both new files have no diagnostics; no diagnostics appear in the other component source files. Five Builder warning source lines match base e36007f6 exactly, allowing the inserted-line shift."
+    }
+  ],
+  "warningInterpretation": "700 and 202 are aggregate counts from different recompilation scopes. Their difference is not a regression-warning reduction; only the two named introduced findings were repaired.",
+  "tests": {
+    "passed": 136,
+    "failed": 0,
+    "skipped": 0,
+    "componentCases": 10,
+    "seconds": 6.748,
+    "runnerSeconds": 11.745237,
+    "xmlAggregateSeconds": 4.727,
+    "exitCode": 0,
+    "filters": [
+      "*SceneGltfAnimationInputTests",
+      "*SharpGltfAnimationPointerPatchTests",
+      "*SceneGltfBuilderTests",
+      "*ModelGlbWriterTests",
+      "*ModelNodeVisibilityExportTests",
+      "*ModelGltfAnimatedSingleTrsTests",
+      "*ModelGltfAnimatedAffine*",
+      "*ModelGltfAffine*"
+    ],
+    "recordedRunSharedCommit": "e36007f669fd3b4bfd74da7c166aba4f4c0e9164",
+    "sourceIdentity": "Tests executed the dirty-source candidate at recorded HEAD. Exact component hashes and recorded assembly hashes identify the tested build; other selected affine cases are outside this component review."
+  },
+  "payload": [
+    {
+      "file": "SharpGLTF.Core.dll",
+      "sha256": "7e1c85bb39dbddd04b7bd61acdf711edab9644fe74feb9d98204212d9a80e790"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "350facdf858ac54d8718c68235b65b010c90eeff9bf1a5f887cbff041902994c"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.dll",
+      "sha256": "132af9142ed93ad03a79d7adf71c2eb851ab7ac5f22650d9ee258daac6f07718"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.Tests.dll",
+      "sha256": "171b271f41c20104c9e589b0a523e49be1443b76e46d2232847b131772d49f3a"
+    }
+  ],
+  "patchValidation": {
+    "base": "e36007f669fd3b4bfd74da7c166aba4f4c0e9164",
+    "manifestHashesMatch": true,
+    "reverseApplyCheck": "passed",
+    "previousPatchArtifactsAndUpstreamManifest": "byte-identical to base",
+    "assemblyIdentity": "Existing name, assembly/file versions and signing token retained; informational bundle adds animation-input.1."
+  },
+  "evidence": [
+    {
+      "path": "TestOutput/native-motion-images-20261005/animation-input-build1.log",
+      "sha256": "a8f5b9fc2914808f3a7bf55df2515e1d6b3f9ed0f4867a1315d8c919778dd9f3"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/animation-input-build2.log",
+      "sha256": "7f416c6ab32508b418fa991ddec5686e285214b534fd7ff77650dff00fc29d70"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/animation-input-tests1/tests.log",
+      "sha256": "ceb131c86dc3c38ff0208dc949870418c32ea7cf8c1d65d083b4eb701a772693"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/animation-input-tests1/tests.xml",
+      "sha256": "6928ba223f8d13242980134c4567b0f9a6674dc01578606003e7011f3ab52b5a"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/animation-input-tests1/run.json",
+      "sha256": "13eaff6a317e34309ddbaba83717624f3d782341f4f2a1e8cccdfc82a998dc64"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/run-animation-input-tests.ps1",
+      "sha256": "9389e7d4bdd5b56250da1978a84e484d8e1b1faba52a8fdd84daec96de305d3c"
+    }
+  ],
+  "boundaries": "Synthetic standard-animation storage and existing focused regressions pass. No production animation-size measurement, universal speedup, .blend savings, application adoption, native arithmetic or full retail/GUI/release acceptance is claimed. The reverted Core signed API is separately recorded at e36007f6 and docs/validation/granny2-signed-dot-api-20261006.json; it is not part of this change."
+}

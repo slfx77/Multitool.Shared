@@ -1,0 +1,622 @@
+{
+  "schema": 1,
+  "component": "NMT public compressed PAK browsing follows retained-stream Deflate",
+  "state": "Scoped delivered: public compressed PAK browsing; no new GUI or clean-release qualification",
+  "runtimeRevision": "d64520134e1f2e2b4290582ff40686c320a591fa",
+  "applicationBase": "f426c3a05cea5db85ab350e4fb7583e3f8d1994f",
+  "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs",
+      "bytes": 53652,
+      "sha256": "df2a1211f82bf70dab869e1895cce1685a6d9d3b71d1c77f8d06fbadc643e1fe",
+      "matchesCandidateSnapshot": true,
+      "previousCommittedBlobSha256": "10c32dc0116944c81c65d1354e64550284e4d9f4a6c2d4ab4c1b623a644717db",
+      "previousCheckoutEvidence": {
+        "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs",
+        "bytes": 51855,
+        "sha256": "f7072444231c9b6918666ce084d338dbb16515a1d58e53075f4b2a4d9fc1232e",
+        "matchesCandidateSnapshot": true,
+        "committedBlobSha256": "10c32dc0116944c81c65d1354e64550284e4d9f4a6c2d4ab4c1b623a644717db",
+        "matchesCommittedContent": true
+      },
+      "committedBlobSha256": "f342203237bd1852e5e1599eda1147f25ad3c4891a9698a8da613f28843ac5c9",
+      "matchesCommittedContent": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakCompressedBrowsingStreamingTests.cs",
+      "bytes": 10785,
+      "sha256": "f2c74fce8a4972d3b554e355066cd530762e10d5886d356570751f3216469794",
+      "matchesCandidateSnapshot": true,
+      "previousCommittedBlobSha256": null,
+      "previousCheckoutEvidence": null,
+      "committedBlobSha256": "037aa151537c0f65f4794ec4b56d7299c73034996ace0ac1aeb6ba6a65afee86",
+      "matchesCommittedContent": true
+    }
+  ],
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 31980544,
+      "sha256": "8c2c9b030f6bc35cb0f2278f70f47300c1b91bc2229b7a42b50a53fd4e315cb0",
+      "previous": {
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "bytes": 31980544,
+        "sha256": "e9d851cc710f8b96b2a431b0010d6811d887682d14ff570381dddd2135c2fb01"
+      }
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "bytes": 9593344,
+      "sha256": "c2cff065d1959ed791f27f9bc6f6bd4d9795a424c9c977bc5b7c0bb97b3823f9",
+      "previous": {
+        "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "bytes": 9582592,
+        "sha256": "4e9cd08546c7c81cd35347d52c3d0e025d181c1c32ff19e2806779fbc2d6dac7"
+      }
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33224192,
+      "sha256": "2df1831e38b66101489e0a832a3a80f2eae7fd6a20a0790f6a482a1266d8cae5",
+      "previous": {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33224192,
+        "sha256": "0eca385133fd4fb283de1f7fe743c7b976c7721fe7f49477169395c8c48cd91d"
+      }
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.exe",
+      "bytes": 492032,
+      "sha256": "e88b9f7b3f1f55a4ad5b4043a3cafe68e59f8df6c58f2747cece57d5358c3a26",
+      "previous": {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.exe",
+        "bytes": 492032,
+        "sha256": "76430248f703c35026b68d922c087a1138690699451f56a42ff3f9562606aebb"
+      }
+    }
+  ],
+  "previousPayloadCheckpoint": "f426c3a05cea5db85ab350e4fb7583e3f8d1994f",
+  "candidateEvidence": {
+    "path": "TestOutput/pak-compressed-browsing-20261009/candidate-source.json",
+    "bytes": 537,
+    "sha256": "123f8a539448bdb832acf17fb8b5ac3bbb634e0873622b821a974a4bfe75d9b5"
+  },
+  "finalGates": {
+    "portable": {
+      "status": "passed",
+      "selectedGate": "portable-1",
+      "sourceMatchesFinalScope": true,
+      "testSummary": null,
+      "expectedPassCountAgrees": true,
+      "scopedFindings": []
+    },
+    "windows": {
+      "status": "passed",
+      "selectedGate": "windows-1",
+      "sourceMatchesFinalScope": true,
+      "testSummary": null,
+      "expectedPassCountAgrees": true,
+      "scopedFindings": []
+    },
+    "tests": {
+      "status": "passed",
+      "selectedGate": "tests-1",
+      "sourceMatchesFinalScope": true,
+      "testSummary": {
+        "total": 168,
+        "failed": 0,
+        "succeeded": 139,
+        "skipped": 29
+      },
+      "expectedPassCountAgrees": true,
+      "scopedFindings": []
+    },
+    "corpus": {
+      "status": "passed",
+      "selectedGate": "corpus-1",
+      "sourceMatchesFinalScope": true,
+      "testSummary": {
+        "total": 4,
+        "failed": 0,
+        "succeeded": 4,
+        "skipped": 0
+      },
+      "expectedPassCountAgrees": true,
+      "scopedFindings": []
+    },
+    "browsing-corpus": {
+      "status": "passed",
+      "selectedGate": "browsing-corpus-1",
+      "sourceMatchesFinalScope": true,
+      "testSummary": {
+        "total": 1,
+        "failed": 0,
+        "succeeded": 1,
+        "skipped": 0
+      },
+      "expectedPassCountAgrees": true,
+      "scopedFindings": []
+    }
+  },
+  "allTerminalGates": {
+    "browsing-corpus-1": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--explicit",
+        "only",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveXenTests.ArchiveFileSystem_BrowsesCompressedPakThroughMaterializedBuffers"
+      ],
+      "exitCode": 0,
+      "seconds": 5.215,
+      "startedAtUtc": "2026-10-09T15:09:40.802826+00:00",
+      "finishedAtUtc": "2026-10-09T15:09:46.017535+00:00",
+      "candidateSourceSha256": "123f8a539448bdb832acf17fb8b5ac3bbb634e0873622b821a974a4bfe75d9b5",
+      "applicationBase": "f426c3a05cea5db85ab350e4fb7583e3f8d1994f",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "sources": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs",
+          "sha256": "df2a1211f82bf70dab869e1895cce1685a6d9d3b71d1c77f8d06fbadc643e1fe"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakCompressedBrowsingStreamingTests.cs",
+          "sha256": "f2c74fce8a4972d3b554e355066cd530762e10d5886d356570751f3216469794"
+        }
+      ],
+      "testSummary": {
+        "total": 1,
+        "failed": 0,
+        "succeeded": 1,
+        "skipped": 0
+      },
+      "runnerError": null,
+      "validationError": null,
+      "resultEvidence": {
+        "path": "TestOutput/pak-compressed-browsing-20261009/browsing-corpus-1-result.json",
+        "bytes": 1284,
+        "sha256": "cc7cee4bd5588161f7b27a1ada971779c60391fea38c369bc707082189bcefca"
+      },
+      "logEvidence": {
+        "warnings": null,
+        "errors": null,
+        "scopedFindings": [],
+        "log": {
+          "path": "TestOutput/pak-compressed-browsing-20261009/browsing-corpus-1.log.gz",
+          "bytes": 171,
+          "sha256": "b3042ee804e3509bde24cab4adf33ca6ca21bf8e96db8fcd345c2ee07387dba7"
+        },
+        "gzip": {
+          "path": "TestOutput/pak-compressed-browsing-20261009/browsing-corpus-1.log.gz",
+          "bytes": 171,
+          "sha256": "b3042ee804e3509bde24cab4adf33ca6ca21bf8e96db8fcd345c2ee07387dba7"
+        },
+        "losslessVerified": true,
+        "originalRetained": false,
+        "originalLog": {
+          "path": "TestOutput/pak-compressed-browsing-20261009/browsing-corpus-1.log",
+          "bytes": 238,
+          "sha256": "274909a85ef67976555bb8b575232b46ab0036ca01f9dd300fcc69571878a3bc"
+        },
+        "originalRetainedAtCapture": true,
+        "originalRetired": true,
+        "retention": "Root verified original/gzip hashes and decoded roundtrip, then individually retired this plain log; historical identity/verdict retained"
+      }
+    },
+    "corpus-1": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--explicit",
+        "only",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakRetainedStreamingTests.OriginalCompactPairsPreserveLayoutAndPayloads"
+      ],
+      "exitCode": 0,
+      "seconds": 8.433,
+      "startedAtUtc": "2026-10-09T15:09:31.307565+00:00",
+      "finishedAtUtc": "2026-10-09T15:09:39.740318+00:00",
+      "candidateSourceSha256": "123f8a539448bdb832acf17fb8b5ac3bbb634e0873622b821a974a4bfe75d9b5",
+      "applicationBase": "f426c3a05cea5db85ab350e4fb7583e3f8d1994f",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "sources": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs",
+          "sha256": "df2a1211f82bf70dab869e1895cce1685a6d9d3b71d1c77f8d06fbadc643e1fe"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakCompressedBrowsingStreamingTests.cs",
+          "sha256": "f2c74fce8a4972d3b554e355066cd530762e10d5886d356570751f3216469794"
+        }
+      ],
+      "testSummary": {
+        "total": 4,
+        "failed": 0,
+        "succeeded": 4,
+        "skipped": 0
+      },
+      "runnerError": null,
+      "validationError": null,
+      "resultEvidence": {
+        "path": "TestOutput/pak-compressed-browsing-20261009/corpus-1-result.json",
+        "bytes": 1272,
+        "sha256": "b3b0ce29c1436188b40893c6ba673e09c154b9b461bd9ae9fb3f7cf4bb66539f"
+      },
+      "logEvidence": {
+        "warnings": null,
+        "errors": null,
+        "scopedFindings": [],
+        "log": {
+          "path": "TestOutput/pak-compressed-browsing-20261009/corpus-1.log.gz",
+          "bytes": 171,
+          "sha256": "936a560dc02f167a521afb864403cfa0d3bfed1ae211c3e0b834c9e20e470d4d"
+        },
+        "gzip": {
+          "path": "TestOutput/pak-compressed-browsing-20261009/corpus-1.log.gz",
+          "bytes": 171,
+          "sha256": "936a560dc02f167a521afb864403cfa0d3bfed1ae211c3e0b834c9e20e470d4d"
+        },
+        "losslessVerified": true,
+        "originalRetained": false,
+        "originalLog": {
+          "path": "TestOutput/pak-compressed-browsing-20261009/corpus-1.log",
+          "bytes": 238,
+          "sha256": "02af5f4cc33b9ca22cc06210184d05d965e805cd799d2c6ea4774d2192a44d6a"
+        },
+        "originalRetainedAtCapture": true,
+        "originalRetired": true,
+        "retention": "Root verified original/gzip hashes and decoded roundtrip, then individually retired this plain log; historical identity/verdict retained"
+      }
+    },
+    "portable-1": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 309.544,
+      "startedAtUtc": "2026-10-09T15:00:44.076637+00:00",
+      "finishedAtUtc": "2026-10-09T15:05:53.626300+00:00",
+      "candidateSourceSha256": "123f8a539448bdb832acf17fb8b5ac3bbb634e0873622b821a974a4bfe75d9b5",
+      "applicationBase": "f426c3a05cea5db85ab350e4fb7583e3f8d1994f",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "sources": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs",
+          "sha256": "df2a1211f82bf70dab869e1895cce1685a6d9d3b71d1c77f8d06fbadc643e1fe"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakCompressedBrowsingStreamingTests.cs",
+          "sha256": "f2c74fce8a4972d3b554e355066cd530762e10d5886d356570751f3216469794"
+        }
+      ],
+      "testSummary": null,
+      "runnerError": null,
+      "validationError": null,
+      "resultEvidence": {
+        "path": "TestOutput/pak-compressed-browsing-20261009/portable-1-result.json",
+        "bytes": 1251,
+        "sha256": "6373f225b74558a221f79d42ad1083a11a99f61837d97180c40e19937ed556da"
+      },
+      "logEvidence": {
+        "warnings": 931,
+        "errors": 0,
+        "scopedFindings": [],
+        "log": {
+          "path": "TestOutput/pak-compressed-browsing-20261009/portable-1.log.gz",
+          "bytes": 25040,
+          "sha256": "1367f897c1bc434da0d8e20f6bb04a88575b7e37c3c7a2eeae69d20b6b7e80dc"
+        },
+        "gzip": {
+          "path": "TestOutput/pak-compressed-browsing-20261009/portable-1.log.gz",
+          "bytes": 25040,
+          "sha256": "1367f897c1bc434da0d8e20f6bb04a88575b7e37c3c7a2eeae69d20b6b7e80dc"
+        },
+        "losslessVerified": true,
+        "originalRetained": false,
+        "originalLog": {
+          "path": "TestOutput/pak-compressed-browsing-20261009/portable-1.log",
+          "bytes": 743032,
+          "sha256": "78d93528a61995919322a3d6c9cf6ee0a351a4d0c4bd22e4c66824b3d7c49c5f"
+        },
+        "originalRetainedAtCapture": true,
+        "originalRetired": true,
+        "retention": "Root verified original/gzip hashes and decoded roundtrip, then individually retired this plain log; historical identity/verdict retained"
+      }
+    },
+    "tests-1": {
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakCompressedBrowsingStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakDeflateRetainedStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakRetainedStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveExtractionIntegrityTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveExtractionPathTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveXenTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakArchiveMetadataTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.NgcPakArchiveTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.PakNameCollisionTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractionOperationTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.ArchiveExtractorRouteTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.RetainedZipInputTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.SingleInputArchiveStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.WadRetainedStreamingTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.ArchiveCommandTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.CLI.RetainedPakCommandTests"
+      ],
+      "exitCode": 0,
+      "seconds": 10.441,
+      "startedAtUtc": "2026-10-09T15:06:56.316028+00:00",
+      "finishedAtUtc": "2026-10-09T15:07:06.757128+00:00",
+      "candidateSourceSha256": "123f8a539448bdb832acf17fb8b5ac3bbb634e0873622b821a974a4bfe75d9b5",
+      "applicationBase": "f426c3a05cea5db85ab350e4fb7583e3f8d1994f",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "sources": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs",
+          "sha256": "df2a1211f82bf70dab869e1895cce1685a6d9d3b71d1c77f8d06fbadc643e1fe"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakCompressedBrowsingStreamingTests.cs",
+          "sha256": "f2c74fce8a4972d3b554e355066cd530762e10d5886d356570751f3216469794"
+        }
+      ],
+      "testSummary": {
+        "total": 168,
+        "failed": 0,
+        "succeeded": 139,
+        "skipped": 29
+      },
+      "runnerError": null,
+      "validationError": null,
+      "resultEvidence": {
+        "path": "TestOutput/pak-compressed-browsing-20261009/tests-1-result.json",
+        "bytes": 2829,
+        "sha256": "5da80cd48db0b3cb6b453336acc5e110302f1339bc99ea8c5c438664718fd064"
+      },
+      "logEvidence": {
+        "warnings": null,
+        "errors": null,
+        "scopedFindings": [],
+        "log": {
+          "path": "TestOutput/pak-compressed-browsing-20261009/tests-1.log.gz",
+          "bytes": 1006,
+          "sha256": "b80efb472ae309d84d7e2fb3b54df903180e9c02f2832792c16e819b61846118"
+        },
+        "gzip": {
+          "path": "TestOutput/pak-compressed-browsing-20261009/tests-1.log.gz",
+          "bytes": 1006,
+          "sha256": "b80efb472ae309d84d7e2fb3b54df903180e9c02f2832792c16e819b61846118"
+        },
+        "losslessVerified": true,
+        "originalRetained": false,
+        "originalLog": {
+          "path": "TestOutput/pak-compressed-browsing-20261009/tests-1.log",
+          "bytes": 5460,
+          "sha256": "b7aa0cc8000f19953a04fed617c57e1cf3d2df893bfc70d39b58b77345fab550"
+        },
+        "originalRetainedAtCapture": true,
+        "originalRetired": true,
+        "retention": "Root verified original/gzip hashes and decoded roundtrip, then individually retired this plain log; historical identity/verdict retained"
+      }
+    },
+    "windows-1": {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "seconds": 264.417,
+      "startedAtUtc": "2026-10-09T15:06:46.537150+00:00",
+      "finishedAtUtc": "2026-10-09T15:11:10.958787+00:00",
+      "candidateSourceSha256": "123f8a539448bdb832acf17fb8b5ac3bbb634e0873622b821a974a4bfe75d9b5",
+      "applicationBase": "f426c3a05cea5db85ab350e4fb7583e3f8d1994f",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "sources": [
+        {
+          "path": "src/NeversoftMultitool/Core/Formats/Archives/PakArchive.cs",
+          "sha256": "df2a1211f82bf70dab869e1895cce1685a6d9d3b71d1c77f8d06fbadc643e1fe"
+        },
+        {
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Archives/PakCompressedBrowsingStreamingTests.cs",
+          "sha256": "f2c74fce8a4972d3b554e355066cd530762e10d5886d356570751f3216469794"
+        }
+      ],
+      "testSummary": null,
+      "runnerError": null,
+      "validationError": null,
+      "resultEvidence": {
+        "path": "TestOutput/pak-compressed-browsing-20261009/windows-1-result.json",
+        "bytes": 1296,
+        "sha256": "aee1f2679de98f3298ed959afdc7c60a8225dffc9f39ca4e38226c93e7af9b65"
+      },
+      "logEvidence": {
+        "warnings": 344,
+        "errors": 0,
+        "scopedFindings": [],
+        "log": {
+          "path": "TestOutput/pak-compressed-browsing-20261009/windows-1.log.gz",
+          "bytes": 9968,
+          "sha256": "510826513d4afa8e56e05e3c7cefa1b83fe30ec1c2a1ba94dcd05587ea6d6e8a"
+        },
+        "gzip": {
+          "path": "TestOutput/pak-compressed-browsing-20261009/windows-1.log.gz",
+          "bytes": 9968,
+          "sha256": "510826513d4afa8e56e05e3c7cefa1b83fe30ec1c2a1ba94dcd05587ea6d6e8a"
+        },
+        "losslessVerified": true,
+        "originalRetained": false,
+        "originalLog": {
+          "path": "TestOutput/pak-compressed-browsing-20261009/windows-1.log",
+          "bytes": 252590,
+          "sha256": "c2f81567402e32014f246ce5521f23a9ef0a628ce51c04442bcbfdd37909f472"
+        },
+        "originalRetainedAtCapture": true,
+        "originalRetired": true,
+        "retention": "Root verified original/gzip hashes and decoded roundtrip, then individually retired this plain log; historical identity/verdict retained"
+      }
+    }
+  },
+  "countBoundary": "Keep focused139, retained-original4 and public-P8 1 run summaries separate. Explicit-not-selected counts belong to their own run; do not add them or call all missing.",
+  "publicApi": "PakArchive.TryLoadCompressedForBrowsing; ArchiveFileSystem retains caller-owned decoded arrays after local original handles close",
+  "corpusScope": {
+    "retainedOriginalPairs": "Four original-pair cases only when corpus result agrees",
+    "publicP8": "Existing public ArchiveFileSystem method performs directory filename indexing; payload reads are limited to selected dbgq.pak.xen/PAB, not a corpus payload sweep",
+    "retainedOriginalThaw": { "available": true, "primary": "dbgq.pak.xen", "primaryBytes": 675, "companion": "dbgq.pab.xen", "companionBytes": 147229 },
+    "publicThaw": "No existing original-THAW public-browsing test; the available retained-original pair does not establish public-route qualification"
+  },
+  "gui": {
+    "newRunCount": 0,
+    "newPayloadGuiAccepted": false,
+    "reason": "Presentation unchanged; no new GUI execution",
+    "historicalRuntime": "f426c3a05cea5db85ab350e4fb7583e3f8d1994f",
+    "historicalCapture": "../pak-deflate-streaming-20261009/models-format-fixed.png",
+    "historicalCaptureEvidence": {
+      "path": "TestOutput/pak-deflate-streaming-20261009/models-format-fixed.png",
+      "bytes": 141699,
+      "sha256": "7275472cc9feb6979f6c426458ea56bba50a22a32f08696921e978c3f8c30b71"
+    },
+    "limits": "Prior four-check Format acceptance is historical and not counted against current payloads",
+    "status": "No new GUI run; prior Format evidence is historical only"
+  },
+  "callableReview": {
+    "sourceHashInvalidatesReview": true,
+    "production": {
+      "names": [
+        "PakArchive.TryLoadCompressedForBrowsing"
+      ],
+      "bounds": "For encoded E and decoded D bytes, O(E+D+codec work) time, O(D+64KiB+codec workspace) auxiliary for Deflate; raw false path drains E with bounded cache. No whole encoded Deflate/raw-input copy; decoded arrays remain. LZSS retains O(E+D) buffers.",
+      "contracts": "Public signature, false verdict for raw tables, companion discovery, exception text, partial out assignment and caller-owned decoded arrays remain; local file handles close on return/failure. Synchronous filesystem/codec work remains."
+    },
+    "tests": {
+      "names": [
+        "constructor/Dispose",
+        "DeflateBrowsingReturnsIndependentCoordinatesAndClosesFiles",
+        "RawTableReturnsFalseWithoutOpeningCompanion",
+        "LzssBrowsingReturnsExactOriginalCoordinates",
+        "FailedCompanionKeepsMessageAndReleasesOwnedInputs",
+        "ToleratedDeflateTailsKeepExactBrowsingArrays",
+        "Deflate/LiteralLzss/WithTail and assertion lambda"
+      ],
+      "bounds": "Six bounded synthetic cases; O(E+D+codec/filesystem work), O(E+D) fixture bytes; largest payload200003 and unused tails100000 bytes; cleanup restricted to owned subtree."
+    }
+  },
+  "remaining": [
+    "Caller-owned decoded coordinate arrays and array-backed archive fallback; complete encoded/decoded LZSS and other legacy byte-array APIs",
+    "Original THAW public-browsing test and qualification (fixture available), wider corpus/GUI/rendering/platform/release qualification",
+    "Inherited dirty consumer; no clean recursive, whole-program, Shared runtime or R6 completion claim"
+  ],
+  "storage": {
+    "terminalLogCount": 5,
+    "originalLogBytes": 1001558,
+    "verifiedGzipBytes": 36356,
+    "roundtripVerified": true,
+    "plainLogRetirement": "All five originals individually retired by root after verification",
+    "exportsRetained": 0,
+    "privateCorpusOrPayloadCopies": 0,
+    "evidenceBytesBeforeStorageRecord": 123038,
+    "hygieneEvidence": {
+      "path": "TestOutput/pak-compressed-browsing-20261009/storage-hygiene.json",
+      "bytes": 1600,
+      "sha256": "09c365f2855277c87bb35cec14ae0305f106b25a6b606d13e0b344ffcbcf5378"
+    }
+  },
+  "logPolicy": "Five terminal logs copied to gzip in64KiB chunks and SHA256 roundtrip-verified; root rechecked original/gzip hashes, then individually retired plain originals. Current pointers are gzip; historical original hashes and verdicts remain. No further deletion required.",
+  "helperEvidence": {
+    "path": "TestOutput/pak-compressed-browsing-20261009/record-final-draft.py",
+    "bytes": 14191,
+    "sha256": "3d6e63ed0bc596ee3bfcc83a05a3618c112e3ff58849b6ee5103ae7a861c1998"
+  },
+  "date": "2026-10-09",
+  "applicationCheckout": "C:\\dev\\Multitool\\NeversoftMultitool",
+  "distinctPassed": 144,
+  "testsSummary": {
+    "focused": {
+      "total": 168,
+      "failed": 0,
+      "succeeded": 139,
+      "skipped": 29
+    },
+    "retainedOriginalPairs": {
+      "total": 4,
+      "failed": 0,
+      "succeeded": 4,
+      "skipped": 0
+    },
+    "publicP8FileSystem": {
+      "total": 1,
+      "failed": 0,
+      "succeeded": 1,
+      "skipped": 0
+    },
+    "distinctPassed": 144,
+    "explicitSelectionBoundary": "The focused run recorded 29 explicit-not-selected cases; four original-pair cases and one public P8 case ran separately. Do not treat 29 as a remaining-unrun or missing-fixture count."
+  },
+  "scopedAcceptance": {
+    "implementationAndPortableIntegration": true,
+    "retainedOriginalPairs": true,
+    "publicP8FileSystem": true,
+    "newPayloadGuiAccepted": false,
+    "presentationChanged": false,
+    "sharedRuntimeChanged": false,
+    "R6Claim": false,
+    "allMigrationComplete": false,
+    "cleanReleaseQualified": false
+  },
+  "runtimeRetirement": {
+    "allOwnedJobsTerminal": true,
+    "newGuiRuns": 0,
+    "namedNmtAndSharedCompilerPipesAbsent": true,
+    "compilerVerificationSource": "Root completion report after live named-pipe check; no extra process checks run for receipt generation"
+  }
+}

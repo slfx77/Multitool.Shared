@@ -1,0 +1,288 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-13",
+  "application": "NeversoftMultitool",
+  "applicationCommits": {
+    "nestedGob": "c75625f23119f22eedaec88e8bada6ad118e95dd",
+    "nativeSkin": "abcc0877fa91e898c4eed1a3eef463c1c9c4ebaf"
+  },
+  "evidenceRoot": "TestOutput/nmt-native-skin-nested-gob-20261013",
+  "qualificationSha256": "0d7d26bd526cde054d95ead497a8d4abc5fef86c43bcc454d54c781a74174a5f",
+  "implementation": [
+    "Nested GOB admission uses existing retained snapshots rather than whole-input arrays; NDS wrappers forward stream access and retain ordered cleanup.",
+    "Complete single-palette DFF rest skins preserve inverse binds, HAnim hierarchy and all source influence slots through existing Shared scene contracts and rest evaluation."
+  ],
+  "acceptance": {
+    "consumerBuilds": "passed",
+    "focusedTests": "passed",
+    "nativeGui": "outstanding",
+    "realGameNativeSkin": "not qualified",
+    "cleanRecursivePublish": "outstanding"
+  },
+  "initialQualification": {
+    "portableWarnings": 958,
+    "portableErrors": 0,
+    "testsPassed": 210,
+    "newDiagnosticsCorrected": 37,
+    "correction": "35 skin-adapter/test and two archive scheduling diagnostics corrected together; admission, tolerances and test assertions unchanged."
+  },
+  "commands": {
+    "portable": {
+      "workingDirectory": "C:/dev/Multitool/NeversoftMultitool",
+      "executable": "pwsh",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "./tools/scripts/build.ps1",
+        "-Project",
+        "tests/NeversoftMultitool.Tests/NeversoftMultitool.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-AnalyzerProfile",
+        "Full",
+        "-Isolated",
+        "-MaxNodes",
+        "1",
+        "-Property",
+        "RestoreLockedMode=true"
+      ]
+    },
+    "tests": {
+      "workingDirectory": "C:/dev/Multitool/NeversoftMultitool",
+      "executable": "dotnet",
+      "arguments": [
+        "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.SkinnedDffNativePreviewTests.*",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.StaticDffNativePreviewTests.*",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmNativePreviewAdapterTests.*",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmNeutralSceneAdapterTests.*",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.RenderWare.RwDffDataSectionsTests.*",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.RenderWare.RwDffFileValidationTests.*",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.NestedGobCapturedInputTests.*",
+        "--filter-method",
+        "NeversoftMultitool.Tests.CLI.NdsContainerOwnershipTests.*",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.GobArchiveFileSystemTests.*",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Gob.GobArchiveTests.*",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.ArchiveFileSystemTests.*",
+        "--filter-method",
+        "NeversoftMultitool.Tests.Core.Formats.Archives.ExploreNestedCaptureCancellationTests.*",
+        "--max-threads",
+        "1",
+        "--minimum-expected-tests",
+        "31",
+        "--report-xunit-ctrf",
+        "--report-xunit-ctrf-filename",
+        "tests.json",
+        "--results-directory",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-native-skin-nested-gob-20261013\\successor-1",
+        "--progress",
+        "off",
+        "--no-ansi"
+      ]
+    },
+    "windows": {
+      "workingDirectory": "C:/dev/Multitool/NeversoftMultitool",
+      "executable": "pwsh",
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "./tools/scripts/build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-AnalyzerProfile",
+        "Full",
+        "-Isolated",
+        "-MaxNodes",
+        "1",
+        "-Property",
+        "RestoreLockedMode=true"
+      ]
+    }
+  },
+  "baseCommit": "ecc70b161c4e3887b135f9f6e13f74df9c9444c8",
+  "sharedPin": "8e7fe705633ae390a5d8cc657ba3fdddcb800bf8",
+  "sourceManifestSha256": "70200e250a489d3337f106b364eb0171d2b74c5a8ae42b220bd2bc5e539670e0",
+  "phases": {
+    "portable": {
+      "exitCode": 0,
+      "name": "portable",
+      "startedUtc": "2026-10-14T00:46:41.4014708+00:00",
+      "finishedUtc": "2026-10-14T00:51:59.8267401+00:00",
+      "logSha256": "6f59b189bad344de86cdcb3ff7fc23f6d8a638c2c2721ea5bbc105281e95814d",
+      "warningTotals": [
+        "921"
+      ],
+      "errorTotals": [
+        "0"
+      ],
+      "introducedWarningIdentities": [],
+      "scopedWarningIdentities": []
+    },
+    "tests": {
+      "exitCode": 0,
+      "name": "tests",
+      "startedUtc": "2026-10-14T00:52:03.2345903+00:00",
+      "finishedUtc": "2026-10-14T00:52:13.1499047+00:00",
+      "logSha256": "6da7738719841ea8bf538bf4cb1ec8f8f183444df1ba3c678957cc8a23cfde4d"
+    },
+    "windows": {
+      "name": "windows",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-14T00:58:18.7105138+00:00",
+      "startedUtc": "2026-10-14T00:52:20.6010391+00:00",
+      "logSha256": "97ad54df261358e4299033de38a0353548c76729b30048204346900dabf74e96",
+      "warningTotals": [
+        "311"
+      ],
+      "errorTotals": [
+        "0"
+      ],
+      "introducedWarningIdentities": [],
+      "scopedWarningIdentities": []
+    }
+  },
+  "tests": {
+    "tests": 217,
+    "passed": 210,
+    "failed": 0,
+    "pending": 7,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791939129440,
+    "stop": 1791939132678
+  },
+  "notRun": [
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.GobArchiveFileSystemTests.RealCart_OpensItsGobInPlace(build: \"Tony Hawk's Proving Ground (2007-10-15, DS - Final\"···, rom: \"Tony Hawk's Proving Ground (USA).nds\", gobPath: \"gob/mainUS.gob\", fileCount: 5665)",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Gob.GobArchiveTests.RealCart_RebuildsEveryFileAtItsDeclaredSize(build: \"Tony Hawk's American Sk8land (2005-11-15, DS - Fin\"···, rom: \"Tony Hawk's American Sk8land (USA).nds\", containerStem: \"vvobj/generated/gob/main\", chunkCount: 18540, fileCount: 14606, gobLength: 21411156, totalBytes: 81141680, namedFiles: 14550, pinnedPath: \"DefaultConfig.xml\", pinnedSize: 698, pinnedSha: \"95fbae5b9fd13a3cdf02bedff9a0a4c2ab6478b2d313c8303a\"···)",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.GobArchiveFileSystemTests.RealCart_OpensItsGobInPlace(build: \"Tony Hawk's Downhill Jam (2006-10-24, DS - Final)\", rom: \"Tony Hawk's Downhill Jam (USA).nds\", gobPath: \"vvobj/generated/gob/main.gob\", fileCount: 4657)",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.DdmNeutralSceneAdapterTests.FrontendDdmNormalsMatchNativeWriter",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Gob.GobArchiveTests.RealCart_RebuildsEveryFileAtItsDeclaredSize(build: \"Tony Hawk's Proving Ground (2007-10-15, DS - Final\"···, rom: \"Tony Hawk's Proving Ground (USA).nds\", containerStem: \"gob/mainUS\", chunkCount: 11016, fileCount: 5665, gobLength: 48392876, totalBytes: 55721067, namedFiles: 5096, pinnedPath: \"DefaultConfig.xml\", pinnedSize: 1015, pinnedSha: \"b226d23c03a8fae417a62a3c280072b16b7f5ceb828df6ee01\"···)",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Gob.GobArchiveTests.RealCart_RebuildsEveryFileAtItsDeclaredSize(build: \"Tony Hawk's Downhill Jam (2006-10-24, DS - Final)\", rom: \"Tony Hawk's Downhill Jam (USA).nds\", containerStem: \"vvobj/generated/gob/main\", chunkCount: 12087, fileCount: 4657, gobLength: 60741360, totalBytes: 71658474, namedFiles: 4490, pinnedPath: \"DefaultConfig.xml\", pinnedSize: 1401, pinnedSha: \"3580f1c9c45945f7eb717230da4585cd3021f30bb970ed9409\"···)",
+      "status": "pending"
+    },
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.GobArchiveFileSystemTests.RealCart_OpensItsGobInPlace(build: \"Tony Hawk's American Sk8land (2005-11-15, DS - Fin\"···, rom: \"Tony Hawk's American Sk8land (USA).nds\", gobPath: \"vvobj/generated/gob/main.gob\", fileCount: 14606)",
+      "status": "pending"
+    }
+  ],
+  "newCases": {
+    "SkinnedDffNativePreviewTests": {
+      "total": 18,
+      "passed": 18,
+      "nonPassed": []
+    },
+    "NestedGobCapturedInputTests": {
+      "total": 10,
+      "passed": 10,
+      "nonPassed": []
+    },
+    "NdsContainerOwnershipTests": {
+      "total": 5,
+      "passed": 5,
+      "nonPassed": []
+    }
+  },
+  "sourceUnchanged": true,
+  "locksUnchanged": true,
+  "indexUnchanged": true,
+  "limits": [
+    "Existing dirty checkout preserved; no clean recursive publish claim.",
+    "No GUI interaction or GPU capture.",
+    "Native DFF admission demonstrated by authored fixtures; both real SKNs retain compatibility.",
+    "GFC metadata and per-chunk arrays remain; GOB capture uses proportional temporary disk.",
+    "Existing animated previews and exports remain on their original paths.",
+    "Both inspected THPS3 PS2 SKNs retain fallback for unqualified BinMesh and MatFX plugins; the skater also has multiple atomics/palettes.",
+    "No pin change, public publication, WSL startup, GUI launch or full-corpus sweep."
+  ],
+  "sourceHashes": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs": "9857713b66ade34bc6f97b442778663cb494eca777b9c5c74e8b26e1418e1729",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/GobArchiveFileSystem.cs": "7d4a92278f5ee37346bfe415aba6049fc3447bb3195395800ceffea67fb2aa57",
+    "src/NeversoftMultitool/CLI/NdsContainer.cs": "95303e0438d6fcfe7506c4f3d71b35cf5ef363da0312ea1aeeeb6d0cdc544da7",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs": "915da698b5f943c4cf4beb6cc4ffef990a459601714c58950a9cdf83f5a64298",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputFixture.cs": "03cee0439a4a2a0fbc1775156a692fdfd1d1798f5484cfb01895fe17c8dda291",
+    "tests/NeversoftMultitool.Tests/CLI/NdsContainerOwnershipTests.cs": "8914a765ac8a08dfdec266c15ae9727f55297e09cf64b95d7a9d62fa9de05057",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmNeutralSceneAdapter.cs": "3e4e8a066aaa2096afa5be194b601b1468c41b6ef3b96e3237ad54e69052f6f7",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DffSkinnedSceneAdapter.cs": "c475ec85fb89882809ef09e1ccb65548b4fb32da8e7509af7fda76c04e9cb778",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DffSkinSourceAdmission.cs": "deadd1dca4c7c5c2ea0e565fe893e8b086e8c153cd15c92135c871c1d7c86062",
+    "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwDffFile.cs": "6b352e92e2d1ea1a19c9e6aea6b9810ac0152fa11e31b07be49feeb315d50679",
+    "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs": "a93ea62149fd4822867bfcd5706f8617237d253b618f716a74de8cb838b62dec",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/SkinnedDffFixture.cs": "0cecb3ecb3fa57bdfaf6cf813b2445326a4f6540fd0a728963be813b9fb33883",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/SkinnedDffNativePreviewTests.cs": "c81a3099a4ca80219d3015467355835e42bc9c39530d7262ca977bfbda02a068",
+    "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DffNativePreviewKind.cs": "25d1e27a174a91b2b32c61af95aa980cbacf4eafd3bf3391b0dbeee5d8454c23"
+  },
+  "payloads": {
+    "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll": {
+      "sha256": "1d5de4baedc7a04e92078b4286b33edda501ee34a348f50bd4636592ca877585",
+      "bytes": 11545088
+    },
+    "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": {
+      "sha256": "7d095809483f63cc75bcbbc120b8e4867bc48c6bf2058a7a3dfe765a07f3f4f6",
+      "bytes": 32303104
+    },
+    "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": {
+      "sha256": "8cb1d435edc8a7bf7b198ad1dcac8263caa5374a78a4c0d85e855be8a488b467",
+      "bytes": 33749504
+    }
+  },
+  "preservation": {
+    "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "gobCommit": {
+      "commit": "c75625f23119f22eedaec88e8bada6ad118e95dd",
+      "paths": [
+        "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs",
+        "src/NeversoftMultitool/Core/Formats/ArchiveFs/GobArchiveFileSystem.cs",
+        "src/NeversoftMultitool/CLI/NdsContainer.cs",
+        "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputTests.cs",
+        "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedGobCapturedInputFixture.cs",
+        "tests/NeversoftMultitool.Tests/CLI/NdsContainerOwnershipTests.cs"
+      ],
+      "inheritedIndexPreserved": true
+    },
+    "skinCommit": {
+      "commit": "abcc0877fa91e898c4eed1a3eef463c1c9c4ebaf",
+      "paths": [
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DdmNeutralSceneAdapter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DffSkinnedSceneAdapter.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DffSkinSourceAdmission.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/RenderWare/RwDffFile.cs",
+        "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/SkinnedDffFixture.cs",
+        "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/SkinnedDffNativePreviewTests.cs",
+        "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/DffNativePreviewKind.cs",
+        "docs/native-skin-and-nested-gob-20261013.md",
+        "docs/foundation-common-workflow-handoff-20261008.md"
+      ],
+      "inheritedIndexPreserved": true,
+      "sourceHashesPreserved": true
+    }
+  }
+}

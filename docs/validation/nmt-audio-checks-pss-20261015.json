@@ -1,0 +1,204 @@
+{
+  "date": "2026-10-15",
+  "status": "Committed NMT checked parent-file/bank conversion and PSS source adoption; focused builds/checks pass; native interaction and broader acceptance remain open",
+  "states": {
+    "implementation": "Existing Shared selection/gallery and retained jobs support checked parent files/banks; PSS source capture uses existing Shared snapshots before the existing NMT demuxer. No new Shared runtime or codec.",
+    "consumerIntegration": "Actual native Audio controls and portable PSS operation dispatch are committed in the twelve recorded paths at dee2c7910ba9d4e9e9df8566230fbd9e53cd53bf. Exact Shared pin unchanged; qualified Windows payload corresponds to frozen source.",
+    "acceptance": "106 affected tests pass, including ten new executable PSS cases; one explicit real conversion remains unrun. Source wiring guards and compilation do not establish native checkbox/selection/conversion acceptance."
+  },
+  "nmtCommit": "dee2c7910ba9d4e9e9df8566230fbd9e53cd53bf",
+  "nmtBase": "7778d939e63e0c67bf927f11f660a7eaa81c990d",
+  "sharedPin": "81a19e968e4cfad2d42aaa89cb7e30a056f447ff",
+  "sharedPinChanged": false,
+  "source": {
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml": "8f360508718447bc0361b0cf02af2373e9cbbb5b772c0553faea70f6ff2457c2",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "821b209a4563ae457a6406818052fc9f8fbd9e1fb9e83ca26c6c0298e3a150f8",
+    "src/NeversoftMultitool/App/Tabs/AudioBrowserPresentation.cs": "c18c6ded058aac5fc995061126f6b0f5d56186178fb60b28f992033af6e73310",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionController.cs": "87e462a90eb136bc48e553cbf6ab9b8953c6fe3cfc3559b5ba8a53e2dd252135",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionBatch.cs": "2955b404c74708f978130f3013ef7507ec2566e9447504da93086c7d54b64e4a",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionOperation.cs": "f37fc7077f91aab1824f64bd0e744061aa01c22d742d0c5f8dc58060f0d4da37",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "3fe86d6b208bf40819136cc6ced738fdb443666adae2a1a1ad60ef46d2e32930",
+    "src/NeversoftMultitool/Core/Formats/Audio/PssAudioExtractor.cs": "b6b58f148c04a2d827fe2e61966449e3cd3d586d93a3663464ad34c07dcf402c",
+    "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "f2542b3921f2107f7c5de26083b025b3c365a484d3abcf492cbfbafed4587425",
+    "src/NeversoftMultitool/Resources/Explore.en-US.json": "5e1aca4fdaef6d9be20c6ad9a5a91cf1ab2477a2954fe55018fd088399a1555f",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/N64AudioGuiSourceContractTests.cs": "df9ba3e5b692e2bd11f1cc8a86ec5ade47523908e009978d5818ca4822e36e7b",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/PssSourceInputTests.cs": "0bc8a05666343df96ffa36ee97f8ec8582ac8a6a32bf61e7a8b2437740827a11"
+  },
+  "locks": {
+    "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+    "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+    "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+    "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+  },
+  "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "sourceScope": "Twelve named production/resource/test paths, no Shared runtime/pin change; inherited dirty closure is not frozen.",
+  "sourceManifest": "TestOutput/nmt-audio-checked-pss-20261015/source-successor.json",
+  "qualification": {
+    "portableFullGraph": {
+      "startedUtc": "2026-10-15T09:22:25.5022552+00:00",
+      "finishedUtc": "2026-10-15T09:28:00.7490591+00:00",
+      "exitCode": 0,
+      "name": "portable",
+      "emittedWarnings": 921,
+      "errors": 0,
+      "log": "TestOutput/nmt-audio-checked-pss-20261015/portable.log.gz",
+      "command": "TestOutput/nmt-audio-checked-pss-20261015/portable-command.json"
+    },
+    "portableChangedFileFindings": [],
+    "initialWindowsApplicationOnly": {
+      "startedUtc": "2026-10-15T09:28:21.7913117+00:00",
+      "finishedUtc": "2026-10-15T09:32:48.5878815+00:00",
+      "exitCode": 0,
+      "name": "windows",
+      "emittedWarnings": 310,
+      "errors": 0,
+      "log": "TestOutput/nmt-audio-checked-pss-20261015/windows.log.gz",
+      "command": "TestOutput/nmt-audio-checked-pss-20261015/windows-command.json"
+    },
+    "initialWindowsScopedFindings": [
+      {
+        "rule": "S3928",
+        "path": "App/Tabs/AudioConverterTabConversionController.cs",
+        "line": 245,
+        "repair": "Preserve intended ArgumentException type/message without an enclosing-method parameter name in the Select lambda; no source-catalog naming behavior changes."
+      },
+      {
+        "rule": "CA2016",
+        "path": "App/Tabs/AudioConverterTab.xaml.cs",
+        "line": 723,
+        "repair": "Expose the existing token-aware classifier and forward the native archive callback token."
+      }
+    ],
+    "windowsApplicationOnlySuccessor": {
+      "name": "windows-successor",
+      "finishedUtc": "2026-10-15T09:43:31.2383645+00:00",
+      "startedUtc": "2026-10-15T09:38:35.5366846+00:00",
+      "exitCode": 0,
+      "emittedWarnings": 308,
+      "errors": 0,
+      "log": "TestOutput/nmt-audio-checked-pss-20261015/windows-successor.log.gz",
+      "command": "TestOutput/nmt-audio-checked-pss-20261015/windows-successor-command.json"
+    },
+    "finalWindowsChangedFileFindings": [],
+    "postBuildWinuiReview": "Scoped WinUI source review clear; final changed-file compiler/analyzer findings clear. No native interaction.",
+    "reuseScope": "Only three Windows-only paths changed after passing portable production/tests; final Windows successor qualifies those corrections."
+  },
+  "tests": {
+    "tests": 107,
+    "passed": 106,
+    "failed": 0,
+    "pending": 1,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792056489871,
+    "stop": 1792056492796
+  },
+  "testGroups": {
+    "AudioConversionOperationTests": {
+      "passed": 28
+    },
+    "AudioConversionRetirementTests": {
+      "passed": 14
+    },
+    "AudioOutputStemPlannerTests": {
+      "passed": 22,
+      "pending": 1
+    },
+    "CompressedAudioCancellationSourceContractTests": {
+      "passed": 8
+    },
+    "N64AudioGuiSourceContractTests": {
+      "passed": 13
+    },
+    "PssAudioExtractorTests": {
+      "passed": 11
+    },
+    "PssSourceInputTests": {
+      "passed": 10
+    }
+  },
+  "newConsumerBehaviorCases": 10,
+  "testEvidenceKinds": {
+    "behavioralPasses": 85,
+    "sourceWiringGuardPasses": 21,
+    "newPssCases": {
+      "passed": 10,
+      "includedInBehavioralAndOverallTotals": true,
+      "coverage": [
+        "Registered PSS operation: archived forward-only and renamed seekable inputs with short bounded reads; two unrelated video packets exceed 128 KiB; first ADS track wins over a distinct second track; independently specified PCM and WAV fields.",
+        "Physical same-stem and explicit prepared Payload retain their original dispatch precedence without opening the source adapter.",
+        "Malformed content keeps ordinary codec results and prior output; original read/close failure identities and retry markers survive. Failed close of valid completed input prevents decoder output.",
+        "Pre-admission and capture cancellation retain original token, prior output and borrowed-source lifetime."
+      ]
+    },
+    "sourceGuardClasses": {
+      "N64AudioGuiSourceContractTests": 13,
+      "CompressedAudioCancellationSourceContractTests": 8
+    },
+    "note": "Source guards inspect routing/ownership declarations; they do not execute WinUI checkboxes, playback or native lifecycle behavior."
+  },
+  "unrunExplicitCases": [
+    {
+      "name": "NeversoftMultitool.Tests.Core.Formats.Audio.AudioOutputStemPlannerTests.PlanAndConvert_RealExtraTrickPairWritesTwoDistinctWavs",
+      "status": "pending",
+      "message": "Not run (due to explicit test filtering)",
+      "raw": {
+        "message": "Not run (due to explicit test filtering)"
+      }
+    }
+  ],
+  "changes": [
+    "Audio adds checked conversion for original parent files/banks alongside existing Convert All. Shared AssetSelectionCatalog/ThumbnailTile owns checks independently of preview focus, search and List/Thumbnail presentation.",
+    "Only checked original parent occurrences execute. Output names and collision handling still use the frozen whole parent catalog; input protection includes unchecked originals. No individual child/sample export is implemented; children retain audition/expansion behavior.",
+    "PSS unprepared nonphysical/renamed inputs complete AudioSourceInput.PrepareSnapshot and original cursor retirement before existing stream decoding. RetireSnapshot preserves original failed-retirement prerequisites for the already retained caller source lease.",
+    "Actual GUI batch/preview and portable dispatch reach the source route. Physical same-stem and prepared-array precedence, first ADS selection, codec/interleave rules, output basename/counts/diagnostics and WAV-writing policy remain."
+  ],
+  "resourceBounds": {
+    "capture": "One Shared 64 KiB pooled copy buffer plus fixed file/hash state; delete-on-close snapshot disk remains O(encoded container size). Original source closes before decoding.",
+    "remainingMemory": "Existing ADS MemoryStream/ToArray aggregation, per-channel buffers and decoded PCM arrays remain proportional to selected audio size. ReadBytes-only or internally buffering OpenRead backends retain their materialization.",
+    "cancellationAndPublication": "Capture is cancellable at bounded boundaries. Existing codec loops are noncooperative; cancellation may be observed after decoding/output writes. Existing WAV publication remains unchanged, with no new atomic staging or rollback guarantee.",
+    "measurement": "Implementation/focused tests establish adapter buffer bounds; no process peak-memory or throughput benchmark is claimed."
+  },
+  "payload": {
+    "portableApplication": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+    "portableApplicationSha256": "e5d38b742e1d24799a73eac18f270dd8cc513d7055d407a18855120a10be9dc1",
+    "windowsApplication": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+    "windowsApplicationSha256": "b7bd2e64bfaa30a0f5c613d301c9de5dcc58a6bedbe768f4b8543901ea2bd8bf",
+    "windowsStatus": "Final Windows application-only successor passed; frozen named source/locks/index/pin preserved through the explicit adoption commit.",
+    "reusedWindowsDependencyPayloads": 21,
+    "dependencyHashes": "TestOutput/nmt-audio-checked-pss-20261015/qualified-reference-reuse.json",
+    "coreBuiltAndDeployedSha256": "2dde2214b27f7f87a5c077d91eba7432fcad4f660e9785b245b8472d82e26374"
+  },
+  "history": [
+    "Initial locked Full portable build: 921 warnings/0 errors, no scoped findings. Cohort: 106 passed/0 failed/1 explicitly pending; all ten new PSS cases pass.",
+    "Existing N64 source guard now follows selected execution plus whole-catalog naming/input protection, retaining original source/token/lifetime requirements. No native UI acceptance follows from that inspected-source test.",
+    "Initial Windows application-only build: 310 warnings/0 errors with two scoped findings. The three Windows-only successor path changes repair lambda exception parameter naming and classifier token forwarding; portable production/tests remain unchanged.",
+    "Final Windows-only successor:308 emitted warnings/0errors, no changed-file findings. Same21 exact-pin dependency payloads/portable production are unchanged. All12namedpaths/4locks/inheritedstaging/README and pin preserved through consumer commit."
+  ],
+  "reuse": [
+    "Maintained coordinator, Full analyzers, isolated compiler and one build node; initial portable build uses committed locks with RestoreLockedMode=true.",
+    "Windows application-only builds reuse 21 dependency artifacts/restored assets with --no-restore and BuildProjectReferences=false. Root supplies final post-build correspondence."
+  ],
+  "limits": [
+    "Only twelve named paths, four locks and inherited staging identity define this candidate boundary; unrelated inherited dirty compilation inputs are not frozen.",
+    "Existing dependency/analyzer debt remains. No whole-repository diagnostic, graph, complexity, duplication, licensing or complete migration acceptance is claimed.",
+    "Native parent checks, source replacement, focus/search/mode retention, loaded cancellation and shutdown remain unverified. No child/sample export or complete bounded PSS decoding is claimed.",
+    "No corpus sweep, benchmark, clean recursive restore, Linux/macOS execution, publish, public push, package/release or complete M1-M6/TB1-TB6 acceptance is claimed. The explicitly filtered real conversion remains open."
+  ],
+  "next": [
+    "Continue existing Shared Windows-first Video poster adoption and custom-list checkbox parity; drafted but unapplied at this checkpoint.",
+    "Queue native parent-check conversion, catalog-wide output/input protection, replacement/cancellation and shutdown interaction for an available desktop window."
+  ],
+  "evidencePacket": "TestOutput/nmt-audio-checked-pss-20261015",
+  "finalTestReceipt": {
+    "path": "TestOutput/nmt-audio-checked-pss-20261015/tests.json",
+    "sha256": "0ac6b713d965889ac89d12d3d928f84a9d441ac85da0c95edd372e4c1fc916be"
+  },
+  "rootReadmeExcluded": true,
+  "compression": {
+    "manifest": "TestOutput/nmt-audio-checked-pss-20261015/compression.json",
+    "lossless": true,
+    "savedBytes": 1156039
+  }
+}

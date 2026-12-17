@@ -1,0 +1,11 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!-- SPDX-License-Identifier: 0BSD -->
+  <!-- Multitool r4 adapter: use only the freshly built x64 source WinMD. -->
+  <ItemGroup>
+    <ProjectReference Remove="@(ProjectReference)" />
+    <CSWinRTInputs Include="$(Win2DVerifiedSourceRoot)\bin\uapx64\release\winrt.lib.uap\Microsoft.Graphics.Canvas.winmd" />
+  </ItemGroup>
+  <Target Name="RequireFreshSourceWinMD" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(Win2DVerifiedSourceRoot)' == '' or !Exists('$(Win2DVerifiedSourceRoot)\bin\uapx64\release\winrt.lib.uap\Microsoft.Graphics.Canvas.winmd')" Text="Build the source x64 native library before the managed projection." />
+  </Target>
+</Project>

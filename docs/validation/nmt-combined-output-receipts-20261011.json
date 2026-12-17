@@ -1,0 +1,550 @@
+{
+  "date": "2026-10-11",
+  "scope": "NMT Models/Levels retained normally returned writer outputs after later failure/cancellation",
+  "nmtCommit": "c22678864e89df5b57f9769ecaa7bfa8a629f4ce",
+  "sharedRuntimeCommit": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+  "sourceMatchesCommittedBuild": true,
+  "sourceMatchRule": "Exact blobs after ordinary Git CRLF/LF checkout normalization; compiled frozen raw hashes retained below.",
+  "source": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/ModelExportService.cs",
+      "sha256": "f48052d0ce42965351c1cd670e19cffecd5409b2eb17e41ae4482469fe3b430e"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshConversionBatchOperation.cs",
+      "sha256": "b897ca7ba9f6d3c604d61196051f248fc1ce74a2669724eb69eb5124569f378d"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Mesh/Conversion/MeshConversionItemResult.cs",
+      "sha256": "3b6bd6936d18857ad8778f189996e9b670784642ca2d267ab303978d20f39c44"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabFileConverter.cs",
+      "sha256": "29493414b0c26c6064dc3da6106cfcfb49fc49f2c44fd2a6e0b799c61ada2acf"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabBatchRunner.cs",
+      "sha256": "032d6235960270b8b0223a5fce80a5711914166db2c47b5c1d67669e62535373"
+    },
+    {
+      "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+      "sha256": "1d5604618ef137a744acfcc1eb602436c44efcc62de0349cca8c3dc4fad0d1f6"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/ModelExportServiceTests.cs",
+      "sha256": "6926db04144f82e0849d6356433ce127788f95aa051e861aa95db7bfaa5543be"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/MeshConversionBatchOperationTests.cs",
+      "sha256": "a212dae3ace165558898aca9aa549028118c46870fe96dfdaa9f7cbc7d95252a"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Mesh/Conversion/ModelExportTestExporter.cs",
+      "sha256": "9f4caf8844c6290700ee5d6f6fd7fd0c31c68b1dc405f6627822b86e4e3cdfe4"
+    }
+  ],
+  "unchangedQualifiedReferences": [
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "0e7fb7829315d8789b45fcd26e46346738ee97ff06c1cd7a6f66ca347c77a960"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "c5556c5ca759ab7c07e734656d2d8464a93bb417d3509ce6be62aac3ac1d0a2f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "7ec9cbbae11b7fa94b08268caa4d759239e045d7ea8d13dd01292576f5e21e99"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "0e7fb7829315d8789b45fcd26e46346738ee97ff06c1cd7a6f66ca347c77a960"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "7ec9cbbae11b7fa94b08268caa4d759239e045d7ea8d13dd01292576f5e21e99"
+    }
+  ],
+  "behavior": {
+    "publicExportSignature": "Unchanged Export(document,request); original writer order/merge/CLI names/options/counts/fields/exit and output policy unchanged.",
+    "publication": "Borrowed synchronous internal observer only after each writer normal return; no payload, job or source owner.",
+    "results": "Independent ordered path snapshots; partial result retains original error and zero successful triangles. Active cancellation retains nonempty partial slot before original throw; empty canceled slots remain null.",
+    "ownerCapture": "Partial paths saved before failed-input capture so a capture callback failure cannot erase confirmed outputs.",
+    "gui": "Original complete-item success and native counts; keyed failed/canceled/completed summaries show retained relative paths. Existing source/current-operation/late-language guards retained."
+  },
+  "tests": {
+    "discovered": 38,
+    "passed": 37,
+    "failed": 0,
+    "skipped": 1,
+    "newCases": 10,
+    "cases": [
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.Export_PathBearingExplicitStem_RejectsBeforeExporterSideEffects(format: Both)",
+        "seconds": "0.190000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.Export_PathBearingExplicitStem_RejectsBeforeExporterSideEffects(format: Glb)",
+        "seconds": "0.002000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.Export_PathBearingExplicitStem_RejectsBeforeExporterSideEffects(format: Blend)",
+        "seconds": "0.002000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.Export_Glb_WritesSyntheticTriangle",
+        "seconds": "0.318000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.ExportRejectsBeforeAnyPublicationWhenFirstWriterCannotComplete(invalidStem: False)",
+        "seconds": "0.007000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.ExportRejectsBeforeAnyPublicationWhenFirstWriterCannotComplete(invalidStem: True)",
+        "seconds": "0.002000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.BlendPackageWriter_WritesParallelPsxTextureWibbleBuffer",
+        "seconds": "0.102000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.Export_Glb_UsesPs2SubtractiveTextureApproximationWithoutMutatingDocument",
+        "seconds": "0.232000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.Export_Blend_WithConfiguredHelper_WritesBlend",
+        "seconds": "0.000000",
+        "status": "skipped",
+        "reason": "Set NEVERSOFT_BLENDER_HELPER and ensure BlenderExporter/import_package.py is copied to run this smoke test."
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.Export_Glb_EmbedsTextureSamplerAndAlphaMode",
+        "seconds": "0.018000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.ExportBothObservesRealGlbBeforeOriginalSecondWriterFailure(cancelSecondWriter: False)",
+        "seconds": "0.570000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.ExportBothObservesRealGlbBeforeOriginalSecondWriterFailure(cancelSecondWriter: True)",
+        "seconds": "0.126000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.BlendManifest_PreservesTypedNativeMaterialMetadata",
+        "seconds": "0.008000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.ExportBothObservesEachNormalReturnAndPreservesMergedResult",
+        "seconds": "0.114000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.BlendPackageWriter_WritesDirectArchivePayloadWithoutGlbManifestEntry",
+        "seconds": "0.024000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.Export_BlendWithoutHelper_FailsWithActionableError",
+        "seconds": "0.003000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.Export_RootedExplicitStem_RejectsBeforeExporterSideEffects",
+        "seconds": "0.002000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.Export_InvalidFallbackDocumentName_RejectsBeforeExporterSideEffects",
+        "seconds": "0.002000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests.Export_Glb_UsesPs2AdditiveTextureApproximationWithoutMutatingDocument",
+        "seconds": "0.011000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshConversionBatchOperationTests.ForeignCancellationBecomesOriginalItemFailure",
+        "seconds": "0.059000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshConversionBatchOperationTests.EmptyOutputBecomesItemFailureAndLaterConversionContinues",
+        "seconds": "0.001000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshConversionBatchOperationTests.ReturnedPublicationsRemainIndependentAfterWriterMutation(cancelAfterWrite: True)",
+        "seconds": "0.007000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshConversionBatchOperationTests.ReturnedPublicationsRemainIndependentAfterWriterMutation(cancelAfterWrite: False)",
+        "seconds": "0.000000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshConversionBatchOperationTests.LateCancellationRetainsReturnedSuccessBeforeSharedCompletionCheck",
+        "seconds": "0.004000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshConversionBatchOperationTests.InputFailureObserverErrorPreservesPartialReceiptBeforePropagation",
+        "seconds": "0.002000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshConversionBatchOperationTests.PartialWriterCancellationRetainsCurrentSlotAndOriginalException",
+        "seconds": "0.002000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshConversionBatchOperationTests.ConverterJobCancellationLeavesInterruptedAndUnstartedResultsNull",
+        "seconds": "0.001000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshConversionBatchOperationTests.PartialWriterFailureRetainsIndependentPathsAndContinues",
+        "seconds": "0.001000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshConversionBatchOperationTests.MixedResultsPreserveOrderAndDistinctOccurrencesWithEqualOutputNames",
+        "seconds": "0.004000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshConversionBatchOperationTests.PreCanceledJobDoesNotStartFirstConversion",
+        "seconds": "0.001000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.MeshConversionBatchOperationTests.CompletionObserverFailureRetainsResultsAndPropagatesOriginalError",
+        "seconds": "0.001000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.ViewerPreservesLegacyBytesSanitizedNameAndMorphGeometry",
+        "seconds": "1.794000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.CancellationAfterPublicationRetainsConfirmedViewerResult",
+        "seconds": "0.793000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.InterchangePreservesOriginalWriterAndIndependentOutputStem",
+        "seconds": "1.267000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.PartialStagedWriteFailurePreservesPriorOutputAndOriginalError",
+        "seconds": "0.355000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.PlayableBasePoseIsViewerSkipAndInterchangeStaticOutput",
+        "seconds": "0.418000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.CancellationDuringStagedWritePreservesPriorOutputAndDrainsProducer",
+        "seconds": "0.383000",
+        "status": "passed",
+        "reason": null
+      },
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.GbaClipExportOperationTests.CancellationBeforeAdmissionDoesNotReadOrRetireSource",
+        "seconds": "0.003000",
+        "status": "passed",
+        "reason": null
+      }
+    ],
+    "khronos": {
+      "version": "2.0.0-dev.3.10",
+      "validated": 9,
+      "errors": 0,
+      "warnings": 0,
+      "receipts": [
+        "Khronos 2.0.0-dev.3.10: triangle.glb; exit=0; errors=0; warnings=0",
+        "Khronos 2.0.0-dev.3.10: triangle.glb; exit=0; errors=0; warnings=0",
+        "Khronos 2.0.0-dev.3.10: triangle.glb; exit=0; errors=0; warnings=0",
+        "Khronos 2.0.0-dev.3.10: picked_model__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "Khronos 2.0.0-dev.3.10: picked_model__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "Khronos 2.0.0-dev.3.10: renamed_output__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "Khronos 2.0.0-dev.3.10: original_character__Kickflip__20.glb; exit=0; errors=0; warnings=0",
+        "Khronos 2.0.0-dev.3.10: legacy_interchange.glb; exit=0; errors=0; warnings=0",
+        "Khronos 2.0.0-dev.3.10: static_clip__anim_11.glb; exit=0; errors=0; warnings=0"
+      ]
+    },
+    "initialRunnerLimit": "Exit9onlyminimum-expected-tests counted19successful cases but original configured-Blender smoke skipped. The18passingservicecases were not rerun; remaining12batch/7GBAcases passed in a successor run."
+  },
+  "builds": {
+    "portableInitial": {
+      "exitCode": 0,
+      "seconds": 234.292311600002,
+      "head": "fb2b8ca9489d721866cf56754e43ce72346e9d8e",
+      "pin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+      "inputsUnchanged": true,
+      "changedInputs": [],
+      "preserved": true,
+      "warnings": 930,
+      "errors": 0,
+      "changedFileDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Mesh\\Conversion\\MeshConversionBatchOperation.cs(93,42): warning CA1859: Change return type of method 'SnapshotOutputPaths' from 'System.Collections.Generic.IReadOnlyList<string>' to 'System.Collections.ObjectModel.ReadOnlyCollection<string>' for improved performance (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1859) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]"
+      ],
+      "logSha256": "355adab064e5acebc56ce351f46ade2100447d4890a93156bc56ce4574c7207d"
+    },
+    "portableCorrected": {
+      "exitCode": 0,
+      "seconds": 185.13912090001395,
+      "head": "fb2b8ca9489d721866cf56754e43ce72346e9d8e",
+      "pin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+      "inputsUnchanged": true,
+      "changedInputs": [],
+      "preserved": true,
+      "warnings": 314,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "logSha256": "3ad9501ee07cc5802296f0d02e24c52bcd845d4afce839717f317404d2aa201a"
+    },
+    "windowsInitial": {
+      "exitCode": 0,
+      "seconds": 244.48595130001195,
+      "head": "fb2b8ca9489d721866cf56754e43ce72346e9d8e",
+      "pin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+      "inputsUnchanged": true,
+      "changedInputs": [],
+      "preserved": true,
+      "warnings": 337,
+      "errors": 0,
+      "changedFileDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\MeshConverterTabBatchRunner.cs(206,23): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\MeshConverterTabFileConverter.cs(181,36): warning CA1068: Method 'NeversoftMultitool.MeshConverterTabFileConverter.ConvertFile(NeversoftMultitool.MeshFileEntry, string, NeversoftMultitool.Core.Formats.Mesh.Ps2Scene.WorldzoneTimeOfDay, float, NeversoftMultitool.Core.Formats.Mesh.Conversion.MeshOutputFormat, string?, System.Collections.Generic.IReadOnlyDictionary<string, bool>?, string?, bool, NeversoftMultitool.Core.Formats.Mesh.Conversion.XbxSkeletonSelection?, bool, System.Threading.CancellationToken, System.Action<NeversoftMultitool.Core.Formats.Mesh.Conversion.MeshExportResult>?)' should take CancellationToken as the last parameter (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1068) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\MeshConverterTabBatchRunner.cs(256,31): warning CA1859: Change type of parameter 'outputs' from 'System.Collections.Generic.IReadOnlyList<string>' to 'string[]' for improved performance (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1859) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+      ],
+      "logSha256": "89c21c2a059f393e8fdf0ebe4166d6df13233a4470f1e20fbd9f617dbfbedef4"
+    },
+    "windowsCorrected": {
+      "exitCode": 0,
+      "seconds": 225.01696629996877,
+      "head": "fb2b8ca9489d721866cf56754e43ce72346e9d8e",
+      "pin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+      "inputsUnchanged": true,
+      "changedInputs": [],
+      "preserved": true,
+      "warnings": 334,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "logSha256": "b00a2d9fd9188c2fc7a48d4e48d1a922fba5b3a034bb1b9f0deb04f60916ecd1"
+    }
+  },
+  "review": {
+    "materialFindingsFixed": [
+      "Native written count initially included incomplete items; restored original Error==null count.",
+      "CA1859 private readonly snapshot return corrected.",
+      "S3358 nested status conditional extracted.",
+      "CA1068 token moved to final parameter in internal GUI helper; sole existing caller is named.",
+      "CA1859 private canceled-summary parameter uses its actual string array."
+    ],
+    "remainingChangedFileDiagnostics": [],
+    "portableRepeats": "GUI-only corrections did not repeat the successful portable suite or focused cases. Service18passes were not repeated after runner minimum-count rejection.",
+    "guiAcceptance": "Not executed; no desktop/GPU use."
+  },
+  "preservation": {
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "readmeSha256": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d",
+    "fourStagedDeletions": true,
+    "otherConsumerPinsChanged": false,
+    "publicPublication": false,
+    "routineBackupsWorktreesClonesWsl": false
+  },
+  "closedLogCompression": {
+    "files": [
+      {
+        "path": "portable-tests-corrected.log",
+        "rawBytes": 247149,
+        "compressedBytes": 10326,
+        "rawSha256": "3ad9501ee07cc5802296f0d02e24c52bcd845d4afce839717f317404d2aa201a"
+      },
+      {
+        "path": "portable-tests-corrected.stderr.log",
+        "rawBytes": 0,
+        "compressedBytes": 20,
+        "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "portable-tests.log",
+        "rawBytes": 744531,
+        "compressedBytes": 25084,
+        "rawSha256": "355adab064e5acebc56ce351f46ade2100447d4890a93156bc56ce4574c7207d"
+      },
+      {
+        "path": "portable-tests.stderr.log",
+        "rawBytes": 0,
+        "compressedBytes": 20,
+        "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "tests-remaining.log",
+        "rawBytes": 2217,
+        "compressedBytes": 591,
+        "rawSha256": "1e92874cbf47a6dbd3e307cdf0a7f6e1c983c90ec4057a977f79b2e0a90fd2cc"
+      },
+      {
+        "path": "tests-remaining.stderr.log",
+        "rawBytes": 0,
+        "compressedBytes": 20,
+        "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "tests.log",
+        "rawBytes": 1347,
+        "compressedBytes": 547,
+        "rawSha256": "52ae4850f2b0a1f108b5fcb7dfb86dd7b3bfffbcfd211c77c50595031692bee1"
+      },
+      {
+        "path": "tests.stderr.log",
+        "rawBytes": 0,
+        "compressedBytes": 20,
+        "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "windows-app-corrected.log",
+        "rawBytes": 242489,
+        "compressedBytes": 8650,
+        "rawSha256": "b00a2d9fd9188c2fc7a48d4e48d1a922fba5b3a034bb1b9f0deb04f60916ecd1"
+      },
+      {
+        "path": "windows-app-corrected.stderr.log",
+        "rawBytes": 0,
+        "compressedBytes": 20,
+        "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "windows-app.log",
+        "rawBytes": 245942,
+        "compressedBytes": 9153,
+        "rawSha256": "89c21c2a059f393e8fdf0ebe4166d6df13233a4470f1e20fbd9f617dbfbedef4"
+      },
+      {
+        "path": "windows-app.stderr.log",
+        "rawBytes": 0,
+        "compressedBytes": 20,
+        "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "rawBytes": 1483675,
+    "compressedBytes": 54471,
+    "lossless": true,
+    "payloadsCopiedOrRemoved": false
+  },
+  "remaining": [
+    "Actual native partial-output status, live language, source replacement/cancellation and shutdown acceptance.",
+    "One original configured-Blender smoke remains unrun; skip is not Blender qualification.",
+    "Files created by a writer that later throws are explicitly unconfirmed; receipt covers normal writer returns only.",
+    "GBA CLI per-clip fail-stop/within-clip outcome reporting and broader loss/warning/fidelity reconciliation remain separate work.",
+    "Whole-payload format parsing/buffering, richer native materials/animation, ImageSharp prerequisite/advisories, quality/licensing/platform/publish/release and all M1-M6/TB1-TB6 remain open.",
+    "BMT tool handover/composition/pin agreement pending; no peer source changed or R6 freeze granted."
+  ]
+}

@@ -1,0 +1,1948 @@
+{
+  "schemaVersion": 1,
+  "title": "NMT owning FFmpeg conversion adoption: scoped callable complexity",
+  "status": "Source-hashed scoped review with completed root qualification; not repository-wide coverage.",
+  "scope": "Only changed authored method bodies/signatures compared with recorded NMT base and all callables in new SfdConversionProgress/ProgressTests/RetirementTests. Existing fixture PID/lifetime helpers are excluded except four changed/new literal argv builders and the existing direct EOF-oracle method whose argv construction changed. Final scoped CLI addition includes six changed/new command methods and all seven new test/helper methods; existing seven-fact SfdCommandTests and unchanged candidate/stem selectors are excluded.",
+  "schemaBasis": [
+    "docs/complexity/owned-process-capture-20261015.json",
+    "TestOutput/nmt-encode-owner-20261015/complexity-shared-tests-draft.json"
+  ],
+  "basis": {
+    "repository": "NeversoftMultitool",
+    "checkout": "C:\\dev\\Multitool\\NeversoftMultitool",
+    "baseCommit": "9a2cf9ef699ac9a7cc40ad479833e515b697c93c",
+    "sourceComparison": "Current body and normalized declaration compared with git show base:path; XML/import/class partial trivia alone not counted as authored callable change. New files scoped in full.",
+    "qualification": "Initial85 Core cases/21new and corrected48-class checks are retained historical qualification, not rerun wholesale after CLI/XML-only successor. Final CLI14 (seven existing facts/seven new cases) plus rebuilt actual app/tests/Windows are required and pending parent terminal receipt. Reviewer performs no execution.",
+    "sourceManifest": "TestOutput/nmt-encode-owner-20261015/consumer-source-v3.json",
+    "sourceManifestSHA256": "a1b7ee1b5b34a49fbba6473e3642044491d77fa2f4370da223f20a59a721f7b9",
+    "recordedSharedPin": "e525b355b2671b92986e5509534fdc9013ed5ab8",
+    "workingSharedPin": "b19cb787f48776f7569315c90bcd0b8244287ba5"
+  },
+  "hashDefinition": "Physical source SHA256 binds exact bytes. LF hashes normalize CRLF/CR to LF and UTF8. Full callable span begins at declaration indentation and ends at matching outer brace/expression semicolon, without trailing newline. Declaration/body split before body brace/expression arrow; body hash includes every nested callback. Overload declaration retained to disambiguate. Nested anonymous functions charged once to enclosing callable; expression-bodied methods not anonymous callbacks. Any changed source/body invalidates affected review.",
+  "variables": {
+    "A": "Literal argument token count, fixed per encode mapping and caller-defined for probe/shims.",
+    "C_args": "Total literal argument characters marshaled/copied by runtime/OS.",
+    "P": "Path/output identity/diagnostic text characters.",
+    "I": "Borrowed encoded source/input byte count.",
+    "I_written": "Bytes accepted before producer completion/error/cancellation.",
+    "O": "Encoded output/stage/test payload bytes.",
+    "R": "Complete diagnostic characters consumed for progress.",
+    "K": "One parser/test diagnostic input length.",
+    "K_prefix": "Diagnostic characters through cancellation/failure line boundary.",
+    "J_reports": "Reports retained by test observers; one per matched line.",
+    "B": "Actual captured probe stdout bytes.",
+    "L": "Probe byte cap,64MiB.",
+    "D_diag": "Existing bounded retained diagnostic budget plus framing.",
+    "W": "Trusted platform fixture/script characters including literal paths.",
+    "F": "Distinct original/aggregate failure graph nodes.",
+    "G": "Failure graph edges.",
+    "Q": "Marked resource occurrences visited.",
+    "U": "Unique retained resource identities after reference deduplication.",
+    "H": "Known Exception.Data lookup cost; expected constant, custom dictionaries external.",
+    "T_projection": "Existing marker projection, expected O(F*H+G+Q) time/O(F+U) reference storage.",
+    "T_source": "Source acquisition, original cursor/companion interpretation and borrowed lease requirements.",
+    "T_copy": "Existing fixed-buffer complete source/stage capture and original cursor retirement.",
+    "T_probe": "Existing complete metadata process/capture/JSON/retirement work.",
+    "T_JSON": "Unchanged complete JSON decoding/parsing, O(B) data storage/work under fixed-property interpretation.",
+    "T_lookup": "Existing cached executable/path discovery and filesystem lookup.",
+    "T_PSMF": "Existing PSMF metadata/OMA extraction, original arrays/stage bytes and I/O.",
+    "T_PSS": "Existing selected ADS staging/PCM/WAV generation and cancellation/ordered cleanup.",
+    "T_PSS_or_PSMF": "The selected original format audio-preparation backend or no such backend for passthrough.",
+    "T_process": "External codec/shell/child/job work, OS pipe backpressure, native allocations and scheduling.",
+    "T_pipe": "Original borrowed async write/flush and OS backpressure.",
+    "T_observer": "Borrowed synchronous IProgress.Report callback, potentially arbitrary work/failure/cancellation.",
+    "T_publish": "Existing recognizable MP4 validation, same-directory move and best-effort cleanup/file metadata I/O.",
+    "T_retirement": "Existing process/readers/producers/jobs/prepared files/cursors/lease cleanup and explicit retry callbacks.",
+    "T_IO": "Filesystem/cursor reads, writes, seeks, deletion, file cache and scheduler/lock waits.",
+    "T_fixture": "Existing fixture readiness/PID/release protocol and exact process-handle ownership.",
+    "T_shim": "Deterministic existing test converters/probes/retirement seams; no new production process framework.",
+    "T_assert": "Value/sequence/file existence/identity assertions and their explicit copies/comparisons.",
+    "P_pending": "Distinct command-local unfinished IAsyncDisposable owners retained across invocations; different from P path-character variable.",
+    "E_batch": "Selected input files admitted/planned by one batch.",
+    "N_dir": "All top-level directory file paths scanned before candidate filtering.",
+    "Path_total": "Total characters in scanned/selected source/output paths.",
+    "Input_test": "Total independent source fixture bytes.",
+    "Output_test": "Total prior/output fixture bytes.",
+    "T_batch": "Existing synchronous sequential job admission/conversion/completion/reporting cost.",
+    "T_candidate": "Existing candidate filtering/distinct selection, expected O(N_dir+Path_total) with ordinary hashing; pathological collision cost external.",
+    "T_stems": "Existing duplicate-stem grouping/sort, expected O(E_batch+Path_total+G_stems*log G_stems*stemCompare), with hashing/comparer costs explicit.",
+    "G_stems": "Distinct selected output-stem groups.",
+    "T_convert": "Selected original video converter, source/codec/process/stages and retirement.",
+    "T_verboseProbe": "Selected existing/injected completed-item metadata probe and retirement.",
+    "T_report": "Existing Spectre.Console formatting/escaping/output and arbitrary terminal/sink costs."
+  },
+  "assumptions": [
+    "One Shared process owner serializes progress callbacks. Parser owns exactly16 rolling chars/fixed state and borrows chunks only until callback return.",
+    "Fixed parser memory does not bound encoded source arrays, prepared disk, complete probe JSON, output stages, external codec/child RSS/native/file cache or arbitrary callbacks.",
+    "Original sources and source leases remain caller-owned. Failed upstream process owners stay before dependent generated files/cursors; retry never reruns conversion.",
+    "No whole-run encode deadline is introduced; stdin completion alone does not start conversion grace. Existing stderr EOF/parser completion or parent exit triggers remain. Probe retains its separate caller deadline/capture policy.",
+    "Unchanged PID/signal/native fixture protocol and old test bodies not changed by argv adoption are not re-audited or counted.",
+    "Authored delegate type and removed generated regex have no current authored executable body; generated accessors/records/async state machines/closures excluded. Removed local process/progress/input lifecycle helpers have no current body to review.",
+    "Focused complexity review is neither full repository callable/diagnostic coverage nor GUI/native/real-corpus/platform/release acceptance."
+  ],
+  "sources": [
+    {
+      "id": 0,
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Video/SfdConverter.cs",
+      "sourceSHA256": "204082965fd7d2e2c5cec3a10183840edd80fe95d4812e8b97c6b35652790a90",
+      "lfNormalizedSourceSha256": "204082965fd7d2e2c5cec3a10183840edd80fe95d4812e8b97c6b35652790a90",
+      "length": 47614,
+      "newFile": false,
+      "frozenManifest": "TestOutput/nmt-encode-owner-20261015/consumer-source-v3.json"
+    },
+    {
+      "id": 1,
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Video/VideoConversionOperation.cs",
+      "sourceSHA256": "cae483b028c150b51745b08e6561eb70247347d017929e3fa0b15b5e67c6a71a",
+      "lfNormalizedSourceSha256": "cae483b028c150b51745b08e6561eb70247347d017929e3fa0b15b5e67c6a71a",
+      "length": 17868,
+      "newFile": false,
+      "frozenManifest": "TestOutput/nmt-encode-owner-20261015/consumer-source-v3.json"
+    },
+    {
+      "id": 2,
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Video/SfdConversionProgress.cs",
+      "sourceSHA256": "3d7cdcdf4ab527c611655f1630546955e0aa9c363665a12a7cf98b93f4037d7c",
+      "lfNormalizedSourceSha256": "3d7cdcdf4ab527c611655f1630546955e0aa9c363665a12a7cf98b93f4037d7c",
+      "length": 6490,
+      "newFile": true,
+      "frozenManifest": "TestOutput/nmt-encode-owner-20261015/consumer-source-v3.json"
+    },
+    {
+      "id": 3,
+      "repository": "NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/SfdConverterRunnerTests.cs",
+      "sourceSHA256": "53e15c11a0e674f306c97cd1aab0b58c2461749a7bc448db78c29a54248e8e31",
+      "lfNormalizedSourceSha256": "dd00ee7fecc2e5e30d8008c96e8ad00067d5e63be540a37071710a748c514afd",
+      "length": 31197,
+      "newFile": false,
+      "frozenManifest": "TestOutput/nmt-encode-owner-20261015/consumer-source-v3.json"
+    },
+    {
+      "id": 4,
+      "repository": "NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/SfdConverterTests.cs",
+      "sourceSHA256": "478159dc1967baf9689f01831a24cc943fe2523249b31231f74877924bd26e76",
+      "lfNormalizedSourceSha256": "88033312cc112a94eb2535ee0c89615cd0d8fbb7c33c1b82c99acad11646e60e",
+      "length": 19705,
+      "newFile": false,
+      "frozenManifest": "TestOutput/nmt-encode-owner-20261015/consumer-source-v3.json"
+    },
+    {
+      "id": 5,
+      "repository": "NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/EncodedVideoSourceStreamTests.cs",
+      "sourceSHA256": "b9280554daf4b915f21b49cfdd41de81b611a38d3f36d61b8f46afccf2107f18",
+      "lfNormalizedSourceSha256": "933a4d45069fb8a4e486e51b810c8376b8aa8c42ff093a5000deee71e573df3b",
+      "length": 22956,
+      "newFile": false,
+      "frozenManifest": "TestOutput/nmt-encode-owner-20261015/consumer-source-v3.json"
+    },
+    {
+      "id": 6,
+      "repository": "NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/SfdConversionProgressTests.cs",
+      "sourceSHA256": "437905a62dde3dad57d7a656b8022838361cacd30f563d7319ea2ef9279c4b80",
+      "lfNormalizedSourceSha256": "a940ed01b8e49db04af67b71cf88a615139571e0d3a7535dc89fe84adee3d95e",
+      "length": 11759,
+      "newFile": true,
+      "frozenManifest": "TestOutput/nmt-encode-owner-20261015/consumer-source-v3.json"
+    },
+    {
+      "id": 7,
+      "repository": "NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/SfdConversionRetirementTests.cs",
+      "sourceSHA256": "7ce39645e5c41ed3933b11838cd79831aed95a4288514f9c385cfd91e5abf251",
+      "lfNormalizedSourceSha256": "16cf9e29309b929ec26f4d11a08f1c3a85c9930e3b183086be60371d0a1b7f08",
+      "length": 12306,
+      "newFile": true,
+      "frozenManifest": "TestOutput/nmt-encode-owner-20261015/consumer-source-v3.json"
+    },
+    {
+      "id": 8,
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/CLI/SfdCommand.cs",
+      "sourceSHA256": "6ff97f05ca8ba03d18aedd4b068dbbc44ca59fd65a8c5a4f8f774c1122f2c12d",
+      "lfNormalizedSourceSha256": "7a4f96d832717a649d5d1b9d1fc7b87412f5b10f05409cdde9dc5b184248c606",
+      "length": 14875,
+      "newFile": false,
+      "frozenManifest": "TestOutput/nmt-encode-owner-20261015/consumer-source-v3.json"
+    },
+    {
+      "id": 9,
+      "repository": "NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/CLI/SfdCommandRetirementTests.cs",
+      "sourceSHA256": "139365c7cbca5a558833fde45617ea7e084b17dc281e059541f14759e8204214",
+      "lfNormalizedSourceSha256": "139365c7cbca5a558833fde45617ea7e084b17dc281e059541f14759e8204214",
+      "length": 15259,
+      "newFile": true,
+      "frozenManifest": "TestOutput/nmt-encode-owner-20261015/consumer-source-v3.json"
+    }
+  ],
+  "changedCallableCountsBySource": [
+    {
+      "source": 0,
+      "callableCount": 11,
+      "names": [
+        "RunProbeAsync",
+        "WriteProcessInputAsync",
+        "ConvertToMp4",
+        "ConvertToMp4",
+        "BuildPassthroughArguments",
+        "TryBuildPsmfArguments",
+        "TryBuildPssArguments",
+        "VideoEncodeArgs",
+        "RunFfmpeg",
+        "RunFfmpegAsync",
+        "RetainConversionStages"
+      ]
+    },
+    {
+      "source": 1,
+      "callableCount": 3,
+      "names": [
+        "ConvertFromSource",
+        "ConvertFromSource",
+        "ConvertEncodedSourceAsync"
+      ]
+    },
+    {
+      "source": 2,
+      "callableCount": 6,
+      "names": [
+        "SfdConversionProgress",
+        "ConsumeAsync",
+        "CompleteAsync",
+        "IsTimestamp",
+        "At",
+        "CompleteLine"
+      ]
+    },
+    {
+      "source": 3,
+      "callableCount": 6,
+      "names": [
+        "RunFfmpegAsync_LiteralArgumentsPreserveSpacesAndApostrophes",
+        "RunnerFixture_StderrEofOccursWithLiveParentAndChildAndBlockedStdin",
+        "Command",
+        "CopyCommand",
+        "StalledTreeCommand",
+        "EncodeCommand"
+      ]
+    },
+    {
+      "source": 4,
+      "callableCount": 4,
+      "names": [
+        "ConvertToMp4_PassthroughMapsAllAudioForPathAndStdin",
+        "ConvertToMp4_PsmfStagesOmaAndMapsItsAudio",
+        "ConvertToMp4_VideoOnlyPsmfUsesExplicitNoAudioMap",
+        "ConvertToMp4_RecognizableStageAtomicallyReplacesDestination"
+      ]
+    },
+    {
+      "source": 5,
+      "callableCount": 1,
+      "names": [
+        "RunPathConverter"
+      ]
+    },
+    {
+      "source": 6,
+      "callableCount": 10,
+      "names": [
+        "EveryChunkSplitPreservesTheTimestampUntilEof",
+        "MixedLineEndingsAndFinalContentKeepTheirReportingBoundaries",
+        "FirstMatchPerLinePreservesCaseAndPartialExtraDigitRules",
+        "LongIrrelevantPrefixDoesNotHideALaterTimestamp",
+        "DurationArithmeticKeepsSaturationAndNonfiniteValues",
+        "DisabledReportingStillHonorsCancellation",
+        "ObserverCancellationStopsLaterLinesWithTheOriginalToken",
+        "ObserverFailureEscapesAtItsOriginalLineBoundary",
+        "UnicodeDigitMatchKeepsTheOriginalNumericFailureBoundary",
+        "CompleteParserAsync"
+      ]
+    },
+    {
+      "source": 7,
+      "callableCount": 6,
+      "names": [
+        "ProcessFailureRetainsGeneratedAudioAndOutput",
+        "EncodedInputWaitsBehindFailedProcessBeforePrivateFileDeletion",
+        "FilenamePreservingStageAndCursorRetireAfterProcess",
+        "ConfirmRetryAsync",
+        "RetireFinallyAsync",
+        "RetireOwnerAsync"
+      ]
+    },
+    {
+      "source": 8,
+      "callableCount": 6,
+      "names": [
+        "Create",
+        "Create",
+        "Execute",
+        "ExecuteCore",
+        "ExecuteWithInputRetirement",
+        "RetryPendingRetirementsAsync"
+      ]
+    },
+    {
+      "source": 9,
+      "callableCount": 7,
+      "names": [
+        "ExecutePreservesOriginalFailureAndStopsLaterAdmission",
+        "ExecuteWaitsForRetirementBeforeItsFailureEscapes",
+        "VerboseProbeFailureRetainsOriginalOwnerAndCleanupDiagnostics",
+        "SameCommandKeepsPendingOwnerAcrossNormalizedFailureAndNextInvocation",
+        "PrepareInputsAsync",
+        "AssertOriginalFilesAsync",
+        "RetireAsync"
+      ]
+    }
+  ],
+  "callableCount": 60,
+  "productionCallableCount": 26,
+  "testAndFixtureCallableCount": 34,
+  "authoredNestedAnonymousFunctionCount": 67,
+  "callables": [
+    {
+      "name": "RunProbeAsync",
+      "line": 185,
+      "endLine": 228,
+      "declaration": "private static async Task<SfdProbeResult?> RunProbeAsync(\n        string ffprobe, IReadOnlyList<string> arguments, string inputPathLabel,\n        PssAudioExtractor.PssAudioProbeResult? pssAudio,\n        PsmfAudioProbeResult? psmfAudio, byte[]? stdinData, TimeSpan timeout,\n        CancellationToken cancellationToken = default)",
+      "lfNormalizedDeclarationSha256": "de7a1bfb8f0528a38b99785b3b82d8652bda6df21b6f2e527d08b6872e10591e",
+      "lfNormalizedBodySha256": "5befddc239b5c414c8f617ed2823daa704a7f633499ce365677a9d1efe709e07",
+      "lfNormalizedCallableSha256": "cd149cbd4e01f0eeb227a12f24cdb8827215d4d2f5c969ebdb8c600b9fcc49fa",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 210,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 0,
+      "kind": "method_declaration",
+      "time": "O(A+B+C_args)+T_process+T_JSON+T_retirement; producer work O(I_written) externally.",
+      "auxiliarySpace": "O(A+L+B+D_diag) complete capture, decoded JSON/string/parser storage; stdin remains borrowed O(I).",
+      "assumptionsAndExternalCosts": "Changed delegate calls shared WriteProcessInputAsync instead of the former probe-only name. Existing 64MiB capture cap, BOM-aware decoding, linked whole-run probe deadline and marked-cleanup exception policy are preserved. Internal infinite timeout uses maximum supported post-trigger grace, not an unlimited claim.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "WriteProcessInputAsync",
+      "line": 236,
+      "endLine": 247,
+      "declaration": "private static async Task WriteProcessInputAsync(Stream pipe, byte[] data, CancellationToken cancellationToken)",
+      "lfNormalizedDeclarationSha256": "5acf5f13ce79598e14264e9e5d3035250682c30b430bfeb2708a65df613954b5",
+      "lfNormalizedBodySha256": "53f557735be31114c80e6118ab90c1cdcd8cff29d686293747fdfbc18ee42d98",
+      "lfNormalizedCallableSha256": "a56f46e93cb01ee0374f562e8567cb62b9c858f91c5709913268d4250bd7a997",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 0,
+      "kind": "method_declaration",
+      "time": "O(I_written)+T_pipe; write/flush can backpressure until completion or cancellation.",
+      "auxiliarySpace": "O(1) local references, borrowed O(I) input and external OS pipe/runtime write buffers.",
+      "assumptionsAndExternalCosts": "Existing IOException early-input-close tolerance retained for probe and encode; other failures propagate. Shared owns stdin closure, task publication and drain; adapter adds no worker/process/whole-byte copy.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "ConvertToMp4",
+      "line": 322,
+      "endLine": 453,
+      "declaration": "internal static SfdConvertResult ConvertToMp4(\n        string inputPath,\n        string outputDir,\n        Func<string?> findFfmpeg,\n        Func<string, SfdProbeResult?> probe,\n        FfmpegRunner runFfmpeg,\n        IProgress<double>? progress = null,\n        bool previewQuality = false,\n        string? outputStem = null,\n        CancellationToken cancellationToken = default)",
+      "lfNormalizedDeclarationSha256": "5afb7712397ce8b742d2355f142d6c7b3a1601d47097059c8ebb84d1e38005db",
+      "lfNormalizedBodySha256": "ce3b570b5473193eedb5bd411a45438c3717fdde45dc7366b13b0d8421b889ea",
+      "lfNormalizedCallableSha256": "ca41256f68bc159aaa9c9ca9a88b024540dda8a8c46547cac483046049829585",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 0,
+      "kind": "method_declaration",
+      "time": "O(P+A)+T_lookup+T_probe+T_PSS_or_PSMF+T_process+T_publish+T_projection+T_retirement.",
+      "auxiliarySpace": "O(P+A) adapter paths/argv plus retained stage/owner graph; codec/probe buffers external.",
+      "assumptionsAndExternalCosts": "Physical original remains borrowed. Temporary audio/MP4 disk O(audioEncoded+outputEncoded), plus backend stages. Original safe stem, probe, PSS/PSMF maps, recognizable MP4 gate and atomic same-directory publication preserved. Marked process failure transfers generated files behind process; ordinary cleanup best effort unchanged.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "ConvertToMp4",
+      "line": 496,
+      "endLine": 613,
+      "declaration": "internal static SfdConvertResult ConvertToMp4(\n        byte[] data,\n        string stem,\n        string outputDir,\n        Func<string?> findFfmpeg,\n        Func<byte[], SfdProbeResult?> probe,\n        FfmpegRunner runFfmpeg,\n        IProgress<double>? progress = null,\n        bool previewQuality = false,\n        CancellationToken cancellationToken = default)",
+      "lfNormalizedDeclarationSha256": "66164ad5cee5ca24bcd388786ef040bb5f41e73e681b7c9c7bdb6a001c08a9be",
+      "lfNormalizedBodySha256": "f0327bb9844465993e3d3aad4a9b847a5c087ebc8fe44fa4ddef5bde0cdffc5a",
+      "lfNormalizedCallableSha256": "fcaf1c03d0fd2bff80c99b45ae07bef04b8c6cb397bddb70ccc38c582ce02031",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 0,
+      "kind": "method_declaration",
+      "time": "O(P+A)+T_lookup+T_probe+T_PSMF+O(I_written)+T_process+T_publish+T_projection+T_retirement.",
+      "auxiliarySpace": "O(P+A) own paths/argv/stage graph; original O(I) bytes borrowed, existing PSMF/probe buffers external.",
+      "assumptionsAndExternalCosts": "Byte route retains its original PSMF/passthrough recognition, safe stem, success/ordinary error results and output publication. Marked failures now preserve generated stages before original input release. Byte overload does not add PSS probing or claim whole-media streaming.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "BuildPassthroughArguments",
+      "line": 620,
+      "endLine": 624,
+      "declaration": "private static IReadOnlyList<string> BuildPassthroughArguments(string? inputPath, string outputPath, bool previewQuality)",
+      "lfNormalizedDeclarationSha256": "25562116b33393f7f0ddfaeabe39c474cdf89d577b1bb757365814ef37988495",
+      "lfNormalizedBodySha256": "b512943fa5658f7ab79d27f3f58302bc991d7c24129c98efd25a07294c431ca9",
+      "lfNormalizedCallableSha256": "bc4842458ef60647307a96046ea0548fe56f41df9e63a4d772c2118e34e791bb",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 0,
+      "kind": "method_declaration",
+      "time": "O(A), A is fixed token count.",
+      "auxiliarySpace": "O(A) new token references; path strings borrowed.",
+      "assumptionsAndExternalCosts": "Literal tokens preserve optional video/all-audio maps and encode settings. No quoting, reparsing or path copying; marshaling argument characters is external.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "TryBuildPsmfArguments",
+      "line": 635,
+      "endLine": 678,
+      "declaration": "private static bool TryBuildPsmfArguments(\n        string? inputPath,\n        byte[]? inputData,\n        string outputPath,\n        bool previewQuality,\n        out IReadOnlyList<string> arguments,\n        out string? tempAudioPath,\n        out string error)",
+      "lfNormalizedDeclarationSha256": "4b44f8193cdb9a666bdfbbb37f8fac07579d9ef673d7f2568e926bb4bdf3dd9c",
+      "lfNormalizedBodySha256": "1f1cd7a20a4fb9b5d32c985e162e24074fd1dbd8cd35ad521a64a3f2e8856ddb",
+      "lfNormalizedCallableSha256": "86fe32f57f6993aad9f25e0a25c29e929ae97d74a3967ac57e3e02adaa7c9025",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 0,
+      "kind": "method_declaration",
+      "time": "O(P+A)+T_PSMF.",
+      "auxiliarySpace": "O(P+A) adapter argv/path state plus existing PSMF extractor buffers.",
+      "assumptionsAndExternalCosts": "Borrowed path/array routes reuse existing OMA extraction. Video-only maps explicitly disable audio; ATRAC OMA maps and -xerror/-shortest unchanged. OMA disk/output and backend memory external, and this helper remains without a new cancellation seam.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "TryBuildPssArguments",
+      "line": 693,
+      "endLine": 716,
+      "declaration": "private static bool TryBuildPssArguments(\n        string inputPath,\n        string outputPath,\n        bool previewQuality,\n        out IReadOnlyList<string> arguments,\n        out string? tempAudioPath,\n        out string error,\n        CancellationToken cancellationToken)",
+      "lfNormalizedDeclarationSha256": "707088bf7d5c149702452c4a44623d51bb6f88f8bdef900c860e8fdc29136384",
+      "lfNormalizedBodySha256": "336232daa12e7f46659636ec31f74bba1009e844db94bb0b3291856a674d8581",
+      "lfNormalizedCallableSha256": "bc602f029dd6604077347aa4f58aa9ff33ea1e18baf80e5e32037b70aa7a409e",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 0,
+      "kind": "method_declaration",
+      "time": "O(P+A)+T_PSS.",
+      "auxiliarySpace": "O(P+A) adapter path/argv state plus existing bounded ADS/PCM scratch and retained failure graph.",
+      "assumptionsAndExternalCosts": "Existing original token forwarded into PSS staging/audio generation. Original false/error semantics and WAV/video maps retained. ADS/source capture disk and encoder/WAV output costs external; no new codec implementation.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "VideoEncodeArgs",
+      "line": 721,
+      "endLine": 725,
+      "declaration": "private static string[] VideoEncodeArgs(bool previewQuality)",
+      "lfNormalizedDeclarationSha256": "8aff59baf87f559fcb2e2a2c9fe4c01a412aaff1cd3a29c04227db091563eccc",
+      "lfNormalizedBodySha256": "708abf82dc1ee89b48becc932e62259ceeb599f574db23dba5683c0701edb73f",
+      "lfNormalizedCallableSha256": "95a1c63241d383d678c8c54aaac100c7546436784f61c1b2872f570ca0c1416c",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 0,
+      "kind": "method_declaration",
+      "time": "O(A), fixed12 tokens.",
+      "auxiliarySpace": "O(A) token-reference array; shared constant token strings.",
+      "assumptionsAndExternalCosts": "Preview selects ultrafast, ordinary selects fast. H264/crf/yuv420p/faststart settings unchanged.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "RunFfmpeg",
+      "line": 736,
+      "endLine": 747,
+      "declaration": "private static SfdConvertResult RunFfmpeg(\n        string ffmpeg,\n        IReadOnlyList<string> arguments,\n        string outputPath,\n        double totalSeconds,\n        IProgress<double>? progress,\n        CancellationToken cancellationToken,\n        byte[]? stdinData = null)",
+      "lfNormalizedDeclarationSha256": "7336599fbe72b2ea081a9be6b1e3a841b2a1923c20089bd05dfa9ea614a30b80",
+      "lfNormalizedBodySha256": "5d0a0f95e48c7916e589494b015eec68dc89ebe7f97268bf487ec71b922a452b",
+      "lfNormalizedCallableSha256": "ac509549daf31e687532b2dd166d7d32b550f1f2ebaf5ef72126665921f6da14",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 0,
+      "kind": "method_declaration",
+      "time": "O(1) wrapper plus complete asynchronous RunFfmpegAsync cost.",
+      "auxiliarySpace": "O(1) local wrapper state; nested process/argv/parser resources external.",
+      "assumptionsAndExternalCosts": "Existing synchronous worker/CLI boundary blocks until confirmed shared process retirement. Constant adapter work does not bound wall time. No second Task.Run/process owner.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "RunFfmpegAsync",
+      "line": 761,
+      "endLine": 804,
+      "declaration": "internal static async Task<SfdConvertResult> RunFfmpegAsync(\n        string ffmpeg, IReadOnlyList<string> arguments, string outputPath, double totalSeconds,\n        IProgress<double>? progress, CancellationToken cancellationToken, byte[]? stdinData = null,\n        TimeSpan? shutdownTimeout = null)",
+      "lfNormalizedDeclarationSha256": "cfbf89062606e1e916d390fc03489d508326390cf633998a0a884b0b10bdcba4",
+      "lfNormalizedBodySha256": "248e680b98a3e4ffd9a66f7e1ab98460fdaf740c22e1326c1d9b10fe74ba6f64",
+      "lfNormalizedCallableSha256": "057e64d26de6d9f26dda4059269e674879ac1019e6f96389803f3a859846848c",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 783,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 0,
+      "kind": "method_declaration",
+      "time": "O(A+C_args+I_written+R)+T_process+T_observer+T_projection+T_retirement.",
+      "auxiliarySpace": "O(A+16+D_diag) intrinsic argv/parser/bounded retained diagnostic state, borrowed O(I) input; OS/child/producer allocations external.",
+      "assumptionsAndExternalCosts": "Literal argv, optional borrowed producer and fixed-window progress callbacks feed RunOwnedConversionAsync. Nonzero remains existing error result; ordinary cancellation/timeout/error normalized exactly, marked retirement rethrows. No whole-run encode deadline; grace after stderr/parser completion or parent exit, never stdin alone. Existing output path remains caller-owned.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "RetainConversionStages",
+      "line": 811,
+      "endLine": 822,
+      "declaration": "private static void RetainConversionStages(Exception failure, string? audioPath, string outputPath)",
+      "lfNormalizedDeclarationSha256": "7fd6bcd58a20b3ae4911a0d11fb6d1e5178f932a02265ad19f2e8aa478dde67a",
+      "lfNormalizedBodySha256": "117a68ac589c2174d708bd848643bc85006c75c4ba5cbe481beff5658ef2aa29",
+      "lfNormalizedCallableSha256": "00f80fe8c193e69413bc95d13edc63e4d8b165133520cdbacd8c99848e603423",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 0,
+      "kind": "method_declaration",
+      "time": "O(P)+T_projection(F,G,Q,H); eventual cleanup T_retirement is deferred.",
+      "auxiliarySpace": "O(P) referenced stage-path identities plus O(F+U) existing marker/owner graph.",
+      "assumptionsAndExternalCosts": "No deletion/retry here. Generated audio (if any) then MP4 stage retain behind failed process; original input/output directories stay borrowed. Only fixed known metadata keys added; source-last order supplied by existing ownership.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "ConvertFromSource",
+      "line": 98,
+      "endLine": 104,
+      "declaration": "internal static SfdConvertResult ConvertFromSource(AssetSource source, string fileName, string outputDir,\n        IProgress<double>? progress = null, string? outputStem = null, CancellationToken cancellationToken = default)",
+      "lfNormalizedDeclarationSha256": "9596c1873966970d323fc11c8f6491837c3552c884d932058697c80a1e9463da",
+      "lfNormalizedBodySha256": "8c5bad7980b7ad8ce225cf7931414c6ec3f6b0cb3b8728e9184618ef6b5c4f32",
+      "lfNormalizedCallableSha256": "c7e9c77eb523e7b7d94294ed6c291643cfe9ab08214c9b5e3c9a45b246369dcd",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 102,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 1,
+      "kind": "method_declaration",
+      "time": "O(1) forwarding plus selected source/converter route.",
+      "auxiliarySpace": "O(1) static delegate and borrowed argument references.",
+      "assumptionsAndExternalCosts": "Public/default route retains one original source owner. Thin wrapper injects existing ConvertFile behavior; no added source acquisition or lifetime owner.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "ConvertFromSource",
+      "line": 117,
+      "endLine": 176,
+      "declaration": "internal static SfdConvertResult ConvertFromSource(AssetSource source, string fileName, string outputDir,\n        IProgress<double>? progress, string? outputStem,\n        Func<string, string, IProgress<double>?, string?, CancellationToken, SfdConvertResult> convertFile,\n        CancellationToken cancellationToken)",
+      "lfNormalizedDeclarationSha256": "5dbfbbe095d5d40aec3655624c99da2656106eb8cfe2202b93b5a20958b3c576",
+      "lfNormalizedBodySha256": "e54bccc6e7b4d100c1fa36499230c02f1e26c37a46ac12d15536a650ed126550",
+      "lfNormalizedCallableSha256": "c09786ba5c5c5f9c3dae28dab91091861d75287b7187650d9db0c8f00e087014",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 1,
+      "kind": "method_declaration",
+      "time": "O(P)+T_source+T_copy+T_process+T_projection+T_retirement.",
+      "auxiliarySpace": "O(P) adapter state plus existing bounded copy/retained owner graph; legacy selected codecs can retain original arrays.",
+      "assumptionsAndExternalCosts": "Physical input forwarded. Existing SFD/BIK source-snapshot route retained; filename-preserving fallback captures O(I) disk before conversion. Marked process owner retains private directory before original cursor. Ordinary cleanup/best-effort behavior preserved. Caller still holds source lease.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "ConvertEncodedSourceAsync",
+      "line": 196,
+      "endLine": 266,
+      "declaration": "internal static async Task<SfdConvertResult> ConvertEncodedSourceAsync(AssetSource source, string fileName,\n        string outputDirectory, IProgress<double>? progress = null, string? outputStem = null,\n        Func<string, string, string, IProgress<double>?, CancellationToken, SfdConvertResult>? convert = null,\n        CancellationToken cancellationToken = default)",
+      "lfNormalizedDeclarationSha256": "f9de64176cacebe5cee58ea181d892f2f155ff5306a2f70d451d898208c8173f",
+      "lfNormalizedBodySha256": "a4842d75c076d33d6c96a4a9c40a44aeaade3459c0da10fac92b06525f658183",
+      "lfNormalizedCallableSha256": "a1852883b136e622d933658a162d37bcc63d0197bcf3e4eb8288c9b154694b87",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 1,
+      "kind": "method_declaration",
+      "time": "O(P+I)+T_source+T_IO+T_process+T_projection+T_retirement.",
+      "auxiliarySpace": "O(P+64KiB) preparation coordination/copy scratch plus existing marker/source/backend state.",
+      "assumptionsAndExternalCosts": "Disk O(I) complete encoded snapshot; exact original cursor closes before converter. Failed close precedes prepared input; failed process retains prepared input before source. Returned ordinary result/cleanup errors and same reference/token remain. Does not eliminate existing backend read/decode arrays.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "SfdConversionProgress",
+      "line": 24,
+      "endLine": 28,
+      "declaration": "internal SfdConversionProgress(double totalSeconds, IProgress<double>? progress)",
+      "lfNormalizedDeclarationSha256": "507beb2db1a1bc583bbb918f7c9960e3ffdc7702dbcd1c72ceca4a0d1e9aaf20",
+      "lfNormalizedBodySha256": "7b2a3fd1b969c653b7f4fd10ed5f7041a9d512912d09b2d495d46f77f8496a99",
+      "lfNormalizedCallableSha256": "99e362ca985682cb1e3a8e5797cd6e7bef0af4030e3da1e71ba8536f7a775157",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 2,
+      "kind": "constructor_declaration",
+      "time": "O(1), including16-char field buffer.",
+      "auxiliarySpace": "O(1), exactly16 chars plus fixed numeric/reference state.",
+      "assumptionsAndExternalCosts": "Retains duration/borrowed observer, owns no stream/process. Single serialized process invokes callbacks.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "ConsumeAsync",
+      "line": 38,
+      "endLine": 63,
+      "declaration": "internal ValueTask ConsumeAsync(ReadOnlyMemory<char> chunk, CancellationToken cancellationToken)",
+      "lfNormalizedDeclarationSha256": "40cd5a61b3ccdd8312752f1fed26977a3964770391b9a9acccdbc5bf8e806c48",
+      "lfNormalizedBodySha256": "cf66e648b630dd566ad39813b43d1147bc11c07719610c2e8306fba00f5d66a7",
+      "lfNormalizedCallableSha256": "d8dbe8c058fcbbd890547d0fd723f098ec7b7d2771ba6500fdf3eaf9d8a55bea",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 2,
+      "kind": "method_declaration",
+      "time": "O(K)+sum T_observer for completed matched lines; each character uses fixed16-position checks.",
+      "auxiliarySpace": "O(1),16-char rolling window and fixed state, borrowed chunk not retained.",
+      "assumptionsAndExternalCosts": "Original first case-sensitive regex-compatible timestamp per line, CR/LF/CRLF and extra-digit semantics preserved. Nonpositive duration/null observer fast path O(1). Token checked before/per-character/after; callback/numeric errors propagate with original boundaries.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "CompleteAsync",
+      "line": 71,
+      "endLine": 77,
+      "declaration": "internal ValueTask CompleteAsync(CancellationToken cancellationToken)",
+      "lfNormalizedDeclarationSha256": "33e404ee5cff2b8ad0b914e483486ff205be29f089908b55a37428c85f8c3b73",
+      "lfNormalizedBodySha256": "19a27d1bd6d5707447b451c651d5dc927285b6b0114cdd957b0a30790664bef2",
+      "lfNormalizedCallableSha256": "a73b2e4c379b5cb5d6da4a363bc311e942679b48484ec61516694856d03a7bfa",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 2,
+      "kind": "method_declaration",
+      "time": "O(1)+T_observer for at most one final matched line.",
+      "auxiliarySpace": "O(1), fixed parser state and16-char stack scratch in CompleteLine.",
+      "assumptionsAndExternalCosts": "Actual EOF invocation only. Original token preserved. Repeated EOF does not replay an already-delivered report. No process/callback deadline state introduced.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "IsTimestamp",
+      "line": 81,
+      "endLine": 86,
+      "declaration": "private bool IsTimestamp()",
+      "lfNormalizedDeclarationSha256": "bee20fcee6a7c705d1f7b5517e0f031354c5965e1e64a612e9c03655021e9951",
+      "lfNormalizedBodySha256": "985e71b1f15c86443e3041cbf0dda717e7186a02b3236c467d430fb214f33272",
+      "lfNormalizedCallableSha256": "87d26067fb3bb21b4d14dc66a4307836879e9bafc6a213382d42e0f142ca864d",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 2,
+      "kind": "method_declaration",
+      "time": "O(1), fixed16-char predicate.",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Existing literal separator/case checks and Unicode decimal-digit matching; downstream invariant numeric conversion may still reject matched Unicode digits.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "At",
+      "line": 91,
+      "endLine": 91,
+      "declaration": "private char At(int index)",
+      "lfNormalizedDeclarationSha256": "b3379199415e0308f5e1c4559ee70292f79e7bf9cd86c8f020742c93fa252159",
+      "lfNormalizedBodySha256": "e99d451f86346071f57f4cfa56a79e9dd705635145968d519892a6d4a905e856",
+      "lfNormalizedCallableSha256": "2850d31ac637cf60c968c07cf5dd7434a8a1aa15edcb08be1f1e7770153c1897",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 2,
+      "kind": "method_declaration",
+      "time": "O(1), fixed modulo/index.",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Caller supplies fixed pattern index0..15 over valid rolling window; method reads no external source.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "CompleteLine",
+      "line": 96,
+      "endLine": 120,
+      "declaration": "private void CompleteLine()",
+      "lfNormalizedDeclarationSha256": "713a61f23ffc73e394f2f2b332dfa37b071cd6476996f3448130fbfb65b6ab94",
+      "lfNormalizedBodySha256": "8b230d13eadf6d00ee409fd7a13dfa586d2ad00a74fad8eee5b87fdd9b5482e7",
+      "lfNormalizedCallableSha256": "9c13fb18b035b168bba2461af26b34714563f328bbbd9e41ba0f245798eacb4d",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 2,
+      "kind": "method_declaration",
+      "time": "O(1)+T_observer, fixed16-char copy/four two-character numeric parses.",
+      "auxiliarySpace": "O(1),16-char stack scratch and nullable fraction.",
+      "assumptionsAndExternalCosts": "First retained match only; upper saturation and nonfinite-duration arithmetic unchanged. Parser resets before observer invocation so observer error does not repeat line; invariant numeric failure remains at delimiter/EOF.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "RunFfmpegAsync_LiteralArgumentsPreserveSpacesAndApostrophes",
+      "line": 68,
+      "endLine": 88,
+      "declaration": "public async Task RunFfmpegAsync_LiteralArgumentsPreserveSpacesAndApostrophes()",
+      "lfNormalizedDeclarationSha256": "eae781f9e1314f89a8412e3905b74010969722f2354e3da8aa24e2f1e1b30dfe",
+      "lfNormalizedBodySha256": "e6f677f434c69f3fe8e12cf375b456cb9695f915d12a31665a9a103d5bf573e4",
+      "lfNormalizedCallableSha256": "52a415febf4e4f4ee364ffec20619771cb8247e48c9af40b05d178a5659a22c4",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 3,
+      "kind": "method_declaration",
+      "time": "O(I+O+C_args)+T_fixture+T_process+T_retirement+T_assert.",
+      "auxiliarySpace": "O(I+O+P) fixed fixture/data/argv/assertion arrays and exact process handles.",
+      "assumptionsAndExternalCosts": "New actual-copy case uses six arbitrary binary bytes and filenames containing spaces/apostrophes. Source unchanged, output exact, process exited, unrelated existing output untouched.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "RunnerFixture_StderrEofOccursWithLiveParentAndChildAndBlockedStdin",
+      "line": 143,
+      "endLine": 197,
+      "declaration": "public async Task RunnerFixture_StderrEofOccursWithLiveParentAndChildAndBlockedStdin()",
+      "lfNormalizedDeclarationSha256": "28ed37aa024642b51d4353285fd3dfc1eb784b47fae64c6b3d4f2ec61c8c6085",
+      "lfNormalizedBodySha256": "de0c8fe30890c533c405614fbfa923f449f51ae22bceb06d29c3c3a741358bf3",
+      "lfNormalizedCallableSha256": "4942a07c935062e67314670532d8c83f0d0181316787fd624284ad714f0520c3",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 165,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 3,
+      "kind": "method_declaration",
+      "time": "O(A+C_args)+up to O(I_written)+T_fixture+T_process+T_retirement.",
+      "auxiliarySpace": "O(4MiB+A+D_diag) test input/full tiny fixture diagnostic capture and task/handle state.",
+      "assumptionsAndExternalCosts": "Only direct process argv construction changed. Existing independent EOF oracle, blocked stdin, live parent/child and PID/release protocol remain. Finally cancels, kills exact child tree, observes existing tasks. Not new general process framework.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "Command",
+      "line": 439,
+      "endLine": 444,
+      "declaration": "internal (string Executable, IReadOnlyList<string> Arguments) Command(string windows, string unix)",
+      "lfNormalizedDeclarationSha256": "2c36f9cc32ac72e3471014c49e18cf7ab2603c2345df6595957052fc9759d019",
+      "lfNormalizedBodySha256": "d983b04b75ceecc7207abf28cac6db734d3477135c3f5399a1555fcc4387837b",
+      "lfNormalizedCallableSha256": "8113d2c6cf2adb10b89a5d1ca912c00ebd78325db4cbfb3407903c87cdb6079d",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 3,
+      "kind": "method_declaration",
+      "time": "O(W+P)+T_fixture.",
+      "auxiliarySpace": "O(W+P) trusted program and encoded argv strings.",
+      "assumptionsAndExternalCosts": "Only return/delegation shape changed to literal token list; existing atomic PID readiness text and scripts preserved.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "CopyCommand",
+      "line": 450,
+      "endLine": 463,
+      "declaration": "internal (string Executable, IReadOnlyList<string> Arguments) CopyCommand(string inputPath, string outputPath)",
+      "lfNormalizedDeclarationSha256": "5f04a646ae1f951915e1fb0d50f14b745b37d41a19616cad9577d0a61d285acc",
+      "lfNormalizedBodySha256": "005c7a29b9b6989ba274d993c7291febbdcb06235f387c1deccc019b5c0038b9",
+      "lfNormalizedCallableSha256": "3f9beafe2b2bbdc187e91e7d518c3f764ff82b0934a32c74b3977cf9152a2084",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 3,
+      "kind": "method_declaration",
+      "time": "O(W+P)+T_IO.",
+      "auxiliarySpace": "O(W+P+A) script/path/argv state; script file disk O(W).",
+      "assumptionsAndExternalCosts": "New fixture-owned copy script passed exact input/output tokens, with no path injection or manual shell quoting. Source read/output copy costs charged to actual child test.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "StalledTreeCommand",
+      "line": 469,
+      "endLine": 523,
+      "declaration": "internal (string Executable, IReadOnlyList<string> Arguments) StalledTreeCommand(\n            bool closeStderrAfterRelease = false, bool progressAfterRelease = false)",
+      "lfNormalizedDeclarationSha256": "16da6b50bb821e1425925b9794fbaf35e2371cd1d990600294f0f88a4a9fe090",
+      "lfNormalizedBodySha256": "df935827232c707de1100dd9ee407ac9b2f11fa19f5a9aeb60d0f10ff9878891",
+      "lfNormalizedCallableSha256": "28cc4b9beb05851af1a2c3e727b735fceb9cbfda3b28d5a64411afc200103c32",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 3,
+      "kind": "method_declaration",
+      "time": "O(W+P)+T_fixture.",
+      "auxiliarySpace": "O(W+P) trusted tree script/encoded token storage.",
+      "assumptionsAndExternalCosts": "Existing native shim and ready-signaled parent/child protocol retained. Only token return/delegation signature adapted; no existing fixture lifecycle helper census or broader native claim.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "EncodeCommand",
+      "line": 543,
+      "endLine": 549,
+      "declaration": "private (string Executable, IReadOnlyList<string> Arguments) EncodeCommand(string windows, string unix)",
+      "lfNormalizedDeclarationSha256": "eb021fc84d43aeb52307b6705e6b9d7e87b6856433d863402b3aaeadaf8cc17b",
+      "lfNormalizedBodySha256": "bdae54bd1166068795939c659fdb4d5307ccb694d5b1e4a9867707bed237fcd7",
+      "lfNormalizedCallableSha256": "21bfc01a1817d2c089bd1de4bc7b2fbed82ffcbaad8eb8f37635913ae3af4a7d",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 3,
+      "kind": "method_declaration",
+      "time": "O(W) Unicode/Base64 encoding or POSIX token creation.",
+      "auxiliarySpace": "O(W+A) encoding/string/token copies.",
+      "assumptionsAndExternalCosts": "Windows code uses one encoded command, POSIX code one -c argument; input/output filenames stay separate tokens in CopyCommand. No process launch here.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "ConvertToMp4_PassthroughMapsAllAudioForPathAndStdin",
+      "line": 18,
+      "endLine": 50,
+      "declaration": "public void ConvertToMp4_PassthroughMapsAllAudioForPathAndStdin(bool byteInput, bool previewQuality)",
+      "lfNormalizedDeclarationSha256": "5d5aee3cb842634aa2a6764e049eebd252fb2c295329e4d9ca9f698f53a9277b",
+      "lfNormalizedBodySha256": "5830915ccc67cf434582155fa36f65743a97197859341d51b1d8b5b9ef95fca0",
+      "lfNormalizedCallableSha256": "356f684cf311ecbfa3dcdc2569859ac11df34c599c45627a9caee86d9ca7f118",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 23,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 4,
+      "kind": "method_declaration",
+      "time": "O(I+O+A+P)+T_shim+T_probe+T_PSMF+T_IO+T_assert as selected by existing route.",
+      "auxiliarySpace": "O(I+O+A+P) tiny independent fixtures, expected token arrays and stage assertions; existing backend allocations external.",
+      "assumptionsAndExternalCosts": "Only literal argv assertions changed; both path/borrowed-byte input and preview presets retain exact optional audio maps and supplied data identity.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "ConvertToMp4_PsmfStagesOmaAndMapsItsAudio",
+      "line": 55,
+      "endLine": 113,
+      "declaration": "public void ConvertToMp4_PsmfStagesOmaAndMapsItsAudio(bool byteInput)",
+      "lfNormalizedDeclarationSha256": "dfc32b575ad45b9ae0b5b97360d082ea1e17cbd8ab79dc408c754f89adfa2502",
+      "lfNormalizedBodySha256": "07cb9ced4e9979fb826021d9c31718250463838052f600f1203c78094144cca5",
+      "lfNormalizedCallableSha256": "84f820b7a1e2c1d09a05ceb9096c964d700f74f270d8c6ca1be1ae1ec15b1478",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 68,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 90,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 91,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 97,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 98,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 4,
+      "kind": "method_declaration",
+      "time": "O(I+O+A+P)+T_shim+T_probe+T_PSMF+T_IO+T_assert as selected by existing route.",
+      "auxiliarySpace": "O(I+O+A+P) tiny independent fixtures, expected token arrays and stage assertions; existing backend allocations external.",
+      "assumptionsAndExternalCosts": "Only literal argv/OMA identity assertions changed; existing PSMF metadata/audio stage validation, result/error variants and cleanup assertions preserved. Constant four-map expected tokens are now borrowed from one fixed static array; asymptotic cost/behavior unchanged.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "ConvertToMp4_VideoOnlyPsmfUsesExplicitNoAudioMap",
+      "line": 118,
+      "endLine": 166,
+      "declaration": "public void ConvertToMp4_VideoOnlyPsmfUsesExplicitNoAudioMap(bool byteInput)",
+      "lfNormalizedDeclarationSha256": "c4916814724f774f19763d2d21833ce4a002bd3a66d1e92f66f212dbefc69013",
+      "lfNormalizedBodySha256": "1849d0fbd3cae483be8593b207b87000527841f1a139e0186965463a20f050c4",
+      "lfNormalizedCallableSha256": "8c876c4738a69138958f3861413e0cb9ae1ede82a7cfd52626b51b80832c5455",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 130,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 135,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 145,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 146,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 152,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 153,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 4,
+      "kind": "method_declaration",
+      "time": "O(I+O+A+P)+T_shim+T_probe+T_PSMF+T_IO+T_assert as selected by existing route.",
+      "auxiliarySpace": "O(I+O+A+P) tiny independent fixtures, expected token arrays and stage assertions; existing backend allocations external.",
+      "assumptionsAndExternalCosts": "Only literal argv assertions changed; existing video-only PSMF emits explicit -an without OMA or automatic optional audio map.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "ConvertToMp4_RecognizableStageAtomicallyReplacesDestination",
+      "line": 275,
+      "endLine": 297,
+      "declaration": "public void ConvertToMp4_RecognizableStageAtomicallyReplacesDestination(bool byteInput)",
+      "lfNormalizedDeclarationSha256": "0d1bea9191471352abb113297603a8a451754698269caa3d8bb3c9dc26d21ab7",
+      "lfNormalizedBodySha256": "ec987f500429000cf11bf4688b6a3976859a86cd69e9fbaebb9f2151f7d74537",
+      "lfNormalizedCallableSha256": "1016725605cb30dc2c0f8eec16c0469f7f93af93fc7b2562634e1e145dfb870e",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 282,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 4,
+      "kind": "method_declaration",
+      "time": "O(I+O+A+P)+T_shim+T_probe+T_PSMF+T_IO+T_assert as selected by existing route.",
+      "auxiliarySpace": "O(I+O+A+P) tiny independent fixtures, expected token arrays and stage assertions; existing backend allocations external.",
+      "assumptionsAndExternalCosts": "Only token membership assertion changed; actual recognizable staged bytes still replace prior destination after successful operation.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "RunPathConverter",
+      "line": 314,
+      "endLine": 337,
+      "declaration": "private static SfdConvertResult RunPathConverter(string path, string output, string stem,\n        IProgress<double>? progress, bool fails, Action<string>? beforeProbe, CancellationToken token)",
+      "lfNormalizedDeclarationSha256": "206e6d4b2c2abad146a661077248bafefb904cabfbbf0ed52c57c6bd2232cc9d",
+      "lfNormalizedBodySha256": "42e30d093fa7ec80dedc35cc963e3f45d1867654afbc5e682fd91467c761ac62",
+      "lfNormalizedCallableSha256": "9ca22cc2484dab1cf29da04a35e48390b6e2a5e2c49528ef3f9320775d5103f5",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 317,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 318,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 324,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 5,
+      "kind": "method_declaration",
+      "time": "O(A+P+O)+T_shim+T_IO+T_assert.",
+      "auxiliarySpace": "O(A+O+P) expected argv/staged MP4 fixture bytes and paths.",
+      "assumptionsAndExternalCosts": "Only literal full-token sequence assertion changed; existing read-only probe, source cursor closure, duration/progress/token identity and recognizable MP4 publication shim retained.",
+      "scopeDisposition": "changed body/signature compared with9a2cf9ef; unchanged other methods excluded",
+      "reviewStatus": "source-bound scoped complexity reviewed; no execution by reviewer; parent coherent qualification separate"
+    },
+    {
+      "name": "EveryChunkSplitPreservesTheTimestampUntilEof",
+      "line": 18,
+      "endLine": 44,
+      "declaration": "public async Task EveryChunkSplitPreservesTheTimestampUntilEof()",
+      "lfNormalizedDeclarationSha256": "98fe338bd8560e23afca29da7365e0d588d451ba8bf78e9f60461c6629ba9218",
+      "lfNormalizedBodySha256": "f0947d77513f17acba2c402bcf6c83506ff77a267f5e9aa6793de6f115c0b398",
+      "lfNormalizedCallableSha256": "c4dbefe10cc792b322878d6f49f7b6842378147c3e9c589f15546d56ad37b3eb",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 6,
+      "kind": "method_declaration",
+      "time": "O(K^2) exhaustive two-chunk split coverage plus O(K) single-character delivery.",
+      "auxiliarySpace": "O(1) live parser/report storage excluding borrowed O(K) input; O(K) cumulative parser/list allocations across split iterations, not a hard GC/RSS bound.",
+      "assumptionsAndExternalCosts": "Every split and individual-character delivery independently checks report occurs only at final EOF and repeated completion is idempotent.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "MixedLineEndingsAndFinalContentKeepTheirReportingBoundaries",
+      "line": 49,
+      "endLine": 60,
+      "declaration": "public async Task MixedLineEndingsAndFinalContentKeepTheirReportingBoundaries()",
+      "lfNormalizedDeclarationSha256": "bdb64d3fc75b7a9f3d12ab6e6237347ef9dd280fb2e42e43e54e0c31a207db7c",
+      "lfNormalizedBodySha256": "0983686d3ed5851c544140696843f5d7efafc25beba6be8e81166f3f53fe2f66",
+      "lfNormalizedCallableSha256": "83ad9d329c427cabfbee69502230ea7f416212107dc188669d2843531709b0cd",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 6,
+      "kind": "method_declaration",
+      "time": "O(K)+T_assert.",
+      "auxiliarySpace": "O(J_reports) captured fractions, fixed4 expected reports.",
+      "assumptionsAndExternalCosts": "Independent expectations for CR/LF/split CRLF/empty lines and final unterminated content. Fixed golden arrays now initialized once per type, not per assertion; captured report list and independent expected values unchanged.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "FirstMatchPerLinePreservesCaseAndPartialExtraDigitRules",
+      "line": 65,
+      "endLine": 73,
+      "declaration": "public async Task FirstMatchPerLinePreservesCaseAndPartialExtraDigitRules()",
+      "lfNormalizedDeclarationSha256": "477eb79e2246e5bb42e12080ad700121b322a71cc64be6b6b54c88aa9e400f5c",
+      "lfNormalizedBodySha256": "0875b4c2bce1b4237525544506e0865cd01fc0719674bb4bf2815bc75cd560e9",
+      "lfNormalizedCallableSha256": "06e4f4bb46be4f8551af8ccca5e68717c74d0df46f029b1b2fe14a49b4423ce4",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 6,
+      "kind": "method_declaration",
+      "time": "O(K)+T_assert.",
+      "auxiliarySpace": "O(J_reports), fixed2 reports.",
+      "assumptionsAndExternalCosts": "First case-sensitive valid match per line and extra digit truncation compatibility, not a source-text assertion. Fixed golden arrays now initialized once per type, not per assertion; captured report list and independent expected values unchanged.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "LongIrrelevantPrefixDoesNotHideALaterTimestamp",
+      "line": 78,
+      "endLine": 92,
+      "declaration": "public async Task LongIrrelevantPrefixDoesNotHideALaterTimestamp()",
+      "lfNormalizedDeclarationSha256": "83af6c7bfa6ec05d1d6d1af7d6e1e215f451dc7befd661b8915ef7f3453a2bf2",
+      "lfNormalizedBodySha256": "50cecc890e2b04608dd2138eaa8b31906a52510c892a6bd07a9e00e0d7ddec3f",
+      "lfNormalizedCallableSha256": "729a149da064e82c4424957d7dd9f1130e5c9fad4ff820d853603ded2ba0b3d4",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 6,
+      "kind": "method_declaration",
+      "time": "O(K), K=257*4096+fixed timestamp.",
+      "auxiliarySpace": "O(4096+J_reports) owned repeat block/list; no full diagnostic line or prefix allocated.",
+      "assumptionsAndExternalCosts": "More than1MiB irrelevant characters precede first match; report remains absent until EOF. Actual fixed-window parser invoked.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "DurationArithmeticKeepsSaturationAndNonfiniteValues",
+      "line": 102,
+      "endLine": 108,
+      "declaration": "public async Task DurationArithmeticKeepsSaturationAndNonfiniteValues(double duration, double expected)",
+      "lfNormalizedDeclarationSha256": "ac51260ed1623e8084181250f4d0ff0feb1e2d86570fbcf2ee969020b16339c7",
+      "lfNormalizedBodySha256": "bc1517f1ecf3dd64153a35753749419c0ce0e6d560661923c0faa61ce5480438",
+      "lfNormalizedCallableSha256": "86b65262a3cee53a767919cd9d1ac8f7b68351f36d38f2d8ecacffbbbe124d08",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 6,
+      "kind": "method_declaration",
+      "time": "O(K)+T_assert, fixed one timestamp.",
+      "auxiliarySpace": "O(1) parser/list.",
+      "assumptionsAndExternalCosts": "Three cases preserve upper saturation, positive infinity and NaN arithmetic with independent expected fractions.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "DisabledReportingStillHonorsCancellation",
+      "line": 118,
+      "endLine": 133,
+      "declaration": "public async Task DisabledReportingStillHonorsCancellation(double duration, bool missingObserver)",
+      "lfNormalizedDeclarationSha256": "d2bf862303d0a079a7ef41bd2114cfe91a8f88fbfc260c086b51d0d0831528ea",
+      "lfNormalizedBodySha256": "73e34e0ed685d60da95e4c80c972b43a789b6beb7d9772335aecd0835a5e1e5b",
+      "lfNormalizedCallableSha256": "692d99b3a558731176101392f3ee87f82a5f8051201c6cb76828c84cf7481814",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 127,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 129,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 6,
+      "kind": "method_declaration",
+      "time": "O(1) suppressed fast path and pre-canceled callbacks; no supplied-chunk scan.",
+      "auxiliarySpace": "O(1) parser/token/failure/list state.",
+      "assumptionsAndExternalCosts": "Three cases for zero/negative duration/null observer. Both callbacks retain exact cancellation token.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "ObserverCancellationStopsLaterLinesWithTheOriginalToken",
+      "line": 138,
+      "endLine": 151,
+      "declaration": "public async Task ObserverCancellationStopsLaterLinesWithTheOriginalToken()",
+      "lfNormalizedDeclarationSha256": "ff1e8604137b9eeb2759480604765ba3c6ef225014c316f4821e378d0ffc80c5",
+      "lfNormalizedBodySha256": "b4769c9e39f96aa912d0912a0439456548e36d81dfbb023b6e0f043129622cc7",
+      "lfNormalizedCallableSha256": "d43398774d114dc0f4886402c580f5bfe7ea9e21f53ffcbadbd7de3b73be0d24",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 142,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 147,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 6,
+      "kind": "method_declaration",
+      "time": "O(K_prefix)+T_observer+T_assert; stops immediately after first observed line.",
+      "auxiliarySpace": "O(1) parser/token plus one captured report.",
+      "assumptionsAndExternalCosts": "Synchronous observer cancels before parser considers remaining characters; exact supplied token and one report asserted.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "ObserverFailureEscapesAtItsOriginalLineBoundary",
+      "line": 159,
+      "endLine": 177,
+      "declaration": "public async Task ObserverFailureEscapesAtItsOriginalLineBoundary(bool atEof)",
+      "lfNormalizedDeclarationSha256": "caba60fe72eed4059f8fb555a1950d768d892fd73735d608f0eddaee18519838",
+      "lfNormalizedBodySha256": "d034426ce332d3c0ccf264605b2d6c605d3e05a3a294431107c5a761eb7abf38",
+      "lfNormalizedCallableSha256": "0eacc3719102c7f29309bfa142f5b78d50f7f5f52ce7077256ae648a91df83db",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 163,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 171,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 172,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 6,
+      "kind": "method_declaration",
+      "time": "O(K)+T_observer+T_assert.",
+      "auxiliarySpace": "O(1) parser, original error and counted callback.",
+      "assumptionsAndExternalCosts": "Two cases at delimiter/EOF require original exception reference and one report attempt; subsequent completion cannot replay consumed line.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "UnicodeDigitMatchKeepsTheOriginalNumericFailureBoundary",
+      "line": 182,
+      "endLine": 190,
+      "declaration": "public async Task UnicodeDigitMatchKeepsTheOriginalNumericFailureBoundary()",
+      "lfNormalizedDeclarationSha256": "cebe4704eacba01f90da0a5630f735a0b4e06f382b41dde0d44b2ab8c1e45aec",
+      "lfNormalizedBodySha256": "c00a88e9290371e38dd332531d44ba937013d48c2b2245dea594ffe8278bf7a5",
+      "lfNormalizedCallableSha256": "9d786a2cc36abefadaa14e7a1633da6e985dcb0ca12f2b35a62521031c9ec56f",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 188,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 6,
+      "kind": "method_declaration",
+      "time": "O(K)+fixed numeric parse/error cost.",
+      "auxiliarySpace": "O(1) parser/list/error state.",
+      "assumptionsAndExternalCosts": "Unicode decimal digit satisfies former regex matching but invariant numeric parse still throws at EOF; no early parse or silent reinterpretation.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "ProcessFailureRetainsGeneratedAudioAndOutput",
+      "line": 20,
+      "endLine": 91,
+      "declaration": "public async Task ProcessFailureRetainsGeneratedAudioAndOutput(bool byteInput, bool cancel)",
+      "lfNormalizedDeclarationSha256": "d7087c0ad34e24950f7cadf3ff95e731350e108e9e1a18557dcc73208a3f46eb",
+      "lfNormalizedBodySha256": "75a17bfb6313b17035652acd4517fe7a58590569c4819646095f13916ab1a40f",
+      "lfNormalizedCallableSha256": "eb57787c8c66572aa0dae2ad27cf2ea17a21d259ad1d8231a2e81dc6fcdc7bf0",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 35,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 44,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 46,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 57,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 61,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 62,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 66,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 67,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 78,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 79,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 7,
+      "kind": "method_declaration",
+      "time": "O(I+O+A+P)+T_PSMF+T_projection+T_retirement+T_IO+T_assert.",
+      "auxiliarySpace": "O(I+O+A+F) tiny PSMF/source/destination/test arrays and owner graph.",
+      "assumptionsAndExternalCosts": "Four path/byte x ordinary/cancel cases use actual adapter output/audio stages. First retry fails exact cleanup; blocked second retry must preserve prior destination/stages, then releases exactly once. Finally opens gate and bounded retries retained fixtures. Assert.Single predicate directly scans A tokens, preserving unique OMA identity and O(A) work without a Where iterator.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "EncodedInputWaitsBehindFailedProcessBeforePrivateFileDeletion",
+      "line": 95,
+      "endLine": 133,
+      "declaration": "public async Task EncodedInputWaitsBehindFailedProcessBeforePrivateFileDeletion()",
+      "lfNormalizedDeclarationSha256": "b865c7ca3035a6cd7d6125fd9152f02d866b36212b0f1e405cfd5207fbd456d8",
+      "lfNormalizedBodySha256": "a94244ab66979dfe4d3977daa6914b225312ea93926cc42a6504379aa3453e3b",
+      "lfNormalizedCallableSha256": "e2a1f48d2e3c64f9775e4386b14293bdf1c1002a515e09b5c6fccf84ba681c07",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 104,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 113,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 114,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 123,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 124,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 7,
+      "kind": "method_declaration",
+      "time": "O(I)+T_copy+T_projection+T_retirement+T_IO+T_assert.",
+      "auxiliarySpace": "O(I+F) tiny cursor/fixture state plus fixed snapshot working buffer; disk O(I).",
+      "assumptionsAndExternalCosts": "Actual encoded-source path closes original cursor before converter; failed upstream owner retains independent private input, original asset itself never disposed. ReadBytes unused.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "FilenamePreservingStageAndCursorRetireAfterProcess",
+      "line": 137,
+      "endLine": 179,
+      "declaration": "public async Task FilenamePreservingStageAndCursorRetireAfterProcess()",
+      "lfNormalizedDeclarationSha256": "361c3419e32a16539d8bb516c1283c157ca0473904ac066b1fd70f08b99608f1",
+      "lfNormalizedBodySha256": "ef1829f8336a934245acfe4a7762e37a123ec71cd0838f27539e1f41ab7020fd",
+      "lfNormalizedCallableSha256": "a5c6e02aa6acaf9b9359993578b3d3d33c3474180f6380ab64e93f3f5dee6b2c",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 146,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 155,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 156,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 165,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 166,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 7,
+      "kind": "method_declaration",
+      "time": "O(I+P)+T_copy+T_projection+T_retirement+T_IO+T_assert.",
+      "auxiliarySpace": "O(I+P+F) tiny test cursor/path state plus existing fixed capture buffer; disk O(I).",
+      "assumptionsAndExternalCosts": "Actual .pmf fallback preserves filename and retains stage/directory before original cursor; no ReadBytes or source disposal. Blocked cleanup proves child-before-source order.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "ConfirmRetryAsync",
+      "line": 189,
+      "endLine": 206,
+      "declaration": "private static async Task ConfirmRetryAsync(Exception failure, AudioConversionRetirementTestOwner upstream,\n        IOException cleanup, TaskCompletionSource drain, Action assertRetained, Action assertReleased)",
+      "lfNormalizedDeclarationSha256": "f0140e491d719037816b6a01a14a23cdb4e1e56fa853eeb2a662209983cc28b7",
+      "lfNormalizedBodySha256": "1b54da23fc84ee09c5d800194bd500da52fd51b137acbee6982bb4307556d418",
+      "lfNormalizedCallableSha256": "1d33733be9ceb0e3f1e6410530029910e4e845ff0d2c67fea79da06fafaad18b",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 195,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 7,
+      "kind": "method_declaration",
+      "time": "O(F)+T_retirement+T_assert for fixed failure/blocked/success/no-op sequence.",
+      "auxiliarySpace": "O(F) existing owner/exception graph and fixed gate/task references.",
+      "assumptionsAndExternalCosts": "Calls exact retained owner, does not rerun conversion. Caller finally releases gate if any assertion fails. Second retry awaited with5s observation bound; arbitrary callback/resource work external. Each disposal observation now delegates to RetireOwnerAsync to consume exactly one fresh ValueTask per intentional retry; same bounded waits and cleanup order.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "RetireFinallyAsync",
+      "line": 212,
+      "endLine": 227,
+      "declaration": "private static async Task RetireFinallyAsync(Exception failure, TaskCompletionSource drain)",
+      "lfNormalizedDeclarationSha256": "da66cfe1b60b82cd2a5a9e2411124a3b5d0d14af5ca093d187440545a0bac132",
+      "lfNormalizedBodySha256": "9ebb9a34d9ec4eb8e430cb2d95a7686c7302f2af8bad558b64da0ff165c7b71a",
+      "lfNormalizedCallableSha256": "a8ba35d7bb28654f63629f657e222262a1c5fa2672c1eee1d7e83a5585023e61",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 7,
+      "kind": "method_declaration",
+      "time": "O(F)+T_retirement; at most two explicit disposal observations, each5s.",
+      "auxiliarySpace": "O(1) local references plus existing owner graph.",
+      "assumptionsAndExternalCosts": "Always releases fixture gate, uses CancellationToken.None for bounded final cleanup independent of test cancellation, retries only the fixture first IOException. No new conversion/process/source opened. Each disposal observation now delegates to RetireOwnerAsync to consume exactly one fresh ValueTask per intentional retry; same bounded waits and cleanup order.",
+      "scopeDisposition": "new-file callable",
+      "reviewStatus": "source-bound scoped review; test-style successor attested against consumer-source-v2; no execution by reviewer",
+      "styleSuccessor": "Source/type initialization and fresh-helper observation changed only as documented; original behavioral assertions and cost model preserved."
+    },
+    {
+      "name": "CompleteParserAsync",
+      "line": 196,
+      "endLine": 197,
+      "declaration": "private static async Task CompleteParserAsync(SfdConversionProgress parser, CancellationToken cancellationToken)",
+      "lfNormalizedDeclarationSha256": "776571a943abc73ca9045a24ad264ea6e5a28038ea401c68ff6b44bf0e05df60",
+      "lfNormalizedBodySha256": "cb1791bbe0472f803a6a30cba8db424b0bfbec11304f238c17533d4e8105d048",
+      "lfNormalizedCallableSha256": "cbf593372a705c445cab7bfc81a7a1a16800ede8db4d1cd839b730f06dc2d814",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 6,
+      "kind": "method_declaration",
+      "time": "O(1) wrapper plus fixed parser completion and original observer callback cost.",
+      "auxiliarySpace": "O(1) intrinsic Task/continuation state; fixed parser/observer storage external.",
+      "assumptionsAndExternalCosts": "Calls parser.CompleteAsync exactly once per invocation and awaits its fresh ValueTask without repeated AsTask consumption; preserves exact original failure/token and explicit later completion attempts.",
+      "scopeDisposition": "new helper added only for fresh ValueTask observation in test-style successor",
+      "reviewStatus": "source-bound scoped review; authored helper source reviewed; no execution by reviewer"
+    },
+    {
+      "name": "RetireOwnerAsync",
+      "line": 232,
+      "endLine": 232,
+      "declaration": "private static async Task RetireOwnerAsync(IAsyncDisposable owner)",
+      "lfNormalizedDeclarationSha256": "f2defdaf577632bbbb5623c2339c78aed52d2768d95877ce85e7d28bf4dcde56",
+      "lfNormalizedBodySha256": "114ab342a7e5fde9a6708f45b9f8f25765f5d357d4ca379a03b98483bda18b14",
+      "lfNormalizedCallableSha256": "b1906bd29887277010c22dbefeaf8104e254519254b4764d0b103ea17a28722f",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 7,
+      "kind": "method_declaration",
+      "time": "O(1) wrapper plus existing ordered T_retirement.",
+      "auxiliarySpace": "O(1) intrinsic Task/continuation state plus existing retained resource graph.",
+      "assumptionsAndExternalCosts": "Calls retained owner.DisposeAsync exactly once per invocation and awaits the fresh ValueTask; deliberate caller retry remains separate, with original failure and idempotence assertions unchanged.",
+      "scopeDisposition": "new helper added only for fresh ValueTask observation in test-style successor",
+      "reviewStatus": "source-bound scoped review; authored helper source reviewed; no execution by reviewer"
+    },
+    {
+      "name": "Create",
+      "line": 21,
+      "endLine": 21,
+      "declaration": "public static Command Create()",
+      "lfNormalizedDeclarationSha256": "545a6f61ed100f268c486314fbffd4494a0158a42d1c38f373e7683d366baecc",
+      "lfNormalizedBodySha256": "d259b2fdb0469b8e817f43a75b0f3850abcbbe1969ffe3b8af94b8c5b3e7bee4",
+      "lfNormalizedCallableSha256": "6f4fd6b7c25e226b69383821c99d084f0aa8b7f974d51e30bf7cf0e2d6048f6a",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 8,
+      "kind": "method_declaration",
+      "time": "O(1) wrapper plus command construction/admission callback costs.",
+      "auxiliarySpace": "O(1) initial command/delegate state; retained unfinished owners later occupy O(P_pending) references plus owned resources.",
+      "assumptionsAndExternalCosts": "Production wrapper retains unchanged CLI command/options/defaults. Does not open source or retire inputs during creation.",
+      "scopeDisposition": "changed/new CLI method compared with9a2cf9ef; unchanged selectors excluded",
+      "reviewStatus": "source-bound scoped review; final14-case CLI qualifier pending parent receipt; reviewer execution unrun"
+    },
+    {
+      "name": "Create",
+      "line": 27,
+      "endLine": 74,
+      "declaration": "internal static Command Create(Func<string, string, CancellationToken, SfdConvertResult>? convertOverride,\n        Func<string, CancellationToken, SfdProbeResult?>? probeOverride)",
+      "lfNormalizedDeclarationSha256": "5ab9dd09df6098d01854ae0e8eb1893b6d359ded6f9a68892d255711cb654573",
+      "lfNormalizedBodySha256": "1f9a02e7b96b606a2620c6401ee95aac304a153e1185591ec1ac7e8052a4291c",
+      "lfNormalizedCallableSha256": "b7c474e878d4c45c0d74ac38809e2ca5258f47021e31681a0f38ff05fd2c6e6e",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 37,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 52,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 8,
+      "kind": "method_declaration",
+      "time": "O(1) command/options construction. Invocation callback: O(P_pending)+sum T_retirement followed by T_batch; dictionary additions expected O(1), worst dependent on identity-hash collisions/concurrency.",
+      "auxiliarySpace": "O(1) command/options/captured adapter state initially; persistent O(P_pending) owner references plus their owned resource graphs, and O(P_pending) key snapshot during each retry.",
+      "assumptionsAndExternalCosts": "Default-value and async action delegates charged here. Command-local dictionary survives exception normalization and captures failed ownership before another invocation retries. Thread-safe dictionary snapshots do not globally serialize parallel command executions. Borrowed converter/probe delegates can perform arbitrary work/failures.",
+      "scopeDisposition": "changed/new CLI method compared with9a2cf9ef; unchanged selectors excluded",
+      "reviewStatus": "source-bound scoped review; final14-case CLI qualifier pending parent receipt; reviewer execution unrun"
+    },
+    {
+      "name": "Execute",
+      "line": 84,
+      "endLine": 90,
+      "declaration": "internal static int Execute(\n        string input,\n        string output,\n        bool verbose,\n        Func<string, string, CancellationToken, SfdConvertResult>? convertOverride = null,\n        CancellationToken cancellationToken = default)",
+      "lfNormalizedDeclarationSha256": "cafb1907ed2f1777400dc86c4eaa5cc9309ba7183d7a98afd928c9bd2e5d2c84",
+      "lfNormalizedBodySha256": "ee164dcaa1de284894313cc184ff44ce54956c298771704de97150426a28e1e1",
+      "lfNormalizedCallableSha256": "6d94b08ba54b05f26f5fd3406e8f83cdf8011dc4ace8dd9d055dea831b0d0b96",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 8,
+      "kind": "method_declaration",
+      "time": "O(1) forwarding plus T_batch.",
+      "auxiliarySpace": "O(1) wrapper state; batch-selected paths/requests/resources external.",
+      "assumptionsAndExternalCosts": "Existing internal Execute seam/default verbose probe behavior preserved, no extra source ownership.",
+      "scopeDisposition": "changed/new CLI method compared with9a2cf9ef; unchanged selectors excluded",
+      "reviewStatus": "source-bound scoped review; final14-case CLI qualifier pending parent receipt; reviewer execution unrun"
+    },
+    {
+      "name": "ExecuteCore",
+      "line": 100,
+      "endLine": 216,
+      "declaration": "private static int ExecuteCore(string input, string output, bool verbose,\n        Func<string, string, CancellationToken, SfdConvertResult>? convertOverride,\n        Func<string, CancellationToken, SfdProbeResult?>? probeOverride, CancellationToken cancellationToken)",
+      "lfNormalizedDeclarationSha256": "2d80ba858fc320f3d228a6ee4f27e20f8828ff6c72f3e8f6964c00b901690594",
+      "lfNormalizedBodySha256": "1cfba56e09617d483975daca183607cd357bdc891b4bc2133a0f983c284925cb",
+      "lfNormalizedCallableSha256": "bd282046946a786c9bdbfb41a7b1d32ef63da60458342aeca9beb38ce5239b78",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 162,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 164,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 202,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 8,
+      "kind": "method_declaration",
+      "time": "O(N_dir+Path_total)+T_candidate+T_stems+sum over E_batch(T_convert+T_verboseProbe+T_report)+T_projection+T_retirement.",
+      "auxiliarySpace": "O(N_dir+E_batch+Path_total) enumerated paths/selected requests/results plus original converters, diagnostics/stages/owners.",
+      "assumptionsAndExternalCosts": "Top-directory scan/eager candidate arrays, duplicate-stem guards, sequential ordering and existing exits/output text preserved. Changed selector/completion/batch delegates charged here. Reporting probe failure is now inside same retirement boundary as conversion; original files stay borrowed. Pending-owner admission happens in command action before this method. Existing directory/codec/process/console costs are not bounded by local administration.",
+      "scopeDisposition": "changed/new CLI method compared with9a2cf9ef; unchanged selectors excluded",
+      "reviewStatus": "source-bound scoped review; final14-case CLI qualifier pending parent receipt; reviewer execution unrun"
+    },
+    {
+      "name": "ExecuteWithInputRetirement",
+      "line": 224,
+      "endLine": 253,
+      "declaration": "internal static void ExecuteWithInputRetirement(Action operation)",
+      "lfNormalizedDeclarationSha256": "5e42e92ab240e3f9668ec66b3a34bd9ea3a6782480e9d03608d3b42762671d8e",
+      "lfNormalizedBodySha256": "746388d7cfa03c3f4ac7c45787ae83ec2219c03206a7ff36902865c716cc1c98",
+      "lfNormalizedCallableSha256": "f7ef2ca57fafc030a16341fa2c0309bf4dddef7934c12876a535212a63a97244",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 8,
+      "kind": "method_declaration",
+      "time": "T_batch plus failure-only T_projection+T_retirement+O(H) fixed diagnostic-key updates.",
+      "auxiliarySpace": "O(1) wrapper state plus retained O(F+U) graph. New cleanup aggregate stores two references; prior cleanup chains remain retained externally, not flattened/copied here.",
+      "assumptionsAndExternalCosts": "One explicit ordered cleanup attempt precedes propagation of the exact original operation/cancellation error. Secondary independent cleanup failure is retained without self-reference. Does not rerun batch or open another source; failed owner remains reachable at CLI boundary.",
+      "scopeDisposition": "changed/new CLI method compared with9a2cf9ef; unchanged selectors excluded",
+      "reviewStatus": "source-bound scoped review; final14-case CLI qualifier pending parent receipt; reviewer execution unrun"
+    },
+    {
+      "name": "RetryPendingRetirementsAsync",
+      "line": 261,
+      "endLine": 271,
+      "declaration": "private static async Task RetryPendingRetirementsAsync(ConcurrentDictionary<IAsyncDisposable, byte> pending,\n        CancellationToken cancellationToken)",
+      "lfNormalizedDeclarationSha256": "cf07e1d9cdd06068991c65382e91dd972ad6720063a327cae0a6bc68c2b03b90",
+      "lfNormalizedBodySha256": "0b156b61029fe4b3a6c633535a29b8af4fc10652d8718b3bcdffe630287bb7ab",
+      "lfNormalizedCallableSha256": "b4fb5be49c560bd95f6baa06c1f08d5746a05edf4c56bc54ad9348896c6e1270",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 8,
+      "kind": "method_declaration",
+      "time": "O(P_pending)+sum attempted T_retirement; successful dictionary removals expected O(1) each, worst collision/concurrency dependent.",
+      "auxiliarySpace": "O(P_pending) snapshot from ConcurrentDictionary.Keys plus O(1) async iteration state; command retains all unsuccessful resource graphs.",
+      "assumptionsAndExternalCosts": "Admission token checked before/between attempts, not forwarded to old resource disposal. Only successful owners are removed; first cleanup error stops this invocation before new input. Order among independent pending owners is unspecified; each existing owner preserves its internal source-last order.",
+      "scopeDisposition": "changed/new CLI method compared with9a2cf9ef; unchanged selectors excluded",
+      "reviewStatus": "source-bound scoped review; final14-case CLI qualifier pending parent receipt; reviewer execution unrun"
+    },
+    {
+      "name": "ExecutePreservesOriginalFailureAndStopsLaterAdmission",
+      "line": 28,
+      "endLine": 87,
+      "declaration": "public async Task ExecutePreservesOriginalFailureAndStopsLaterAdmission(bool cancel, bool failCleanup)",
+      "lfNormalizedDeclarationSha256": "15bc0111224abd0b0b5a27e023ec31bca673df374dcd60d11c06b949ce4c70ca",
+      "lfNormalizedBodySha256": "a39d237bbd2eba300c25ca856439fd5bf9db9c90a63d393685514212866503ea",
+      "lfNormalizedCallableSha256": "0c734c34e2ba2f3b5e17fba74710953b2c3e2a2215e20430a8efad1b3bcfc8aa",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 42,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 43,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 9,
+      "kind": "method_declaration",
+      "time": "O(Input_test+Output_test+E_batch+Path_total)+T_batch+T_projection+T_retirement+T_IO+T_assert.",
+      "auxiliarySpace": "O(Input_test+Output_test+E_batch+F) tiny fixtures, source requests, order list and retained error graph.",
+      "assumptionsAndExternalCosts": "Four ordinary/cancel x cleanup-success/failure cases retain exact original error/token, one admitted input, exact pending cleanup diagnostic and later explicit retry. Source/output sentinels remain identical. Fixture owner/classes reused.",
+      "scopeDisposition": "all new CLI retirement test callables",
+      "reviewStatus": "source-bound scoped review; final14-case CLI qualifier pending parent receipt; reviewer execution unrun"
+    },
+    {
+      "name": "ExecuteWaitsForRetirementBeforeItsFailureEscapes",
+      "line": 92,
+      "endLine": 131,
+      "declaration": "public async Task ExecuteWaitsForRetirementBeforeItsFailureEscapes()",
+      "lfNormalizedDeclarationSha256": "4ba6fbd0b46e7d30b8e8e8d43ec130bd1f339dab5f528926bf00670e1f2c812a",
+      "lfNormalizedBodySha256": "2e01b729577d91ae105adfd099f0de1ecbc05e80e9e598dadf5b42a44a7b9cce",
+      "lfNormalizedCallableSha256": "555dfffe3dd5cf8b49bd331b98120f2e893f26799163b0b019ffd6289ec17541",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 102,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 104,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 105,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 9,
+      "kind": "method_declaration",
+      "time": "O(Input_test+Output_test+E_batch)+T_batch+held T_retirement+T_IO+T_assert.",
+      "auxiliarySpace": "O(Input_test+Output_test+E_batch+F) fixtures/requests/order list plus fixed worker/gate state.",
+      "assumptionsAndExternalCosts": "Synchronous actual command runs on one test worker. Existing owner Started and final observation have5s bounds; finally always releases completion gate. Proves error reporting cannot overtake retained retirement; original error and one admission preserved.",
+      "scopeDisposition": "all new CLI retirement test callables",
+      "reviewStatus": "source-bound scoped review; final14-case CLI qualifier pending parent receipt; reviewer execution unrun"
+    },
+    {
+      "name": "VerboseProbeFailureRetainsOriginalOwnerAndCleanupDiagnostics",
+      "line": 137,
+      "endLine": 188,
+      "declaration": "public async Task VerboseProbeFailureRetainsOriginalOwnerAndCleanupDiagnostics()",
+      "lfNormalizedDeclarationSha256": "d8eec2ec4989d8df03e1d9af5a577b7b831c1268f02a3219688bd1a236d47b8c",
+      "lfNormalizedBodySha256": "57b1aaf146aee6203ed345bbb9c74b18d17ec7d955f6e2603c5368387274f4ee",
+      "lfNormalizedCallableSha256": "a8cd5d9c54eb7a06d7b98c41e19118215650dcfc51afd97f871c8bafee9d2e15",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 150,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 154,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 163,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 171,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 171,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 9,
+      "kind": "method_declaration",
+      "time": "O(Input_test+Output_test+E_batch)+T_batch+T_projection+T_retirement+T_IO+T_assert.",
+      "auxiliarySpace": "O(Input_test+Output_test+E_batch+F) fixtures/order/aggregate/command state; pending dictionary initially O(1).",
+      "assumptionsAndExternalCosts": "Actual parsed command and completed-item callback, injected metadata probe only (no real FFprobe). One converter/probe call; preserves previous+new independent cleanup errors, exact owner and retry. Existing original files/output unchanged.",
+      "scopeDisposition": "all new CLI retirement test callables",
+      "reviewStatus": "source-bound scoped review; final14-case CLI qualifier pending parent receipt; reviewer execution unrun"
+    },
+    {
+      "name": "SameCommandKeepsPendingOwnerAcrossNormalizedFailureAndNextInvocation",
+      "line": 193,
+      "endLine": 265,
+      "declaration": "public async Task SameCommandKeepsPendingOwnerAcrossNormalizedFailureAndNextInvocation()",
+      "lfNormalizedDeclarationSha256": "27638f31e8536d6fad8c5923d4c10af515046daef48c62254cca6960d03d2773",
+      "lfNormalizedBodySha256": "d57aae217ba5f4c261f148a8ad81807ee5a3450ce7be42a66fe7141853969da8",
+      "lfNormalizedCallableSha256": "966a43e793f860ad246eb7c2dfe1ba35d462033cbf0de7a9887ade831f6df361",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 201,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 211,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        },
+        {
+          "line": 233,
+          "cost": "Included in enclosing method body/hash/time/auxiliary space; original conversion, probe, assertions, command/reporting, cancellation and ordered retirement external costs are charged here as named."
+        }
+      ],
+      "source": 9,
+      "kind": "method_declaration",
+      "time": "O(Input_test+Output_test+E_batch)+T_batch+T_projection+T_retirement across fixed three invocation attempts.",
+      "auxiliarySpace": "O(Input_test+Output_test+E_batch+F+P_pending) fixtures, command ownership and gate/task state; P_pending=1.",
+      "assumptionsAndExternalCosts": "First default handler normalizes exception while same command retains owner. Pre-canceled next action performs no cleanup/input admission; later invocation waits pending retry before two successful inputs.5s Started/final waits, finally releases gate and observes/retries exact owner.",
+      "scopeDisposition": "all new CLI retirement test callables",
+      "reviewStatus": "source-bound scoped review; final14-case CLI qualifier pending parent receipt; reviewer execution unrun"
+    },
+    {
+      "name": "PrepareInputsAsync",
+      "line": 270,
+      "endLine": 280,
+      "declaration": "private static async Task<(string Input, string Output)> PrepareInputsAsync(AudioConversionTestDirectory directory)",
+      "lfNormalizedDeclarationSha256": "36161fcb18c0ca16bfa63522f533c0504ce0e5dc6b89c77e11e21e924fe56950",
+      "lfNormalizedBodySha256": "1977f1044d3e4d229e77dc1d0b151e455b24152f615228ad71b4b4f4e20f7b09",
+      "lfNormalizedCallableSha256": "491c2e93202bba42511ac043a39d437797b7156205fef2f40f88c51481b71b4b",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 9,
+      "kind": "method_declaration",
+      "time": "O(Input_test+Output_test+Path_total)+T_IO.",
+      "auxiliarySpace": "O(Path_total) paths/async state plus fixed borrowed static byte arrays.",
+      "assumptionsAndExternalCosts": "Creates exactly two source files and prior-output sentinel under existing guarded test directory. No process/corpus or codec needed.",
+      "scopeDisposition": "all new CLI retirement test callables",
+      "reviewStatus": "source-bound scoped review; final14-case CLI qualifier pending parent receipt; reviewer execution unrun"
+    },
+    {
+      "name": "AssertOriginalFilesAsync",
+      "line": 286,
+      "endLine": 291,
+      "declaration": "private static async Task AssertOriginalFilesAsync(string input, string output)",
+      "lfNormalizedDeclarationSha256": "873571660dfa878d8aa844e10d80a462b07db567494699d377c0312df9e1a2a3",
+      "lfNormalizedBodySha256": "616c719918d5ae78c6e1db9653166b9680769a73d758f1765dc4fcca85e1709e",
+      "lfNormalizedCallableSha256": "492106982948af89b84e9e87162f7c4c07cfdb3320a5f0fa67ffec07a4a91d98",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 9,
+      "kind": "method_declaration",
+      "time": "O(Input_test+Output_test)+T_IO+T_assert.",
+      "auxiliarySpace": "O(max(single fixture file bytes)) awaited read/compare arrays plus path strings.",
+      "assumptionsAndExternalCosts": "Checks all three exact original byte sequences, without mutation or new conversion.",
+      "scopeDisposition": "all new CLI retirement test callables",
+      "reviewStatus": "source-bound scoped review; final14-case CLI qualifier pending parent receipt; reviewer execution unrun"
+    },
+    {
+      "name": "RetireAsync",
+      "line": 296,
+      "endLine": 296,
+      "declaration": "private static async Task RetireAsync(IAsyncDisposable owner)",
+      "lfNormalizedDeclarationSha256": "03d1704d07fe0114f4022653c38d0a056568994d66c72122900714da6e8497f0",
+      "lfNormalizedBodySha256": "114ab342a7e5fde9a6708f45b9f8f25765f5d357d4ca379a03b98483bda18b14",
+      "lfNormalizedCallableSha256": "90cccd6c8ecdfe6ea463b1d39f656676ccdece5d1bf9505a7c1695c87e856c76",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "source": 9,
+      "kind": "method_declaration",
+      "time": "O(1) forwarding plus T_retirement.",
+      "auxiliarySpace": "O(1) Task/continuation state plus existing owner/resource graph.",
+      "assumptionsAndExternalCosts": "Fresh disposal ValueTask awaited once per explicit attempt; retries/idempotent repeat remain caller controlled, original error identity retained.",
+      "scopeDisposition": "all new CLI retirement test callables",
+      "reviewStatus": "source-bound scoped review; final14-case CLI qualifier pending parent receipt; reviewer execution unrun"
+    }
+  ],
+  "unmappedGaps": [
+    "Unchanged downstream codecs, Shared process/capture/retained-owner implementations and reused fixture classes retain their separate review provenance.",
+    "Body scope is source-hashed, but actual successful consumer build/test/pin/output binding, GUI/codec corpus and release readiness are separate parent evidence."
+  ],
+  "styleSuccessorAttestation": {
+    "historicalArtifact": {
+      "path": "TestOutput/nmt-encode-owner-20261015/complexity-consumer-initial.json",
+      "sha256": "629f3ce848c026502629576b0aa78e20becdf1d1e7da1667c29c3235e4c84d61"
+    },
+    "changedSources": [
+      "tests/NeversoftMultitool.Tests/Core/Formats/Video/SfdConverterTests.cs",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Video/SfdConversionProgressTests.cs",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Video/SfdConversionRetirementTests.cs"
+    ],
+    "productionUnchanged": true,
+    "methodBodiesChanged": [
+      {
+        "source": 4,
+        "name": "ConvertToMp4_PsmfStagesOmaAndMapsItsAudio",
+        "previousBodySHA256": "46970987eacb912207b4cc1fb7b6e8262b0e900860a1c28a112ae046cbf099f2",
+        "currentBodySHA256": "07cb9ced4e9979fb826021d9c31718250463838052f600f1203c78094144cca5"
+      },
+      {
+        "source": 6,
+        "name": "EveryChunkSplitPreservesTheTimestampUntilEof",
+        "previousBodySHA256": "e87de6aaf50bdaa84991ef4616dd75406611a7232347b8ce4efcb51ae55dc2c8",
+        "currentBodySHA256": "f0947d77513f17acba2c402bcf6c83506ff77a267f5e9aa6793de6f115c0b398"
+      },
+      {
+        "source": 6,
+        "name": "MixedLineEndingsAndFinalContentKeepTheirReportingBoundaries",
+        "previousBodySHA256": "0f0ebf07a51ded87b65ea40ee387142739c400177047a4fb548b6f36ed1ff170",
+        "currentBodySHA256": "0983686d3ed5851c544140696843f5d7efafc25beba6be8e81166f3f53fe2f66"
+      },
+      {
+        "source": 6,
+        "name": "FirstMatchPerLinePreservesCaseAndPartialExtraDigitRules",
+        "previousBodySHA256": "53f34427c124111cc3da312fd6be009cf86519b0842d128dddc77cb3890d2521",
+        "currentBodySHA256": "0875b4c2bce1b4237525544506e0865cd01fc0719674bb4bf2815bc75cd560e9"
+      },
+      {
+        "source": 6,
+        "name": "LongIrrelevantPrefixDoesNotHideALaterTimestamp",
+        "previousBodySHA256": "66cbc121a550985c6ce1fb18b23987da8f87a37796039a504bacaf62b458e0c3",
+        "currentBodySHA256": "50cecc890e2b04608dd2138eaa8b31906a52510c892a6bd07a9e00e0d7ddec3f"
+      },
+      {
+        "source": 6,
+        "name": "DisabledReportingStillHonorsCancellation",
+        "previousBodySHA256": "c8ab50463c00fd9f1d3b1865f73ebea4b1a33217cc29e548703db60c92b96ee0",
+        "currentBodySHA256": "73e34e0ed685d60da95e4c80c972b43a789b6beb7d9772335aecd0835a5e1e5b"
+      },
+      {
+        "source": 6,
+        "name": "ObserverFailureEscapesAtItsOriginalLineBoundary",
+        "previousBodySHA256": "531f948c2dea42f8ac4e88d09fbc037b5a4acef9e5aacf15e233617394e15382",
+        "currentBodySHA256": "d034426ce332d3c0ccf264605b2d6c605d3e05a3a294431107c5a761eb7abf38"
+      },
+      {
+        "source": 6,
+        "name": "UnicodeDigitMatchKeepsTheOriginalNumericFailureBoundary",
+        "previousBodySHA256": "d0cbc397e812ad2a1a99d06cdda51d055ac835ef720d3189d26b0c9076e98a4e",
+        "currentBodySHA256": "c00a88e9290371e38dd332531d44ba937013d48c2b2245dea594ffe8278bf7a5"
+      },
+      {
+        "source": 7,
+        "name": "ProcessFailureRetainsGeneratedAudioAndOutput",
+        "previousBodySHA256": "ea1970b41df55384025c9c3807b70d981deda6e03a8d70c78f0bb7a91a43573b",
+        "currentBodySHA256": "75a17bfb6313b17035652acd4517fe7a58590569c4819646095f13916ab1a40f"
+      },
+      {
+        "source": 7,
+        "name": "ConfirmRetryAsync",
+        "previousBodySHA256": "24325037607323159c1745a741a4367752e62dac32b874ef7cdb40e2f9dba292",
+        "currentBodySHA256": "1b54da23fc84ee09c5d800194bd500da52fd51b137acbee6982bb4307556d418"
+      },
+      {
+        "source": 7,
+        "name": "RetireFinallyAsync",
+        "previousBodySHA256": "c9066f64e54f3b38005eda8e1accde583852c80a32c88e762ad42e657ad293cb",
+        "currentBodySHA256": "9ebb9a34d9ec4eb8e430cb2d95a7686c7302f2af8bad558b64da0ff165c7b71a"
+      }
+    ],
+    "newHelpers": [
+      "SfdConversionProgressTests.CompleteParserAsync",
+      "SfdConversionRetirementTests.RetireOwnerAsync"
+    ],
+    "preserved": "All production source/body/declaration hashes/costs, behavior assertions, original errors/tokens, exact gate/resource identities and unchanged test methods remain preserved. All affected test source hashes, selected callable spans/hashes and callback line numbers are refreshed."
+  },
+  "staticExpectedStorage": [
+    {
+      "source": 4,
+      "fields": [
+        "ExpectedPsmfStreamMaps"
+      ],
+      "cost": "One fixed four-reference string array at type initialization; O(1) shared live storage and no per-assertion constant-array allocation. Dynamic path/argv expectations remain per-call."
+    },
+    {
+      "source": 6,
+      "fields": [
+        "FirstLineProgress",
+        "DelimitedLineProgress",
+        "FinalLineProgress",
+        "FirstMatchProgress"
+      ],
+      "cost": "Four fixed arrays/ten double values total at type initialization; O(1) shared live storage. Per-test report lists remain unchanged; fixed golden arrays are borrowed by assertions."
+    },
+    {
+      "source": 9,
+      "fields": [
+        "FirstInput",
+        "SecondInput",
+        "PreviousOutput"
+      ],
+      "cost": "Three tiny fixed arrays/six bytes total at type initialization, O(1) shared live fixture data; each source/destination file read still creates its own exact test bytes."
+    }
+  ],
+  "cliSuccessorAttestation": {
+    "historicalV2Artifact": {
+      "path": "TestOutput/nmt-encode-owner-20261015/complexity-consumer-v2.json",
+      "sha256": "c64f4f16f4c1ccd17b4e97cc055684c88dda647820a0d6aa0a159921a167f129"
+    },
+    "prior47CallableDeclarationBodyAndFullHashesUnchanged": true,
+    "earlier20ProductionProof": [
+      {
+        "source": 0,
+        "name": "RunProbeAsync",
+        "lfNormalizedDeclarationSha256": "de7a1bfb8f0528a38b99785b3b82d8652bda6df21b6f2e527d08b6872e10591e",
+        "lfNormalizedBodySha256": "5befddc239b5c414c8f617ed2823daa704a7f633499ce365677a9d1efe709e07",
+        "lfNormalizedCallableSha256": "cd149cbd4e01f0eeb227a12f24cdb8827215d4d2f5c969ebdb8c600b9fcc49fa",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 0,
+        "name": "WriteProcessInputAsync",
+        "lfNormalizedDeclarationSha256": "5acf5f13ce79598e14264e9e5d3035250682c30b430bfeb2708a65df613954b5",
+        "lfNormalizedBodySha256": "53f557735be31114c80e6118ab90c1cdcd8cff29d686293747fdfbc18ee42d98",
+        "lfNormalizedCallableSha256": "a56f46e93cb01ee0374f562e8567cb62b9c858f91c5709913268d4250bd7a997",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 0,
+        "name": "ConvertToMp4",
+        "lfNormalizedDeclarationSha256": "5afb7712397ce8b742d2355f142d6c7b3a1601d47097059c8ebb84d1e38005db",
+        "lfNormalizedBodySha256": "ce3b570b5473193eedb5bd411a45438c3717fdde45dc7366b13b0d8421b889ea",
+        "lfNormalizedCallableSha256": "ca41256f68bc159aaa9c9ca9a88b024540dda8a8c46547cac483046049829585",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 0,
+        "name": "ConvertToMp4",
+        "lfNormalizedDeclarationSha256": "66164ad5cee5ca24bcd388786ef040bb5f41e73e681b7c9c7bdb6a001c08a9be",
+        "lfNormalizedBodySha256": "f0327bb9844465993e3d3aad4a9b847a5c087ebc8fe44fa4ddef5bde0cdffc5a",
+        "lfNormalizedCallableSha256": "fcaf1c03d0fd2bff80c99b45ae07bef04b8c6cb397bddb70ccc38c582ce02031",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 0,
+        "name": "BuildPassthroughArguments",
+        "lfNormalizedDeclarationSha256": "25562116b33393f7f0ddfaeabe39c474cdf89d577b1bb757365814ef37988495",
+        "lfNormalizedBodySha256": "b512943fa5658f7ab79d27f3f58302bc991d7c24129c98efd25a07294c431ca9",
+        "lfNormalizedCallableSha256": "bc4842458ef60647307a96046ea0548fe56f41df9e63a4d772c2118e34e791bb",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 0,
+        "name": "TryBuildPsmfArguments",
+        "lfNormalizedDeclarationSha256": "4b44f8193cdb9a666bdfbbb37f8fac07579d9ef673d7f2568e926bb4bdf3dd9c",
+        "lfNormalizedBodySha256": "1f1cd7a20a4fb9b5d32c985e162e24074fd1dbd8cd35ad521a64a3f2e8856ddb",
+        "lfNormalizedCallableSha256": "86fe32f57f6993aad9f25e0a25c29e929ae97d74a3967ac57e3e02adaa7c9025",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 0,
+        "name": "TryBuildPssArguments",
+        "lfNormalizedDeclarationSha256": "707088bf7d5c149702452c4a44623d51bb6f88f8bdef900c860e8fdc29136384",
+        "lfNormalizedBodySha256": "336232daa12e7f46659636ec31f74bba1009e844db94bb0b3291856a674d8581",
+        "lfNormalizedCallableSha256": "bc602f029dd6604077347aa4f58aa9ff33ea1e18baf80e5e32037b70aa7a409e",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 0,
+        "name": "VideoEncodeArgs",
+        "lfNormalizedDeclarationSha256": "8aff59baf87f559fcb2e2a2c9fe4c01a412aaff1cd3a29c04227db091563eccc",
+        "lfNormalizedBodySha256": "708abf82dc1ee89b48becc932e62259ceeb599f574db23dba5683c0701edb73f",
+        "lfNormalizedCallableSha256": "95a1c63241d383d678c8c54aaac100c7546436784f61c1b2872f570ca0c1416c",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 0,
+        "name": "RunFfmpeg",
+        "lfNormalizedDeclarationSha256": "7336599fbe72b2ea081a9be6b1e3a841b2a1923c20089bd05dfa9ea614a30b80",
+        "lfNormalizedBodySha256": "5d0a0f95e48c7916e589494b015eec68dc89ebe7f97268bf487ec71b922a452b",
+        "lfNormalizedCallableSha256": "ac509549daf31e687532b2dd166d7d32b550f1f2ebaf5ef72126665921f6da14",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 0,
+        "name": "RunFfmpegAsync",
+        "lfNormalizedDeclarationSha256": "cfbf89062606e1e916d390fc03489d508326390cf633998a0a884b0b10bdcba4",
+        "lfNormalizedBodySha256": "248e680b98a3e4ffd9a66f7e1ab98460fdaf740c22e1326c1d9b10fe74ba6f64",
+        "lfNormalizedCallableSha256": "057e64d26de6d9f26dda4059269e674879ac1019e6f96389803f3a859846848c",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 0,
+        "name": "RetainConversionStages",
+        "lfNormalizedDeclarationSha256": "7fd6bcd58a20b3ae4911a0d11fb6d1e5178f932a02265ad19f2e8aa478dde67a",
+        "lfNormalizedBodySha256": "117a68ac589c2174d708bd848643bc85006c75c4ba5cbe481beff5658ef2aa29",
+        "lfNormalizedCallableSha256": "00f80fe8c193e69413bc95d13edc63e4d8b165133520cdbacd8c99848e603423",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 1,
+        "name": "ConvertFromSource",
+        "lfNormalizedDeclarationSha256": "9596c1873966970d323fc11c8f6491837c3552c884d932058697c80a1e9463da",
+        "lfNormalizedBodySha256": "8c5bad7980b7ad8ce225cf7931414c6ec3f6b0cb3b8728e9184618ef6b5c4f32",
+        "lfNormalizedCallableSha256": "c7e9c77eb523e7b7d94294ed6c291643cfe9ab08214c9b5e3c9a45b246369dcd",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 1,
+        "name": "ConvertFromSource",
+        "lfNormalizedDeclarationSha256": "5dbfbbe095d5d40aec3655624c99da2656106eb8cfe2202b93b5a20958b3c576",
+        "lfNormalizedBodySha256": "e54bccc6e7b4d100c1fa36499230c02f1e26c37a46ac12d15536a650ed126550",
+        "lfNormalizedCallableSha256": "c09786ba5c5c5f9c3dae28dab91091861d75287b7187650d9db0c8f00e087014",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 1,
+        "name": "ConvertEncodedSourceAsync",
+        "lfNormalizedDeclarationSha256": "f9de64176cacebe5cee58ea181d892f2f155ff5306a2f70d451d898208c8173f",
+        "lfNormalizedBodySha256": "a4842d75c076d33d6c96a4a9c40a44aeaade3459c0da10fac92b06525f658183",
+        "lfNormalizedCallableSha256": "a1852883b136e622d933658a162d37bcc63d0197bcf3e4eb8288c9b154694b87",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 2,
+        "name": "SfdConversionProgress",
+        "lfNormalizedDeclarationSha256": "507beb2db1a1bc583bbb918f7c9960e3ffdc7702dbcd1c72ceca4a0d1e9aaf20",
+        "lfNormalizedBodySha256": "7b2a3fd1b969c653b7f4fd10ed5f7041a9d512912d09b2d495d46f77f8496a99",
+        "lfNormalizedCallableSha256": "99e362ca985682cb1e3a8e5797cd6e7bef0af4030e3da1e71ba8536f7a775157",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 2,
+        "name": "ConsumeAsync",
+        "lfNormalizedDeclarationSha256": "40cd5a61b3ccdd8312752f1fed26977a3964770391b9a9acccdbc5bf8e806c48",
+        "lfNormalizedBodySha256": "cf66e648b630dd566ad39813b43d1147bc11c07719610c2e8306fba00f5d66a7",
+        "lfNormalizedCallableSha256": "d8dbe8c058fcbbd890547d0fd723f098ec7b7d2771ba6500fdf3eaf9d8a55bea",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 2,
+        "name": "CompleteAsync",
+        "lfNormalizedDeclarationSha256": "33e404ee5cff2b8ad0b914e483486ff205be29f089908b55a37428c85f8c3b73",
+        "lfNormalizedBodySha256": "19a27d1bd6d5707447b451c651d5dc927285b6b0114cdd957b0a30790664bef2",
+        "lfNormalizedCallableSha256": "a73b2e4c379b5cb5d6da4a363bc311e942679b48484ec61516694856d03a7bfa",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 2,
+        "name": "IsTimestamp",
+        "lfNormalizedDeclarationSha256": "bee20fcee6a7c705d1f7b5517e0f031354c5965e1e64a612e9c03655021e9951",
+        "lfNormalizedBodySha256": "985e71b1f15c86443e3041cbf0dda717e7186a02b3236c467d430fb214f33272",
+        "lfNormalizedCallableSha256": "87d26067fb3bb21b4d14dc66a4307836879e9bafc6a213382d42e0f142ca864d",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 2,
+        "name": "At",
+        "lfNormalizedDeclarationSha256": "b3379199415e0308f5e1c4559ee70292f79e7bf9cd86c8f020742c93fa252159",
+        "lfNormalizedBodySha256": "e99d451f86346071f57f4cfa56a79e9dd705635145968d519892a6d4a905e856",
+        "lfNormalizedCallableSha256": "2850d31ac637cf60c968c07cf5dd7434a8a1aa15edcb08be1f1e7770153c1897",
+        "unchangedFromV2": true
+      },
+      {
+        "source": 2,
+        "name": "CompleteLine",
+        "lfNormalizedDeclarationSha256": "713a61f23ffc73e394f2f2b332dfa37b071cd6476996f3448130fbfb65b6ab94",
+        "lfNormalizedBodySha256": "8b230d13eadf6d00ee409fd7a13dfa586d2ad00a74fad8eee5b87fdd9b5482e7",
+        "lfNormalizedCallableSha256": "9c13fb18b035b168bba2461af26b34714563f328bbbd9e41ba0f245798eacb4d",
+        "unchangedFromV2": true
+      }
+    ],
+    "earlier20ProductionBodyCount": 20,
+    "documentationOnlyChangedFile": "src/NeversoftMultitool/Core/Formats/Video/SfdConverter.cs",
+    "unchangedPreviousTestAndHelperBodies": 27,
+    "newCliProductionCallables": 6,
+    "newCliTestHelperCallables": 7,
+    "newCliTestCases": 7,
+    "unchangedExistingCliTests": {
+      "tests/NeversoftMultitool.Tests/CLI/SfdCommandTests.cs": "97889cdf262c8cf9ce50a4433763baa96733a844e94893e71ba39eca7d9513ca"
+    },
+    "qualificationReuse": "Prior85Corecases and48correctedclasschecks retain unchanged method bodies/test source. Only CLIrouting/retirement and SfdXMLdocs change; final CLI14cases execute against rebuilt actual app, no repeated Core process cohort.",
+    "limits": "Only frozen source/hash/spans and scoped costs bound here. No global CLI concurrency gate, repository-wide review, all-codecs/GUI/platform/release acceptance is implied."
+  },
+  "rootQualification": {
+    "consumerCodeCommit": "100da11b2d4a42edae52906f318cc7e9ba1d72dd",
+    "sharedApiCommit": "b19cb787f48776f7569315c90bcd0b8244287ba5",
+    "receipt": "docs/validation/nmt-sfd-process-ownership-20261015.json",
+    "allNamedQualificationJobsTerminal": true,
+    "postBuildReview": "post-build-review-v3.json",
+    "reviewSha256": "8c492e84a96462526ba233990a94dab5380b49d303532a77a1a8dc0fd8637232",
+    "sourceAndCommittedPayloadCorrespond": true
+  }
+}

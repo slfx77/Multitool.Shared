@@ -1,0 +1,434 @@
+{
+  "schema": "written-hierarchy-validation-v1",
+  "date": "2026-10-01",
+  "implementationCommit": "107e5814afd39e08486e52aeaf4f95d897f45644",
+  "checkedCommit": "fa4ecd7f95020947fc5a6fd67512d4607e407cec",
+  "scope": "Actual emitted GLB local factors and helper topology under the retained SharpGLTF Float32 profile, integrated into static Granny 2 evidence. Source and destination clip indices are explicit and independent.",
+  "runs": [
+    {
+      "sourceCommit": "107e5814afd39e08486e52aeaf4f95d897f45644",
+      "status": "failed",
+      "exitCode": 1,
+      "error": "System.Management.Automation.RuntimeException: Timed out waiting for build admission.",
+      "sourceUnchanged": true,
+      "retainedCore": {
+        "sourceCommit": "beced1ce3d2289607e7b2835778c4d772e734288",
+        "sha256": "35C48E75BE8A16A32D404296879060FF0D0E2E42D789DEEA23E97AC602BCF4B6",
+        "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\SourcePoseBounds02\\result.json",
+        "receiptSha256": "E61AE246D55BE662CB237E8F0A48BF25A5F5AC0F2B3EDE9F303CAF413F727D60"
+      },
+      "finishedUtc": "2026-10-01T19:47:28.7710631Z",
+      "name": "WrittenHierarchy01",
+      "files": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/WrittenHierarchy01/executed-script.ps1",
+          "bytes": 6622,
+          "sha256": "9dda211cd2dabc421f05a0aed8d20f2086d4d63f722bf7d369a6a93f9fa95e31"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/WrittenHierarchy01/result.json",
+          "bytes": 3154,
+          "sha256": "ec986b84ce266785c7691d69c483438568eb11604a87c5b59aae6a2eb2dd88c9"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/WrittenHierarchy01/stderr.txt",
+          "bytes": 51,
+          "sha256": "43fc0b0e2d8dbe8d7d449f7df6266c3bfa3de2ffbb7717c5760bace9c82443a6"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/WrittenHierarchy01/stdout.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "warningsByBuild": [],
+      "errorsByBuild": [],
+      "outcome": "Admission timeout; no compiler started."
+    },
+    {
+      "sourceCommit": "107e5814afd39e08486e52aeaf4f95d897f45644",
+      "status": "failed",
+      "exitCode": 1,
+      "error": "System.Management.Automation.RuntimeException: Build failed: tests/Slfx77.Multitool.Media.Tests/Slfx77.Multitool.Media.Tests.csproj",
+      "sourceUnchanged": true,
+      "retainedCore": {
+        "sourceCommit": "beced1ce3d2289607e7b2835778c4d772e734288",
+        "sha256": "35C48E75BE8A16A32D404296879060FF0D0E2E42D789DEEA23E97AC602BCF4B6",
+        "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\SourcePoseBounds02\\result.json",
+        "receiptSha256": "E61AE246D55BE662CB237E8F0A48BF25A5F5AC0F2B3EDE9F303CAF413F727D60"
+      },
+      "finishedUtc": "2026-10-01T20:45:30.7821358Z",
+      "name": "WrittenHierarchy02",
+      "files": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/WrittenHierarchy02/executed-script.ps1",
+          "bytes": 6622,
+          "sha256": "9dda211cd2dabc421f05a0aed8d20f2086d4d63f722bf7d369a6a93f9fa95e31"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/WrittenHierarchy02/result.json",
+          "bytes": 3540,
+          "sha256": "0736d36f55127ee8d220e867ec4aed573baeb4bfa406534eac8d6ea16f98b784"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/WrittenHierarchy02/stderr.txt",
+          "bytes": 97,
+          "sha256": "a610d0ada35b613ad69ff9f174e4d8b2500ae6bbb41559375407e8ee23493926"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/WrittenHierarchy02/stdout.txt",
+          "bytes": 292736,
+          "sha256": "3dedd20d0653b366542226836da739ced9a36db88395019842e08257c408ab35"
+        }
+      ],
+      "warningsByBuild": [
+        203,
+        254
+      ],
+      "errorsByBuild": [
+        0,
+        1
+      ],
+      "outcome": "Test compilation stopped at invalid enum spelling SceneEulerOrder.XYZ. Two exact-comparison S1244 findings recorded in runtime build."
+    },
+    {
+      "sourceCommit": "fa4ecd7f95020947fc5a6fd67512d4607e407cec",
+      "status": "completed",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "retainedCore": {
+        "sourceCommit": "beced1ce3d2289607e7b2835778c4d772e734288",
+        "sha256": "35C48E75BE8A16A32D404296879060FF0D0E2E42D789DEEA23E97AC602BCF4B6",
+        "receipt": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\SourcePoseBounds02\\result.json",
+        "receiptSha256": "E61AE246D55BE662CB237E8F0A48BF25A5F5AC0F2B3EDE9F303CAF413F727D60"
+      },
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "8957C23CB863F7721271B948DAB5264DC06BDCCE0D5F588A52F2ED8C29B71218",
+          "version": "0.1.0-preview.20260910.1+fa4ecd7f95020947fc5a6fd67512d4607e407cec"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "3C6DA04D9CCED28138248509A3DE2DC6CEF996E3E7D416F917624501C5E0BC05",
+          "version": "0.1.0-preview.20260910.1+fa4ecd7f95020947fc5a6fd67512d4607e407cec"
+        }
+      ],
+      "finishedUtc": "2026-10-01T20:51:02.0994766Z",
+      "name": "WrittenHierarchy03",
+      "files": [
+        {
+          "path": "TestOutput/archive-waveform-20260914/WrittenHierarchy03/executed-script.ps1",
+          "bytes": 6622,
+          "sha256": "9dda211cd2dabc421f05a0aed8d20f2086d4d63f722bf7d369a6a93f9fa95e31"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/WrittenHierarchy03/result.json",
+          "bytes": 4236,
+          "sha256": "34c4509c041944e72ca47232d29eb806b5dd2a8bdc4796541db3e3b4b7906c1f"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/WrittenHierarchy03/stderr.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "TestOutput/archive-waveform-20260914/WrittenHierarchy03/stdout.txt",
+          "bytes": 291433,
+          "sha256": "c351f8d16eb7933735ac423fa7579429837b7404f6ae68cf0caffebc8e326d08"
+        }
+      ],
+      "warningsByBuild": [
+        201,
+        254
+      ],
+      "errorsByBuild": [
+        0,
+        0
+      ],
+      "outcome": "59 succeeded, zero failed or skipped; corrected Xyz fixture and documented exact-root comparison, unchanged runtime arithmetic.",
+      "tests": {
+        "total": 59,
+        "succeeded": 59,
+        "failed": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "scopedReview": {
+    "scope": "Only new local/hierarchy classes, changed Measure with its two predicates, changed measurement primary constructor, and new test file. Not repository-wide completion.",
+    "hashInvalidation": "Each listed callable inherits its enclosing file SHA256; any change invalidates this scoped review.",
+    "files": [
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfWrittenHierarchyBounds.cs",
+        "gitBlobSha256": "4d96b6c219d2d86048bc24965404113bc7672b3881646132c9068afa5cb82f55",
+        "workingFileSha256": "4d96b6c219d2d86048bc24965404113bc7672b3881646132c9068afa5cb82f55"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfWrittenLocalBounds.cs",
+        "gitBlobSha256": "86db202ef00231aa87409bac904f296228b0700f2b3ea53187b229e1bd1bbcf3",
+        "workingFileSha256": "86db202ef00231aa87409bac904f296228b0700f2b3ea53187b229e1bd1bbcf3"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+        "gitBlobSha256": "c1640448399a961d9bda240a4819b1884bf3833543118be0d044b6119d102664",
+        "workingFileSha256": "c1640448399a961d9bda240a4819b1884bf3833543118be0d044b6119d102664"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+        "gitBlobSha256": "6865382e0c37eff87c7b082281a271cf01c73fb60e56cf81489dbf75db60d9e1",
+        "workingFileSha256": "6865382e0c37eff87c7b082281a271cf01c73fb60e56cf81489dbf75db60d9e1"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfWrittenHierarchyBoundsTests.cs",
+        "gitBlobSha256": "12349928cc607397934b680062161601807625c300dc059be470d6b50fcfdfbd",
+        "workingFileSha256": "12349928cc607397934b680062161601807625c300dc059be470d6b50fcfdfbd"
+      }
+    ],
+    "authoredCallableCount": 47,
+    "productionCallableCount": 14,
+    "testCallableCount": 33,
+    "variables": {
+      "N": "written nodes",
+      "R": "scene and root visits",
+      "T": "written transform channels",
+      "K": "keys inspected/enclosed",
+      "S": "selected source nodes",
+      "G": "retained source geometry and skin work"
+    },
+    "callables": [
+      {
+        "file": "src/Slfx77.Multitool.Media/Models/ModelGltfWrittenHierarchyBounds.cs",
+        "members": [
+          "Enclose",
+          "Parents",
+          "Roots",
+          "Tracks",
+          "RequireCoordinate"
+        ],
+        "time": [
+          "O(N+R+T+K+16S) plus qualified local enclosure",
+          "O(N)",
+          "O(R)",
+          "O(T)",
+          "O(1)"
+        ],
+        "auxiliarySpace": [
+          "O(N+T+S) plus local scratch and at most 16 factors per selected node",
+          "O(N)",
+          "O(N)",
+          "O(T)",
+          "O(1)"
+        ]
+      },
+      {
+        "file": "src/Slfx77.Multitool.Media/Models/ModelGltfWrittenLocalBounds.cs",
+        "members": [
+          "Enclose",
+          "RequireOrdinaryNode",
+          "Preflight",
+          "ValidateKeys",
+          "RequireRotation"
+        ],
+        "time": [
+          "O(K log K) including existing partition helper",
+          "O(1)",
+          "O(1), at most three tracks",
+          "O(K) per track",
+          "O(1)"
+        ],
+        "auxiliarySpace": [
+          "O(K)",
+          "O(1)",
+          "O(1)",
+          "O(1)",
+          "O(1)"
+        ]
+      },
+      {
+        "file": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+        "members": [
+          "Measure",
+          "Measure drawn.Where predicate",
+          "Measure GroupBy key selector"
+        ],
+        "time": [
+          "O(S log S+N+16S+G) plus evaluator/certificate costs",
+          "O(1)",
+          "O(1)"
+        ],
+        "auxiliarySpace": [
+          "O(N+S) plus existing pose, palettes and geometry caches",
+          "O(1)",
+          "O(1)"
+        ]
+      },
+      {
+        "file": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+        "members": [
+          "primary constructor"
+        ],
+        "time": [
+          "O(1)"
+        ],
+        "auxiliarySpace": [
+          "O(1), borrows input references"
+        ]
+      },
+      {
+        "file": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfWrittenHierarchyBoundsTests.cs",
+        "methods": [
+          {
+            "line": 22,
+            "name": "EncodedHelperWorldsStayInsideSynchronizedSourceCertificates"
+          },
+          {
+            "line": 77,
+            "name": "UnselectedRootIsIncludedWhenNoOutputContextIsSupplied"
+          },
+          {
+            "line": 96,
+            "name": "CoordinateRootMismatchAndMissingWrapperRefuse"
+          },
+          {
+            "line": 116,
+            "name": "InvalidMappingsCyclesSharedParentsAndExcessDepthRefuse"
+          },
+          {
+            "line": 145,
+            "name": "NonstandardWrittenChannelsRemainExplicitRefusals"
+          },
+          {
+            "line": 172,
+            "name": "CancellationAndResultOwnershipRemainExplicit"
+          },
+          {
+            "line": 192,
+            "name": "Written"
+          },
+          {
+            "line": 208,
+            "name": "Source"
+          },
+          {
+            "line": 229,
+            "name": "Chain"
+          },
+          {
+            "line": 240,
+            "name": "Output"
+          },
+          {
+            "line": 248,
+            "name": "Identity"
+          },
+          {
+            "line": 253,
+            "name": "Document"
+          },
+          {
+            "line": 258,
+            "name": "Encode"
+          },
+          {
+            "line": 268,
+            "name": "AssertInside"
+          },
+          {
+            "line": 277,
+            "name": "AssertCertificateContains"
+          },
+          {
+            "line": 288,
+            "name": "AssertDifference"
+          }
+        ],
+        "assertionLambdaLines": [
+          70,
+          100,
+          102,
+          105,
+          110,
+          120,
+          121,
+          122,
+          123,
+          124,
+          126,
+          129,
+          132,
+          167,
+          179,
+          184,
+          185
+        ],
+        "time": "Fixed fixtures and bounded 17 samples per each of four windows, plus exporter, readback and enclosure costs; Chain(count) O(count). Assertion matrix helpers O(1).",
+        "auxiliarySpace": "Fixed fixture sizes plus exporter/readback/enclosure buffers; Chain(count) O(count). No persistent files."
+      }
+    ],
+    "generatedAndInitializers": {
+      "fieldInitializerLines": [
+        15,
+        16,
+        17
+      ],
+      "fieldInitializerCost": "Three fixed arrays, O(1) time/space; separately accounted from callables.",
+      "generated": "Implicit constructors, static initialization wrapper and delegate closure implementation are compiler-generated."
+    },
+    "assumptions": [
+      "Borrowed documents, collections and key buffers remain immutable during evaluation.",
+      "Dictionary/HashSet operations use expected O(1) lookup; malformed inputs stop at explicit work limits.",
+      "Counts describe reviewed callables, not independent test cases."
+    ],
+    "externalCosts": [
+      "Qualified destination local partition/arithmetic, source pose evaluation and hierarchy/skin/geometry certificates retain their existing bounds.",
+      "SharpGLTF encoding, readback and animation sampling are exercised by in-memory tests; no new proof of third-party implementation complexity."
+    ],
+    "status": "reviewed; focused Full compilation passed; no new changed-file diagnostics after correction"
+  },
+  "remaining": [
+    "Raw Granny 2 animated emission and original-to-emitted clip mapping.",
+    "Complete source palettes and animated normal-loss bounds.",
+    "Independent Blender destination factor provider and complete writer integration.",
+    "Consumer adoption, real fixture render/GUI fidelity and release gates."
+  ],
+  "awe": {
+    "runtime": "b3613aa134eb18889609e2aae1e212d2ef4a8168",
+    "head": "c63e7e721f5c00bc495fec3edbcde1581dcfdafc",
+    "sharedPin": "056372dfde9331b8a082e2590e456d100d93fb4a",
+    "changed": false
+  },
+  "storage": {
+    "runRecordBytes": 615113,
+    "existingBuildTreesReused": true,
+    "manualPayloadCopies": 0,
+    "backupGenerations": 0,
+    "newCheckouts": 0,
+    "previouslyBlockedCleanupRetried": false,
+    "retiredDuplicates": [
+      {
+        "path": "TestOutput/archive-waveform-20260914/WrittenHierarchy01/executed-script.ps1",
+        "bytes": 6622,
+        "sha256": "9DDA211CD2DABC421F05A0AED8D20F2086D4D63F722BF7D369A6A93F9FA95E31",
+        "retainedReplacement": "TestOutput/archive-waveform-20260914/WrittenHierarchy03/executed-script.ps1",
+        "status": "removed"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/WrittenHierarchy02/executed-script.ps1",
+        "bytes": 6622,
+        "sha256": "9DDA211CD2DABC421F05A0AED8D20F2086D4D63F722BF7D369A6A93F9FA95E31",
+        "retainedReplacement": "TestOutput/archive-waveform-20260914/WrittenHierarchy03/executed-script.ps1",
+        "status": "removed"
+      },
+      {
+        "path": "TestOutput/archive-waveform-20260914/check-written-hierarchy.ps1",
+        "bytes": 6622,
+        "sha256": "9DDA211CD2DABC421F05A0AED8D20F2086D4D63F722BF7D369A6A93F9FA95E31",
+        "retainedReplacement": "TestOutput/archive-waveform-20260914/WrittenHierarchy03/executed-script.ps1",
+        "status": "removed"
+      }
+    ],
+    "removedDuplicateBytes": 19866.0,
+    "retainedRunRecordBytes": 601869.0
+  }
+}

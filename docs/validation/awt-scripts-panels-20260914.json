@@ -1,0 +1,793 @@
+{
+  "schema": "awt-scripts-panels-acceptance-v1",
+  "reviewedUtc": "2026-09-14T12:23:17.219747+00:00",
+  "scope": "Bounded native Scripts Files/Items panel composition, physical splitter adjacency and retained dialogue playback. This does not complete Scripts, AWE, TB5, any whole milestone, or other consumer migration.",
+  "checkpoint": {
+    "application": "AweMultitool",
+    "sourceCommit": "8b8791afc071ad2f752a26151d312c1421693d88",
+    "sharedCommit": "18e711538cec13eb8355b04c9ce7d653b5196adb",
+    "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+    "target": "net10.0-windows10.0.26100.0/win-x64",
+    "runtimeSourceClean": true,
+    "sourceCleanEvidence": "Successful helper postflight verifies git status, application HEAD and Shared HEAD; build receipt also reports empty status before/after."
+  },
+  "acceptance": {
+    "passed": true,
+    "nativeRun": {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsPanelsGui2/acceptance.json",
+      "sha256": "7571f112ded88e49f30f273c8cbb89d60416ac341554ec40a5192c36717ae2e0",
+      "bytes": 24617
+    },
+    "completed": true,
+    "startedUtc": "2026-09-14T12:16:45.4501321Z",
+    "finishedUtc": "2026-09-14T12:16:59.0577875Z",
+    "close": {
+      "processId": 56500,
+      "hwnd": 33688900,
+      "exitCode": 0,
+      "hwndGone": true
+    },
+    "cleanupFailures": [],
+    "preferencesRestored": true,
+    "panelPreferenceFilesUnchanged": true,
+    "payloadUnchanged": true,
+    "fixtureUnchanged": true
+  },
+  "sourceReview": {
+    "receipt": {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/scripts-panel-composition-review-20260914.json",
+      "sha256": "7ec02baa9d8ad6c6cbb339e10971761e19d74cb92da382944c1fb8d90985422b",
+      "bytes": 10512
+    },
+    "reviewOriginalSharedPin": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+    "files": [
+      {
+        "path": "src/AweMultitool/App/Tabs/ScriptsTab.xaml",
+        "sha256": "2d7d5d6360875fbd808d4ac31c71d31272e8f67e7350c7f62de9b71d74eb81a8",
+        "lfSha256": "8d488d19392d77449231f31d66641a097685b780adfd405715a19e579ba9f9f0",
+        "bytes": 14772,
+        "reviewAndCommittedBlobMatch": true
+      },
+      {
+        "path": "src/AweMultitool/App/Tabs/ScriptsTab.xaml.cs",
+        "sha256": "925cc1842f902ec56f396b0bb0a74d888cc015b996de5826c87a186d5b6a8e3d",
+        "lfSha256": "3c537bd6b9330227e3f8cd635a973b87adfc695d3861aaed35b26fde17bc8adb",
+        "bytes": 18630,
+        "reviewAndCommittedBlobMatch": true,
+        "pdbCompiledHash": "925cc1842f902ec56f396b0bb0a74d888cc015b996de5826c87a186d5b6a8e3d"
+      },
+      {
+        "path": "src/AweMultitool/App/Tabs/ScriptsTab.Audio.cs",
+        "sha256": "1ae975416cf30dcbc746a10a4fc168500fe74a96cee95b298a3e756e02e4ac1f",
+        "lfSha256": "580bfcf6d246556f6faf856c5b42f08cc4fa878c8b10e8218c4d6dd701f2d918",
+        "bytes": 11207,
+        "reviewAndCommittedBlobMatch": true,
+        "pdbCompiledHash": "1ae975416cf30dcbc746a10a4fc168500fe74a96cee95b298a3e756e02e4ac1f"
+      },
+      {
+        "path": "src/AweMultitool/Resources/en-US.json",
+        "sha256": "29f36eb0480fa9b68e43cba5db7c88c1884aafca1b14ec2248a4640d442448ae",
+        "lfSha256": "fe6eb359e79a7f38e853178be159c4814f348fbc1106d2b7044cb8de77ae1a6c",
+        "bytes": 20831,
+        "reviewAndCommittedBlobMatch": true
+      }
+    ],
+    "changedCallableCount": 3,
+    "limitation": "Existing source review is reused only after exact file/blob matching. Its parserHasError=true entry for DisposeDialogueAudioAsync remains explicitly recorded; this artifact does not claim a full AST/analyzer or repository quality review. Native runtime is bound to the newer Shared pin above."
+  },
+  "build": {
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/result.json",
+      "sha256": "a4a118f136ee983e55999cc7df5b8ecfae7d1d1b0571fef60a2f86abf9afa8bd",
+      "bytes": 596
+    },
+    "stdout": {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/stdout.txt",
+      "sha256": "c35bd7b0f75aa5768a8cdd403e4106c18a0f0422f03423a6035d02fb8242c578",
+      "bytes": 47474
+    },
+    "stderr": {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "exitCode": 0,
+    "warnings": 48,
+    "errors": 0,
+    "sdkSeconds": 66.76,
+    "startedUtc": "2026-09-14T12:10:28.0506552Z",
+    "finishedUtc": "2026-09-14T12:11:37.0674501Z",
+    "memoryOverride": "Continuation of owner-authorized GUI and associated regression verification regardless of RAM threshold; coordinator default unchanged.",
+    "minFreeGiB": 0,
+    "scope": "Existing root-executed Windows GUI build. No new build, portable suite, publish, package or cross-platform acceptance was executed by this documentation review; warning deltas were not reconciled here."
+  },
+  "payload": {
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/payload-runtime-correspondence.json",
+      "sha256": "f9c3f70d77f6ebb4a45050d66ce34719cf064962ab6dc323810a822a2f3d5075",
+      "bytes": 114664
+    },
+    "files": 641,
+    "bytes": 248939688,
+    "executable": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\AweMultitool.exe",
+    "executableSha256": "30de8cbd17a214cf62714011a2316413a2edcf362ff5d1148d255a33213a2367",
+    "allRuntimeFileHashesRecheckedDuringDocumentation": true,
+    "pdbCorrespondence": [
+      {
+        "name": "AweMultitool",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-AweMultitool.json",
+          "sha256": "b16b3940e4ccbd4d23c427276b417a32285eb967174e67ff25736d066d183216",
+          "bytes": 127433
+        },
+        "assemblySha256": "e8137829ab3206c5d48c169f3df373f2ce0d5c8f8f89263f0bfad9f1bc84086e",
+        "pdbSha256": "ccee5cdd45116aab5601a70ed9bdd4d323e75b3cccc925b1db0ad0d797b4a65b",
+        "verifiedSourceFiles": 332,
+        "virtualGeneratedDocuments": 52
+      },
+      {
+        "name": "SharpGLTF.Core",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-SharpGLTF.Core.json",
+          "sha256": "55ece77f1fb079ac0ffcbc8d9d958a312f5ab4b281beaa5dbbea64c897872aaf",
+          "bytes": 43525
+        },
+        "assemblySha256": "eff351f55e62a48c7cc871c27383fdb03c56fbd7245b7aaea4bd30ae321c5bbd",
+        "pdbSha256": "d7db2db03c1c0467ba8169dbfaaf77e501b5d8b01dafd3a6ec99c2689e0cf5ef",
+        "verifiedSourceFiles": 118,
+        "virtualGeneratedDocuments": 0
+      },
+      {
+        "name": "Slfx77.Multitool.Core",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-Slfx77.Multitool.Core.json",
+          "sha256": "0f46a3d780d8f882f8f1ce3a858b671326113a9fc1d26532d975415362a0da05",
+          "bytes": 56863
+        },
+        "assemblySha256": "76d597b6bbe4e628db744b25bd6c0cd5585857930730b55e6c5d79815d1a042a",
+        "pdbSha256": "4bb4c3a26511a10f47b4bfb787a48b5ed936bac6e024a5ed5adf5cf20d63bcb7",
+        "verifiedSourceFiles": 144,
+        "virtualGeneratedDocuments": 17
+      },
+      {
+        "name": "Slfx77.Multitool.Media",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-Slfx77.Multitool.Media.json",
+          "sha256": "a6c04dae922cd38f4441d57454dfcbfa8666a5a8346706499e8d9fcca7f804f3",
+          "bytes": 16440
+        },
+        "assemblySha256": "7137386879c7fe33c1aa3cb5e9ba1bc5e3aa12419b2612d6a96404a690583319",
+        "pdbSha256": "3b73d2b4664fb552f3d1da76cf1729118c34d808476f5ecf59b5b480f5ca7e6c",
+        "verifiedSourceFiles": 47,
+        "virtualGeneratedDocuments": 0
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-Slfx77.Multitool.WinUI.json",
+          "sha256": "5b41b4d8a4e91b7646ff723b02087d698aa40d4ea1dd33b51be9862f0a8eaa70",
+          "bytes": 44144
+        },
+        "assemblySha256": "91d20a10363c720e773d9cd6c3a5aac2bb37ec1943e01438a21137a7a78fcd62",
+        "pdbSha256": "cdddd837bc1fe3637764f61b3d474b7a5c3dfa65740226457ac8bfd3faf19046",
+        "verifiedSourceFiles": 86,
+        "virtualGeneratedDocuments": 28
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI.Direct3D12",
+        "receipt": {
+          "path": "TestOutput/archive-waveform-20260914/ResponsiveInspectorGuiBuild1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+          "sha256": "1aa8f5e626f0947872e1bbaac1bff5747382ab46b345d373ac5efefb5a587505",
+          "bytes": 20129
+        },
+        "assemblySha256": "c657430041c4780f1eb944479b7db180d04553e16034581481902f6093665389",
+        "pdbSha256": "e4877d794afb1389b025ccd65a11f1046f773b56d5893a483c64451ff423ea81",
+        "verifiedSourceFiles": 53,
+        "virtualGeneratedDocuments": 2
+      }
+    ],
+    "excludedMutableDirectories": [
+      {
+        "filesAtInventory": 203,
+        "reason": "Runtime WebView2 user data, preserved in place. Not compiled code or distributed viewer assets.",
+        "bytesAtInventory": 14163371.0,
+        "path": "AweMultitool.exe.WebView2"
+      }
+    ]
+  },
+  "harness": {
+    "accepted": {
+      "path": "TestOutput/awt-post-gui-20260914/scripts-panels-v2.ps1",
+      "sha256": "ae6ef71debae4e17f0436f78f8e2830771139d4932b8ab991eedf87488abd24e",
+      "bytes": 38684
+    },
+    "common": {
+      "path": "TestOutput/pending-native-viewer/native-camera-gallery-native-v1/camera-native-common-v3.ps1",
+      "sha256": "88cb20ebcecff879425c0b5241c9832452cf159a0557c7f3386851815cc57f70",
+      "bytes": 15282
+    },
+    "capture": {
+      "path": "TestOutput/archive-browser-acceptance-20260914/capture-passive.py",
+      "sha256": "caa1bf9236592e2c922d3cbd9e8c9bdb23afc2b050a22da35404c11d94bed931",
+      "bytes": 2972
+    },
+    "actualControls": "DetailsPane ScrollViewer; real native child MediaTransportControls; retained selected rows and exact decoded Text fact. Decorative Border does not need an automation peer."
+  },
+  "fixture": {
+    "root": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\pending-image-extraction\\dialogue-navigation-fixture",
+    "files": [
+      {
+        "path": "Dialogue/scene.sbt",
+        "sha256": "0908985d981953f903b8505ca0622d5e6bc3518723d5c5cf19c2703f08a481dc",
+        "bytes": 84
+      },
+      {
+        "path": "VO/scene/sceneaaa.sbv",
+        "sha256": "3f257e52584f47ddc010e44d9602511a4900e970d4046cd92f171f03f597cf1b",
+        "bytes": 960044
+      }
+    ],
+    "durationSeconds": 60,
+    "mutated": false,
+    "copied": false,
+    "expectedVoiceRelativePath": "VO/scene/sceneaaa.sbv",
+    "selection": "scene table, authored Line 1; two table lines include the header row",
+    "audibleFidelityTested": false
+  },
+  "nativeBehavior": {
+    "dpi": 96,
+    "spaceCommands": 8,
+    "transitions": [
+      {
+        "focusRestored": true,
+        "panel": "Files",
+        "focusRuntimeId": [
+          42,
+          13439850,
+          4,
+          141
+        ],
+        "commandRuntimeId": [
+          42,
+          13439850,
+          4,
+          39
+        ],
+        "collapsed": true,
+        "widthPixels": 36.0
+      },
+      {
+        "focusRestored": true,
+        "panel": "Items",
+        "focusRuntimeId": [
+          42,
+          13439850,
+          4,
+          143
+        ],
+        "commandRuntimeId": [
+          42,
+          13439850,
+          4,
+          52
+        ],
+        "collapsed": true,
+        "widthPixels": 36.0
+      },
+      {
+        "focusRestored": true,
+        "panel": "Files",
+        "focusRuntimeId": [
+          42,
+          13439850,
+          4,
+          44
+        ],
+        "commandRuntimeId": [
+          42,
+          13439850,
+          4,
+          141
+        ],
+        "collapsed": false,
+        "widthPixels": 244.0
+      },
+      {
+        "focusRestored": true,
+        "panel": "Items",
+        "focusRuntimeId": [
+          42,
+          13439850,
+          4,
+          56
+        ],
+        "commandRuntimeId": [
+          42,
+          13439850,
+          4,
+          143
+        ],
+        "collapsed": false,
+        "widthPixels": 376.0
+      },
+      {
+        "focusRestored": true,
+        "panel": "Items",
+        "focusRuntimeId": [
+          42,
+          13439850,
+          4,
+          143
+        ],
+        "commandRuntimeId": [
+          42,
+          13439850,
+          4,
+          52
+        ],
+        "collapsed": true,
+        "widthPixels": 36.0
+      },
+      {
+        "focusRestored": true,
+        "panel": "Files",
+        "focusRuntimeId": [
+          42,
+          13439850,
+          4,
+          141
+        ],
+        "commandRuntimeId": [
+          42,
+          13439850,
+          4,
+          39
+        ],
+        "collapsed": true,
+        "widthPixels": 36.0
+      },
+      {
+        "focusRestored": true,
+        "panel": "Items",
+        "focusRuntimeId": [
+          42,
+          13439850,
+          4,
+          56
+        ],
+        "commandRuntimeId": [
+          42,
+          13439850,
+          4,
+          143
+        ],
+        "collapsed": false,
+        "widthPixels": 376.0
+      },
+      {
+        "focusRestored": true,
+        "panel": "Files",
+        "focusRuntimeId": [
+          42,
+          13439850,
+          4,
+          44
+        ],
+        "commandRuntimeId": [
+          42,
+          13439850,
+          4,
+          141
+        ],
+        "collapsed": false,
+        "widthPixels": 244.0
+      }
+    ],
+    "filesDrags": [
+      {
+        "lockedNeighbor": false,
+        "beforeItems": 340.0,
+        "splitterRuntimeId": [
+          42,
+          13439850,
+          4,
+          47
+        ],
+        "beforeFiles": 280.0,
+        "requestedPixels": -40,
+        "dpi": 96,
+        "systemMetricIsDiagnosticNotProvenGestureThreshold": true,
+        "initialTolerancePixels": 6,
+        "afterItems": 376.0,
+        "afterFiles": 244.0,
+        "requestedDip": -40
+      },
+      {
+        "lockedNeighbor": true,
+        "beforeItems": 36.0,
+        "splitterRuntimeId": [
+          42,
+          13439850,
+          4,
+          47
+        ],
+        "beforeFiles": 244.0,
+        "requestedPixels": -40,
+        "dpi": 96,
+        "systemMetricIsDiagnosticNotProvenGestureThreshold": true,
+        "initialTolerancePixels": 6,
+        "afterItems": 36.0,
+        "afterFiles": 244.0,
+        "requestedDip": -40
+      }
+    ],
+    "dragSteps": [
+      {
+        "pointer": [
+          1053,
+          723
+        ],
+        "itemsPixels": 346.0,
+        "step": 1,
+        "lockedNeighbor": false,
+        "startFilesPixels": 280.0,
+        "systemDragMetricPixels": 4,
+        "filesPixels": 274.0,
+        "startItemsPixels": 340.0
+      },
+      {
+        "pointer": [
+          1043,
+          723
+        ],
+        "itemsPixels": 356.0,
+        "step": 2,
+        "lockedNeighbor": false,
+        "startFilesPixels": 280.0,
+        "systemDragMetricPixels": 4,
+        "filesPixels": 264.0,
+        "startItemsPixels": 340.0
+      },
+      {
+        "pointer": [
+          1033,
+          723
+        ],
+        "itemsPixels": 366.0,
+        "step": 3,
+        "lockedNeighbor": false,
+        "startFilesPixels": 280.0,
+        "systemDragMetricPixels": 4,
+        "filesPixels": 254.0,
+        "startItemsPixels": 340.0
+      },
+      {
+        "pointer": [
+          1023,
+          723
+        ],
+        "itemsPixels": 376.0,
+        "step": 4,
+        "lockedNeighbor": false,
+        "startFilesPixels": 280.0,
+        "systemDragMetricPixels": 4,
+        "filesPixels": 244.0,
+        "startItemsPixels": 340.0
+      },
+      {
+        "pointer": [
+          1017,
+          723
+        ],
+        "itemsPixels": 36.0,
+        "step": 1,
+        "lockedNeighbor": true,
+        "startFilesPixels": 244.0,
+        "systemDragMetricPixels": 4,
+        "filesPixels": 244.0,
+        "startItemsPixels": 36.0
+      },
+      {
+        "pointer": [
+          1007,
+          723
+        ],
+        "itemsPixels": 36.0,
+        "step": 2,
+        "lockedNeighbor": true,
+        "startFilesPixels": 244.0,
+        "systemDragMetricPixels": 4,
+        "filesPixels": 244.0,
+        "startItemsPixels": 36.0
+      },
+      {
+        "pointer": [
+          997,
+          723
+        ],
+        "itemsPixels": 36.0,
+        "step": 3,
+        "lockedNeighbor": true,
+        "startFilesPixels": 244.0,
+        "systemDragMetricPixels": 4,
+        "filesPixels": 244.0,
+        "startItemsPixels": 36.0
+      },
+      {
+        "pointer": [
+          987,
+          723
+        ],
+        "itemsPixels": 36.0,
+        "step": 4,
+        "lockedNeighbor": true,
+        "startFilesPixels": 244.0,
+        "systemDragMetricPixels": 4,
+        "filesPixels": 244.0,
+        "startItemsPixels": 36.0
+      }
+    ],
+    "clockAdvances": [
+      {
+        "before": 0.0,
+        "caption": "0:00 / 1:00",
+        "after": 0.24816670000000002,
+        "stage": "initial verified line"
+      },
+      {
+        "before": 1.0397292,
+        "caption": "0:02 / 1:00",
+        "after": 2.61775,
+        "stage": "files-drag-locked-False"
+      },
+      {
+        "before": 2.61775,
+        "caption": "0:03 / 1:00",
+        "after": 3.1483333000000004,
+        "stage": "Files-Collapse"
+      },
+      {
+        "before": 3.1483333000000004,
+        "caption": "0:03 / 1:00",
+        "after": 3.6848333,
+        "stage": "Items-Collapse"
+      },
+      {
+        "before": 4.210979200000001,
+        "caption": "0:04 / 1:00",
+        "after": 4.4716042,
+        "stage": "Files-Expand"
+      },
+      {
+        "before": 4.7290625,
+        "caption": "0:04 / 1:00",
+        "after": 4.993124999999999,
+        "stage": "Items-Expand"
+      },
+      {
+        "before": 5.2637708,
+        "caption": "0:05 / 1:00",
+        "after": 5.5233125,
+        "stage": "Items-Collapse"
+      },
+      {
+        "before": 5.788375,
+        "caption": "0:07 / 1:00",
+        "after": 7.0712708,
+        "stage": "files-drag-locked-True"
+      },
+      {
+        "before": 7.3345833,
+        "caption": "0:07 / 1:00",
+        "after": 7.866833300000001,
+        "stage": "Files-Collapse"
+      },
+      {
+        "before": 7.866833300000001,
+        "caption": "0:08 / 1:00",
+        "after": 8.3835833,
+        "stage": "Items-Expand"
+      },
+      {
+        "before": 8.3835833,
+        "caption": "0:08 / 1:00",
+        "after": 8.899604199999999,
+        "stage": "Files-Expand"
+      },
+      {
+        "before": 0.0,
+        "caption": "0:00 / 1:00",
+        "after": 0.2446667,
+        "stage": "explicit replay after Settings"
+      }
+    ],
+    "clockScope": "Ten advance assertions accompany eight panel transitions and two drags; initial preparation and explicit post-Settings replay add two more. Each observed advance exceeds 0.2 seconds and retains the 1:00 duration. Same native player, DetailsPane, decoded Text fact and visible list/selected-row identities are asserted by the executed helper.",
+    "settingsReturn": {
+      "playName": "Play",
+      "automaticReplay": false,
+      "position": 0.0
+    },
+    "noAutomaticReplayObservationMilliseconds": 300,
+    "originalExpandedWidthsPixels": {
+      "Files": 280,
+      "Items": 340
+    },
+    "resizedExpandedWidthsPixels": {
+      "Files": 244,
+      "Items": 376
+    },
+    "collapsedWidthDip": 36,
+    "widthAndFocusRestorationObserved": true
+  },
+  "visualReview": {
+    "completed": true,
+    "screenshots": [
+      {
+        "file": {
+          "path": "TestOutput/awt-post-gui-20260914/ScriptsPanelsGui2/initial-playing.png",
+          "sha256": "39da174b7ddc5f8f049c2d5b9199467f40531965d9f6977a4134d14ec7167613",
+          "bytes": 118585
+        },
+        "pixels": [
+          1484,
+          932
+        ],
+        "reviewer": "independent reviewer",
+        "method": "view_image inspection",
+        "observation": "Visible selected scene table and Line 1, decoded text fields and matched dialogue section, native Pause control with 0:00 / 1:00. A transient native Pause tooltip overlaps part of the voice-path line; exact path is separately asserted through UIA.",
+        "passiveCapture": true,
+        "restoredTopmostState": true
+      },
+      {
+        "file": {
+          "path": "TestOutput/awt-post-gui-20260914/ScriptsPanelsGui2/files-then-items-collapsed-playing.png",
+          "sha256": "63f0bb335af20745f2515bf006e88b55e8cc5d5bdfb80b50c791ed981a14f52b",
+          "bytes": 106719
+        },
+        "pixels": [
+          1484,
+          932
+        ],
+        "reviewer": "root reviewer",
+        "method": "root visual review reported in task handoff",
+        "observation": "Root reported reviewing this capture: visible native UI with both side panels collapsed and the retained player advancing.",
+        "passiveCapture": true,
+        "restoredTopmostState": true
+      },
+      {
+        "file": {
+          "path": "TestOutput/awt-post-gui-20260914/ScriptsPanelsGui2/items-collapsed-after-blocked-files-drag.png",
+          "sha256": "fdc6cf2adfb76bf182ad2fec350edb4ea9e69eddcbffc76d98a42733231bde65",
+          "bytes": 109454
+        },
+        "pixels": [
+          1484,
+          932
+        ],
+        "reviewer": "independent reviewer",
+        "method": "view_image inspection",
+        "observation": "Files and selected scene remain visible; Items is a narrow strip; expanded details retain the selected line, complete voice path and native player showing 0:07 / 1:00.",
+        "passiveCapture": true,
+        "restoredTopmostState": true
+      },
+      {
+        "file": {
+          "path": "TestOutput/awt-post-gui-20260914/ScriptsPanelsGui2/restored-playing.png",
+          "sha256": "5e1bedacf72e0d73fdeac6af0222599151e6a8079eee0d458a143a366c193eaa",
+          "bytes": 116855
+        },
+        "pixels": [
+          1484,
+          932
+        ],
+        "reviewer": "root reviewer",
+        "method": "root visual review reported in task handoff",
+        "observation": "Root reported reviewing this capture: visible restored panels, retained selected content and native playback.",
+        "passiveCapture": true,
+        "restoredTopmostState": true
+      }
+    ],
+    "scope": "Four captured states reviewed across root and independent reviewer. UIA and pixels establish this presentation, not internal decoder, bitmap, compositor or source-lease identities."
+  },
+  "preservedEarlierAttempt": {
+    "receipt": {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsPanelsGui1/acceptance.json",
+      "sha256": "e637aaafaa60d7f8a6865f13ce18d8d199b44daff9cd4a22c6a77222680ac7c5",
+      "bytes": 12299
+    },
+    "helper": {
+      "path": "TestOutput/awt-post-gui-20260914/scripts-panels-v1.ps1",
+      "sha256": "b87f08bf7e4245e3a9bb119d5b59befad66457f1d8dfde3e6ea235000ccc34a4",
+      "bytes": 38602
+    },
+    "failureCapture": {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsPanelsGui1/failure.png",
+      "sha256": "57f9525e860425cb7f8de934c84301b97b74a1277d0a64375b60ed0a6008c5ae",
+      "bytes": 116319
+    },
+    "passed": false,
+    "failure": "Timed out: visible owned peer Data.DetailsPanel",
+    "sourceCommit": "8b8791afc071ad2f752a26151d312c1421693d88",
+    "sharedCommit": "18e711538cec13eb8355b04c9ce7d653b5196adb",
+    "close": {
+      "processId": 26816,
+      "hwnd": 29232104,
+      "exitCode": 0,
+      "hwndGone": true
+    },
+    "cleanupFailures": [],
+    "cause": "v1 required a UIA peer for the decorative Data.DetailsPanel Border, which publishes none. It failed before the panel-transition baseline.",
+    "correction": "v2 changes the lookup to the actual DetailsPane ScrollViewer and updates schema/limitation text. Product source and built payload are identical between attempts; v1 remains failed evidence."
+  },
+  "remainingGaps": [
+    {
+      "id": "toolkit-splitter-accessible-name",
+      "scope": "Broader accessibility",
+      "status": "unresolved",
+      "evidence": {
+        "path": "TestOutput/awt-post-gui-20260914/ScriptsPanelsGui1/acceptance.json",
+        "sha256": "e637aaafaa60d7f8a6865f13ce18d8d199b44daff9cd4a22c6a77222680ac7c5",
+        "bytes": 12299
+      },
+      "observed": [
+        {
+          "id": "Scripts.FilesSplitter",
+          "name": "ms-resource://CommunityToolkit.WinUI.Controls.Sizers/CommunityToolkit.WinUI.Controls.Sizers/Resources/WCT_SizerBase_AutomationName",
+          "patterns": [
+            "ScrollItemPatternIdentifiers.Pattern"
+          ]
+        },
+        {
+          "id": "Scripts.ItemsSplitter",
+          "name": "ms-resource://CommunityToolkit.WinUI.Controls.Sizers/CommunityToolkit.WinUI.Controls.Sizers/Resources/WCT_SizerBase_AutomationName",
+          "patterns": [
+            "ScrollItemPatternIdentifiers.Pattern"
+          ]
+        }
+      ],
+      "note": "On the same application/payload, the two splitter Name values are unresolved Toolkit ms-resource URIs. v2 deliberately tests physical dragging and stable IDs; it does not establish repaired readable splitter names or complete GUI accessibility."
+    },
+    {
+      "id": "scoped-fixture-and-platform",
+      "status": "unverified",
+      "note": "One Windows host, English, one two-line synthetic dialogue table and silent 60-second PCM voice. No game codec, actual audible signal fidelity, language matrix, alternate DPI/text scaling, or other platforms."
+    },
+    {
+      "id": "remaining-scripts-workflows",
+      "status": "unverified-by-this-run",
+      "note": "No source replacement, alternate dialogue resolution, export writes, cancellation races, process restart, or internal lease/task accounting. No persistence was added; only current-session panel state was exercised."
+    },
+    {
+      "id": "input-measurement-limit",
+      "status": "explicit-limit",
+      "note": "Requested expanded drag was -40 DIP; observed native resize was -36 at 96 DPI, with successive -10-pixel changes after the first -6-pixel change. The recorded four-pixel system drag metric bounds the helper tolerance but does not prove the exact WinUI manipulation threshold."
+    }
+  ],
+  "runtimeLogs": {
+    "stdout": {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsPanelsGui2/stdout.txt",
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2",
+      "bytes": 40
+    },
+    "stderr": {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsPanelsGui2/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "earlierStdout": {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsPanelsGui1/stdout.txt",
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2",
+      "bytes": 40
+    },
+    "earlierStderr": {
+      "path": "TestOutput/awt-post-gui-20260914/ScriptsPanelsGui1/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "relatedDocumentation": [
+    "docs/awt-collapsible-panels-20260914.md",
+    "docs/architecture/routes-awt.md",
+    "docs/responsive-selector-native-20260914.md"
+  ]
+}

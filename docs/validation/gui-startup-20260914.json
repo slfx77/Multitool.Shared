@@ -1,0 +1,618 @@
+{
+  "schemaVersion": 1,
+  "createdUtc": "2026-09-14T04:35:04.733695+00:00",
+  "scope": "Actual Windows GUI build, rendered startup, Settings navigation, responsiveness and graceful exit for each recorded committed consumer and pinned submodule. This is not media/native-renderer parity, fixture acceptance, clean recursive-checkout verification or publish/release acceptance.",
+  "executionPolicy": {
+    "serialConsumerBuilds": true,
+    "maxNodes": 1,
+    "isolatedCompilation": true,
+    "minimumFreeGiB": 0,
+    "memoryOverride": "Owner explicitly requested this GUI build/startup pass regardless of the previous RAM admission limit.",
+    "coordinator": "tools/scripts/Multitool.Build.psm1",
+    "sdkDriver": {
+      "path": "TestOutput/gui-startup-20260914/sdk-build.ps1",
+      "sha256": "1e22489dd59396c677a3e3f394d874c614a608ebbbe17a694a950032ec57af39"
+    },
+    "startupDriver": {
+      "path": "TestOutput/gui-startup-20260914/startup.ps1",
+      "sha256": "320637870c940887f47101277b458acb756540c0fc917c8b7ae07d6aeadc7a3d"
+    },
+    "payloadDriver": {
+      "path": "TestOutput/gui-startup-20260914/verify-payload.ps1",
+      "sha256": "fbad10fddf66b40522b2c302a35c1e594debda5335fea7c344e6592012ea8fb4"
+    }
+  },
+  "successfulApplications": [
+    {
+      "run": "OTV-1",
+      "checkout": "C:/dev/Multitool-validation/20260912-build-v1/OTWINRe",
+      "sourceCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c",
+      "sharedCommit": "2d498be3aac356795a983f34088bfddfd93686f8",
+      "build": {
+        "framework": "net10.0-windows10.0.19041.0",
+        "configuration": "Release",
+        "command": "dotnet build C:\\dev\\Multitool-validation\\20260912-build-v1\\OTWINRe\\src\\OregonTrailViewer\\OregonTrailViewer.csproj -m:1 -nodeReuse:false -c Release -p:RestoreLockedMode=true --framework net10.0-windows10.0.19041.0 -p:UseSharedCompilation=false",
+        "startedUtc": "2026-09-14T04:06:39.7730218Z",
+        "finishedUtc": "2026-09-14T04:07:51.0022265Z",
+        "sdkElapsed": "00:01:07.23",
+        "requestWallSeconds": 71.229,
+        "warnings": 17,
+        "errors": 0,
+        "exitCode": 0,
+        "sourceCleanBeforeAndAfter": true,
+        "receipt": {
+          "path": "TestOutput/gui-startup-20260914/OTV-1/build.json",
+          "sha256": "ce8ffc896d1a2118ad5ab79deb61c51853e6d2291759128c21dfa0e4fd845e84"
+        },
+        "stdout": {
+          "path": "TestOutput/gui-startup-20260914/OTV-1/stdout.txt",
+          "sha256": "bbf5c07beb7a7a991038cfa1ee31ebe9843af4a35924a4a0862c6147190a5a7e"
+        },
+        "stderr": {
+          "path": "TestOutput/gui-startup-20260914/OTV-1/stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "startup": {
+        "executable": "C:\\dev\\Multitool-validation\\20260912-build-v1\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\OregonTrailViewer.exe",
+        "executableSha256": "498627e67b6036c81f5402fdfbfbde226e3264d27f06304476f9331758ba3357",
+        "startedUtc": "2026-09-14T04:08:18.1996544Z",
+        "finishedUtc": "2026-09-14T04:08:26.9656209Z",
+        "processId": 37192,
+        "title": "Oregon Trail Viewer",
+        "rendered": true,
+        "responsive": true,
+        "settingsOpened": true,
+        "gracefulClose": true,
+        "exitCode": 0,
+        "receipt": {
+          "path": "TestOutput/gui-startup-20260914/OTV-1/launch/startup.json",
+          "sha256": "eff8e3f20f2e017aa942f7772295600571aa7183405d683a0f3da8775e347704"
+        },
+        "automationTree": {
+          "path": "TestOutput/gui-startup-20260914/OTV-1/launch/startup-ui.json",
+          "sha256": "f12050924766f5b2123a4c8a6bd8b0eee769b8053417e3e1331d6169eeb6e8cc"
+        },
+        "startupScreenshot": {
+          "path": "TestOutput/gui-startup-20260914/OTV-1/launch/startup.png",
+          "sha256": "37a54dd467cef365e98f9123d528c32ae69f6d84ee696c994f032bd49941868c"
+        },
+        "settingsScreenshot": {
+          "path": "TestOutput/gui-startup-20260914/OTV-1/launch/settings.png",
+          "sha256": "9135a1c3c03f7e78e547ce005a88d62dac5302ea8f761c6dfc2a1b80b219ba41"
+        }
+      },
+      "payload": {
+        "fileCount": 573,
+        "bytes": 239562687,
+        "receipt": {
+          "path": "TestOutput/gui-startup-20260914/OTV-1/payload-correspondence.json",
+          "sha256": "56eac10ef97dae51d5fdef19169dad285cbbf8cd835311e664812483dacf610f"
+        },
+        "managedCorrespondence": [
+          {
+            "assembly": "OregonTrailViewer.dll",
+            "verifiedSourceFiles": 79,
+            "virtualGeneratedDocuments": 10,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/OTV-1/pdb.json",
+              "sha256": "e8334feaabed8d6ab2d34c0fa1d4565c5c904fdcf79b836f91eca0474182f7fb"
+            }
+          },
+          {
+            "assembly": "SharpGLTF.Core.dll",
+            "verifiedSourceFiles": 118,
+            "virtualGeneratedDocuments": 0,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/OTV-1/pdb-SharpGLTF.Core.json",
+              "sha256": "540923dd3f18888a69a7809e21f4f4c88416325ab803bdb30687eef37adba484"
+            }
+          },
+          {
+            "assembly": "Slfx77.Multitool.Core.dll",
+            "verifiedSourceFiles": 108,
+            "virtualGeneratedDocuments": 17,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/OTV-1/pdb-Slfx77.Multitool.Core.json",
+              "sha256": "ee11a3f15844850f9c2caedd7e0a1b668bc6502c90e8bfd18be0943e3e4158ae"
+            }
+          },
+          {
+            "assembly": "Slfx77.Multitool.Media.dll",
+            "verifiedSourceFiles": 22,
+            "virtualGeneratedDocuments": 0,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/OTV-1/pdb-Slfx77.Multitool.Media.json",
+              "sha256": "7b4d4e3148aab71cbca02f355b6b6da2d35ea8593a7a9c7e7298761028542a31"
+            }
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI.dll",
+            "verifiedSourceFiles": 61,
+            "virtualGeneratedDocuments": 19,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/OTV-1/pdb-Slfx77.Multitool.WinUI.json",
+              "sha256": "1f3eba6e5ad330802ca5340fe5a21270e846b7cb0842fec22924d787d91c1fd6"
+            }
+          }
+        ],
+        "scope": "Managed assembly/PDB identity and available compiled-source checksums; generated virtual documents remain separate. Native/runtime payload hashes identify bytes but do not establish behavior."
+      }
+    },
+    {
+      "run": "NMT-3",
+      "checkout": "C:/dev/Multitool-validation/20260913-poster-options/NeversoftMultitool",
+      "sourceCommit": "c19f092306ba0df29f63f4cca182c3a81a8863ab",
+      "sharedCommit": "b089516208ea8e40c8d383f2c6929d5e592ecac0",
+      "build": {
+        "framework": "net10.0-windows10.0.19041.0",
+        "configuration": "Release",
+        "command": "dotnet build C:\\dev\\Multitool-validation\\20260913-poster-options\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj -m:1 -nodeReuse:false -c Release -p:RestoreLockedMode=true --framework net10.0-windows10.0.19041.0 -p:UseSharedCompilation=false",
+        "startedUtc": "2026-09-14T04:09:13.8388180Z",
+        "finishedUtc": "2026-09-14T04:16:24.7534273Z",
+        "sdkElapsed": "00:07:06.82",
+        "requestWallSeconds": 430.915,
+        "warnings": 302,
+        "errors": 0,
+        "exitCode": 0,
+        "sourceCleanBeforeAndAfter": true,
+        "receipt": {
+          "path": "TestOutput/gui-startup-20260914/NMT-3/build.json",
+          "sha256": "e43a57aec2e2e683cb49f6554ab94bf32b7ecb2f0a1184830864123149d2aac8"
+        },
+        "stdout": {
+          "path": "TestOutput/gui-startup-20260914/NMT-3/stdout.txt",
+          "sha256": "526b8117a8355b5c77540c2039868cb678012b34f1d39194512798c7f3f20778"
+        },
+        "stderr": {
+          "path": "TestOutput/gui-startup-20260914/NMT-3/stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "startup": {
+        "executable": "C:\\dev\\Multitool-validation\\20260913-poster-options\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+        "executableSha256": "e9bec64d16cbe607be4d5664a81a6e395301c492f80a76da1ebba7cfed20f63d",
+        "startedUtc": "2026-09-14T04:16:44.6746413Z",
+        "finishedUtc": "2026-09-14T04:16:54.1339090Z",
+        "processId": 53052,
+        "title": "Neversoft Multitool",
+        "rendered": true,
+        "responsive": true,
+        "settingsOpened": true,
+        "gracefulClose": true,
+        "exitCode": 0,
+        "receipt": {
+          "path": "TestOutput/gui-startup-20260914/NMT-3/launch/startup.json",
+          "sha256": "8b8af6c23f74be737e0767aef45a23edd88da538f77860b0de5bf9d0c2ce64f1"
+        },
+        "automationTree": {
+          "path": "TestOutput/gui-startup-20260914/NMT-3/launch/startup-ui.json",
+          "sha256": "86a39b32e0b75480bc768eed4ffd13fd3b2f945739cbc1bedf5f6294f11042cc"
+        },
+        "startupScreenshot": {
+          "path": "TestOutput/gui-startup-20260914/NMT-3/launch/startup.png",
+          "sha256": "159ab50839abab6b6b875b2e1a692aebbd25d6b4ca140d3839c22a3d04f9bb25"
+        },
+        "settingsScreenshot": {
+          "path": "TestOutput/gui-startup-20260914/NMT-3/launch/settings.png",
+          "sha256": "02c55970aa5c8466d6fa52a0fc8ce2c1c23a585ed7940d59c844a2333902ab23"
+        }
+      },
+      "payload": {
+        "fileCount": 623,
+        "bytes": 286516404,
+        "receipt": {
+          "path": "TestOutput/gui-startup-20260914/NMT-3/payload-correspondence.json",
+          "sha256": "2a0b4215ec42e1d6b50e0ac5cfa16d8200626870e2737c92146f59e3499d4564"
+        },
+        "managedCorrespondence": [
+          {
+            "assembly": "NeversoftMultitool.dll",
+            "verifiedSourceFiles": 1897,
+            "virtualGeneratedDocuments": 2048,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/NMT-3/pdb.json",
+              "sha256": "0d15c135b73d68e29d2d552741cfc2e3b0f2ceb2462bc39174ec4b0f046ac518"
+            }
+          },
+          {
+            "assembly": "SharpGLTF.Core.dll",
+            "verifiedSourceFiles": 118,
+            "virtualGeneratedDocuments": 0,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/NMT-3/pdb-SharpGLTF.Core.json",
+              "sha256": "800e72dc08d3cc107b868cb57b5d4c97ae167ec836d697b1aa42fb4dd1d44653"
+            }
+          },
+          {
+            "assembly": "Slfx77.Multitool.Core.dll",
+            "verifiedSourceFiles": 143,
+            "virtualGeneratedDocuments": 17,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/NMT-3/pdb-Slfx77.Multitool.Core.json",
+              "sha256": "897b0373244fc605237c714cb6fd39f227c07da86e9f79c4db261f1e981aeecf"
+            }
+          },
+          {
+            "assembly": "Slfx77.Multitool.Media.dll",
+            "verifiedSourceFiles": 45,
+            "virtualGeneratedDocuments": 0,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/NMT-3/pdb-Slfx77.Multitool.Media.json",
+              "sha256": "f9f0de74686303a1b6bb6713e6c4f94a293da3b087af929f421bc7e590df07ac"
+            }
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI.dll",
+            "verifiedSourceFiles": 76,
+            "virtualGeneratedDocuments": 25,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/NMT-3/pdb-Slfx77.Multitool.WinUI.json",
+              "sha256": "0aabdf42c4a7bcae93240a6f4fe92e95a456ac9301c2b6f323ef0e1416496f8c"
+            }
+          }
+        ],
+        "scope": "Managed assembly/PDB identity and available compiled-source checksums; generated virtual documents remain separate. Native/runtime payload hashes identify bytes but do not establish behavior."
+      }
+    },
+    {
+      "run": "AWT-3",
+      "checkout": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "sourceCommit": "2582e27f859395ea05c3854829af21b6be9110ac",
+      "sharedCommit": "0aee56736c1b2d0c29dc0987b8bde43152d2c85e",
+      "build": {
+        "framework": "net10.0-windows10.0.26100.0",
+        "configuration": "Release",
+        "command": "dotnet build C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\src\\AweMultitool\\AweMultitool.csproj -m:1 -nodeReuse:false -c Release -p:RestoreLockedMode=true --framework net10.0-windows10.0.26100.0 -p:UseSharedCompilation=false",
+        "startedUtc": "2026-09-14T04:20:27.7842551Z",
+        "finishedUtc": "2026-09-14T04:23:12.4311781Z",
+        "sdkElapsed": "00:02:39.01",
+        "requestWallSeconds": 164.647,
+        "warnings": 22,
+        "errors": 0,
+        "exitCode": 0,
+        "sourceCleanBeforeAndAfter": true,
+        "receipt": {
+          "path": "TestOutput/gui-startup-20260914/AWT-3/build.json",
+          "sha256": "37d7b6bf998a117c91395c48f31da17f574b4185ce68703cc5964c61a327b7e6"
+        },
+        "stdout": {
+          "path": "TestOutput/gui-startup-20260914/AWT-3/stdout.txt",
+          "sha256": "9f43ffe0042ebfb92408af3fdf101af5b6021fc62a127e3506fc72f90e4cc105"
+        },
+        "stderr": {
+          "path": "TestOutput/gui-startup-20260914/AWT-3/stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "startup": {
+        "executable": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool\\src\\AweMultitool\\bin\\Release\\net10.0-windows10.0.26100.0\\win-x64\\AweMultitool.exe",
+        "executableSha256": "e6452b62121ba9552dca29101c13889ed8a5e84b954e41ff483e36cbffe04f8d",
+        "startedUtc": "2026-09-14T04:23:21.1174940Z",
+        "finishedUtc": "2026-09-14T04:23:30.8647294Z",
+        "processId": 52916,
+        "title": "AWE Multitool",
+        "rendered": true,
+        "responsive": true,
+        "settingsOpened": true,
+        "gracefulClose": true,
+        "exitCode": 0,
+        "receipt": {
+          "path": "TestOutput/gui-startup-20260914/AWT-3/launch/startup.json",
+          "sha256": "81eab0d3e31d61f31e33ff1e21e4bc956f7b2bfcb6df53a2d401458fe396c4f6"
+        },
+        "automationTree": {
+          "path": "TestOutput/gui-startup-20260914/AWT-3/launch/startup-ui.json",
+          "sha256": "2db8a4219404c783542eecb92b2f5efc690a00b2961f20ce2a565b78c434a8d2"
+        },
+        "startupScreenshot": {
+          "path": "TestOutput/gui-startup-20260914/AWT-3/launch/startup.png",
+          "sha256": "1f8badc2feac3788d9654833b044ee9a348b0d2d9028d264c8328699b7633504"
+        },
+        "settingsScreenshot": {
+          "path": "TestOutput/gui-startup-20260914/AWT-3/launch/settings.png",
+          "sha256": "c410e1869461da23402c9227a72a9f38e9374ce58aef7a2de6ef36c187fe854d"
+        }
+      },
+      "payload": {
+        "fileCount": 637,
+        "bytes": 248469827,
+        "receipt": {
+          "path": "TestOutput/gui-startup-20260914/AWT-3/payload-correspondence.json",
+          "sha256": "132929e249a3933b12f53fd9effb4d280e718e6f34513f738b12dca1efe63d7c"
+        },
+        "managedCorrespondence": [
+          {
+            "assembly": "AweMultitool.dll",
+            "verifiedSourceFiles": 329,
+            "virtualGeneratedDocuments": 52,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/AWT-3/pdb.json",
+              "sha256": "a7dd68cec504f259d4c78a0c7edd6807b9bdbd524018d6a93cd2176b32a0d753"
+            }
+          },
+          {
+            "assembly": "SharpGLTF.Core.dll",
+            "verifiedSourceFiles": 118,
+            "virtualGeneratedDocuments": 0,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/AWT-3/pdb-SharpGLTF.Core.json",
+              "sha256": "d3eef6ec70e89869604b9af55548337d11c1525a85e2c84189e09c702d1a5ffa"
+            }
+          },
+          {
+            "assembly": "Slfx77.Multitool.Core.dll",
+            "verifiedSourceFiles": 130,
+            "virtualGeneratedDocuments": 17,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/AWT-3/pdb-Slfx77.Multitool.Core.json",
+              "sha256": "a40a5e0198454713c3d6d17dd49449ab3b92beee393f75e7ab579c976860147b"
+            }
+          },
+          {
+            "assembly": "Slfx77.Multitool.Media.dll",
+            "verifiedSourceFiles": 27,
+            "virtualGeneratedDocuments": 0,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/AWT-3/pdb-Slfx77.Multitool.Media.json",
+              "sha256": "f42d4fd6c5b73ee0a6d72ec846363440fcca16059de8ea1e72831ff4673c4d1f"
+            }
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI.Direct3D12.dll",
+            "verifiedSourceFiles": 52,
+            "virtualGeneratedDocuments": 2,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/AWT-3/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+              "sha256": "0000e49ff4471ef29637961850065bbd8c29b2cd6dd017d1ad61d731ddd3932f"
+            }
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI.dll",
+            "verifiedSourceFiles": 73,
+            "virtualGeneratedDocuments": 25,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/AWT-3/pdb-Slfx77.Multitool.WinUI.json",
+              "sha256": "0e0a4d281a9fd4729b95fdd0186e72b6734f2af745bce741f08ce4a963912a19"
+            }
+          }
+        ],
+        "scope": "Managed assembly/PDB identity and available compiled-source checksums; generated virtual documents remain separate. Native/runtime payload hashes identify bytes but do not establish behavior.",
+        "embeddedShader": {
+          "receipt": {
+            "path": "TestOutput/gui-startup-20260914/AWT-3/shader-correspondence.json",
+            "sha256": "dfd6b4408ad1e7ec209b8b25411336b72ae02e438c9d5b422234b6a66d3efd03"
+          },
+          "sha256": "75cbd7f6b02d47b8ce268ce338aff50914ecc0c1a882ee9de2e73a587107b135",
+          "scope": "Exact embedded HLSL source correspondence only; shader compilation and rendering were not exercised."
+        }
+      }
+    },
+    {
+      "run": "BMT-2",
+      "checkout": "C:/dev/Multitool-worktrees/bmt-material-preparation-20260912",
+      "sourceCommit": "9f08c55d2631803a5e39f691e0ad71dc93c250cc",
+      "sharedCommit": "2d498be3aac356795a983f34088bfddfd93686f8",
+      "build": {
+        "framework": "net10.0-windows10.0.19041.0",
+        "configuration": "Release",
+        "command": "dotnet build C:\\dev\\Multitool-worktrees\\bmt-material-preparation-20260912\\src\\BethesdaMultitool\\BethesdaMultitool.csproj -m:1 -nodeReuse:false -c Release -p:RestoreLockedMode=true --framework net10.0-windows10.0.19041.0 -p:UseSharedCompilation=false",
+        "startedUtc": "2026-09-14T04:24:31.7728117Z",
+        "finishedUtc": "2026-09-14T04:31:50.5763786Z",
+        "sdkElapsed": "00:07:14.60",
+        "requestWallSeconds": 438.804,
+        "warnings": 26,
+        "errors": 0,
+        "exitCode": 0,
+        "sourceCleanBeforeAndAfter": true,
+        "receipt": {
+          "path": "TestOutput/gui-startup-20260914/BMT-2/build.json",
+          "sha256": "46398f98be3b30b1d9e56dea5bd5c8cde821ead5bcaee88afefc284e1b4a8a92"
+        },
+        "stdout": {
+          "path": "TestOutput/gui-startup-20260914/BMT-2/stdout.txt",
+          "sha256": "37f24dc2fffc0cddcc35f8fa76b902f6d93aadd4aa57208f3e56b91e04c5466d"
+        },
+        "stderr": {
+          "path": "TestOutput/gui-startup-20260914/BMT-2/stderr.txt",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      "startup": {
+        "executable": "C:\\dev\\Multitool-worktrees\\bmt-material-preparation-20260912\\src\\BethesdaMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\BethesdaMultitool.exe",
+        "executableSha256": "8e6d834bc7c1e4106a6dd1e3c53c7d7fc6a8b7b1e446fd0add882b0b26a5cebc",
+        "startedUtc": "2026-09-14T04:32:04.6072281Z",
+        "finishedUtc": "2026-09-14T04:32:14.1061464Z",
+        "processId": 24408,
+        "title": "Bethesda Multitool",
+        "rendered": true,
+        "responsive": true,
+        "settingsOpened": true,
+        "gracefulClose": true,
+        "exitCode": 0,
+        "receipt": {
+          "path": "TestOutput/gui-startup-20260914/BMT-2/launch/startup.json",
+          "sha256": "b870e152b86d920f0b00e9885d840baa5eac43271800c6ab34d0f24fbb556226"
+        },
+        "automationTree": {
+          "path": "TestOutput/gui-startup-20260914/BMT-2/launch/startup-ui.json",
+          "sha256": "ad4e3033710f6c41fe62b53440dc8bc269bb8d3cd4122eabe0d4dafb94b8d9aa"
+        },
+        "startupScreenshot": {
+          "path": "TestOutput/gui-startup-20260914/BMT-2/launch/startup.png",
+          "sha256": "de21d3d3f5e34cc9d2957086f5dfd25ad44676dc8e6729dc11f360d3a2071562"
+        },
+        "settingsScreenshot": {
+          "path": "TestOutput/gui-startup-20260914/BMT-2/launch/settings.png",
+          "sha256": "061fdcad90f793563f956ff29a4328991825b50791cfc620ecae51c320d1994e"
+        }
+      },
+      "payload": {
+        "fileCount": 897,
+        "bytes": 335977280,
+        "receipt": {
+          "path": "TestOutput/gui-startup-20260914/BMT-2/payload-correspondence.json",
+          "sha256": "a3d82d80e4344bccd86f1f0fc9fb89e0d5bb25a68303e7db50e682ba7ac30d6b"
+        },
+        "managedCorrespondence": [
+          {
+            "assembly": "BethesdaMultitool.dll",
+            "verifiedSourceFiles": 3067,
+            "virtualGeneratedDocuments": 143,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/BMT-2/pdb.json",
+              "sha256": "d40397b05572a4df3f4c9efc498818b6dabaf3c79f005a66fb20439e80247201"
+            }
+          },
+          {
+            "assembly": "SharpGLTF.Core.dll",
+            "verifiedSourceFiles": 118,
+            "virtualGeneratedDocuments": 0,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/BMT-2/pdb-SharpGLTF.Core.json",
+              "sha256": "f55cdf49da4f90c405b9b6a8d71c242ad67edcbb1070748283692338be6b3ee3"
+            }
+          },
+          {
+            "assembly": "Slfx77.Multitool.Core.dll",
+            "verifiedSourceFiles": 108,
+            "virtualGeneratedDocuments": 17,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/BMT-2/pdb-Slfx77.Multitool.Core.json",
+              "sha256": "26ea10fc48a8f00114a1bea746bd4fb2f4ce6ab6861845040343caee93e577dd"
+            }
+          },
+          {
+            "assembly": "Slfx77.Multitool.Media.dll",
+            "verifiedSourceFiles": 22,
+            "virtualGeneratedDocuments": 0,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/BMT-2/pdb-Slfx77.Multitool.Media.json",
+              "sha256": "b9fa08f3edbe66793b4cafc5acf1291f64f291c02277ae07bd578ccc1e16d620"
+            }
+          },
+          {
+            "assembly": "Slfx77.Multitool.WinUI.dll",
+            "verifiedSourceFiles": 61,
+            "virtualGeneratedDocuments": 19,
+            "receipt": {
+              "path": "TestOutput/gui-startup-20260914/BMT-2/pdb-Slfx77.Multitool.WinUI.json",
+              "sha256": "7b3339385ddd5abd103331d4eeff94e7b3b9c443e6669a5878ba798244df9f90"
+            }
+          }
+        ],
+        "scope": "Managed assembly/PDB identity and available compiled-source checksums; generated virtual documents remain separate. Native/runtime payload hashes identify bytes but do not establish behavior.",
+        "additionalManagedCorrespondence": {
+          "assembly": "DDXConv.dll",
+          "assemblySha256": "3ab4a9ff54ea4d1fbf296d2c4247df0288171e6182b423e1ea201055aeca3718",
+          "verifiedSourceFiles": 21,
+          "virtualGeneratedDocuments": 0,
+          "receipt": {
+            "path": "TestOutput/gui-startup-20260914/BMT-2/pdb-DDXConv.json",
+            "sha256": "5a643ad615075215c22af3ea3ca569c0d96cb0b09110b1059b73d2b56b46dec6"
+          }
+        },
+        "generatedShaderPack": {
+          "receipt": {
+            "path": "TestOutput/gui-startup-20260914/BMT-2/shader-pack-inspection.json",
+            "sha256": "be7f77f3c70e155045ecdbc12baef8400edfa6bec528578b12882215222ece0f"
+          },
+          "sha256": "adaaebbbdb0c56073c7533bc3174073eab5bae032d4ec4afa181d2752dc5921c",
+          "bytes": 1512361,
+          "entries": 124,
+          "verifiedEntryDigests": 124,
+          "scope": "Build generated all recorded permutations; structural inspection verified DXBC signatures, digests, unique sorted keys and complete consumption. Stored fingerprint was not independently recomputed. No rendering parity is claimed."
+        }
+      }
+    }
+  ],
+  "pending": [],
+  "failedAttempts": [
+    {
+      "run": "NMT-1",
+      "sourceCommit": "5da97adf5b85d349900484e2e4bfe1c845396eb1",
+      "sharedCommit": "8301d91b9ab9317a0e2b06a38a92da462107574c",
+      "recordedExitCode": null,
+      "accepted": false,
+      "reason": "Invalid initial framework invocation and incomplete harness result: stdout contains only 1 and the receipt exit code is null. No GUI build success is inferred. The invocation and missing-exit handling were corrected before NMT-2.",
+      "buildReceipt": {
+        "path": "TestOutput/gui-startup-20260914/NMT-1/build.json",
+        "sha256": "6fe6c081b7ab4ff9dd5366f87a7a23d4d3334c7e89ee47dbc8ff562e26328db4"
+      },
+      "stdout": {
+        "path": "TestOutput/gui-startup-20260914/NMT-1/stdout.txt",
+        "sha256": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04"
+      }
+    },
+    {
+      "run": "NMT-2",
+      "sourceCommit": "5da97adf5b85d349900484e2e4bfe1c845396eb1",
+      "sharedCommit": "8301d91b9ab9317a0e2b06a38a92da462107574c",
+      "recordedExitCode": 1,
+      "accepted": false,
+      "reason": "CS0234: TableState resolved Localization.GetContext as a namespace; accompanying XAML errors followed the failed shared assembly. Qualified the actual Localization type in Shared b089516 and adopted it in NMT c19f092 before successful NMT-3.",
+      "buildReceipt": {
+        "path": "TestOutput/gui-startup-20260914/NMT-2/build.json",
+        "sha256": "9671e1e71afe5a10812df59aab94c7696f799f70003aa2c7733203e40b9523e0"
+      },
+      "stdout": {
+        "path": "TestOutput/gui-startup-20260914/NMT-2/stdout.txt",
+        "sha256": "d0eebe793bc132fde5c310cd323f8bf0a52a37964f3a5991ef337d06e5777821"
+      }
+    },
+    {
+      "run": "AWT-1",
+      "sourceCommit": "892810f3bf78e59c14a704be5688439a7bde34be",
+      "sharedCommit": "0aee56736c1b2d0c29dc0987b8bde43152d2c85e",
+      "recordedExitCode": 1,
+      "accepted": false,
+      "reason": "NU1004: the GUI lock omitted the Slfx77.Multitool.WinUI.Direct3D12 project reference. Regenerated and committed the actual dependency lock at a9f363c.",
+      "buildReceipt": {
+        "path": "TestOutput/gui-startup-20260914/AWT-1/build.json",
+        "sha256": "a8e4c20868ad97b6c9ece7a7bb634ab22d127f9b2497008ed768e2bba8961afe"
+      },
+      "stdout": {
+        "path": "TestOutput/gui-startup-20260914/AWT-1/stdout.txt",
+        "sha256": "9ee713d8d493f7cbd7c8b12d3fffdb77fd91226d0ccff1eb6ba07e8ab9506cd4"
+      }
+    },
+    {
+      "run": "AWT-2",
+      "sourceCommit": "a9f363c1fb943fc505469b42ef21d951d67dca46",
+      "sharedCommit": "0aee56736c1b2d0c29dc0987b8bde43152d2c85e",
+      "recordedExitCode": 1,
+      "accepted": false,
+      "reason": "CS9035: OpenParitySourceAsync omitted inherited required ListRow.Summary. Commit 2582e27 supplies the empty summary; its GUI rebuild also resolves the accompanying 159 XAML errors.",
+      "buildReceipt": {
+        "path": "TestOutput/gui-startup-20260914/AWT-2/build.json",
+        "sha256": "5453f9f287cc2f6671f56a0400b786dfae4fb4d3d9b585e821f7b0b5bea82620"
+      },
+      "stdout": {
+        "path": "TestOutput/gui-startup-20260914/AWT-2/stdout.txt",
+        "sha256": "8f029e153773d80d5cd66a4e129af7192643bef9bb01164f45ea7fa829364105"
+      }
+    },
+    {
+      "run": "BMT-1",
+      "sourceCommit": "69863e2cd33c13d38d86f4c0276be251ef695a8d",
+      "sharedCommit": "2d498be3aac356795a983f34088bfddfd93686f8",
+      "recordedExitCode": 1,
+      "accepted": false,
+      "reason": "NU1004: the committed dependency lock did not contain the full declared Windows GUI framework graph. The previous CLI-only restore left GUI lock coverage incomplete; root regenerated the full lock before BMT-2.",
+      "buildReceipt": {
+        "path": "TestOutput/gui-startup-20260914/BMT-1/build.json",
+        "sha256": "490a0057b9b76be23970aa85dd91bf955403372735fe5192f3a50066b1727f5d"
+      },
+      "stdout": {
+        "path": "TestOutput/gui-startup-20260914/BMT-1/stdout.txt",
+        "sha256": "f465b08d9fd6378ee14e20f9c5a5c4be3bcefe7583ffb45c32fe0a519d9ae55d"
+      }
+    }
+  ],
+  "limitations": [
+    "Screenshots and UI Automation prove this startup/Settings route only; no game source was opened.",
+    "Theme/language controls were displayed; theme switching, live localization, keyboard focus, resizing, media, native scenes, conversion and recovery were not accepted by this smoke test.",
+    "Warning totals describe these actual incremental builds and are not whole-program clean analyzer baselines.",
+    "Original local receipts and screenshots remain under ignored TestOutput and are identified by SHA-256; no payload or repository backup copies were created."
+  ]
+}

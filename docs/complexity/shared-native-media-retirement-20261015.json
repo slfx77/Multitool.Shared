@@ -1,0 +1,892 @@
+{
+  "schemaVersion": 1,
+  "title": "Shared native media retirement: scoped callable reviews",
+  "sourceCommit": "47e147cb6f355a936b1b444434367a6fa99e084d",
+  "status": "Source-reviewed; compiled with affected plain-owner checks passing. Native fault/retry acceptance remains open.",
+  "callableCount": 36,
+  "nestedAnonymousFunctionCount": 52.0,
+  "scope": "Changed/affected runtime and maintained gallery callables, plus two XML-only wrapper reattestations. No repository-wide coverage claim.",
+  "reviews": [
+    {
+      "schemaVersion": 1,
+      "title": "Shared native media retirement: changed/affected five-file callable review",
+      "status": "draft scoped source review only; actual native retirement acceptance remains open",
+      "scope": "Changed/new callables in five runtime files, plus unchanged ReadNativeAsync whose error-normalization behavior changes through IsPosterFailure. Nested callbacks are explicitly charged to their enclosing callable. No whole-file/repository coverage is claimed.",
+      "basis": "Actual canonical working-tree candidate after the root-applied sole-cleanup self-reference guard; HEAD identifies history only, while exact physical/normalized hashes identify dirty candidate source.",
+      "canonicalSharedHeadAtReview": "d79f9e389d7fdf7d300b0ea5dc96d05821120282",
+      "schemaBasis": [
+        "docs/complexity/nmt-table-extraction-v1.json",
+        "docs/complexity/bmt-tool-browser-adoption-20261013.json"
+      ],
+      "hashDefinition": "Physical and LF-normalized UTF-8 whole-file hashes; callable hash covers the identified declaration through closing brace including indentation, excluding adjacent XML. Nested callbacks are contained in their enclosing hash. Changed source invalidates affected review; earlier reviews remain historical.",
+      "variables": {
+        "T": "Known native or decoded track count; native track observers admit at most 256. Arbitrary decoded providers must enforce their own limits.",
+        "R": "Pending release actions. Native operation outer plan <=11; observer plan <=T+4. Retry bounds use remaining actions only.",
+        "A": "Exception.Data entry count for conservative fixed string-key lookup cost; no dictionary implementation O(1) guarantee is assumed.",
+        "G": "Number of direct children in a previous cleanup AggregateException; no recursive traversal occurs in RetainAfterFailure.",
+        "B": "Encoded input bytes potentially hashed/read externally; caller-prepared source is not copied by local ownership orchestration.",
+        "P": "Fitted output RGBA pixels. A bound on P is not a bound on source frames, codec reference images, WinRT/Win2D/driver memory or playback-session queues.",
+        "L": "Path/URI and track-identity text lengths retained or normalized by called code.",
+        "C": "Native callbacks delivered before completion/retirement; native event rate is external.",
+        "K": "External thumbnail cache entries/index/pruning workload.",
+        "J": "Retained failed/native retirement records and earlier in-flight retirements; their source/decoder graphs remain live and no new global bound is asserted.",
+        "W": "Lock/scheduler/callback/previous-retirement waiting; arbitrary native work may not return or cooperate with cancellation.",
+        "External": "Native codec, source/backend I/O, Win2D/GPU, dispatch, cache, waveform/timeline/bridge and ordered-owner release costs, with their own storage and cancellation behavior."
+      },
+      "assumptions": [
+        "Review is asymptotic managed orchestration analysis, not measured runtime/commit/RSS or a proof of native quiescence.",
+        "RetiredResourceDisposal requires callers to seal native users and serialize disposal. This candidate retains existing gates and preserves the existing interactive dispatcher/worker split.",
+        "Synchronous native opening, event add/remove, Pause, copy, source detachment and Close may block indefinitely; the 20-second managed wait deadline does not preempt them.",
+        "Callbacks and their borrowed source/record identities remain valid until the exact owner retires; failed graph references may keep large preexisting archives and decoder resources live without cloning them.",
+        "Exception metadata propagation is owned and sequential; concurrent mutation of one Exception.Data is not supported by these helpers.",
+        "No direct NativeMediaTrackSupport consumer beyond offscreen operation and NativeMediaSession was found in the scoped production search. Gallery/public wrapper adoption is a separately coordinated source claim."
+      ],
+      "callableCount": 21,
+      "nestedAnonymousFunctionCount": 26,
+      "sources": [
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeFileMediaOperation.cs",
+          "sourceSHA256": "faa5029ebf25301e84f711611c175526a8650b034f74769b20f3048e11cab1b3",
+          "workingTreeSourceSha256": "faa5029ebf25301e84f711611c175526a8650b034f74769b20f3048e11cab1b3",
+          "lfNormalizedSourceSha256": "faa5029ebf25301e84f711611c175526a8650b034f74769b20f3048e11cab1b3",
+          "length": 16496
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaTrackSupport.cs",
+          "sourceSHA256": "2dfd3e26fa43105aeb71c64f155d9a6c94ca153dcdf82bb7f55df7ba32ed01ef",
+          "workingTreeSourceSha256": "2dfd3e26fa43105aeb71c64f155d9a6c94ca153dcdf82bb7f55df7ba32ed01ef",
+          "lfNormalizedSourceSha256": "2dfd3e26fa43105aeb71c64f155d9a6c94ca153dcdf82bb7f55df7ba32ed01ef",
+          "length": 12374
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaInput.cs",
+          "sourceSHA256": "664693674a8bfd296b0e791f327a64d11d6b0bc40b9087c40ca32868acfcede7",
+          "workingTreeSourceSha256": "664693674a8bfd296b0e791f327a64d11d6b0bc40b9087c40ca32868acfcede7",
+          "lfNormalizedSourceSha256": "5e8b2431d447cbfe64f538bd25a1a1e6d2516087d7a228eb061d5bf6a8c4ac9b",
+          "length": 17350
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaThumbnail.cs",
+          "sourceSHA256": "f5a5df08da2749d6fb31948a7abce4570e8ae439f3d18d94d5ebb12f1a930aeb",
+          "workingTreeSourceSha256": "f5a5df08da2749d6fb31948a7abce4570e8ae439f3d18d94d5ebb12f1a930aeb",
+          "lfNormalizedSourceSha256": "f5a5df08da2749d6fb31948a7abce4570e8ae439f3d18d94d5ebb12f1a930aeb",
+          "length": 12228
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaSession.cs",
+          "sourceSHA256": "99a78233344821aa515031f2df8c35aaec2c5af5e39e14edf08a65cd78b65ed1",
+          "workingTreeSourceSha256": "99a78233344821aa515031f2df8c35aaec2c5af5e39e14edf08a65cd78b65ed1",
+          "lfNormalizedSourceSha256": "99a78233344821aa515031f2df8c35aaec2c5af5e39e14edf08a65cd78b65ed1",
+          "length": 78566
+        }
+      ],
+      "callables": [
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeFileMediaOperation.cs",
+          "line": 56,
+          "name": "NativeFileMediaOperation.Dispose",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "faa5029ebf25301e84f711611c175526a8650b034f74769b20f3048e11cab1b3",
+          "lfNormalizedSourceSha256": "faa5029ebf25301e84f711611c175526a8650b034f74769b20f3048e11cab1b3",
+          "lfNormalizedCallableSha256": "b7e39dc3434833c334443667480f718dadea667fba6cd49ff8e6505e22c7415c",
+          "inputSizeVariables": [
+            "R",
+            "T",
+            "W",
+            "External"
+          ],
+          "time": "O(R log R + T log T) managed sorting/retry bookkeeping for one pass, plus W and actual attempted native removal/Close costs. Outer R<=11; inner T<=256.",
+          "auxiliarySpace": "O(R+T) managed release snapshots/delegates and retained native references. Native source/surface/device memory is external, not bounded by this count.",
+          "assumptionsAndExternalCosts": "Serialized by the retirement lock; callback gate is sealed/drained before native release. A failed stage retains later prerequisites. Successful steps are never repeated. Failed actions must tolerate an explicit retry; native retry safety is not established by this review. Synchronous Close can block indefinitely.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "callbacksChargedHere": [],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeFileMediaOperation.cs",
+          "line": 78,
+          "name": "NativeFileMediaOperation.IAsyncDisposable.DisposeAsync",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "faa5029ebf25301e84f711611c175526a8650b034f74769b20f3048e11cab1b3",
+          "lfNormalizedSourceSha256": "faa5029ebf25301e84f711611c175526a8650b034f74769b20f3048e11cab1b3",
+          "lfNormalizedCallableSha256": "467e7094b8e4f7301f2081946b7d6e7b378d24cf9a024a5c3d764dbef67b1740",
+          "inputSizeVariables": [
+            "R",
+            "T",
+            "W",
+            "External"
+          ],
+          "time": "T_Dispose; the ValueTask wrapper adds O(1).",
+          "auxiliarySpace": "S_Dispose plus O(1) wrapper state.",
+          "assumptionsAndExternalCosts": "Runs synchronous teardown on the invoking continuation, not a newly introduced scheduler. Existing MediaInputOwner may invoke this after its own Task.Yield.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "callbacksChargedHere": [],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeFileMediaOperation.cs",
+          "line": 85,
+          "name": "NativeFileMediaOperation.SealCallbacks",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "faa5029ebf25301e84f711611c175526a8650b034f74769b20f3048e11cab1b3",
+          "lfNormalizedSourceSha256": "faa5029ebf25301e84f711611c175526a8650b034f74769b20f3048e11cab1b3",
+          "lfNormalizedCallableSha256": "3ebc4becc8dfa2b40a253d581548c4820a0b2db194f16306bedb5ff700c83293",
+          "inputSizeVariables": [
+            "W",
+            "P",
+            "External"
+          ],
+          "time": "O(1) local work plus W waiting for an active callback/frame copy.",
+          "auxiliarySpace": "O(1) local state; existing held frame/native resources are retained.",
+          "assumptionsAndExternalCosts": "The callback gate serializes admitted copies and metadata work; setting disposed/captureReady rejects later work. It does not itself stop the decoder or bound native callback latency.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "callbacksChargedHere": [],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeFileMediaOperation.cs",
+          "line": 96,
+          "name": "NativeFileMediaOperation.CreateRetirement",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "faa5029ebf25301e84f711611c175526a8650b034f74769b20f3048e11cab1b3",
+          "lfNormalizedSourceSha256": "faa5029ebf25301e84f711611c175526a8650b034f74769b20f3048e11cab1b3",
+          "lfNormalizedCallableSha256": "8d3368ebade68a78c5fed26a7a05564011bc94dba3d8cd966c530f603da9ab16",
+          "inputSizeVariables": [
+            "R"
+          ],
+          "time": "O(R) amortized action registration; R<=11.",
+          "auxiliarySpace": "O(R) queued delegates/references; no pixel or encoded-input clone.",
+          "assumptionsAndExternalCosts": "Construction runs after callback admission closes and before any release is attempted. Captured concrete identities survive field clearing. Native event removal/detachment is deferred to Dispose, not executed here.",
+          "nestedAnonymousFunctionsChargedHere": 6,
+          "callbacksChargedHere": [
+            "Five event-removal delegates: each O(1) managed dispatch plus native unsubscription, retaining the same player.",
+            "Source-detachment delegate: O(1) managed dispatch plus native setter/shutdown costs."
+          ],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeFileMediaOperation.cs",
+          "line": 126,
+          "name": "NativeFileMediaOperation.ReadAsync",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "faa5029ebf25301e84f711611c175526a8650b034f74769b20f3048e11cab1b3",
+          "lfNormalizedSourceSha256": "faa5029ebf25301e84f711611c175526a8650b034f74769b20f3048e11cab1b3",
+          "lfNormalizedCallableSha256": "ec7a4dfca8a848ade55a95da896fcd80d9371b7e74ecf45f56575cebfd1e72dc",
+          "inputSizeVariables": [
+            "L",
+            "A",
+            "C",
+            "P",
+            "T",
+            "R",
+            "W",
+            "External"
+          ],
+          "time": "O(L+A) local validation/marker work plus native opening, C callback work, wait scheduling and T_Dispose. WaitAsync has a 20-second deadline; synchronous initialization, gate waits and Close are not bounded by that deadline.",
+          "auxiliarySpace": "O(L+1) local URI/task/exception/ownership state plus S_native and O(P) returned pixels; callbacks may allocate full-resolution/native intermediates externally.",
+          "assumptionsAndExternalCosts": "Original action error remains primary. Existing caller-token cancellation and timeout translation transfer retirement markers. Already failed cleanup is composed without an automatic retry; prepared/source release remains the outer caller's responsibility after the marked owner. No source bytes are copied by local orchestration.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "callbacksChargedHere": [],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaTrackSupport.cs",
+          "line": 36,
+          "name": "NativeMediaTrackSupport.ctor",
+          "kind": "constructor_declaration",
+          "workingTreeSourceSha256": "2dfd3e26fa43105aeb71c64f155d9a6c94ca153dcdf82bb7f55df7ba32ed01ef",
+          "lfNormalizedSourceSha256": "2dfd3e26fa43105aeb71c64f155d9a6c94ca153dcdf82bb7f55df7ba32ed01ef",
+          "lfNormalizedCallableSha256": "53409346fbcae195d60321c9932072d0a055a62d96fc99b28ee838f456c34247",
+          "inputSizeVariables": [
+            "T",
+            "R",
+            "W",
+            "External"
+          ],
+          "time": "Expected O(T) initial reconciliation, worst-case O(T^2) under pathological dictionary/set hashing, plus native collection/event costs and optional O(R log R) failed-construction cleanup; T<=256.",
+          "auxiliarySpace": "O(T) tracked dictionaries/sets and optional release snapshot/delegates, plus borrowed native collection resources.",
+          "assumptionsAndExternalCosts": "Per-track identity dictionary operations have expected constant cost, not guaranteed worst-case constant time. Construction failure preserves its original exception and transfers partial removal ownership if cleanup fails. Native event operations/callback waiting can block and are not interrupted by a managed cancellation token.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "callbacksChargedHere": [],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaTrackSupport.cs",
+          "line": 63,
+          "name": "NativeMediaTrackSupport.Dispose",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "2dfd3e26fa43105aeb71c64f155d9a6c94ca153dcdf82bb7f55df7ba32ed01ef",
+          "lfNormalizedSourceSha256": "2dfd3e26fa43105aeb71c64f155d9a6c94ca153dcdf82bb7f55df7ba32ed01ef",
+          "lfNormalizedCallableSha256": "5f49b2aba81427b8dd45a0498b759363c169b8519e9d38406ff883358b06c314",
+          "inputSizeVariables": [
+            "T",
+            "R",
+            "W",
+            "External"
+          ],
+          "time": "O(T + R log R) first-pass managed clear/sort, then O(R log R) per retry, plus W and attempted native event removals; R<=T+4.",
+          "auxiliarySpace": "O(R) release snapshot plus retained handlers/native item; O(T) dictionaries until their first clear.",
+          "assumptionsAndExternalCosts": "Retirement lock serializes callers; callback gate closes before removals run outside that gate. Successful removals are remembered. Failed removals remain owned and cannot be converted to success solely because disposed is set.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "callbacksChargedHere": [],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaTrackSupport.cs",
+          "line": 85,
+          "name": "NativeMediaTrackSupport.IAsyncDisposable.DisposeAsync",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "2dfd3e26fa43105aeb71c64f155d9a6c94ca153dcdf82bb7f55df7ba32ed01ef",
+          "lfNormalizedSourceSha256": "2dfd3e26fa43105aeb71c64f155d9a6c94ca153dcdf82bb7f55df7ba32ed01ef",
+          "lfNormalizedCallableSha256": "467e7094b8e4f7301f2081946b7d6e7b378d24cf9a024a5c3d764dbef67b1740",
+          "inputSizeVariables": [
+            "T",
+            "R",
+            "W",
+            "External"
+          ],
+          "time": "T_Dispose plus O(1) wrapper work.",
+          "auxiliarySpace": "S_Dispose plus O(1).",
+          "assumptionsAndExternalCosts": "Adds no scheduler, item/source disposal or background retry. Existing ordered media owners control source-last retirement.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "callbacksChargedHere": [],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaTrackSupport.cs",
+          "line": 94,
+          "name": "NativeMediaTrackSupport.CreateRetirement",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "2dfd3e26fa43105aeb71c64f155d9a6c94ca153dcdf82bb7f55df7ba32ed01ef",
+          "lfNormalizedSourceSha256": "2dfd3e26fa43105aeb71c64f155d9a6c94ca153dcdf82bb7f55df7ba32ed01ef",
+          "lfNormalizedCallableSha256": "39db8c9e067a51b6d8f6d05825a893299080e4036f256e27d0b6ec0b154e0b7f",
+          "inputSizeVariables": [
+            "T",
+            "R"
+          ],
+          "time": "O(T) amortized registration/enumeration; R=T+4.",
+          "auxiliarySpace": "O(T) actions/closures retaining exact subscribed track identities.",
+          "assumptionsAndExternalCosts": "Called under callback gate. Original dictionaries remain owned if allocation fails before the plan publishes; no event removal occurs during plan construction.",
+          "nestedAnonymousFunctionsChargedHere": 6,
+          "callbacksChargedHere": [
+            "Four collection/selection removal delegates: O(1) managed dispatch plus native removal.",
+            "Two authored per-track delegate expressions execute once per known audio/video track: total O(T) registrations; each invocation delegates native removal."
+          ],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaInput.cs",
+          "line": 81,
+          "name": "WindowsFirstMediaInput.CreateAsync(input,owner,fallback,cache,recovery,token)",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "664693674a8bfd296b0e791f327a64d11d6b0bc40b9087c40ca32868acfcede7",
+          "lfNormalizedSourceSha256": "5e8b2431d447cbfe64f538bd25a1a1e6d2516087d7a228eb061d5bf6a8c4ac9b",
+          "lfNormalizedCallableSha256": "645ef6d02372686d3795f8cb3a65e4b1f12ab24b08dec7d303edb0083cbed606",
+          "inputSizeVariables": [
+            "A",
+            "T",
+            "B",
+            "External"
+          ],
+          "time": "O(A+1) local admission/marker work plus native probe or clean-decline decoded-provider preparation and ordered cleanup. Encoded-input reading/decoding is external and may be O(B) or more.",
+          "auxiliarySpace": "O(1) local owners/closures plus metadata and native/decoded session resources; no local whole-input copy, but external decoders may buffer input/frames.",
+          "assumptionsAndExternalCosts": "Windows first; fallback is admitted only for a cleanup-safe NativeMediaUnsupportedException. Marked native failure retains source prerequisites and never launches fallback. Successful input retains immutable bytes for later independent waveform cursors.",
+          "nestedAnonymousFunctionsChargedHere": 2,
+          "callbacksChargedHere": [
+            "Native waveform source factory: acquires an exact source lease and delegates NativeFilePcmSource.OpenAsync; scan/native costs are external.",
+            "Optional waveform cache factory: delegates native cache identity creation; no waveform work occurs when registering it."
+          ],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaInput.cs",
+          "line": 230,
+          "name": "WindowsFirstMediaInput.HasPendingRetirement",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "664693674a8bfd296b0e791f327a64d11d6b0bc40b9087c40ca32868acfcede7",
+          "lfNormalizedSourceSha256": "5e8b2431d447cbfe64f538bd25a1a1e6d2516087d7a228eb061d5bf6a8c4ac9b",
+          "lfNormalizedCallableSha256": "305fa185d5257ad7712a4909ce02430311b7d623c41b82412a4c6d53bf5e80f5",
+          "inputSizeVariables": [
+            "A"
+          ],
+          "time": "O(A) conservative Exception.Data lookup; no graph traversal.",
+          "auxiliarySpace": "O(1).",
+          "assumptionsAndExternalCosts": "Checks the existing typed owner key only. A marker remains a retirement obligation even if a separate caller later succeeded; this method does not mutate or retry owners.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "callbacksChargedHere": [],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaInput.cs",
+          "line": 244,
+          "name": "WindowsFirstMediaInput.RetainAfterFailure",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "664693674a8bfd296b0e791f327a64d11d6b0bc40b9087c40ca32868acfcede7",
+          "lfNormalizedSourceSha256": "5e8b2431d447cbfe64f538bd25a1a1e6d2516087d7a228eb061d5bf6a8c4ac9b",
+          "lfNormalizedCallableSha256": "a6872d8134e9d8412fc90f31bedabb02d93d2234e67e916b06031186866885ad",
+          "inputSizeVariables": [
+            "A",
+            "G"
+          ],
+          "time": "O(A+G) for fixed data lookups and optional direct aggregate-child identity scan.",
+          "auxiliarySpace": "O(1) newly allocated ordered-owner/aggregate references per call; referenced preexisting owner/error graphs may be much larger.",
+          "assumptionsAndExternalCosts": "Preserves exact primary identity and orders any previous marker before current input. A sole primary cleanup is not self-stored as independent cleanup. No recursive traversal, disposal or retry occurs; identical marked owners are not duplicated. Data mutation must remain single-owner propagation, not concurrent writers.",
+          "nestedAnonymousFunctionsChargedHere": 1,
+          "callbacksChargedHere": [
+            "Aggregate child identity predicate: O(1) per direct child, O(G) total; it does not recurse into nested aggregates."
+          ],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaInput.cs",
+          "line": 273,
+          "name": "WindowsFirstMediaInput.RetireAfterFailureAsync",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "664693674a8bfd296b0e791f327a64d11d6b0bc40b9087c40ca32868acfcede7",
+          "lfNormalizedSourceSha256": "5e8b2431d447cbfe64f538bd25a1a1e6d2516087d7a228eb061d5bf6a8c4ac9b",
+          "lfNormalizedCallableSha256": "00a80d910c65a92ac09457687ad16b32b99ea06258cdac3f4137832ad742018a",
+          "inputSizeVariables": [
+            "A",
+            "G",
+            "External"
+          ],
+          "time": "O(A+G) local marker work plus at most one T_retire for an unmarked owner; existing upstream failure performs zero retirement attempts.",
+          "auxiliarySpace": "O(1) local async/owner wrapper state plus external retained prerequisites.",
+          "assumptionsAndExternalCosts": "Never retries a previously failed native Close during error unwind. When an initially attempted input release fails, its exact owner and independent error are attached without replacing the primary exception. All retirement waiting/cancellation latency is external.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "callbacksChargedHere": [],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaThumbnail.cs",
+          "line": 33,
+          "name": "WindowsFirstMediaThumbnail.ReadAsync",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "f5a5df08da2749d6fb31948a7abce4570e8ae439f3d18d94d5ebb12f1a930aeb",
+          "lfNormalizedSourceSha256": "f5a5df08da2749d6fb31948a7abce4570e8ae439f3d18d94d5ebb12f1a930aeb",
+          "lfNormalizedCallableSha256": "0733adada8460a8927918a2226ba77b7a5582abce4753e9f705d2f59783ea606",
+          "inputSizeVariables": [
+            "A",
+            "B",
+            "P",
+            "T",
+            "K",
+            "External"
+          ],
+          "time": "O(A+1) local admission/guard/marker work plus native or decoded read, cache and ordered retirement. Cache hashing may read O(B); decoder replay/preroll and pruning costs are external.",
+          "auxiliarySpace": "O(1) local guard/owner/tasks plus O(P) returned pixels and external source/native/decoded/cache resources. This fixed file guard does not read/materialize B bytes.",
+          "assumptionsAndExternalCosts": "Positive requested dimensions are bounded, not native decode memory. Guard precedes prepared/source release; failed native cleanup is composed before that guard. Only an unmarked unsupported decline can open fallback. Cancellation checks prevent successful stale publication but cannot interrupt arbitrary synchronous native Close.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "callbacksChargedHere": [],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaThumbnail.cs",
+          "line": 83,
+          "name": "WindowsFirstMediaThumbnail.ReadNativeAsync",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "f5a5df08da2749d6fb31948a7abce4570e8ae439f3d18d94d5ebb12f1a930aeb",
+          "lfNormalizedSourceSha256": "f5a5df08da2749d6fb31948a7abce4570e8ae439f3d18d94d5ebb12f1a930aeb",
+          "lfNormalizedCallableSha256": "468b428f0443c7878d734d57da0a3379eee6e178f48f193e9db2e5ed25196d3e",
+          "inputSizeVariables": [
+            "A",
+            "B",
+            "P",
+            "K",
+            "External"
+          ],
+          "time": "O(A+1) local selection/normalization plus native metadata probe and cache/capture/artwork. Native cache miss can open a second independent native operation; cache hashing is O(B).",
+          "auxiliarySpace": "O(1) local state plus O(P) returned pixels and external full-resolution/native/cache storage.",
+          "assumptionsAndExternalCosts": "Included because its unchanged catch now depends on the changed IsPosterFailure rule. Retirement-marked poster failure escapes instead of becoming a successful metadata-only result. No whole-file transcode is performed.",
+          "nestedAnonymousFunctionsChargedHere": 1,
+          "callbacksChargedHere": [
+            "Poster cache decode callback: constructs one ValueTask around NativeFileVideoPoster.ReadAsync; local O(1), native decode/capture costs external."
+          ],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaThumbnail.cs",
+          "line": 106,
+          "name": "WindowsFirstMediaThumbnail.ReadDecodedAsync",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "f5a5df08da2749d6fb31948a7abce4570e8ae439f3d18d94d5ebb12f1a930aeb",
+          "lfNormalizedSourceSha256": "f5a5df08da2749d6fb31948a7abce4570e8ae439f3d18d94d5ebb12f1a930aeb",
+          "lfNormalizedCallableSha256": "6d292764ee134d39416af6697743875311b1ecc1db716db9ba677218f0059b22",
+          "inputSizeVariables": [
+            "A",
+            "B",
+            "P",
+            "T",
+            "K",
+            "External"
+          ],
+          "time": "O(T+A) local selected-track lookup, track counts and error classification plus optional analysis identity, cache/hash/decode/seek costs.",
+          "auxiliarySpace": "O(1) local metadata/closures plus O(P) output and external decoded frames/sample queues/cache state.",
+          "assumptionsAndExternalCosts": "The session's one-retained-sample limits do not cap codec/native reference-frame buffers. Optional identity failure remains nonfatal only when cleanup-safe. A pending native/decoded Windows-first marker must escape result normalization.",
+          "nestedAnonymousFunctionsChargedHere": 4,
+          "callbacksChargedHere": [
+            "Selected-video predicate: O(1) per track; at most O(T).",
+            "Audio-track count predicate: O(1) per track; O(T) total.",
+            "Video-track count predicate: O(1) per track; O(T) total.",
+            "Poster decode callback: O(1) managed dispatch plus existing decoded poster seek/read/frame fitting costs."
+          ],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaThumbnail.cs",
+          "line": 161,
+          "name": "WindowsFirstMediaThumbnail.ReadAudioArtworkAsync",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "f5a5df08da2749d6fb31948a7abce4570e8ae439f3d18d94d5ebb12f1a930aeb",
+          "lfNormalizedSourceSha256": "f5a5df08da2749d6fb31948a7abce4570e8ae439f3d18d94d5ebb12f1a930aeb",
+          "lfNormalizedCallableSha256": "c3cca74438de02570b9b5d9b46b1369664512a34d54bf952c0dec767236f5fef",
+          "inputSizeVariables": [
+            "A",
+            "B",
+            "P",
+            "K",
+            "External"
+          ],
+          "time": "O(A+1) local admission/classification plus native artwork/cache/encoded image work, potentially O(B) hashing.",
+          "auxiliarySpace": "O(1) local metadata/result state plus O(P) returned artwork and external Windows thumbnail/image intermediates.",
+          "assumptionsAndExternalCosts": "No playable session is created. Ordinary artwork failure retains admitted audio metadata; marked cleanup is never normalized into a successful result. Windows artwork/I/O cancellation is cooperative/external.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "callbacksChargedHere": [],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/WindowsFirstMediaThumbnail.cs",
+          "line": 201,
+          "name": "WindowsFirstMediaThumbnail.IsPosterFailure",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "f5a5df08da2749d6fb31948a7abce4570e8ae439f3d18d94d5ebb12f1a930aeb",
+          "lfNormalizedSourceSha256": "f5a5df08da2749d6fb31948a7abce4570e8ae439f3d18d94d5ebb12f1a930aeb",
+          "lfNormalizedCallableSha256": "355314efe4aee2d1041118a5602766b4283b339f4be90f88a9dca3fb61293ce7",
+          "inputSizeVariables": [
+            "A"
+          ],
+          "time": "O(A) marker lookup plus O(1) type checks.",
+          "auxiliarySpace": "O(1).",
+          "assumptionsAndExternalCosts": "No reflection, error-graph traversal, retirement or retry. Cancellation/programming errors and any pending Windows-first owner escape normalization.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "callbacksChargedHere": [],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaSession.cs",
+          "line": 650,
+          "name": "NativeMediaSession.Activate",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "99a78233344821aa515031f2df8c35aaec2c5af5e39e14edf08a65cd78b65ed1",
+          "lfNormalizedSourceSha256": "99a78233344821aa515031f2df8c35aaec2c5af5e39e14edf08a65cd78b65ed1",
+          "lfNormalizedCallableSha256": "6b04ba6e2a51db53b666a20799378cf47f77de2cbfd529eb937953c6d6fb0ae1",
+          "inputSizeVariables": [
+            "T",
+            "A",
+            "L",
+            "J",
+            "External"
+          ],
+          "time": "Expected O(T+L+A) managed track/catalog setup plus native source activation and GUI callbacks; worst-case hashing O(T^2). Failure delegates ordered asynchronous retirement.",
+          "auxiliarySpace": "O(T+L) catalog/observer identities, fixed callback/owner state and external player/decoder/UI resources; failed-retirement records retain preexisting owner graphs.",
+          "assumptionsAndExternalCosts": "Owning dispatcher required. Original generation/player identity guards remain unchanged. Both partial catalog and partial support construction retain their actual owners; failures block native/input retirement. Registering callbacks does not bound their later UI/native costs.",
+          "nestedAnonymousFunctionsChargedHere": 5,
+          "callbacksChargedHere": [
+            "Seek-failure callback: O(1) identity dispatch plus existing failure reporting.",
+            "Track-support failure callback: O(1) enqueue setup plus dispatcher work; old player identity is checked later.",
+            "Catalog snapshot callback and its nested dispatcher callback: two authored functions; O(1) enqueue/identity test plus existing O(T) track presentation work.",
+            "Preview pause/seek callback: O(1) player identity branch plus native Pause/seek costs; stale players are only paused."
+          ],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaSession.cs",
+          "line": 1396,
+          "name": "NativeMediaSession.RetireCurrentAsync",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "99a78233344821aa515031f2df8c35aaec2c5af5e39e14edf08a65cd78b65ed1",
+          "lfNormalizedSourceSha256": "99a78233344821aa515031f2df8c35aaec2c5af5e39e14edf08a65cd78b65ed1",
+          "lfNormalizedCallableSha256": "fec80667a29d1e0f5bf5721bed21498d8b92e6c7404d701949a531d1ffdc2d66",
+          "inputSizeVariables": [
+            "T",
+            "R",
+            "J",
+            "External"
+          ],
+          "time": "O(T+R log R) observer bookkeeping/cleanup plus fixed local state retirement, callback/UI/native dispatch, and dependent asynchronous drains.",
+          "auxiliarySpace": "O(R) active observer cleanup snapshots and O(1) new task/owner record; record retains exact player/input/decoder graphs. Aggregate live retention may grow with J failed retirements.",
+          "assumptionsAndExternalCosts": "Logical source identity is cleared before external callbacks as before. Independent analysis/bridge drains still run. Observer failure is carried by native retirement so input cannot release; actual native closure and source cleanup are asynchronous external costs. Existing failed records are retained/reported rather than blindly retried.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "callbacksChargedHere": [],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeMediaSession.cs",
+          "line": 1520,
+          "name": "NativeMediaSession.RetireNativePlayerAsync",
+          "kind": "method_declaration",
+          "workingTreeSourceSha256": "99a78233344821aa515031f2df8c35aaec2c5af5e39e14edf08a65cd78b65ed1",
+          "lfNormalizedSourceSha256": "99a78233344821aa515031f2df8c35aaec2c5af5e39e14edf08a65cd78b65ed1",
+          "lfNormalizedCallableSha256": "dee4620a60db413aa9505d2cc4b25b1bd5390bb4af67d1f82ea60cc4d910dca5",
+          "inputSizeVariables": [
+            "J",
+            "W",
+            "External"
+          ],
+          "time": "O(1) local two-task join/error state plus previous-retirement/bridge quiescence, dispatcher detach, worker scheduling and native handler/Close costs.",
+          "auxiliarySpace": "O(1) new task/delegate/aggregate state plus retained preexisting retirement/player/bridge graphs.",
+          "assumptionsAndExternalCosts": "Failed observer removal first attempts Pause without releasing native prerequisites; any Pause/prior/drain error is retained alongside that original cause. Awaiting existing retirement is unbounded. Only a clean observer/quiescence path detaches on the dispatcher and invokes the unchanged worker Close. Agile MediaPlayer metadata does not establish failed Close quiescence or retry safety.",
+          "nestedAnonymousFunctionsChargedHere": 1,
+          "callbacksChargedHere": [
+            "Existing Task.Run release callback: O(1) managed dispatch plus ReleasePlayer native unsubscription/detachment/Close; synchronous native duration is unbounded."
+          ],
+          "xmlDocumentation": "Adjacent XML behavior/ownership documentation reviewed; public wrapper documentation is outside this five-file scope.",
+          "reviewStatus": "scoped source review only; compilation/analyzers/native fault injection and measured performance remain separate parent acceptance"
+        }
+      ],
+      "unreviewedCoverage": "Unchanged callables outside this explicitly listed affected set, public wrappers, gallery callers, consumers, imported/generated code and the rest of the repository remain outside this review.",
+      "validationLimits": [
+        "No builds, tests, native execution, GUI, benchmarks or maintained-source edits performed by this review.",
+        "Windows callback/Close fault injection, retry safety and Win2D affinity remain explicitly unaccepted."
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "title": "Native retirement: scoped gallery callable complexity and wrapper contract reattestation",
+      "status": "Frozen actual-source reviewed after local-name correction; parent Gallery-only successor 20876 and first affected checks are separate and in flight at review preparation.",
+      "scope": "13 changed gallery methods including new ObserveNativeProbeAsync, plus two public ReadAsync XML-only reattestations. Nested callbacks are charged to enclosing callable hashes. No unrelated callable inventory.",
+      "basis": "Canonical Multitool.Shared source-successor.json working files; MediaTrackSelectionProbeWindow catch-local renamed to nativeOwner after initial Full graph. Runtime 21-callable/26-callback review is separate and not duplicated here.",
+      "hashDefinition": "Whole-file hashes cover physical bytes and LF-normalized UTF-8. Callable hashes cover LF-normalized declaration lines through closing brace inclusive, preserving indentation, excluding adjacent XML/trivia and trailing LF. XML-only methods are compared with HEAD callable hashes. Source changes invalidate corresponding review.",
+      "sources": [
+        {
+          "repository": "Multitool.Shared",
+          "path": "tools/Slfx77.Multitool.ControlGallery/NativeFileMediaProbeWindow.cs",
+          "workingTreeSourceSha256": "13aa5dee0a2df218ca8d543d05cf4677299c74d714a6ec0b502bbc22eead617d",
+          "lfNormalizedSourceSha256": "13aa5dee0a2df218ca8d543d05cf4677299c74d714a6ec0b502bbc22eead617d",
+          "length": 21262
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "tools/Slfx77.Multitool.ControlGallery/MediaTrackSelectionProbeWindow.cs",
+          "workingTreeSourceSha256": "af2082491c024e0f172e59cf28881de842cfa42887694f92d42bbfa179d7a5a9",
+          "lfNormalizedSourceSha256": "af2082491c024e0f172e59cf28881de842cfa42887694f92d42bbfa179d7a5a9",
+          "length": 61244
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeFileMediaProbe.cs",
+          "workingTreeSourceSha256": "b3aba00612418c6a4367fa931ab5feaaf68d196a7e1298d81663646e2f018f23",
+          "lfNormalizedSourceSha256": "b3aba00612418c6a4367fa931ab5feaaf68d196a7e1298d81663646e2f018f23",
+          "length": 2287
+        },
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeFileVideoPoster.cs",
+          "workingTreeSourceSha256": "a6211eb82c2ecae14e7b068ef32f557337dcffc4fbd8d3f2a1f9f11f79be0007",
+          "lfNormalizedSourceSha256": "a6211eb82c2ecae14e7b068ef32f557337dcffc4fbd8d3f2a1f9f11f79be0007",
+          "length": 3784
+        }
+      ],
+      "variables": {
+        "L": "Path, label and metadata text processed locally.",
+        "P": "Returned RGBA pixel count; this gallery asks for a 64-pixel square bound. Does not bound native decoder intermediates.",
+        "D": "Cost-sized Exception.Data entries examined by the fixed key lookup; no constant-time dictionary assumption.",
+        "F": "Failures already retained by a window; list appends are amortized constant and worst-case linear on resize, Clear is linear.",
+        "K": "Total track/decoder elements scanned or snapshotted by fixed collection operations in an invocation.",
+        "W": "Total wait-predicate evaluations, including invoked existing playback helper; scheduling/wait durations are external.",
+        "X": "Complete exception/message/report characters produced; arbitrary exception formatting overrides may add external work.",
+        "External": "Named source, native/FFmpeg decode, helper, input/owner release, UI, report and filesystem costs; no bound on native/driver/process buffers or callback blocking."
+      },
+      "assumptions": [
+        "Gallery lifetime and callbacks follow the existing owning UI context; no new cross-thread guarantees are asserted.",
+        "A marked direct-probe failure aborts the current run and is retained until explicit shutdown. Session-owned errors remain diagnostically retained without transferring session ownership.",
+        "Successful disposal clears the exact stored owner; failed disposal retains it. Additional unexpected distinct direct owners use the existing two-child MediaInputOwner composition.",
+        "Callback counts cover anonymous functions lexically inside the reviewed methods, not method groups or called helpers; their bodies share enclosing source hashes.",
+        "Managed local bounds exclude prior report contents, original error graphs, retained native handles, decoder processes and delayed GC; cancellation/disposal may run arbitrary callbacks."
+      ],
+      "callableCount": 15,
+      "nestedAnonymousFunctionCount": 26.0,
+      "newAnonymousFunctionCount": 7.0,
+      "callables": [
+        {
+          "path": "tools/Slfx77.Multitool.ControlGallery/NativeFileMediaProbeWindow.cs",
+          "name": "RunAsync",
+          "line": 76,
+          "endLine": 111,
+          "workingTreeSourceSha256": "13aa5dee0a2df218ca8d543d05cf4677299c74d714a6ec0b502bbc22eead617d",
+          "lfNormalizedCallableSha256": "3a4ba02e3c59f63b658f6843ee95bc4d068be5508d2b89ef1a3601fa527cf54b",
+          "time": "O(L + X) local fixed orchestration, plus every invoked probe/helper and report cost; error formatting may dominate.",
+          "auxiliarySpace": "O(L + X) local/report text and fixed async state; outputs and retained errors belong to called probes/reporters.",
+          "assumptionsAndExternalCosts": "Native metadata/poster, artwork, admission, optional FFmpeg/late-fallback, exclusive open and report helpers; fixed calls do not bound their decode time or native memory.",
+          "nestedAnonymousFunctionsChargedHere": 1,
+          "newAnonymousFunctionsChargedHere": 1,
+          "xmlDocumentation": "Present; summary and applicable parameters/results inspected.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "path": "tools/Slfx77.Multitool.ControlGallery/NativeFileMediaProbeWindow.cs",
+          "name": "CheckMetadataAsync",
+          "line": 119,
+          "endLine": 133,
+          "workingTreeSourceSha256": "13aa5dee0a2df218ca8d543d05cf4677299c74d714a6ec0b502bbc22eead617d",
+          "lfNormalizedCallableSha256": "0497c4dc76b0f33e20e91366911b246d1a421fcfd4ecfadad633e7d60de37483",
+          "time": "O(L + D) local path/check/marker work plus T_probe + T_check + T_open.",
+          "auxiliarySpace": "O(L) text, fixed JSON nodes and closure; metadata/native storage external.",
+          "assumptionsAndExternalCosts": "Windows metadata read, report append and exclusive reopen. No track enumeration is performed here.",
+          "nestedAnonymousFunctionsChargedHere": 1,
+          "newAnonymousFunctionsChargedHere": 1,
+          "xmlDocumentation": "Present; summary and applicable parameters/results inspected.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "path": "tools/Slfx77.Multitool.ControlGallery/NativeFileMediaProbeWindow.cs",
+          "name": "CheckPosterAsync",
+          "line": 140,
+          "endLine": 154,
+          "workingTreeSourceSha256": "13aa5dee0a2df218ca8d543d05cf4677299c74d714a6ec0b502bbc22eead617d",
+          "lfNormalizedCallableSha256": "3aff51e86161d250b76bef7d179371a39aa6e5da9fa9085070cbbea734f57c5c",
+          "time": "O(L + P + D) local hashing/pixel validation plus T_probe + T_PNG + T_check + T_open.",
+          "auxiliarySpace": "O(L) local text, fixed four-byte center copy/JSON nodes and closure; O(P) returned pixels plus external PNG/decode state.",
+          "assumptionsAndExternalCosts": "Native poster fitting; SHA256 visits 4P bytes; PNG export visits pixels with codec/I/O-specific costs. Requested cell is fixed at 64, so P<=4096 on a valid result.",
+          "nestedAnonymousFunctionsChargedHere": 1,
+          "newAnonymousFunctionsChargedHere": 1,
+          "xmlDocumentation": "Present; summary and applicable parameters/results inspected.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "path": "tools/Slfx77.Multitool.ControlGallery/NativeFileMediaProbeWindow.cs",
+          "name": "CheckFailureAsync",
+          "line": 159,
+          "endLine": 166,
+          "workingTreeSourceSha256": "13aa5dee0a2df218ca8d543d05cf4677299c74d714a6ec0b502bbc22eead617d",
+          "lfNormalizedCallableSha256": "a02f153a98b356fd1e97b8c638b209e6cb7139eb44d4eb1f195fc6dbadfd5b3c",
+          "time": "O(L + D + X) local work plus two fixed probe attempts and report/exclusive-open costs.",
+          "auxiliarySpace": "O(L + X) paths/messages/report evidence and fixed closures; failure/native ownership external.",
+          "assumptionsAndExternalCosts": "Two awaited malformed/unsupported probes. A marked failure propagates before the following reopen.",
+          "nestedAnonymousFunctionsChargedHere": 4,
+          "newAnonymousFunctionsChargedHere": 2,
+          "xmlDocumentation": "Present; summary and applicable parameters/results inspected.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "path": "tools/Slfx77.Multitool.ControlGallery/NativeFileMediaProbeWindow.cs",
+          "name": "CheckCancellationAsync",
+          "line": 170,
+          "endLine": 181,
+          "workingTreeSourceSha256": "13aa5dee0a2df218ca8d543d05cf4677299c74d714a6ec0b502bbc22eead617d",
+          "lfNormalizedCallableSha256": "eeb1e33061b47d46cb43594ce7c73d71330a7ff01b2950c7f826273bda3636a1",
+          "time": "O(L + D) local work plus two pre-canceled probe attempts and report/exclusive-open costs.",
+          "auxiliarySpace": "O(L) path/report text, one token source and fixed closures.",
+          "assumptionsAndExternalCosts": "CancellationSource.Cancel callbacks and probe retirement are external; pre-cancellation checks do not establish bounded mid-decode cancellation.",
+          "nestedAnonymousFunctionsChargedHere": 4,
+          "newAnonymousFunctionsChargedHere": 2,
+          "xmlDocumentation": "Present; summary and applicable parameters/results inspected.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "path": "tools/Slfx77.Multitool.ControlGallery/NativeFileMediaProbeWindow.cs",
+          "name": "ExpectInputFailureAsync",
+          "line": 239,
+          "endLine": 250,
+          "workingTreeSourceSha256": "13aa5dee0a2df218ca8d543d05cf4677299c74d714a6ec0b502bbc22eead617d",
+          "lfNormalizedCallableSha256": "71788dc07d5b9d724e59af0773ad0524d6caa205473caa78910606cc87c00572",
+          "time": "O(D + L + X) catch/filter/report work plus T_operation + T_check.",
+          "auxiliarySpace": "O(L + X) expected-failure message/JSON evidence; fixed async state.",
+          "assumptionsAndExternalCosts": "Calls exactly one operation. Exception.Message and report implementations may add external costs. Marked failure is neither accepted nor normalized.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "newAnonymousFunctionsChargedHere": 0,
+          "xmlDocumentation": "Present; summary and applicable parameters/results inspected.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "path": "tools/Slfx77.Multitool.ControlGallery/NativeFileMediaProbeWindow.cs",
+          "name": "ExpectCancellationAsync",
+          "line": 257,
+          "endLine": 267,
+          "workingTreeSourceSha256": "13aa5dee0a2df218ca8d543d05cf4677299c74d714a6ec0b502bbc22eead617d",
+          "lfNormalizedCallableSha256": "26cbeca027f4586a7cc58d76417d9bd7eb84165a43299298095674530e3ad251",
+          "time": "O(D + L) catch/filter/token comparison/report work plus T_operation + T_check.",
+          "auxiliarySpace": "O(L) report label, fixed async state.",
+          "assumptionsAndExternalCosts": "Calls exactly one operation; original canceled token checked. Marked cancellation propagates.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "newAnonymousFunctionsChargedHere": 0,
+          "xmlDocumentation": "Present; summary and applicable parameters/results inspected.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "path": "tools/Slfx77.Multitool.ControlGallery/NativeFileMediaProbeWindow.cs",
+          "name": "ReportFailure",
+          "line": 295,
+          "endLine": 299,
+          "workingTreeSourceSha256": "13aa5dee0a2df218ca8d543d05cf4677299c74d714a6ec0b502bbc22eead617d",
+          "lfNormalizedCallableSha256": "f266d5d04c9ef452ab6b8cb720cb4a4ae02f133813308046a07e5364511e6a3f",
+          "time": "Amortized O(X), worst O(F + X) on list growth, plus custom exception formatting costs.",
+          "auxiliarySpace": "O(X) newly retained formatted text plus O(F) list capacities/references over the window; original exception graph remains live without cloning.",
+          "assumptionsAndExternalCosts": "Exception.ToString may execute arbitrary overrides and traverse a graph. Native resources remain owned by the captured direct-probe owner/session, not the diagnostic list.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "newAnonymousFunctionsChargedHere": 0,
+          "xmlDocumentation": "Present; summary and applicable parameters/results inspected.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "path": "tools/Slfx77.Multitool.ControlGallery/NativeFileMediaProbeWindow.cs",
+          "name": "ObserveNativeProbeAsync",
+          "line": 305,
+          "endLine": 317,
+          "workingTreeSourceSha256": "13aa5dee0a2df218ca8d543d05cf4677299c74d714a6ec0b502bbc22eead617d",
+          "lfNormalizedCallableSha256": "2d8443267fd5a444cb2701aa58b367fba8edf89be5cc2f9e1f042feed32daf1c",
+          "time": "O(D) local marker lookup and fixed reference comparisons/composition plus T_operation.",
+          "auxiliarySpace": "O(1) local state/optional two-child MediaInputOwner; retains existing native owner, with no resource/payload copy.",
+          "assumptionsAndExternalCosts": "The awaited callback retains its own I/O/decode/retirement cost. Owner capture occurs before unchanged rethrow; no immediate disposal/fallback.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "newAnonymousFunctionsChargedHere": 0,
+          "xmlDocumentation": "Present; summary and applicable parameters/results inspected.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "path": "tools/Slfx77.Multitool.ControlGallery/NativeFileMediaProbeWindow.cs",
+          "name": "ReleaseOwnersAsync",
+          "line": 322,
+          "endLine": 335,
+          "workingTreeSourceSha256": "13aa5dee0a2df218ca8d543d05cf4677299c74d714a6ec0b502bbc22eead617d",
+          "lfNormalizedCallableSha256": "8c7a6243aba3b8889febf69dc5be64850812eb94590b3ffb503c5bd6eba5a8b6",
+          "time": "O(F) diagnostic-reference clearing plus T_cancel + T_run + T_retire.",
+          "auxiliarySpace": "O(1) new local/async state; releases diagnostic references only after exact native owner succeeds.",
+          "assumptionsAndExternalCosts": "Token cancellation callbacks, prior run and native disposal may block/fail. A failed retirement retains its field and does not claim released.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "newAnonymousFunctionsChargedHere": 0,
+          "xmlDocumentation": "Present; summary and applicable parameters/results inspected.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "path": "tools/Slfx77.Multitool.ControlGallery/MediaTrackSelectionProbeWindow.cs",
+          "name": "CheckUnsupportedProfileAsync",
+          "line": 130,
+          "endLine": 226,
+          "workingTreeSourceSha256": "af2082491c024e0f172e59cf28881de842cfa42887694f92d42bbfa179d7a5a9",
+          "lfNormalizedCallableSha256": "0167985a4423082721cec1ff564527503fc9891dc8a68b7a0df294d532df899c",
+          "time": "O(L + D + K + W + X) local labels, track/decoder scans and repeated predicates plus T_nativeProbe + T_prepare + T_play + T_seek + T_clear + T_open + T_report.",
+          "auxiliarySpace": "O(L + X) report text/fixed JSON/closures; decoder catalogs, media input and decode buffers external.",
+          "assumptionsAndExternalCosts": "K sums tracks/decoders traversed by fixed LINQ calls; W counts predicate evaluations in awaited waits including called playback helper. Polling deadlines/scheduling and native/FFmpeg samples are separate; marked native refusal aborts before reopen/fallback.",
+          "nestedAnonymousFunctionsChargedHere": 13,
+          "newAnonymousFunctionsChargedHere": 0,
+          "xmlDocumentation": "Present; summary and applicable parameters/results inspected.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "path": "tools/Slfx77.Multitool.ControlGallery/MediaTrackSelectionProbeWindow.cs",
+          "name": "ReportFailure",
+          "line": 791,
+          "endLine": 797,
+          "workingTreeSourceSha256": "af2082491c024e0f172e59cf28881de842cfa42887694f92d42bbfa179d7a5a9",
+          "lfNormalizedCallableSha256": "8d7da81b512a4d950e6c84165f8a26f65bb1def34b203f1f07b9a4fe84dcda3f",
+          "time": "Amortized O(X), worst O(F + X) on list growth, plus T_progressIO + T_UI and custom formatting.",
+          "auxiliarySpace": "O(X) complete retained failure text and original error graph references; bounded progress substring alone does not cap complete error formatting or _failures.",
+          "assumptionsAndExternalCosts": "Original error formatted twice; progress writes one <=4096-character entry plus fixed timestamp, but formatting precedes truncation. Native/session ownership is unchanged.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "newAnonymousFunctionsChargedHere": 0,
+          "xmlDocumentation": "Present; summary and applicable parameters/results inspected.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "path": "tools/Slfx77.Multitool.ControlGallery/MediaTrackSelectionProbeWindow.cs",
+          "name": "ReleaseOwnersAsync",
+          "line": 805,
+          "endLine": 846,
+          "workingTreeSourceSha256": "af2082491c024e0f172e59cf28881de842cfa42887694f92d42bbfa179d7a5a9",
+          "lfNormalizedCallableSha256": "1f53c469777d5635b0d2872e95ad36d05d3bc86548a7866e0650e1338b7537b8",
+          "time": "O(K + F + X) local decoder scans, diagnostic clears and optional failure reporting plus T_cancel + T_run + T_diagnosticRetire + T_sessionRetire + T_directProbeRetire + T_viewDispose.",
+          "auxiliarySpace": "O(K) WaveformDecoders snapshot plus fixed locals/optional two-error aggregate; O(X) only if validation reports. Existing owner state remains external.",
+          "assumptionsAndExternalCosts": "Session and direct-probe retirement are attempted independently; both must succeed before preview disposal/released state. Earlier diagnostic disposal retains existing ordering. Cancellation/disposal callbacks and waits have external cost.",
+          "nestedAnonymousFunctionsChargedHere": 2,
+          "newAnonymousFunctionsChargedHere": 0,
+          "xmlDocumentation": "Present; summary and applicable parameters/results inspected.",
+          "reviewStatus": "source-reviewed"
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeFileMediaProbe.cs",
+          "name": "ReadAsync",
+          "line": 25,
+          "endLine": 31,
+          "workingTreeSourceSha256": "b3aba00612418c6a4367fa931ab5feaaf68d196a7e1298d81663646e2f018f23",
+          "lfNormalizedCallableSha256": "a7a346d92e4415511f480d8caf14e6fbd7d327892c9b38a82a340222285e1e64",
+          "time": "O(1) wrapper work plus T_NativeFileMediaOperation; unchanged callable body.",
+          "auxiliarySpace": "O(1) wrapper async state; returned metadata/native allocations external.",
+          "assumptionsAndExternalCosts": "XML-only contract reattestation: marked native retirement must precede release of borrowed immutable input prerequisites.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "newAnonymousFunctionsChargedHere": 0,
+          "xmlDocumentation": "Present; summary and applicable parameters/results inspected.",
+          "reviewStatus": "XML-only-re-attested; callable hash unchanged from HEAD",
+          "baselineCallableSha256": "a7a346d92e4415511f480d8caf14e6fbd7d327892c9b38a82a340222285e1e64"
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Playback/NativeFileVideoPoster.cs",
+          "name": "ReadAsync",
+          "line": 43,
+          "endLine": 51,
+          "workingTreeSourceSha256": "a6211eb82c2ecae14e7b068ef32f557337dcffc4fbd8d3f2a1f9f11f79be0007",
+          "lfNormalizedCallableSha256": "3e391f27b8604d198ba233a83eca3821614218c43ed462cbf628797397f51de9",
+          "time": "O(1) bounds checks/wrapper work plus T_NativeFileMediaOperation; unchanged callable body.",
+          "auxiliarySpace": "O(1) wrapper async state; returned O(P) poster and native decode allocations external.",
+          "assumptionsAndExternalCosts": "XML-only contract reattestation: marker and source-prerequisite responsibilities documented; no body/algorithm change.",
+          "nestedAnonymousFunctionsChargedHere": 0,
+          "newAnonymousFunctionsChargedHere": 0,
+          "xmlDocumentation": "Present; summary and applicable parameters/results inspected.",
+          "reviewStatus": "XML-only-re-attested; callable hash unchanged from HEAD",
+          "baselineCallableSha256": "3e391f27b8604d198ba233a83eca3821614218c43ed462cbf628797397f51de9"
+        }
+      ],
+      "limits": [
+        "No build, test, native failure injection, GUI execution or built-payload correspondence is claimed by this source review.",
+        "Parent owns ongoing Full graph and affected-check qualification; this artifact must be combined with its final result before commit.",
+        "Only callable complexity and XML contract correspondence are attested here; final WinUI correctness review remains parent-requested after build."
+      ]
+    }
+  ]
+}

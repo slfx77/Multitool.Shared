@@ -1,0 +1,83 @@
+{
+  "sharedCommit": "8ba069e7327c998505b51c24199d23cb373dc9c3",
+  "nmtBase": "45b9c9310ccf2ac79294b2972c0102c5343d6a31",
+  "sourceAndLocksUnchanged": true,
+  "inheritedIndexUnchanged": true,
+  "phases": {
+    "shared-build": {
+      "exitCode": 0,
+      "warnings": 693,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T15:36:06.1786854+00:00",
+      "finishedUtc": "2026-10-14T15:37:33.2961617+00:00"
+    },
+    "shared-tests": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T15:37:33.8479804+00:00",
+      "finishedUtc": "2026-10-14T15:37:37.1888985+00:00"
+    },
+    "portable": {
+      "exitCode": 0,
+      "warnings": 1456,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T15:39:21.9390231+00:00",
+      "finishedUtc": "2026-10-14T15:47:16.2757429+00:00",
+      "introducedWarningIdentities": []
+    },
+    "tests": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T15:47:18.4551036+00:00",
+      "finishedUtc": "2026-10-14T15:47:30.3375263+00:00"
+    },
+    "windows": {
+      "exitCode": 0,
+      "warnings": 522,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T15:48:04.8368705+00:00",
+      "finishedUtc": "2026-10-14T15:56:19.7188724+00:00",
+      "introducedWarningIdentities": []
+    }
+  },
+  "tests": {
+    "shared-tests": {
+      "passed": 20
+    },
+    "tests": {
+      "pending": 16,
+      "passed": 118
+    },
+    "newConsumerCases": 0
+  },
+  "source": {
+    "src/NeversoftMultitool/Core/Formats/Texture/Ps2/Ps2TexSwizzlePageMappingBuilder.cs": "ec9f9d901d802aa4c6335a7c2f3d5d94a3be46b1f286ae1a27c79e442a69a6d8",
+    "src/NeversoftMultitool/Core/Formats/Texture/Ps2/Ps2TexSwizzleVramMappingBuilder.cs": "e74bab1a0d3690c19b323d32a89db666cd2f705123ee41cf1d342929ce0c9ca3"
+  },
+  "provenance": "Imported THUG-derived kernels retain source notices and are excluded from root0BSD; original grant remains unresolved. No PCSX2 Z/address code moved.",
+  "limits": [
+    "Working consumer has preserved inherited changes; no clean-checkout, publish or GUI/GPU acceptance.",
+    "Eligibility/THAW gates, caches, upload-format precedence, short-input fill and copy fallback remain NMT policy.",
+    "Source-compatible mappings and synthetic tests do not establish independent engine, hardware or new-corpus fidelity.",
+    "Original mapping allocation/dimension behavior is preserved; broader bounded-cache/performance work remains open.",
+    "Imported-source distribution terms and existing analyzer/dependency-advisory debt remain open."
+  ],
+  "qualificationStage": "portable-and-Windows",
+  "nmtAdoption": "5f22297497a7387648aff7455cd79b4bf586372f",
+  "evidence": "TestOutput/ps2-upload-mapping-20261014",
+  "sourceDiff": {
+    "twoMappingWrappers": {
+      "addedLines": 47,
+      "deletedLines": 585,
+      "netLinesRemoved": 538
+    },
+    "measurement": "git show --numstat5f222974 for the two source paths; initial587commit-wide deletions included two documentation/gitlink lines."
+  }
+}

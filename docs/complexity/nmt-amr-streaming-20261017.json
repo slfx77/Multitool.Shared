@@ -1,0 +1,257 @@
+{
+  "scope": "25affected source entry points and new test methods; not a complete file/repository/local-function census",
+  "sourceFreeze": "source-r4.json",
+  "methodRows": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "callable": "ReadContentProbeData",
+      "line": 32,
+      "sourceSha256": "3a77867be29403cfabc74d142aecddfe5237024bac47fa115e0a81ef2770a333",
+      "time": "O(n+d) source conversion, O(n) streamed metadata; byte callers retain original codec work",
+      "auxiliarySpace": "O(1) added source workspace; O(n) private temporary disk, existing encoded-array fallback for other formats",
+      "inputsAndExternalCosts": "n=encoded input; d=external decode and PCM validation/publication; staging retains practical Array.MaxLength cap, admission64MiB",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "callable": "ReadContentProbeData",
+      "line": 48,
+      "sourceSha256": "3a77867be29403cfabc74d142aecddfe5237024bac47fa115e0a81ef2770a333",
+      "time": "O(n+d) source conversion, O(n) streamed metadata; byte callers retain original codec work",
+      "auxiliarySpace": "O(1) added source workspace; O(n) private temporary disk, existing encoded-array fallback for other formats",
+      "inputsAndExternalCosts": "n=encoded input; d=external decode and PCM validation/publication; staging retains practical Array.MaxLength cap, admission64MiB",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "callable": "ReadContentProbeData",
+      "line": 62,
+      "sourceSha256": "3a77867be29403cfabc74d142aecddfe5237024bac47fa115e0a81ef2770a333",
+      "time": "O(n+d) source conversion, O(n) streamed metadata; byte callers retain original codec work",
+      "auxiliarySpace": "O(1) added source workspace; O(n) private temporary disk, existing encoded-array fallback for other formats",
+      "inputsAndExternalCosts": "n=encoded input; d=external decode and PCM validation/publication; staging retains practical Array.MaxLength cap, admission64MiB",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "callable": "ReadContentProbeData",
+      "line": 75,
+      "sourceSha256": "3a77867be29403cfabc74d142aecddfe5237024bac47fa115e0a81ef2770a333",
+      "time": "O(n+d) source conversion, O(n) streamed metadata; byte callers retain original codec work",
+      "auxiliarySpace": "O(1) added source workspace; O(n) private temporary disk, existing encoded-array fallback for other formats",
+      "inputsAndExternalCosts": "n=encoded input; d=external decode and PCM validation/publication; staging retains practical Array.MaxLength cap, admission64MiB",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "callable": "ReadContentProbeData",
+      "line": 90,
+      "sourceSha256": "3a77867be29403cfabc74d142aecddfe5237024bac47fa115e0a81ef2770a333",
+      "time": "O(n+d) source conversion, O(n) streamed metadata; byte callers retain original codec work",
+      "auxiliarySpace": "O(1) added source workspace; O(n) private temporary disk, existing encoded-array fallback for other formats",
+      "inputsAndExternalCosts": "n=encoded input; d=external decode and PCM validation/publication; staging retains practical Array.MaxLength cap, admission64MiB",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "callable": "ProbeAmr",
+      "line": 340,
+      "sourceSha256": "3a77867be29403cfabc74d142aecddfe5237024bac47fa115e0a81ef2770a333",
+      "time": "O(n+d) source conversion, O(n) streamed metadata; byte callers retain original codec work",
+      "auxiliarySpace": "O(1) added source workspace; O(n) private temporary disk, existing encoded-array fallback for other formats",
+      "inputsAndExternalCosts": "n=encoded input; d=external decode and PCM validation/publication; staging retains practical Array.MaxLength cap, admission64MiB",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "callable": "ConvertAmrSourceToWav",
+      "line": 573,
+      "sourceSha256": "3a77867be29403cfabc74d142aecddfe5237024bac47fa115e0a81ef2770a333",
+      "time": "O(n+d) source conversion, O(n) streamed metadata; byte callers retain original codec work",
+      "auxiliarySpace": "O(1) added source workspace; O(n) private temporary disk, existing encoded-array fallback for other formats",
+      "inputsAndExternalCosts": "n=encoded input; d=external decode and PCM validation/publication; staging retains practical Array.MaxLength cap, admission64MiB",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "callable": "ConvertAmrSourceToWav",
+      "line": 587,
+      "sourceSha256": "3a77867be29403cfabc74d142aecddfe5237024bac47fa115e0a81ef2770a333",
+      "time": "O(n+d) source conversion, O(n) streamed metadata; byte callers retain original codec work",
+      "auxiliarySpace": "O(1) added source workspace; O(n) private temporary disk, existing encoded-array fallback for other formats",
+      "inputsAndExternalCosts": "n=encoded input; d=external decode and PCM validation/publication; staging retains practical Array.MaxLength cap, admission64MiB",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "callable": "ConvertCompressedToWav",
+      "line": 606,
+      "sourceSha256": "3a77867be29403cfabc74d142aecddfe5237024bac47fa115e0a81ef2770a333",
+      "time": "O(n+d) source conversion, O(n) streamed metadata; byte callers retain original codec work",
+      "auxiliarySpace": "O(1) added source workspace; O(n) private temporary disk, existing encoded-array fallback for other formats",
+      "inputsAndExternalCosts": "n=encoded input; d=external decode and PCM validation/publication; staging retains practical Array.MaxLength cap, admission64MiB",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs",
+      "callable": "PrepareCompressedSourceInputAsync",
+      "line": 701,
+      "sourceSha256": "3a77867be29403cfabc74d142aecddfe5237024bac47fa115e0a81ef2770a333",
+      "time": "O(n+d) source conversion, O(n) streamed metadata; byte callers retain original codec work",
+      "auxiliarySpace": "O(1) added source workspace; O(n) private temporary disk, existing encoded-array fallback for other formats",
+      "inputsAndExternalCosts": "n=encoded input; d=external decode and PCM validation/publication; staging retains practical Array.MaxLength cap, admission64MiB",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AmrStreamProbe.cs",
+      "callable": "Read",
+      "line": 15,
+      "sourceSha256": "caee18b630b9adf95fd89c98bd672d5944bd5eaba226eca5388a24b4828b933a",
+      "time": "O(min(n,64MiB)) for complete validation; O(1) per frame-size lookup",
+      "auxiliarySpace": "O(1), at most60 frame bytes plus fixed prefix",
+      "inputsAndExternalCosts": "n=remaining carrier bytes; complete NB/WB framing follows original table; source I/O is external",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AmrStreamProbe.cs",
+      "callable": "ReadAfterPrefix",
+      "line": 30,
+      "sourceSha256": "caee18b630b9adf95fd89c98bd672d5944bd5eaba226eca5388a24b4828b933a",
+      "time": "O(min(n,64MiB)) for complete validation; O(1) per frame-size lookup",
+      "auxiliarySpace": "O(1), at most60 frame bytes plus fixed prefix",
+      "inputsAndExternalCosts": "n=remaining carrier bytes; complete NB/WB framing follows original table; source I/O is external",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AmrStreamProbe.cs",
+      "callable": "FrameSize",
+      "line": 76,
+      "sourceSha256": "caee18b630b9adf95fd89c98bd672d5944bd5eaba226eca5388a24b4828b933a",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1), fixed16-element table",
+      "inputsAndExternalCosts": "n=remaining carrier bytes; complete NB/WB framing follows original table; source I/O is external",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AmrStreamProbe.cs",
+      "callable": "ReadBlock",
+      "line": 89,
+      "sourceSha256": "caee18b630b9adf95fd89c98bd672d5944bd5eaba226eca5388a24b4828b933a",
+      "time": "O(k) short-read calls, k<=60",
+      "auxiliarySpace": "O(1), caller-owned fixed buffer",
+      "inputsAndExternalCosts": "n=remaining carrier bytes; complete NB/WB framing follows original table; source I/O is external",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+      "callable": "Convert",
+      "line": 148,
+      "sourceSha256": "c3b000eafb36c14d8fd318e7db47f50d4c0d984f426ed07e49f7eead97a6fb11",
+      "time": "O(n+d) for selected AMR source operation",
+      "auxiliarySpace": "O(1) added state plus existing staged process input/output",
+      "inputsAndExternalCosts": "One exact source occurrence, caller-owned lease; prepared bytes take precedence",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "callable": "ConvertFile",
+      "line": 645,
+      "sourceSha256": "bc897bfc17f7599474fd2feba1f3a231e4b707d683cc183c9d0ea50c6206aa20",
+      "time": "O(n+d) for one selected AMR conversion or audition",
+      "auxiliarySpace": "O(1) added routing state; decoder/storage costs remain external",
+      "inputsAndExternalCosts": "Existing background-worker operation delegation and result policy",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "callable": "ConvertFilePreview",
+      "line": 855,
+      "sourceSha256": "bc897bfc17f7599474fd2feba1f3a231e4b707d683cc183c9d0ea50c6206aa20",
+      "time": "O(n+d) for one selected AMR conversion or audition",
+      "auxiliarySpace": "O(1) added routing state; decoder/storage costs remain external",
+      "inputsAndExternalCosts": "Existing background-worker operation delegation and result policy",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "callable": "StartAudioMetadataProbe",
+      "line": 804,
+      "sourceSha256": "197d41e34f2d938f87ee43a82b01d11a7894b95b975d92b80c6f414124dea38d",
+      "time": "O(sum n_i) AMR metadata across retained candidates; other format costs unchanged",
+      "auxiliarySpace": "O(a) retained AMR metadata for a admitted rows; bounded per-cursor reads",
+      "inputsAndExternalCosts": "Source/generation cancellation and existing scan/pane ownership remain; GUI acceptance open",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "src/NeversoftMultitool/CLI/AudioCommand.cs",
+      "callable": "ConvertFile",
+      "line": 284,
+      "sourceSha256": "8a326e9d3762c46833150954f75c03401736b34a2c46d23b189ee1deb7b5ee09",
+      "time": "O(sum(n_i+d_i)) sequential AMR discovery/conversion",
+      "auxiliarySpace": "O(a) original request/output plans; O(1) AMR streaming workspace per active item",
+      "inputsAndExternalCosts": "Existing CLI source enumeration and exit/output policies unchanged",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AmrSourceConversionTests.cs",
+      "callable": "SourceStagesExactNarrowOrWideBytesBeforeDecoder",
+      "sourceSha256": "d4d606ee44ab5d8f65d1ac4446bf3c96c6073cf55df208ea49847769643b97ec",
+      "time": "O(n+w) for bounded synthetic source and output comparison",
+      "auxiliarySpace": "O(n+w) explicitly small fixture/assertion buffers; production source route separately bounded",
+      "inputs": "n=synthetic encoded bytes, w=52-byte supplied PCM WAV; external filesystem/temp ownership",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AmrSourceConversionTests.cs",
+      "callable": "MalformedSourceNeverReachesDecoder",
+      "sourceSha256": "d4d606ee44ab5d8f65d1ac4446bf3c96c6073cf55df208ea49847769643b97ec",
+      "time": "O(n+w) for bounded synthetic source and output comparison",
+      "auxiliarySpace": "O(n+w) explicitly small fixture/assertion buffers; production source route separately bounded",
+      "inputs": "n=synthetic encoded bytes, w=52-byte supplied PCM WAV; external filesystem/temp ownership",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AmrSourceConversionTests.cs",
+      "callable": "CancellationCannotReachDecoder",
+      "sourceSha256": "d4d606ee44ab5d8f65d1ac4446bf3c96c6073cf55df208ea49847769643b97ec",
+      "time": "O(n+w) for bounded synthetic source and output comparison",
+      "auxiliarySpace": "O(n+w) explicitly small fixture/assertion buffers; production source route separately bounded",
+      "inputs": "n=synthetic encoded bytes, w=52-byte supplied PCM WAV; external filesystem/temp ownership",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AmrSourceConversionTests.cs",
+      "callable": "OriginalReadFailureRetainsItsIdentity",
+      "sourceSha256": "d4d606ee44ab5d8f65d1ac4446bf3c96c6073cf55df208ea49847769643b97ec",
+      "time": "O(n+w) for bounded synthetic source and output comparison",
+      "auxiliarySpace": "O(n+w) explicitly small fixture/assertion buffers; production source route separately bounded",
+      "inputs": "n=synthetic encoded bytes, w=52-byte supplied PCM WAV; external filesystem/temp ownership",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AmrSourceConversionTests.cs",
+      "callable": "OriginalCloseFailureRetainsItsRetryableCursor",
+      "sourceSha256": "d4d606ee44ab5d8f65d1ac4446bf3c96c6073cf55df208ea49847769643b97ec",
+      "time": "O(n+w) for bounded synthetic source and output comparison",
+      "auxiliarySpace": "O(n+w) explicitly small fixture/assertion buffers; production source route separately bounded",
+      "inputs": "n=synthetic encoded bytes, w=52-byte supplied PCM WAV; external filesystem/temp ownership",
+      "status": "reviewed within this change"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AmrSourceConversionTests.cs",
+      "callable": "PreparedPayloadKeepsPrecedenceInTheActualOperation",
+      "sourceSha256": "d4d606ee44ab5d8f65d1ac4446bf3c96c6073cf55df208ea49847769643b97ec",
+      "time": "O(n+w) for bounded synthetic source and output comparison",
+      "auxiliarySpace": "O(n+w) explicitly small fixture/assertion buffers; production source route separately bounded",
+      "inputs": "n=synthetic encoded bytes, w=52-byte supplied PCM WAV; external filesystem/temp ownership",
+      "status": "reviewed within this change"
+    }
+  ],
+  "limits": [
+    "Other mobile formats and custom ReadBytes-only AssetSource compatibility implementations retain existing payload allocations.",
+    "Private process staging remains O(n) disk up to the previous practical byte-input ceiling.",
+    "External decoder allocation/time are not certified by this source review.",
+    "Full repository callable/local-function/lambda coverage and analyzer debt remain open."
+  ],
+  "sourceCommit": "0da3123b226eb3befaad60bb0d1cd0d7f451d053"
+}

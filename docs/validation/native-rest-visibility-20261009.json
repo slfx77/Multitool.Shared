@@ -1,0 +1,193 @@
+{
+  "recordedUtc": "2026-10-09T12:19:34.408428+00:00",
+  "sharedRuntimeCommit": "2a90497a646c9e482925aca34797dc7824525dda",
+  "scope": "Canonical renderer visibility repair and actual Shared GPU integration; consumer adoption remains separate",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "bytes": 49054,
+      "sha256": "59928262a8045af88f1a36993c5621d73d4bf460c7fa94b65f3527abc47312b1",
+      "committedBlobSha256": "59928262a8045af88f1a36993c5621d73d4bf460c7fa94b65f3527abc47312b1"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneRasterInspectionInputs.cs",
+      "bytes": 24289,
+      "sha256": "0d9e98d918a624206ddfaad5eacd2b9ae64e3400a28f885e3a091f3ccce20730",
+      "committedBlobSha256": "5b7e1a76780cf01a34a2e1dd83078eb181c42cdddf7bd024631bceeba6def9fb"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Rendering/SceneRasterInspectionProbe.cs",
+      "bytes": 65894,
+      "sha256": "4a241340f5228cd1187a29e808c255a08dfc0f0eef89b1f5799d5b27adf80a07",
+      "committedBlobSha256": "63d09d745c09cf24af48ff1bc55027da5f2f1ce12032a280632a45d3681439e2"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.ControlGallery.exe",
+      "bytes": 294912,
+      "sha256": "e5062754539c4565cf59a519f249263120b22171c24d90d5bed9cff61dbebc9d"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.ControlGallery.dll",
+      "bytes": 1992192,
+      "sha256": "f3049698bb9ecaf65d645ab834941476407d96c7ea4393e5fe08c6baf212d8c5"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "bytes": 595456,
+      "sha256": "0c240f9df940e2f71087c3be122a01888317a8f1edcedf8605bc098f7f3213bd"
+    }
+  ],
+  "build": {
+    "exitCode": 0,
+    "seconds": 160.523,
+    "warnings": 949,
+    "errors": 0,
+    "introducedChangedLineDiagnostics": [],
+    "inheritedChangedFileDiagnostics": [
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneRenderer.cs(164,9): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]",
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneRenderer.cs(165,9): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]",
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneRenderer.cs(214,13): warning S3877: Remove this 'throw' statement. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]",
+      "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Scenes\\SceneRenderer.cs(714,13): warning S6640: Avoid using this unsafe code block. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Slfx77.Multitool.WinUI.Direct3D12.csproj]",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\Rendering\\SceneRasterInspectionProbe.cs(573,17): warning S6966: Await CancelAsync instead. [C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\Slfx77.Multitool.ControlGallery.csproj]",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\Rendering\\SceneRasterInspectionProbe.cs(695,51): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\Slfx77.Multitool.ControlGallery.csproj]",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\Rendering\\SceneRasterInspectionProbe.cs(695,72): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\Slfx77.Multitool.ControlGallery.csproj]",
+      "C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\Rendering\\SceneRasterInspectionProbe.cs(826,21): warning S8949: Pass the 'this._cancellation.Token' to this method to allow cancellation of the operation, or use 'CancellationToken.None' to opt out explicitly. [C:\\dev\\Multitool\\Multitool.Shared\\tools\\Slfx77.Multitool.ControlGallery\\Slfx77.Multitool.ControlGallery.csproj]"
+    ],
+    "command": [
+      "pwsh",
+      "-NoProfile",
+      "-File",
+      "tools/scripts/build.ps1",
+      "-Project",
+      "tools/Slfx77.Multitool.ControlGallery/Slfx77.Multitool.ControlGallery.csproj",
+      "-Configuration",
+      "Release",
+      "-AnalyzerProfile",
+      "Full",
+      "-MaxNodes",
+      "1",
+      "-Property",
+      "Platform=x64",
+      "-ShutdownAfter",
+      "-BuildArgs",
+      "--no-restore"
+    ]
+  },
+  "gpu": {
+    "cases": 39,
+    "suiteAssertions": 931,
+    "assertionsIncludingRetirement": 932,
+    "failedChecks": 0,
+    "frames": 54,
+    "queries": 69,
+    "restVisibility": [
+      {
+        "case": "rest-hidden-mesh",
+        "hiddenParent": false,
+        "originalNodes": 2,
+        "originalInstances": 2,
+        "submittedDraws": 1,
+        "sha256": "eeb99340bc6b5a86252b28cdd57871a5a3e718f2034fd6912e895fb8e98437a3",
+        "png": "rest-hidden-mesh.png",
+        "pngSha256": "506124fab4a57f78d50da0bcdbbb181f3381297e71eaa75317c0ce927c08d137"
+      },
+      {
+        "case": "rest-hidden-parent",
+        "hiddenParent": true,
+        "originalNodes": 3,
+        "originalInstances": 2,
+        "submittedDraws": 1,
+        "sha256": "eeb99340bc6b5a86252b28cdd57871a5a3e718f2034fd6912e895fb8e98437a3",
+        "png": "rest-hidden-parent.png",
+        "pngSha256": "506124fab4a57f78d50da0bcdbbb181f3381297e71eaa75317c0ce927c08d137"
+      }
+    ],
+    "normalExit": {
+      "completedUtc": "2026-10-09T12:16:39.8156972Z",
+      "stderrBytes": 0,
+      "exitCode": 0
+    },
+    "closedFailures": 0,
+    "traceFailures": 0,
+    "disposed": true,
+    "graphicsLeases": 0,
+    "sourceAcquisitions": 18,
+    "sourceReleases": 18,
+    "physicalClickDrag": "Not exercised"
+  },
+  "review": "Direct and hidden-parent cases retain original geometry/instances; broadphase deliberately includes hidden candidates; production GPU color and picking omit them. One case uses matrix-only parameters with no Camera. New private methods documented; no XAML/API/decoder changes.",
+  "complexity": "One additional O(N) startup scan, O(1) auxiliary storage, for N document nodes. Existing bounded presentation owner is retained; complete callable review remains open.",
+  "cleanup": {
+    "compiler": {
+      "processAbsent": true,
+      "coordinatorShutdownAfter": true,
+      "pipe": "multitool-v1-e2f06f93bbfac16e60234f78c83ffbe0"
+    },
+    "log": {
+      "sha256": "E03E159C61807E6D9AD8984796E69D5BF62908B50BD2FFB278B01D40ACBE9B5F",
+      "compressedBytes": 32815,
+      "originalRemoved": true,
+      "compressed": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\rest-visibility-20261009\\windows-build.log.gz",
+      "bytes": 570690,
+      "roundTripVerified": true,
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\rest-visibility-20261009\\windows-build.log"
+    },
+    "recursiveDeletion": false
+  },
+  "retainedEvidenceBytes": 522388,
+  "consumerAdoption": "No application pin moved; NMT still records and uses09f6610c. Bethesda coordinates its own pin. AWE/NMT parity and R6 freeze remain separately owned.",
+  "remaining": [
+    "Consumer adoption and actual affected game routes",
+    "Broader rendering/animation/material fidelity and physical-pointer interaction",
+    "Quality/licensing, complete callable reviews, clean recursive and platform/publish/release gates"
+  ],
+  "evidence": [
+    {
+      "path": "TestOutput/rest-visibility-20261009/windows-build-result.json",
+      "bytes": 3705,
+      "sha256": "38cfaa0e3c0a4c34ff04730f9f928d36de85f81b32bc70f7dbb44b4d5d4786fb"
+    },
+    {
+      "path": "TestOutput/rest-visibility-20261009/windows-build.log.gz",
+      "bytes": 32815,
+      "sha256": "f7ff65b5d73fb5cc14419477f82dc8fd9d1a08bf222e93808b0feb17c850d464"
+    },
+    {
+      "path": "TestOutput/rest-visibility-20261009/gpu/process.json",
+      "bytes": 536,
+      "sha256": "2dadd9ed1b331933d2f827cdb2ea587585070cbe70a6224a76210ef395a9058c"
+    },
+    {
+      "path": "TestOutput/rest-visibility-20261009/gpu/exit.json",
+      "bytes": 95,
+      "sha256": "d31bd52dbadf58206acffe34dfad1425000049895905b04e938b5ee62402f19e"
+    },
+    {
+      "path": "TestOutput/rest-visibility-20261009/gpu/raster-inspection.json",
+      "bytes": 135990,
+      "sha256": "f8df13e8c92c656e9593c15277deec614d2e25219ea457571e6f113da3e3da08"
+    },
+    {
+      "path": "TestOutput/rest-visibility-20261009/gpu/trace.jsonl",
+      "bytes": 227918,
+      "sha256": "8525a5c1865c72f29bad0b7083bb5734fd87d50b6ea2a490d15837ba6d60c93b"
+    },
+    {
+      "path": "TestOutput/rest-visibility-20261009/gpu/rest-hidden-mesh.png",
+      "bytes": 727,
+      "sha256": "506124fab4a57f78d50da0bcdbbb181f3381297e71eaa75317c0ce927c08d137"
+    },
+    {
+      "path": "TestOutput/rest-visibility-20261009/gpu/rest-hidden-parent.png",
+      "bytes": 727,
+      "sha256": "506124fab4a57f78d50da0bcdbbb181f3381297e71eaa75317c0ce927c08d137"
+    },
+    {
+      "path": "TestOutput/rest-visibility-20261009/cleanup.json",
+      "bytes": 631,
+      "sha256": "87ba2f598564174296aebd2f736a62816f82aa132f501b525773c05f24c091ff"
+    }
+  ]
+}

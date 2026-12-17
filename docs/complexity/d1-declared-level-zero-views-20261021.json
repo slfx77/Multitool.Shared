@@ -1,0 +1,224 @@
+{
+  "schema": "callable-review-v1",
+  "scope": "Incremental source review of the ordinary Declared sampler/view correction, narrow ordinary binding API, descriptor-map cleanup and separately invocable authored native witness only. Existing D1 implementation, unrelated callables and historical R6 qualification are not re-reviewed. No SDK, build, test, native or UI execution was performed for this candidate.",
+  "hashDefinition": "SHA-256 of full exact canonical source bytes. Each row covers only its identified changed callable or integration delta; a source edit invalidates all rows for that path.",
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+      "sourceSha256": "6b90b479dfcdaf0a246aca0e0c8574187f332d2bfed081d36bb0e0d0fdc50e20",
+      "callable": "CreateDeclared(SceneSampler)",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "The existing finite filter/wrap switches remain exact. Only MaxLOD changes to float.MaxValue for all declared filters. A binding's SRV now restricts nonmip access, preserving independent mixed minification/magnification filter bits without a sampler-level LOD clamp. No native operation, callback or allocation proportional to input is introduced.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+      "sourceSha256": "6b90b479dfcdaf0a246aca0e0c8574187f332d2bfed081d36bb0e0d0fdc50e20",
+      "callable": "CreateComponentView(SceneSampler)",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Delegates to the now-unbounded declared description. Its existing source filters, wraps and single-level component SRV contract are unchanged. Ordinary Declared descriptions therefore coalesce with component descriptions; filtered-policy differences still use the existing complete-description equality predicate. No native call is added.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+      "sourceSha256": "6b90b479dfcdaf0a246aca0e0c8574187f332d2bfed081d36bb0e0d0fdc50e20",
+      "callable": "VisibleMipCount(SceneSampler,NativeSceneDisplayFiltering,int)",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Validates non-null effective policy and strictly positive admitted role-level count. Returns the available count when the effective policy filters distance or the source uses mipmaps; otherwise returns one. It reads no pixels, invokes no callback/native operation, and creates no resource. Sampler declaration validation remains in Create.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "sourceSha256": "82ff5829dfdef33e13e67a2fb85182f29648565f24d030ac7eecedc237d2f984",
+      "callable": "Initialize(ulong,CancellationToken): post-admission alias preflight and initialization integration only",
+      "time": "Added managed preflight O(S + I), followed by InitializeLevelZeroImageViews(I).",
+      "auxiliarySpace": "Added scalar preflight O(1); the separately reviewed alias map retains O(I) handle pairs.",
+      "assumptionsAndExternalCosts": "S is the prepared nonnegative source-sampler count and I includes the white fallback plus prepared images. Cancellation is checked per sampler, admitted plan and alias image. GetBinding rejects a non-null negative image or sampler index; default sampler -1 is reachable only through the absent binding's one-level white view. It therefore does not trigger aliases or reject an otherwise all-mip graph near the cap. Any effective Declared nonmip source sampler requires handles for every admitted image because GetBinding accepts independently prepared nonnegative image/sampler combinations. Checked arithmetic adds exactly one descriptor per admitted color role with more than one level and one per admitted data role with more than one level. Counting occurs after AdmitDisplayChains and the exact cap is enforced before InitializeHeaps or texture/upload creation, so rejected optional chains do not inflate alias capacity. The pre-existing minimum cap remains early. Existing native planning/admission, staging, resource and sampler algorithms are outside this delta review. No new texture, upload or sampler resource is created by the correction.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "sourceSha256": "82ff5829dfdef33e13e67a2fb85182f29648565f24d030ac7eecedc237d2f984",
+      "callable": "Dispose(): alias/component descriptor-map cleanup integration only",
+      "time": "Added O(C_alias + C_component) dictionary clears, where C is each allocated map capacity.",
+      "auxiliarySpace": "O(1) additional workspace.",
+      "assumptionsAndExternalCosts": "The alias map stores GPU handle pairs; the existing component map stores borrowed descriptor ranges. Both clears follow the existing successful _resources.Dispose call alongside the other descriptor maps. If resource retirement/disposal throws, both maps remain retained with the other graph state for the existing retry path. Borrowed device checks, resource retirement proof and inherited disposal behavior are not re-reviewed.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "sourceSha256": "82ff5829dfdef33e13e67a2fb85182f29648565f24d030ac7eecedc237d2f984",
+      "callable": "GetBinding(SceneTextureBinding?,bool): role-view selection integration only",
+      "time": "Added expected O(1) dictionary access and constant policy/level-count selection.",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "The existing invalid-index and independently prepared image/sampler domain checks remain intact, including the null white/default fallback. Selection uses pixels.FilteringForSampler for the actual sampler identity, so high-precision fallback is honored. A multi-level role restricted to one uses its image's color or data alias; an already-one-level role reuses its original handle. Full-chain mip/filtered bindings retain their original handle. Raw UNORM component slot two is never selected for ordinary color/data sampling. No native operation or resource allocation occurs here.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "sourceSha256": "82ff5829dfdef33e13e67a2fb85182f29648565f24d030ac7eecedc237d2f984",
+      "callable": "InitializeLevelZeroImageViews(bool,CancellationToken)",
+      "time": "O(I) managed work, with at most two existing CreateTextureView native descriptor calls per image.",
+      "auxiliarySpace": "O(I) retained GPU-handle pairs; O(1) workspace per image.",
+      "assumptionsAndExternalCosts": "Returns immediately when no prepared effective Declared nonmip sampler exists. Otherwise it traverses the existing image-view map only after all base image ranges have been allocated. Each multi-level role appends one SRV of exactly one level, using that role's own Color or Data resource and correct sRGB/data format; each one-level role reuses its base handle. Descriptor allocation conditions match post-admission preflight exactly. Slot two remains the independently preserved original-component view. Cancellation is checked per image and before the second possible descriptor call. Native descriptor/driver duration and failures are external; no texture, upload or sampler resource is added.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "sourceSha256": "82ff5829dfdef33e13e67a2fb85182f29648565f24d030ac7eecedc237d2f984",
+      "callable": "InitializeMaterialTables(IEnumerable<int>,CancellationToken): effective-policy SRV selection only",
+      "time": "Changed selection O(M * R), with fixed R=11 material roles.",
+      "auxiliarySpace": "O(1) added workspace per role; existing table storage is unchanged.",
+      "assumptionsAndExternalCosts": "Each role now computes its source/default sampler and effective pixels.FilteringForSampler policy once, then uses VisibleMipCount with that role's actual admitted ColorMips or DataMips. High-precision fallback therefore restricts Declared nonmip roles even when another image shares the sampler identity. Color/data resource and format selection remain unchanged; the number of material SRVs and deduplicated sampler-table descriptors does not increase. Cancellation is now checked for every role. Existing CreateTextureView/CreateSampler native duration, failures and table-deduplication algorithms are inherited and outside this delta review.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplaySamplerTests.cs",
+      "sourceSha256": "3c10e5ed94f213b1fc5ec9082e68914badf10d3c599906f1cad212d6a0882e13",
+      "callable": "DeclaredKeepsIndependentFilters(...): sampler/view expectation changes",
+      "time": "O(1) per existing theory case.",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Retains all twelve existing filter cases and wrap, bias, anisotropy, MinLOD and comparison assertions. MaxLOD is unbounded for every case; the original mip boolean instead verifies available-four view selection as four for mip filters and one for nonmip filters. Both mixed directions, Nearest/Linear and Linear/Nearest, remain explicit. Test-framework costs are external; no device/native allocation is made. Authored, not executed for this candidate.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplaySamplerTests.cs",
+      "sourceSha256": "3c10e5ed94f213b1fc5ec9082e68914badf10d3c599906f1cad212d6a0882e13",
+      "callable": "VisibleMipCountUsesEffectivePolicyAndDeclaredMipFilter(SceneTextureFilter,bool,int)",
+      "time": "O(1) per theory case.",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Four new cases cover all combinations of effective Declared/filtered policy and nonmip/mip source declaration at availability four. Every case also asserts availability one remains one, supporting existing-view reuse. Test-framework costs are external; no native allocation or callback is used. Authored, not executed for this candidate.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplaySamplerTests.cs",
+      "sourceSha256": "3c10e5ed94f213b1fc5ec9082e68914badf10d3c599906f1cad212d6a0882e13",
+      "callable": "VisibleMipCountRejectsUnavailableLevels(int)",
+      "time": "O(1) per theory case.",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Two new cases reject zero and minus-one availability under both effective policies, preserving the documented positive-count precondition. Test-framework/exception costs are external. No native allocation or callback is used. Authored, not executed for this candidate.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplaySamplerTests.cs",
+      "sourceSha256": "3c10e5ed94f213b1fc5ec9082e68914badf10d3c599906f1cad212d6a0882e13",
+      "callable": "ComponentSamplerSharesOnlyCompleteDeclaredDescription(...): coalescing expectations only",
+      "time": "O(1) per existing theory case.",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "All ten existing cases remain. The five nonmip/Automatic Declared separation expectations become false, matching the existing mip cases; filtered-policy separation expectations and wrap assertions remain unchanged. Declared MaxLOD is always unbounded. The qualified component filter description tests are preserved. Authored, not executed for this candidate.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "20f8c87af8251e24a82e1b033997273552e3d42d92e372c81b3cec5f1c78155b",
+      "callable": "CheckSamplerDescriptions(...): Declared MaxLOD oracle only",
+      "time": "O(1) changed scalar expectation.",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Expected Declared MaxLOD becomes float.MaxValue while the explicit native filter/wrap/bias/anisotropy/comparison oracle and complete-description separation predicate remain. No capture, trace call, tolerance, deadline or work limit is added. The inherited trace/framework costs are outside this delta review. Authored, not executed for this candidate.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "20f8c87af8251e24a82e1b033997273552e3d42d92e372c81b3cec5f1c78155b",
+      "callable": "CheckLiteralAndFloatAsync(...): float sampler-count expectation only",
+      "time": "O(1) changed integer expectation.",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "The high-precision source sampler now shares its Declared component description, reducing expected samplers from 26 to 25. Both white and float image roles expose one level, so no alias SRV is allocated: views remain 2*3 + 3*11 + 17 = 56. Existing exact float-bit and byte oracles, capture itinerary and limits remain. Authored, not executed for this candidate.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "20f8c87af8251e24a82e1b033997273552e3d42d92e372c81b3cec5f1c78155b",
+      "callable": "CheckBudgetAsync(...) and CheckBackgroundBudgetAsync(...): Declared sampler-count expectations only",
+      "time": "O(1) changed integer expectations.",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Declared captures use Sharing.Separate, whose source image has no authored mip levels. White/color/data roles expose one level, so alias delta is zero and expected views remain 56, or 57 with the existing background slot. The default and base-color component samplers now coalesce: 3 individual source/default descriptors + 3*11 table descriptors = 36 instead of 38. Filtered full/budget-rejected-chain expectations remain unchanged: their sampler identities retain the filtered policy even when resources expose one level. No fixture, pixel255/225/188 oracle, UV, tolerance, capture attempt, deadline or work limit is changed. Authored, not executed for this candidate.",
+      "status": "reviewed"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs",
+      "sourceSha256": "3da7e5dff962b4a3242ed06530515e334dbabe4d4a2bb0f46a0ad7ea36d8b7de",
+      "callable": "BindTextureAndSampler(uint,uint,SceneTextureBinding?,bool)",
+      "time": "Expected O(1) managed binding work plus existing native heap/root-table binding calls.",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Matches existing binding order: obtain the active callback command list first, reject roots >=64 or equal, delegate prepared source-domain and role-level selection to the same retained _state.Textures.GetBinding owner, bind that owner's heaps, then set the two root descriptor tables. Null retains one-level white/default behavior. Non-null negative or unprepared identities are rejected; arbitrary pairs of independently prepared nonnegative identities are admitted. Linear selects the data view; color selects sRGB, while float storage remains float. It allocates/uploads nothing, exposes no owner or descriptor handles, and changes no pose or source declaration. Native command-recording/device validation duration and failure are external. No reflection, fallback or duplicate owner is added.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "20f8c87af8251e24a82e1b033997273552e3d42d92e372c81b3cec5f1c78155b",
+      "callable": "CheckDeclaredMipViewsAsync(WorldViewerProbeTrace,NativeSceneCapture,CancellationToken)",
+      "time": "Fixed fixture bookkeeping and eight pixel checks, plus inherited PreparedScene preparation and exactly one capture/readback/PNG save.",
+      "auxiliarySpace": "Fixed two tiny authored images, eight panels and one 64x64 capture, plus inherited preparation/capture workspace.",
+      "assumptionsAndExternalCosts": "Separately invocable; CheckAsync never calls it. The actual prepared pose supplies selected material indices plus the private fallback, source sampler identities, shared authored role chains and distinct eleven-role sampler tuples. Those facts derive expected three resources, 74 texture descriptors and 36 samplers; CheckCounts compares both native Capacity and Allocated values. Image1/sampler0 is absent from every source color/occlusion role but both identities are prepared. Native panels sample that cross-pair's ordinary color/data one-level views as white, then its mip views as blue, and image0 material color/data one-level views as white versus authored mip views as red. Exact saturated endpoints and explicit LOD one isolate visible levels from gamma and mixed-filter selection. Eight pixel assertions complement preparation/domain checks; metadata alone is not claimed as native proof. Cancellation is forwarded to preparation/capture/save and checked per prepared image/pixel panel. Existing capture deadlines, budgets and limits apply; driver/readback/retirement duration has no new finite bound. Source is fingerprinted across both preparation and capture. Authored, unexecuted.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "20f8c87af8251e24a82e1b033997273552e3d42d92e372c81b3cec5f1c78155b",
+      "callable": "DeclaredMipViewsDocument()",
+      "time": "O(1) bounded fixture construction: two 2x2 bases, two 1x1 authored levels and eight four-vertex quads.",
+      "auxiliarySpace": "O(1) bounded retained fixture and PNG encoder workspace.",
+      "assumptionsAndExternalCosts": "Source image0 has white level zero/red authored lower level; image1 has white level zero/blue authored lower level. Sampler0 is nonmip and sampler1 uses nearest authored mip filtering. Three materials request both base-color and occlusion roles: image0/nonmip, image0/mip and image1/mip. Thus both images retain the same authored color/data level objects and image1/nonmip remains an arbitrary prepared cross-pair. Eight adjacent custom panels assign the final four to nonmip/mip material tables. Existing Quad geometry construction is reused; all prior fixture geometry/UVs remain unchanged. PNG codec/managed allocation costs are external. No source acquisition, filesystem I/O or native allocation is performed by this constructor.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "20f8c87af8251e24a82e1b033997273552e3d42d92e372c81b3cec5f1c78155b",
+      "callable": "Route constructor: new DeclaredMipViews branch only",
+      "time": "O(1) bounded eight-route declaration construction.",
+      "auxiliarySpace": "O(1) fixed eight-entry declared primitive array.",
+      "assumptionsAndExternalCosts": "The new output alone admits its fixture's occlusion-bearing opaque unlit first material and declares all eight custom primitives. Other outputs retain the existing first-primitive eligibility checks and single custom primitive. No native owner, lifetime or fault branch is added. Existing source material/geometry validation and allocation/framework costs are inherited. Authored, unexecuted.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "20f8c87af8251e24a82e1b033997273552e3d42d92e372c81b3cec5f1c78155b",
+      "callable": "Route.Initialize(...): new DeclaredMipViews shader/root branch only",
+      "time": "O(H) new shader-source concatenation plus inherited compilation and four pipeline creations; H is fixed shader text length.",
+      "auxiliarySpace": "O(H) new output's shader-source string plus inherited compiler/pipeline storage.",
+      "assumptionsAndExternalCosts": "The new output uses eleven-slot texture/sampler root ranges compatible with the existing material layout and a new pixel entry appended to the existing shader source. Existing vertex and inspection entries, root constants and pipeline construction helpers are reused. All old outputs retain one-slot ranges, unchanged shader text and PSColor entry. Compilation and driver costs/failures are external; no native execution occurred during authoring. The existing cancellation/fault/retirement paths remain intact.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "20f8c87af8251e24a82e1b033997273552e3d42d92e372c81b3cec5f1c78155b",
+      "callable": "Route.Record(...): new DeclaredMipViews panel routing only",
+      "time": "O(1) per panel plus inherited command recording and indexed draw.",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "The new output permits its eight exact primitive indices. Panels0/1 bind ordinary image1/nonmip color/data using the same-owner production API, panels2/3 bind ordinary image1/mip color/data, and panels4..7 bind each primitive's material tables. A root constant selects material occlusion slot two only for panels5/7; ordinary data uses its correctly typed single SRV at slot zero. Existing callback target/pose/format checks, geometry, root constants and draw helper remain; all old outputs retain raw-component binding. The eleven-slot root spans remain within initialized owner heaps for this bounded fixture. No resource creation, reflection or new owner occurs during the callback. Native recording/device costs are external. Authored, unexecuted.",
+      "status": "reviewed"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "sourceSha256": "20f8c87af8251e24a82e1b033997273552e3d42d92e372c81b3cec5f1c78155b",
+      "callable": "Route.DeclaredMipViewsShader: added PSDeclaredMipViews shader entry",
+      "time": "O(1) shader work per pixel with a bounded explicit-LOD texture sample.",
+      "auxiliarySpace": "O(1) shader local state; driver texture-cache/storage costs are external.",
+      "assumptionsAndExternalCosts": "Samples Original at t0/s0 or the stable material occlusion slot t2/s2 at explicit level one, then writes opaque RGB. The white/red/blue authored endpoints avoid transfer-function ambiguity. It does not replace or modify the existing mixed-filter Sample/derivative shader or its point255/linear225/filtered188 oracles. This shader isolates SRV level visibility and does not itself qualify implicit-derivative minification filtering. Authored, not compiled or executed for this candidate.",
+      "status": "reviewed"
+    }
+  ],
+  "authoredTests": { "theories": 7, "cases": 44, "newTheories": 2, "newCases": 6, "executed": false },
+  "authoredNativeWitness": {
+    "method": "CheckDeclaredMipViewsAsync(WorldViewerProbeTrace,NativeSceneCapture,CancellationToken)",
+    "maximumCaptureCalls": 1,
+    "maximumPngs": 1,
+    "pixelPanels": 8,
+    "includedInExistingCheckAsyncItinerary": false,
+    "expectedTextures": 3,
+    "expectedTextureDescriptors": 74,
+    "expectedSamplerDescriptors": 36,
+    "executed": false
+  },
+  "nextQualification": [
+    "Run the authored managed sampler tests and required build checks in the separately authorized qualification scope.",
+    "Requalify the unchanged 52-call/34-PNG native itinerary against these new source hashes; historical R6 evidence remains historical.",
+    "Run the separately invocable CheckDeclaredMipViewsAsync with a fresh or still-live capture owner: maximum one additional capture/PNG, eight native pixel oracles, expected native resources/texture descriptors/samplers3/74/36 and exact Capacity==Allocated checks. This is authored integration coverage, not current native evidence. The original CheckAsync itinerary remains unchanged.",
+    "The conservative million-texture-descriptor maximum boundary remains a separate qualification gate; the new witness proves exact allocation for its four real aliases, not that maximum-cap boundary. Preserve the existing ordinary/component mixed-filter oracle and capture limits."
+  ],
+  "programM6Complete": false
+}

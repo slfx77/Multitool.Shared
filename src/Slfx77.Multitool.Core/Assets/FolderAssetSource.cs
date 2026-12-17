@@ -14,11 +14,17 @@ public sealed class FolderAssetSource : IAssetSource
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(directory);
         _root = Path.GetFullPath(directory);
-        if (!Directory.Exists(_root)) throw new DirectoryNotFoundException(_root);
+        if (!Directory.Exists(_root))
+        {
+            throw new DirectoryNotFoundException(_root);
+        }
 
         Id = new Uri(Path.TrimEndingDirectorySeparator(_root) + Path.DirectorySeparatorChar).AbsoluteUri;
         DisplayName = Path.GetFileName(Path.TrimEndingDirectorySeparator(_root));
-        if (DisplayName.Length == 0) DisplayName = _root;
+        if (DisplayName.Length == 0)
+        {
+            DisplayName = _root;
+        }
     }
 
     /// <summary>Gets the absolute directory URI used to distinguish this folder from other sources.</summary>
@@ -49,7 +55,10 @@ public sealed class FolderAssetSource : IAssetSource
         cancellationToken.ThrowIfCancellationRequested();
         var relative = AssetPath.Normalize(prefix ?? string.Empty);
         var directory = Resolve(relative);
-        if (!Directory.Exists(directory)) yield break;
+        if (!Directory.Exists(directory))
+        {
+            yield break;
+        }
 
         var options = new EnumerationOptions
         {
@@ -74,6 +83,7 @@ public sealed class FolderAssetSource : IAssetSource
     /// <returns>A read-only stream owned by the caller.</returns>
     /// <exception cref="ObjectDisposedException">The source has been retired.</exception>
     /// <exception cref="ArgumentException">The reference belongs to another source or has an invalid platform path.</exception>
+    /// <exception cref="NotSupportedException">The reference supplies an occurrence token unsupported by a loose folder.</exception>
     /// <exception cref="IOException">The file is missing, follows a linked descendant, or cannot be opened.</exception>
     /// <exception cref="OperationCanceledException">Cancellation was requested.</exception>
     public ValueTask<Stream> OpenReadAsync(AssetReference reference, CancellationToken cancellationToken = default)
@@ -82,7 +92,15 @@ public sealed class FolderAssetSource : IAssetSource
         ArgumentNullException.ThrowIfNull(reference);
         cancellationToken.ThrowIfCancellationRequested();
         if (!StringComparer.Ordinal.Equals(reference.SourceId, Id))
+        {
             throw new ArgumentException("The asset belongs to another source.", nameof(reference));
+        }
+
+        if (reference.OccurrenceId is not null)
+        {
+            throw new NotSupportedException(
+                "A loose folder source does not support occurrence-qualified asset references.");
+        }
 
         Stream stream = new FileStream(Resolve(reference.Path), FileMode.Open, FileAccess.Read,
             FileShare.Read, 65536, FileOptions.Asynchronous | FileOptions.SequentialScan);
@@ -104,12 +122,16 @@ public sealed class FolderAssetSource : IAssetSource
         foreach (var segment in relative.Split('/', StringSplitOptions.RemoveEmptyEntries))
         {
             if (segment.Contains(':') || segment.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            {
                 throw new ArgumentException("The asset path is invalid on this platform.", nameof(relative));
+            }
 
             current = Path.Combine(current, segment);
             if ((File.Exists(current) || Directory.Exists(current)) &&
                 (File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
+            {
                 throw new IOException("Linked entries are not followed by a folder source.");
+            }
         }
 
         return current;

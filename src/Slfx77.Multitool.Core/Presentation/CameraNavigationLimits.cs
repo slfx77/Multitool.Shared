@@ -14,13 +14,25 @@ public sealed class CameraNavigationLimits
         float minimumOrthographicHeight, float maximumOrthographicHeight)
     {
         if (!double.IsFinite(minimumDistance) || minimumDistance <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(minimumDistance));
+        }
+
         if (!double.IsFinite(maximumDistance) || maximumDistance < minimumDistance)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumDistance));
+        }
+
         if (!float.IsFinite(minimumOrthographicHeight) || minimumOrthographicHeight <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(minimumOrthographicHeight));
+        }
+
         if (!float.IsFinite(maximumOrthographicHeight) || maximumOrthographicHeight < minimumOrthographicHeight)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximumOrthographicHeight));
+        }
+
         MinimumDistance = minimumDistance;
         MaximumDistance = maximumDistance;
         MinimumOrthographicHeight = minimumOrthographicHeight;
@@ -29,10 +41,13 @@ public sealed class CameraNavigationLimits
 
     /// <summary>Gets the inclusive minimum eye-to-pivot distance in document units.</summary>
     public double MinimumDistance { get; }
+
     /// <summary>Gets the inclusive maximum eye-to-pivot distance in document units.</summary>
     public double MaximumDistance { get; }
+
     /// <summary>Gets the inclusive minimum full orthographic height in document units.</summary>
     public float MinimumOrthographicHeight { get; }
+
     /// <summary>Gets the inclusive maximum full orthographic height in document units.</summary>
     public float MaximumOrthographicHeight { get; }
 }

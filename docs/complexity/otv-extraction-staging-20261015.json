@@ -1,0 +1,1074 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-15",
+  "component": "OTV original-asset Shared staging and failed-input retention",
+  "status": "source-hashed scoped review complete for committed consumer; implementation/integration qualified, native acceptance open",
+  "recordDestination": "docs/complexity/otv-extraction-staging-20261015.json",
+  "repository": "C:/dev/Multitool/OTWINRe",
+  "sourceCommit": "2ed36f0f6c4b8bd89fecae5dbdfdc7e891d971dd",
+  "handoffCommit": "b9fbf44090601395451ae38988e07d69f339faab",
+  "workingSharedPin": "43fcf43e16a4e659da802e3398f8077d9366edec",
+  "scope": "19 production and24 root-authored test/helper callables only; nested callbacks charged to enclosing methods. No global complexity/performance claim.",
+  "callableCount": 43,
+  "productionCallableCount": 19,
+  "testCallableCount": 24,
+  "newTestMethods": 5,
+  "sourceBinding": {
+    "evidenceRoot": "TestOutput/otv-extraction-staging-20261015",
+    "sourceManifest": {
+      "path": "consumer/successor/consumer-source.json",
+      "sha256": "9f318d4704ae8d1a8b0c17c69bdbe24732899a16ed5d16bdbaeb29a126c846b3"
+    },
+    "reviewedSource": {
+      "src/OregonTrailViewer/Core/AssetExtractor.cs": "67754d9815f6ea7fb8c1f7e9cc7e153f10fe854ccdd9524620647bee0f15a68a",
+      "src/OregonTrailViewer/Core/Operations/AssetExtractionOperation.cs": "009bf48f3fe41b08d40483e9be0b39312c31120ee363e11cc50cf582c30b095a",
+      "src/OregonTrailViewer/App/MainWindow.Extraction.cs": "e446556a9455a266faca45f0f235f774e425b7dffb2aebe237cb4438b20586f2",
+      "src/OregonTrailViewer/CLI/ViewerCli.cs": "2c1d14cf5c6324c114c9485fde8546e33bd95e1f0883ebcc61afb6191a487713",
+      "src/OregonTrailViewer/Program.cs": "392f77e229520a96903d16ffb783368d01ae5108515568e0e0e646eba7a86e2e",
+      "src/OregonTrailViewer/Core/Operations/OregonOperations.cs": "f2245a8cae99503368c14851f2394513b7315103eb1bd3061f8da5533e780aef",
+      "tests/OregonTrailViewer.Tests/Core/AssetExtractionStagingTests.cs": "e80f543d9c57ee73e9e4eb8fd453a5e36708f3d53a23964679936ae7954bffc8",
+      "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs": "afdbe2a39abc4dd6e694ca9c08cee7c6518ec15e59df685fcf0d8b1680225941"
+    },
+    "historicalProductionReview": {
+      "path": "draft/otv/callable-complexity.json",
+      "sha256": "acada88524806c063dd440f0949ab1a880e715744b4112bc13b58a05bc0ae816"
+    },
+    "historicalTestReview": {
+      "path": "draft/otv/test-callable-complexity.json",
+      "sha256": "abc393817d74446af55e5027cf49dc8d74b7ff55e40b9f4149c1f1b38fb4aaa0"
+    },
+    "sourceHashesMatchFrozenEightPaths": true,
+    "normalization": {
+      "production": [
+        "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline."
+      ],
+      "tests": [
+        "UTF8/LF; retain declaration indentation; split at outer brace or expression arrow; exclude trailing newline.",
+        "UTF8/LF; constructor declaration plus two explicitly listed initialization fragments; other class members excluded."
+      ]
+    },
+    "qualification": [
+      {
+        "path": "consumer/qualification.json",
+        "sha256": "241e93340f83546278429c546af48923a7fa5b8022c927f1ce9734fb557b44b5"
+      },
+      {
+        "path": "consumer/successor/qualification.json",
+        "sha256": "90356cee3549bf588746c9d5a2309eece4acfe2e42833a6015e0bb02e3d4afb8"
+      }
+    ],
+    "postBuildReview": {
+      "path": "consumer/post-build-review-final.json",
+      "sha256": "bfd6e8d949540d43e9afc7cb2e153ec8dfb300be984d6ad23b260207ad589715"
+    },
+    "payload": {
+      "path": "consumer/successor/payload-correspondence-final.json",
+      "sha256": "a6a4df62dc78de0c5bd3d45a4f884c2686f4dadb0d2136a2daafe418f39881a0"
+    },
+    "actualResults": {
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792100165029,
+      "stop": 1792100166729
+    },
+    "finalSourceSuccessorRebound": "18 production bodies unchanged; only ReportTerminalFailure body rehashed; all24 test/helper bodies unchanged.",
+    "productionReview": {
+      "path": "consumer/successor/callable-complexity-successor.json",
+      "sha256": "dea9d74378974239a31f7895b5aa192bada78f26c51b367c44af45400cdf9973"
+    }
+  },
+  "variables": {
+    "production": {
+      "T_open": "Existing exact source/cursor acquisition including resource capture metadata and selected payload stores.",
+      "T_close": "Existing synchronous cursor/module/source retirement; arbitrary resource work and latency are external.",
+      "T_stage": "Shared generated staging/flush/Move/delete filesystem operations and exception accounting.",
+      "T_IO": "OS/filesystem/cache and bounded output-write/source-read latency.",
+      "T_jobs": "Existing Shared sequential jobs, cancellation callback drain and resource cleanup.",
+      "T_UI": "Existing native controls, live localization, dispatcher/presentation and source callbacks.",
+      "T_cleanup": "Existing ordered MediaInputOwner retries and source BrowserLease retirement.",
+      "T_scan": "Existing managed PE/NE/loose enumeration, metadata/payload operations and path/identity costs.",
+      "T_output": "Existing JSON/text writer and converter output serialization.",
+      "T_picker": "Existing native folder picker/user response.",
+      "T_CLI_or_GUI": "Existing invoked application work, not bounded by this adapter.",
+      "T_console": "Caller/process output writer latency; output can fail.",
+      "T_cancel": "Existing signal/cancellation callbacks; no hard latency bound."
+    },
+    "tests": {
+      "T_fixture": "Private fixture directory/path creation/removal.",
+      "T_IO": "Actual filesystem staging, move, file reads, enumeration and cache/OS latency.",
+      "T_retirement": "Existing resource Dispose, Shared MediaInputRetirement projection and ordered MediaInputOwner release/retry.",
+      "T_cancel": "Linked cancellation callbacks/task completion; no hard wall-clock bound.",
+      "T_callback": "Synchronous test observer, original failure injection or assertion external work.",
+      "T_close": "Underlying actual MemoryStream close."
+    }
+  },
+  "assumptions": {
+    "production": [
+      "Source copying remains to EOF rather than metadata length, preserves original identities/names/languages, closes source before publication and uses explicit File.Move overwrite semantics.",
+      "One64KiB loose-source copy buffer does not bound existing PE/NE resource capture, decoded models, source-session caches, filesystem cache or operating-system/native memory.",
+      "Shared retains independent source/temp cleanup causes but its failed temporary deletion has no new retry owner in this scope; it remains observable and a private temporary may remain.",
+      "Known input markers use existing Shared projection and OregonSynchronousInput; GUI existing failed-owner set and independent exact leases retain source-last cleanup. No parallel owner/session/registry.",
+      "Catches that repair presentation/cleanup retain both original objects. Native/source-replacement/fault acceptance and actual builds/tests remain parent qualification work."
+    ],
+    "tests": [
+      "Cases exercise actual extraction and existing ordered owner types; no algorithm copy, source-text checks, corpus, GUI or new production seam.",
+      "Large input case is192KiB and helper returns at most1021bytes per read, about193 data writes instead of tiny-fragment28Kwork.",
+      "A source-close callback observes old destination before actual publication; exact bytes, stale declared metadata and forward-only rejection anchor compatibility.",
+      "Read/cancel/close failures use original objects/tokens and deferred same-owner retry. Tests do not establish native GUI or hosted CLI normalization acceptance.",
+      "The new tests and helper remain root-authored frozen candidates; this worker only creates metadata. No build or test execution here."
+    ]
+  },
+  "callables": [
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/Core/AssetExtractor.cs",
+      "callable": "Extract(provider)",
+      "declarationLine": 22,
+      "endLine": 36,
+      "sourceSha256": "67754d9815f6ea7fb8c1f7e9cc7e153f10fe854ccdd9524620647bee0f15a68a",
+      "lfNormalizedSourceSha256": "67754d9815f6ea7fb8c1f7e9cc7e153f10fe854ccdd9524620647bee0f15a68a",
+      "declarationSha256": "9f7a637f5b9dfed529ed0a2640ba24481c861dfb6857a4323f246fe7bae57d3f",
+      "bodySha256": "aabf8d87ff3ffda64e5985343a1d31e05a4db6b872b61b04623320a944e014b5",
+      "callableSha256": "263226dac9809d3cdf2d98747b4a39b48ab16407cbfe4e01870a4faca6dff3b1",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": {
+        "P": "path/identity characters",
+        "E": "bytes copied to EOF",
+        "M": "actual source reads"
+      },
+      "timeBound": "O(P+E+M)+T_open+T_close+T_stage; naming plus one complete EOF copy.",
+      "spaceBound": "O(P) local path/closure plus standard requested65536-byte Stream copy storage and Shared staging state; O(E) temporary disk. Existing resource/source implementation storage remains external.",
+      "externalCostsAndAssumptions": "The sync compatibility facade waits on context-free Shared staging. Move keeps existing overwrite semantics; source closure finishes inside producer before output flush/publication.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 33,
+          "cost": "Charged to enclosing callable, including Shared producer and original input copy/retirement work."
+        }
+      ],
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run."
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/Core/AssetExtractor.cs",
+      "callable": "CopyOriginalAsync",
+      "declarationLine": 45,
+      "endLine": 59,
+      "sourceSha256": "67754d9815f6ea7fb8c1f7e9cc7e153f10fe854ccdd9524620647bee0f15a68a",
+      "lfNormalizedSourceSha256": "67754d9815f6ea7fb8c1f7e9cc7e153f10fe854ccdd9524620647bee0f15a68a",
+      "declarationSha256": "f5b0eda0ad2c64c74b93bf02283f3a4f5aeaded1274884e5099a3b57be93b641",
+      "bodySha256": "f710c188a49874753c0008b2d6a0650430ef6386c2163aabfda71cb24615de18",
+      "callableSha256": "b4f616d3265f019c6a74cb4fcf4b8e6860e494a02daae02ed400aac46706a9ba",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": {
+        "E": "bytes copied",
+        "M": "actual reads"
+      },
+      "timeBound": "O(E+M)+T_open+T_close+T_IO delegated to existing Stream.CopyToAsync EOF copying.",
+      "spaceBound": "Requests the standard65536-byte copy buffer; concrete source implementations may override CopyToAsync/internal buffering. Fixed cursor/task/failure state; no adapter-created whole payload array.",
+      "externalCostsAndAssumptions": "Delegates ordinary EOF copying rather than retaining another copy loop. Supported retained/resource/FileStream inputs preserve byte semantics; root forward-only fixture exercises fragments. Copy cancellation/read failure calls existing source retirement once; close-only failure marks exact source without implicit retry. Synchronous CloseOriginal completes before Shared may publish.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run."
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/Core/AssetExtractor.cs",
+      "callable": "CloseOriginal",
+      "declarationLine": 63,
+      "endLine": 74,
+      "sourceSha256": "67754d9815f6ea7fb8c1f7e9cc7e153f10fe854ccdd9524620647bee0f15a68a",
+      "lfNormalizedSourceSha256": "67754d9815f6ea7fb8c1f7e9cc7e153f10fe854ccdd9524620647bee0f15a68a",
+      "declarationSha256": "ce2b6f7dadafdf05a5d51d98578ce5b0b63e3bcf61f332fd5477a992ad4f8cc4",
+      "bodySha256": "e89beda9d4b7a4fcc12f66da5f5d4f410d6c29f9b5d738cd06db73baf9e92c7d",
+      "callableSha256": "cb38a0d22433b8636d0b53cf6b5354a302e8ce57682323558abf63e788bc729a",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": {},
+      "timeBound": "O(1)+T_close.",
+      "spaceBound": "O(1) adapter state; failed source and its existing storage remain retained by reference.",
+      "externalCostsAndAssumptions": "Preserves synchronous source Dispose policy. Failed first close marks its original exception with this cursor; explicit retries happen elsewhere.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run."
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/Core/Operations/AssetExtractionOperation.cs",
+      "callable": "AssetExtractionOperation(default)",
+      "declarationLine": 23,
+      "endLine": 25,
+      "sourceSha256": "009bf48f3fe41b08d40483e9be0b39312c31120ee363e11cc50cf582c30b095a",
+      "lfNormalizedSourceSha256": "009bf48f3fe41b08d40483e9be0b39312c31120ee363e11cc50cf582c30b095a",
+      "declarationSha256": "acff02d3b21e1a6d1d8f842f32eaadd9e714f32d2751a27529af5fa6fbdacd27",
+      "bodySha256": "9265619237dc049c9efd5c01a5c74a7e99db1a67aa7ef3e2e396e54563e1bc57",
+      "callableSha256": "fa24407da57d6c2c1372d2dd904c056abbbe0910aaae23af111c6260513b7c65",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": {},
+      "timeBound": "O(1).",
+      "spaceBound": "O(1).",
+      "externalCostsAndAssumptions": "Public parameterless behavior remains, with no observer or source ownership.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run."
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/Core/Operations/AssetExtractionOperation.cs",
+      "callable": "AssetExtractionOperation(observer)",
+      "declarationLine": 29,
+      "endLine": 32,
+      "sourceSha256": "009bf48f3fe41b08d40483e9be0b39312c31120ee363e11cc50cf582c30b095a",
+      "lfNormalizedSourceSha256": "009bf48f3fe41b08d40483e9be0b39312c31120ee363e11cc50cf582c30b095a",
+      "declarationSha256": "8e47c6577ab94ff589c4eaad2a6a83ff9024a51ff0f05c9c772b085871f3cd0f",
+      "bodySha256": "ed699ba92eda5b80f7cfee79a118fc9f3ed8e86e3a80c6446cd07f094d145bec",
+      "callableSha256": "d81bdabb9665db270270b1ac3286c8600fe1f01485d3f31b9383b26226b807da",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": {},
+      "timeBound": "O(1).",
+      "spaceBound": "O(1) borrowed observer reference.",
+      "externalCostsAndAssumptions": "Observer may only retain the exact marked failure; it does not invoke native controls or cleanup.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run."
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/Core/Operations/AssetExtractionOperation.cs",
+      "callable": "GetRetirement",
+      "declarationLine": 38,
+      "endLine": 40,
+      "sourceSha256": "009bf48f3fe41b08d40483e9be0b39312c31120ee363e11cc50cf582c30b095a",
+      "lfNormalizedSourceSha256": "009bf48f3fe41b08d40483e9be0b39312c31120ee363e11cc50cf582c30b095a",
+      "declarationSha256": "2dd18f071a66e4e05491a070d90be2b305076181251ce5d75f34c99e1821a0c3",
+      "bodySha256": "081bc8163f6975aa170b70948ddd255cceb6ecfc27c178505e772f9a0a40cf21",
+      "callableSha256": "c915122241b7385c649204dca5df2ae70a6c701304b5f1a7c9ca64177be5eb0b",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": {
+        "F": "failure/preparation/aggregate nodes",
+        "R": "unique declared input resources"
+      },
+      "timeBound": "O(1) cached lookup; otherwise O(F+R) for fixed marker/preparation key counts plus existing Shared reference-set/lock costs.",
+      "spaceBound": "O(F+R) projection graph/unique synchronous adapters; no payload copies.",
+      "externalCostsAndAssumptions": "Existing MediaInputRetirement caches one owner after markers are fully published; OregonSynchronousInput preserves source Dispose. Projection never releases resources. Unmapped marked errors must propagate rather than claim cleanup success.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 40,
+          "cost": "Charged to enclosing callable, including producer, source, UI, observer and original cancellation external work as described; included in full callable hash."
+        }
+      ],
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run."
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/Core/Operations/AssetExtractionOperation.cs",
+      "callable": "ExecuteAsync",
+      "declarationLine": 68,
+      "endLine": 97,
+      "sourceSha256": "009bf48f3fe41b08d40483e9be0b39312c31120ee363e11cc50cf582c30b095a",
+      "lfNormalizedSourceSha256": "009bf48f3fe41b08d40483e9be0b39312c31120ee363e11cc50cf582c30b095a",
+      "declarationSha256": "8f68ca828426b6abf6b71ef8fdb7eebbb5ec85c18570c0d947ab4a7c98480f6a",
+      "bodySha256": "7caf4f7a5082192905f027a32741fcc8a64d5b2b11b9c4b6320b6823c2164830",
+      "callableSha256": "ba20ed4a2bd18c4d44972124df608c44f85ccc1d7cb5f5647c88f6ccf634b52d",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": {
+        "E": "source bytes",
+        "M": "actual reads",
+        "F": "marked failure graph"
+      },
+      "timeBound": "O(1) admission plus worker extraction O(E+M)+T_IO+T_close; observer/reporting external work on failure.",
+      "spaceBound": "O(65536) extraction buffer plus borrowed request/source references and marked graph; existing resource capture external.",
+      "externalCostsAndAssumptions": "Same executable handler is registered for GUI and CLI. Original marked error is captured before Shared cancellation normalization; independent observer failure is aggregated with original by identity. Task.Run cancellation before execution does not open a source.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 71,
+          "cost": "Charged to enclosing callable, including producer, source, UI, observer and original cancellation external work as described; included in full callable hash."
+        },
+        {
+          "line": 76,
+          "cost": "Charged to enclosing callable, including producer, source, UI, observer and original cancellation external work as described; included in full callable hash."
+        }
+      ],
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run."
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/Core/Operations/OregonOperations.cs",
+      "callable": "OregonOperations(default)",
+      "declarationLine": 33,
+      "endLine": 35,
+      "sourceSha256": "f2245a8cae99503368c14851f2394513b7315103eb1bd3061f8da5533e780aef",
+      "lfNormalizedSourceSha256": "f2245a8cae99503368c14851f2394513b7315103eb1bd3061f8da5533e780aef",
+      "declarationSha256": "087546cc60d87e94826e5a20a538d79a4aea8445e06e1d9eea65cc2f4b4a0d2f",
+      "bodySha256": "9265619237dc049c9efd5c01a5c74a7e99db1a67aa7ef3e2e396e54563e1bc57",
+      "callableSha256": "37d10773c87930e630d297bfad2e1a1eb298c6c7381cf5a12eaacb45b06b22d6",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": {},
+      "timeBound": "O(1) fixed two-operation registration.",
+      "spaceBound": "O(1) registry/handler state.",
+      "externalCostsAndAssumptions": "Same public signature/capabilities/default handler behavior through null observer delegation.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run."
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/Core/Operations/OregonOperations.cs",
+      "callable": "OregonOperations(observer)",
+      "declarationLine": 40,
+      "endLine": 44,
+      "sourceSha256": "f2245a8cae99503368c14851f2394513b7315103eb1bd3061f8da5533e780aef",
+      "lfNormalizedSourceSha256": "f2245a8cae99503368c14851f2394513b7315103eb1bd3061f8da5533e780aef",
+      "declarationSha256": "65a9be4323fbea2e9f6a0b36015e6c2f073ffcca98df7216ac3526909dcb91cf",
+      "bodySha256": "62aa790df20735ab9f75d82992441d733c18251998656a6f3099ad3f48971e24",
+      "callableSha256": "f3369297c08203da9e0d1a1f08faf69dcc8ab41265556abf40ba361fd020bcfd",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": {},
+      "timeBound": "O(1) fixed two-operation registration.",
+      "spaceBound": "O(1) registry/handler/borrowed observer references.",
+      "externalCostsAndAssumptions": "Only extraction handler receives observer. Batch conversion and both capability registrations remain unchanged.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run."
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/App/MainWindow.Extraction.cs",
+      "callable": "BuildExtractionCommands",
+      "declarationLine": 36,
+      "endLine": 83,
+      "sourceSha256": "e446556a9455a266faca45f0f235f774e425b7dffb2aebe237cb4438b20586f2",
+      "lfNormalizedSourceSha256": "e446556a9455a266faca45f0f235f774e425b7dffb2aebe237cb4438b20586f2",
+      "declarationSha256": "f20efdaad48fd31c0e8a31fd4e83dd8f5f26a5014ef8f0fa3193f49e4709ff1d",
+      "bodySha256": "95f13f05a6db73a506e53027003ce7792139a8467fce18dbc96af90b8f100942",
+      "callableSha256": "6a365d50aa954d048a3ddceb0c8e1fc2c2052dbe47e1c325831438c0009b3270",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": {},
+      "timeBound": "O(1)+T_UI for fixed native controls, bindings and two registered handlers.",
+      "spaceBound": "O(1) mounted controls/observer references; framework subscriptions retain existing lifetimes.",
+      "externalCostsAndAssumptions": "GUI uses same registered OregonOperations implementation with one narrow observer; no duplicate operation or source/navigation registry.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 53,
+          "cost": "Charged to enclosing callable, including producer, source, UI, observer and original cancellation external work as described; included in full callable hash."
+        }
+      ],
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run."
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/App/MainWindow.Extraction.cs",
+      "callable": "ExtractOriginalAsync",
+      "declarationLine": 126,
+      "endLine": 212,
+      "sourceSha256": "e446556a9455a266faca45f0f235f774e425b7dffb2aebe237cb4438b20586f2",
+      "lfNormalizedSourceSha256": "e446556a9455a266faca45f0f235f774e425b7dffb2aebe237cb4438b20586f2",
+      "declarationSha256": "8d6457c1671cfc91413373b9e5749917f5eb505c9f0a88922f7e736295755910",
+      "bodySha256": "b490d47563036bd663b6fd1c667e3dffa9ac021821417638e36de924cf236700",
+      "callableSha256": "72e1434ca4b2b059d8a620f81428c569314a6d4a1626f44fefe146e803079622",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": {
+        "N": "captured originals",
+        "P": "source/output path characters",
+        "F": "failure graph",
+        "R": "failed input resources",
+        "O": "existing retained extraction owners",
+        "E": "total extracted bytes"
+      },
+      "timeBound": "O(N+P+F+R+O)+T_picker+T_jobs(E)+T_UI+T_cleanup. Actual source/catalog access and native callbacks remain external.",
+      "spaceBound": "O(N+P+F+R+O) requests/results/cleanup snapshots plus fixed two independent source leases and one immediate async delegate; source payload/job storage external.",
+      "externalCostsAndAssumptions": "Outer exact snapshot lease survives picker/job drain and late marker projection. A separate lease transfers to Shared. The local delegate preserves all early returns while outer EDI captures body failure; cleanup then preserves original plus independent retirement error outside finally. Marked cancellation is registered and reported before it can disappear from the cooperative result. Existing failed-owner set owns retries; no job/decoder replay.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 132,
+          "cost": "Charged to enclosing callable, including producer, source, UI, observer and original cancellation external work as described; included in full callable hash."
+        },
+        {
+          "line": 145,
+          "cost": "Charged to enclosing callable, including producer, source, UI, observer and original cancellation external work as described; included in full callable hash."
+        },
+        {
+          "line": 147,
+          "cost": "Charged to enclosing callable, including producer, source, UI, observer and original cancellation external work as described; included in full callable hash."
+        },
+        {
+          "line": 148,
+          "cost": "Charged to enclosing callable, including producer, source, UI, observer and original cancellation external work as described; included in full callable hash."
+        }
+      ],
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run."
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/App/MainWindow.Extraction.cs",
+      "callable": "CaptureExtractionInputFailure",
+      "declarationLine": 216,
+      "endLine": 217,
+      "sourceSha256": "e446556a9455a266faca45f0f235f774e425b7dffb2aebe237cb4438b20586f2",
+      "lfNormalizedSourceSha256": "e446556a9455a266faca45f0f235f774e425b7dffb2aebe237cb4438b20586f2",
+      "declarationSha256": "648b0dff31dcf74e7954d95ba8ff35c10e714c0fbf59b49fa8f6175e4a8a69f4",
+      "bodySha256": "99eef710813eef841f9cdf0a987f512671917c8d13fc730524648c0491088d79",
+      "callableSha256": "e91b4ad83f566261269ddb089ecd163f778582f43d32230a5dd17b496b350670",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": {},
+      "timeBound": "O(1) Interlocked exchange.",
+      "spaceBound": "O(1) field retaining original failure graph by reference.",
+      "externalCostsAndAssumptions": "Worker callback touches no UI/owners and never yields. Exclusive admission and awaited job drain precede reset/read.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run."
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/App/MainWindow.Extraction.cs",
+      "callable": "RetainExtractionFailureInput",
+      "declarationLine": 223,
+      "endLine": 234,
+      "sourceSha256": "e446556a9455a266faca45f0f235f774e425b7dffb2aebe237cb4438b20586f2",
+      "lfNormalizedSourceSha256": "e446556a9455a266faca45f0f235f774e425b7dffb2aebe237cb4438b20586f2",
+      "declarationSha256": "a479b793ef96e01c5cf079ce91387fd830d9106717869b82f77d25a5f2efcb99",
+      "bodySha256": "44fc4e31a171e493880d5f9dc4fc73d282942598be1221bb20ccb35e952b9465",
+      "callableSha256": "5909ee00d1dec7f36431bd925e5f736fe9729279c78edef09fc6e47d5a022cae",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": {
+        "F": "failure nodes",
+        "R": "marked resources"
+      },
+      "timeBound": "O(F+R) uncached projection, O(1) cached, plus amortized O(1) existing-set registration.",
+      "spaceBound": "O(F+R) existing projection state plus one fixed ordered root/captured BrowserLease; payloads retained by existing owners.",
+      "externalCostsAndAssumptions": "After job drain, register cursor/snapshot retirement BEFORE outer source lease and clear transferred local only after registration. Original failure is returned for reporting, including suppressed marked OCE. Does not attempt cleanup or await callbacks.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run."
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/CLI/ViewerCli.cs",
+      "callable": "RunAsync",
+      "declarationLine": 39,
+      "endLine": 130,
+      "sourceSha256": "2c1d14cf5c6324c114c9485fde8546e33bd95e1f0883ebcc61afb6191a487713",
+      "lfNormalizedSourceSha256": "2c1d14cf5c6324c114c9485fde8546e33bd95e1f0883ebcc61afb6191a487713",
+      "declarationSha256": "876f634a921852c031a079c05a1efa1d563404bb141d89554a685733da335c5a",
+      "bodySha256": "8a4cd3902456671814131412e40fbd07c1bc7ba11f8dbc0e062a73e30e4f43e1",
+      "callableSha256": "d7c512f8fe207d87f86b70445c2fff1156f6ab9ddee3eb53acfff8e9b811a9d3",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": {
+        "C": "discovered catalog entries",
+        "I": "requested exact IDs",
+        "N": "selected/result entries",
+        "P": "serialized/path text",
+        "F": "failure graph",
+        "R": "marked resources",
+        "H": "maximum ordinary aggregate failure depth"
+      },
+      "timeBound": "O(C+I+N+P+F*H+R) average collection work plus T_scan+T_operations+T_cleanup+T_output. Original hashing/string comparisons include their text lengths.",
+      "spaceBound": "O(C+I+N+P+F+R) catalog/selection/results/serialization and projected failure references; existing converter/source models external.",
+      "externalCostsAndAssumptions": "Original per-item exception set is exact: IOException/UnauthorizedAccessException/InvalidDataException, excluding retained markers. Marked command errors stop further items, best-effort retire once, return1 or130 after success, or propagate original with cleanup diagnostic when unresolved. Ordinary JSON/arguments/defaults remain. Exception filter inspects markers only; no allocating owner projection in filter. Nonempty all-ordinary aggregates use a CLI-specific classifier, preserving exactly its legacy leaf set and both source/temp diagnostics; unexpected/canceled/marked aggregates stop.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 68,
+          "cost": "Charged to enclosing callable, including producer, source, UI, observer and original cancellation external work as described; included in full callable hash."
+        },
+        {
+          "line": 69,
+          "cost": "Charged to enclosing callable, including producer, source, UI, observer and original cancellation external work as described; included in full callable hash."
+        },
+        {
+          "line": 97,
+          "cost": "Charged to enclosing callable, including producer, source, UI, observer and original cancellation external work as described; included in full callable hash."
+        },
+        {
+          "line": 99,
+          "cost": "Charged to enclosing callable, including producer, source, UI, observer and original cancellation external work as described; included in full callable hash."
+        },
+        {
+          "line": 99,
+          "cost": "Charged to enclosing callable, including producer, source, UI, observer and original cancellation external work as described; included in full callable hash."
+        },
+        {
+          "line": 102,
+          "cost": "Charged to enclosing callable, including producer, source, UI, observer and original cancellation external work as described; included in full callable hash."
+        },
+        {
+          "line": 105,
+          "cost": "Charged to enclosing callable, including producer, source, UI, observer and original cancellation external work as described; included in full callable hash."
+        },
+        {
+          "line": 109,
+          "cost": "Charged to enclosing callable, including producer, source, UI, observer and original cancellation external work as described; included in full callable hash."
+        }
+      ],
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run."
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/CLI/ViewerCli.cs",
+      "callable": "RetireMarkedInputAsync",
+      "declarationLine": 152,
+      "endLine": 173,
+      "sourceSha256": "2c1d14cf5c6324c114c9485fde8546e33bd95e1f0883ebcc61afb6191a487713",
+      "lfNormalizedSourceSha256": "2c1d14cf5c6324c114c9485fde8546e33bd95e1f0883ebcc61afb6191a487713",
+      "declarationSha256": "68ba049c43c0c98cee29fd9e0dbd4ff8c0908c9fa38d3d244f3dabff9fd2e006",
+      "bodySha256": "268a10587784a38cf7f314a2c0e71226a3570d0236e5f7ba7bd3a30c6ff6a671",
+      "callableSha256": "301d6c1f4ab24ba94728545c3495cdf2b768fdd54f228e6f5899a7c9b629e414",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": {
+        "F": "failure nodes",
+        "R": "marked resources"
+      },
+      "timeBound": "O(F+R)+T_cleanup for one current projected owner attempt.",
+      "spaceBound": "O(F+R) existing cached projection/failure graph; no command registry, new source or media buffer.",
+      "externalCostsAndAssumptions": "Unmapped marked failure propagates original. Retry failure is attached independently and original EDI/token/owner are retained for hosted caller. Successful cleanup does not execute another item or replay extraction.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run."
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/Program.cs",
+      "callable": "Main",
+      "declarationLine": 16,
+      "endLine": 38,
+      "sourceSha256": "392f77e229520a96903d16ffb783368d01ae5108515568e0e0e646eba7a86e2e",
+      "lfNormalizedSourceSha256": "392f77e229520a96903d16ffb783368d01ae5108515568e0e0e646eba7a86e2e",
+      "declarationSha256": "05434d72bf1c1d410ba0a8a8b908eade7be6ff542fdfde2a6a930b347967fcef",
+      "bodySha256": "717054e48b85222861dc4217206c21fcb6b16e27c4ace097094bbd465fe1edad",
+      "callableSha256": "bbc6c7b2ceafc4ad04dd23dce093f14b5622df5b6e5f6c7995fd07b23cbde580",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": {
+        "A": "argument text",
+        "F": "terminal failure graph",
+        "P": "diagnostic text"
+      },
+      "timeBound": "O(A+F+P)+T_CLI_or_GUI+T_console+T_cancel.",
+      "spaceBound": "O(A+F+P) existing args and terminal diagnostic traversal; GUI/CLI/OS resources external.",
+      "externalCostsAndAssumptions": "Existing process cancellation/GUI branching remain. Only retained/aggregate terminal failures reach narrow new console reporter and return1; normal command contracts unchanged.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 29,
+          "cost": "Charged to enclosing callable, including producer, source, UI, observer and original cancellation external work as described; included in full callable hash."
+        }
+      ],
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run."
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/Program.cs",
+      "callable": "ReportTerminalFailure",
+      "declarationLine": 43,
+      "endLine": 74,
+      "sourceSha256": "392f77e229520a96903d16ffb783368d01ae5108515568e0e0e646eba7a86e2e",
+      "lfNormalizedSourceSha256": "392f77e229520a96903d16ffb783368d01ae5108515568e0e0e646eba7a86e2e",
+      "declarationSha256": "5004fadc8ef2baad8337a856ff71c9f6facd01a4fe2a9c227bfa1be86e97b252",
+      "bodySha256": "0204df3f4500f01a0e1f5ac6b6ef4d629cf75bf63f9f72ed622d237f108f57f3",
+      "callableSha256": "5043514fee4fdf9306a0bc441eb16639cfb7bdef64bdd5453b52ecaef14444d8",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "inputVariables": {
+        "F": "distinct failure nodes",
+        "K": "aggregate/inner/declared cleanup edges",
+        "P": "type/message/stack characters"
+      },
+      "timeBound": "O(F+K+P)+T_console, with fixed three diagnostic keys per node.",
+      "spaceBound": "O(F) visited set/list plus transient O(P) diagnostic text; existing exception graphs retained by reference.",
+      "externalCostsAndAssumptions": "Each original/aggregate/inner/Data-linked diagnostic is visited once by reference. Prints type/message/stack without retrying resources, reopening sources or treating historical error as live ownership. S3267 successor folds the existing predicate into lazy Where; enumeration order and one reference-set insertion per original aggregate edge are unchanged. Fixed iterator/delegate overhead; no copied aggregate list or new owner.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run."
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/Core/Operations/AssetExtractionOperation.cs",
+      "callable": "IsRecoverableFailure",
+      "inputVariables": {
+        "F": "failure occurrences in aggregate/inner graph traversals",
+        "H": "maximum nested exception depth"
+      },
+      "timeBound": "O(F*H) worst case from repeated pending-marker checks while recursively classifying nested aggregates; O(F) for flat failures.",
+      "spaceBound": "O(H) recursive walk stack; no owner projection or payload buffers.",
+      "externalCostsAndAssumptions": "GUI original leaf set: IOException/UnauthorizedAccessException/InvalidOperationException/NotSupportedException/ArgumentException. Nonempty aggregate is ordinary only if all descendant aggregate leaves meet that set and no pending input marker exists. Cancellation/unexpected/marked/empty aggregates remain terminal. This deliberately preserves old per-item continuation for ordinary source+temporary cleanup IO while keeping both causes. Existing failure graphs are shallow; this does not add a general exception traversal framework.",
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run.",
+      "sourceSha256": "009bf48f3fe41b08d40483e9be0b39312c31120ee363e11cc50cf582c30b095a",
+      "lfNormalizedSourceSha256": "009bf48f3fe41b08d40483e9be0b39312c31120ee363e11cc50cf582c30b095a",
+      "declarationLine": 47,
+      "endLine": 60,
+      "declarationSha256": "c96f4d033bfa3c9ad4daa25f5ac83a1c3cdc7ad1825ef5ea96e182c0331970b2",
+      "bodySha256": "50b8d391252ae3642e31984e39112bd53e99df3314e05e5f6163d874222f55de",
+      "callableSha256": "0c1effd8746e6b257d7e4878d0e64ed05dbe6663c5a14d55d017ffb5eabcd1eb",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "production",
+      "path": "src/OregonTrailViewer/CLI/ViewerCli.cs",
+      "callable": "IsRecoverableExtractionFailure",
+      "inputVariables": {
+        "F": "failure occurrences in aggregate/inner graph traversals",
+        "H": "maximum nested exception depth"
+      },
+      "timeBound": "O(F*H) worst case from repeated pending-marker checks while recursively classifying nested aggregates; O(F) for flat failures.",
+      "spaceBound": "O(H) recursive walk stack; no owner projection or payload buffers.",
+      "externalCostsAndAssumptions": "CLI exact original leaf set: IOException/UnauthorizedAccessException/InvalidDataException; no GUI-only broadening. Nonempty aggregate is ordinary only if all descendant aggregate leaves meet that set and no pending input marker exists. Cancellation/unexpected/marked/empty aggregates remain terminal. This deliberately preserves old per-item continuation for ordinary source+temporary cleanup IO while keeping both causes. Existing failure graphs are shallow; this does not add a general exception traversal framework.",
+      "reviewStatus": "Source-bound scoped post-build review; final Windows/portable application successor passed. Original21/21 tests reused, operation/test sources unchanged; GUI/native/race acceptance not run.",
+      "sourceSha256": "2c1d14cf5c6324c114c9485fde8546e33bd95e1f0883ebcc61afb6191a487713",
+      "lfNormalizedSourceSha256": "2c1d14cf5c6324c114c9485fde8546e33bd95e1f0883ebcc61afb6191a487713",
+      "declarationLine": 135,
+      "endLine": 146,
+      "declarationSha256": "feff00fb3c5d6a232ec5c5d63e43d259748bfdf618a1704f9dbcb2d3742837b5",
+      "bodySha256": "d50e00483dbae448112624b6cf938a3ee4274d3ffa6b198bd4b031fb1ed9d3bf",
+      "callableSha256": "538c6366b8d9289cb608cc41da45d4f2205e5dd613596ff5f153fc6f15c586ca",
+      "normalization": "UTF8; normalize CRLF/CR to LF; retain declaration indentation; declaration/body split before outer brace or expression arrow; full callable excludes trailing newline.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionStagingTests.cs",
+      "callable": "AssetExtractionStagingTests",
+      "declarationLine": 15,
+      "endLine": 15,
+      "declarationSha256": "9bc01fb3ca881f4cc8ec22c6673695c24e9b6757c023206c70c533641b2c4ecb",
+      "bodySha256": "5f230c2d9204c35cb10f91c8b34be04ba902ba40524c0827faef7ef036642720",
+      "callableSha256": "101e69846efb7f73be180232f79f21545e320cc53f9bcb387a1ebc15db754787",
+      "inputVariables": {},
+      "timeBound": "O(P)+T_fixture for private path/GUID preparation and directory creation.",
+      "spaceBound": "O(P) path text; no encoded payload.",
+      "externalCostsAndAssumptions": "Existing temporary root isolates real outputs; no application source directory is modified.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionStagingTests.cs",
+      "callable": "Dispose",
+      "declarationLine": 18,
+      "endLine": 18,
+      "declarationSha256": "2884ec87130ed48a635593bb291fb8cd250668b6d22a3be5fecf94ce5ba5faad",
+      "bodySha256": "b8a4f842f1b34530bdf26dd009c1876a9d2d9896b553244c92ad7638e08f82ef",
+      "callableSha256": "c8514a52fbfa7675f58cad6fb33eb8a2f9e877bd971200c70b4b94398d82d42d",
+      "inputVariables": {
+        "D": "fixture file/directory entries"
+      },
+      "timeBound": "O(D)+T_IO for recursive private-fixture removal.",
+      "spaceBound": "Existing filesystem enumeration/internal deletion state; no new payload buffers.",
+      "externalCostsAndAssumptions": "Runs after test-owned streams and deferred owners have closed; can surface fixture failure.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionStagingTests.cs",
+      "callable": "ForwardOnlyInputClosesBeforePublicationAndCopiesToEof",
+      "declarationLine": 22,
+      "endLine": 48,
+      "declarationSha256": "bc2d532660557db8fc23c45011ab4e70ea4098633474659356ddb63874665cd8",
+      "bodySha256": "7c79f8ece6c3b0ed7d30a69af070068640470fbcbdfc49639365530d324afaa6",
+      "callableSha256": "a297a6f341134750e3caa2fb9ed06bc873a3ab9affc42e800243fbe52b924b0e",
+      "inputVariables": {
+        "E": "fixture input bytes,192KiB",
+        "M": "fragmented reads",
+        "P": "output paths"
+      },
+      "timeBound": "O(E+M+P)+T_IO+T_retirement for real complete EOF extraction and byte comparisons.",
+      "spaceBound": "O(E+P+65536) fixture/expected/output arrays and production bounded copy buffer.",
+      "externalCostsAndAssumptions": "Known stale metadata size1 cannot truncate or seek input.1021-byte fragments exercise repeated actual writes without a large test workload; close callback observes old destination before replacement. No encoder/corpus/new production seam.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 29,
+          "cost": "Charged to enclosing test/helper: exact source read/close/token observations, original exception injection and assertions; no new scheduled work beyond CancelAsync."
+        },
+        {
+          "line": 30,
+          "cost": "Charged to enclosing test/helper: exact source read/close/token observations, original exception injection and assertions; no new scheduled work beyond CancelAsync."
+        },
+        {
+          "line": 33,
+          "cost": "Charged to enclosing test/helper: exact source read/close/token observations, original exception injection and assertions; no new scheduled work beyond CancelAsync."
+        },
+        {
+          "line": 39,
+          "cost": "Charged to enclosing test/helper: exact source read/close/token observations, original exception injection and assertions; no new scheduled work beyond CancelAsync."
+        }
+      ]
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionStagingTests.cs",
+      "callable": "OriginalReadFailureRetainsSeparateCleanupAndRetryableInput",
+      "declarationLine": 52,
+      "endLine": 79,
+      "declarationSha256": "14213a277d68f3493c00f47ba0c6bce3c45e044f3e6fbc927f900e3d39c131ba",
+      "bodySha256": "c6d1bdbfee8054b271f4bc41a7ad98e248d18c260e51706f163977b154593671",
+      "callableSha256": "fc75673903e557d3c8669bd6ea4b02233210b16ecf1cd65087a7de2b3201aa50",
+      "inputVariables": {
+        "F": "small marked failure graph"
+      },
+      "timeBound": "O(F)+T_IO+T_retirement for one failing read, cleanup rejection and same-owner retry.",
+      "spaceBound": "O(F+65536) existing marker/projection state, bounded production buffer and tiny source.",
+      "externalCostsAndAssumptions": "Assertions retain exact read and close exception identities and cached projected owner; retry closes that exact original stream before fixture teardown. A wrapped marked primary is explicitly still terminal; aggregate shape cannot bypass source ownership.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 61,
+          "cost": "Charged to enclosing test/helper: exact source read/close/token observations, original exception injection and assertions; no new scheduled work beyond CancelAsync."
+        },
+        {
+          "line": 62,
+          "cost": "Charged to enclosing test/helper: exact source read/close/token observations, original exception injection and assertions; no new scheduled work beyond CancelAsync."
+        }
+      ]
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionStagingTests.cs",
+      "callable": "CancellationRetainsOriginalTokenAndUnfinishedCursor",
+      "declarationLine": 83,
+      "endLine": 110,
+      "declarationSha256": "e349ab6aa9fe484f837912134c389ceab65d9fc534753b92a166f8cc95a1d961",
+      "bodySha256": "d9c4f704cad5d5e094b9c047ea167bf0e80f50eb66b40a5742be7fc8f29ba279",
+      "callableSha256": "d109bb79c41afdc745df6a3de7f35042746ced992425079b2d011158d8231809",
+      "inputVariables": {
+        "F": "small marked failure graph"
+      },
+      "timeBound": "O(F)+T_IO+T_cancel+T_retirement for one actual read/cancellation and explicit cursor retry.",
+      "spaceBound": "O(F+65536) token task, tiny source, production buffer and existing owner state.",
+      "externalCostsAndAssumptions": "Read observer captures CancelAsync task; requested state is synchronous and task is awaited after exception. Original token and independent cleanup failure remain; no timing/sleep assumption.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 89,
+          "cost": "Charged to enclosing test/helper: exact source read/close/token observations, original exception injection and assertions; no new scheduled work beyond CancelAsync."
+        },
+        {
+          "line": 95,
+          "cost": "Charged to enclosing test/helper: exact source read/close/token observations, original exception injection and assertions; no new scheduled work beyond CancelAsync."
+        },
+        {
+          "line": 96,
+          "cost": "Charged to enclosing test/helper: exact source read/close/token observations, original exception injection and assertions; no new scheduled work beyond CancelAsync."
+        }
+      ]
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionStagingTests.cs",
+      "callable": "OrdinaryFailureLeavesUnrelatedTemporaryAndRemainsRecoverable",
+      "declarationLine": 114,
+      "endLine": 136,
+      "declarationSha256": "781a715af82aca76f2418909586bae11d68147a13cbea387499e08b98e658de5",
+      "bodySha256": "a28c3d79962440a87caff190495b7e9d1be3b9a7d2c519f345f098566bc134d0",
+      "callableSha256": "8280c75df98701c9a80c088adc4b2b8d2435eff3b3740c4831b0dee9039f6f3d",
+      "inputVariables": {
+        "D": "private output directory entries"
+      },
+      "timeBound": "O(D)+T_IO+T_retirement for original failure, output enumeration and unrelated-file byte comparison.",
+      "spaceBound": "O(65536+D) production buffer and tiny fixture paths/bytes.",
+      "externalCostsAndAssumptions": "Only owned temporary is removed. Ordinary failure identity/recoverability and no marked owner distinguish it from retained cleanup failure. A synthetic aggregate containing this actual ordinary read error plus independent temporary IO remains recoverable without dropping either cause.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 124,
+          "cost": "Charged to enclosing test/helper: exact source read/close/token observations, original exception injection and assertions; no new scheduled work beyond CancelAsync."
+        },
+        {
+          "line": 125,
+          "cost": "Charged to enclosing test/helper: exact source read/close/token observations, original exception injection and assertions; no new scheduled work beyond CancelAsync."
+        }
+      ]
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionStagingTests.cs",
+      "callable": "CloseFailurePreventsOverwriteAndRetiresBeforeParentWithoutReplay",
+      "declarationLine": 140,
+      "endLine": 179,
+      "declarationSha256": "c5ed5d8accb3f22a771c0d0567efdeba8c9cfa401f14452114df2ca626c61fa1",
+      "bodySha256": "d585b7ebddc0cc9daaa2967f3d3dfbde113ba0c48069fbb7a967d842a128c2c0",
+      "callableSha256": "c0a96d42613e13aca023250221626e01d5c0ce1d45c5e68f230e42c51f70a66b",
+      "inputVariables": {
+        "F": "fixed source/parent owner graph"
+      },
+      "timeBound": "O(F)+T_IO+T_retirement for successful payload copy, failed close, failed first explicit retry, successful retry and no-op repeated disposal.",
+      "spaceBound": "O(F+65536) fixed owner graph, tiny original/output arrays and production buffer.",
+      "externalCostsAndAssumptions": "Actual staged output remains unpublished after failed close. Real MediaInputOwner preserves child-before-parent, blocks parent on failure and does not replay successful steps; callback asserts exact ordering.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 147,
+          "cost": "Charged to enclosing test/helper: exact source read/close/token observations, original exception injection and assertions; no new scheduled work beyond CancelAsync."
+        },
+        {
+          "line": 153,
+          "cost": "Charged to enclosing test/helper: exact source read/close/token observations, original exception injection and assertions; no new scheduled work beyond CancelAsync."
+        },
+        {
+          "line": 154,
+          "cost": "Charged to enclosing test/helper: exact source read/close/token observations, original exception injection and assertions; no new scheduled work beyond CancelAsync."
+        },
+        {
+          "line": 161,
+          "cost": "Charged to enclosing test/helper: exact source read/close/token observations, original exception injection and assertions; no new scheduled work beyond CancelAsync."
+        },
+        {
+          "line": 166,
+          "cost": "Charged to enclosing test/helper: exact source read/close/token observations, original exception injection and assertions; no new scheduled work beyond CancelAsync."
+        }
+      ]
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionStagingTests.cs",
+      "callable": "CreateEntry",
+      "declarationLine": 183,
+      "endLine": 184,
+      "declarationSha256": "7976dc25a30d0921a32e1843d2c26c5b267cc021fc95adbe83a945838284cba1",
+      "bodySha256": "0090d109ea2f1aba41d6630b535d7cd9b7eda6a78df088603d90c36dc5062a72",
+      "callableSha256": "787e3a81c7c1996d839d39ac02e1b75fcf63b2cbca84a641fdd085fe8bf12f90",
+      "inputVariables": {
+        "P": "fixture path length"
+      },
+      "timeBound": "O(P) path construction.",
+      "spaceBound": "O(P) immutable original entry/path.",
+      "externalCostsAndAssumptions": "One exact loose identity with deliberately stale declared size; extraction API gets real forward-only payload from existing openSource seam.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs",
+      "callable": "Closed.get",
+      "declarationLine": 35,
+      "endLine": 35,
+      "declarationSha256": "0999a09914d0845f425a67c307e736b820fceb34ba16155eb75054868c1ed616",
+      "bodySha256": "0953d639313721fa3329b4117cf3578c740151fa49ca4cff54fe24ea95eff8f3",
+      "callableSha256": "a0bdfbdd80d98061a1e4ccd6d189ea2230dc4b88c04c65667476ac895de529d0",
+      "inputVariables": {},
+      "timeBound": "O(1).",
+      "spaceBound": "O(1).",
+      "externalCostsAndAssumptions": "Observes underlying MemoryStream read state without closing it.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs",
+      "callable": "CanRead.get",
+      "declarationLine": 38,
+      "endLine": 38,
+      "declarationSha256": "57eac48c8ca5eb9a9856cdd0fdfc575cfef3fd46496df3bc9191eda69e273100",
+      "bodySha256": "312679d20c457b0b8b8833566bbb2b47c0088c678f67bcdd18a7369f232ffcd9",
+      "callableSha256": "05559b3b18cb6b00adc2d0a9c53111f8e723180694c94ac25d546d6ea86f9836",
+      "inputVariables": {},
+      "timeBound": "O(1).",
+      "spaceBound": "O(1).",
+      "externalCostsAndAssumptions": "Borrowed fixture cursor capability observation only.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs",
+      "callable": "CanSeek.get",
+      "declarationLine": 41,
+      "endLine": 41,
+      "declarationSha256": "0abde99cf5d3d84657175c2267b20194c6e5baacd0733e07e44d54a9e494e00f",
+      "bodySha256": "eb9395a87117bb0aa73cc71874c4b47f585728e644fd6c15a751fce228240e30",
+      "callableSha256": "cde459923253413a72fa971cc98ea7c77aebe55abd68a4dcd1b11f66705d5158",
+      "inputVariables": {},
+      "timeBound": "O(1).",
+      "spaceBound": "O(1).",
+      "externalCostsAndAssumptions": "Always false; forces actual extraction to avoid seek/length dependence.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs",
+      "callable": "CanWrite.get",
+      "declarationLine": 44,
+      "endLine": 44,
+      "declarationSha256": "702b86624f205e7476768023f3e2e5f6d14f63dffe438189f39e26e415309633",
+      "bodySha256": "eb9395a87117bb0aa73cc71874c4b47f585728e644fd6c15a751fce228240e30",
+      "callableSha256": "14342c42c6fd757cb410067a8dd0c6381b4a274f081387a86258776f93e78afa",
+      "inputVariables": {},
+      "timeBound": "O(1).",
+      "spaceBound": "O(1).",
+      "externalCostsAndAssumptions": "Always false; original fixture is read-only.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs",
+      "callable": "Length.get",
+      "declarationLine": 47,
+      "endLine": 47,
+      "declarationSha256": "173d56958b422cb2203e7e7a895f35137a30ffc2a32b7868e935fc0995f7a177",
+      "bodySha256": "f8b6c7534120d3d8c2bb2b12e0520d73432c4e29b0e6ff3e33e547a159e8ed8f",
+      "callableSha256": "5fea352fe1c15e91493289d6db44e3f57d1146ede5733d38d26372df678d5e05",
+      "inputVariables": {},
+      "timeBound": "O(1) rejection.",
+      "spaceBound": "O(1) exception state.",
+      "externalCostsAndAssumptions": "Actual forward-only input refuses extent queries; no fabricated declared length.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs",
+      "callable": "Read(array)",
+      "declarationLine": 61,
+      "endLine": 61,
+      "declarationSha256": "a5aa6f90433d7cc55e7af91716fa9a3229c66e2f301f8245ef17fd973f95f33a",
+      "bodySha256": "3bf372768f77039e26baeff4979d7e218ee4ee05776c6cf5c712e045bc33d603",
+      "callableSha256": "dedb83aa43ab45a27b7fb089f0126f21948f0783c4eff763e3a911eda91fecb6",
+      "inputVariables": {
+        "W": "requested window"
+      },
+      "timeBound": "O(min(W,B))+T_callback via span read, B=remaining fixture/fragment budget.",
+      "spaceBound": "No payload copy beyond caller destination.",
+      "externalCostsAndAssumptions": "Maintains exact original read/fragment/observation boundary.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs",
+      "callable": "Read(span)",
+      "declarationLine": 66,
+      "endLine": 74,
+      "declarationSha256": "f753cedbc65c8c9b26fc3e40da8530f104e4ad99e919b7b3f403a7ca9e4bcaf1",
+      "bodySha256": "f085e07cbdc38e5f63af7ad8c8d31893e9758dd965a8778f76f803b84111f801",
+      "callableSha256": "ef59432730f81b1b24c3cd26d4cc96aff8dab2e97838f7081bb371b5b8585348",
+      "inputVariables": {
+        "W": "requested window",
+        "B": "remaining bytes",
+        "K": "fragment bound,1021 default"
+      },
+      "timeBound": "O(min(W,B,K))+T_callback per read.",
+      "spaceBound": "O(1) view/counters; destination belongs to caller.",
+      "externalCostsAndAssumptions": "Throws exact configured original failure before reading; otherwise copies real bytes and invokes observer synchronously after read.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs",
+      "callable": "ReadAsync",
+      "declarationLine": 80,
+      "endLine": 84,
+      "declarationSha256": "2439c4ae9f596ec8f28db6825f0341286e7c8dfad3a9cb31dfdbde6251214221",
+      "bodySha256": "cde43b512904c09bf221e6c3b81a598d180bf005589ab710b93069ebe15de47b",
+      "callableSha256": "cf0ca46c0d66b06aded4e6f7686ff1056d21832f37c7290d67bebfc57607a117",
+      "inputVariables": {
+        "W": "requested window",
+        "B": "remaining bytes",
+        "K": "fragment bound"
+      },
+      "timeBound": "O(min(W,B,K))+T_callback; synchronous completed ValueTask.",
+      "spaceBound": "O(1) awaitable/state; no worker or extra read buffer.",
+      "externalCostsAndAssumptions": "Checks requested token before same real read; no timing race or duplicated stream algorithm.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs",
+      "callable": "Dispose",
+      "declarationLine": 88,
+      "endLine": 98,
+      "declarationSha256": "c0632b2b846400cacac116fa379da7fb6728c5c54105e747788854ebb5a61a93",
+      "bodySha256": "46ab059798f86bb62bf9c2ff4e8f6fd630f4e4b002661b050eff26dad4cc4eba",
+      "callableSha256": "c8714b0254e8f623fbc00de68dcad6a7933a4530f3f8cd00e843ac30711e34c5",
+      "inputVariables": {},
+      "timeBound": "O(1)+T_callback+T_close for current unfinished attempt.",
+      "spaceBound": "O(1) state; retained underlying small source remains open on configured failure.",
+      "externalCostsAndAssumptions": "Increments only unfinished attempts, runs real close observer, preserves configured exact error, and only then closes MemoryStream. Successful disposal is never replayed.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs",
+      "callable": "Flush",
+      "declarationLine": 101,
+      "endLine": 101,
+      "declarationSha256": "e084ff6ab0062c39ac317f48f991a782d62c8010172780455b42f1318884eda2",
+      "bodySha256": "f8b6c7534120d3d8c2bb2b12e0520d73432c4e29b0e6ff3e33e547a159e8ed8f",
+      "callableSha256": "d04a6e62b477d257173f12fb2d0fa543080c23e155a98144fbf9a7ae2aee0b73",
+      "inputVariables": {},
+      "timeBound": "O(1) rejection.",
+      "spaceBound": "O(1) exception state.",
+      "externalCostsAndAssumptions": "Read-only fixture does not accept output flush.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs",
+      "callable": "Seek",
+      "declarationLine": 107,
+      "endLine": 107,
+      "declarationSha256": "d18d28e65188a331ee2a7fd2262e628f925b07c0a3c6b877dd9f2b2897d5cba5",
+      "bodySha256": "f8b6c7534120d3d8c2bb2b12e0520d73432c4e29b0e6ff3e33e547a159e8ed8f",
+      "callableSha256": "7f9dea5ef493b57050cc5351acd58e8e2efa3e1830631851542b16d73519755e",
+      "inputVariables": {},
+      "timeBound": "O(1) rejection.",
+      "spaceBound": "O(1) exception state.",
+      "externalCostsAndAssumptions": "Actual source is forward-only; no alternate seek implementation.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs",
+      "callable": "SetLength",
+      "declarationLine": 111,
+      "endLine": 111,
+      "declarationSha256": "a8969f5df05d16199e327f9405f93b69b9df4502bfdf4edd06822a7268971763",
+      "bodySha256": "f8b6c7534120d3d8c2bb2b12e0520d73432c4e29b0e6ff3e33e547a159e8ed8f",
+      "callableSha256": "77259df0e021296918324ff45a3b746ca202fe9a82423827ea8ff8c42f5ba52e",
+      "inputVariables": {},
+      "timeBound": "O(1) rejection.",
+      "spaceBound": "O(1) exception state.",
+      "externalCostsAndAssumptions": "Original fixture byte extent cannot change.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs",
+      "callable": "Write",
+      "declarationLine": 117,
+      "endLine": 117,
+      "declarationSha256": "0f16f8f7ed79691c206075d8be437a6efe1741b6b5b43883eb0402357b94b4f2",
+      "bodySha256": "f8b6c7534120d3d8c2bb2b12e0520d73432c4e29b0e6ff3e33e547a159e8ed8f",
+      "callableSha256": "ad416b65c8fdd5d5758eebadbb7ef7d34790a01f24fd45d745ab49e0f79738b3",
+      "inputVariables": {},
+      "timeBound": "O(1) rejection.",
+      "spaceBound": "O(1) exception state.",
+      "externalCostsAndAssumptions": "Caller cannot mutate original bytes through extraction cursor.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs",
+      "callable": "Position.get",
+      "declarationLine": 52,
+      "endLine": 52,
+      "declarationSha256": "b4005c70d8e2693d76e32d2f12ed51bdb7923de41fe1231f3b91496c202a6810",
+      "bodySha256": "f8b6c7534120d3d8c2bb2b12e0520d73432c4e29b0e6ff3e33e547a159e8ed8f",
+      "callableSha256": "ba69ab93e503076b9e48e2dcd5db3064f2da43cc4ed64807493fe6fd899448e4",
+      "inputVariables": {},
+      "timeBound": "O(1) rejection.",
+      "spaceBound": "O(1) exception state.",
+      "externalCostsAndAssumptions": "Explicit forward-only position access rejects without changing original bytes or cursor.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs",
+      "callable": "Position.set",
+      "declarationLine": 53,
+      "endLine": 53,
+      "declarationSha256": "899276db66d024d2643a4690a5b387eaa7c9a1558eb916a57fdb19cc0c1d4a66",
+      "bodySha256": "f8b6c7534120d3d8c2bb2b12e0520d73432c4e29b0e6ff3e33e547a159e8ed8f",
+      "callableSha256": "9d8add5f2f70ad77fb52a8b226fbf01e59bece67ee496eb084cbf11d9893edc4",
+      "inputVariables": {},
+      "timeBound": "O(1) rejection.",
+      "spaceBound": "O(1) exception state.",
+      "externalCostsAndAssumptions": "Explicit forward-only position access rejects without changing original bytes or cursor.",
+      "nestedAnonymousFunctionsChargedHere": []
+    },
+    {
+      "group": "tests",
+      "path": "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs",
+      "callable": "AssetExtractionInputTestStream(primary constructor)",
+      "declarationLine": 6,
+      "endLine": 6,
+      "declarationSha256": "c1ad7d2e41554255eab0aae4fc0b322e71bb2ea176505c284e029675e0a802ae",
+      "bodySha256": "9e150d695cdf59c66d4814861d2944b01190e5f3ca677ec0b86507316f4c7758",
+      "callableSha256": "b7fd4eec4d50d4b145f3445ada996ce6e2f27e9759e7a5993b246eb7ec0b66dd",
+      "inputVariables": {
+        "B": "caller-provided tiny fixture bytes"
+      },
+      "timeBound": "O(1) readonly MemoryStream wrapper/default state initialization.",
+      "spaceBound": "O(1) state retaining B existing bytes by reference; no payload copy.",
+      "externalCostsAndAssumptions": "Primary constructor captures actual bytes; readonly wrapper, mutable test-only failure properties and1021-byte fragment default form a real borrowed stream seam.",
+      "nestedAnonymousFunctionsChargedHere": []
+    }
+  ]
+}

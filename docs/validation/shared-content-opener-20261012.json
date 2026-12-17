@@ -1,0 +1,271 @@
+{
+  "date": "2026-10-12",
+  "scope": "Extend the existing bounded AssetContentReader with an exact opener and transferred existing dependency lease",
+  "implementation": {
+    "state": "committed and source-bound",
+    "commit": "1fdede085d354beaf3769c5a8d7d92c0c9209a71",
+    "files": {
+      "src/Slfx77.Multitool.Core/Documents/AssetContentReader.cs": "1be2cfcaaa9871a2c984b741824bd8eadaa682c594db57fccd4375acaa3bc32f",
+      "tests/Slfx77.Multitool.Core.Tests/Documents/AssetContentReaderTests.cs": "fdaf8efb2d7572041a0c2470859452fe119e31650b2ad152373d6a2f5d098e83",
+      "tests/Slfx77.Multitool.Core.Tests/Documents/AssetContentReadTestSource.cs": "f09fd1ef65af1f8b0485e4f18a5a62bb64d13020bfe361707e1698367c272e85"
+    },
+    "gitBlobs": {
+      "src/Slfx77.Multitool.Core/Documents/AssetContentReader.cs": "f9616541dc6b25d5f5108bd5c7c1f634b928652b",
+      "tests/Slfx77.Multitool.Core.Tests/Documents/AssetContentReaderTests.cs": "c77f31280fe8300651b1cf7aa686ef98a55912ce",
+      "tests/Slfx77.Multitool.Core.Tests/Documents/AssetContentReadTestSource.cs": "e30362fdfc849072341ae7ac1712895b26f71109"
+    }
+  },
+  "consumerIntegration": {
+    "state": "prerequisite only; NMT Scripts not wired",
+    "nmtPin": "49beb8553b140467873a39de9f1a6d28ef24b74e",
+    "noSubmoduleCopyEdit": true
+  },
+  "acceptance": {
+    "focused": {
+      "tests": 28,
+      "passed": 28,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791795483307,
+      "stop": 1791795483754
+    },
+    "readerCases": 12,
+    "newCases": 4,
+    "native": "pending consumer selector, page/search, language, source replacement and shutdown",
+    "wholeProgram": "M1-M6/TB1-TB6 active; no clean recursive/platform/publish/release claim"
+  },
+  "gates": {
+    "core": {
+      "phase": "core",
+      "inputs": {
+        "src/Slfx77.Multitool.Core/Documents/AssetContentReader.cs": "1be2cfcaaa9871a2c984b741824bd8eadaa682c594db57fccd4375acaa3bc32f"
+      },
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "sharedHead": "95bf7a58605dde264223e62c20e6bb2be5dcac5b",
+      "exitCode": 0,
+      "seconds": 46.70231680000143,
+      "warnings": 188,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "locks": true,
+        "peer": true,
+        "nmtPin": true
+      }
+    },
+    "test-build": {
+      "phase": "test-build",
+      "inputs": {
+        "tests/Slfx77.Multitool.Core.Tests/Documents/AssetContentReaderTests.cs": "fdaf8efb2d7572041a0c2470859452fe119e31650b2ad152373d6a2f5d098e83",
+        "tests/Slfx77.Multitool.Core.Tests/Documents/AssetContentReadTestSource.cs": "f09fd1ef65af1f8b0485e4f18a5a62bb64d13020bfe361707e1698367c272e85"
+      },
+      "arguments": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tools\\scripts\\build.ps1",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Project",
+        "tests/Slfx77.Multitool.Core.Tests/Slfx77.Multitool.Core.Tests.csproj",
+        "-Framework",
+        "net10.0",
+        "-Property",
+        "RestoreLockedMode=true;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "sharedHead": "95bf7a58605dde264223e62c20e6bb2be5dcac5b",
+      "exitCode": 0,
+      "seconds": 56.23800240000128,
+      "warnings": 326,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "locks": true,
+        "peer": true,
+        "nmtPin": true
+      }
+    },
+    "tests-final": {
+      "phase": "tests-final",
+      "inputs": {
+        "src/Slfx77.Multitool.Core/Documents/AssetContentReader.cs": "1be2cfcaaa9871a2c984b741824bd8eadaa682c594db57fccd4375acaa3bc32f",
+        "tests/Slfx77.Multitool.Core.Tests/Documents/AssetContentReaderTests.cs": "fdaf8efb2d7572041a0c2470859452fe119e31650b2ad152373d6a2f5d098e83",
+        "tests/Slfx77.Multitool.Core.Tests/Documents/AssetContentReadTestSource.cs": "f09fd1ef65af1f8b0485e4f18a5a62bb64d13020bfe361707e1698367c272e85"
+      },
+      "arguments": [
+        "dotnet",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+        "--filter-class",
+        "Slfx77.Multitool.Core.Tests.Documents.AssetContentReaderTests",
+        "Slfx77.Multitool.Core.Tests.Documents.AssetContentFormattingTests",
+        "--parallel",
+        "none",
+        "--explicit",
+        "off",
+        "--timeout",
+        "5m",
+        "--no-ansi",
+        "--minimum-expected-tests",
+        "12",
+        "--report-ctrf",
+        "--report-ctrf-filename",
+        "tests-final.ctrf.json",
+        "--results-directory",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-content-opener-20261012"
+      ],
+      "sharedHead": "95bf7a58605dde264223e62c20e6bb2be5dcac5b",
+      "exitCode": 0,
+      "seconds": 6.23402299999907,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "locks": true,
+        "peer": true,
+        "nmtPin": true
+      }
+    }
+  },
+  "artifacts": {
+    "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll": {
+      "bytes": 2679296,
+      "sha256": "e2a083b12d3ce422a4cb82107f19bf12859612255ce2755718503baa4cf98710"
+    },
+    "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll": {
+      "bytes": 2679296,
+      "sha256": "e2a083b12d3ce422a4cb82107f19bf12859612255ce2755718503baa4cf98710"
+    },
+    "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll": {
+      "bytes": 5072384,
+      "sha256": "beba1799313ad55a94f194e1729762cf3bd36b1afd9b9494ea9d9c2568e395ed"
+    }
+  },
+  "runnerCorrection": {
+    "initial": {
+      "phase": "tests",
+      "inputs": {
+        "src/Slfx77.Multitool.Core/Documents/AssetContentReader.cs": "1be2cfcaaa9871a2c984b741824bd8eadaa682c594db57fccd4375acaa3bc32f",
+        "tests/Slfx77.Multitool.Core.Tests/Documents/AssetContentReaderTests.cs": "fdaf8efb2d7572041a0c2470859452fe119e31650b2ad152373d6a2f5d098e83",
+        "tests/Slfx77.Multitool.Core.Tests/Documents/AssetContentReadTestSource.cs": "f09fd1ef65af1f8b0485e4f18a5a62bb64d13020bfe361707e1698367c272e85"
+      },
+      "arguments": [
+        "dotnet",
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+        "--filter-class",
+        "Slfx77.Multitool.Core.Tests.Documents.AssetContentReaderTests",
+        "Slfx77.Multitool.Core.Tests.Documents.AssetContentFormattingTests",
+        "--parallel",
+        "none",
+        "--explicit",
+        "off",
+        "--timeout",
+        "5m",
+        "--progress",
+        "off",
+        "--no-ansi",
+        "--minimum-expected-tests",
+        "12",
+        "--report-xunit-ctrf",
+        "--report-xunit-ctrf-filename",
+        "tests.ctrf.json",
+        "--results-directory",
+        "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\shared-content-opener-20261012"
+      ],
+      "sharedHead": "95bf7a58605dde264223e62c20e6bb2be5dcac5b",
+      "exitCode": 5,
+      "seconds": 1.6591427000003023,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "indexes": true,
+        "readmes": true,
+        "locks": true,
+        "peer": true,
+        "nmtPin": true
+      }
+    },
+    "reason": "Core uses Microsoft.Testing.Platform; initial classic-runner progress/report switches were unsupported. Corrected only invocation and reran without source/build changes."
+  },
+  "logRetention": {
+    "closedLogs": [
+      {
+        "name": "core.log",
+        "bytes": 110292,
+        "compressedBytes": 7484,
+        "sha256": "5e4bde652ac4ee4d8b2a5d4b4ab1625197e0e604f122fc4fb0681bf13e788f8b"
+      },
+      {
+        "name": "test-build.log",
+        "bytes": 194015,
+        "compressedBytes": 12224,
+        "sha256": "460afd6d1cc3699567bfaeb0154b645ee07a202dd9179d124fc90503de588f9d"
+      },
+      {
+        "name": "tests-final.log",
+        "bytes": 483,
+        "compressedBytes": 316,
+        "sha256": "28f2c71f70f082277cd19c7c4c951efa25a23d065c7d0e3e8d224a134d05d4f2"
+      },
+      {
+        "name": "tests.log",
+        "bytes": 13858,
+        "compressedBytes": 3478,
+        "sha256": "58dd8dd2bf0413bc19784173d4a9ae4c3d022ac9e67436975cd9b782934c9feb"
+      }
+    ],
+    "originalBytes": 318648,
+    "compressedBytes": 23502,
+    "losslessVerified": true,
+    "payloadCopies": 0
+  },
+  "limits": [
+    "Exact source/ref/occurrence binding is the application adapter responsibility; root-browser constructor still validates source identity.",
+    "Underlying adapter decoding/materialization is not changed; pages/search remain bounded at existing limits.",
+    "No GUI consumer adoption or native interaction yet.",
+    "Inherited analyzer debt remains: Core188/test326 warnings, zero scoped findings."
+  ],
+  "publication": false,
+  "desktopInteraction": false,
+  "wsl": false
+}

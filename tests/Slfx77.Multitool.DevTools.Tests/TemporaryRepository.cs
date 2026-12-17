@@ -18,9 +18,11 @@ internal sealed class TemporaryRepository : IDisposable
         var expectedParent = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "multitool-devtools-tests"));
         if (!Path.GetFullPath(Root)
                 .StartsWith(expectedParent + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+        {
             throw new InvalidOperationException("Temporary test path escaped its owned root.");
+        }
 
-        Directory.Delete(Root, recursive: true);
+        Directory.Delete(Root, true);
     }
 
     /// <summary>Writes fixture text under the owned temporary directory.</summary>

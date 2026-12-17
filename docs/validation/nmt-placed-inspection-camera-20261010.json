@@ -1,0 +1,309 @@
+{
+  "date": "2026-10-10",
+  "component": "NMT placed-scene inspection camera binding",
+  "consumerSourceCommit": "384995b7c6c8d37ed7610c925efcf05046e21c00",
+  "canonicalImplementationCommit": "048a1a5862d48d708cb0b248598527e8b0ae59b6",
+  "exactRecordedAndWorkingSharedPin": "23ea83473201e5248c3ae03644180c141fe1fb72",
+  "priorSharedPin": "00a36cff690e2f58020b05b5f3768d8c7543df7e",
+  "sharedAdoption": {
+    "canonicalCommit": "048a1a5862d48d708cb0b248598527e8b0ae59b6",
+    "priorPin": "00a36cff690e2f58020b05b5f3768d8c7543df7e",
+    "candidatePin": "23ea83473201e5248c3ae03644180c141fe1fb72",
+    "onlyChangedPinnedPath": "src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/NativeWorldScenePresenter.cs",
+    "canonicalPatchSha256": "9a64f0da3859ba2245c8b1f39f48fce28c340dd2433a70eaa1dbdedc05defb72",
+    "parentMainAndIndexPreserved": true,
+    "qualification": "Affected Windows builds passed; actual native framing and lifecycle acceptance remains open."
+  },
+  "implementation": "Existing Shared Frame selected command borrows the sole world camera; NMT refreshes exact request/input/binding identity after adoption, restoration and recomposition.",
+  "behavior": [
+    "No duplicate camera, source owner, picker, clock or controls.",
+    "Inspection detaches before source replacement and retirement; original scene selection/history and camera mode remain.",
+    "Reentrant/stale binding and cancellation are fenced; final original-token check preserves canceled adoption behavior."
+  ],
+  "builtAndCommittedSources": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Worlds\\NativeWorldScenePresenter.cs",
+      "sha256": "10dd8e1b28b865984bfabf4b3946da372453267490aeb7abb223ae1241fab4f0",
+      "normalizedSha256": "10dd8e1b28b865984bfabf4b3946da372453267490aeb7abb223ae1241fab4f0"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Worlds\\NativeWorldScenePresenter.cs",
+      "sha256": "47c23c127874094f11f392aeb9b7f89d27f806ea913d4010daff16513e6763ed",
+      "normalizedSha256": "47c23c127874094f11f392aeb9b7f89d27f806ea913d4010daff16513e6763ed"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\NativeLevelPreview.cs",
+      "sha256": "a248fe2d015f7f7d5fd455788081564c70781de245adf6ae2414911bba26edd0",
+      "normalizedSha256": "9e3677b49d821cd047527c5389f80f2ed156c1ebd1df069df7b147628a5a4bf9"
+    }
+  ],
+  "windowsBuilds": [
+    {
+      "exitCode": 0,
+      "error": null,
+      "seconds": 324.5709308,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "headBefore": "acf54cae86f41b8a71aecb3ca24cc72ec0571ec7",
+      "headAfter": "acf54cae86f41b8a71aecb3ca24cc72ec0571ec7",
+      "canonicalBefore": "048a1a5862d48d708cb0b248598527e8b0ae59b6",
+      "canonicalAfter": "048a1a5862d48d708cb0b248598527e8b0ae59b6",
+      "pinBefore": "23ea83473201e5248c3ae03644180c141fe1fb72",
+      "pinAfter": "23ea83473201e5248c3ae03644180c141fe1fb72",
+      "sources": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Worlds\\NativeWorldScenePresenter.cs",
+          "sha256": "10dd8e1b28b865984bfabf4b3946da372453267490aeb7abb223ae1241fab4f0"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Worlds\\NativeWorldScenePresenter.cs",
+          "sha256": "47c23c127874094f11f392aeb9b7f89d27f806ea913d4010daff16513e6763ed"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\NativeLevelPreview.cs",
+          "sha256": "e6d8326ecb51fdab71017db1d74bbef5119911bbf74d805f3bf4b321f4eb3df0"
+        }
+      ],
+      "inputsUnchanged": true,
+      "payloads": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+          "sha256": "33da107f693cc553b2ab1909ceb16965dd56844bd131f403c34647db5c8c7efa"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+          "sha256": "b972f0a3153bd69673b3fb6dd98705a6dc5467622d1cf1ab838728a71f3897db"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+          "sha256": "83ef074d26c1b67a173c49933fe8c81a63112f0e8972d91027c4e31537e88219"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "b7e23aa92b6618a32e61cf17c34e54a08000d6af6b6cb9d2671b0c397796dafb"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+          "sha256": "ac346dc53c9b45c1264971342994a5d6df0a71e1d10343455da19b772742d6df"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+          "sha256": "c45c303017917dc4da8722948171dcd73c1a15af2666aa6d7989a8ef4fac7006"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+          "sha256": "bda9d788ef34f9f17e3a3774e34884b0beec8e2d4143d10a58199d66640a0648"
+        }
+      ],
+      "stdout": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-placed-inspection-camera-20261010\\WindowsFull-attempt1.log",
+      "stderr": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-placed-inspection-camera-20261010\\WindowsFull-attempt1.stderr.log"
+    },
+    {
+      "exitCode": 0,
+      "error": null,
+      "seconds": 235.8397046,
+      "arguments": [
+        "-NoProfile",
+        "-File",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Property",
+        "Platform=x64;BuildProjectReferences=false",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "headBefore": "acf54cae86f41b8a71aecb3ca24cc72ec0571ec7",
+      "headAfter": "acf54cae86f41b8a71aecb3ca24cc72ec0571ec7",
+      "canonicalBefore": "048a1a5862d48d708cb0b248598527e8b0ae59b6",
+      "canonicalAfter": "048a1a5862d48d708cb0b248598527e8b0ae59b6",
+      "pinBefore": "23ea83473201e5248c3ae03644180c141fe1fb72",
+      "pinAfter": "23ea83473201e5248c3ae03644180c141fe1fb72",
+      "sources": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Worlds\\NativeWorldScenePresenter.cs",
+          "sha256": "10dd8e1b28b865984bfabf4b3946da372453267490aeb7abb223ae1241fab4f0"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\Worlds\\NativeWorldScenePresenter.cs",
+          "sha256": "47c23c127874094f11f392aeb9b7f89d27f806ea913d4010daff16513e6763ed"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\NativeLevelPreview.cs",
+          "sha256": "a248fe2d015f7f7d5fd455788081564c70781de245adf6ae2414911bba26edd0"
+        }
+      ],
+      "inputsUnchanged": true,
+      "payloads": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+          "sha256": "c8b668014e4250cbba6a98eebf0046f831b9f70690acce0ecf6f5f20262f7317"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+          "sha256": "b972f0a3153bd69673b3fb6dd98705a6dc5467622d1cf1ab838728a71f3897db"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+          "sha256": "83ef074d26c1b67a173c49933fe8c81a63112f0e8972d91027c4e31537e88219"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "b7e23aa92b6618a32e61cf17c34e54a08000d6af6b6cb9d2671b0c397796dafb"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+          "sha256": "ac346dc53c9b45c1264971342994a5d6df0a71e1d10343455da19b772742d6df"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+          "sha256": "c45c303017917dc4da8722948171dcd73c1a15af2666aa6d7989a8ef4fac7006"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+          "sha256": "bda9d788ef34f9f17e3a3774e34884b0beec8e2d4143d10a58199d66640a0648"
+        }
+      ],
+      "references": [
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+          "sha256": "b972f0a3153bd69673b3fb6dd98705a6dc5467622d1cf1ab838728a71f3897db"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+          "sha256": "83ef074d26c1b67a173c49933fe8c81a63112f0e8972d91027c4e31537e88219"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+          "sha256": "b7e23aa92b6618a32e61cf17c34e54a08000d6af6b6cb9d2671b0c397796dafb"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+          "sha256": "ac346dc53c9b45c1264971342994a5d6df0a71e1d10343455da19b772742d6df"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+          "sha256": "c45c303017917dc4da8722948171dcd73c1a15af2666aa6d7989a8ef4fac7006"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+          "sha256": "bda9d788ef34f9f17e3a3774e34884b0beec8e2d4143d10a58199d66640a0648"
+        }
+      ],
+      "stdout": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-placed-inspection-camera-20261010\\WindowsFull-attempt2.log",
+      "stderr": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-placed-inspection-camera-20261010\\WindowsFull-attempt2.stderr.log"
+    }
+  ],
+  "buildSummaries": [
+    {
+      "warnings": 979,
+      "errors": 0
+    },
+    {
+      "warnings": 335,
+      "errors": 0
+    }
+  ],
+  "review": {
+    "result": "No remaining scoped functional blocker after final original-token cancellation check.",
+    "sourceReview": [
+      "Borrowed existing camera owner, no added source or camera lifetime.",
+      "Exact source revision, request identity, camera reference and BindingIdentity fence commands.",
+      "Initial adoption, explicit pending-camera restoration and display recomposition refresh the controls.",
+      "Replacement and shutdown detach controls without changing retained scene selection/history.",
+      "Final original-token check preserves cancellation during contained stale-binding invalidation."
+    ],
+    "finalScopedBuildFindings": 0,
+    "historicalScopedBuildFindings": [],
+    "inheritedRepositoryDebtRemains": true,
+    "nativeAcceptance": "Not run; compilation and source review do not qualify actual native framing or lifecycle.",
+    "existingLimitation": "Presenter permanently caches failed disposal attempts; retryability remains outstanding."
+  },
+  "preservation": {
+    "C:\\dev\\Multitool\\Multitool.Shared": {
+      "index": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "readme": "5af9d9625765e8c8685c02688bd44fe75019b19d208aa8b741148634db1ef6e1"
+    },
+    "C:\\dev\\Multitool\\NeversoftMultitool": {
+      "index": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+      "readme": "7084c3610e3e5e9498cf3fe6a68535008b54b7bd13d2c4fdd9403b1efd1b425d"
+    }
+  },
+  "acceptance": {
+    "implementation": "committed canonical API and consumer adapter",
+    "consumerIntegration": "actual Full Windows dependency and consumer builds; six qualified unchanged references in final app-only repair",
+    "native": "open: actual picks/framing, source replacement, restored/recomposed camera, language, hidden preview, shutdown and failed cleanup",
+    "portableTests": "not repeated for the native API and composition-only change",
+    "broaderProgram": "M1-M6/TB1-TB6, rendering/media fidelity, diagnostic debt, licensing, platform publishes and release readiness remain open"
+  },
+  "logArchives": [
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-placed-inspection-camera-20261010\\WindowsFull-attempt1.log",
+      "archive": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-placed-inspection-camera-20261010\\WindowsFull-attempt1.log.gz",
+      "rawSha256": "f2213468b26cb583de39a3a9b3b1c0fdad0115f9262f0ce3d23263087625139c",
+      "archiveSha256": "c6f388d3a75cf11de5f38943c558b6b3d9a3418d99a49e41e17e1f21f733c8c7",
+      "rawBytes": 690595,
+      "archiveBytes": 33505,
+      "roundTripVerified": true
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-placed-inspection-camera-20261010\\WindowsFull-attempt1.stderr.log",
+      "archive": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-placed-inspection-camera-20261010\\WindowsFull-attempt1.stderr.log.gz",
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "archiveSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "rawBytes": 0,
+      "archiveBytes": 20,
+      "roundTripVerified": true
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-placed-inspection-camera-20261010\\WindowsFull-attempt2.log",
+      "archive": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-placed-inspection-camera-20261010\\WindowsFull-attempt2.log.gz",
+      "rawSha256": "9cb557ac1518eb2a60c87326ef1f19837b5a321d7d74daab63d3ac60d63f3321",
+      "archiveSha256": "f4ff23239c63072d5cba0724f19b380048811628176d40b97b14838b3b98940e",
+      "rawBytes": 243322,
+      "archiveBytes": 8707,
+      "roundTripVerified": true
+    },
+    {
+      "original": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-placed-inspection-camera-20261010\\WindowsFull-attempt2.stderr.log",
+      "archive": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-placed-inspection-camera-20261010\\WindowsFull-attempt2.stderr.log.gz",
+      "rawSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "archiveSha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "rawBytes": 0,
+      "archiveBytes": 20,
+      "roundTripVerified": true
+    }
+  ],
+  "storage": {
+    "rawLogBytes": 933917,
+    "archivedLogBytes": 42252,
+    "policy": "Only four finished own logs compacted and byte-verified; no payload copies, fixtures, clones or backups."
+  }
+}

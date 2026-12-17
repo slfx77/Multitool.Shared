@@ -3,7 +3,10 @@ using Xunit;
 
 namespace Slfx77.Multitool.WinUI.Tests;
 
-/// <summary>Checks explicit source-index metadata and exact endpoint conversion using the production interval implementation.</summary>
+/// <summary>
+///     Checks explicit source-index metadata and exact endpoint conversion using the production interval
+///     implementation.
+/// </summary>
 public sealed class NativeSceneAnimationClipTests
 {
     /// <summary>Missing and zero durations remain metadata, but are never converted into invented playable intervals.</summary>
@@ -40,7 +43,11 @@ public sealed class NativeSceneAnimationClipTests
         Assert.Equal(float.MaxValue, large.IntervalEndSeconds);
         Assert.Equal(TimeSpan.FromTicks(1), new NativeSceneAnimationClip(0, .0000001f).GetDuration());
         var above = (float)(long.MaxValue / (double)TimeSpan.TicksPerSecond);
-        while ((double)above * TimeSpan.TicksPerSecond < 9223372036854775808d) above = MathF.BitIncrement(above);
+        while ((double)above * TimeSpan.TicksPerSecond < 9223372036854775808d)
+        {
+            above = MathF.BitIncrement(above);
+        }
+
         Assert.Throws<ArgumentException>(() => new NativeSceneAnimationClip(0, above).GetDuration());
         var below = new NativeSceneAnimationClip(0, MathF.BitDecrement(above));
         Assert.InRange(below.GetDuration().Ticks, 1, long.MaxValue);
@@ -62,6 +69,7 @@ public sealed class NativeSceneAnimationClipTests
         Assert.Equal(duration, clip.ToPosition(seconds, duration));
         var middle = TimeSpan.FromTicks(duration.Ticks / 2);
         Assert.InRange(clip.ToSeconds(middle, duration), 0, seconds);
-        Assert.InRange(Math.Abs(clip.ToSeconds(middle, duration) - seconds / 2), 0, MathF.BitIncrement(seconds) - seconds);
+        Assert.InRange(Math.Abs(clip.ToSeconds(middle, duration) - seconds / 2), 0,
+            MathF.BitIncrement(seconds) - seconds);
     }
 }

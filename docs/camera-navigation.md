@@ -65,8 +65,9 @@ AWT's current model page uses OrbitControls with damping disabled and
 screen-space panning. Its initial model direction, framing radius, near/far
 heuristics, pointer/wheel gains and fly/walk policies remain application behavior
 for later native adaptation. This portable implementation imports none of that
-JavaScript or its axis/unit defaults. It has no UI/backend routing, application
-pin change, fly/walk/jump, collision or inspection implementation.
+JavaScript or its axis/unit defaults. `CameraNavigation` itself has no
+UI/backend routing, application pin change or inspection implementation; flight,
+walking, jumping and collision are the separate `CameraMotion` described below.
 
 The new tests use analytic rotations, explicit Y-up/Z-up and rolled bases,
 independent point projections, both lens families and several actual aspects.
@@ -86,3 +87,55 @@ from the corrected cross-platform acceptance. Records are under
 `TestOutput/pending-native-viewer/camera-navigation-v1/acceptance-v1.json`, with
 the independent review in `camera-navigation-review-v1/addendum-v2.json`.
 These checks establish portable math, not native gestures or application adoption.
+They predate `CameraMotion` and `FrameDeltaFilter`, which have their own tests.
+
+## Flight, walking and frame-driven stepping
+
+`CameraMotion.Advance(camera, motion, input, elapsedSeconds, collision)` moves the
+same immutable `CameraNavigationState` in fly or walk mode; orbit returns the
+input unchanged. `CameraMotionOptions` carry world up, a unit scale and the
+movement policy, with defaults equal to Bethesda Multitool's World tab in classic
+units (flight 4096 per second within 16 to 200,000, walk 100 within 16 to 2,048,
+Shift times 4, Ctrl times 0.25, wheel ratio 1.2 per detent, eye height 112, jump
+700, gravity 1,500, ceiling headroom 8, step easing 12 per second, fall threshold
+48, at most 0.1 second per sample). One sample applies, in the World tab's order,
+the wheel speed, the look (yaw right and pitch up, clamped 0.01 radians short of
+either pole), the normalized movement along the camera (fly) or the ground plane
+(walk), and walk physics: eye seating, step easing, ledge falls, jumps, ceiling
+bonks and the recovery of a jump over missing ground to its launch pose. Walking
+needs an `ICameraCollisionProvider` that samples ground; ceilings and horizontal
+walls are optional capabilities. The World tab's groundless-fall drop (8,192) and
+settle tolerance (0.05) are absolute there, while these options scale them with
+the unit scale; the two agree at scale one.
+
+A walk provider may also implement `ICameraWalkerCollisionProvider` when its
+answers depend on what the walker did before (a classic engine's held eye target
+or hover timer). `CameraMotion` then asks its walker members instead of the base
+walk members, passing a `CameraWalkerStep`: the walker's own immutable
+`CameraWalkerState`, the camera's ground-plane facing after the sample's look, and
+the bounded elapsed seconds. Each answer returns the next state, and the ground
+answer also says whether a held jump may launch. `CameraMotionState.Walker`
+carries the state to the next sample: it is published with the camera or not at
+all, starts fresh on `Create`, on every mode change and for another provider
+(a walk sample with a provider without the interface clears it), and a provider
+without the interface walks exactly as before. `CompositeCameraCollisionProvider`
+asks only its sources' base members, so a walker provider composed as its ground
+source walks without walker state.
+
+`FrameDeltaFilter` conditions the elapsed time before it reaches the motion: the
+median of the last three measured intervals, then a ceiling (0.1 second by
+default). A lone stalled frame is replaced by the median instead of jumping the
+camera, two long frames in a row pass as a real slowdown, and the first two frames
+pass unchanged. Clamping before or after the median gives the same output, so an
+already clamped interval such as `NativeViewportFrame.DeltaSeconds` may be fed to
+it. It is the World tab's filter, ported from donor snapshot 521559b8.
+
+Input routing is separate again. `NativeSceneCameraInput` (see
+`native-scene-camera-input.md`) drives the motion from a 16 ms timer with the raw
+interval. `ViewportCameraInput` advances it once per rendered frame through the
+filter, as the World tab does, sampling the camera after the renderer's
+frame-slot wait. Both decide keys, drags, look gains and wheel steps through
+`ViewportCameraInputPolicy`. The filter, the policy and `ViewportCameraInput` were
+built and tested on October 8, 2026 (no desktop run yet); `FrameDeltaFilterTests` pins the filter and
+frame-driven fly and walk traces derived independently from the donor, and
+`ViewportCameraInputPolicyTests` pins the key table and gestures.

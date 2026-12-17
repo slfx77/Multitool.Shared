@@ -1,0 +1,146 @@
+{
+  "date": "2026-10-11",
+  "component": "Prepared native input retry through existing ordered media owners",
+  "implementation": "Existing internal claimant release retries only a settled unsuccessful MediaInputOwner or MediaInputLease; public and arbitrary owners remain one-shot",
+  "sourceCommit": "7781d658480c8084ca11339eb0b667d176be16f1",
+  "parent": "771ff45b861d693a824f309f6d29723f8fcd0577",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneInput.cs",
+      "sha256": "0749a4df096da82c8000679ab9c699b6255a4bd7a4317983dc3c0e137ff419bf",
+      "gitBlobSHA256": "0749a4df096da82c8000679ab9c699b6255a4bd7a4317983dc3c0e137ff419bf",
+      "buildBytesMatchCommittedContent": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/PreparedScene.cs",
+      "sha256": "e6138bbce171056ff424aa36961426bd41e4c121926a8a8b098deb30ed57e210",
+      "gitBlobSHA256": "e6138bbce171056ff424aa36961426bd41e4c121926a8a8b098deb30ed57e210",
+      "buildBytesMatchCommittedContent": true
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCleanupException.cs",
+      "sha256": "f30c254d43deb4ef3cc78c60488910454854f7fa29177e601ea55469a7ca7041",
+      "gitBlobSHA256": "f30c254d43deb4ef3cc78c60488910454854f7fa29177e601ea55469a7ca7041",
+      "buildBytesMatchCommittedContent": true
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneInputRetryTests.cs",
+      "sha256": "aa7d80d9eb4aa243fd59cd57603027b835550d3677bf5eb16ac017b6bc10ce4b",
+      "gitBlobSHA256": "aa7d80d9eb4aa243fd59cd57603027b835550d3677bf5eb16ac017b6bc10ce4b",
+      "buildBytesMatchCommittedContent": true
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneInputRetryOwner.cs",
+      "sha256": "d16d92dc0e68e72190a651a51908c84fc0fc8bd654103f74aa63a04c6a149c64",
+      "gitBlobSHA256": "d16d92dc0e68e72190a651a51908c84fc0fc8bd654103f74aa63a04c6a149c64",
+      "buildBytesMatchCommittedContent": true
+    }
+  ],
+  "inheritedIndexAndReadmePreserved": true,
+  "consumerIntegration": "Existing PreparedScene.DisposeAsync delegates to the claimant route; Windows assembly compiled. No application pin adopts this commit.",
+  "acceptance": "29 managed source-linked checks including eight new cases; actual Windows native assembly build, no GPU/GUI run",
+  "builds": [
+    {
+      "path": "TestOutput/native-scene-source-retry-20261011/NativeAssemblyFull.json",
+      "sha256": "7c2b5d00731556c493fe95e94fcf9c4f99a1f0853fc8000f9213e5d62970de84",
+      "exitCode": 0,
+      "seconds": 109.2257469,
+      "warnings": 649,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "payload": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "60054c07edb145a360b4a7a8b8f99a47534d23a4235f31ee67b52b240911f66e"
+      }
+    },
+    {
+      "path": "TestOutput/native-scene-source-retry-20261011/NativeInputTestsFullFinal.json",
+      "sha256": "8a08524361941e5a79e97f4089ff9af5a78ac733a409cb5774160864118e6bd3",
+      "exitCode": 0,
+      "seconds": 24.2842955,
+      "warnings": 46,
+      "errors": 0,
+      "inputsUnchanged": true,
+      "payload": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.WinUI.Direct3D12.Tests\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.WinUI.Direct3D12.Tests.dll",
+        "sha256": "20a9c2d7333eabee9ee6fd147ee941b74accd8491a36b84ef2a2577c126883eb"
+      }
+    }
+  ],
+  "tests": [
+    {
+      "path": "TestOutput/native-scene-source-retry-20261011/NativeSceneInputRetry.json",
+      "sha256": "45ee9202a3ddea0204d5830ca983d5eff6c102e34c1633f5bc6fd8ab7bc4de2d",
+      "group": "NativeSceneInputRetry",
+      "total": 8,
+      "failed": 0,
+      "succeeded": 8,
+      "skipped": 0,
+      "exitCode": 0,
+      "inputsAndPayloadUnchanged": true
+    },
+    {
+      "path": "TestOutput/native-scene-source-retry-20261011/NativeSceneInput.json",
+      "sha256": "c8239c67e3a7339984319af4d498d7f28736edd72c89dc9643eeac66136ba6f6",
+      "group": "NativeSceneInput",
+      "total": 21,
+      "failed": 0,
+      "succeeded": 21,
+      "skipped": 0,
+      "exitCode": 0,
+      "inputsAndPayloadUnchanged": true
+    }
+  ],
+  "initialTestBuild": {
+    "path": "TestOutput/native-scene-source-retry-20261011/NativeInputTestsFull.json",
+    "sha256": "b7d9c479508359e23880eec48b91c1b63b9411a4b014ce9b5af3e6d41cf3dfce"
+  },
+  "runnerCleanupCorrection": {
+    "path": "TestOutput/native-scene-source-retry-20261011/runner-cleanup-correction.json",
+    "sha256": "83c438a2953ebd568e230a6ab84f37ebab130ef19d208255e4aa73255cb8d8ef"
+  },
+  "coordinatorRecovery": {
+    "path": "TestOutput/native-scene-source-retry-20261011/coordinator-recovery.json",
+    "sha256": "9a7dc8d6aa04948c562974b6ac86a218330854e7fde1636b501d8f6807b8e685"
+  },
+  "newDiagnosticExceptions": [
+    {
+      "rule": "S5034",
+      "scope": "Five affected test methods only",
+      "justification": "Every release invocation creates a fresh Task-backed ValueTask consumed once; comparisons and repeated observations use the reusable Task."
+    }
+  ],
+  "introducedActionableScopedFindings": 0,
+  "retainedInheritedScopedFindings": [
+    "NativeSceneCleanupException RCS1194: ownership constructor invariant is existing design; quality disposition remains outstanding",
+    "NativeSceneCleanupException S3871: existing internal exception; quality disposition remains outstanding"
+  ],
+  "complexityReview": {
+    "callable": "NativeSceneInput.StartDisposal",
+    "sourceFileSHA256": "0749a4df096da82c8000679ab9c699b6255a4bd7a4317983dc3c0e137ff419bf",
+    "inputVariables": [
+      "Retained ordered owner prerequisite count k, handled by the external owner"
+    ],
+    "time": "O(1) local admission/task publication plus external owner callback and asynchronous release costs; lock contention and scheduling excluded from algorithmic bound",
+    "auxiliarySpace": "O(1) newly retained local state per attempt; existing owner graph excluded",
+    "assumptions": [
+      "Task state is terminal before retry",
+      "Existing sealed owner contracts preserve successful stages and final-reference authority",
+      "Caller proves complete preparation/native retirement before claimant release"
+    ],
+    "reviewStatus": "Reviewed changed runtime method; full repository callable coverage remains open"
+  },
+  "preserved": [
+    "Active/successful release task identity",
+    "Original failed tasks remain observable",
+    "Successful prerequisite stages and source-last ordering",
+    "Public transferred handle cannot release native-owned input",
+    "Arbitrary disposable is never retried",
+    "Canonical inherited index and README; consumer pins; peer renderer files"
+  ],
+  "remaining": [
+    "Request/controller/presenter and application fault latches prevent end-to-end retry",
+    "Native callback detachment and unmapped cleanup failures remain blockers",
+    "Actual source replacement/shutdown/native failure, consumer adoption, platform/publish, quality/licensing and M1-M6/TB1-TB6 acceptance"
+  ]
+}

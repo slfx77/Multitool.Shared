@@ -1,0 +1,969 @@
+{
+  "schemaVersion": 1,
+  "title": "BMT recovery services: scoped callable complexity review",
+  "status": "scoped-source-reviewed with narrow successor bindings refresh; build, analyzer, test and native acceptance remain separate",
+  "scope": "Only added/changed boundaries in four candidates. MainWindow limited to two new helpers and constructor/shutdown controller additions. Listed changed closures charged to enclosing boundaries; not a full file/repository/compiler census.",
+  "basis": {
+    "reviewedUtc": "2026-10-13T06:18:39.363434+00:00",
+    "baseCommit": "e22c1199ff6b36f3b3e457f89b2c250ddc4394dc",
+    "sharedPin": "799ea467feac3a7873ff4a1b8713906bc68d3f9f",
+    "candidateReceipt": "TestOutput/bmt-recovery-window-services-20261013/candidate.json",
+    "candidateReceiptSHA256": "1e867db3f3e9013b8014abaf26bacea667e79ca3b7fa60a688a40081712d859e",
+    "sourceDiff": "Initial changed-boundary review used original frozen candidates against index/base blobs. Narrow successor refresh binds attempt 2 hashes, three changed signatures and shifted source locations; original costs are unchanged. Shared dependencies remain at 799ea467, not canonical latest.",
+    "initialCandidateReceiptSHA256": "09ea93110fb527bb813bbf0019bedd7040a4be555857ed29a7a256cd24ce2243",
+    "candidateAttempt": 2,
+    "candidateCapturedUtc": "2026-10-13T06:22:09.186584+00:00",
+    "bindingsRefreshedUtc": "2026-10-13T06:24:12.480787+00:00",
+    "successorChanges": "Root-reported scoped repairs: concrete MainWindow factory return, Repacker nullable display maps to string.Empty, two Batch private helpers/callers use cancellation-token-last, and useful private-helper parameter/return XML docs. No full re-review or source amendment by this artifact task."
+  },
+  "schemaBasis": [
+    "docs/complexity/bmt-tool-browser-adoption-20261013.json"
+  ],
+  "hashDefinition": "Full SHA-256 of physical source bytes, not LF-normalized or callable hashes. Pinned dependency physical files equal immutable git-show bytes; pinnedGitBlobSHA256 records those full bytes. Source mutation invalidates that source review until rechecked.",
+  "sources": [
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/MainWindow.xaml.cs",
+      "sourceSHA256": "ac43426f9f12f00f864bf1c8c6827199cc86a790de05e9e9c1867f4391ec79fa",
+      "candidateSHA256": "ac43426f9f12f00f864bf1c8c6827199cc86a790de05e9e9c1867f4391ec79fa",
+      "candidateMatches": true,
+      "baseBlob": "9519479d3e1f848957be296647627ded8e096f6f",
+      "initialCandidateSHA256": "bbe877ab14c678c54a90f84b82ecb5c2a35670e69d75aff4d613db61f1bed744"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/RepackerTab.xaml.cs",
+      "sourceSHA256": "f19b31af953169f823903ee731d451cadf40c1ec34c7781dba6e51f61b4418c1",
+      "candidateSHA256": "f19b31af953169f823903ee731d451cadf40c1ec34c7781dba6e51f61b4418c1",
+      "candidateMatches": true,
+      "baseBlob": "fb73723a39bf78b7295d8cd47139fb0dac55b978",
+      "initialCandidateSHA256": "e5efabed6ce1c9be2548dfa6b69fbb6cfe5c0a3a593d861089d9f7da3ac50d83"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DmpToEsmConverterTab.xaml.cs",
+      "sourceSHA256": "5673bcc5a24d7c3f434dee1955d74a6a93524ba308fbd2469d16af8ab41151ab",
+      "candidateSHA256": "5673bcc5a24d7c3f434dee1955d74a6a93524ba308fbd2469d16af8ab41151ab",
+      "candidateMatches": true,
+      "baseBlob": "572f1ee51d1bed446a314f481399cb2cfdc510ab",
+      "initialCandidateSHA256": "a86a59b2facc69c059014e308264f586effce10d138dc0e9bd1ec4830bcdd1af"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+      "sourceSHA256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "candidateSHA256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "candidateMatches": true,
+      "baseBlob": "7b20deeeedc92be91131f3df8ec5522d5cec2c31",
+      "initialCandidateSHA256": "b6dbc61d874d7d8b89be308074a487b17f5eac6db69e6d7cd0bde1219d5a93b8"
+    }
+  ],
+  "variables": {
+    "A": "Live window display scopes; one per admitted recovery conversion/batch here.",
+    "F": "Retained progress callback/diagnostic failures; no fixed cap.",
+    "M": "Registered status panes, or retained load-order entries as stated.",
+    "C": "Repacker categories; current phase list is small/fixed, but linear scans are retained.",
+    "B": "Repacker BSA selection subitems.",
+    "N": "Batch dump rows/discovered files.",
+    "S": "Selected batch entries, at most N.",
+    "W": "Semaphore-admitted batch workers; S waiting task wrappers are additional.",
+    "O": "Previously retained rows/events being cleared.",
+    "D": "Filesystem entries/directories visited by recursive enumeration.",
+    "P": "Total retained discovered path characters.",
+    "L": "Maximum relevant display/path/error/event or callback text characters per payload; aggregate retained payload may scale with E, U or Q.",
+    "Kp": "Pane/resource key characters; fixed application keys here.",
+    "J": "Hash collision/lookup work; expected O(1), worst proportional to competing keys.",
+    "E": "DMP events drained into _allEvents at a tick; grows across the run.",
+    "U": "Undrained DMP channel events; CreateUnbounded has no capacity cap.",
+    "K": "DMP LogMaxBatchSize=250 per drain invocation.",
+    "V": "DMP secondary-folder and dialogue-CSV option vector size.",
+    "Q": "Live queued Progress<T>, tab, phase, row or status callbacks; no fixed capacity shown.",
+    "R": "Relevant callbacks issued over a run; callbacks rejected after dispatch still cost queue storage.",
+    "T_begin / S_begin": "Pinned Shared scope admission: O(A+Kp) conservative list-growth/key-validation work plus dispatch; O(1) new scope state plus retained label/key.",
+    "T_update / S_update": "Pinned Shared normal update O(1) plus lock/dispatch. Successful flush O(L)+H_catalog+H_native; callback failures can add O(F)+H_diagnostic. Registry coalesces one flush; tab callbacks are additional.",
+    "T_retire / S_retire": "Pinned Shared scope Remove O(A)+T_update, O(1) local. Controller Dispose O(A+F)+H_native/H_diagnostic with O(F) failure snapshot.",
+    "T_status / S_status": "Pinned Shared raw status expected O(1) bookkeeping; conservative O(M*J*Kp) closing/lookup work + H_dispatch/H_publish. Pane slots and queued borrowed text remain retained.",
+    "T_repack / S_repack": "Unchanged RepackerService.RepackAsync phase/format/I/O/native costs, not re-derived or made constant.",
+    "T_validate / S_validate": "Unchanged Repacker validation/GetSourceInfo/dependency/PopulateBsaFiles costs including enumeration/materialization.",
+    "T_conversion / S_conversion": "Unchanged DmpToEsmConversionJobService conversion/optional packing/authority-loading/result costs.",
+    "T_entry / S_entry": "Unchanged per-dump MinidumpAnalyzer.AnalyzeAsync and MinidumpExtractor.Extract, including report/I/O/buffer costs.",
+    "T_compare / S_compare": "Unchanged CrossDumpComparisonPipeline.BuildAsync and CrossDumpOutputWriter.WriteAsync costs.",
+    "T_load / S_load": "Unchanged LoadOrder dialog/ApplyAsync/merge/disposal/status costs.",
+    "T_phase": "Guarded DMP phase callback O(1)+T_update+T_status+H_native; retained payload O(L).",
+    "T_event_display / S_event_display": "Existing DMP repeated drain/filter/footer work: conservative cumulative O(E^2) for E displayed events; O(E) retained/projection references plus text, with U channel storage additional.",
+    "H_*": "External I/O, dispatch delay/queue storage, native UI, catalog, subscriber, diagnostic, cancellation callbacks or modal-user wait. No finite wall-time or memory bound is inferred."
+  },
+  "assumptions": [
+    "UI admission/native writes use original serialized window dispatcher; closing guards are pure fixed-field checks.",
+    "Managed work/live auxiliary storage plus named external costs are counted; native buffers, RSS, caches, delayed GC, modal/scheduler waits and unchanged engine costs are not made constant.",
+    "Borrowed services do not acquire source, picker, CTS, load-order or job lifetime; original policies remain.",
+    "No source edits, builds, tests, GUI, network, runtime benchmarks or compiler inventory; only this new artifact written."
+  ],
+  "externalCosts": [
+    {
+      "name": "T_begin / T_update / T_retire",
+      "repository": "Multitool.Shared",
+      "revision": "799ea467feac3a7873ff4a1b8713906bc68d3f9f",
+      "path": "src/Slfx77.Multitool.Core/Workflows/WindowProgressController.cs",
+      "sourceSHA256": "254a03eae84af556f854986644e935efc02aab42734c2af2126634a0aa898494",
+      "pinnedGitBlobSHA256": "254a03eae84af556f854986644e935efc02aab42734c2af2126634a0aa898494",
+      "time": "Begin amortized O(1), worst O(A) resize; update O(1)+dispatch/flush; Remove O(A); flush O(L)+H_catalog+H_native. Dispose O(A+F)+H_native/H_diagnostic. Failure recording adds O(F) per observation.",
+      "auxiliarySpace": "O(A+F) scope/failure references plus labels, one pending registry flush; O(F) retirement snapshot; external buffers additional.",
+      "assumptionsAndExternalCosts": "Deferred dispatcher/presentation and language retirement use serialized UI context. Detach/Dispose changes display rights only. Failed final clear retries; retained failures may throw. No work cancellation/wait.",
+      "reviewStatus": "pinned external cost source-inspected; no separate callable census"
+    },
+    {
+      "name": "Scope delegation",
+      "repository": "Multitool.Shared",
+      "revision": "799ea467feac3a7873ff4a1b8713906bc68d3f9f",
+      "path": "src/Slfx77.Multitool.Core/Workflows/WindowProgressScope.cs",
+      "sourceSHA256": "9ea89ecb12dd19c3471804199cae22be10ac8641cf44c168f0eae9410493efc9",
+      "pinnedGitBlobSHA256": "9ea89ecb12dd19c3471804199cae22be10ac8641cf44c168f0eae9410493efc9",
+      "time": "O(1) volatile/interlocked delegation plus controller cost; Dispose delegates to O(A) Remove.",
+      "auxiliarySpace": "O(1) scope state plus retained label/resource references.",
+      "assumptionsAndExternalCosts": "Retirement makes updates inert. Scope owns no processing, token source, input or result.",
+      "reviewStatus": "pinned external cost source-inspected; no separate callable census"
+    },
+    {
+      "name": "Snapshot caption",
+      "repository": "Multitool.Shared",
+      "revision": "799ea467feac3a7873ff4a1b8713906bc68d3f9f",
+      "path": "src/Slfx77.Multitool.Core/Workflows/WindowProgressSnapshot.cs",
+      "sourceSHA256": "93c528e9efb6c9b61ed5a2ce841889d51ceb939cccee1155ee1c0dab8293d635",
+      "pinnedGitBlobSHA256": "93c528e9efb6c9b61ed5a2ce841889d51ceb939cccee1155ee1c0dab8293d635",
+      "time": "O(L) determinate caption formatting; indeterminate returns original label.",
+      "auxiliarySpace": "O(L) determinate formatted caption; O(1) indeterminate borrowed label.",
+      "assumptionsAndExternalCosts": "Fixed-sized fraction arithmetic does not make text formatting constant.",
+      "reviewStatus": "pinned external cost source-inspected; no separate callable census"
+    },
+    {
+      "name": "T_status controller",
+      "repository": "Multitool.Shared",
+      "revision": "799ea467feac3a7873ff4a1b8713906bc68d3f9f",
+      "path": "src/Slfx77.Multitool.Core/Workflows/WorkflowStatusController.cs",
+      "sourceSHA256": "80f327aa921de976f4fc0d1aa931fd7f98d5872e819b90ad3687e32f6a1a7073",
+      "pinnedGitBlobSHA256": "80f327aa921de976f4fc0d1aa931fd7f98d5872e819b90ad3687e32f6a1a7073",
+      "time": "CreateReporter O(Kp*J). Report expected O(1) slot work; conservative O(M*Kp*J) closing/lookup plus H_dispatch/H_publish and authority checks.",
+      "auxiliarySpace": "O(M) retained slots plus text; O(1) report closure/entry with queued payload/native storage additional.",
+      "assumptionsAndExternalCosts": "Each report dispatches separately; raw status is not progress-flush coalesced. Closing clears M slots. Inactive messages remain retained; pane count does not bound queued reports.",
+      "reviewStatus": "pinned external cost source-inspected; no separate callable census"
+    },
+    {
+      "name": "Status reporter",
+      "repository": "Multitool.Shared",
+      "revision": "799ea467feac3a7873ff4a1b8713906bc68d3f9f",
+      "path": "src/Slfx77.Multitool.Core/Workflows/WorkflowStatusReporter.cs",
+      "sourceSHA256": "752af515c0d927a9679541c141a2e63f614db2f8a562065fff4d2383f577c502",
+      "pinnedGitBlobSHA256": "752af515c0d927a9679541c141a2e63f614db2f8a562065fff4d2383f577c502",
+      "time": "O(1) raw-message admission + controller Report and authority check.",
+      "auxiliarySpace": "O(1) wrapper/reporter references plus borrowed text/queued closure.",
+      "assumptionsAndExternalCosts": "Reporter here captures only !windowClosing; tab job/phase guards execute before forwarding. No job/token-source ownership.",
+      "reviewStatus": "pinned external cost source-inspected; no separate callable census"
+    },
+    {
+      "name": "Raw message",
+      "repository": "Multitool.Shared",
+      "revision": "799ea467feac3a7873ff4a1b8713906bc68d3f9f",
+      "path": "src/Slfx77.Multitool.Core/Workflows/WorkflowStatusMessage.cs",
+      "sourceSHA256": "cdffbb0f46bf78abdd7fe2bab6530f56b3e7d86df9932d8f2cc1e043dd8b840e",
+      "pinnedGitBlobSHA256": "cdffbb0f46bf78abdd7fe2bab6530f56b3e7d86df9932d8f2cc1e043dd8b840e",
+      "time": "Raw O(1) captures a string reference. Resource-array copying is unchanged and not invoked by changed tab forwarding.",
+      "auxiliarySpace": "O(1) raw wrapper plus borrowed string.",
+      "assumptionsAndExternalCosts": "Existing application publication/native formatting remains external.",
+      "reviewStatus": "pinned external cost source-inspected; no separate callable census"
+    },
+    {
+      "name": "Workflow service construction/delegation",
+      "repository": "Multitool.Shared",
+      "revision": "799ea467feac3a7873ff4a1b8713906bc68d3f9f",
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/WindowWorkflowServices.cs",
+      "sourceSHA256": "90e3a5123820367fad8bc2cfa20120f184f1a812c315109cc05c9673880183cb",
+      "pinnedGitBlobSHA256": "90e3a5123820367fad8bc2cfa20120f184f1a812c315109cc05c9673880183cb",
+      "time": "O(1) managed setup/thread checks + H_HWND/language subscription. BeginProgressResource delegates to T_begin; status/failure delegates to injected callbacks.",
+      "auxiliarySpace": "O(1) borrowed owner/callback references per service.",
+      "assumptionsAndExternalCosts": "First construction configures existing progress-language listener; same owner is inert. No new picker request is made by this batch; unchanged picker methods excluded.",
+      "reviewStatus": "pinned external cost source-inspected; no separate callable census"
+    },
+    {
+      "name": "Progress renderer",
+      "repository": "Multitool.Shared",
+      "revision": "799ea467feac3a7873ff4a1b8713906bc68d3f9f",
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/WindowProgressRenderer.cs",
+      "sourceSHA256": "8a841de8435b53e7fa6bb003cdd25923662491ae62350025ce35c2f27fd789a3",
+      "pinnedGitBlobSHA256": "8a841de8435b53e7fa6bb003cdd25923662491ae62350025ce35c2f27fd789a3",
+      "time": "O(L) caption formatting plus fixed guarded native writes/H_native.",
+      "auxiliarySpace": "O(L) formatted caption plus native text/layout storage.",
+      "assumptionsAndExternalCosts": "Borrowed controls require owning UI thread; guard checked before writes. Null final clear may run while closing.",
+      "reviewStatus": "pinned external cost source-inspected; no separate callable census"
+    },
+    {
+      "name": "Resource label",
+      "repository": "Multitool.Shared",
+      "revision": "799ea467feac3a7873ff4a1b8713906bc68d3f9f",
+      "path": "src/Slfx77.Multitool.Core/Documents/DocumentText.cs",
+      "sourceSHA256": "e62f148be4a93a13f8c65468464aa8a69709047ac0e7e04a79482a3f49fc433a",
+      "pinnedGitBlobSHA256": "e62f148be4a93a13f8c65468464aa8a69709047ac0e7e04a79482a3f49fc433a",
+      "time": "O(Kp) zero-argument resource validation here; Resolve delegates directly to H_catalog.GetString.",
+      "auxiliarySpace": "O(1) expression/empty argument snapshot plus retained key/catalog result.",
+      "assumptionsAndExternalCosts": "All three new progress admissions use fixed keys and no arguments. No general nested-expression/catalog bound asserted.",
+      "reviewStatus": "pinned external cost source-inspected; no separate callable census"
+    }
+  ],
+  "callables": [
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/MainWindow.xaml.cs",
+      "line": 65,
+      "name": "MainWindow",
+      "signature": "public MainWindow()",
+      "kind": "constructor_declaration",
+      "workingTreeSourceSha256": "ac43426f9f12f00f864bf1c8c6827199cc86a790de05e9e9c1867f4391ec79fa",
+      "inputSizeVariables": [
+        "A",
+        "M",
+        "Kp",
+        "J"
+      ],
+      "time": "Changed call only: InitializeRecoveryWorkflowServices costs below; existing constructor costs remain unchanged.",
+      "auxiliarySpace": "O(1) controller/three services/reporters/delegates plus borrowed owners.",
+      "assumptionsAndExternalCosts": "Only added recovery initialization call is reviewed; existing constructor/archive/Explore hunks excluded.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/MainWindow.xaml.cs",
+      "line": 219,
+      "name": "DisposeWindowOwnersAsync",
+      "signature": "private async Task DisposeWindowOwnersAsync()",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "ac43426f9f12f00f864bf1c8c6827199cc86a790de05e9e9c1867f4391ec79fa",
+      "inputSizeVariables": [
+        "A",
+        "F",
+        "L"
+      ],
+      "time": "Changed call only: controller Dispose O(A+F)+H_native/H_diagnostic plus existing failure collection/logging.",
+      "auxiliarySpace": "O(F) controller failure snapshot plus existing exception list.",
+      "assumptionsAndExternalCosts": "Only added controller cleanup lines 253-254 reviewed. After existing preview/native teardown and before Localization.Dispose; earlier failure can prevent reaching it. No recovery-worker drain.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/MainWindow.xaml.cs",
+      "line": 947,
+      "name": "InitializeRecoveryWorkflowServices",
+      "signature": "private void InitializeRecoveryWorkflowServices()",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "ac43426f9f12f00f864bf1c8c6827199cc86a790de05e9e9c1867f4391ec79fa",
+      "inputSizeVariables": [
+        "A",
+        "M",
+        "Kp",
+        "J",
+        "L"
+      ],
+      "time": "O(1) fixed three-pane wiring + three CreateRecoveryWorkflowServices calls; callbacks pay dispatch/renderer costs.",
+      "auxiliarySpace": "O(1) controller/fixed borrowed service/delegate state.",
+      "assumptionsAndExternalCosts": "Requires serialized native-window construction; borrowed controls/diagnostic routing.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance",
+      "closureBoundaries": [
+        {
+          "line": 950,
+          "signature": "callback => DispatcherQueue.TryEnqueue(() => callback())",
+          "accounting": "Outer enqueue/inner invocation O(1)+H_dispatch; queued callback retained."
+        },
+        {
+          "line": 951,
+          "signature": "(snapshot, isCurrent) => WindowProgressRenderer.Apply(..., () => isCurrent() && (snapshot is null || !_isClosing))",
+          "accounting": "Renderer O(L)+H_native; nested guard O(1)."
+        },
+        {
+          "line": 954,
+          "signature": "error => ReportNativeWorkflowFailure(\"WindowProgress\", error)",
+          "accounting": "O(1)+H_diagnostic."
+        },
+        {
+          "line": 955,
+          "signature": "() => _isClosing (three ConfigureWindow guards at lines 955-957)",
+          "accounting": "Three fixed O(1) field-read closures."
+        }
+      ]
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/MainWindow.xaml.cs",
+      "line": 965,
+      "name": "CreateRecoveryWorkflowServices",
+      "signature": "private WindowWorkflowServices CreateRecoveryWorkflowServices(string paneId)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "ac43426f9f12f00f864bf1c8c6827199cc86a790de05e9e9c1867f4391ec79fa",
+      "inputSizeVariables": [
+        "M",
+        "Kp",
+        "J"
+      ],
+      "time": "O(Kp*J) pane validation + O(1) service setup + H_HWND/language subscription.",
+      "auxiliarySpace": "O(1) reporter/service/closure references plus borrowed pane ID.",
+      "assumptionsAndExternalCosts": "Registered pane and initialized controllers required; no source or job acquired.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance",
+      "closureBoundaries": [
+        {
+          "line": 968,
+          "signature": "() => !_isClosing",
+          "accounting": "O(1) serialized window-lifetime field check."
+        }
+      ]
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/RepackerTab.xaml.cs",
+      "line": 103,
+      "name": "ConfigureWindow",
+      "signature": "public void ConfigureWindow(IWindowWorkflowServices services, Func<bool> isClosing)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "f19b31af953169f823903ee731d451cadf40c1ec34c7781dba6e51f61b4418c1",
+      "inputSizeVariables": [],
+      "time": "O(1) argument/reference checks and assignment.",
+      "auxiliarySpace": "O(1) borrowed references.",
+      "assumptionsAndExternalCosts": "Same service reference is idempotent; different owner/disposed tab rejected. Owning UI-thread configuration required.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/RepackerTab.xaml.cs",
+      "line": 121,
+      "name": "CanUpdateWindow",
+      "signature": "private bool CanUpdateWindow => !_disposed && !(_isClosing?.Invoke() ?? false);",
+      "kind": "property_getter_expression",
+      "workingTreeSourceSha256": "f19b31af953169f823903ee731d451cadf40c1ec34c7781dba6e51f61b4418c1",
+      "inputSizeVariables": [],
+      "time": "O(1) fields + borrowed predicate (O(1) here).",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Pure serialized display-lifetime check; no processing cancellation.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/RepackerTab.xaml.cs",
+      "line": 126,
+      "name": "IsCurrentJob",
+      "signature": "private bool IsCurrentJob(CancellationTokenSource job) =>",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "f19b31af953169f823903ee731d451cadf40c1ec34c7781dba6e51f61b4418c1",
+      "inputSizeVariables": [],
+      "time": "O(1) guard/reference check.",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Original CTS grants display rights until finally clears it; cancellation alone does not retire display.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/RepackerTab.xaml.cs",
+      "line": 132,
+      "name": "SetStatus",
+      "signature": "private void SetStatus(string text, IWindowWorkflowServices? services = null)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "f19b31af953169f823903ee731d451cadf40c1ec34c7781dba6e51f61b4418c1",
+      "inputSizeVariables": [
+        "M",
+        "L",
+        "Kp",
+        "J",
+        "Q"
+      ],
+      "time": "O(1) guard + T_status + H_native local caption.",
+      "auxiliarySpace": "O(1) local references + S_status/queued payload.",
+      "assumptionsAndExternalCosts": "Captured or configured service receives original text; retired tab/window returns before forwarding.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/RepackerTab.xaml.cs",
+      "line": 140,
+      "name": "Dispose",
+      "signature": "public void Dispose()",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "f19b31af953169f823903ee731d451cadf40c1ec34c7781dba6e51f61b4418c1",
+      "inputSizeVariables": [],
+      "time": "O(1) added retirement/idempotence + existing CTS disposal.",
+      "auxiliarySpace": "O(1) changed bookkeeping; existing disposal storage external.",
+      "assumptionsAndExternalCosts": "Retires presentation, keeps borrowed services. CTS.Dispose is not Cancel or worker wait. DMP channel is not completed/drained here.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DmpToEsmConverterTab.xaml.cs",
+      "line": 138,
+      "name": "ConfigureWindow",
+      "signature": "public void ConfigureWindow(IWindowWorkflowServices services, Func<bool> isClosing)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "5673bcc5a24d7c3f434dee1955d74a6a93524ba308fbd2469d16af8ab41151ab",
+      "inputSizeVariables": [],
+      "time": "O(1) argument/reference checks and assignment.",
+      "auxiliarySpace": "O(1) borrowed references.",
+      "assumptionsAndExternalCosts": "Same service reference is idempotent; different owner/disposed tab rejected. Owning UI-thread configuration required.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DmpToEsmConverterTab.xaml.cs",
+      "line": 156,
+      "name": "CanUpdateWindow",
+      "signature": "private bool CanUpdateWindow => !_disposed && !(_isClosing?.Invoke() ?? false);",
+      "kind": "property_getter_expression",
+      "workingTreeSourceSha256": "5673bcc5a24d7c3f434dee1955d74a6a93524ba308fbd2469d16af8ab41151ab",
+      "inputSizeVariables": [],
+      "time": "O(1) fields + borrowed predicate (O(1) here).",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Pure serialized display-lifetime check; no processing cancellation.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DmpToEsmConverterTab.xaml.cs",
+      "line": 161,
+      "name": "IsCurrentJob",
+      "signature": "private bool IsCurrentJob(CancellationTokenSource job) =>",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "5673bcc5a24d7c3f434dee1955d74a6a93524ba308fbd2469d16af8ab41151ab",
+      "inputSizeVariables": [],
+      "time": "O(1) guard/reference check.",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Original CTS grants display rights until finally clears it; cancellation alone does not retire display.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DmpToEsmConverterTab.xaml.cs",
+      "line": 167,
+      "name": "SetPhaseStatus",
+      "signature": "private void SetPhaseStatus(string text, IWindowWorkflowServices? services = null)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "5673bcc5a24d7c3f434dee1955d74a6a93524ba308fbd2469d16af8ab41151ab",
+      "inputSizeVariables": [
+        "M",
+        "L",
+        "Kp",
+        "J",
+        "Q"
+      ],
+      "time": "O(1) guard + T_status + H_native local caption.",
+      "auxiliarySpace": "O(1) local references + S_status/queued payload.",
+      "assumptionsAndExternalCosts": "Captured or configured service receives original text; retired tab/window returns before forwarding.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DmpToEsmConverterTab.xaml.cs",
+      "line": 175,
+      "name": "Dispose",
+      "signature": "public void Dispose()",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "5673bcc5a24d7c3f434dee1955d74a6a93524ba308fbd2469d16af8ab41151ab",
+      "inputSizeVariables": [],
+      "time": "O(1) added retirement/idempotence + existing CTS disposal; existing timer Stop.",
+      "auxiliarySpace": "O(1) changed bookkeeping; existing disposal storage external.",
+      "assumptionsAndExternalCosts": "Retires presentation, keeps borrowed services. CTS.Dispose is not Cancel or worker wait. DMP channel is not completed/drained here.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+      "line": 54,
+      "name": "ConfigureWindow",
+      "signature": "public void ConfigureWindow(IWindowWorkflowServices services, Func<bool> isClosing)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "inputSizeVariables": [],
+      "time": "O(1) argument/reference checks and assignment.",
+      "auxiliarySpace": "O(1) borrowed references.",
+      "assumptionsAndExternalCosts": "Same service reference is idempotent; different owner/disposed tab rejected. Owning UI-thread configuration required.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+      "line": 72,
+      "name": "CanUpdateWindow",
+      "signature": "private bool CanUpdateWindow => !_disposed && !(_isClosing?.Invoke() ?? false);",
+      "kind": "property_getter_expression",
+      "workingTreeSourceSha256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "inputSizeVariables": [],
+      "time": "O(1) fields + borrowed predicate (O(1) here).",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Pure serialized display-lifetime check; no processing cancellation.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+      "line": 77,
+      "name": "IsCurrentJob",
+      "signature": "private bool IsCurrentJob(CancellationTokenSource job) =>",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "inputSizeVariables": [],
+      "time": "O(1) guard/reference check.",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Original CTS grants display rights until finally clears it; cancellation alone does not retire display.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+      "line": 83,
+      "name": "SetStatus",
+      "signature": "private void SetStatus(string text, IWindowWorkflowServices? services = null)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "inputSizeVariables": [
+        "M",
+        "L",
+        "Kp",
+        "J",
+        "Q"
+      ],
+      "time": "O(1) guard + T_status.",
+      "auxiliarySpace": "O(1) local references + S_status/queued payload.",
+      "assumptionsAndExternalCosts": "Captured or configured service receives original text; retired tab/window returns before forwarding.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+      "line": 102,
+      "name": "Dispose",
+      "signature": "public void Dispose()",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "inputSizeVariables": [
+        "M"
+      ],
+      "time": "O(1) added retirement/idempotence + existing CTS disposal + T_load disposal.",
+      "auxiliarySpace": "O(1) changed bookkeeping; existing disposal storage external.",
+      "assumptionsAndExternalCosts": "Retires presentation, keeps borrowed services. CTS.Dispose is not Cancel or worker wait. DMP channel is not completed/drained here.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/RepackerTab.xaml.cs",
+      "line": 241,
+      "name": "ValidateSourceFolderAsync",
+      "signature": "private async Task ValidateSourceFolderAsync(string path)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "f19b31af953169f823903ee731d451cadf40c1ec34c7781dba6e51f61b4418c1",
+      "inputSizeVariables": [
+        "C",
+        "L",
+        "M",
+        "Kp",
+        "J"
+      ],
+      "time": "O(C+L) existing category/caption work + T_validate + T_status + H_native/H_events.",
+      "auxiliarySpace": "O(L) formatting + S_validate/source rows.",
+      "assumptionsAndExternalCosts": "Only Ready-to-convert status forwarding changes; validation/dependencies/BSA scanning retained.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/RepackerTab.xaml.cs",
+      "line": 382,
+      "name": "ConvertButton_Click",
+      "signature": "private async void ConvertButton_Click(object sender, RoutedEventArgs e)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "f19b31af953169f823903ee731d451cadf40c1ec34c7781dba6e51f61b4418c1",
+      "inputSizeVariables": [
+        "C",
+        "B",
+        "J",
+        "L",
+        "A",
+        "Q",
+        "R"
+      ],
+      "time": "O(C+B*J*L+L) existing selection/options + T_repack + T_begin/T_retire + R*OnProgressUpdate + H_dialog.",
+      "auxiliarySpace": "O(B+L+Q*(L+1)) selection, formatting and queued payload + S_repack/shared scope state.",
+      "assumptionsAndExternalCosts": "One job per tab; original phases/options/destinations retained. Scope spans existing result/error modal and is removed after engine await. No engine-memory or shutdown-drain bound.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance",
+      "closureBoundaries": [
+        {
+          "line": 448,
+          "signature": "update => OnProgressUpdate(update, job, services, scope)",
+          "accounting": "Per notification reviewed callback; Progress<T> context queue external."
+        }
+      ]
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/RepackerTab.xaml.cs",
+      "line": 523,
+      "name": "OnProgressUpdate",
+      "signature": "private void OnProgressUpdate(RepackerProgress progress, CancellationTokenSource job, IWindowWorkflowServices services, WindowProgressScope scope)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "f19b31af953169f823903ee731d451cadf40c1ec34c7781dba6e51f61b4418c1",
+      "inputSizeVariables": [
+        "C",
+        "L",
+        "M",
+        "A",
+        "F",
+        "Q"
+      ],
+      "time": "O(1) enqueue; guarded callback O(C+L)+T_update+T_status+H_native/H_events.",
+      "auxiliarySpace": "O(L) formatting plus callback state/retained queued progress payload.",
+      "assumptionsAndExternalCosts": "Existing FirstOrDefault category scan preserved. Progress<T> plus DispatcherQueue are additional queues. Existing broad UI catch remains.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance",
+      "closureBoundaries": [
+        {
+          "line": 526,
+          "signature": "() => { if (!IsCurrentJob(job)) return; ... }",
+          "accounting": "Guarded display body and linear category lookup charged here."
+        }
+      ]
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/RepackerTab.xaml.cs",
+      "line": 575,
+      "name": "CancelButton_Click",
+      "signature": "private void CancelButton_Click(object sender, RoutedEventArgs e)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "f19b31af953169f823903ee731d451cadf40c1ec34c7781dba6e51f61b4418c1",
+      "inputSizeVariables": [],
+      "time": "O(1) guard + H_cancel synchronous callbacks.",
+      "auxiliarySpace": "O(1); callback storage external.",
+      "assumptionsAndExternalCosts": "Uses original CTS; scope remains until conversion continuation finishes.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DmpToEsmConverterTab.xaml.cs",
+      "line": 404,
+      "name": "UpdateButtonStates",
+      "signature": "private void UpdateButtonStates()",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "5673bcc5a24d7c3f434dee1955d74a6a93524ba308fbd2469d16af8ab41151ab",
+      "inputSizeVariables": [
+        "L"
+      ],
+      "time": "O(1) added guard + existing File.Exists H_io/fixed native writes.",
+      "auxiliarySpace": "O(1)+native storage.",
+      "assumptionsAndExternalCosts": "Existing running/file policy retained; no channel/engine bound.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DmpToEsmConverterTab.xaml.cs",
+      "line": 416,
+      "name": "ConvertButton_Click",
+      "signature": "private async void ConvertButton_Click(object sender, RoutedEventArgs e)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "5673bcc5a24d7c3f434dee1955d74a6a93524ba308fbd2469d16af8ab41151ab",
+      "inputSizeVariables": [
+        "V",
+        "O",
+        "L",
+        "A",
+        "E",
+        "U",
+        "Q",
+        "R"
+      ],
+      "time": "O(V+O+L) existing options/event reset + T_conversion + T_begin/T_retire + R*T_phase + T_event_display + H_io/H_native.",
+      "auxiliarySpace": "O(V+(E+U+Q)*(L+1)) option/event/channel/projection/text/callback state + S_conversion/shared state.",
+      "assumptionsAndExternalCosts": "Original conversion/packing under one indeterminate display. Captured channel/CTS retain identity. Finally completes writer, runs one K-event DrainChannel if current, stops timer, then retires scope. Earlier finally failures can prevent later cleanup; complete log drain is unproven.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance",
+      "closureBoundaries": [
+        {
+          "line": 496,
+          "signature": "phase => { if (!IsCurrentJob(jobCancellation)) return; scope.SetLabel(phase); SetPhaseStatus(phase, services); }",
+          "accounting": "T_phase; existing sink enqueues callback and retains unbounded event producer."
+        }
+      ]
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DmpToEsmConverterTab.xaml.cs",
+      "line": 547,
+      "name": "CancelButton_Click",
+      "signature": "private void CancelButton_Click(object sender, RoutedEventArgs e)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "5673bcc5a24d7c3f434dee1955d74a6a93524ba308fbd2469d16af8ab41151ab",
+      "inputSizeVariables": [
+        "M",
+        "L",
+        "Kp",
+        "J"
+      ],
+      "time": "O(1) guard + H_cancel + T_status/H_native.",
+      "auxiliarySpace": "O(1)+queued status payload.",
+      "assumptionsAndExternalCosts": "Original Canceling caption retained; no channel completion/scope retirement at request.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/DmpToEsmConverterTab.xaml.cs",
+      "line": 607,
+      "name": "DrainChannel",
+      "signature": "private void DrainChannel()",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "5673bcc5a24d7c3f434dee1955d74a6a93524ba308fbd2469d16af8ab41151ab",
+      "inputSizeVariables": [
+        "K",
+        "E",
+        "U",
+        "L"
+      ],
+      "time": "O(1) added guard; existing changed tick O(K+E)+H_native/H_events. Repeated filter/footer can total O(E^2).",
+      "auxiliarySpace": "O(E) new filtered references plus existing O((E+U)*(L+1)) retained event/channel payload.",
+      "assumptionsAndExternalCosts": "K=250, all-event filter and two full Count passes retained. Tick bound is not channel capacity/full retirement. Filter/footer/timer helpers are dependencies, not new callable census.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+      "line": 93,
+      "name": "QueueEntryStatus",
+      "signature": "private void QueueEntryStatus(DumpFileEntry entry, string text, long jobRevision)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "inputSizeVariables": [
+        "L",
+        "Q"
+      ],
+      "time": "O(1) enqueue/revision check + H_dispatch/H_propertyChanged.",
+      "auxiliarySpace": "O(1) captured entry/text refs; total queue payload can be O(Q*L).",
+      "assumptionsAndExternalCosts": "Revision permits completed row result after _cts clears, rejects old batch on next admission.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance",
+      "closureBoundaries": [
+        {
+          "line": 95,
+          "signature": "() => { if (CanUpdateWindow && jobRevision == _jobRevision) entry.Status = text; }",
+          "accounting": "O(1) checks plus existing property/native subscribers."
+        }
+      ]
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+      "line": 156,
+      "name": "UpdateButtonStates",
+      "signature": "private void UpdateButtonStates()",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "inputSizeVariables": [
+        "N"
+      ],
+      "time": "O(1) added guard + existing Any worst O(N)+H_native.",
+      "auxiliarySpace": "O(1).",
+      "assumptionsAndExternalCosts": "Selection predicate retained.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+      "line": 213,
+      "name": "ScanForDumpFiles",
+      "signature": "private void ScanForDumpFiles()",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "inputSizeVariables": [
+        "O",
+        "D",
+        "N",
+        "P",
+        "M",
+        "L",
+        "Q"
+      ],
+      "time": "O(O+D+N+P) existing clear/recursive materialization/rows + T_status + H_io/H_events/H_native.",
+      "auxiliarySpace": "O(N+P) materialized GetFiles array/rows/subscriptions + queued status payload.",
+      "assumptionsAndExternalCosts": "Only forwarding changes; recursive GetFiles/default selections/per-row subscriptions retained. Display services do not cancel or bound enumeration.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+      "line": 243,
+      "name": "InputDirectoryTextBox_TextChanged",
+      "signature": "private void InputDirectoryTextBox_TextChanged(object sender, TextChangedEventArgs e)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "inputSizeVariables": [
+        "O",
+        "D",
+        "N",
+        "P",
+        "L"
+      ],
+      "time": "Valid: ScanForDumpFiles + O(L)/H_io. Invalid: O(O)+T_status+UpdateButtonStates.",
+      "auxiliarySpace": "Valid O(N+P) scan storage; invalid O(1)+native/queued status.",
+      "assumptionsAndExternalCosts": "Default extracted destination and original clear/scan retained; only empty-status forwarding changes.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+      "line": 275,
+      "name": "ExtractButton_Click",
+      "signature": "private async void ExtractButton_Click(object sender, RoutedEventArgs e)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "inputSizeVariables": [
+        "N",
+        "S",
+        "W",
+        "M",
+        "A",
+        "Q",
+        "R",
+        "L"
+      ],
+      "time": "O(N+S) selection/task admission + original file-type/merge T_load + sum(T_entry) + optional T_compare + T_begin/T_retire + R*UpdateProgress/status + H_dialog.",
+      "auxiliarySpace": "O(S) selected/WhenAll/waiting task refs + S_load merge + up to W active S_entry + optional S_compare + Q payloads/shared state.",
+      "assumptionsAndExternalCosts": "Semaphore bounds active entry work, not S tasks, sizes/merge/queue storage. Original handlers/counters/comparison order retained. Scope spans extraction/comparison; cleanup follows continuations.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance",
+      "closureBoundaries": [
+        {
+          "line": 317,
+          "signature": "entry => ProcessEntryAsync(..., () => UpdateProgress(..., () => extractionActive), ...)",
+          "accounting": "One task/onComplete/phase closure per selected row: O(S), not O(W)."
+        },
+        {
+          "line": 319,
+          "signature": "() => UpdateProgress(Interlocked.Increment(ref processed), total, job, scope, () => extractionActive)",
+          "accounting": "O(1) counter + reviewed UpdateProgress; inner phase guard O(1)."
+        }
+      ]
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+      "line": 388,
+      "name": "GenerateCrossDumpComparisonAsync",
+      "signature": "private async Task GenerateCrossDumpComparisonAsync( List<DumpFileEntry> selectedFiles, string outputPath, CancellationTokenSource job, IWindowWorkflowServices services, WindowProgressScope scope, CancellationToken ct)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "inputSizeVariables": [
+        "S",
+        "L",
+        "Q",
+        "R"
+      ],
+      "time": "O(S*L+S*log(S+1)) original filter/path/order + S metadata H_io + T_compare + R*(T_update+T_status+H_dispatch).",
+      "auxiliarySpace": "O(S) sorted key/source vector + S_compare + Q status payloads.",
+      "assumptionsAndExternalCosts": "Original LastWriteTimeUtc ascending order, comparison subdirectory and HTML pipeline/writer retained. Fewer than two sources returns.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance",
+      "closureBoundaries": [
+        {
+          "line": 415,
+          "signature": "status => DispatcherQueue.TryEnqueue(() => { if (!IsCurrentJob(job)) return; scope.SetLabel(status); SetStatus(status, services); })",
+          "accounting": "Outer O(1)+H_dispatch; nested guarded T_update+T_status."
+        }
+      ]
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+      "line": 436,
+      "name": "ProcessEntryAsync",
+      "signature": "private async Task ProcessEntryAsync( DumpFileEntry entry, ExtractionOptions options, bool skipExisting, SemaphoreSlim semaphore, Action onComplete, RecordCollection? supplementaryRecords, long jobRevision, CancellationToken token)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "inputSizeVariables": [
+        "L",
+        "Q"
+      ],
+      "time": "O(L) existing output/error text + semaphore wait + T_entry + fixed QueueEntryStatus calls/onComplete.",
+      "auxiliarySpace": "O(L)+S_entry+queued row references.",
+      "assumptionsAndExternalCosts": "Only revision/status forwarding changes. WaitAsync is outside try. Task.Run token prevents scheduling, but running AnalyzeAsync/Extract receive no token here. No new engine cancellation/drain guarantee.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+      "line": 520,
+      "name": "UpdateProgress",
+      "signature": "private void UpdateProgress(int current, int total, CancellationTokenSource job, WindowProgressScope scope, Func<bool> isExtracting)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "inputSizeVariables": [
+        "A",
+        "F",
+        "L",
+        "Q"
+      ],
+      "time": "O(1) enqueue/identity/phase/count arithmetic + T_update + O(L) caption/H_native.",
+      "auxiliarySpace": "O(L) caption plus callback refs; Q queued callbacks additional.",
+      "assumptionsAndExternalCosts": "Late extraction updates rejected after extractionActive=false; comparison stays indeterminate.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance",
+      "closureBoundaries": [
+        {
+          "line": 523,
+          "signature": "() => { if (!IsCurrentJob(job) || !isExtracting()) return; ... }",
+          "accounting": "Guarded scope/count/native body charged here."
+        }
+      ]
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+      "line": 535,
+      "name": "CancelButton_Click",
+      "signature": "private void CancelButton_Click(object sender, RoutedEventArgs e)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "inputSizeVariables": [
+        "M",
+        "L",
+        "Kp",
+        "J"
+      ],
+      "time": "O(1) guard + H_cancel + T_status.",
+      "auxiliarySpace": "O(1)+queued status payload.",
+      "assumptionsAndExternalCosts": "Original token cancellation retained; scope remains.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance"
+    },
+    {
+      "repository": "BethesdaMultitool",
+      "path": "src/BethesdaMultitool/App/Tabs/BatchModeTab.xaml.cs",
+      "line": 545,
+      "name": "LoadOrderButton_Click",
+      "signature": "private async void LoadOrderButton_Click(object sender, RoutedEventArgs e)",
+      "kind": "method_declaration",
+      "workingTreeSourceSha256": "7da676498408a8291bb1a45080192d48c2a0820e6e524f2061e262d0d0ef42a3",
+      "inputSizeVariables": [
+        "M",
+        "L",
+        "Q",
+        "R"
+      ],
+      "time": "Original working-entry/dialog/apply/status/disposal T_load + O(1) added checks + R*T_status + H_dialog.",
+      "auxiliarySpace": "S_load working entries/results + loading capture + Q status payloads.",
+      "assumptionsAndExternalCosts": "Original load-order ownership/ClearAll/apply/dialogs retained. No scope/token acquired. loading=false rejects delayed status after apply continuation.",
+      "reviewStatus": "scoped-source-reviewed; narrow successor hashes/signatures/locations refreshed; costs unchanged; separate root validation acceptance",
+      "closureBoundaries": [
+        {
+          "line": 585,
+          "signature": "status => DispatcherQueue.TryEnqueue(() => { if (loading && CanUpdateWindow) SetStatus(status, services); })",
+          "accounting": "O(1) enqueue/guards + T_status; original load work/queue additional."
+        }
+      ]
+    }
+  ],
+  "constructionAccounting": {
+    "accounting": "Added nullable service/guard/progress fields, retirement bools and batch revision have O(1) default initialization per instance. MainWindow added call listed separately; no full constructor/generated-ID census."
+  },
+  "generatedAccounting": {
+    "accounting": "Explicit CanUpdateWindow getters listed. Changed closures charged to source owners. Existing async/task machinery and inherited property/event helpers retain costs. Removed Batch StatusTextBlock getter is no longer invoked; no synthetic compiler-ID coverage."
+  },
+  "warnings": [
+    "Display scope lifetime != admitted work lifetime. Scope/controller Dispose only retires presentation; these hunks add no MainWindow async ownership/drain for recovery jobs.",
+    "Existing DMP Channel.CreateUnbounded capacity issue remains open: U has no cap. Disposed/closing tab stops/skips drains while admitted producers may continue until engine completion.",
+    "Existing final DrainChannel reads at most K=250 events, then timer stops. Writer completion does not prove all remaining log events displayed/released.",
+    "Shared progress-flush coalescing does not bound Progress<T>, tab DispatcherQueue, row or raw-status queues; Q and external queue storage remain.",
+    "CTS.Dispose is not cancel/wait. Batch Task.Run token does not interrupt already running analyzer/extractor calls; original behavior retained.",
+    "Existing engine/native/modal/cleanup failures can prevent full retirement. Scoped complexity review does not establish exception-safe shutdown or native acceptance."
+  ],
+  "limits": "37 explicitly listed changed/added source boundaries with nested changed closures charged to owners. Untouched recovery engines, other MainWindow hunks and full-file/repository census excluded. Exact assembly consumption/native results need separate root receipts."
+}

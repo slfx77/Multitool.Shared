@@ -1,0 +1,1939 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-09-14",
+  "status": "Shared implementation, committed AWE integration, builds and focused native footer/routing acceptance passed; broader application migration and release remain open.",
+  "stages": {
+    "sharedImplementation": "implemented and committed",
+    "sharedPortableAcceptance": "passed with six explicit Windows symbolic-link skips",
+    "sharedNativeAcceptance": "passed 15 cases / 107 assertions on exact committed payload",
+    "aweIntegration": "committed",
+    "aweBuild": "passed at analyzer-corrected 3e54e624; 20 emitted application warnings and no errors",
+    "aweNativeAcceptance": "passed: three native segments, 786 observations, 43 exact footer readings, eight separately reviewed captures and normal exit on committed 3e54e624 / Shared648",
+    "releaseReadiness": "not established; broader program remains open"
+  },
+  "sharedImplementationCommit": "0dcdd159239e7040e2a33fb9eff446df7ce066e7",
+  "sharedVerifiedCommit": "64862fdd784cb682b6be75186b8e60c670f30c70",
+  "aweSourceCommit": "3e54e624f592bf0942e9068c1b7497965f265b39",
+  "aweSharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+  "implementation": [
+    "Shared retains one latest raw/keyed status message per registered pane plus an explicit window message; callers capture source/request authority before work starts, and publication checks it on the existing serialized dispatcher.",
+    "ExploreShell derives EffectivePresentation from successful existing pane/variant/activity state and emits settled changes including host deactivation, failed transitions and reentrant callbacks; it creates no second source or navigation owner.",
+    "AWE scopes eight pane contexts, exact-snapshot catalog status, direct-Models request status, secondary errors and existing export completion. Request-only revisions prevent obsolete same-entry/option failures; pre-picker authority remains attached to exports."
+  ],
+  "builds": [
+    {
+      "name": "WorkflowStatusCoreBuild1",
+      "sourceCommit": "0dcdd159239e7040e2a33fb9eff446df7ce066e7",
+      "exitCode": 0,
+      "emittedWarnings": 68,
+      "errors": 0,
+      "sdkSeconds": 20.81,
+      "wallSeconds": 25.593,
+      "sourceCleanBeforeAndAfter": true,
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/WorkflowStatusCoreBuild1/result.json",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusCoreBuild1/stdout.txt",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusCoreBuild1/stderr.txt"
+      ]
+    },
+    {
+      "name": "WorkflowStatusCoreBuild2",
+      "sourceCommit": "64862fdd784cb682b6be75186b8e60c670f30c70",
+      "exitCode": 0,
+      "emittedWarnings": 37,
+      "errors": 0,
+      "sdkSeconds": 15.74,
+      "wallSeconds": 19.818,
+      "sourceCleanBeforeAndAfter": true,
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/WorkflowStatusCoreBuild2/result.json",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusCoreBuild2/stdout.txt",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusCoreBuild2/stderr.txt"
+      ]
+    },
+    {
+      "name": "WorkflowStatusGalleryBuild1",
+      "sourceCommit": "64862fdd784cb682b6be75186b8e60c670f30c70",
+      "exitCode": 0,
+      "emittedWarnings": 6,
+      "errors": 0,
+      "sdkSeconds": 77.57,
+      "wallSeconds": 81.568,
+      "sourceCleanBeforeAndAfter": true,
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/WorkflowStatusGalleryBuild1/result.json",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusGalleryBuild1/stdout.txt",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusGalleryBuild1/stderr.txt"
+      ]
+    }
+  ],
+  "portableTests": [
+    {
+      "name": "WorkflowStatusCoreTest1",
+      "sourceCommit": "0dcdd159239e7040e2a33fb9eff446df7ce066e7",
+      "platform": "Windows x64; Release net10.0",
+      "exitCode": 0,
+      "total": 679,
+      "passed": 673,
+      "failed": 0,
+      "skipped": 6,
+      "durationSeconds": 11.222,
+      "skipReason": "Windows symbolic-link privilege unavailable.",
+      "skippedCases": [
+        "Slfx77.Multitool.Core.Tests.ThumbnailDiskCacheLinkTests.StateLinksDoNotModifyExternalFile(metadataName: \".state.new\")",
+        "Slfx77.Multitool.Core.Tests.ThumbnailDiskCacheLinkTests.StateLinksDoNotModifyExternalFile(metadataName: \".state\")",
+        "Slfx77.Multitool.Core.Tests.ThumbnailDiskCacheLinkTests.DanglingLeaseLinkDoesNotCreateExternalFile",
+        "Slfx77.Multitool.Core.Tests.ThumbnailDiskCacheLinkTests.ConfigurationTemporaryLinkDoesNotModifyExternalFile",
+        "Slfx77.Multitool.Core.Tests.FolderAssetSourceTests.DoesNotFollowLinkedDescendants",
+        "Slfx77.Multitool.Core.Tests.OriginalAssetExportOperationTests.LinkedOutputDescendantIsRefused"
+      ],
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/WorkflowStatusCoreTest1/result.json",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusCoreTest1/stdout.txt",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusCoreTest1/stderr.txt"
+      ]
+    },
+    {
+      "name": "WorkflowStatusCoreTest2",
+      "sourceCommit": "64862fdd784cb682b6be75186b8e60c670f30c70",
+      "platform": "Windows x64; Release net10.0",
+      "exitCode": 0,
+      "total": 679,
+      "passed": 673,
+      "failed": 0,
+      "skipped": 6,
+      "durationSeconds": 8.644,
+      "skipReason": "Windows symbolic-link privilege unavailable.",
+      "skippedCases": [
+        "Slfx77.Multitool.Core.Tests.OriginalAssetExportOperationTests.LinkedOutputDescendantIsRefused",
+        "Slfx77.Multitool.Core.Tests.FolderAssetSourceTests.DoesNotFollowLinkedDescendants",
+        "Slfx77.Multitool.Core.Tests.ThumbnailDiskCacheLinkTests.StateLinksDoNotModifyExternalFile(metadataName: \".state.new\")",
+        "Slfx77.Multitool.Core.Tests.ThumbnailDiskCacheLinkTests.StateLinksDoNotModifyExternalFile(metadataName: \".state\")",
+        "Slfx77.Multitool.Core.Tests.ThumbnailDiskCacheLinkTests.DanglingLeaseLinkDoesNotCreateExternalFile",
+        "Slfx77.Multitool.Core.Tests.ThumbnailDiskCacheLinkTests.ConfigurationTemporaryLinkDoesNotModifyExternalFile"
+      ],
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/WorkflowStatusCoreTest2/result.json",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusCoreTest2/stdout.txt",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusCoreTest2/stderr.txt"
+      ]
+    }
+  ],
+  "warningInterpretation": [
+    "Core Build 1 emits 68 warnings. Commit 64862fd supplies 31 omitted test cancellation tokens on 30 changed source lines; Core Build 2 emits 37 existing warnings. Only that verified test-token correction is claimed.",
+    "Gallery Build 1 emits six Gallery warnings. Its dependency projects were unchanged and not recompiled; the difference from earlier 30-warning Gallery logs is not 24 repaired diagnostics.",
+    "Owned actionable warnings remain open. The exact documented 17 upstream SharpGLTF warnings remain the narrow existing exception.",
+    "AWE Build 1 emits 64 warnings. Build 2 repairs all 16 new application diagnostics and three existing cancellation-order diagnostics; it emits 20 existing application warnings. The other 25 prior dependency warnings were not re-emitted because unchanged dependencies were not recompiled and are not counted as repairs."
+  ],
+  "sharedNative": {
+    "name": "WorkflowStatusExploreProbe1",
+    "sourceCommit": "64862fdd784cb682b6be75186b8e60c670f30c70",
+    "pid": 9740,
+    "exitCode": 0,
+    "forcedCleanup": false,
+    "failure": null,
+    "passed": true,
+    "completed": true,
+    "released": true,
+    "closed": true,
+    "cases": [
+      {
+        "name": "retained-factories-and-defaults",
+        "passed": true,
+        "assertions": 8
+      },
+      {
+        "name": "identity-and-registration-rejections",
+        "passed": true,
+        "assertions": 15
+      },
+      {
+        "name": "idempotent-navigation-and-localization",
+        "passed": true,
+        "assertions": 9
+      },
+      {
+        "name": "inactive-settings-and-atomic-availability",
+        "passed": true,
+        "assertions": 9
+      },
+      {
+        "name": "archive-variants-and-child-restoration",
+        "passed": true,
+        "assertions": 8
+      },
+      {
+        "name": "native-policy-reentrant-selection",
+        "passed": true,
+        "assertions": 4
+      },
+      {
+        "name": "callback-reentrant-selection",
+        "passed": true,
+        "assertions": 4
+      },
+      {
+        "name": "failed-activity-retry",
+        "passed": true,
+        "assertions": 4
+      },
+      {
+        "name": "failed-variant-retry",
+        "passed": true,
+        "assertions": 5
+      },
+      {
+        "name": "failed-activation-before-variant",
+        "passed": true,
+        "assertions": 3
+      },
+      {
+        "name": "effective-retention-settings-and-variants",
+        "passed": true,
+        "assertions": 8
+      },
+      {
+        "name": "effective-failures-and-retry",
+        "passed": true,
+        "assertions": 13
+      },
+      {
+        "name": "effective-reentrant-callback-and-policy",
+        "passed": true,
+        "assertions": 5
+      },
+      {
+        "name": "effective-observer-reentrancy-and-failure",
+        "passed": true,
+        "assertions": 8
+      },
+      {
+        "name": "effective-observer-oscillation-bound",
+        "passed": true,
+        "assertions": 4
+      }
+    ],
+    "assertions": 107,
+    "sourceCleanAfter": true,
+    "payloadFiles": 605,
+    "payloadBytes": 240876323,
+    "pdbPairs": [
+      {
+        "name": "Slfx77.Multitool.ControlGallery",
+        "pdbSha256": "9B6E501C0BFCC1548D1FED5CA0F51737B3CC8DAA66D6A067967B0FB1026255DF",
+        "virtualGeneratedDocuments": 10,
+        "verifiedSourceFiles": 73,
+        "assemblySha256": "C04732BAD67284EE668C407976C0CC3B415E7450799F548CE080086B0E6E26F2"
+      },
+      {
+        "name": "SharpGLTF.Core",
+        "pdbSha256": "E300629636999AEB4D94E3926EFF93F5FFC7A07C87EAF34F5CF3750DFFF865DF",
+        "virtualGeneratedDocuments": 0,
+        "verifiedSourceFiles": 118,
+        "assemblySha256": "E2FD6DFDC60125D62E53D39A3B0890AA198230D9DFBCF12C3F2186C337AB1C13"
+      },
+      {
+        "name": "Slfx77.Multitool.Core",
+        "pdbSha256": "2E9EAAB4D163342F04C7535C760AFEC150DF71A2CCA7BB64D5D557281D14350D",
+        "virtualGeneratedDocuments": 17,
+        "verifiedSourceFiles": 148,
+        "assemblySha256": "851BE8B5A5E95A41A8F256F9D7195F08E641CA74F9A6D03FB987D4B343CC9906"
+      },
+      {
+        "name": "Slfx77.Multitool.Media",
+        "pdbSha256": "F7B8A37325818C079A4D960B525BCE65CC399EC8DAD48A7E107B8CB5FFD4967E",
+        "virtualGeneratedDocuments": 0,
+        "verifiedSourceFiles": 47,
+        "assemblySha256": "20F8808C385F45112E6C6FE1D98BF9FFF63FCFF9691F40B3B6DFCA8CF0646747"
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI",
+        "pdbSha256": "4444148C8DE12BE2CC602D3B1FE9BDC16A75699B60DC703F9E1015C347F6A621",
+        "virtualGeneratedDocuments": 28,
+        "verifiedSourceFiles": 94,
+        "assemblySha256": "CAE34346E67E5AADE50F8B52FA17D3DBB62221502ABE7726F06DF7C5DFCF913B"
+      },
+      {
+        "name": "Slfx77.Multitool.WinUI.Direct3D12",
+        "pdbSha256": "55EEC9608348BC4D216E56D8C7B8586C5B03B95CB3D7DD2829E6EFD42FB5B1E1",
+        "virtualGeneratedDocuments": 2,
+        "verifiedSourceFiles": 53,
+        "assemblySha256": "791649B217AF76B6B4805D6F6A2B645E87DF4669AB80FD8F4DE6BD594CDBFC9C"
+      }
+    ],
+    "originalCases": "The original ten case bodies and 69 assertions remain unchanged; five settled-presentation cases add 38 assertions.",
+    "observations": "Actual native retained panes/visibility/activity, Settings, Archive variants, failure/retry, callback/policy reentrancy, observer failure and 32-notification oscillation bound pass. No AWE asset/decoder/consumer status claim follows from this probe."
+  },
+  "attempts": [
+    {
+      "kind": "launcher parameter preflight",
+      "status": "rejected before launch",
+      "incorrectParameter": "OutputDirectory",
+      "acceptedParameter": "RunName",
+      "processCreated": false,
+      "runDirectoryCreated": false,
+      "evidence": "Root tool-call report; no native receipt exists because parameter binding rejected execution. The subsequent RunName call produced the preserved passing receipt."
+    }
+  ],
+  "aweNative": {
+    "name": "WorkflowStatusAwtGui1",
+    "status": "passed within recorded footer/routing scope",
+    "sourceCommit": "3e54e624f592bf0942e9068c1b7497965f265b39",
+    "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+    "pid": 57040,
+    "hwnd": 6360176,
+    "startedUtc": "2026-09-14T19:45:40.8431075Z",
+    "finishedUtc": "2026-09-14T19:46:10.0421087Z",
+    "observations": 786,
+    "exactFooterReadings": 43,
+    "folderRoutesCompleted": true,
+    "audioReplayCompleted": true,
+    "archiveRoundtripCompleted": true,
+    "normalExitCode": 0,
+    "hwndGone": true,
+    "cleanupFailures": [],
+    "sourceAndPayloadUnchanged": true,
+    "preferencesRestored": true,
+    "helper": {
+      "sha256": "52079B2F70D6DE48DB58F683D3FA9A56EA61F05323FE8B3B86D9A422A20B826B",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awt-post-gui-20260914\\routing-status-v2.ps1"
+    },
+    "commonHelper": {
+      "sha256": "88CB20EBCECFF879425C0B5241C9832452CF159A0557C7F3386851815CC57F70",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\pending-native-viewer\\native-camera-gallery-native-v1\\camera-native-common-v3.ps1"
+    },
+    "captureHelper": {
+      "sha256": "CAA1BF9236592E2C922D3CBD9E8C9BDB23AFC2B050A22DA35404C11D94BED931",
+      "exposure": "Only the exact owned HWND is temporarily topmost; its prior stacking is restored.",
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-browser-acceptance-20260914\\capture-passive.py"
+    },
+    "payloadReceipt": {
+      "sha256": "F8C5553348CAFFDCD6225AC5E62CF2FC0E5379F559FF5F79F32762B37F9DBAD0",
+      "verifiedFiles": 641,
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-waveform-20260914\\WorkflowStatusAwtGuiBuild2\\payload-runtime-correspondence.json"
+    },
+    "acceptancePath": "TestOutput/awt-post-gui-20260914/WorkflowStatusAwtGui1/acceptance.json",
+    "acceptanceSha256": "b6e35cc4cb03f31cd67bc2e17c53aa4ad62c19bbe82d2cb4013cf44d97342c12",
+    "visualReviewPath": "TestOutput/awt-post-gui-20260914/WorkflowStatusAwtGui1/visual-review.json",
+    "visualReviewSha256": "5262238f620a8bfc60a3ae0ade770ee4ee40c8f133034b7fcc98d7b96a9d5888",
+    "reviewedCaptures": [
+      {
+        "file": "all-seven-pseudo.png",
+        "bytes": 111690,
+        "sha256": "da5cd916c5d4b6a0ae044307ddd66b9d9b1203b46a1174f5245f99bf52bdb3ba",
+        "inspectedBy": "root using view_image",
+        "observation": "The empty Audio pane has a correctly pseudo-localized zero-sound footer and disabled native transport. The right inspector extends to the capture edge under expanded strings; full narrow/localized layout acceptance remains open."
+      },
+      {
+        "file": "archive-assets-before.png",
+        "bytes": 184672,
+        "sha256": "fbcfd4feff9bec081c96ddc2fae4334f0663603b7839644daf3c9d5cc615468a",
+        "inspectedBy": "root using view_image",
+        "observation": "The second same.png occurrence is selected and checked, with exact records/00000001 details and the green/checkerboard image. Metadata tooltip is open; there is no unrelated global catalog footer."
+      },
+      {
+        "file": "archive-assets-restored.png",
+        "bytes": 148959,
+        "sha256": "c86c0f983d38f0cbe56312eea8360271a198e4896d373cb11716a7362c394f7c",
+        "inspectedBy": "root using view_image",
+        "observation": "The same checked duplicate occurrence and green/checkerboard image remain after Data/Assets/Settings navigation; no stale Audio or Models footer is displayed."
+      },
+      {
+        "file": "audio-manual-replay.png",
+        "bytes": 127842,
+        "sha256": "fec770b1c7dfa0896600fc3bdbd0e13769aeafea292cd95b49d2f981c3794562",
+        "inspectedBy": "root using view_image",
+        "observation": "The selected silent WAVE, independent waveform surface and native transport render with elapsed/total time. The footer reports one indexed sound in one source. A transient Pause tooltip is visible near the pointer."
+      },
+      {
+        "file": "audio-pseudo-replay.png",
+        "bytes": 139779,
+        "sha256": "d9531f522ee4984f6d4a868f940bfc6c452bd66b6463c320a762129b884214f7",
+        "inspectedBy": "root using view_image",
+        "observation": "The same WAVE and transport remain visible with expanded localized captions and a correctly expanded audio catalog footer. Right-inspector width and partly untranslated domain values remain outside this status acceptance."
+      },
+      {
+        "file": "folder-after-archive.png",
+        "bytes": 97461,
+        "sha256": "ddb30ff5ef60db2f2ad3ec7316edc5221885694bf2dc355009fefc450616c771",
+        "inspectedBy": "root using view_image",
+        "observation": "The remembered Models pane shows one unselected catalog row, the select-model prompt, and the one-model/zero-container footer. Actual source replacement intentionally cleared the prior preview; this is not a navigation-retention failure."
+      },
+      {
+        "file": "folder-routing-restored.png",
+        "bytes": 110353,
+        "sha256": "5f2648ada4d3b6ccd97fee5a9342b9496eab8a8608d92dc25bb099f627225829",
+        "inspectedBy": "root using view_image",
+        "observation": "Both native triangles, model row and details remain after routing and language changes. The footer belongs to Models, not another catalog."
+      },
+      {
+        "file": "startup.png",
+        "bytes": 105301,
+        "sha256": "59e2cfcdb0ed159d0680a4fa97a5398ee4ef34b7194c5595ea75416b0af53dab",
+        "inspectedBy": "root using view_image",
+        "observation": "The admitted native ASE renders both peach triangles; the Models footer names that preview, with retained rounded panels and readable source path."
+      }
+    ],
+    "remainingVisualWork": [
+      "Pseudo-localized Audio inspector reaches beyond the visible right edge; retain the broader responsive layout/localization gap.",
+      "Legacy English domain-detail values and native-preview implementation-status wording remain current-file cleanup work."
+    ],
+    "rawVisualReviewFlagUnchanged": {
+      "scope": "Root reviews captured pixels separately; native metadata is not rendered-pixel fidelity.",
+      "completed": false
+    },
+    "footerChecks": [
+      {
+        "resourceKey": "Status.ScriptsTabxaml.2",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "first-visit",
+        "expected": "Found 0 level(s) and 0 table(s), 0 link(s).",
+        "actual": "Found 0 level(s) and 0 table(s), 0 link(s).",
+        "arguments": [
+          0,
+          0,
+          0,
+          ""
+        ]
+      },
+      {
+        "resourceKey": "",
+        "known": true,
+        "pseudo": false,
+        "readReason": "complete native search proved no visible footer",
+        "stage": "settings-hides-pane-status",
+        "expected": "",
+        "actual": "",
+        "arguments": []
+      },
+      {
+        "resourceKey": "Status.ScriptsTabxaml.2",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "settings-restores-pane-status",
+        "expected": "Found 0 level(s) and 0 table(s), 0 link(s).",
+        "actual": "Found 0 level(s) and 0 table(s), 0 link(s).",
+        "arguments": [
+          0,
+          0,
+          0,
+          ""
+        ]
+      },
+      {
+        "resourceKey": "Status.LevelsTabxaml.3",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "first-visit",
+        "expected": "Found 0 container(s) with geometry.",
+        "actual": "Found 0 container(s) with geometry.",
+        "arguments": [
+          0
+        ]
+      },
+      {
+        "resourceKey": "",
+        "known": true,
+        "pseudo": false,
+        "readReason": "complete native search proved no visible footer",
+        "stage": "settings-hides-pane-status",
+        "expected": "",
+        "actual": "",
+        "arguments": []
+      },
+      {
+        "resourceKey": "Status.LevelsTabxaml.3",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "settings-restores-pane-status",
+        "expected": "Found 0 container(s) with geometry.",
+        "actual": "Found 0 container(s) with geometry.",
+        "arguments": [
+          0
+        ]
+      },
+      {
+        "resourceKey": "Status.ScenesTabxaml.2",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "first-visit",
+        "expected": "Found 0 scene(s): 0 generation 2, 0 generation 3.",
+        "actual": "Found 0 scene(s): 0 generation 2, 0 generation 3.",
+        "arguments": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "resourceKey": "",
+        "known": true,
+        "pseudo": false,
+        "readReason": "complete native search proved no visible footer",
+        "stage": "settings-hides-pane-status",
+        "expected": "",
+        "actual": "",
+        "arguments": []
+      },
+      {
+        "resourceKey": "Status.ScenesTabxaml.2",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "settings-restores-pane-status",
+        "expected": "Found 0 scene(s): 0 generation 2, 0 generation 3.",
+        "actual": "Found 0 scene(s): 0 generation 2, 0 generation 3.",
+        "arguments": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "resourceKey": "Status.Gen4Tabxaml.2",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "first-visit",
+        "expected": "Found 0 generation-4 level(s): 0 marked grid(s), 0 empty.",
+        "actual": "Found 0 generation-4 level(s): 0 marked grid(s), 0 empty.",
+        "arguments": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "resourceKey": "",
+        "known": true,
+        "pseudo": false,
+        "readReason": "complete native search proved no visible footer",
+        "stage": "settings-hides-pane-status",
+        "expected": "",
+        "actual": "",
+        "arguments": []
+      },
+      {
+        "resourceKey": "Status.Gen4Tabxaml.2",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "settings-restores-pane-status",
+        "expected": "Found 0 generation-4 level(s): 0 marked grid(s), 0 empty.",
+        "actual": "Found 0 generation-4 level(s): 0 marked grid(s), 0 empty.",
+        "arguments": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "resourceKey": "NativeModels.Loaded",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "first-visit",
+        "expected": "Loaded native-unlit-placements in the native preview. Visual parity remains under review.",
+        "actual": "Loaded native-unlit-placements in the native preview. Visual parity remains under review.",
+        "arguments": [
+          "native-unlit-placements"
+        ]
+      },
+      {
+        "resourceKey": "",
+        "known": true,
+        "pseudo": false,
+        "readReason": "complete native search proved no visible footer",
+        "stage": "settings-hides-pane-status",
+        "expected": "",
+        "actual": "",
+        "arguments": []
+      },
+      {
+        "resourceKey": "NativeModels.Loaded",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "settings-restores-pane-status",
+        "expected": "Loaded native-unlit-placements in the native preview. Visual parity remains under review.",
+        "actual": "Loaded native-unlit-placements in the native preview. Visual parity remains under review.",
+        "arguments": [
+          "native-unlit-placements"
+        ]
+      },
+      {
+        "resourceKey": "Status.TexturesTabxaml.2",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "first-visit",
+        "expected": "Found 0 image(s) across 0 container(s) and loose files.",
+        "actual": "Found 0 image(s) across 0 container(s) and loose files.",
+        "arguments": [
+          0,
+          0
+        ]
+      },
+      {
+        "resourceKey": "",
+        "known": true,
+        "pseudo": false,
+        "readReason": "complete native search proved no visible footer",
+        "stage": "settings-hides-pane-status",
+        "expected": "",
+        "actual": "",
+        "arguments": []
+      },
+      {
+        "resourceKey": "Status.TexturesTabxaml.2",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "settings-restores-pane-status",
+        "expected": "Found 0 image(s) across 0 container(s) and loose files.",
+        "actual": "Found 0 image(s) across 0 container(s) and loose files.",
+        "arguments": [
+          0,
+          0
+        ]
+      },
+      {
+        "resourceKey": "AudioBrowser.CatalogStatus",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "first-visit",
+        "expected": "0 indexed sound(s) in 0 source(s).",
+        "actual": "0 indexed sound(s) in 0 source(s).",
+        "arguments": [
+          0,
+          0
+        ]
+      },
+      {
+        "resourceKey": "",
+        "known": true,
+        "pseudo": false,
+        "readReason": "complete native search proved no visible footer",
+        "stage": "settings-hides-pane-status",
+        "expected": "",
+        "actual": "",
+        "arguments": []
+      },
+      {
+        "resourceKey": "AudioBrowser.CatalogStatus",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "settings-restores-pane-status",
+        "expected": "0 indexed sound(s) in 0 source(s).",
+        "actual": "0 indexed sound(s) in 0 source(s).",
+        "arguments": [
+          0,
+          0
+        ]
+      },
+      {
+        "resourceKey": "Status.ScriptsTabxaml.2",
+        "known": true,
+        "pseudo": true,
+        "readReason": "visible owned status peer",
+        "stage": "pseudo-retained-footer",
+        "expected": "[Found 0 level(s) and 0 table(s), 0 link(s).~~~~~~~~~~~~~~]",
+        "actual": "[Found 0 level(s) and 0 table(s), 0 link(s).~~~~~~~~~~~~~~]",
+        "arguments": [
+          0,
+          0,
+          0,
+          ""
+        ]
+      },
+      {
+        "resourceKey": "Status.LevelsTabxaml.3",
+        "known": true,
+        "pseudo": true,
+        "readReason": "visible owned status peer",
+        "stage": "pseudo-retained-footer",
+        "expected": "[Found 0 container(s) with geometry.~~~~~~~~~~~]",
+        "actual": "[Found 0 container(s) with geometry.~~~~~~~~~~~]",
+        "arguments": [
+          0
+        ]
+      },
+      {
+        "resourceKey": "Status.ScenesTabxaml.2",
+        "known": true,
+        "pseudo": true,
+        "readReason": "visible owned status peer",
+        "stage": "pseudo-retained-footer",
+        "expected": "[Found 0 scene(s): 0 generation 2, 0 generation 3.~~~~~~~~~~~~~~~~]",
+        "actual": "[Found 0 scene(s): 0 generation 2, 0 generation 3.~~~~~~~~~~~~~~~~]",
+        "arguments": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "resourceKey": "Status.Gen4Tabxaml.2",
+        "known": true,
+        "pseudo": true,
+        "readReason": "visible owned status peer",
+        "stage": "pseudo-retained-footer",
+        "expected": "[Found 0 generation-4 level(s): 0 marked grid(s), 0 empty.~~~~~~~~~~~~~~~~~~~]",
+        "actual": "[Found 0 generation-4 level(s): 0 marked grid(s), 0 empty.~~~~~~~~~~~~~~~~~~~]",
+        "arguments": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "resourceKey": "NativeModels.Loaded",
+        "known": true,
+        "pseudo": true,
+        "readReason": "visible owned status peer",
+        "stage": "pseudo-retained-footer",
+        "expected": "[Loaded native-unlit-placements in the native preview. Visual parity remains under review.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]",
+        "actual": "[Loaded native-unlit-placements in the native preview. Visual parity remains under review.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]",
+        "arguments": [
+          "native-unlit-placements"
+        ]
+      },
+      {
+        "resourceKey": "Status.TexturesTabxaml.2",
+        "known": true,
+        "pseudo": true,
+        "readReason": "visible owned status peer",
+        "stage": "pseudo-retained-footer",
+        "expected": "[Found 0 image(s) across 0 container(s) and loose files.~~~~~~~~~~~~~~~~~~]",
+        "actual": "[Found 0 image(s) across 0 container(s) and loose files.~~~~~~~~~~~~~~~~~~]",
+        "arguments": [
+          0,
+          0
+        ]
+      },
+      {
+        "resourceKey": "AudioBrowser.CatalogStatus",
+        "known": true,
+        "pseudo": true,
+        "readReason": "visible owned status peer",
+        "stage": "pseudo-retained-footer",
+        "expected": "[0 indexed sound(s) in 0 source(s).~~~~~~~~~~~]",
+        "actual": "[0 indexed sound(s) in 0 source(s).~~~~~~~~~~~]",
+        "arguments": [
+          0,
+          0
+        ]
+      },
+      {
+        "resourceKey": "Status.ScriptsTabxaml.2",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "english-restored-footer",
+        "expected": "Found 0 level(s) and 0 table(s), 0 link(s).",
+        "actual": "Found 0 level(s) and 0 table(s), 0 link(s).",
+        "arguments": [
+          0,
+          0,
+          0,
+          ""
+        ]
+      },
+      {
+        "resourceKey": "Status.LevelsTabxaml.3",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "english-restored-footer",
+        "expected": "Found 0 container(s) with geometry.",
+        "actual": "Found 0 container(s) with geometry.",
+        "arguments": [
+          0
+        ]
+      },
+      {
+        "resourceKey": "Status.ScenesTabxaml.2",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "english-restored-footer",
+        "expected": "Found 0 scene(s): 0 generation 2, 0 generation 3.",
+        "actual": "Found 0 scene(s): 0 generation 2, 0 generation 3.",
+        "arguments": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "resourceKey": "Status.Gen4Tabxaml.2",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "english-restored-footer",
+        "expected": "Found 0 generation-4 level(s): 0 marked grid(s), 0 empty.",
+        "actual": "Found 0 generation-4 level(s): 0 marked grid(s), 0 empty.",
+        "arguments": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "resourceKey": "NativeModels.Loaded",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "english-restored-footer",
+        "expected": "Loaded native-unlit-placements in the native preview. Visual parity remains under review.",
+        "actual": "Loaded native-unlit-placements in the native preview. Visual parity remains under review.",
+        "arguments": [
+          "native-unlit-placements"
+        ]
+      },
+      {
+        "resourceKey": "Status.TexturesTabxaml.2",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "english-restored-footer",
+        "expected": "Found 0 image(s) across 0 container(s) and loose files.",
+        "actual": "Found 0 image(s) across 0 container(s) and loose files.",
+        "arguments": [
+          0,
+          0
+        ]
+      },
+      {
+        "resourceKey": "AudioBrowser.CatalogStatus",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "english-restored-footer",
+        "expected": "0 indexed sound(s) in 0 source(s).",
+        "actual": "0 indexed sound(s) in 0 source(s).",
+        "arguments": [
+          0,
+          0
+        ]
+      },
+      {
+        "resourceKey": "AudioBrowser.CatalogStatus",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "audio-source-footer",
+        "expected": "1 indexed sound(s) in 1 source(s).",
+        "actual": "1 indexed sound(s) in 1 source(s).",
+        "arguments": [
+          1,
+          1
+        ]
+      },
+      {
+        "resourceKey": "AudioBrowser.CatalogStatus",
+        "known": true,
+        "pseudo": true,
+        "readReason": "visible owned status peer",
+        "stage": "audio-pseudo-footer",
+        "expected": "[1 indexed sound(s) in 1 source(s).~~~~~~~~~~~]",
+        "actual": "[1 indexed sound(s) in 1 source(s).~~~~~~~~~~~]",
+        "arguments": [
+          1,
+          1
+        ]
+      },
+      {
+        "resourceKey": "",
+        "known": true,
+        "pseudo": false,
+        "readReason": "complete native search proved no visible footer",
+        "stage": "initial-assets",
+        "expected": "",
+        "actual": "",
+        "arguments": []
+      },
+      {
+        "resourceKey": "",
+        "known": true,
+        "pseudo": false,
+        "readReason": "complete native search proved no visible footer",
+        "stage": "data-variant",
+        "expected": "",
+        "actual": "",
+        "arguments": []
+      },
+      {
+        "resourceKey": "",
+        "known": true,
+        "pseudo": false,
+        "readReason": "complete native search proved no visible footer",
+        "stage": "assets-restored",
+        "expected": "",
+        "actual": "",
+        "arguments": []
+      },
+      {
+        "resourceKey": "",
+        "known": true,
+        "pseudo": false,
+        "readReason": "complete native search proved no visible footer",
+        "stage": "repeated-assets-idempotent",
+        "expected": "",
+        "actual": "",
+        "arguments": []
+      },
+      {
+        "resourceKey": "",
+        "known": true,
+        "pseudo": false,
+        "readReason": "complete native search proved no visible footer",
+        "stage": "settings-assets-return",
+        "expected": "",
+        "actual": "",
+        "arguments": []
+      },
+      {
+        "resourceKey": "Status.ModelsTabxaml.4",
+        "known": true,
+        "pseudo": false,
+        "readReason": "visible owned status peer",
+        "stage": "folder-after-archive-footer",
+        "expected": "Found 1 model(s) and 0 container(s).",
+        "actual": "Found 1 model(s) and 0 container(s).",
+        "arguments": [
+          1,
+          0
+        ]
+      }
+    ],
+    "limitations": [
+      "One tiny ASE leaves six initial catalogs empty; seven actual workflow anchors do not establish format/preview parity.",
+      "Retained UIA identity covers recorded anchors/navigation/media controls, not every managed renderer or decoded source owner.",
+      "The exact reviewed 60-second silent PCM WAVE validates the native clock, stop/reset and manual replay; no audible-content, custom-codec or waveform fidelity claim.",
+      "Language is changed through Settings after playback deactivation; no in-place language switch while audio continues is claimed.",
+      "Archive fixture-a exercises one retained browser, checks and image preview across source policy; no export write, archive audio or nested archive claim.",
+      "No source-policy publication while Settings owns the hidden toolbar is induced; the separate Shared native registration probe covers this reentrant policy case.",
+      "No physical splitter drag, keyboard traversal, DPI/theme, active scan shutdown race, direct-model catalog loading, rich scene fidelity or release gate is covered.",
+      "All descendants lookups retain exact HWND/PID/identity safeguards and bounded native raw fallback. Native UIA provider calls still require the external launcher timeout."
+    ],
+    "preRunOracleCorrection": "The newly added footer helper distinguishes a complete native search from capped/failed traversal before accepting absence. This was corrected and independently reviewed before the first actual run; the original source/payload/identity/media/preference/shutdown guards remain."
+  },
+  "sourceReviews": [
+    {
+      "path": ".worktrees/media-process-v1/docs/validation/workflow-status-ownership-review-20260914.json",
+      "accounting": {
+        "files": 9,
+        "authoredCallableSpans": 132,
+        "generatedOrAutoContracts": 10,
+        "portableTestMethods": 25,
+        "portableTestCases": 26
+      },
+      "files": [
+        {
+          "path": "src/Slfx77.Multitool.Core/Workflows/WorkflowStatusController.cs",
+          "physicalSha256": "23d40cb844c1bd9676419133eea4ea97004b2a3c8c6bcaba4702a166f2736b34",
+          "lfSha256": "23d40cb844c1bd9676419133eea4ea97004b2a3c8c6bcaba4702a166f2736b34",
+          "bytes": 8872,
+          "parserRootHasError": false
+        },
+        {
+          "path": "src/Slfx77.Multitool.Core/Workflows/WorkflowStatusEntry.cs",
+          "physicalSha256": "06d3e9916970e7249899e8fdf038e739d15e2dc54ec578685e01cecb843e2472",
+          "lfSha256": "06d3e9916970e7249899e8fdf038e739d15e2dc54ec578685e01cecb843e2472",
+          "bytes": 927,
+          "parserRootHasError": false
+        },
+        {
+          "path": "src/Slfx77.Multitool.Core/Workflows/WorkflowStatusMessage.cs",
+          "physicalSha256": "626b14b668320a1ebbf4906470b716d82efe07f9ed535267201c7023ecc82f18",
+          "lfSha256": "626b14b668320a1ebbf4906470b716d82efe07f9ed535267201c7023ecc82f18",
+          "bytes": 2674,
+          "parserRootHasError": false
+        },
+        {
+          "path": "src/Slfx77.Multitool.Core/Workflows/WorkflowStatusReporter.cs",
+          "physicalSha256": "5daf50a91e63fdc9e82a93a19134fb7b6a5598c8a21ab0b55c3cf98b5cd39192",
+          "lfSha256": "5daf50a91e63fdc9e82a93a19134fb7b6a5598c8a21ab0b55c3cf98b5cd39192",
+          "bytes": 4369,
+          "parserRootHasError": false
+        },
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Workflows/ScopedWindowWorkflowServices.cs",
+          "physicalSha256": "0c5591edf22bc829fe6112a9e7c065fd55d87cba40b3b40119ba1e6473e74f4b",
+          "lfSha256": "0c5591edf22bc829fe6112a9e7c065fd55d87cba40b3b40119ba1e6473e74f4b",
+          "bytes": 5798,
+          "parserRootHasError": false
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusAuthorityTests.cs",
+          "physicalSha256": "6162a7046ee8501a7bbea6c2e2b5a6abe55dee80f71287022bdaa56b437a0a59",
+          "lfSha256": "6162a7046ee8501a7bbea6c2e2b5a6abe55dee80f71287022bdaa56b437a0a59",
+          "bytes": 5056,
+          "parserRootHasError": false
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusControllerTests.cs",
+          "physicalSha256": "622ad4532a02c04324c158d22214f2c4096457d374093ee7f9872724510c47aa",
+          "lfSha256": "622ad4532a02c04324c158d22214f2c4096457d374093ee7f9872724510c47aa",
+          "bytes": 16537,
+          "parserRootHasError": false
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusMessageTests.cs",
+          "physicalSha256": "9523d023b63d072e7265392e541e89a4a9bfb1e35cb41914fa7aa951447770b1",
+          "lfSha256": "9523d023b63d072e7265392e541e89a4a9bfb1e35cb41914fa7aa951447770b1",
+          "bytes": 3060,
+          "parserRootHasError": false
+        },
+        {
+          "path": "tests/Slfx77.Multitool.Core.Tests/WorkflowStatusTestHost.cs",
+          "physicalSha256": "9c022e0d92040ceea76eda2b5dffda8800b3eeabb1787ac2fc1b60aeff68295e",
+          "lfSha256": "9c022e0d92040ceea76eda2b5dffda8800b3eeabb1787ac2fc1b60aeff68295e",
+          "bytes": 1823,
+          "parserRootHasError": false
+        }
+      ]
+    },
+    {
+      "path": ".worktrees/media-process-v1/docs/validation/explore-effective-presentation-review-20260914.json",
+      "accounting": {
+        "changedAuthoredCallableSpans": 28,
+        "unchangedAuthoredCallableSpans": 126,
+        "preservedCases": 10,
+        "preservedAssertions": 69,
+        "nativeProbeCases": 15,
+        "nativeProbeExpectedAssertions": 107,
+        "caseAssertions": {
+          "CheckDefaultsAsync": 8,
+          "CheckRegistrationAsync": 15,
+          "CheckIdempotenceAsync": 9,
+          "CheckSettingsAsync": 9,
+          "CheckArchiveAsync": 8,
+          "CheckPolicyReentrancyAsync": 4,
+          "CheckReentrancyAsync": 4,
+          "CheckActivityFailureAsync": 4,
+          "CheckVariantFailureAsync": 5,
+          "CheckFailedActivationVariantAsync": 3,
+          "CheckEffectiveRetentionAsync": 8,
+          "CheckEffectiveFailuresAsync": 13,
+          "CheckEffectiveReentrancyAsync": 5,
+          "CheckEffectiveObserversAsync": 8,
+          "CheckEffectiveOscillationAsync": 4
+        }
+      },
+      "files": [
+        {
+          "path": "src/Slfx77.Multitool.WinUI/Controls/ExploreShell.cs",
+          "physicalSha256": "0e90bb0889adc5fc7c3d3e36b7ac42aeeaee6d86cebea6c6ef98969e9b619d40",
+          "bytes": 33539,
+          "encoding": "UTF-8 without BOM; LF",
+          "baselineSha256": "f6a34960e9e9c0df935f5622f6120c9de64b01d7b9d76fed93997cf27f724641",
+          "parserRootHasError": false,
+          "syntaxErrorOrMissingLeaves": []
+        },
+        {
+          "path": "tools/Slfx77.Multitool.ControlGallery/ExploreRegistrationProbeWindow.cs",
+          "physicalSha256": "2201347c8dd37dc2946a431a6a805fea3a7535de99b88926475fddc9bce98bcb",
+          "bytes": 49180,
+          "encoding": "UTF-8 without BOM; LF",
+          "baselineSha256": "2f45f1cad49ffd7695764afcd4a72962802ba000fe8d9b5de99eecd64f0b410c",
+          "parserRootHasError": false,
+          "syntaxErrorOrMissingLeaves": []
+        }
+      ]
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/workflow-status-adoption-review-20260914.json",
+      "repository": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "commit": "3e54e624f592bf0942e9068c1b7497965f265b39",
+      "gitPath": "docs/validation/workflow-status-adoption-review-20260914.json",
+      "gitBlobSha256": "2de20b1682c1498d3715edb094b3f8b4f88e8008c0e360ada63e7e4ccad1e3af",
+      "gitBlobBytes": 396610,
+      "accounting": {
+        "files": 14,
+        "reviewedCallableSpans": 130,
+        "callablesByFile": {
+          "src/AweMultitool/App/Helpers/SharedFolderBinding.cs": 7,
+          "src/AweMultitool/App/Helpers/WindowWorkflowContext.cs": 8,
+          "src/AweMultitool/App/MainWindow.xaml.cs": 24,
+          "src/AweMultitool/App/Tabs/AudioTab.Export.cs": 6,
+          "src/AweMultitool/App/Tabs/AudioTab.xaml.cs": 15,
+          "src/AweMultitool/App/Tabs/Gen4Tab.Export.cs": 6,
+          "src/AweMultitool/App/Tabs/Gen4Tab.xaml.cs": 8,
+          "src/AweMultitool/App/Tabs/ScenesTab.Export.cs": 4,
+          "src/AweMultitool/App/Tabs/ScenesTab.Layers.cs": 4,
+          "src/AweMultitool/App/Tabs/ScenesTab.xaml.cs": 9,
+          "src/AweMultitool/App/Tabs/ScriptsTab.Export.cs": 4,
+          "src/AweMultitool/App/Tabs/ScriptsTab.xaml.cs": 6,
+          "src/AweMultitool/App/Tabs/TexturesTab.Export.cs": 6,
+          "src/AweMultitool/App/Tabs/TexturesTab.xaml.cs": 23
+        },
+        "unchangedCallableSpans": 194,
+        "unchangedNormalizedIdentityHashManifestSha256": "6696e3df6a90353cadcd73f23aa9879e6b2eb3b3b351242ed1a6243c63ee1897",
+        "excludedCompanionReview": "docs/validation/models-levels-workflow-status-review-20260914.json"
+      },
+      "files": [
+        {
+          "path": "src/AweMultitool/App/Helpers/SharedFolderBinding.cs",
+          "bytes": 8923,
+          "physicalSha256": "505da2d828d8d502a3eeb9424eca651f19e842bb610c36f169c43db1019dd82f",
+          "lfSha256": "9ab94339de62b90bbcfa0679f8832d7820919803338cb3631c656904e809c36c",
+          "baselineGitBlobLfSha256": "a8ad14d83a6978409e69479a2479fc7bf6b17b46f07d0d00e46853437245359a",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": false,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 7
+        },
+        {
+          "path": "src/AweMultitool/App/Helpers/WindowWorkflowContext.cs",
+          "bytes": 5287,
+          "physicalSha256": "ddb9b2ca1beddbb0401fd8f8581ac8b9d88aef25c084cdbe561a6fecfdb8e712",
+          "lfSha256": "f54e7d347873d211353146ac488677892c1163e5d174064e4ec5bc09ee6b3e80",
+          "baselineGitBlobLfSha256": "3d8028ea7fece2d2fe1060d75fc664de13fb44e0a40d38e0e3b563cd4b2159fc",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": false,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 8
+        },
+        {
+          "path": "src/AweMultitool/App/MainWindow.xaml.cs",
+          "bytes": 32717,
+          "physicalSha256": "635f1c8c70aa5265d54b8fc6591dc5f7c2c66118e682d2bfa125881ceea6186e",
+          "lfSha256": "541750b7433ee7294399c9dc8fd1a58f756ec09e7e3bdbb3d75f65c41ac72fe5",
+          "baselineGitBlobLfSha256": "b13d03bcf1e2e47e4bc3392ed6e33f5ed53cdcf46c1d0d5baa05650d6d250a25",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": true,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 24
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/AudioTab.Export.cs",
+          "bytes": 8292,
+          "physicalSha256": "71dd8ad7813f22546641a0ed2e0a21444602e60110ce268dbd35627aaace771f",
+          "lfSha256": "844bf7cdce1d6c5f09783098325cf7fd8f7c7afe3b55aff4945d48b1276b4624",
+          "baselineGitBlobLfSha256": "3105c5d39e4467c7db2529d3c5dc610214c98da182ea24b722b32225a4a3565e",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": false,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 6
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/AudioTab.xaml.cs",
+          "bytes": 38771,
+          "physicalSha256": "2736e0d02fc0fddc40cc6c17d014463fd5fdacdc998236a033134df14d6d65b3",
+          "lfSha256": "58b401d90efaf16bfcd53302a4ab845a9b04caa5e5ed10b567b629dc299346a7",
+          "baselineGitBlobLfSha256": "104b796dbcdb816b2680679d77317a7a50dd8cdf3f980df82d2c4673f842156d",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": true,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 15
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/Gen4Tab.Export.cs",
+          "bytes": 4756,
+          "physicalSha256": "de1973f53112a54131b9f0a28f14bd3685e342601e35e092a17607c056177f9e",
+          "lfSha256": "e58975387c30898f8d792b03f2031afc936198f4f02732821e85b4e0ec6c6fc9",
+          "baselineGitBlobLfSha256": "a46f6b7ee94750a6d7571f28de6ffa9cab26185d6a1920edb3f8f1d3346f8ad0",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": false,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 6
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/Gen4Tab.xaml.cs",
+          "bytes": 13346,
+          "physicalSha256": "482cf46a8c34c3462f5805f4cce3e9e43574468a9ddcfe877f73056187ec0d0f",
+          "lfSha256": "1fd60a73841dfb3ea3ea037f2f1ee90546626e688ff3343ac84b082366245dcb",
+          "baselineGitBlobLfSha256": "60b72e49ff69a64842598a58adbcbaf1f2ad474c71c8f2653b8c7849430b907c",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": true,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 8
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/ScenesTab.Export.cs",
+          "bytes": 5782,
+          "physicalSha256": "9d8ea22783e280112504bef2aebe4a3dfe8df8affa23eea9ca4f64b429da71d1",
+          "lfSha256": "9a6adbddced6c0335ce1120b72a2c187e1d935f807bccdf6b7d29a402be5ab24",
+          "baselineGitBlobLfSha256": "ed70f125b2531cdc8df3d210c812074026ddbfa48d9e7603a74112a96101468d",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": false,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 4
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/ScenesTab.Layers.cs",
+          "bytes": 6169,
+          "physicalSha256": "f228b44da05a5c3b3d67d047c49d568c44852042cc240430aa82e92039592c20",
+          "lfSha256": "2ce4ecd47938c840cd79ffb02b99209e3f44a087950b95372e1640e98f300b00",
+          "baselineGitBlobLfSha256": "88f382d86ecb358c754541e6bc05ac688e12987b0460360d52d4f31c7437aaab",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": false,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 4
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/ScenesTab.xaml.cs",
+          "bytes": 15243,
+          "physicalSha256": "49bd29ae56f72b320c62c1c496908bb8eda099594ff2d2018623ff9654c5b529",
+          "lfSha256": "921d2e0c7fecfa021b1b242910ac5c1b3cac826ce9e190afd5ff21d321d0885f",
+          "baselineGitBlobLfSha256": "760f68421cb42d71e702c1d1cbd74e4f811bd1cf3f3db87557062ac48dcd1a47",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": true,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 9
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/ScriptsTab.Export.cs",
+          "bytes": 5303,
+          "physicalSha256": "068854f2a8863378e0c8a7dd755a7e448009123deb399e843c8e31d5c8fb2174",
+          "lfSha256": "99d83e2a3812db0603f5ebfa3b80e43ad4437318486175dce5cc8ffba59dddf7",
+          "baselineGitBlobLfSha256": "a4313e8d08416f490cb3279f8100e77661960fcce2e9536da0c3cd2e182cc216",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": true,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 4
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/ScriptsTab.xaml.cs",
+          "bytes": 18938,
+          "physicalSha256": "9b7c75cd5697552f34172745cbe235f7f04f5feedc8e4d386f95647683e69f4a",
+          "lfSha256": "9a8df574e98dc340591597d7f3ed24c204b8a999d1cf00ceaf71775e327e0a7a",
+          "baselineGitBlobLfSha256": "3c537bd6b9330227e3f8cd635a973b87adfc695d3861aaed35b26fde17bc8adb",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": true,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 6
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/TexturesTab.Export.cs",
+          "bytes": 9655,
+          "physicalSha256": "9929e4a3c7517564564e40d8c6cec190c8401bf8884d623ad84262a5ab7e1a0e",
+          "lfSha256": "1412c80a78e6f3c21ea2713d37f19de4f6022d9c187459e616fbfc99c329b27c",
+          "baselineGitBlobLfSha256": "b4241b723fe03b5370256301b253af9cf4666c98ec5159539d5be5fd8b914b1f",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": false,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 6
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/TexturesTab.xaml.cs",
+          "bytes": 28101,
+          "physicalSha256": "aa5b436f1cd651e2cdd6c46bccc816b8ae309978970a9041d4e205afc8bc9367",
+          "lfSha256": "985c6155739beff50a8dc00c2abcb6e5bbfc49d812e4c763999983712340c7ea",
+          "baselineGitBlobLfSha256": "6f605f59c9c654d39bc5f51b88c3a14337f8b0a6465abcb470fa7764bf265a1b",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": true,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 23
+        }
+      ]
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/models-levels-workflow-status-review-20260914.json",
+      "repository": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "commit": "3e54e624f592bf0942e9068c1b7497965f265b39",
+      "gitPath": "docs/validation/models-levels-workflow-status-review-20260914.json",
+      "gitBlobSha256": "a8188780c5da26e12b85fce67b63470b0e908a475e2cfbf91e79940fdc16d4e0",
+      "gitBlobBytes": 56605,
+      "accounting": null,
+      "files": [
+        {
+          "path": "src/AweMultitool/App/Tabs/ModelsTab.xaml.cs",
+          "bytes": 86958,
+          "sha256": "628e3e525b7530e7ba96691fc0d5390baf3ab6caebfc9715ae27379434b1bc6b",
+          "lfSha256": "6eea66727406dfe81a58f470283ef9b59c6ed9bff63aa917df182b72a1aa4db9",
+          "baselineGitBlobLfSha256": "d69b96341b12803d2f216ce095b9462f628834ff31ca902a9a6b66e982c26fe0"
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/LevelsTab.xaml.cs",
+          "bytes": 27246,
+          "sha256": "cd9ae2e3719f179e671ba6bd17ccac70f3ce21ee38ac74ed5d9a78610f678b77",
+          "lfSha256": "eb97c8da566f1b0b039312e27051c379cddf66673f31413b9478c98584fb7a23",
+          "baselineGitBlobLfSha256": "8bc39a439b08fc4e115dd2a2773a4b471b471add959f4c48ff74c56b3a24404e"
+        },
+        {
+          "path": "src/AweMultitool/App/Controls/ModelViewerControl.xaml.cs",
+          "bytes": 32124,
+          "sha256": "e43a6e0320f0ba941129314995356ad092f244ab6c45389f6c3518679d3c65d4",
+          "lfSha256": "7aade04ec2bcd1a549dc639b6ec627aefcceeb8f8bc4c482f50d9fc49a1e39ea",
+          "baselineGitBlobLfSha256": "53e72034765f973c071a6d76edaf4be80b044e39735f0536477461b503936e28"
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "All six milestones, original requirement IDs and TB1-TB6 remain unchanged. No complete application migration, publication or release is claimed.",
+    "No Linux/macOS execution, clean recursive application publish, full diagnostics/graphs/callable census, custom codec, audible media, rich material/animation or broad source-replacement stress acceptance is established here.",
+    "Legacy unsolicited browser pose messages lack load/document provenance. Retaining per-load status cannot prove that a queued unsolicited pose belongs to the current document.",
+    "Models binding opt-in suppresses its broad source-only footer reporting. Acquisition, showPath and lease-cleanup faults outside the loader catch retain their task/diagnostic path but have no Models footer publisher; full failure-display coverage is not established.",
+    "Existing renderer-local catch/clear behavior and Levels story-discovery concurrency are unchanged. Focused status reviews do not establish their broader replacement parity.",
+    "Actual AWE delayed inactive completion, direct-catalog/folder races, queued request replacement, export lifetime and renderer recovery remain separate acceptance needs beyond this route/footer run.",
+    "Pseudo-localized Audio inspector reaches beyond the visible right edge; retain the broader responsive layout/localization gap.",
+    "Legacy English domain-detail values and native-preview implementation-status wording remain current-file cleanup work.",
+    "The native language checks pass through Settings after playback deactivation. They do not validate in-place language changes while audio continues; the silent PCM fixture does not validate audible content or custom codecs."
+  ],
+  "storageAndPublication": "No clone, worktree, full backup or payload copy was created for these records. Existing local Git checkpoints and hashed raw receipts are used; no push, hosting change, package or release operation occurred.",
+  "receipts": [
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreBuild1/result.json",
+      "sha256": "b21f3ceb5e6333b9fb6d48442e0ed5f9492a7df776181d1b85e64ebd6b68b7d2",
+      "bytes": 597
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreBuild1/stdout.txt",
+      "sha256": "a809f37089e249b4c36c878bbc1be14311800f711d15c3881c11ad1372684a58",
+      "bytes": 64176
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreBuild1/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreBuild2/result.json",
+      "sha256": "04c464683a8b489cd61a0bc55c77641839b1dfb54d13902baac410cd56a38534",
+      "bytes": 597
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreBuild2/stdout.txt",
+      "sha256": "000045a58e2a94b03965e85631ebd5c71b9c2aecbb35a1b0fe34c7a5fceaabb6",
+      "bytes": 33878
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreBuild2/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusGalleryBuild1/result.json",
+      "sha256": "7ea80be5dca2997f1eff75888133d2e624a1410efa7eed726ad3d80ebaa919dc",
+      "bytes": 600
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusGalleryBuild1/stdout.txt",
+      "sha256": "d5a3b3ddef8ad097435c38eb48f4905b71c4f3efee041d3a2f60236922851bfa",
+      "bytes": 9736
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusGalleryBuild1/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreTest1/result.json",
+      "sha256": "d9d27e44d917a578dab40747a3cb2298f6fb5efe5d6dfafc736933af814f0113",
+      "bytes": 596
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreTest1/stdout.txt",
+      "sha256": "40033f0356eca9dd32b4c4dce198c2b9dd9561e2661fa5f0d8209cf268db1d65",
+      "bytes": 2032
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreTest1/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreTest2/result.json",
+      "sha256": "c686bb4f062520498381b392bfdf4f9dcf751471194db90fdf65e844c730c6a8",
+      "bytes": 596
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreTest2/stdout.txt",
+      "sha256": "b47593f9d82d483326505b2efe3faca9233242dff1c7a7305de4606a56b83c3f",
+      "bytes": 1828
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusCoreTest2/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusGalleryBuild1/pdb-SharpGLTF.Core.json",
+      "sha256": "6fdcc93149430838310061b70863116779b54d71be5d2a0ed77116ed4a9b3f37",
+      "bytes": 40597
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusGalleryBuild1/pdb-Slfx77.Multitool.ControlGallery.json",
+      "sha256": "bb01e287d841a762c0f4fe82d07aec9321b34c3b720d6656fca9ccafee642bec",
+      "bytes": 29312
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusGalleryBuild1/pdb-Slfx77.Multitool.Core.json",
+      "sha256": "d35c92ec104b761e55800967b1e762feebaa15bb0279e8f7040a590cf2de6f12",
+      "bytes": 54126
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusGalleryBuild1/pdb-Slfx77.Multitool.Media.json",
+      "sha256": "c0f9a9aa88a54e13023f61a3be83493cc889313305cb3a6ae61d6e5058f9953f",
+      "bytes": 15287
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusGalleryBuild1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "sha256": "05090eb1235f22c4a514e85f5fe9156e02d4bfe56f98e838d9f18cdd5b959f7c",
+      "bytes": 18776
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusGalleryBuild1/pdb-Slfx77.Multitool.WinUI.json",
+      "sha256": "adacfb97ec088aa345f2b9bc5b6f5eb72381ca0626b99e6aca18dbaa5c8d05af",
+      "bytes": 43841
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusGalleryBuild1/payload-correspondence.json",
+      "sha256": "a8f2cc729a2b49711ad3bf63a94ced344ed9737cfa37a4ceb9067b44afdf7015",
+      "bytes": 108543
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/WorkflowStatusExploreProbe1/acceptance.json",
+      "sha256": "44a8dc1198f6865f660f5c35edd4203a22181d7ffb642696a6965255b006dd78",
+      "bytes": 14107
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/WorkflowStatusExploreProbe1/probe.json",
+      "sha256": "340632bbc6e9d8af30704da0a346e75934374eec882ae696df062db10103b1b6",
+      "bytes": 12144
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/WorkflowStatusExploreProbe1/stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/WorkflowStatusExploreProbe1/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/run-explore-registration-v1.ps1",
+      "sha256": "bc02f2c56ca5dcb56ae5c866389d86ba6e6f50047095c22625d55ab6dc1ae68c",
+      "bytes": 5322
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/run-explore-registration-v2.ps1",
+      "sha256": "f4c4bf5aecd15e1033879108e5132c39ba632015699d91b90c29a5e33b35b734",
+      "bytes": 5557
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/routing-adoption-v1.ps1",
+      "sha256": "060a1dc0103fe830494fe1c92c88520e86aa617e1d6215db409d273600a323f6",
+      "bytes": 60907
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/models-levels-workflow-status-independent-review-20260914.md",
+      "sha256": "6918b87e3c1afa37e873ddb930ff572ca10f86370e03aba719cf8b28190c1f23",
+      "bytes": 5673
+    },
+    {
+      "path": ".worktrees/media-process-v1/docs/validation/workflow-status-ownership-review-20260914.json",
+      "sha256": "5cb8debebbf9161fecf9cd36be45320ba740743582498c3d06bac05f2d77b553",
+      "bytes": 172263
+    },
+    {
+      "path": ".worktrees/media-process-v1/docs/validation/explore-effective-presentation-review-20260914.json",
+      "sha256": "3cd27ae9fed4ef386f630501d5c7e9e8062d0f565444d78b94b2962eaf9f528b",
+      "bytes": 101189
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/payload-runtime-correspondence.json",
+      "sha256": "44d0ec12a827fd9f5be2a88bd0c4475fcecc4fcb6122a93b8b7dda7e4c151414",
+      "bytes": 114664
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/pdb-AweMultitool.json",
+      "sha256": "72422d2766859bbe04286bd80c86560cd0242f7268c4ebbe5f55d31df17bba49",
+      "bytes": 127433
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/pdb-SharpGLTF.Core.json",
+      "sha256": "1ee0b5b613df335c9d5b98b1a13cda4803b241eb5ddabcda33ebd34243697386",
+      "bytes": 43525
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/pdb-Slfx77.Multitool.Core.json",
+      "sha256": "bc44433aad9aeb2db5271ea3a3d6c46bc79588d0b960e077e191324d64160383",
+      "bytes": 58229
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/pdb-Slfx77.Multitool.Media.json",
+      "sha256": "441c63702e1304308b3614cb3fcb6a6c67951e13c3d2cc5875456a5cb6c5cfd6",
+      "bytes": 16440
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "sha256": "10c7ec01982ff086bf49737121e5eee127dabf59265420793e9f4d899cfbd912",
+      "bytes": 20129
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/pdb-Slfx77.Multitool.WinUI.json",
+      "sha256": "b58c8c421d553587eb8a10a8389ba261b3468a5e6031fc3c963be2e2d8ab0c20",
+      "bytes": 46869
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/result.json",
+      "sha256": "44c8fdce1a4009bf1c8624d2ed6ae748873ce2517ce7ca91d1e42ef44ad4fcbe",
+      "bytes": 596
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/stdout.txt",
+      "sha256": "b372864058f5b67c8d1facebeb6053f4d3b162133e3f9d29dace51354f5530f3",
+      "bytes": 63144
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/workflow-status-adoption-review-20260914.json",
+      "bytes": 396610,
+      "sha256": "2de20b1682c1498d3715edb094b3f8b4f88e8008c0e360ada63e7e4ccad1e3af"
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/docs/validation/models-levels-workflow-status-review-20260914.json",
+      "bytes": 56605,
+      "sha256": "a8188780c5da26e12b85fce67b63470b0e908a475e2cfbf91e79940fdc16d4e0"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/payload-runtime-correspondence.json",
+      "bytes": 114664,
+      "sha256": "f8c5553348caffdcd6225ac5e62cf2fc0e5379f559ff5f79f32762b37f9dbad0"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/pdb-AweMultitool.json",
+      "bytes": 127433,
+      "sha256": "7d95deca3c838a683fa9fd2ec93bf1c69153650813922c2e2fdb7902c0660534"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/pdb-SharpGLTF.Core.json",
+      "bytes": 43525,
+      "sha256": "5a63c31e3ea18a0e26cdbe6ebf84d232f682c96a04a24d8565faa620767bae9d"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/pdb-Slfx77.Multitool.Core.json",
+      "bytes": 58229,
+      "sha256": "f4732d145a9e989ac6d84e74b2459c3e893d328eadaed6f8e6921f99170a9875"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/pdb-Slfx77.Multitool.Media.json",
+      "bytes": 16440,
+      "sha256": "f5a53363772cf7ba7bfcaa4cab11f9b9cd2fecd786c2edbe9195467d36f19fb6"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "bytes": 20129,
+      "sha256": "2bab03091c8e097bc145d97579e6c2be5532b9d705a3b4c3108191084505fb72"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/pdb-Slfx77.Multitool.WinUI.json",
+      "bytes": 46869,
+      "sha256": "b7eacc9820ea74a4e12db4731c43f5fc6debd094e75475e7af1f20b24f324cb9"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/result.json",
+      "bytes": 596,
+      "sha256": "b43e928078978e2ce59bdfac6206cbccd238181451c4ec9a2b0a1af4f1857634"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/stdout.txt",
+      "bytes": 19378,
+      "sha256": "448abf3085fe2b48a10bb8f4d97581db0f20f4610943366f431533f2da6972c6"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/WorkflowStatusAwtGui1/acceptance.json",
+      "bytes": 457584,
+      "sha256": "b6e35cc4cb03f31cd67bc2e17c53aa4ad62c19bbe82d2cb4013cf44d97342c12"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/WorkflowStatusAwtGui1/all-seven-pseudo.png",
+      "bytes": 111690,
+      "sha256": "da5cd916c5d4b6a0ae044307ddd66b9d9b1203b46a1174f5245f99bf52bdb3ba"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/WorkflowStatusAwtGui1/archive-assets-before.png",
+      "bytes": 184672,
+      "sha256": "fbcfd4feff9bec081c96ddc2fae4334f0663603b7839644daf3c9d5cc615468a"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/WorkflowStatusAwtGui1/archive-assets-restored.png",
+      "bytes": 148959,
+      "sha256": "c86c0f983d38f0cbe56312eea8360271a198e4896d373cb11716a7362c394f7c"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/WorkflowStatusAwtGui1/audio-manual-replay.png",
+      "bytes": 127842,
+      "sha256": "fec770b1c7dfa0896600fc3bdbd0e13769aeafea292cd95b49d2f981c3794562"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/WorkflowStatusAwtGui1/audio-pseudo-replay.png",
+      "bytes": 139779,
+      "sha256": "d9531f522ee4984f6d4a868f940bfc6c452bd66b6463c320a762129b884214f7"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/WorkflowStatusAwtGui1/folder-after-archive.png",
+      "bytes": 97461,
+      "sha256": "ddb30ff5ef60db2f2ad3ec7316edc5221885694bf2dc355009fefc450616c771"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/WorkflowStatusAwtGui1/folder-routing-restored.png",
+      "bytes": 110353,
+      "sha256": "5f2648ada4d3b6ccd97fee5a9342b9496eab8a8608d92dc25bb099f627225829"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/WorkflowStatusAwtGui1/startup.png",
+      "bytes": 105301,
+      "sha256": "59e2cfcdb0ed159d0680a4fa97a5398ee4ef34b7194c5595ea75416b0af53dab"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/WorkflowStatusAwtGui1/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/WorkflowStatusAwtGui1/stdout.txt",
+      "bytes": 40,
+      "sha256": "fa5eab49a7f4443bac114b79fdd8932f10eeb8f7749808214bf4283f53ef57c2"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/WorkflowStatusAwtGui1/trace.jsonl",
+      "bytes": 91571,
+      "sha256": "f48b805105c8269cdc9bbba769e5a7da94a6a7f6caba46de820526f7c2907552"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/WorkflowStatusAwtGui1/visual-review.json",
+      "bytes": 4629,
+      "sha256": "5262238f620a8bfc60a3ae0ade770ee4ee40c8f133034b7fcc98d7b96a9d5888"
+    },
+    {
+      "path": "TestOutput/awt-post-gui-20260914/routing-status-v2.ps1",
+      "bytes": 65321,
+      "sha256": "52079b2f70d6de48db58f683d3fa9a56ea61f05323fe8b3b86d9a422a20b826b"
+    },
+    {
+      "path": "TestOutput/pending-native-viewer/native-camera-gallery-native-v1/camera-native-common-v3.ps1",
+      "bytes": 15282,
+      "sha256": "88cb20ebcecff879425c0b5241c9832452cf159a0557c7f3386851815cc57f70"
+    },
+    {
+      "path": "TestOutput/archive-browser-acceptance-20260914/capture-passive.py",
+      "bytes": 2972,
+      "sha256": "caa1bf9236592e2c922d3cbd9e8c9bdb23afc2b050a22da35404c11d94bed931"
+    },
+    {
+      "path": "C:/dev/Multitool-validation/20260912-integration/AweMultitool/tests/AweMultitool.Tests/Fixtures/native-unlit-placements.ase",
+      "bytes": 984,
+      "sha256": "35a4b4ef301730a1afc0a3e6aa43ead16a64453405f5f60ec6db5052992485d1"
+    },
+    {
+      "path": "TestOutput/pending-image-extraction/audio-navigation-fixture/navigation-silence.wav",
+      "bytes": 960044,
+      "sha256": "3f257e52584f47ddc010e44d9602511a4900e970d4046cd92f171f03f597cf1b"
+    },
+    {
+      "path": "TestOutput/archive-browser-acceptance-20260914/fixture-a/data1.hdr",
+      "bytes": 603,
+      "sha256": "363580551fc00678950d531ac6bdf7920a1749a022389c2038156b64e5f47d9c"
+    },
+    {
+      "path": "TestOutput/archive-browser-acceptance-20260914/fixture-a/data1.cab",
+      "bytes": 64591,
+      "sha256": "34712c14f7f144bd09b3525be6ca12cd7f0959211541e6a19ac6ec32d9f78d35"
+    },
+    {
+      "path": "TestOutput/archive-browser-acceptance-20260914/fixture-a/expected.json",
+      "bytes": 3291,
+      "sha256": "a50fe3362d9c8ba52cee70c7f8781faf5453b47a525581d53e89466d81e78944"
+    }
+  ],
+  "historicalSourceReviews": [
+    {
+      "repository": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "commit": "d8219a0bffeef528113025b7eddf098e9eb6d3c8",
+      "gitPath": "docs/validation/workflow-status-adoption-review-20260914.json",
+      "gitBlobSha256": "5102d267383688634903b0e83e2eccedfc223ebafe5a6795855552fcc5ec39a7",
+      "gitBlobBytes": 393865,
+      "accounting": {
+        "files": 14,
+        "reviewedCallableSpans": 130,
+        "callablesByFile": {
+          "src/AweMultitool/App/Helpers/SharedFolderBinding.cs": 7,
+          "src/AweMultitool/App/Helpers/WindowWorkflowContext.cs": 8,
+          "src/AweMultitool/App/MainWindow.xaml.cs": 24,
+          "src/AweMultitool/App/Tabs/AudioTab.Export.cs": 6,
+          "src/AweMultitool/App/Tabs/AudioTab.xaml.cs": 15,
+          "src/AweMultitool/App/Tabs/Gen4Tab.Export.cs": 6,
+          "src/AweMultitool/App/Tabs/Gen4Tab.xaml.cs": 8,
+          "src/AweMultitool/App/Tabs/ScenesTab.Export.cs": 4,
+          "src/AweMultitool/App/Tabs/ScenesTab.Layers.cs": 4,
+          "src/AweMultitool/App/Tabs/ScenesTab.xaml.cs": 9,
+          "src/AweMultitool/App/Tabs/ScriptsTab.Export.cs": 4,
+          "src/AweMultitool/App/Tabs/ScriptsTab.xaml.cs": 6,
+          "src/AweMultitool/App/Tabs/TexturesTab.Export.cs": 6,
+          "src/AweMultitool/App/Tabs/TexturesTab.xaml.cs": 23
+        },
+        "unchangedCallableSpans": 194,
+        "unchangedNormalizedIdentityHashManifestSha256": "6696e3df6a90353cadcd73f23aa9879e6b2eb3b3b351242ed1a6243c63ee1897",
+        "excludedCompanionReview": "docs/validation/models-levels-workflow-status-review-20260914.json"
+      },
+      "files": [
+        {
+          "path": "src/AweMultitool/App/Helpers/SharedFolderBinding.cs",
+          "bytes": 8923,
+          "physicalSha256": "4f4c2dd5c2818e7bf2616ea80eac45a02266879bb9e73b886a610a2c2bdb811b",
+          "lfSha256": "19790045d7729dc6da6d54a339ff03492b0fd7760acdfa7aca18a3ee47a09d46",
+          "baselineGitBlobLfSha256": "a8ad14d83a6978409e69479a2479fc7bf6b17b46f07d0d00e46853437245359a",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": false,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 7
+        },
+        {
+          "path": "src/AweMultitool/App/Helpers/WindowWorkflowContext.cs",
+          "bytes": 5280,
+          "physicalSha256": "2eb313c0e73939e392696b0adea1e3d878e5f141016e671567ab1c4fe14f2ea0",
+          "lfSha256": "2e7bd5b330ab9f65459ad70c5714449a4b9e9c57501e163589aa795819fa6f40",
+          "baselineGitBlobLfSha256": "3d8028ea7fece2d2fe1060d75fc664de13fb44e0a40d38e0e3b563cd4b2159fc",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": false,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 8
+        },
+        {
+          "path": "src/AweMultitool/App/MainWindow.xaml.cs",
+          "bytes": 32712,
+          "physicalSha256": "f5b8addb7f2caa2aeaf193fb594c9c04a7eac90c65c990587dd18ea0e50eca0c",
+          "lfSha256": "984d4a1aeda97089b2fde42d1ff75db60ff1c72beb730bb332faff6f31c759be",
+          "baselineGitBlobLfSha256": "b13d03bcf1e2e47e4bc3392ed6e33f5ed53cdcf46c1d0d5baa05650d6d250a25",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": true,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 24
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/AudioTab.Export.cs",
+          "bytes": 8292,
+          "physicalSha256": "71dd8ad7813f22546641a0ed2e0a21444602e60110ce268dbd35627aaace771f",
+          "lfSha256": "844bf7cdce1d6c5f09783098325cf7fd8f7c7afe3b55aff4945d48b1276b4624",
+          "baselineGitBlobLfSha256": "3105c5d39e4467c7db2529d3c5dc610214c98da182ea24b722b32225a4a3565e",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": false,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 6
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/AudioTab.xaml.cs",
+          "bytes": 38732,
+          "physicalSha256": "feaead77d3e10832880a961cf12c4931cf7739a000a10514ab91075f0fa728f6",
+          "lfSha256": "fcd0d6b4b3013026a97a76110999bf3ab83ab1b4d2725fa6e38ebda80582f630",
+          "baselineGitBlobLfSha256": "104b796dbcdb816b2680679d77317a7a50dd8cdf3f980df82d2c4673f842156d",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": true,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 15
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/Gen4Tab.Export.cs",
+          "bytes": 4756,
+          "physicalSha256": "de1973f53112a54131b9f0a28f14bd3685e342601e35e092a17607c056177f9e",
+          "lfSha256": "e58975387c30898f8d792b03f2031afc936198f4f02732821e85b4e0ec6c6fc9",
+          "baselineGitBlobLfSha256": "a46f6b7ee94750a6d7571f28de6ffa9cab26185d6a1920edb3f8f1d3346f8ad0",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": false,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 6
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/Gen4Tab.xaml.cs",
+          "bytes": 13333,
+          "physicalSha256": "0caef21d8b16ecb98495b27624f7035bcf94764b739005d6fca2a17d63d898a8",
+          "lfSha256": "e24bca1c148b7c2bf7bc05e062fea94f6002e67f500752b75495d81fe452bf04",
+          "baselineGitBlobLfSha256": "60b72e49ff69a64842598a58adbcbaf1f2ad474c71c8f2653b8c7849430b907c",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": true,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 8
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/ScenesTab.Export.cs",
+          "bytes": 5782,
+          "physicalSha256": "9d8ea22783e280112504bef2aebe4a3dfe8df8affa23eea9ca4f64b429da71d1",
+          "lfSha256": "9a6adbddced6c0335ce1120b72a2c187e1d935f807bccdf6b7d29a402be5ab24",
+          "baselineGitBlobLfSha256": "ed70f125b2531cdc8df3d210c812074026ddbfa48d9e7603a74112a96101468d",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": false,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 4
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/ScenesTab.Layers.cs",
+          "bytes": 6156,
+          "physicalSha256": "2dccca84e8b77b914754fdfa7990320ffd794d6d291d53ce1b43e76c73ff9097",
+          "lfSha256": "355a2e20f2329c73ad3870908b7304713b93ade1c7760fcf18b995c0195467b2",
+          "baselineGitBlobLfSha256": "88f382d86ecb358c754541e6bc05ac688e12987b0460360d52d4f31c7437aaab",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": false,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 4
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/ScenesTab.xaml.cs",
+          "bytes": 15230,
+          "physicalSha256": "1d9113396bfafa7235e7adee9afb424331f16b4935b71445cbe91c12d161fbbd",
+          "lfSha256": "aa62f967c58a6b2711311c3fa753d3841a2e5b4e86399ea8e9d8030de0dc68de",
+          "baselineGitBlobLfSha256": "760f68421cb42d71e702c1d1cbd74e4f811bd1cf3f3db87557062ac48dcd1a47",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": true,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 9
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/ScriptsTab.Export.cs",
+          "bytes": 5303,
+          "physicalSha256": "068854f2a8863378e0c8a7dd755a7e448009123deb399e843c8e31d5c8fb2174",
+          "lfSha256": "99d83e2a3812db0603f5ebfa3b80e43ad4437318486175dce5cc8ffba59dddf7",
+          "baselineGitBlobLfSha256": "a4313e8d08416f490cb3279f8100e77661960fcce2e9536da0c3cd2e182cc216",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": true,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 4
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/ScriptsTab.xaml.cs",
+          "bytes": 18938,
+          "physicalSha256": "56d39b991ebf346e196fb3195cd0cd631d09a0ea3357680516ae73257c2870f2",
+          "lfSha256": "fe531afea6b84f83577ec8e9fb49c86b66120c45addfe91301f2192371e9645a",
+          "baselineGitBlobLfSha256": "3c537bd6b9330227e3f8cd635a973b87adfc695d3861aaed35b26fde17bc8adb",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": true,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 6
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/TexturesTab.Export.cs",
+          "bytes": 9655,
+          "physicalSha256": "9929e4a3c7517564564e40d8c6cec190c8401bf8884d623ad84262a5ab7e1a0e",
+          "lfSha256": "1412c80a78e6f3c21ea2713d37f19de4f6022d9c187459e616fbfc99c329b27c",
+          "baselineGitBlobLfSha256": "b4241b723fe03b5370256301b253af9cf4666c98ec5159539d5be5fd8b914b1f",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": false,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 6
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/TexturesTab.xaml.cs",
+          "bytes": 28075,
+          "physicalSha256": "554ca3497db6dbb5728633514f9906ac35985c109b05db5e4e9775e48aeac627",
+          "lfSha256": "2d50c81fd649f43fa19230aa3373f9802c4191bc4e4eb6054a98971facce8aa6",
+          "baselineGitBlobLfSha256": "6f605f59c9c654d39bc5f51b88c3a14337f8b0a6465abcb470fa7764bf265a1b",
+          "encoding": "UTF-8 without BOM; CRLF",
+          "parserRootHasError": true,
+          "syntaxErrorOrMissingLeaves": [],
+          "reviewedCallableSpans": 23
+        }
+      ]
+    },
+    {
+      "repository": "C:/dev/Multitool-validation/20260912-integration/AweMultitool",
+      "commit": "d8219a0bffeef528113025b7eddf098e9eb6d3c8",
+      "gitPath": "docs/validation/models-levels-workflow-status-review-20260914.json",
+      "gitBlobSha256": "f18be5f2ce983a0130cd6d8d049cfacf23b44e2b50b1f1259d4a51e26473f1bc",
+      "gitBlobBytes": 54487,
+      "accounting": null,
+      "files": [
+        {
+          "path": "src/AweMultitool/App/Tabs/ModelsTab.xaml.cs",
+          "bytes": 86903,
+          "sha256": "ba065329f07fff56338b9d24e24444204c3ed84eae87be407f37cb189f6862fd",
+          "lfSha256": "bc4cf4e351737831db98c442a780259fff30e358c1639ad011b1ffa50590211a",
+          "baselineGitBlobLfSha256": "d69b96341b12803d2f216ce095b9462f628834ff31ca902a9a6b66e982c26fe0"
+        },
+        {
+          "path": "src/AweMultitool/App/Tabs/LevelsTab.xaml.cs",
+          "bytes": 26973,
+          "sha256": "b1386e3791e98c8d6479a267290d22411f916e626504f0703a731020eb91fa59",
+          "lfSha256": "c0161f4fc9891f4d9e1593a6525cf1d2d7fcbe2ab35b30eb178cc121d58b61c9",
+          "baselineGitBlobLfSha256": "8bc39a439b08fc4e115dd2a2773a4b471b471add959f4c48ff74c56b3a24404e"
+        },
+        {
+          "path": "src/AweMultitool/App/Controls/ModelViewerControl.xaml.cs",
+          "bytes": 32124,
+          "sha256": "e43a6e0320f0ba941129314995356ad092f244ab6c45389f6c3518679d3c65d4",
+          "lfSha256": "7aade04ec2bcd1a549dc639b6ec627aefcceeb8f8bc4c482f50d9fc49a1e39ea",
+          "baselineGitBlobLfSha256": "53e72034765f973c071a6d76edaf4be80b044e39735f0536477461b503936e28"
+        }
+      ]
+    }
+  ],
+  "sourceReviewStatus": "Current AWE reviews bind analyzer checkpoint 3e54e624; prior d8219a0 reviews remain separately pinned to Git blobs.",
+  "historicalAweBuilds": [
+    {
+      "name": "WorkflowStatusAwtGuiBuild1",
+      "sourceCommit": "d8219a0bffeef528113025b7eddf098e9eb6d3c8",
+      "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+      "status": "Historical Build 1 passed before the analyzer corrections; no native consumer run used this payload.",
+      "exitCode": 0,
+      "emittedWarnings": 64,
+      "errors": 0,
+      "sdkSeconds": 85.84,
+      "wallSeconds": 88.943,
+      "sourceCleanBeforeAndAfter": true,
+      "payloadFiles": 641,
+      "payloadBytes": 249090117,
+      "assemblyPdbPairs": 6,
+      "receipts": [
+        "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/payload-runtime-correspondence.json",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/pdb-AweMultitool.json",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/pdb-SharpGLTF.Core.json",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/pdb-Slfx77.Multitool.Core.json",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/pdb-Slfx77.Multitool.Media.json",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/pdb-Slfx77.Multitool.WinUI.json",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/result.json",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/stderr.txt",
+        "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild1/stdout.txt"
+      ]
+    }
+  ],
+  "aweBuild": {
+    "name": "WorkflowStatusAwtGuiBuild2",
+    "sourceCommit": "3e54e624f592bf0942e9068c1b7497965f265b39",
+    "sharedPin": "64862fdd784cb682b6be75186b8e60c670f30c70",
+    "status": "passed; exact consumer payload also passes the separately recorded native footer/routing check",
+    "exitCode": 0,
+    "emittedWarnings": 20,
+    "errors": 0,
+    "sdkSeconds": 55.09,
+    "wallSeconds": 58.0574354,
+    "sourceCleanBeforeAndAfter": true,
+    "payloadFiles": 641,
+    "payloadBytes": 249089705,
+    "assemblyPdbPairs": 6,
+    "receipts": [
+      "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/payload-runtime-correspondence.json",
+      "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/pdb-AweMultitool.json",
+      "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/pdb-SharpGLTF.Core.json",
+      "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/pdb-Slfx77.Multitool.Core.json",
+      "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/pdb-Slfx77.Multitool.Media.json",
+      "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/pdb-Slfx77.Multitool.WinUI.Direct3D12.json",
+      "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/pdb-Slfx77.Multitool.WinUI.json",
+      "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/result.json",
+      "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/stderr.txt",
+      "TestOutput/archive-waveform-20260914/WorkflowStatusAwtGuiBuild2/stdout.txt"
+    ]
+  }
+}

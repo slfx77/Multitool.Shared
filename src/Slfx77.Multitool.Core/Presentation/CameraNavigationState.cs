@@ -3,9 +3,11 @@ using System.Numerics;
 namespace Slfx77.Multitool.Core.Presentation;
 
 /// <summary>An immutable target-facing camera, explicit orbit pivot and caller-owned navigation limits.</summary>
-/// <remarks>The constructor derives orientation with <see cref="CameraPose.LookAt"/>; it never accepts an
-/// unrelated pose and silently points it elsewhere. Float32 coordinates remain subject to representability.
-/// A viewport-specific <see cref="CameraFrame"/> must still be created before rendering.</remarks>
+/// <remarks>
+///     The constructor derives orientation with <see cref="CameraPose.LookAt" />; it never accepts an
+///     unrelated pose and silently points it elsewhere. Float32 coordinates remain subject to representability.
+///     A viewport-specific <see cref="CameraFrame" /> must still be created before rendering.
+/// </remarks>
 public sealed class CameraNavigationState
 {
     /// <summary>Constructs a finite target-facing pose and rejects an initially out-of-bounds camera.</summary>
@@ -24,10 +26,18 @@ public sealed class CameraNavigationState
         var pose = CameraPose.LookAt(eye, pivot, upHint);
         var distance = MeasureDistance(eye, pivot);
         if (distance < limits.MinimumDistance || distance > limits.MaximumDistance)
-            throw new ArgumentOutOfRangeException(nameof(eye), "The actual eye-to-pivot distance violates the supplied limits.");
+        {
+            throw new ArgumentOutOfRangeException(nameof(eye),
+                "The actual eye-to-pivot distance violates the supplied limits.");
+        }
+
         if (!lens.IsPerspective && (lens.VerticalExtent < limits.MinimumOrthographicHeight ||
-            lens.VerticalExtent > limits.MaximumOrthographicHeight))
-            throw new ArgumentOutOfRangeException(nameof(lens), "The orthographic height violates the supplied limits.");
+                                    lens.VerticalExtent > limits.MaximumOrthographicHeight))
+        {
+            throw new ArgumentOutOfRangeException(nameof(lens),
+                "The orthographic height violates the supplied limits.");
+        }
+
         Pose = pose;
         Pivot = pivot;
         Lens = lens;
@@ -35,14 +45,41 @@ public sealed class CameraNavigationState
         Distance = distance;
     }
 
+    /// <summary>Validates translated endpoints while retaining the source's already normalized viewing basis exactly.</summary>
+    /// <param name="source">The valid camera supplying unchanged orientation, lens and limits.</param>
+    /// <param name="eye">The translated, admitted Float32 eye.</param>
+    /// <param name="pivot">The translated Float32 pivot.</param>
+    /// <exception cref="ArgumentOutOfRangeException">
+    ///     Rounded endpoints violate existing limits or change the source direction
+    ///     beyond Float32 basis tolerance.
+    /// </exception>
+    internal CameraNavigationState(CameraNavigationState source, Vector3 eye, Vector3 pivot)
+        : this(eye, pivot, source.Pose.Up, source.Lens, source.Limits)
+    {
+        var expected = source.Pose.Forward;
+        var actual = Pose.Forward;
+        if (Math.Abs((double)expected.X - actual.X) > .00001 ||
+            Math.Abs((double)expected.Y - actual.Y) > .00001 || Math.Abs((double)expected.Z - actual.Z) > .00001)
+        {
+            throw new ArgumentOutOfRangeException(nameof(eye),
+                "Translated endpoints cannot retain the original viewing direction.");
+        }
+
+        Pose = CameraPose.FromBasis(eye, expected, source.Pose.Right, source.Pose.Up);
+    }
+
     /// <summary>Gets the derived target-facing pose, including the exact supplied eye position.</summary>
     public CameraPose Pose { get; }
+
     /// <summary>Gets the explicit orbit target in document coordinates.</summary>
     public Vector3 Pivot { get; }
+
     /// <summary>Gets the retained lens and its unchanged near/far clipping distances.</summary>
     public CameraLens Lens { get; }
+
     /// <summary>Gets the immutable caller-supplied navigation bounds.</summary>
     public CameraNavigationLimits Limits { get; }
+
     /// <summary>Gets the actual distance between the stored Float32 eye and pivot, calculated in double precision.</summary>
     public double Distance { get; }
 
@@ -55,9 +92,15 @@ public sealed class CameraNavigationState
     public CameraFrame CreateFrame(float viewportWidth, float viewportHeight)
     {
         if (!float.IsFinite(viewportWidth) || viewportWidth <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(viewportWidth));
+        }
+
         if (!float.IsFinite(viewportHeight) || viewportHeight <= 0)
+        {
             throw new ArgumentOutOfRangeException(nameof(viewportHeight));
+        }
+
         return new CameraFrame(Pose, Lens, CameraMath.Scalar((double)viewportWidth / viewportHeight));
     }
 

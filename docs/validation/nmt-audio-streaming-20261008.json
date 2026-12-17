@@ -1,0 +1,380 @@
+{
+  "runtime": "87d829dcf8cac52e9ce54840dabba0acdef0ffc4",
+  "sharedPin": "52c3ca3765dbeb5a43dfae170124606eb5c7a185",
+  "sourceFiles": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+      "bytes": 10265,
+      "sha256": "3c9a6adeb5397abce83c04cd19fda93ec728b9164e3b39079b88f46d38b47c3b"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/XaDecoder.cs",
+      "bytes": 15704,
+      "sha256": "fb30d46602d0ee06e17b63e00ad60e3e7b4bfd4dc0dfdc13dfbc8bfafb673a42"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1AudioExtractor.cs",
+      "bytes": 53134,
+      "sha256": "751a09c1b59317dde2fe8848a12827450a48c9180b8e00bb322a1e17ab14efbe"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1VideoConverter.cs",
+      "bytes": 25287,
+      "sha256": "da62e72e675425ebdc8fb34e286d802396142dc250e7c7ec46204f7534261cbe"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrConverter.cs",
+      "bytes": 25648,
+      "sha256": "354d758b29d1f4afb73dd2ee33f75f9ebd02aa016491aa8e7b86d2c89c66f826"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Video/StrStreamReader.cs",
+      "bytes": 11467,
+      "sha256": "ad4d88fe44636853795735cc8569fe084dfb1235c4af67971d3e3b9ca4a66bce"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Vid1AudioExtractorStreamingTests.cs",
+      "bytes": 10343,
+      "sha256": "e6acb54ed81c1e2f2e32a777faec30c85516dfe6b3c617458e5c045a3efa51df"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Vid1AudioStreamingInput.cs",
+      "bytes": 2298,
+      "sha256": "0e465b012ed33cc24a29bd6666395d62e39ebbcf103d5aba969f58284e74b4e5"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Vid1AudioStreamingOutput.cs",
+      "bytes": 898,
+      "sha256": "24871b817e132ace00629fff64a000a73af0e4888f1f5485bc65fa8329fb6d1b"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrXaStreamingTests.cs",
+      "bytes": 15754,
+      "sha256": "fa6df7301712ab68a832eb1af918029762f29ea3d19a5cbeed92bd290b7c6ed4"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/Vid1VideoProcessTests.cs",
+      "bytes": 7622,
+      "sha256": "94c64e983e80e7da70a82954a36f1a9d4eec7641e03951ca21d89f3e92061a3c"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 31890944,
+      "sha256": "f34258ccf7d8aa1bf70ffca01a83368e5e580f0c7cf9746b2a2484f2e2a5d230"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "bytes": 9016320,
+      "sha256": "f6f98bac6c4fed7ad3667073346481f1e82340183a70f18b194003e749dc7894"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33107456,
+      "sha256": "30c8d18775769d5326a180da4bbeb0400532c62cae08cbf50e5c21074da1002a"
+    }
+  ],
+  "checks": {
+    "initialPortableFull": {
+      "warnings": 940,
+      "errors": 0
+    },
+    "finalPortableFull": {
+      "warnings": 932,
+      "errors": 0
+    },
+    "windowsFull": {
+      "warnings": 345,
+      "errors": 0
+    },
+    "introducedWarningsOnChangedLines": [],
+    "focusedTests": {
+      "passed": 97,
+      "failed": 0,
+      "explicitCorpusNotRun": 11
+    },
+    "realVid1WavParity": {
+      "beforeBinarySha256": "08B1AB6F328FD72022D1356D2642DF304FE8C251C7AE58345ABE8ADDDFFC85D0",
+      "afterBinarySha256": "F34258CCF7D8AA1BF70FFCA01A83368E5E580F0C7CF9746B2A2484F2E2A5D230",
+      "singleExit": 0,
+      "multiExit": 0,
+      "actualCount": 6,
+      "outputs": [
+        {
+          "name": "atvi.wav",
+          "bytes": 1878274,
+          "sha256": "931326DABA3988C771C80614B749D3BC8F4D3B3A06C17B2842FC7C54AD436065",
+          "matches": true
+        },
+        {
+          "name": "JX_Interview01_track1.wav",
+          "bytes": 1134624,
+          "sha256": "349288C25950922CC9E2A95FCE24641CE25CFB7E6978ED2415F2B56F354240AD",
+          "matches": true
+        },
+        {
+          "name": "JX_Interview01_track2.wav",
+          "bytes": 1159674,
+          "sha256": "35A6C3642DF2D733DCA4897D2711D4894C43E38AACA1424414CE96C3C0AE5E11",
+          "matches": true
+        },
+        {
+          "name": "JX_Interview01_track3.wav",
+          "bytes": 1160568,
+          "sha256": "2D174C2B7E2EB8040C3A5538383741F5E301F7D188CA1FDD6AC6FC0B1D5143B3",
+          "matches": true
+        },
+        {
+          "name": "JX_Interview01_track4.wav",
+          "bytes": 1160096,
+          "sha256": "17BB3DFA8709733E9EC22D5068C7D95496D92FD73F0873322E1C1268317B7BAD",
+          "matches": true
+        },
+        {
+          "name": "JX_Interview01.wav",
+          "bytes": 1154210,
+          "sha256": "7D57DEC9EBE2CF950327BD4F3D3ADD0AB0B2E3446B2D7BF4ACD564B0E5A12386",
+          "matches": true
+        }
+      ],
+      "sources": [
+        {
+          "name": "atvi.vid",
+          "sha256": "027ABBD4487DE5F8C724B421639AD048F654F38B5F2DC704245211A916A69776",
+          "expected": "027ABBD4487DE5F8C724B421639AD048F654F38B5F2DC704245211A916A69776"
+        },
+        {
+          "name": "JX_Interview01.vid",
+          "sha256": "26B31E650B8396393454EB1B612E9DB7347D5DF266B9AD547E8696925F0FA0CD",
+          "expected": "26B31E650B8396393454EB1B612E9DB7347D5DF266B9AD547E8696925F0FA0CD"
+        }
+      ],
+      "passed": true
+    }
+  },
+  "cleanup": {
+    "generatedWavBytesRemoved": 15294892,
+    "temporaryInputHardlinksRemoved": 2,
+    "originalSourcesRemoved": 0
+  },
+  "logs": "../../TestOutput/world-viewer-20261008",
+  "gui": "No new GUI check for this processing increment",
+  "limits": [
+    "At 87d829dc, native STR and VID1 playback retained complete PCM. The separately recorded playbackFollowup removes STR whole-PCM allocation.",
+    "VID1 compressed video and compatibility byte-array APIs remain materialized.",
+    "Malformed duplicate XA subheaders preserve legacy whole-buffer fallback.",
+    "VID1 main RGB encoder pipe and loaded GUI source-replacement/retirement races remain outside this process-adapter check.",
+    "Broader real-game A/V, platform, analyzer debt and release acceptance remain open."
+  ],
+  "playbackFollowup": {
+    "runtime": "0ac4a9dbbbbbdea3b7f1aaa42db89792eee2f918",
+    "sharedPin": "52c3ca3765dbeb5a43dfae170124606eb5c7a185",
+    "sourceFiles": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Video/StrDecodedMediaDecoder.cs",
+        "bytes": 11261,
+        "sha256": "6699bd4640a9879f2cd026171dfff59bbccc1b984e8c5e098692b47197519f1a"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Video/StrMediaSourceSeekAlignment.cs",
+        "bytes": 4231,
+        "sha256": "fdc3fb781b2be9098260c0700d4990a5a6e972599f8e54bbdfbd8de10cd11fc6"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Video/StrPcmCursor.cs",
+        "bytes": 7455,
+        "sha256": "462d76db078819fb32f901d89f6f84f079e79910ce568cbdbd461b2d26262b8f"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrDecodedMediaDecoderTests.cs",
+        "bytes": 15469,
+        "sha256": "e0f8de637972067218773c62ae31ee18b3b293038712b8e03118cc5b31b72ec5"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/StrPcmCursorTests.cs",
+        "bytes": 16072,
+        "sha256": "5a44e74f8211d5a4b06bf7819b7c9f7fba7baa090e619d51d98a6cc7dbb5436b"
+      }
+    ],
+    "payloads": [
+      {
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "bytes": 31892480,
+        "sha256": "db62d4c1bd94b0906a3bab88daee59de477f49255a7789a3712226c77ed146c5"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "bytes": 9033216,
+        "sha256": "ab280908aa6be5942dc5c42dc333f04bfb811255c6dd4f638e9eee6b9fd42710"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33109504,
+        "sha256": "bb4b89bf92d1c256aa063fc6a5f84fd759d5f301e7c6ed421705bee6cc068d96"
+      }
+    ],
+    "checks": {
+      "portableFull": {
+        "warnings": 932,
+        "errors": 0
+      },
+      "windowsFull": {
+        "warnings": 345,
+        "errors": 0
+      },
+      "focusedTests": {
+        "passed": 39,
+        "failed": 0,
+        "skipped": 0
+      },
+      "introducedWarningsOnChangedLines": []
+    },
+    "retainedAudioStorage": {
+      "sectorBytes": 2336,
+      "pcmShorts": 4032,
+      "additional": "First-format predictor history and cursor metadata; caller-owned output memory is separate."
+    },
+    "scope": "STR native playback only. Supersedes the prior STR whole-PCM limit; VID1 PCM remains materialized.",
+    "limits": [
+      "Replay seeks rebuild XA predictor history from origin; no replay checkpoints in this increment.",
+      "Actual loaded GUI A/V timing and source-replacement checks remain open.",
+      "Broader formats, platforms, warning debt and release acceptance remain open."
+    ],
+    "logs": [
+      "str-playback-portable.msbuild.txt",
+      "str-playback-windows.msbuild.txt",
+      "str-playback-tests.txt"
+    ]
+  },
+  "vid1PlaybackFollowup": {
+    "runtime": "5c851febc1997fbb0b17ea3980b631573b45bfe2",
+    "sharedPin": "52c3ca3765dbeb5a43dfae170124606eb5c7a185",
+    "sourceFiles": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1AudioExtractor.cs",
+        "bytes": 56610,
+        "sha256": "c6c2a67e4a457367e0386ae96caf61dda6acbbdff7482eda88cfbceecc8c2ec6"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1DecodedMediaDecoder.cs",
+        "bytes": 15455,
+        "sha256": "2d18b4eafad6c805e2e797d4b279c15ebde35feed1495bbfee44c7dd041fc00b"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1MediaDecoderProvider.cs",
+        "bytes": 9177,
+        "sha256": "0e388bdc67f75ff360594612e683eb5b7a6cb73178b9017eea843bab25241ecd"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Vid1/Vid1PreparedAudio.cs",
+        "bytes": 9296,
+        "sha256": "0c0bc21b3be413f53e78119fb3ab8a132e114b0b8ef86411b79961f4fb408786"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Vid1AudioExtractorStreamingTests.cs",
+        "bytes": 10445,
+        "sha256": "4e6f7e4eb7115522d626d4d8996adf703b716401114252ac1241def0b042ea01"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1DecodedMediaStreamingAudioTests.cs",
+        "bytes": 13408,
+        "sha256": "a43200fa6d5f9618b245db4418ae283f9f6ab9fe17a76513f6f052b999498ca4"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1DecodedMediaTestFixture.cs",
+        "bytes": 2878,
+        "sha256": "9432dce647e09101dcf376a702251bbf9d6934b13eec1750dd15155514c722e8"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1ObservedAudioSource.cs",
+        "bytes": 4941,
+        "sha256": "5655628e6013369fb325e834159de2081e05c7364c48481daf6a73db79973ed6"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1PreparedAudioTests.cs",
+        "bytes": 13931,
+        "sha256": "553ac0fc3bdbcf99fea14dece60b50e29a510b86a604675630c61f387eb8d47a"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Vid1/Vid1PreparedPlaybackParityTests.cs",
+        "bytes": 6415,
+        "sha256": "3f673ec2c0b4abb95d9b9cd861c4d1b397cea4b89005d52f2731c799346d33b6"
+      }
+    ],
+    "payloads": [
+      {
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "bytes": 31904768,
+        "sha256": "4d82931c36cc2b22820c2d3e9dce77532b110ab539b5ae99c0b6256d38625cfa"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "bytes": 9099776,
+        "sha256": "f1addcf9d58cd1bd5a5eb73831ed40db79c3a362db4f2670a0cd34a0bd23c03f"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33121792,
+        "sha256": "8c100a7cc868535d6ed1877c0e2f904fd41d67c2cec101c340a02d1c426ae94a"
+      }
+    ],
+    "checks": {
+      "initialPortableFull": {
+        "warnings": 941,
+        "errors": 0
+      },
+      "finalPortableFull": {
+        "warnings": 932,
+        "errors": 0
+      },
+      "windowsFull": {
+        "warnings": 345,
+        "errors": 0
+      },
+      "focusedTests": {
+        "passed": 42,
+        "failed": 0,
+        "skipped": 0
+      },
+      "actualAtviSampleParity": {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "scope": "Every decoded first-track sample through EOF, original byte-rate timestamps and backward frame-7 seek match the legacy packet-list decoder; original input hash and exclusive read access checked after disposal."
+      },
+      "introducedWarningsOnChangedLines": []
+    },
+    "sourceFixture": {
+      "path": "Sample/Builds/Tony Hawk's American Wasteland (2005-8-22, GC - Final)/movies/vid/atvi.vid",
+      "bytes": 1821888,
+      "sha256": "027abbd4487de5f8c724b421639ad048f654f38b5f2dc704245211a916a69776"
+    },
+    "retainedAudioStorage": {
+      "pcmReadBufferBytes": 65536,
+      "description": "One owned PCM scratch file until session retirement; original first-track PCM16, read through Shared PcmStreamAudioSource. Ogg scratch is removed before publication."
+    },
+    "initialFailures": [
+      "One of 42 focused tests failed in its finally cleanup after successful directory retirement; the test now checks the exact file exists before deleting it. Original runtime assertions retained.",
+      "An initial parity command ran zero cases because its newly added source was absent from the first build item snapshot. Final rebuilt test runs one case and passes.",
+      "Nine introduced analyzer warnings corrected: one cleanup catch, six test ValueTask patterns and two newly cancellable metadata-probe calls."
+    ],
+    "gui": "Not run. sky.list_windows timed out twice, and again after the documented kernel reset. No GUI was launched or controlled.",
+    "limits": [
+      "Compressed video remains materialized by the existing parser.",
+      "Audio decoding still completes before playback; this increment removes packet-list and whole-PCM RAM copies from production preparation, not startup latency or temporary PCM disk use.",
+      "First-track-only native playback policy is preserved; other present language tracks remain explicitly unsupported.",
+      "Loaded STR/VID1 GUI A/V, seek, replacement and shutdown acceptance remains open.",
+      "Broader fidelity, platforms, existing diagnostics and release acceptance remain open."
+    ],
+    "logs": [
+      "vid1-playback-portable.msbuild.txt",
+      "vid1-playback-portable-final.msbuild.txt",
+      "vid1-playback-windows.msbuild.txt",
+      "vid1-playback-tests.txt",
+      "vid1-playback-tests-final.txt",
+      "vid1-playback-parity.txt",
+      "vid1-playback-parity-final.txt"
+    ]
+  }
+}

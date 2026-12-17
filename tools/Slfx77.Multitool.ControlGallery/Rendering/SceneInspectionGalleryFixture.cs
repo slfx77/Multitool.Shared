@@ -278,7 +278,7 @@ internal sealed class SceneInspectionGalleryFixture : IDisposable
     /// <summary>Reads the exact controller owned by one existing view.</summary>
     /// <param name="slot">Actual slot.</param>
     /// <returns>The borrowed development-only controller reference.</returns>
-    private static NativeSceneController Controller(SceneCameraGallerySlot slot) => SceneBufferProbeReadback.Field<NativeSceneController>(slot.View, "_controller");
+    private static NativeSceneController Controller(SceneCameraGallerySlot slot) => slot.View.CameraController;
     /// <summary>Reads the opaque current input context without changing it.</summary>
     /// <param name="slot">Actual input owner.</param>
     /// <returns>The observed marker.</returns>
@@ -700,13 +700,15 @@ internal sealed class SceneInspectionGalleryFixture : IDisposable
     /// <summary>Requires actual held release entry and incomplete replacement before allowing normal source retirement.</summary>
     private void ReleaseHeld()
     {
-        Require(_heldSource is { ReleaseHeld: true, Released: false } && _heldSource.ReleaseEntered.IsCompleted &&
+        var heldSource = _heldSource ?? throw new InvalidOperationException(
+            "Held source release/selection/drain boundaries were not actually observed.");
+        Require(heldSource is { ReleaseHeld: true, Released: false } && heldSource.ReleaseEntered.IsCompleted &&
             _sourceOperation is { IsCompleted: false } && _a.View.Inspection.Domain is null && _a.View.Inspection.SelectedTarget is null,
             "Held source release/selection/drain boundaries were not actually observed.");
-        _trace.Write("inspection-held-source", new JsonObject { ["owner"] = _observations.Tag(_heldSource),
+        _trace.Write("inspection-held-source", new JsonObject { ["owner"] = _observations.Tag(heldSource),
             ["releaseEntered"] = true, ["released"] = false, ["operationCompleted"] = false, ["oldDomainCleared"] = true });
         Complete("held-source-drain");
-        _heldSource.AllowRelease();
+        heldSource.AllowRelease();
     }
 
     /// <summary>Queries the actual later source after the exact held owner and replacement operation finish.</summary>

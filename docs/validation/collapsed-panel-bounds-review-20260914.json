@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "reviewedUtc": "2026-09-14T11:21:30.752378+00:00",
+  "baselineCommit": "c66326b54a0dbda81417d4245fa8f2f02a200c01",
+  "scope": "Shared collapsed column maximum-bound correction for adjacent collapsible navigation panels, plus one new scenario in the existing native control probe. No application code or renderer/source ownership changes.",
+  "variables": {
+    "H": "Visual ancestry height consulted by existing focus logic.",
+    "E": "Existing state-notification subscribers and their callback costs.",
+    "K": "Native probe cases; fixed at 12.",
+    "F": "Collected case/cleanup failures.",
+    "M": "Expanded maximum-width variants; fixed at two."
+  },
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "sha256": "dcd403bc99b55f2688d8b68197c1840f13ffabf2b23ccb984a3a9b4d416e8a25",
+      "lfSha256": "dcd403bc99b55f2688d8b68197c1840f13ffabf2b23ccb984a3a9b4d416e8a25",
+      "baselineGitBlobLfSha256": "7bd667baceae27927e39bc26b9a41e94efb5059ca267aa8f8f34c8811b28584c",
+      "bytes": 12251
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "sha256": "31570db03b4e6302e9fbfa24dde04404c0151090f73f9e6f18e003057b84992e",
+      "lfSha256": "31570db03b4e6302e9fbfa24dde04404c0151090f73f9e6f18e003057b84992e",
+      "baselineGitBlobLfSha256": "049df8d5dd5e349ac7d1f7acd258016301fa6c05bf8cbd567b02645d1a05dc61",
+      "bytes": 33865
+    }
+  ],
+  "callables": [
+    {
+      "file": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+      "name": "ApplyCollapsed",
+      "kind": "method_declaration",
+      "line": 119,
+      "sourceSha256": "9c3624418cec2f37db2f6c68fc581e59696a08297da6fc88927c5aea10eecd9c",
+      "baselineLfSourceSha256": "3584ed0a265d884a5059f2c8608aedc177ed043d678b4a074ff69f8fb99657c7",
+      "parserHasError": false,
+      "behavior": "Saves expanded MaxWidth with Width/MinWidth and splitter visibility; sets collapsed MinWidth and MaxWidth to stripWidth, so native layout rejects adjacent splitter growth requests; restores exact saved MaxWidth, MinWidth and GridLength before showing expanded content. Existing focus, notification and reentrant transition ordering is unchanged.",
+      "time": "O(H+E) for existing focus ancestry checks/event subscribers plus a fixed number of native property mutations and their external layout callbacks. New bounds storage and assignments add O(1).",
+      "auxiliarySpace": "O(1) local state; native layout and callbacks may allocate externally.",
+      "status": "source reviewed; committed native probe and consumer acceptance pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "RunAsync",
+      "kind": "method_declaration",
+      "line": 152,
+      "sourceSha256": "88795a38ee63d2e79f5ef930417405a375c6ce3977e369c4485aea6381522844",
+      "baselineLfSourceSha256": "a3999eba3a3675cb93e234e556a64423743d4eb6fe88238905d349ded142730a",
+      "parserHasError": false,
+      "behavior": "Registers the new collapsed-width-bounds case in the existing native scenario runner and increases the expected case count from 11 to 12. Existing per-case failures, report publication and owner-controlled shutdown are retained.",
+      "time": "O(K + sum of scenario work + report serialization), where K=12. Dispatcher/focus/layout latency is external and bounded by existing probe waits and launcher watchdog.",
+      "auxiliarySpace": "O(K+F) retained case/failure results plus existing scenario/report storage.",
+      "status": "source reviewed; committed native probe and consumer acceptance pending"
+    },
+    {
+      "file": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+      "name": "CheckCollapsedBoundsAsync",
+      "kind": "method_declaration",
+      "line": 258,
+      "sourceSha256": "ead819bd3051e46436890123c7f4ceaf21e70aa71f26855ef2f0aa65982622f9",
+      "baselineLfSourceSha256": null,
+      "parserHasError": false,
+      "behavior": "Tests finite MaxWidth 333 and unbounded PositiveInfinity using native collapse/expand buttons. After collapse, assigns external Width=144 and requires actual column and strip widths remain 36; after expansion requires Width=287, MinWidth=137, exact prior MaxWidth and actual width 287. Restores normal minimum/width on successful completion.",
+      "time": "O(M) high-level steps for M=2 maxima, plus existing bounded native ancestry/button/layout checks and their external latency. No source scan or asset I/O.",
+      "auxiliarySpace": "O(1) two-value input array and fixed locals; native dispatcher/UI allocations external.",
+      "status": "source reviewed; committed native probe and consumer acceptance pending"
+    }
+  ],
+  "contract": "Collapsed columns retain original expanded Width, MinWidth and MaxWidth, expose a fixed strip through matching minimum/maximum, and restore those constraints on expansion. External Width requests can differ while collapsed; ActualWidth remains constrained by native layout. No ownership transfer or content reconstruction occurs.",
+  "reason": "Scripts Files and Items are adjacent. When Items collapses, FilesSplitter can remain active and issue a resize to ItemsColumn. The previous shared controller constrained only minimum/initial requested width, allowing the strip to grow.",
+  "ownership": "Only one scalar of retained layout state is added to the existing controller. UI-thread construction/mutation/disposal and borrowed content/localization ownership are unchanged. Probe uses its existing owned window/lifetime and writes only its existing report; this review executed neither.",
+  "assumptions": [
+    "Native ColumnDefinition layout honors its MinWidth/MaxWidth bounds, including PositiveInfinity for unbounded maxima; actual probe execution is required to verify the deployed SDK behavior.",
+    "Callers do not independently overwrite the collapsed MinWidth/MaxWidth themselves. This correction constrains external Width requests, including normal splitters.",
+    "Source publication, source leases, media playback and application navigation are unchanged.",
+    "A failure within the new probe case is recorded by the existing runner; there is no added suppression or claim that later cases start with restored state after an assertion failure."
+  ],
+  "testScope": {
+    "newCase": "collapsed-width-bounds",
+    "expectedCaseCount": 12,
+    "maxima": [
+      333,
+      "PositiveInfinity"
+    ],
+    "externalWidthRequest": 144,
+    "collapsedActualWidth": 36,
+    "expandedRequestedAndActualWidth": 287,
+    "expandedMinimum": 137,
+    "nativeAction": "Existing actual button automation provider, followed by dispatcher/layout observations.",
+    "limitations": "The programmatic external Width request validates native column bounds but does not reproduce the CommunityToolkit adjacent splitter drag algorithm. AWE Scripts physical input remains required."
+  },
+  "findings": [],
+  "validation": {
+    "sdkBuildRun": false,
+    "nativeGuiRun": false,
+    "gitDiffCheck": "exit 0; no whitespace diagnostics",
+    "sourceSpanComparisons": [
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Layout/PanelCollapseController.cs",
+        "baselineCallableCount": 13,
+        "currentCallableCount": 13,
+        "changedBodies": [
+          "ApplyCollapsed"
+        ],
+        "newBodies": [],
+        "baselineParserHasError": false,
+        "currentParserHasError": false
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs",
+        "baselineCallableCount": 43,
+        "currentCallableCount": 44,
+        "changedBodies": [
+          "RunAsync"
+        ],
+        "newBodies": [
+          "CheckCollapsedBoundsAsync"
+        ],
+        "baselineParserHasError": true,
+        "currentParserHasError": true
+      }
+    ],
+    "parserLimit": "Source span/body comparison does not establish compiler or native runtime acceptance."
+  },
+  "acceptanceGaps": [
+    "Commit/build the Shared correction and run all 12 native probe scenarios with exact source/payload evidence.",
+    "Adopt the recorded Shared commit in AWE; verify both panel collapse orders and an actual FilesSplitter drag adjacent to collapsed Items.",
+    "Verify restoration of original finite/unbounded maxima, native strip pixels, focus and retained primary playback/content."
+  ],
+  "qualityLimits": [
+    "Only ApplyCollapsed, RunAsync and new CheckCollapsedBoundsAsync are reviewed; constructor bodies are unchanged and their parameter documentation now describes maximum bounds.",
+    "Unchanged callable bodies were compared, not globally complexity-reviewed; previous file hashes remain historical."
+  ]
+}

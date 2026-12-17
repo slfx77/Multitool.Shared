@@ -14,8 +14,10 @@ public sealed class SceneDefinition
 
     /// <summary>The scene label.</summary>
     public string Name { get; }
+
     /// <summary>Exact root nodes; shared roots across scenes retain identity.</summary>
     public IReadOnlyList<int> RootNodeIndices { get; }
+
     /// <summary>Scoped source metadata as immutable JSON.</summary>
     public string? ExtrasJson { get; }
 }

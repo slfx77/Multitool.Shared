@@ -1,0 +1,282 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "0478fea312891424ab24362e3c696b82168b9e46",
+  "scope": "Only changed authored bodies/getters in ModelConversionItemResult, ModelConvertOperation and ModelConvertTextFormatter, plus every authored method/constructor/lambda in the new snapshot helper and new focused test class. No unchanged containing-file bodies, harness, document-text/catalog framework or serialization pipeline is broadly re-reviewed. No authored local functions occur in this scope.",
+  "sourceHashDefinition": "SHA256 of exact committed Git blob bytes at the per-file commit, without checkout newline conversion; sourceBlob is the Git SHA1 identity.",
+  "supersession": "Containing-file identities invalidate older whole-file hashes without renewing unrelated reviews. Existing summary, outcome/exit-code and compact JSON contracts are unchanged; the new diagnostic properties are presentation-only.",
+  "reviewStatus": "Source-reviewed for listed complexity and ownership; focused Full Core/Core.Tests builds and all 46 cases passed, zero failed or skipped.",
+  "callableCount": 36,
+  "authoredMethodConstructorAndGetterCount": 21,
+  "containedLambdaCount": 15,
+  "productionCallableCount": 13,
+  "testCallableCount": 23,
+  "testMethodCount": 6,
+  "testCaseCount": 11,
+  "generatedMembers": "Auto-properties (including DiagnosticSnapshot, Rows, OmittedCount and Empty), compiler-generated constructors/async state machines and collection-expression machinery are not counted as authored callables. Empty initialization calls the fixed empty snapshot constructor once; the test path initializer is accounted in Dispose notes.",
+  "validation": {
+    "status": "Full Core/Core.Tests builds completed with 197/313 existing warnings and zero errors/new findings; 46 cases passed, including 11 new cases. Source and payload identities remained unchanged.",
+    "sourceCommit": "0478fea312891424ab24362e3c696b82168b9e46",
+    "scope": "No consumer build/pin, GUI, corpus conversion, localization-resource completeness or streamed-report schema expansion is claimed.",
+    "receipt": "TestOutput/archive-waveform-20260914/ModelSourceDiagnosticsCore02/result.json",
+    "receiptSha256": "b1773a8f4a506d2bc39e8de4f8019189d71d4032a7d658f1298c25852def79f5",
+    "historical": "Core01 at 6b1ac1df passed the same 46 cases; one new S6618 finding in omitted-row text formatting was corrected at 0478fea3. No behavior or expectation changed."
+  },
+  "benchmarkStatus": "No benchmark; work and storage bounds are source-derived.",
+  "inputVariables": {
+    "D/R": "complete source diagnostic count / retained prefix rows, R<=16",
+    "N/P": "batch item count / planning issue count",
+    "L_fixture": "test-created text characters and expression nodes",
+    "E_output/E_item": "actually escaped emitted characters, including repeated bounded identities; each source character expands to at most six escape characters",
+    "B_fixtureIO/B_serializedFixture": "fixture file or serialized JSON bytes",
+    "T_x/S_x": "time/space of the named actual external call, retained explicitly rather than treated as O(1)"
+  },
+  "assumptionsAndExternalCosts": [
+    "The production source diagnostic owner is an immutable array-backed ModelDocument list. Count/index operations and DocumentText size counters are O(1); scanning stops after sixteen rows regardless of complete source count.",
+    "Transitive retention includes at most sixteen codes/messages, 2,048 retained message characters and 64 text nodes per row. Existing DocumentText limits also bound depth and scalar-argument arrays; byte totals still include object headers, immutable scalar boxes and argument storage, not only character counts. No model, exception graph or application callback is added to a snapshot.",
+    "Copied terminal results reuse one immutable snapshot. Existing explicitly unretired source/cache handles are independent obligations and are not falsely claimed absent. Failed reading or canceled capture does not manufacture diagnostic evidence.",
+    "Deferred localization retains immutable expressions. Resolution can invoke up to 64 text nodes per row and existing bounded argument arrays, but catalog text/format expansion, culture lookup, exceptions and allocation are external. Only emitted source-character prefixes are bounded; output truncation does not cap catalog allocation.",
+    "TextWriter/file latency, progress callbacks, source/writer/cache implementations, memory-gate admission waits, async cancellation scheduling, serializer/JIT/GC and xUnit diagnostics are external costs. Tests use synthetic memory observations and bounded fixtures; this is not an operational memory benchmark.",
+    "Contained simple selectors/observers are O(1) per invocation for their fixture domains. Delegating reader/writer/cache/assertion lambdas retain their owning operation and I/O costs; captured state is fixed-size references. Generated async state machines do not remove waiting/callee costs."
+  ],
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/ModelConversionItemResult.cs",
+      "sourceCommit": "6b1ac1df40826937c4152bd904b1b4b13762e8fa",
+      "sourceBlob": "7795862b9615d0d01ec71063026587bbad73989b",
+      "sourceSha256": "029a7ef4a336a99342f74a93f6d55f2f344e583bb128099f4ba1d76f33a76e5a",
+      "sourceBytes": 4150,
+      "reviews": [
+        {
+          "callables": [
+            "ModelConversionItemResult constructor"
+          ],
+          "time": "O(1) with existing 2,048-character reason/cleanup limits.",
+          "auxiliarySpace": "O(1) new result and bounded reason copies; shares the immutable diagnostic snapshot.",
+          "assumptionsAndExternalCosts": "No new document, coverage table or exception graph is retained. Existing exceptional unretired stream/cache handles remain explicit caller obligations; source warnings do not change that ownership contract."
+        },
+        {
+          "callables": [
+            "SourceDiagnostics.get",
+            "OmittedSourceDiagnosticCount.get"
+          ],
+          "time": "O(1).",
+          "auxiliarySpace": "O(1), borrowed read-only rows or scalar.",
+          "assumptionsAndExternalCosts": "Both authored expression getters have JsonIgnore. DiagnosticSnapshot is a generated internal auto-property; other existing result properties and Limit are not re-reviewed."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/ModelConvertOperation.cs",
+      "sourceCommit": "6b1ac1df40826937c4152bd904b1b4b13762e8fa",
+      "sourceBlob": "5de49b280f31300d5eca1bda3221054e8db6c570",
+      "sourceSha256": "c87db41b0936b6fd8244fd9c56969a95fe483e4e29971dd5bc88b2db15a088e8",
+      "sourceBytes": 18188,
+      "reviews": [
+        {
+          "callables": [
+            "RunItemAsync"
+          ],
+          "time": "O(T_estimate + T_memoryGate + T_ConvertItemAsync), plus bounded result reconstruction; elapsed time also includes admission/monitor/callback scheduling.",
+          "auxiliarySpace": "O(S_memoryGate + S_ConvertItemAsync), with O(1) additional accounting/snapshot references.",
+          "assumptionsAndExternalCosts": "Calls the real fixed-policy gate. The retained token lambda invokes ConvertItemAsync once after admission; late memory/callback failures preserve committed outcomes and the existing snapshot through Copy and final elapsed/memory reconstruction.",
+          "containedLambdas": {
+            "count": 1,
+            "identities": [
+              "RunItemAsync: token => ConvertItemAsync(...)"
+            ]
+          }
+        },
+        {
+          "callables": [
+            "ConvertItemAsync"
+          ],
+          "time": "O(T_stageCleanup + T_sourceRead/validation + min(D,16) + T_writerPlan/write + T_retirement + T_summaries).",
+          "auxiliarySpace": "O(S_activeReadModel + S_writer + S_coverage/fidelity + boundedSnapshot); new retained warning storage is independent of model size.",
+          "assumptionsAndExternalCosts": "ReadAsync, source/cache factories, writer callbacks, filesystem I/O and RetireAsync remain real external costs. Capture occurs only after a complete successful read and before writer planning. Post-read write/admission/cancellation failures and cleanup results retain it. A canceled/incomplete capture publishes no partial snapshot. Existing fixed-size summaries use completed report counts.",
+          "containedLambdas": {
+            "count": 1,
+            "identities": [
+              "ConvertItemAsync: () => request.CreateCache(item.Input)"
+            ]
+          }
+        },
+        {
+          "callables": [
+            "Copy"
+          ],
+          "time": "O(1), including bounded reason/cleanup text handling.",
+          "auxiliarySpace": "O(1) new accounting result; no diagnostic array/expression copy.",
+          "assumptionsAndExternalCosts": "Preserves the exact immutable snapshot alongside committed bytes and outstanding ownership. Other executor methods, delegates and report streaming are outside scope."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/ModelConvertTextFormatter.cs",
+      "sourceCommit": "0478fea312891424ab24362e3c696b82168b9e46",
+      "sourceBlob": "9c1a300b7864f5ef2ae7714540b177cc432dc02f",
+      "sourceSha256": "f09f523e903af5aaa9d761c815a41eccfb0038049d112c65ed950ff0c7cc9028",
+      "sourceBytes": 13719,
+      "reviews": [
+        {
+          "callables": [
+            "Write(TextWriter, ModelConvertResult, CancellationToken)"
+          ],
+          "time": "O(T_sharedCatalogCreation + T_fourArgumentWrite).",
+          "auxiliarySpace": "O(S_sharedCatalogCreation + S_fourArgumentWrite).",
+          "assumptionsAndExternalCosts": "Invariant SharedStrings resolves retained resources by default. The catalog has an external lazy first-use resource parse/freeze cost; subsequent creation is a lightweight wrapper. Existing signature remains valid."
+        },
+        {
+          "callables": [
+            "Write(TextWriter, ModelConvertResult, IStringCatalog, CancellationToken)"
+          ],
+          "time": "O(N + P + E_output + sum(T_catalogResolution)), where every retained source warning is visited once.",
+          "auxiliarySpace": "O(1) own counter/scratch storage plus the largest resolved diagnostic string and external catalog/writer buffering.",
+          "assumptionsAndExternalCosts": "Two N-item scans retain existing outcome/fidelity summaries; P planning issues are formatted through existing helpers. Codes, identities, reasons and resolved warning output are escaped/capped; TextWriter latency and failures are external. The four-argument overload does not make old calls with a third default token ambiguous."
+        },
+        {
+          "callables": [
+            "WriteSourceDiagnostics"
+          ],
+          "time": "O(R + E_item + sum(T_catalogResolution)), R<=16; one additional omitted-count line when needed.",
+          "auxiliarySpace": "O(1) own scratch plus largest catalog-resolution result/intermediates and external writer buffering.",
+          "assumptionsAndExternalCosts": "Every outcome, including Converted, displays warnings. Code output uses 256 source characters, resolved text 4,096, and each identity field 32,768, with the existing escaping/truncation marker. DocumentText expressions are bounded before retention, but arbitrary catalog templates/Format implementations can allocate larger strings before output truncation; no bound on catalog allocation or latency is claimed."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/ModelSourceDiagnosticSnapshot.cs",
+      "sourceCommit": "6b1ac1df40826937c4152bd904b1b4b13762e8fa",
+      "sourceBlob": "dcf9b4278e28ffde692b03a9313bfa0e3af93936",
+      "sourceSha256": "36da975e4f839fcf37a49003f143f93d4c2380d9165e1f38ab7822a5157dd8ee",
+      "sourceBytes": 2877,
+      "reviews": [
+        {
+          "callables": [
+            "ModelSourceDiagnosticSnapshot constructor"
+          ],
+          "time": "O(1): wraps the already exclusively owned array.",
+          "auxiliarySpace": "O(1) wrapper; retains R row references and bounded immutable expression graphs.",
+          "assumptionsAndExternalCosts": "No input list or model reference is stored. SceneDiagnostic and DocumentText are immutable; sharing an admitted expression preserves deferred localization without callbacks."
+        },
+        {
+          "callables": [
+            "Capture"
+          ],
+          "time": "O(min(D,16)) with O(1) array-backed Count/index and precomputed expression-size fields; independent of unvisited tail length.",
+          "auxiliarySpace": "O(min(D,16)) temporary/result reference arrays plus bounded transitive diagnostic retention.",
+          "assumptionsAndExternalCosts": "Inspects only the first sixteen source rows. Code<=256 UTF-16 units, retained message characters<=2,048 and text nodes<=64 are admission gates. Oversized prefix rows and every unvisited tail row contribute to exact D-retainedCount. There is no attempt to seek later admissible rows or rewrite a resource expression. Token checks precede work, occur per row and precede completed publication."
+        }
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/ModelSourceDiagnosticTests.cs",
+      "sourceCommit": "6b1ac1df40826937c4152bd904b1b4b13762e8fa",
+      "sourceBlob": "38547c89ea59ff809528ba14b8d4d2ca57ab9838",
+      "sourceSha256": "29acef8ce4f79e9c6d815dc3851b12403c989df5aafaf01529d6e3b942de501e",
+      "sourceBytes": 14812,
+      "reviews": [
+        {
+          "callables": [
+            "TerminalPathsRetainWarningsAfterRetirement"
+          ],
+          "time": "O(T_operation + T_format + B_fixtureIO) for each fixed fixture; callback entry/waits and cancellation scheduling are external.",
+          "auxiliarySpace": "O(S_operation + S_format + fixed fixture/trace storage).",
+          "assumptionsAndExternalCosts": "One theory executes six converted/unsupported/failed/canceled/cleanup/late-callback cases. Uses actual probe/read streams, file publication and cache retirement with synthetic ample memory observations. The late-callback TCS proves dispatch entered before registration disposal; the gate drains the recorded failure. Existing harness implementations are dependencies, not re-reviewed bodies.",
+          "containedLambdas": {
+            "count": 7,
+            "identities": [
+              "TerminalPathsRetainWarningsAfterRetirement: OnRead (real fixture read plus diagnostic document)",
+              "TerminalPathsRetainWarningsAfterRetirement: OnPlan (refusal or production plan constructor)",
+              "TerminalPathsRetainWarningsAfterRetirement: OnWrite (publication/cancellation behavior)",
+              "TerminalPathsRetainWarningsAfterRetirement: token.Register callback (signal entry, then throw)",
+              "TerminalPathsRetainWarningsAfterRetirement: memory observer",
+              "TerminalPathsRetainWarningsAfterRetirement: cache factory",
+              "TerminalPathsRetainWarningsAfterRetirement: memory estimate"
+            ]
+          }
+        },
+        {
+          "callables": [
+            "PrefixAndExpressionCapsPreserveExactOmissionAccounting"
+          ],
+          "time": "O(D_fixture + L_fixture + T_textConstruction + T_capture), all fixed small row/node/character limits in this case.",
+          "auxiliarySpace": "O(D_fixture + L_fixture + T_fixtureExpressionStorage).",
+          "assumptionsAndExternalCosts": "Builds boundary and over-bound code/message/tree examples, mutates the caller array, checks immutable rows, exact seven-row omission count and the retained prefix boundary. Select creates fifteen fixed diagnostics; assertion delegates perform constant-sized work per row.",
+          "containedLambdas": {
+            "count": 3,
+            "identities": [
+              "PrefixAndExpressionCapsPreserveExactOmissionAccounting: Range.Select diagnostic factory",
+              "PrefixAndExpressionCapsPreserveExactOmissionAccounting: Assert.Throws list mutation",
+              "PrefixAndExpressionCapsPreserveExactOmissionAccounting: Assert.All admitted limits"
+            ]
+          }
+        },
+        {
+          "callables": [
+            "FormatterLocalizesEscapesAndDisclosesOmittedRows",
+            "FormatterBoundsResolvedCatalogOutput"
+          ],
+          "time": "O(T_Final + T_catalog + T_format + E_fixture) for fixed warning fixtures.",
+          "auxiliarySpace": "O(S_fixture + resolved/output strings).",
+          "assumptionsAndExternalCosts": "Uses actual English/French catalogs to check deferred localization, unchanged raw braces, line-safe escapes, exact omitted count and visible truncation of a 5,000-character catalog value."
+        },
+        {
+          "callables": [
+            "PresentationSnapshotDoesNotChangeSerializedItemSchema"
+          ],
+          "time": "O(T_Final + B_serializedFixture).",
+          "auxiliarySpace": "O(S_fixture + B_serializedFixture).",
+          "assumptionsAndExternalCosts": "Serializes otherwise-identical item results with and without the snapshot; verifies byte-identical JSON and exclusion of both presentation properties and warning payload. Does not change or broadly re-review the separate streaming report writer."
+        },
+        {
+          "callables": [
+            "CancellationAndCatalogAdmissionAreExplicit"
+          ],
+          "time": "O(T_Final + T_catalog + bounded early-refusal work).",
+          "auxiliarySpace": "O(S_fixture + empty output buffer).",
+          "assumptionsAndExternalCosts": "Precanceled capture/formatting and null catalog fail before completed output; three assertion lambdas call the real APIs.",
+          "containedLambdas": {
+            "count": 3,
+            "identities": [
+              "CancellationAndCatalogAdmissionAreExplicit: Assert.Throws canceled capture",
+              "CancellationAndCatalogAdmissionAreExplicit: Assert.Throws canceled formatting",
+              "CancellationAndCatalogAdmissionAreExplicit: Assert.Throws null catalog"
+            ]
+          }
+        },
+        {
+          "callables": [
+            "Final"
+          ],
+          "time": "O(path.Length + T_ModelOutputRequest/Plan/Result) for one fixed source/item; shares the supplied snapshot.",
+          "auxiliarySpace": "O(path.Length + fixed metadata/result owners).",
+          "assumptionsAndExternalCosts": "Uses an existing borrowed test source and metadata-only plan; no model parsing or directory creation occurs in this helper."
+        },
+        {
+          "callables": [
+            "Catalog"
+          ],
+          "time": "O(culture.Length + 5,000) creation plus existing culture-cache lookup.",
+          "auxiliarySpace": "O(5,000 + culture.Length) fixture resources/wrapper.",
+          "assumptionsAndExternalCosts": "Creates two fixed resource dictionaries and one bounded test expansion; catalog resolution itself is documented above as an external cost."
+        },
+        {
+          "callables": [
+            "Render"
+          ],
+          "time": "O(T_formatter + E_output).",
+          "auxiliarySpace": "O(E_output + S_formatter), since this helper intentionally buffers complete output in StringWriter.",
+          "assumptionsAndExternalCosts": "Delegates to the default or supplied-catalog overload with the current test cancellation token."
+        },
+        {
+          "callables": [
+            "Dispose"
+          ],
+          "time": "O(path.Length + owned filesystem entries/deletion work).",
+          "auxiliarySpace": "O(path.Length) own normalized strings plus external filesystem traversal storage.",
+          "assumptionsAndExternalCosts": "Checks the unique temporary ownership boundary before recursive deletion. The instance path/Guid initializer is O(path.Length) work, accounted separately from the compiler-generated constructor."
+        }
+      ]
+    }
+  ]
+}

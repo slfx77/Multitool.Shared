@@ -1,0 +1,15 @@
+{
+  "cellSize": 4096,
+  "gameDistance": 125000,
+  "viewLimit": 800000,
+  "defaultLod": 16,
+  "lights": { "enabled": true, "distance": 16, "limit": 0, "maxDistance": 256, "maxLimit": 65536, "step": 16 },
+  "drawModes": ["Game best", "Game low", "Custom"],
+  "lodModes": ["Game", "Custom", "Never"],
+  "groundModes": ["As the game", "8 cells", "16 cells", "32 cells", "64 cells"],
+  "presets": [
+    { "name": "Faithful", "description": "Use the game’s best settings.", "draw": "Game best", "lod": "Game", "merged": true, "ground": "As the game" },
+    { "name": "Performance", "description": "Use the game’s low settings.", "draw": "Game low", "lod": "Game", "merged": true, "ground": "As the game" },
+    { "name": "Quality", "description": "Keep full models out to the best draw distance.", "draw": "Game best", "lod": "Never", "merged": false, "ground": "64 cells" }
+  ]
+}

@@ -14,7 +14,7 @@
       * --max-threads defaults to 4 rather than one-per-CPU-thread.
       * -MinimumExpectedTests is passed through so a filter that silently matches nothing
         fails instead of reporting a hollow success.
-      * Results are written to TestOutput/<label>.junit.xml (this runner has no --report-trx).
+      * Results are written to TestOutput/<label>.junit.xml.
 
     Filter syntax trap, encoded here because the runner does not explain it well:
     --filter-class supports '*' only at the BEGINNING and/or END of a filter.
@@ -121,13 +121,21 @@ foreach ($f in $FilterNamespace) { $runArgs += @('--filter-namespace', $f) }
 foreach ($f in $FilterTrait)     { $runArgs += @('--filter-trait', $f) }
 if ($MinimumExpectedTests -gt 0) { $runArgs += @('--minimum-expected-tests', $MinimumExpectedTests) }
 if ($FailSkips)                  { $runArgs += @('--fail-skips', 'on') }
-$runArgs += @('--results-directory', $out, '--report-junit', '--report-junit-filename', "$Label.junit.xml")
+$runArgs += @('--results-directory', $out, '--report-xunit-junit', '--report-xunit-junit-filename', "$Label.junit.xml")
 
-if ($BucketB) { $env:RUN_BUCKET_B = '1' } 
-
-Write-Host "bmt-test: $exe $($runArgs -join ' ')"
-& $exe @runArgs
-$code = $LASTEXITCODE
-if ($BucketB) { Remove-Item Env:\RUN_BUCKET_B -ErrorAction SilentlyContinue }
+Import-Module (Join-Path $PSScriptRoot '../scripts/Multitool.Build.psm1') -Force
+$testLease = $null
+$previousBucket = [Environment]::GetEnvironmentVariable('RUN_BUCKET_B', 'Process')
+try {
+    $testLease = Enter-MultitoolBuildSlot -RepoRoot $repo
+    if ($BucketB) { $env:RUN_BUCKET_B = '1' }
+    Write-Host "bmt-test: $exe $($runArgs -join ' ')"
+    & $exe @runArgs
+    $code = $LASTEXITCODE
+}
+finally {
+    try { [Environment]::SetEnvironmentVariable('RUN_BUCKET_B', $previousBucket, 'Process') }
+    finally { if ($null -ne $testLease) { Exit-MultitoolBuildSlot $testLease } }
+}
 Write-Host "bmt-test: exit $code"
 exit $code

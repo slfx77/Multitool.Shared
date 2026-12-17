@@ -1,0 +1,181 @@
+{
+  "scope": "Standalone NMT XA GUI/CLI source conversion; no codec mathematics, dependency or pin change",
+  "applicationCommit": "d32968d99632096b1d1bbc3f300308cd297da49f",
+  "sharedCommit": "2d7a030488c7f160999dcb4ad1fb986488a701a2",
+  "source": {
+    "applicationBase": "631d74aef53db5a031e7f33a5951aa2f3e0b5b97",
+    "sharedPin": "2d7a030488c7f160999dcb4ad1fb986488a701a2",
+    "scope": "Frozen seven XA source/test files for final builds. Existing unrelated application changes remain; this is not clean-checkout release validation.",
+    "files": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+        "bytes": 18986,
+        "sha256": "c2b57c21fe672a24217c7550a2c380f85b0762e1dcbdb8ef17bc1963f7edc8ab"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/XaDecoder.cs",
+        "bytes": 18518,
+        "sha256": "1c2f8190c57efe43feb450c92e0d81e3fc02bdf96e312250332f1c98c9fe4eef"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/XaStreamConverter.cs",
+        "bytes": 12368,
+        "sha256": "37afd4d75524d2c16f409635e89c19b216479fac25f6a809925d3488a14945ff"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+        "bytes": 45394,
+        "sha256": "4082e2147b893d17ebcaf8dd8ba6025d1d891991886c236bb6a8a5b2f0c893ba"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/AudioCommand.cs",
+        "bytes": 32917,
+        "sha256": "30633e9a45b556ecab4fef0457b35388157f86a2cd9aa468a61c523bfef38b37"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XaStreamConversionTests.cs",
+        "bytes": 19651,
+        "sha256": "2994514a8a825450fc2a5c78a015ede4dc1e86cce7ee8e8ad87f635bc366d851"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XaStreamConversionFixture.cs",
+        "bytes": 5362,
+        "sha256": "747369b731e46d6c3985f843cde951642f4c1ad8acc633ea36b91628bee92b27"
+      }
+    ]
+  },
+  "sourceManifest": {
+    "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-streaming-20261013\\source.json",
+    "bytes": 1740,
+    "sha256": "78551a9c6273f86ba357a75566678691848d56beb9f9f32b6ebe7587f38c91d2"
+  },
+  "builds": [
+    {
+      "kind": "portable and tests",
+      "framework": "net10.0",
+      "warnings": 921,
+      "errors": 0,
+      "seconds": 210.79,
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-streaming-20261013\\portable-final-build.log",
+        "bytes": 740506,
+        "sha256": "d5e249f83fb160c09d3f1e1a604f63a7a851abe7adf5ed6b6733b1cf9169f403",
+        "archive": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-streaming-20261013\\portable-final-build.log.gz",
+          "bytes": 24996,
+          "sha256": "8147882d1cf0d8f4192aa3b62492de4c8922148efad864fb4c08ccf27c0fcf2e"
+        }
+      }
+    },
+    {
+      "kind": "Windows GUI compilation",
+      "framework": "net10.0-windows10.0.19041.0",
+      "warnings": 626,
+      "errors": 0,
+      "seconds": 305.85,
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-streaming-20261013\\windows-build.log",
+        "bytes": 458373,
+        "sha256": "8c2a94d6c5eb0d11063072e7fb4cd94526d7b671ed7bf45eca8b31a35577f49a",
+        "archive": {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-streaming-20261013\\windows-build.log.gz",
+          "bytes": 23012,
+          "sha256": "ae5cc4390eeb3f23ba2e268f6ad7d08f22a3f6d580c1b33dd642712550bc52d2"
+        }
+      }
+    }
+  ],
+  "buildPolicy": {
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "restoreLockedMode": true,
+    "coordinator": "existing shared coordinator",
+    "minimumPhysicalGiB": 1,
+    "minimumCommitHeadroomGiB": 4
+  },
+  "initialBuild": {
+    "warnings": 927,
+    "errors": 0,
+    "seconds": 220.3,
+    "introducedWarningsCorrected": 6,
+    "log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-streaming-20261013\\portable-build.log",
+      "bytes": 744296,
+      "sha256": "c01465e3593feb8c4fb6e4a51197a1a8d74dc20cddbce3c1e90add30f1734b3e",
+      "archive": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-streaming-20261013\\portable-build.log.gz",
+        "bytes": 25632,
+        "sha256": "1df8d59c93154c5a28724b38ea98bf6a6b23a4886fdf5e2501f9dd7a8a13bad5"
+      }
+    }
+  },
+  "tests": {
+    "summary": {
+      "tests": 82,
+      "passed": 81,
+      "failed": 0,
+      "pending": 1,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791911986684,
+      "stop": 1791911988482
+    },
+    "newXaCases": 17,
+    "notRun": [
+      {
+        "name": "NeversoftMultitool.Tests.Core.Formats.Audio.XaExtractorTests.EnumerateChannels_RepresentativeSample_FindsMultipleChannels",
+        "status": "pending",
+        "reason": "Not run (due to explicit test filtering)"
+      }
+    ],
+    "report": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-streaming-20261013\\final-tests.json",
+      "bytes": 78751,
+      "sha256": "aa36cbffeb218322cff36d28845fb77c3fa09182404db5fe21039a74155ecf3d"
+    },
+    "log": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-streaming-20261013\\final-tests.log",
+      "bytes": 1965,
+      "sha256": "fb2c97a0f8e187e0bdccc8429775c2bedc1ee192aa6289f47d6639eb7a75ca7c",
+      "archive": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-streaming-20261013\\final-tests.log.gz",
+        "bytes": 820,
+        "sha256": "e31b1094df5908ed33882dca31a45259ceb02f0766c3beaf7b4f125ab56eef60"
+      }
+    },
+    "initialReport": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-streaming-20261013\\initial-tests.json",
+      "bytes": 78755,
+      "sha256": "d79cee9736f460e269f1a3fe3510e4199429918901fe4a6925d1b86b871b838e"
+    },
+    "initialLog": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-streaming-20261013\\initial-tests.log",
+      "bytes": 1967,
+      "sha256": "5df6228617dc21edc98315761ee70e2a51c51fb52f1b8210b4dea12d2e0eea67",
+      "archive": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-xa-streaming-20261013\\initial-tests.log.gz",
+        "bytes": 820,
+        "sha256": "a8768cc396a166c5b6c2cb966034e40c8f7da07db0d07aefeb1160beb14da507"
+      }
+    }
+  },
+  "changedFileDiagnostics": [],
+  "review": "Scoped independent correctness review and WinUI caller review: source/payload priority, first coding, full header admission, bounded buffers, original source failures, ordered retirement, channel publication, existing background GUI dispatch; no actionable introduced finding. No new XAML, controls, bindings or UI-thread work.",
+  "complexity": {
+    "time": "O(C*S + G) for channel count C, sector count S and decoded sound groups G; raw O(G)",
+    "liveAuxiliarySpace": "At most 256 channel records, fixed sector/group/PCM buffers and existing fixed decoder working allocations",
+    "externalCosts": "Source I/O, O(N) disk snapshot for forward-only input, staged output I/O, file publication/disposal",
+    "wholeGroupAllocationsRemoved": false
+  },
+  "remaining": [
+    "Native GUI interaction and private-corpus acceptance",
+    "XA discovery and channel-preview buffering",
+    "Legacy public byte-array and physical conversion overload buffering",
+    "Per-group decoder allocations and legacy per-output PCM size limit",
+    "Existing analyzer debt; NuGet vulnerability lookup unavailable",
+    "Unrelated inherited working/staged changes remain; not clean-checkout release validation"
+  ]
+}

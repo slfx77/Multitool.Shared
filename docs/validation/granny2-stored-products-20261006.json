@@ -1,0 +1,313 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-06",
+  "baseCommit": "6d0bf9484afc3d9a533bacb99928f18f2b2f5ca3",
+  "status": "focused-tests-pass-consumer-build-pass-retail-still-refused",
+  "scope": "Optional exhaustive stored-product rounding for qualified matrix and skin dots, after unchanged original admission.",
+  "currentSources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDotArithmetic.cs",
+      "sha256": "8c07536c7932bcbeb0b2018c4df19da9fba9901df8a6946891dcd18a5d3e1931"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyFloatImages.cs",
+      "sha256": "4b9d7f728610773db39a5eb62214a978b3f65d7e5fb2eb6d59552dadec6ae156"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyStoredProductRounding.cs",
+      "sha256": "2dfeaffc8a266f176a30de3f55a2f128ca37022dab2ab673534579320f15d046"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionArithmetic.cs",
+      "sha256": "bbee100207bdec5997b7125aef33d0931a0670d3c65cb0d245816a3156f038d0"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyStoredProductRoundingTests.cs",
+      "sha256": "836f6702bd1b4e7d86ea62453721a9ea412b872db27fe516d1d5beea754dbd41"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinStoredDotArithmeticTests.cs",
+      "sha256": "233c4af4ebc31c548dddb216819fea7789836b78e6347323ba3eefcab69a0e10"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "sha256": "1d3cb672e780933c65939a505a3f8ccc0d49ca9e2a6c25a0e40eca65ca8877a0"
+    }
+  ],
+  "proof": [
+    "Two finite Float32 operands multiply exactly in binary64: at most 48 significand bits, with product exponent range inside binary64. The residual rho is an outward absolute difference between that exact product and its nearest Float32 store.",
+    "Only complete intervals with an established stored-Float32 leaf premise are restricted to their contained lattice. At most 64 Cartesian pairs are exhausted; an empty/nonfinite domain, cap breach or infinite stored product discards the whole optional proof without publishing a partial maximum.",
+    "DAZ changes a product to zero, whose store residual is zero; the original separate inputLoss still charges displacement from the unflushed operands. The original output FTZ allowance remains. Signed zeros represent one numeric lattice value.",
+    "The original matrix/skin admission completes before optional refinement. Existing Enclose entry points retain original behavior; only qualified refined paths take the smaller independent product radius. Skin stride 4 qualifies stored palette operands; continuous stride-3 blends remain excluded.",
+    "Every subset addition, partition, same-cell store proof and raw fused alternative is retained. Inherited operand errors and ideal reference/derivative fields remain separate and unchanged; no correlation between independent execution schedules is assumed."
+  ],
+  "build": {
+    "status": "passed-before-test-only-annotation",
+    "profile": "Full",
+    "framework": "net10.0",
+    "warnings": 718,
+    "errors": 0,
+    "elapsed": "00:02:18.97",
+    "changedRuntimeDiagnostics": 0,
+    "remainingChangedTestWarnings": 1,
+    "diagnostics": "The single distinct scoped build2 diagnostic was S2234 on the named negative endpoints in StoredProductRoundingTests; a narrow justified pragma followed. S4136 overload adjacency was resolved before build2."
+  },
+  "tests": {
+    "status": "passed",
+    "total": 218,
+    "retainedCases": 202,
+    "newStoredProductCases": 15,
+    "newStoredDotCases": 1,
+    "passed": 218,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 6.409,
+    "runnerSeconds": 11.8250536,
+    "xmlAggregateSeconds": 4.578,
+    "filters": [
+      "*SceneHierarchy*",
+      "*SceneSkinPosition*",
+      "*SceneSkinPalette*",
+      "*SceneGranny2MotionComparisonTests",
+      "*SceneSkinStoredDotArithmeticTests"
+    ]
+  },
+  "payload": [
+    {
+      "file": "Slfx77.Multitool.Core.dll",
+      "sha256": "276eb20fbc81b09b1153378711db9797195f10197d0d8d1c55415b844d70c786"
+    },
+    {
+      "file": "Slfx77.Multitool.Media.dll",
+      "sha256": "2f32aab1e3413c194734681fe545268f5b2500c054b7bab97b9c99c991eea60b"
+    },
+    {
+      "file": "Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "e5ad2a976364a3b989bfc57395bba39232d4860bd3425ee72dca199c2bfd758f"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "TestOutput/native-motion-images-20261005/stored-products-core-build1.log",
+      "sha256": "e5474810f59ce97540d75383ad69409841913823d1162003a50bf3b959f6d4ba"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/stored-products-core-tests1/tests.xml",
+      "sha256": "5793ac6d2471c95b9ad951b9301b62d4b25370408bf7e049e10ec9f9eac8169e"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/stored-products-core-tests1/run.json",
+      "sha256": "a1bd84872f7b437895d061edd6a50bb6d2d644f9c5e936561d8cbe43fdff81b8"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/stored-products-core-tests1/tests.log",
+      "sha256": "6b7d7bc188334d7980b16c3286abc41a0d600c530d1e7df90a028c2f007f90df"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/stored-products-core-build2.log",
+      "sha256": "4163b94d65aa9f6fae6ce2c70ca53ef0cebf687408ffa47e42db548aca9d8cc4"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/stored-products-core-tests2/tests.xml",
+      "sha256": "4caa1ffa3a61ab8a6f35f3b680fab00025f6a166340376222a6114f54b521fa8"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/stored-products-core-tests2/run.json",
+      "sha256": "61bb8b3b2ebd5539e45baed6d33f80351918e3e47b0792b1111f0c8efeaf426c"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/stored-products-core-tests2/tests.log",
+      "sha256": "3809d6e8875be015eb4c96a4a5b6fe0a7f86fed6dae5596846ec96a529354e93"
+    }
+  ],
+  "consumer": {
+    "sharedPin": "d65cc523750612622a9ec4a64fc0caedc9597e9e",
+    "application": "0e0cc4b6b4c2eebc222a08513716d7dbd5674078",
+    "status": "candidate-build-passed-smaller-retail-bound-still-refused-not-adopted",
+    "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30",
+    "scope": "Numerical stored-product candidate only; excludes the later image-payload component66b7e286.",
+    "build": {
+      "profile": "Full",
+      "warnings": 563,
+      "errors": 0,
+      "elapsed": "00:02:51.41",
+      "changedProductionDiagnostics": 0,
+      "diagnosticScope": "SceneHierarchyDotArithmetic.cs, SceneHierarchyFloatImages.cs, SceneHierarchyStoredProductRounding.cs and SceneSkinPositionArithmetic.cs; filename(line,column): warning/error matches only."
+    },
+    "retail": {
+      "outcome": "represented-repaired-sample-exceeds-position-bound",
+      "elapsedSeconds": 14.1241798,
+      "peakWorkingSetBytes": 126566400,
+      "sourceWork": 262507,
+      "attempts": 70,
+      "requestedKeys": 64,
+      "refinementPasses": 1,
+      "clip": 0,
+      "window": [
+        0.00020833335,
+        0.00020833335
+      ],
+      "node": 42,
+      "vertex": 161,
+      "positionBound": 0.0005031278978741897,
+      "positionLimit": 0.0005,
+      "priorCandidate": "2e63ad778cbfa3cde155e1c1735b96b7fae1c924",
+      "priorPositionBound": 0.0005059094854534485,
+      "exitCode": 1,
+      "publicationSucceeded": false,
+      "fidelityVerified": false,
+      "cancellationRequested": false,
+      "watchdogKilled": false,
+      "actualDisplacementMeasured": false,
+      "singleUnitHierarchyAttribution": [
+        {
+          "kind": "DestinationPath",
+          "cutDepth": 10,
+          "prefix": 9.367228864105742E-05,
+          "tail": 8.720734093969897E-05,
+          "descendantRoundoff": 9.367228864105742E-05,
+          "hasSignedDifference": true,
+          "signedDifference": [
+            -7.162742008404167E-07,
+            8.720734093969897E-05
+          ],
+          "largestLocalRoundoff": 1.0396458466912776E-05,
+          "largestLocalRoundoffDepth": 5
+        },
+        {
+          "kind": "DestinationPath",
+          "cutDepth": 7,
+          "prefix": 0.00020269187965522194,
+          "tail": 0.00012146677741498026,
+          "descendantRoundoff": 0.00020269187965522194,
+          "hasSignedDifference": true,
+          "signedDifference": [
+            -0.00012146677741498026,
+            1.068057244424381E-05
+          ],
+          "largestLocalRoundoff": 2.3841857927919856E-05,
+          "largestLocalRoundoffDepth": 3
+        },
+        {
+          "kind": "DestinationPath",
+          "cutDepth": 7,
+          "prefix": 4.031174943808508E-05,
+          "tail": 8.536849550289106E-05,
+          "descendantRoundoff": 4.031174943808508E-05,
+          "hasSignedDifference": true,
+          "signedDifference": [
+            -9.199290505357284E-06,
+            8.536849550289106E-05
+          ],
+          "largestLocalRoundoff": 6.669693572112434E-06,
+          "largestLocalRoundoffDepth": 5
+        }
+      ],
+      "comparison": "At the same clip/time/node/vertex, the conservative position bound falls from 0.0005059094854534485 to 0.0005031278978741897 but still exceeds 0.0005. Source-work breakdown, attempts, requested keys and refinement passes are unchanged. This establishes a smaller bound at this point, not measured displacement, completed conversion or a performance improvement."
+    },
+    "payload": [
+      {
+        "file": "AweMultitool.dll",
+        "bytes": 2235392,
+        "sha256": "09de3556e6abc18355839d8bf11392a927924304b67a4f7554ed51af7c2f28cf"
+      },
+      {
+        "file": "Slfx77.Multitool.Core.dll",
+        "bytes": 2391040,
+        "sha256": "3ffcfce7be1a08ba7e7181ed27b641a593095a767c97658c3b9f4c767c8162fa"
+      },
+      {
+        "file": "Slfx77.Multitool.Media.dll",
+        "bytes": 1450496,
+        "sha256": "06363122c8127bb2673d2717b2a38299df9a61a741cc16503abc7949375cb276"
+      },
+      {
+        "file": "Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 100352,
+        "sha256": "8bd4f6c76d857814d0f66e19ff51a8d51dcc650e432e4bdc84323b9399c54a0b"
+      }
+    ],
+    "payloadVerification": "All four live AWE tests/AweMultitool.Tests/bin/Release/net10.0 runtime DLL hashes and lengths match progress.json.",
+    "evidence": [
+      {
+        "path": "../AweMultitool/TestOutput/native-normal-adoption-20261005/build22.log",
+        "sha256": "a5c9f1adf3684cac55e9aa9eb062f8022ed464949bcc6026a7dbc9234b5d0be3"
+      },
+      {
+        "path": "../AweMultitool/TestOutput/native-export-integration-20261005/retail-native-d65cc523/progress.json",
+        "sha256": "a3f005a9b032f84f7aa39c94e8ed1cf88a2c711db39ca18359c0e3405620b232"
+      },
+      {
+        "path": "../AweMultitool/TestOutput/native-export-integration-20261005/retail-native-d65cc523/process.json",
+        "sha256": "6465ac263a2e5a72d638b0fde126893c440e1a990d082ca06b0eb1368cd9338e"
+      }
+    ],
+    "remaining": "No animation/static/Windows rerun, saved-file verification or Blender preview follows this refusal. Accepted pin703e34e6 remains; candidate d65cc523 is not adopted."
+  },
+  "complexity": "docs/complexity/granny2-stored-products.json",
+  "acceptance": "All 218 focused cases passed against final runtime/assertions before a test-only suppression annotation. Actual AWE Full compilation passed; Reporter produced a smaller conservative bound at the same point but still refused. No completed conversion, adoption, performance, saved-file, GUI or release improvement is claimed.",
+  "testedSources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDotArithmetic.cs",
+      "sha256": "8c07536c7932bcbeb0b2018c4df19da9fba9901df8a6946891dcd18a5d3e1931"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyFloatImages.cs",
+      "sha256": "4b9d7f728610773db39a5eb62214a978b3f65d7e5fb2eb6d59552dadec6ae156"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyStoredProductRounding.cs",
+      "sha256": "2dfeaffc8a266f176a30de3f55a2f128ca37022dab2ab673534579320f15d046"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinPositionArithmetic.cs",
+      "sha256": "bbee100207bdec5997b7125aef33d0931a0670d3c65cb0d245816a3156f038d0"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyStoredProductRoundingTests.cs",
+      "sha256": "9a4f3f37f7e2ee916c30d09cb38882f3a8f79894a074d0635f219ce103692046"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSkinStoredDotArithmeticTests.cs",
+      "sha256": "233c4af4ebc31c548dddb216819fea7789836b78e6347323ba3eefcab69a0e10"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchyPointComparisonTests.cs",
+      "sha256": "1d3cb672e780933c65939a505a3f8ccc0d49ca9e2a6c25a0e40eca65ca8877a0"
+    }
+  ],
+  "annotation": "After build2/tests2, only two S2234 pragma lines were added around the already-tested negative-endpoint assertion. Runtime and assertion bodies are identical. Its tested hash is reconstructed from exact current UTF-8 bytes by removing those two complete lines, preserving all other bytes; no post-annotation rebuild is claimed.",
+  "priorAttempt": {
+    "build": {
+      "profile": "Full",
+      "warnings": 761,
+      "errors": 0,
+      "elapsed": "00:02:18.33"
+    },
+    "tests": {
+      "total": 218,
+      "passed": 217,
+      "failed": 1,
+      "skipped": 0,
+      "seconds": 7.116,
+      "runnerSeconds": 12.8838494
+    },
+    "failure": "SceneHierarchyPointComparisonTests.RootOutputLossIsChargedAfterContraction: exact collection equality failed because the refined optional bounds were slightly smaller.",
+    "correction": "Replaced previous-optional-minimum equality with each axis bounded by an explicit .25*rootErrors floor and its previous-error ceiling, plus the previous displacement ceiling. Direct executions and all reporting checks remain; no runtime accuracy limit, input or cap changed.",
+    "sourceCleanup": "Grouped DotArithmetic overloads for S4136; named negative endpoints for S2234. The remaining S2234 warning was suppressed only after the successful final run.",
+    "payload": [
+      {
+        "file": "Slfx77.Multitool.Core.dll",
+        "sha256": "446c748bcf3b1d4611d60989adc4c3608987ca48475d6c1a15101a2730298874"
+      },
+      {
+        "file": "Slfx77.Multitool.Media.dll",
+        "sha256": "abdca99e207a878921534172d2a910b5b3307504eccfbad2d760fea776f4b60a"
+      },
+      {
+        "file": "Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "70cf1cf298c330ed36fde242e2a23468494ebc03e764232437d51f06c381613d"
+      }
+    ]
+  }
+}

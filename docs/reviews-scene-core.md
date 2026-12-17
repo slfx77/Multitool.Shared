@@ -129,8 +129,10 @@ The authored `SceneTrs` primary constructor is included and copies three
 fixed-size values in O(1) time and space. Auto-property accessors and synthesized
 record members have no separately authored body under the inventory policy.
 Their fixed-size field access and the enum declarations do not hide a graph
-traversal. Any callable source change
-invalidates the ledger's declaration hash and requires a new review binding.
+traversal. A changed declaration invalidates its captured ledger binding if that
+ledger is explicitly reused to claim current review coverage. Routine source
+changes follow the [current verification workflow](verification.md#current-source-change-workflow)
+without a new callable-hash receipt.
 
 ## Current source binding
 

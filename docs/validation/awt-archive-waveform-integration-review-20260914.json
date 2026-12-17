@@ -1,0 +1,206 @@
+{
+  "schema": "scoped-source-callable-review-v1",
+  "scope": "Only the Archive WAVE/file-PCM integration delta relative to 6e56786, including image contextual visibility; five named methods, three nested lambdas and two changed field initializers. No claim that entire classes or new tests were audited here.",
+  "reviewer": "/root/fork_ui_audit",
+  "review_kind": "Manual source-derived review with exact textual slices; no generated complexity inference or AST-completeness claim.",
+  "base_commit": "6e56786d822344114372fbc28a87752dc0f46c17",
+  "awt_head_at_binding": "a010c57213b340ac1d1fa1536371242b4594730e",
+  "shared_commit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+  "invalidation": "Any reviewed file byte/hash change invalidates every row for that file. Dependency or shared pin changes invalidate dependent ownership/cost conclusions until re-reviewed. Slices are exact UTF-8 whole source lines, including signature and closing line; they are not normalized tokens. Method/lambda slices intentionally overlap.",
+  "status": "No material new lifecycle/semantic defect found. Source review only: SDK, tests, native GUI and payload acceptance belong to root and are not asserted here.",
+  "variables": {
+    "C": "Shared RIFF chunks inspected, <=65536; count includes unknown/empty chunks. Excludes chunk/sample body lengths skipped by seeking.",
+    "B": "Expanded preview record length, <=64MiB before materialization.",
+    "S": "Native stored record length, <=256MiB from source CanRead. Materializer uses the existing source; the 64MiB preview check is on expanded bytes and does not reduce the stored cap.",
+    "P": "Identified image width*height, <=16Mi pixels; legacy preview decoder may allocate additional frames or metadata.",
+    "A": "Total interleaved sample count later scanned by the independent waveform generator.",
+    "F": "Legacy image frames/decoder-specific metadata; not bounded by Archive's single-surface P check.",
+    "N": "Cabinet/source or selection membership entries relevant to dictionary lookup worst case.",
+    "L": "Path/identity character count.",
+    "T": "Retained Archive pending tasks scanned when Track removes successful entries.",
+    "R": "Existing native-media retirement records being observed or drained.",
+    "D_cab": "Existing cabinet adapter inflation work; expected O(S+B), plus serialized gate/native volume I/O. No universal wall-time bound asserted.",
+    "D_identify/D_image/W_image": "External format-dependent identification, decoding CPU and decoder workspace; not inferred to be bounded solely by P for existing full image preview."
+  },
+  "findings": [],
+  "limits_and_followups": [
+    "Preview still materializes one selected record to a private file; this increment removes the additional whole-WAVE admission copy only for shared-supported standard PCM/float. It is not a stream directly from a compressed cabinet record.",
+    "Legacy compressed/extensible/otherwise unsupported WAVE admission remains the original O(B) parser fallback for native compatibility, without shared waveform synthesis or guessed PCM interpretation.",
+    "Existing full image preview Identify(path)/Decode(path) each read B bytes and ImageSharp loads all frames. Its P check does not establish aggregate animated-frame allocation bounds. This is unchanged and distinct from the bounded first-frame cabinet thumbnail producer.",
+    "Native playback/decoder/cancellation/retirement and filesystem operations can wait; fixed input caps do not establish a task timeout or whole-window memory ceiling. Several obsolete previews may still be draining their separately owned work.",
+    "No persistent waveform cache or cross-record factory reuse is introduced. Exact source/snapshot identity is retained through a BrowserLease; filename labels alone do not authorize stale adoption.",
+    "Shared metadata admission validates declared bytes/format, not all sample values. A later NaN/invalid sample or scan failure remains optional-waveform failure without replacing the native player's byte source."
+  ],
+  "field_initializers": [
+    {
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "field": "_playback",
+      "file_sha256": "f87563a0492201e8c87cbaa41f74a6682d7e15fe771a3606cf77addded3f3218",
+      "review": "Fixed property initialization enables audio waveform, removes forced 72px height so shared waveform can measure, retains paused-session default and starts collapsed. Native control construction/layout is external; initializer performs no archive payload read."
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "field": "_image",
+      "file_sha256": "f87563a0492201e8c87cbaa41f74a6682d7e15fe771a3606cf77addded3f3218",
+      "review": "Starts collapsed; ClearPreview collapses again before clearing; only successful current-image publication shows it. Contextual controls do not appear on no-selection/audio paths. Native control construction/layout is external."
+    }
+  ],
+  "files": [
+    {
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "file_sha256": "f87563a0492201e8c87cbaa41f74a6682d7e15fe771a3606cf77addded3f3218"
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Audio/WavePcmSourceAdapter.cs",
+      "file_sha256": "6c962a934c65b33f70055a5a7ac604a0532f2cb22174a4e2171d25cabf3a0451"
+    }
+  ],
+  "dependencies_read_not_individually_reaudited": [
+    {
+      "path": "src/AweMultitool/Core/Browsing/CabinetEntryMaterialization.cs",
+      "file_sha256": "24d0ee51d7f47ee8267429db85bc8e771cda00fd715dbe8aa10dc5ae3c018fce"
+    },
+    {
+      "path": "src/AweMultitool/Core/Browsing/InstallShieldAssetSource.cs",
+      "file_sha256": "1b07f787f5d598906b4358caffceb60d4ddb81791134bda66243a86822b31a17"
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Images/LooseImageFile.cs",
+      "file_sha256": "20e1033561b52130e404bd07db3d81efad4a17352f977df7f6acc4f0a1a80c26"
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Audio/WaveFile.cs",
+      "file_sha256": "f11852f04457e0f33e869270cf5b622b34ed57dc5d8889a1753abed796c26f8a"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/Audio/PcmWaveReader.cs",
+      "file_sha256": "8e4cb13ea362a2aa7ffc44cb89756fec4a524541a6bfea6e3a7795aea6b51c32"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Media/Audio/PcmStreamAudioSource.cs",
+      "file_sha256": "560068586b6b583efb8a860e9be70d15641eb9072a05c14aefc6eada59df4448"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Playback/OwnedPreparation.cs",
+      "file_sha256": "db9cba5a2d253cb2a15ad7401b2600ed99aa02dabcf20e3b8c46c8ae59e2e33c"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Playback/PreparedMediaInput.cs",
+      "file_sha256": "dd5c5f4b770d75f6838c7e7b35a48de5cca380055f5877c67b4ea53c4d2fadb3"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Playback/NativeMediaSession.cs",
+      "file_sha256": "9ac831a3facf0e52695ff617b811ce9219fa2f7471351a19a4858162b1f0951f"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Playback/NativeMediaInputRetirement.cs",
+      "file_sha256": "0be04050735226a4a7070e0d2c452bcfc56a570567b512ecce317849b6610369"
+    }
+  ],
+  "callables": [
+    {
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "callable": "ClearPreview",
+      "kind": "changed method",
+      "start_line": 425,
+      "end_line_inclusive": 440,
+      "file_sha256": "f87563a0492201e8c87cbaa41f74a6682d7e15fe771a3606cf77addded3f3218",
+      "slice_sha256": "ad45d40bf9511ce80aebf1017444735d66e67f993d185981f2d1cfe0ed2cb358",
+      "time": "O(T + R) bookkeeping plus cancellation callback work and native retirement/UI costs. Track scans the T retained task entries. R denotes retirement-list work, not cabinet records.",
+      "auxiliary_space": "No new payload or pixel allocation. O(R) retirement bookkeeping and transient cancellation/task state; old decoder/image memory remains owned until retirement/GC.",
+      "external_io": "Starts asynchronous waveform draining, native player release and eventual prepared-file deletion through existing helpers. UI dependency-property/layout cost and pending I/O are external; completion time is not bounded by the constant setter count.",
+      "ownership_and_semantics": "Invalidates preview version before cancel callbacks. Finally blocks always attempt native detachment and image collapse/clear even when cancellation throws. Does not alter export checks. Retirement errors remain tracked for shutdown."
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "callable": "PreviewAsync",
+      "kind": "changed method",
+      "start_line": 453,
+      "end_line_inclusive": 550,
+      "file_sha256": "f87563a0492201e8c87cbaa41f74a6682d7e15fe771a3606cf77addded3f3218",
+      "slice_sha256": "9a474e21c5cf4946337d84379651d166e69a2182c1fb46c094abbb6d8179b14f",
+      "time": "Expected identity lookup O(L), pathological source dictionary lookup O(N*L); selection reference lookup expected O(1), worst O(N). Adds ClearPreview costs, D_cab(S,B), O(B) materialization, and worker costs below. PCM/float admission O(C), legacy WAVE fallback O(B) parse/read; image path D_identify(B)+D_image(B,P,F)+O(B+P). The later asynchronous waveform scan is O(A) sample conversion/envelope work, separate from preparation completion. Cancellation checks do not preempt synchronous legacy/image/native calls.",
+      "auxiliary_space": "Source materialization O(S+B) plus fixed copy buffers; standard PCM preparation adds constant metadata/cursor/closure storage, not a second B-sized sample copy. Legacy fallback adds O(B) bytes/metadata. Image preparation adds O(B)+W_image(B,P,F)+O(P), with additional O(P) native bitmap storage. Adopted waveform decoder has <=64KiB encoded buffer, fixed file buffer, and separately bounded shared generator buffers. Live concurrent/retiring previews add their own owned working sets.",
+      "external_io": "Reads exactly one cabinet record, creates/writes one private temp file, probes 12 bytes, and inspects/reopens only that file. Shared PCM metadata reads O(C) bounded headers and seeks over bodies; FileStream buffering may read ahead. Legacy fallback reads all B bytes. Image identify/decode each reread B. Native player/filesystem/dispatcher/source-gate and retirement waits have no fixed wall-clock upper bound.",
+      "ownership_and_semantics": "Requires exact selected node, snapshot, source and selection identity; holds BrowserLease before materialization. Checks cancellation/current version again after worker completion. Local finally owns file and lease until successful FromFile; prepared input then owns both even if admission becomes stale or native activation fails. Replacing/closing drains the independent waveform before deleting its prepared file. Image controls are shown only after successful current bitmap publication; audio remains paused on adoption. Unsupported shared WAVE metadata retains existing native parser admission and shows unavailable waveform rather than guessing an encoding."
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "callable": "PreviewAsync: preparation worker",
+      "kind": "changed async lambda",
+      "start_line": 478,
+      "end_line_inclusive": 503,
+      "file_sha256": "f87563a0492201e8c87cbaa41f74a6682d7e15fe771a3606cf77addded3f3218",
+      "slice_sha256": "1a0a35da6128a4b738d90c8b4a9481008166fa3426f9b790a2a0577f5fada4d4",
+      "time": "O(C) for supported PCM/float metadata, without sample-body traversal; O(B) legacy WAVE fallback parse/read. Image path two O(B) reads plus external identification/decoding and O(P) RGBA copy. B and P alone do not bound multi-frame ImageSharp work: retain F/external decoder terms.",
+      "auxiliary_space": "12-byte probe plus ordinary FileStream buffers. Standard PCM uses shared 18-byte header plus fixed 4096-byte file buffer; no sample array. Legacy fallback O(B). Image O(B)+W_image(B,P,F)+O(P).",
+      "external_io": "The owning task dispatches preparation off UI. Probe closes before metadata opening. PCM reader seeks across sample/unknown chunk bodies; legacy WAVE and image decoding use the private materialized path, never a mutable cabinet path.",
+      "ownership_and_semantics": "Returns only a deferred PCM factory or independent CanvasImage. Worker never transfers the source/file lease or creates a native player. Its linked token cancels reads and is checked again by caller; synchronous image/native parsers observe cancellation only at surrounding boundaries."
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "callable": "PreviewAsync: native preparation",
+      "kind": "changed lambda",
+      "start_line": 515,
+      "end_line_inclusive": 522,
+      "file_sha256": "f87563a0492201e8c87cbaa41f74a6682d7e15fe771a3606cf77addded3f3218",
+      "slice_sha256": "bd3e002366d8e0e84dad7c9cfcfc7292863bc401faf41c2d60871c3c7783966a",
+      "time": "O(L) path/URI validation/construction plus external native MediaSource creation. Copies exactly two owner references; attaches a single delegate in O(1). No source or sample traversal.",
+      "auxiliary_space": "O(L) path/URI representation, fixed two-owner array and prepared input; native MediaSource allocation is external. Reuses the retained file, lease and factory.",
+      "external_io": "Creates a native source for the already prepared file. No application sample read or temp rewrite. Native platform probing/opening costs remain external.",
+      "ownership_and_semantics": "FromFile transfers retention only on successful construction. Only then are local materialized/lease references cleared. WithWaveformSource receives a non-null factory on a fresh undisposed input, so its ordinary null/disposed guards cannot throw in this path. OwnedPreparation handles canceled/superseded or failed native adoption; an activation-plus-retirement failure retains input in the shared failure ledger. Source token guards admission, and later preview replacement invokes media Clear to invalidate older native work."
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Audio/WavePcmSourceAdapter.cs",
+      "callable": "TryCreateFileFactoryAsync",
+      "kind": "new method",
+      "start_line": 21,
+      "end_line_inclusive": 34,
+      "file_sha256": "6c962a934c65b33f70055a5a7ac604a0532f2cb22174a4e2171d25cabf3a0451",
+      "slice_sha256": "eb016c256a528eecc3e92819e2f2fe1ded4df1f2ad03bfd9ab8328ae5914fc11",
+      "time": "O(L+C) expected and source-derived worst managed work for one path validation and <=65536 chunk inspections, assuming filesystem operations terminate. Returns early for invalid arguments, cancellation or unsupported metadata. No scan proportional to A or B sample bytes.",
+      "auxiliary_space": "O(L) platform path representation, fixed 4096-byte FileStream buffer, shared 18-byte header, fixed metadata/result/closure state. Returned closure retains path only, not a stream or sample payload.",
+      "external_io": "One FileStream open, bounded header reads and O(C) seeks/position/length queries, then async disposal before return. Buffered reads may fetch neighboring bytes. No temp creation, native playback, sample-body decode or cache access.",
+      "ownership_and_semantics": "File stream is borrowed by ReadAsync and owned by await using on every outcome. Malformed/unsupported metadata returns null; I/O and cancellation propagate except an independently concurrent cancellation can lose a race to a malformed-data return, which publishes no factory. Entry/post-inspection token checks protect successful publication. Caller must keep the prepared file immutable and alive across all future factory opens."
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Audio/WavePcmSourceAdapter.cs",
+      "callable": "TryCreateFileFactoryAsync: deferred opener",
+      "kind": "new lambda",
+      "start_line": 33,
+      "end_line_inclusive": 34,
+      "file_sha256": "6c962a934c65b33f70055a5a7ac604a0532f2cb22174a4e2171d25cabf3a0451",
+      "slice_sha256": "4fe5c72932b5fc995e818eca9e86c17acfdac65788c91332bf7ff43a81ff5986",
+      "time": "Delegation itself O(1); invoking performs OpenFileAsync's O(L+C) independent revalidation before decoder construction.",
+      "auxiliary_space": "One path capture; no payload/stream capture. Each invocation allocates an independently owned file/decoder working set described below.",
+      "external_io": "No I/O when the delegate is created; invoking opens and revalidates the same prepared path.",
+      "ownership_and_semantics": "Uses each invocation's lifetime token. Cursors are independent of native playback and one another; no decoder or cursor is reused."
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Audio/WavePcmSourceAdapter.cs",
+      "callable": "OpenFileAsync",
+      "kind": "new method",
+      "start_line": 40,
+      "end_line_inclusive": 50,
+      "file_sha256": "6c962a934c65b33f70055a5a7ac604a0532f2cb22174a4e2171d25cabf3a0451",
+      "slice_sha256": "fcb25ad08b64b6ab76ddfb5aaaa46ba2aadf0bab4b05eb0e5c0131e3bf8cff9f",
+      "time": "O(L+C) path/open/header inspection; constant bounded decoder allocation and positioning. Subsequent reads, separately invoked by the waveform generator, convert O(A) samples overall using bounded blocks.",
+      "auxiliary_space": "4096-byte file buffer, shared 18-byte header, <=65536-byte encoded PCM buffer, fixed metadata/state. No allocation proportional to complete sample payload; caller-owned normalized sample buffers and waveform envelope are separate.",
+      "external_io": "Opens an independent read cursor, scans bounded metadata, seeks to exact declared data offset. Successful decoder subsequently reads only its declared data range. Failure disposes the opened cursor before rethrow; disposal errors can replace the original failure, without transferring ownership.",
+      "ownership_and_semantics": "Caller owns stream until PcmWaveReader.OpenAsync returns successfully. Shared OpenAsync restores position and keeps caller ownership on failure; wrapper then disposes. Success transfers stream to decoder (leaveOpen defaults false), which the media session drains/disposes before retained file release. Cancellation before/within opening cannot publish a partially initialized decoder."
+    },
+    {
+      "path": "src/AweMultitool/Core/Formats/Audio/WavePcmSourceAdapter.cs",
+      "callable": "OpenPreparedFile",
+      "kind": "new expression-bodied method",
+      "start_line": 55,
+      "end_line_inclusive": 56,
+      "file_sha256": "6c962a934c65b33f70055a5a7ac604a0532f2cb22174a4e2171d25cabf3a0451",
+      "slice_sha256": "69d1ce537527dd1ba7c3abc75ff6bcbafddc571444d12e431f2e7fb39bd986f2",
+      "time": "O(L) managed/native path handling plus filesystem open latency; no size-proportional payload work.",
+      "auxiliary_space": "Fixed-size 4096-byte managed buffer and file handle/path representation O(L).",
+      "external_io": "One existing-file read-only open with asynchronous/sequential flags and FileShare.Read. No creation, writes, deletion, sample parsing or cache access.",
+      "ownership_and_semantics": "Returned stream is caller-owned. FileShare.Read blocks cooperative writes/deletes while the cursor is open; file immutability between closes/reopens is the owning media session's contract, not a cryptographic or transaction guarantee."
+    }
+  ]
+}

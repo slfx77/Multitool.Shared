@@ -1,0 +1,1225 @@
+{
+  "schema": "callable-review-v1",
+  "repository": "Multitool.Shared",
+  "createdUtc": "2026-10-20T02:05:39.126450+00:00",
+  "status": "SOURCE REVIEW ONLY; no SDK/build/test/native/GUI/decoder execution",
+  "baseCheckpoint": "953bf7c91e6bd5cecebe1fadb6d1988819d29e0e",
+  "scope": "Seven exact staged-output/EOF runtime and focused test/fixture files. PreparedMediaFile and MediaInputRetirement companion changes are owned/reviewed separately; no application, pin, lock or peer overlay edits.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/StagedStreamExport.cs",
+      "sha256": "877e2ff18059469ad9d3d83d4e51c05765e8d7041507e975fa411b192d573c9b",
+      "byteLength": 31951,
+      "lineEnding": "LF"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/IStagedExportOutputStorage.cs",
+      "sha256": "716515d0cd89ab1233ebe4483f659355d6e62cc2b1104d24f44298976da10807",
+      "byteLength": 1105,
+      "lineEnding": "LF"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/StagedExportTemporaryFile.cs",
+      "sha256": "cc53e68c36b71370a535334bfee18e8d6beebd4abace1fc92ed33d508987482a",
+      "byteLength": 1454,
+      "lineEnding": "LF"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Operations/OriginalAssetExportOperation.cs",
+      "sha256": "41b5261c6f1668aa57fd581255310b416f232907fa9d60d4c319cc625d7bab1f",
+      "byteLength": 5306,
+      "lineEnding": "LF"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "sha256": "af940ccef3d1a98ddc0ff80b5d91a3c657325692c2838990d2b4ed3cd9d2b739",
+      "byteLength": 6297,
+      "lineEnding": "LF"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "sha256": "6b92c9b5e1bb741c89c05b3fbc27348bb8e0dfb098b2a00f577e1e714435df44",
+      "byteLength": 34057,
+      "lineEnding": "LF"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/OriginalAssetExportOperationTests.cs",
+      "sha256": "577f29ece89480f8c8305283b61ec8ba6c585fc35eb69a85f08a5dd5129b1250",
+      "byteLength": 40097,
+      "lineEnding": "LF"
+    }
+  ],
+  "inputs": {
+    "N": "Payload bytes handled by the unchanged bounded copier or the caller producer. New authored tests use only literal payloads of at most five bytes.",
+    "P": "Length/depth of already selected destination and exact temporary paths.",
+    "F": "Reachable declared failure/aggregate graph nodes, including nested stages.",
+    "R": "Unique asynchronous retirement prerequisites in that graph.",
+    "D": "Entries visited by the existing original-export path admission.",
+    "W": "External producer, source-decoder, hash, flush, close, move/replace and exact-delete costs; no new claim bounds filesystem or producer latency."
+  },
+  "implementation": {
+    "output": "One exact FileStream remains owned through MediaInputOwner; successful close precedes existing input-retirement hook, path validator and publication. A failed close is attempted once and retains stream-before-exact-file deletion for explicit retry.",
+    "failure": "Write/producer/requested or foreign cancellation remains the same original object. Independent close error is attached under OutputCleanupFailureDataKey; nested close diagnostics are aggregated under that diagnostic only. Close-only EOF stays the original exception, including at OriginalAssetExportOperation.",
+    "temporaryDeletion": "Independent exact temporary deletion keeps the prior Stream export and temporary cleanup both failed. two-child AggregateException shape/message, original child identities and raw complete OutputRetirement marker on final aggregate. No recursive deletion, path discovery or rename is introduced.",
+    "nested": "RetainOutputFailure uses the companion internal uncached CreateRetirement to include already-published raw owners under aggregate children before appending outer stream/file prerequisites. Cached public lookups occur only after the complete failure settles. Child aliases remain idempotent through existing MediaInputOwner and the exact-file owner.",
+    "projection": "GetOutputRetirement observes only output stages. Existing GetInputRetirement extends to output-before-input stages so owning-copy consumers retain both before their source lease.",
+    "seam": "One separate internal IStagedExportOutputStorage type is passed only through the final optional internal StageAsync parameter. Production null path retains actual exclusive FileStream/File.Delete. No ambient state, storage registry or copier is introduced.",
+    "compatibility": "WriteOwnedAsync input owner/retireBeforePublish outer logic and CopyAsync compare byte-equivalent after existing newline normalization. Public writer signatures/defaults remain unchanged. EOF translation now forwards both output keys and avoids mislabeling close-only output EOF; these are deliberate exception-identity repairs."
+  },
+  "coverage": {
+    "executed": false,
+    "newStagedMethods": 5,
+    "newStagedLiteralCases": 8,
+    "newOriginalMethods": 1,
+    "newOriginalLiteralCases": 2,
+    "stagedClassMethods": 16,
+    "stagedClassLiteralCases": 26,
+    "originalClassMethods": 27,
+    "originalClassLiteralCases": 35,
+    "originalPrior33CasesRemainRequired": true,
+    "cases": [
+      "FailedOutputCloseRetainsOriginalFailureAndExactTemporary",
+      "OutputCloseCompletesBeforeInputRetirementAndPublication",
+      "FailedTemporaryDeletionPreservesAggregateAndFinalRawOwner",
+      "NestedOutputFailurePreservesPriorOwnerBeforeOuterStage",
+      "OutputRetryKeepsSourceLastAndDoesNotRepeatSuccessfulClose",
+      "NestedOutputRetirementSurvivesOriginalEofBoundary"
+    ],
+    "meaningfulAssertions": [
+      "Real exclusive FileStream wrapper closes once initially and leaves exact stage untouched on failure.",
+      "Exact producer/read/cancel object and cancellation token survive independent failed output close.",
+      "Gated close blocks input-retirement hook, final validator and publication without timers or forced scheduling.",
+      "Delete failure keeps two original aggregate children and exposes a final raw owner usable before directory cleanup.",
+      "Inner pending stage retires before outer close/delete; both nested close diagnostics remain observable.",
+      "Failed explicit deletion retry never repeats a successful cursor close and source stays last.",
+      "Actual Original export EOF path forwards raw pending output, preserves close-only EOF identity, borrows source and never publishes partial output."
+    ],
+    "limits": [
+      "No build, analyzer or test execution is claimed; the seven-class Core qualification and all prior Original33 cases remain pending.",
+      "No actual filesystem close failure is induced outside the typed real-file fixture.",
+      "No platform/native/application/published-binary/performance acceptance is established."
+    ]
+  },
+  "costProfiles": {
+    "projection": {
+      "time": "O(F + R) uncached traversal/composition; public cached hit O(1).",
+      "space": "O(F + R) graph, identity set and ordered owner references; no payload copies.",
+      "external": "Existing MediaInputRetirement traversal/adapter bookkeeping only; projection does not dispose."
+    },
+    "stage": {
+      "time": "W + O(P + F + R) per invocation; nested publication each accounts for its currently reachable graph.",
+      "space": "O(P + F + R) ownership/failure references plus unchanged copier/hash buffers; no whole-payload buffering.",
+      "external": "Producer, filesystem creation/flush/close/publication and exact deletion retain their existing external costs; failed close never triggers deletion."
+    },
+    "constant": {
+      "time": "O(1) bookkeeping/capability checks.",
+      "space": "O(1) references or scalar observations.",
+      "external": "Forwarded capability/position access retains backing stream behavior."
+    },
+    "delete": {
+      "time": "O(1) state update plus external exact File.Delete/callback cost dependent on P and filesystem.",
+      "space": "O(1) path/delegate/counter references.",
+      "external": "No directory enumeration or recursive deletion; synchronous deletion occurs on invoking context and failed path remains retained."
+    },
+    "file": {
+      "time": "O(1) bookkeeping plus external single-file open/flush/seek/set-length operation.",
+      "space": "O(1) fixture state; real FileStream uses the same one-byte configured buffer as production.",
+      "external": "Actual filesystem operation on only the exporter-selected exact path."
+    },
+    "close": {
+      "time": "External optional bounded test gate and real FileStream close; O(1) state/counter work.",
+      "space": "O(1) fixture state and one externally controlled task reference.",
+      "external": "No retry loop; each invocation represents one requested first or explicit retry attempt."
+    },
+    "write": {
+      "time": "O(B) delegated output operation for B borrowed bytes.",
+      "space": "O(1) wrapper state; no fixture payload copy.",
+      "external": "Real FileStream write with the caller original token."
+    },
+    "original": {
+      "time": "Existing O(N + P + D) validation/copy plus O(F + R) failure projection when caller later requests it; new EOF branches O(1).",
+      "space": "Existing bounded copy/hash and path work; new marker forwarding O(1).",
+      "external": "Existing source decoding/path admission/filesystem operations remain external."
+    },
+    "bounded-test": {
+      "time": "Literal payload/file counts and nesting depth at most two; existing real file operations and explicit gates remain external.",
+      "space": "Small literal arrays, failure/task references and at most two stages; no corpus inputs.",
+      "external": "WaitAsync limits gated-test waits to ten seconds; no sleeps, native interaction or SDK is invoked while authoring this source."
+    }
+  },
+  "reviewedAuthoredBodies": 54,
+  "reviewedDeclarations": 8,
+  "rawRangeCount": 116,
+  "reviews": [
+    {
+      "source": "src/Slfx77.Multitool.Core/Operations/StagedStreamExport.cs",
+      "callable": "GetInputRetirement",
+      "kind": "expression-bodied method",
+      "line": 37,
+      "endLine": 40,
+      "callableRange": {
+        "byteOffset": 2373,
+        "byteLength": 388,
+        "sha256": "5e518ddd468f0ea32de7da86f18e1e5413d8c164ebc371e0e5a9ea8b3cabffc8"
+      },
+      "bodyRange": {
+        "byteOffset": 2454,
+        "byteLength": 306,
+        "sha256": "9173e45130ada302351a52c6a1d888142694ffd2a13f488a3dc0f693054ed5e0"
+      },
+      "costProfile": "projection"
+    },
+    {
+      "source": "src/Slfx77.Multitool.Core/Operations/StagedStreamExport.cs",
+      "callable": "GetInputRetirement lambda 1",
+      "kind": "lambda",
+      "line": 39,
+      "endLine": 40,
+      "callableRange": {
+        "byteOffset": 2584,
+        "byteLength": 175,
+        "sha256": "4a4fd241944881cb1fdd0be76c1aa40c37951a96eb847cfca1960a08f0433aa2"
+      },
+      "bodyRange": {
+        "byteOffset": 2603,
+        "byteLength": 156,
+        "sha256": "832c8883eee3654a5039cf47c4a62f6428ec3ce41d78adbe87976830bb99edef"
+      },
+      "costProfile": "projection"
+    },
+    {
+      "source": "src/Slfx77.Multitool.Core/Operations/StagedStreamExport.cs",
+      "callable": "GetOutputRetirement",
+      "kind": "expression-bodied method",
+      "line": 47,
+      "endLine": 50,
+      "callableRange": {
+        "byteOffset": 3351,
+        "byteLength": 392,
+        "sha256": "9f0e10e23b91a99824805dad94bb69e7c40554ab0ccee70e85c1d0bb49a1f71c"
+      },
+      "bodyRange": {
+        "byteOffset": 3433,
+        "byteLength": 309,
+        "sha256": "719626a3db680b5d52aac27e15fcf7df3d61231e8d4aee8278192b41082adb23"
+      },
+      "costProfile": "projection"
+    },
+    {
+      "source": "src/Slfx77.Multitool.Core/Operations/StagedStreamExport.cs",
+      "callable": "GetOutputRetirement lambda 1",
+      "kind": "lambda",
+      "line": 49,
+      "endLine": 50,
+      "callableRange": {
+        "byteOffset": 3565,
+        "byteLength": 176,
+        "sha256": "fcb58a672ada263df441cd61e7d40d7f8c16e4ba43ce35c447807c5aa535b56f"
+      },
+      "bodyRange": {
+        "byteOffset": 3584,
+        "byteLength": 157,
+        "sha256": "4a28d70a767bbbe976ac2b2f581800ca136115aa1c6efedd44de9a0dba7c2809"
+      },
+      "costProfile": "projection"
+    },
+    {
+      "source": "src/Slfx77.Multitool.Core/Operations/StagedStreamExport.cs",
+      "callable": "StageAsync",
+      "kind": "method",
+      "line": 303,
+      "endLine": 426,
+      "callableRange": {
+        "byteOffset": 23235,
+        "byteLength": 5561,
+        "sha256": "c5ab6cdeb20da571a7f291d6b6c2c5e5b273e1c07107351735c2b98b017516d3"
+      },
+      "bodyRange": {
+        "byteOffset": 23690,
+        "byteLength": 5106,
+        "sha256": "4dd559df3f711c2b51e6636984b32428dfc22aa6ffff2a8e470bcc69d5ef62fd"
+      },
+      "costProfile": "stage"
+    },
+    {
+      "source": "src/Slfx77.Multitool.Core/Operations/StagedStreamExport.cs",
+      "callable": "RetainOutputFailure",
+      "kind": "method",
+      "line": 432,
+      "endLine": 438,
+      "callableRange": {
+        "byteOffset": 29269,
+        "byteLength": 487,
+        "sha256": "815628f05281860f1f418c1a0db578ea19eb1e2fabdb6ef1627f431100ad5c41"
+      },
+      "bodyRange": {
+        "byteOffset": 29356,
+        "byteLength": 400,
+        "sha256": "62378b8822886d01af5af539daf9e6d8fd17c495cf7fdeeae978b3aaa1b29b56"
+      },
+      "costProfile": "projection"
+    },
+    {
+      "source": "src/Slfx77.Multitool.Core/Operations/StagedStreamExport.cs",
+      "callable": "RetainOutputFailure lambda 1",
+      "kind": "lambda",
+      "line": 435,
+      "endLine": 436,
+      "callableRange": {
+        "byteOffset": 29465,
+        "byteLength": 176,
+        "sha256": "fcb58a672ada263df441cd61e7d40d7f8c16e4ba43ce35c447807c5aa535b56f"
+      },
+      "bodyRange": {
+        "byteOffset": 29484,
+        "byteLength": 157,
+        "sha256": "4a28d70a767bbbe976ac2b2f581800ca136115aa1c6efedd44de9a0dba7c2809"
+      },
+      "costProfile": "projection"
+    },
+    {
+      "source": "src/Slfx77.Multitool.Core/Operations/StagedExportTemporaryFile.cs",
+      "callable": "StagedExportTemporaryFile",
+      "kind": "method",
+      "line": 15,
+      "endLine": 20,
+      "callableRange": {
+        "byteOffset": 714,
+        "byteLength": 225,
+        "sha256": "6d1bfffe1fc2a163d20a79f84c9f7b5528f6ffd539f959f4f1a83bcc5a30cecc"
+      },
+      "bodyRange": {
+        "byteOffset": 802,
+        "byteLength": 137,
+        "sha256": "a238e95b1d6f93b883d6ad5f1588675fb8edf4f004e0c0438cab7aa54b7462b8"
+      },
+      "costProfile": "constant"
+    },
+    {
+      "source": "src/Slfx77.Multitool.Core/Operations/StagedExportTemporaryFile.cs",
+      "callable": "DisposeAsync",
+      "kind": "method",
+      "line": 24,
+      "endLine": 35,
+      "callableRange": {
+        "byteOffset": 1187,
+        "byteLength": 264,
+        "sha256": "13043f2b25a9d5bd6eb119d96b0358015100365d41e0c271d8c1ebdac9ed6743"
+      },
+      "bodyRange": {
+        "byteOffset": 1223,
+        "byteLength": 228,
+        "sha256": "73285c9d2b09d4b19fa2b8e8a12eec871d06492c140ec9b951010b43fd38047d"
+      },
+      "costProfile": "delete"
+    },
+    {
+      "source": "src/Slfx77.Multitool.Core/Operations/OriginalAssetExportOperation.cs",
+      "callable": "ExecuteAsync",
+      "kind": "method",
+      "line": 26,
+      "endLine": 80,
+      "callableRange": {
+        "byteOffset": 2031,
+        "byteLength": 3272,
+        "sha256": "c867d3cfb8ec30fdaefee981e8b6d35ea6d6ebbddbb5d5197e9876ef0ba9327e"
+      },
+      "bodyRange": {
+        "byteOffset": 2184,
+        "byteLength": 3119,
+        "sha256": "d38a40acc44574e7932c2c964f0773e009bba907925ea24b8970b5ee3205db33"
+      },
+      "costProfile": "original"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "callable": "OpenNew",
+      "kind": "method",
+      "line": 38,
+      "endLine": 48,
+      "callableRange": {
+        "byteOffset": 2337,
+        "byteLength": 433,
+        "sha256": "d2c9f0845ca8ca41083bb8af7fb80512155cbb447963800a775cb14cb7fe4cdc"
+      },
+      "bodyRange": {
+        "byteOffset": 2381,
+        "byteLength": 389,
+        "sha256": "a0446bc1f735df35d76e3b5226603194842f27d006210c2e72e5abd349e1411c"
+      },
+      "costProfile": "file"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "callable": "Delete",
+      "kind": "method",
+      "line": 52,
+      "endLine": 64,
+      "callableRange": {
+        "byteOffset": 2986,
+        "byteLength": 484,
+        "sha256": "4a5cc750eedc7162fee63d5e0d0a6fec5900bfbeeda7beead20c5c628cf49a88"
+      },
+      "bodyRange": {
+        "byteOffset": 3027,
+        "byteLength": 443,
+        "sha256": "5fc939dea4645ac938dc9e1a3241055b158cea0670fd8f88e922a7b507ef4a43"
+      },
+      "costProfile": "delete"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "callable": "DisposeAsync",
+      "kind": "method",
+      "line": 68,
+      "endLine": 86,
+      "callableRange": {
+        "byteOffset": 3678,
+        "byteLength": 506,
+        "sha256": "2ea220ef4d876f15acdb6de66df3c2c6f14adf1a68a5591fe27a0c536864096a"
+      },
+      "bodyRange": {
+        "byteOffset": 3729,
+        "byteLength": 455,
+        "sha256": "5800ddaa3e2186fccb8cb1180a77ea4f1a73ffa6e8303e1245b312744446fda1"
+      },
+      "costProfile": "close"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "callable": "Flush",
+      "kind": "expression-bodied method",
+      "line": 89,
+      "endLine": 89,
+      "callableRange": {
+        "byteOffset": 4254,
+        "byteLength": 47,
+        "sha256": "8463e4381ccc1e5fbb2da22183e22256046de8c942b39f2c472e91558f4fd12d"
+      },
+      "bodyRange": {
+        "byteOffset": 4286,
+        "byteLength": 14,
+        "sha256": "f96c24486d0c623cd91cbdc44d8165f24786a30ca79f0564465f35dfcec500aa"
+      },
+      "costProfile": "file"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "callable": "FlushAsync",
+      "kind": "expression-bodied method",
+      "line": 92,
+      "endLine": 92,
+      "callableRange": {
+        "byteOffset": 4504,
+        "byteLength": 109,
+        "sha256": "0741417f5a62e0df2e00c3dbebe5314b004145ec6434d79a7242b320f340b531"
+      },
+      "bodyRange": {
+        "byteOffset": 4576,
+        "byteLength": 36,
+        "sha256": "2e0bc6f754d944d1e736b2a90ed71849e8131925376cea48c83d1d23be0660e4"
+      },
+      "costProfile": "file"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "callable": "Write",
+      "kind": "expression-bodied method",
+      "line": 95,
+      "endLine": 95,
+      "callableRange": {
+        "byteOffset": 4851,
+        "byteLength": 104,
+        "sha256": "2d6ce88a29697bc59a333d554a175930d254f40042ac560f086a5a4fe563b777"
+      },
+      "bodyRange": {
+        "byteOffset": 4919,
+        "byteLength": 35,
+        "sha256": "ca2c357dd0759793e52efbd3e380edf34b3406d3cdf8de6310ca0b2a92e8879f"
+      },
+      "costProfile": "write"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "callable": "WriteAsync",
+      "kind": "expression-bodied method",
+      "line": 99,
+      "endLine": 100,
+      "callableRange": {
+        "byteOffset": 5220,
+        "byteLength": 169,
+        "sha256": "a961f6509b40dab8cc325d6da277874c6f6421f635b4c9f402b2b1b1441a474f"
+      },
+      "bodyRange": {
+        "byteOffset": 5344,
+        "byteLength": 44,
+        "sha256": "a4e6c8328f2b5d9f950870d0d094c4f0c0e3702e216d5d47c43ef81f7b2c10d1"
+      },
+      "costProfile": "write"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "callable": "Seek",
+      "kind": "expression-bodied method",
+      "line": 103,
+      "endLine": 103,
+      "callableRange": {
+        "byteOffset": 5630,
+        "byteLength": 89,
+        "sha256": "1a49cbc1acf234912cd7a93fbe4204a5c558217c2d66ee8b558dce1c92886111"
+      },
+      "bodyRange": {
+        "byteOffset": 5691,
+        "byteLength": 27,
+        "sha256": "2f2f6a6a6b713658cc155378435b9711d617ca500ab901cd11f80d7ab8c9110f"
+      },
+      "costProfile": "file"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "callable": "SetLength",
+      "kind": "expression-bodied method",
+      "line": 105,
+      "endLine": 105,
+      "callableRange": {
+        "byteOffset": 5839,
+        "byteLength": 70,
+        "sha256": "d4f7510b24b9d58c2c9148ce1a2f82638bc128a1cd5ec0f52e52d44eff6c844c"
+      },
+      "bodyRange": {
+        "byteOffset": 5885,
+        "byteLength": 23,
+        "sha256": "f43331842e4015e1bf87d919bbc501e02c231f520c951a37a1dd730b85716125"
+      },
+      "costProfile": "file"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "callable": "Read",
+      "kind": "expression-bodied method",
+      "line": 109,
+      "endLine": 109,
+      "callableRange": {
+        "byteOffset": 6194,
+        "byteLength": 100,
+        "sha256": "9cf1222a1fcbb6203d0bed9e4de526a1d42c4032e53d73fb0194daaf38702e49"
+      },
+      "bodyRange": {
+        "byteOffset": 6260,
+        "byteLength": 33,
+        "sha256": "b7a2e32adb1a4b6df4c97c730ef3b94a5d97f9c73dba3a4758c56a708a0835bd"
+      },
+      "costProfile": "constant"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "callable": "Output",
+      "kind": "expression-bodied property",
+      "line": 23,
+      "endLine": 23,
+      "callableRange": {
+        "byteOffset": 1280,
+        "byteLength": 108,
+        "sha256": "8b6cdefaeee5dd9dda66efac4d052d7b5a6d311327f28ede540f75a0e159c257"
+      },
+      "bodyRange": {
+        "byteOffset": 1309,
+        "byteLength": 78,
+        "sha256": "51ea8e7f1935921b33ffe6e5440d6a1c925118017019ef31df02f759cadf966e"
+      },
+      "costProfile": "constant"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "callable": "CanRead",
+      "kind": "expression-bodied property",
+      "line": 25,
+      "endLine": 25,
+      "callableRange": {
+        "byteOffset": 1475,
+        "byteLength": 38,
+        "sha256": "d127586fc08ca7c5dd37f721f5725a78e3eb93a3d6c5510d8fcf52679841a644"
+      },
+      "bodyRange": {
+        "byteOffset": 1507,
+        "byteLength": 5,
+        "sha256": "fcbcf165908dd18a9e49f7ff27810176db8e9f63b4352213741664245224f8aa"
+      },
+      "costProfile": "constant"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "callable": "CanSeek",
+      "kind": "expression-bodied property",
+      "line": 27,
+      "endLine": 27,
+      "callableRange": {
+        "byteOffset": 1606,
+        "byteLength": 58,
+        "sha256": "a0ce8305de6ef49ce98d581b85f1f4ac1619efe15e4d88e25b93ef5a23a81f70"
+      },
+      "bodyRange": {
+        "byteOffset": 1638,
+        "byteLength": 25,
+        "sha256": "8cfff5c23958132a9ebc39be8f92f4ebceb151e5d03926ccf457a8bfe66961f4"
+      },
+      "costProfile": "constant"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "callable": "CanWrite",
+      "kind": "expression-bodied property",
+      "line": 29,
+      "endLine": 29,
+      "callableRange": {
+        "byteOffset": 1727,
+        "byteLength": 60,
+        "sha256": "e04aef3b71b9e31d796c7132c6ab4ce3154bccca2df804c9fdec1dd6848735ca"
+      },
+      "bodyRange": {
+        "byteOffset": 1760,
+        "byteLength": 26,
+        "sha256": "18d85e059d417977c30927cf2afc3ffe78f13ba76cbe462969ce0a486e012a4e"
+      },
+      "costProfile": "constant"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "callable": "Length",
+      "kind": "expression-bodied property",
+      "line": 31,
+      "endLine": 31,
+      "callableRange": {
+        "byteOffset": 1850,
+        "byteLength": 45,
+        "sha256": "3e09fa833d8b11959b72a5f9c7bfc069efd6b7ec794d7647c998ddd7ea76a23e"
+      },
+      "bodyRange": {
+        "byteOffset": 1881,
+        "byteLength": 13,
+        "sha256": "5ee673684aa4134671292ccc9a8a5aef1e11d9eefab4252ae275753c2f930006"
+      },
+      "costProfile": "constant"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "callable": "Position get",
+      "kind": "accessor",
+      "line": 33,
+      "endLine": 33,
+      "callableRange": {
+        "byteOffset": 2001,
+        "byteLength": 23,
+        "sha256": "d3cb272e7e5f1eb8df9c02fd77992784e347a8384b0109d40ff3829c2f7d54fa"
+      },
+      "bodyRange": {
+        "byteOffset": 2008,
+        "byteLength": 15,
+        "sha256": "6f802cc89d7ef80c5ea3d09bcbd6233b8b9ef223ff806d9e4f3e022222f43b63"
+      },
+      "costProfile": "constant"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "callable": "Position set",
+      "kind": "accessor",
+      "line": 33,
+      "endLine": 33,
+      "callableRange": {
+        "byteOffset": 2025,
+        "byteLength": 31,
+        "sha256": "ec6b0527234b1cf28f3d9a6dd25b189535e9af8bcebdfdeeb7d5639a14701278"
+      },
+      "bodyRange": {
+        "byteOffset": 2032,
+        "byteLength": 23,
+        "sha256": "f70d83c6aaf8cc6ba67200b7786599905f1d0617bfb968395e4d03935628beb5"
+      },
+      "costProfile": "constant"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "FailedOutputCloseRetainsOriginalFailureAndExactTemporary",
+      "kind": "method",
+      "line": 378,
+      "endLine": 441,
+      "callableRange": {
+        "byteOffset": 20593,
+        "byteLength": 3320,
+        "sha256": "2610de3c1135957849eda70556e04164cdb8acb0991ff8a5dd9fbbd004e9aea4"
+      },
+      "bodyRange": {
+        "byteOffset": 20689,
+        "byteLength": 3224,
+        "sha256": "093ab1500be7bd9cf37cfcb918133083a9c856126f852fff23ffc6078e15145e"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "FailedOutputCloseRetainsOriginalFailureAndExactTemporary lambda 2",
+      "kind": "lambda",
+      "line": 397,
+      "endLine": 410,
+      "callableRange": {
+        "byteOffset": 21785,
+        "byteLength": 606,
+        "sha256": "7293032d8f2d82e320e5da75752e0eeb6bd2e74bd72efc9cc784d7ebe7b1376d"
+      },
+      "bodyRange": {
+        "byteOffset": 21791,
+        "byteLength": 600,
+        "sha256": "55b875ae0d5e5bac33d18d94fea38ce6dce0ee0364e31898bcdaa4a3d89635e7"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "FailedOutputCloseRetainsOriginalFailureAndExactTemporary lambda 3",
+      "kind": "lambda",
+      "line": 398,
+      "endLine": 410,
+      "callableRange": {
+        "byteOffset": 21901,
+        "byteLength": 427,
+        "sha256": "a72be8478530fbfffc04ab17a04b77c484a8d909e3e8e8522876b03058bcb844"
+      },
+      "bodyRange": {
+        "byteOffset": 21948,
+        "byteLength": 380,
+        "sha256": "ec7c92eb4d59e57a83a147f7e64627a009ffe07dbd781107ff2e1115cf79ed46"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "FailedOutputCloseRetainsOriginalFailureAndExactTemporary lambda 4",
+      "kind": "lambda",
+      "line": 410,
+      "endLine": 410,
+      "callableRange": {
+        "byteOffset": 22330,
+        "byteLength": 22,
+        "sha256": "43b73851c5017fd82b371558c4b22b9b473838c3f454d1466a263ecc7ce4a620"
+      },
+      "bodyRange": {
+        "byteOffset": 22336,
+        "byteLength": 16,
+        "sha256": "c34a3dbd348c784b0f8d89202df64609df4feafb066e220d78d7da2b6e6d9fe8"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "OutputCloseCompletesBeforeInputRetirementAndPublication",
+      "kind": "method",
+      "line": 446,
+      "endLine": 499,
+      "callableRange": {
+        "byteOffset": 24174,
+        "byteLength": 2329,
+        "sha256": "0dc62b941d2831e26304555d1560a1f4838b37404bb2b28e0726021305c21e18"
+      },
+      "bodyRange": {
+        "byteOffset": 24254,
+        "byteLength": 2249,
+        "sha256": "69db969b70c8d07ad6210b74cbf706b9963412e63350bf6b147aabc7d830e938"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "OutputCloseCompletesBeforeInputRetirementAndPublication lambda 1",
+      "kind": "lambda",
+      "line": 455,
+      "endLine": 459,
+      "callableRange": {
+        "byteOffset": 24746,
+        "byteLength": 125,
+        "sha256": "793a9b7897e757fea48265b9f947175eb26b3207c91045374b0c367265c8fc3f"
+      },
+      "bodyRange": {
+        "byteOffset": 24764,
+        "byteLength": 107,
+        "sha256": "30cbce77e196345d0207df3e8c02419b36c763986f0e386b6888b07aa7259198"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "OutputCloseCompletesBeforeInputRetirementAndPublication lambda 2",
+      "kind": "lambda",
+      "line": 464,
+      "endLine": 468,
+      "callableRange": {
+        "byteOffset": 25083,
+        "byteLength": 187,
+        "sha256": "ffca66eb536de5e1224cabc103df22cae9bdd3de6eed544d694c967f48add7f6"
+      },
+      "bodyRange": {
+        "byteOffset": 25130,
+        "byteLength": 140,
+        "sha256": "0acf0c061a427cf295ebf308f7b197060cf5c41bd6d7d28b1996741a5300bc6d"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "OutputCloseCompletesBeforeInputRetirementAndPublication lambda 3",
+      "kind": "lambda",
+      "line": 468,
+      "endLine": 473,
+      "callableRange": {
+        "byteOffset": 25272,
+        "byteLength": 163,
+        "sha256": "095813e5540e1c41ab1a6f271a7604ab5ef24122cd02ccce0fe6fdce871b27ec"
+      },
+      "bodyRange": {
+        "byteOffset": 25290,
+        "byteLength": 145,
+        "sha256": "06374c1846bd0edb332295805dfe975c99f65a8a3d89602b7ce8466fa128bb43"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "OutputCloseCompletesBeforeInputRetirementAndPublication lambda 4",
+      "kind": "lambda",
+      "line": 473,
+      "endLine": 478,
+      "callableRange": {
+        "byteOffset": 25444,
+        "byteLength": 162,
+        "sha256": "fdc2ee65ebcd4163a049d6d41a2afd93e765bd76fc78d7f975e41a1747e95fc3"
+      },
+      "bodyRange": {
+        "byteOffset": 25462,
+        "byteLength": 144,
+        "sha256": "57338c3ee5f01fd3eddb3b9b1cdf66272dcc6296edc0611e65ce663215ba0337"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "FailedTemporaryDeletionPreservesAggregateAndFinalRawOwner",
+      "kind": "method",
+      "line": 504,
+      "endLine": 536,
+      "callableRange": {
+        "byteOffset": 26749,
+        "byteLength": 1947,
+        "sha256": "11b79fa3faa848f6c7b52558a7ee0b7ce8c307204629f38b828354dec0851635"
+      },
+      "bodyRange": {
+        "byteOffset": 26831,
+        "byteLength": 1865,
+        "sha256": "8c787acce9939aaff11cfca512ee1dd8b23dc4e4e1942558d8fbf15f7700ca11"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "FailedTemporaryDeletionPreservesAggregateAndFinalRawOwner lambda 1",
+      "kind": "lambda",
+      "line": 512,
+      "endLine": 517,
+      "callableRange": {
+        "byteOffset": 27365,
+        "byteLength": 315,
+        "sha256": "c6814f264c73473e765d954fe4b3c2ade5dda0b2fa669521451892d5be68a1d1"
+      },
+      "bodyRange": {
+        "byteOffset": 27371,
+        "byteLength": 309,
+        "sha256": "d0c57b3f01cb7006a8b8c2f15f62ea2262736d97bafbf1f89285f448ebfc4cf4"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "FailedTemporaryDeletionPreservesAggregateAndFinalRawOwner lambda 2",
+      "kind": "lambda",
+      "line": 513,
+      "endLine": 517,
+      "callableRange": {
+        "byteOffset": 27482,
+        "byteLength": 166,
+        "sha256": "54bd0583ae5a5cab95ed1da2fbf07ba0bab2f2e095bc2418893dc23bf58ed6b0"
+      },
+      "bodyRange": {
+        "byteOffset": 27529,
+        "byteLength": 119,
+        "sha256": "57b561b1532c12183f17a4c5176865463f551e0180c5082039f60ef2042ec491"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "NestedOutputFailurePreservesPriorOwnerBeforeOuterStage",
+      "kind": "method",
+      "line": 541,
+      "endLine": 595,
+      "callableRange": {
+        "byteOffset": 28938,
+        "byteLength": 2889,
+        "sha256": "3d9b0e71aca1530dc65d4e1b9debee79a2d0248a84b9adf1035c6d1240bc74a1"
+      },
+      "bodyRange": {
+        "byteOffset": 29017,
+        "byteLength": 2810,
+        "sha256": "21534e127cf1e1049b7faa0e70a46ca7208674e17c58398f6b474c808f91f580"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "NestedOutputFailurePreservesPriorOwnerBeforeOuterStage lambda 1",
+      "kind": "lambda",
+      "line": 549,
+      "endLine": 555,
+      "callableRange": {
+        "byteOffset": 29499,
+        "byteLength": 355,
+        "sha256": "bf5180258f89d6c77344ec3cb2825a6effd32ce0ff4191a900a1a33b48cf3cdc"
+      },
+      "bodyRange": {
+        "byteOffset": 29505,
+        "byteLength": 349,
+        "sha256": "8bf263eca0bb91130afd8b198ba1a50d4440501820b83d46056e52bf81447dab"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "NestedOutputFailurePreservesPriorOwnerBeforeOuterStage lambda 2",
+      "kind": "lambda",
+      "line": 551,
+      "endLine": 555,
+      "callableRange": {
+        "byteOffset": 29658,
+        "byteLength": 166,
+        "sha256": "54bd0583ae5a5cab95ed1da2fbf07ba0bab2f2e095bc2418893dc23bf58ed6b0"
+      },
+      "bodyRange": {
+        "byteOffset": 29705,
+        "byteLength": 119,
+        "sha256": "57b561b1532c12183f17a4c5176865463f551e0180c5082039f60ef2042ec491"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "NestedOutputFailurePreservesPriorOwnerBeforeOuterStage lambda 3",
+      "kind": "lambda",
+      "line": 561,
+      "endLine": 570,
+      "callableRange": {
+        "byteOffset": 30144,
+        "byteLength": 333,
+        "sha256": "2eca72175bed96a10bba40ffe037f1576d607177dc4cf995b817d9d7d05e547e"
+      },
+      "bodyRange": {
+        "byteOffset": 30162,
+        "byteLength": 315,
+        "sha256": "fa990f192aefa48bebd6f209997738bb19fc734942a7f50afe4249e2df2dc0ae"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "NestedOutputFailurePreservesPriorOwnerBeforeOuterStage lambda 4",
+      "kind": "lambda",
+      "line": 573,
+      "endLine": 579,
+      "callableRange": {
+        "byteOffset": 30574,
+        "byteLength": 362,
+        "sha256": "c1f90158f130a97bdffeeae1906f392bb32201cf1b60d2d43128efd896c9c728"
+      },
+      "bodyRange": {
+        "byteOffset": 30580,
+        "byteLength": 356,
+        "sha256": "13fc3445c36520040d6cf35e85cd861a427d20060d1e49d72388be89ed62d37d"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "NestedOutputFailurePreservesPriorOwnerBeforeOuterStage lambda 5",
+      "kind": "lambda",
+      "line": 575,
+      "endLine": 579,
+      "callableRange": {
+        "byteOffset": 30733,
+        "byteLength": 166,
+        "sha256": "54bd0583ae5a5cab95ed1da2fbf07ba0bab2f2e095bc2418893dc23bf58ed6b0"
+      },
+      "bodyRange": {
+        "byteOffset": 30780,
+        "byteLength": 119,
+        "sha256": "57b561b1532c12183f17a4c5176865463f551e0180c5082039f60ef2042ec491"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "OutputRetryKeepsSourceLastAndDoesNotRepeatSuccessfulClose",
+      "kind": "method",
+      "line": 600,
+      "endLine": 635,
+      "callableRange": {
+        "byteOffset": 32087,
+        "byteLength": 1967,
+        "sha256": "83cb4da35ca018a178897725fc9d8220a0fcf8ef58407ed6268518262e214be5"
+      },
+      "bodyRange": {
+        "byteOffset": 32169,
+        "byteLength": 1885,
+        "sha256": "d5f1a188de9fa7c7139802bb82589dba73bacb752d19df1becf955132b89e4ee"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "OutputRetryKeepsSourceLastAndDoesNotRepeatSuccessfulClose lambda 1",
+      "kind": "lambda",
+      "line": 607,
+      "endLine": 613,
+      "callableRange": {
+        "byteOffset": 32581,
+        "byteLength": 380,
+        "sha256": "80f9e9911b2f3bca684f2519d24e095812d789ae217f9890a31cbf3893338bf3"
+      },
+      "bodyRange": {
+        "byteOffset": 32587,
+        "byteLength": 374,
+        "sha256": "af8410fa7d4ef2231e89b6da0290e00f713e6189b6407de3069bda0b3dc9611a"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "OutputRetryKeepsSourceLastAndDoesNotRepeatSuccessfulClose lambda 2",
+      "kind": "lambda",
+      "line": 609,
+      "endLine": 613,
+      "callableRange": {
+        "byteOffset": 32742,
+        "byteLength": 187,
+        "sha256": "ffca66eb536de5e1224cabc103df22cae9bdd3de6eed544d694c967f48add7f6"
+      },
+      "bodyRange": {
+        "byteOffset": 32789,
+        "byteLength": 140,
+        "sha256": "0acf0c061a427cf295ebf308f7b197060cf5c41bd6d7d28b1996741a5300bc6d"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedStreamExportTests.cs",
+      "callable": "OutputRetryKeepsSourceLastAndDoesNotRepeatSuccessfulClose lambda 3",
+      "kind": "lambda",
+      "line": 619,
+      "endLine": 619,
+      "callableRange": {
+        "byteOffset": 33302,
+        "byteLength": 40,
+        "sha256": "f6653a82da7ca24ca4e506693d3fb1ada3595dfe63eff33f14b7abc67af6e4ea"
+      },
+      "bodyRange": {
+        "byteOffset": 33308,
+        "byteLength": 34,
+        "sha256": "8529c1ca7ddf2b5c79683fbabbb522ec982dd7c0030f9685cbf84256424b1c47"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/OriginalAssetExportOperationTests.cs",
+      "callable": "NestedOutputRetirementSurvivesOriginalEofBoundary",
+      "kind": "method",
+      "line": 664,
+      "endLine": 720,
+      "callableRange": {
+        "byteOffset": 35030,
+        "byteLength": 3100,
+        "sha256": "d44dfe2563662e4727b4462125990e768a6c53a629589bf20a0c6a61156c6aec"
+      },
+      "bodyRange": {
+        "byteOffset": 35122,
+        "byteLength": 3008,
+        "sha256": "c6df93f548e71c315b24373c14d442a77097deb2c54884ecdb98bfa503cc9991"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/OriginalAssetExportOperationTests.cs",
+      "callable": "NestedOutputRetirementSurvivesOriginalEofBoundary lambda 1",
+      "kind": "lambda",
+      "line": 673,
+      "endLine": 683,
+      "callableRange": {
+        "byteOffset": 35672,
+        "byteLength": 466,
+        "sha256": "694fa7b2b72cf901f46af248c5fd6d36ec7173296d2e051807884cd066003a66"
+      },
+      "bodyRange": {
+        "byteOffset": 35678,
+        "byteLength": 460,
+        "sha256": "019c978f996fd528d8664463b684c315978033cb78db99e9a6dcaac5b749a60a"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/OriginalAssetExportOperationTests.cs",
+      "callable": "NestedOutputRetirementSurvivesOriginalEofBoundary lambda 2",
+      "kind": "lambda",
+      "line": 675,
+      "endLine": 683,
+      "callableRange": {
+        "byteOffset": 35832,
+        "byteLength": 274,
+        "sha256": "7a5706bbe6f0634550af8f58728a4373ef555a5222c78fb1fd7981c22163b0d2"
+      },
+      "bodyRange": {
+        "byteOffset": 35879,
+        "byteLength": 227,
+        "sha256": "0abd9ccd73fd760be869ccdc80e88444b3a84f121723cc5cc7c2fc6e9db34b46"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/OriginalAssetExportOperationTests.cs",
+      "callable": "NestedOutputRetirementSurvivesOriginalEofBoundary lambda 3",
+      "kind": "lambda",
+      "line": 688,
+      "endLine": 688,
+      "callableRange": {
+        "byteOffset": 36557,
+        "byteLength": 10,
+        "sha256": "9d4617729c986b1163f4ce5ca147b14551a5b2f56387feaa516b76bbe4a41271"
+      },
+      "bodyRange": {
+        "byteOffset": 36562,
+        "byteLength": 5,
+        "sha256": "c96c6d5be8d08a12e7b5cdc1b207fa6b2430974c86803d8891675e76fd992c20"
+      },
+      "costProfile": "bounded-test"
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/OriginalAssetExportOperationTests.cs",
+      "callable": "NestedOutputRetirementSurvivesOriginalEofBoundary lambda 4",
+      "kind": "lambda",
+      "line": 689,
+      "endLine": 690,
+      "callableRange": {
+        "byteOffset": 36620,
+        "byteLength": 101,
+        "sha256": "235f2ca54fdcf0f8170a83c946cced590354a2ab696b9ed5c9680e11039052a4"
+      },
+      "bodyRange": {
+        "byteOffset": 36626,
+        "byteLength": 95,
+        "sha256": "5a07c4062e97d03974e8d45710208208e1b7e0a191052da1f6af89136045eea7"
+      },
+      "costProfile": "bounded-test"
+    }
+  ],
+  "declarations": [
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "declaration": "Temporary",
+      "kind": "auto-property declaration",
+      "line": 13,
+      "range": {
+        "byteOffset": 577,
+        "byteLength": 48,
+        "sha256": "bab926e78d624938334be9230cf30ce07b667c49140460db21d1f50bf49debf1"
+      },
+      "cost": "O(1) authored bookkeeping; no executable body in this declaration."
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "declaration": "CloseAttempts",
+      "kind": "auto-property declaration",
+      "line": 15,
+      "range": {
+        "byteOffset": 712,
+        "byteLength": 48,
+        "sha256": "8184d15b3dedb328af5c8ce5881413a5a0ea6d2badaf1541f88462f3fb572340"
+      },
+      "cost": "O(1) authored bookkeeping; no executable body in this declaration."
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "declaration": "DeleteAttempts",
+      "kind": "auto-property declaration",
+      "line": 17,
+      "range": {
+        "byteOffset": 863,
+        "byteLength": 49,
+        "sha256": "6bd9c82a537ba052f68c85f4ee32596fbc490366ef65698fa99f56256b7e237c"
+      },
+      "cost": "O(1) authored bookkeeping; no executable body in this declaration."
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "declaration": "Closed",
+      "kind": "auto-property declaration",
+      "line": 19,
+      "range": {
+        "byteOffset": 1013,
+        "byteLength": 42,
+        "sha256": "99e08a15274b49dc34634b1fc24f1dabda9892962d13c34e15903d4bac781cf3"
+      },
+      "cost": "O(1) authored bookkeeping; no executable body in this declaration."
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "declaration": "BeforeClose",
+      "kind": "auto-property declaration",
+      "line": 21,
+      "range": {
+        "byteOffset": 1162,
+        "byteLength": 52,
+        "sha256": "7ce83aafcccd8a3f53ebf6e2702eb76423bbef662bb237ea46e085d4fc007ee1"
+      },
+      "cost": "O(1) authored bookkeeping; no executable body in this declaration."
+    },
+    {
+      "source": "tests/Slfx77.Multitool.Core.Tests/StagedOutputTestStorage.cs",
+      "declaration": "StagedOutputTestStorage",
+      "kind": "primary-constructor declaration",
+      "line": 8,
+      "range": {
+        "byteOffset": 241,
+        "byteLength": 161,
+        "sha256": "e4181829c7a15b502b1945c102496f60d05e43bc70d7a8066123e525f9449815"
+      },
+      "cost": "O(1) authored bookkeeping; no executable body in this declaration."
+    },
+    {
+      "source": "src/Slfx77.Multitool.Core/Operations/IStagedExportOutputStorage.cs",
+      "declaration": "OpenNew",
+      "kind": "interface method declaration",
+      "line": 14,
+      "range": {
+        "byteOffset": 853,
+        "byteLength": 33,
+        "sha256": "a7232f43c5978b4f4fb11514c9acd0e3ec3e0b2a9902bb5248ad522e8f7ae01c"
+      },
+      "cost": "O(1) authored bookkeeping; no executable body in this declaration."
+    },
+    {
+      "source": "src/Slfx77.Multitool.Core/Operations/IStagedExportOutputStorage.cs",
+      "declaration": "Delete",
+      "kind": "interface method declaration",
+      "line": 18,
+      "range": {
+        "byteOffset": 1072,
+        "byteLength": 30,
+        "sha256": "63cd99b6cc4a8b7d3c8c2f77c2c951d9adef72cf8d1766a20c3816e661d9903b"
+      },
+      "cost": "O(1) authored bookkeeping; no executable body in this declaration."
+    }
+  ]
+}

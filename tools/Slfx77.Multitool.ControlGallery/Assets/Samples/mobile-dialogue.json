@@ -1,0 +1,787 @@
+[
+ {
+  "title": "keeperconvo.s",
+  "editor": "keeperconvo_s_Menu",
+  "member": "SMNU",
+  "start": "harbor-Init-3",
+  "opening": [],
+  "pages": [
+   {
+    "key": "harbor-Init-1",
+    "title": "Init (line 6)",
+    "hint": "when player saved_LampLit = 1; no ClearMenu before",
+    "rule": "if (GetPlayer().saved_LampLit = 1) [line 5]",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "7",
+      "text": "The night crew will be ready by the end of the week. The lower gate only runs when the fog clears. That bridge was moved to the far side of the bay, so bring a lantern.",
+      "detail": "static, string 799; no ClearMenu before",
+      "target": ""
+     },
+     {
+      "number": "8",
+      "text": "-----",
+      "detail": "static, string 718; no ClearMenu before",
+      "target": ""
+     },
+     {
+      "number": "9",
+      "text": "More",
+      "detail": "choice, string 771 -> LastPage (member, line 73); no ClearMenu before",
+      "target": "harbor-LastPage"
+     }
+    ],
+    "actions": []
+   },
+   {
+    "key": "harbor-Init-2",
+    "title": "Init (line 14)",
+    "hint": "when player saved_LampLit != 1 and quest 5 completed",
+    "rule": "else of if (GetPlayer().saved_LampLit = 1) [line 11]; if (GetPlayer().QuestCompleted(5)) [line 13]",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "16",
+      "text": "The tide belongs in the storeroom, if you ask me. The morning train should be checked twice.",
+      "detail": "static, string 521",
+      "target": ""
+     },
+     {
+      "number": "17",
+      "text": "-----",
+      "detail": "static, string 718, then false",
+      "target": ""
+     },
+     {
+      "number": "18",
+      "text": "I have the key.",
+      "detail": "choice, string 818 -> MenuClose (member, line 112)",
+      "target": "harbor-MenuClose"
+     }
+    ],
+    "actions": []
+   },
+   {
+    "key": "harbor-Init-3",
+    "title": "Init (line 23)",
+    "hint": "when player saved_LampLit != 1 and quest 5 not completed and quest 5 solved; no ClearMenu before",
+    "rule": "else of if (GetPlayer().saved_LampLit = 1) [line 11]; else of if (GetPlayer().QuestCompleted(5)) [line 20]; if (GetPlayer().QuestSolved(5)) [line 22]",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "24",
+      "text": "The harbor office is heavier than it looks. The repair list still smells of tar.",
+      "detail": "static, string 226; no ClearMenu before",
+      "target": ""
+     },
+     {
+      "number": "25",
+      "text": "-----",
+      "detail": "static, string 718, then false; no ClearMenu before",
+      "target": ""
+     },
+     {
+      "number": "26",
+      "text": "More",
+      "detail": "choice, string 771 -> AnswerMore (member, line 81); no ClearMenu before",
+      "target": "harbor-AnswerMore"
+     }
+    ],
+    "actions": []
+   },
+   {
+    "key": "harbor-Init-4",
+    "title": "Init (line 31)",
+    "hint": "when player saved_LampLit != 1 and quest 5 not completed and quest 5 not solved and quest 5 assigned",
+    "rule": "else of if (GetPlayer().saved_LampLit = 1) [line 11]; else of if (GetPlayer().QuestCompleted(5)) [line 20]; else of if (GetPlayer().QuestSolved(5)) [line 28]; if (GetPlayer().QuestAssigned(5)) [line 30]",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "33",
+      "text": "The last boat will be ready by the end of the week.",
+      "detail": "static, string 312",
+      "target": ""
+     },
+     {
+      "number": "34",
+      "text": "-----",
+      "detail": "static, string 718, then false",
+      "target": ""
+     },
+     {
+      "number": "35",
+      "text": "Thank you.",
+      "detail": "choice, string 351 -> MenuClose (member, line 112)",
+      "target": "harbor-MenuClose"
+     }
+    ],
+    "actions": []
+   },
+   {
+    "key": "harbor-Init-5",
+    "title": "Init (line 41)",
+    "hint": "when player saved_LampLit != 1 and quest 5 not completed and quest 5 not solved and quest 5 not assigned and quest 4 solved",
+    "rule": "else of if (GetPlayer().saved_LampLit = 1) [line 11]; else of if (GetPlayer().QuestCompleted(5)) [line 20]; else of if (GetPlayer().QuestSolved(5)) [line 28]; else of if (GetPlayer().QuestAssigned(5)) [line 37]; if (GetPlayer().QuestSolved(4)) [line 40]",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "43",
+      "text": "May I borrow a lantern?",
+      "detail": "static, string 241",
+      "target": ""
+     },
+     {
+      "number": "44",
+      "text": "-----",
+      "detail": "static, string 718, then false",
+      "target": ""
+     },
+     {
+      "number": "45",
+      "text": "Let me carry that.",
+      "detail": "choice, string 612 -> AnswerYes (member, line 94)",
+      "target": "harbor-AnswerYes"
+     },
+     {
+      "number": "46",
+      "text": "Thank you.",
+      "detail": "choice, string 759 -> MenuClose (member, line 112)",
+      "target": "harbor-MenuClose"
+     }
+    ],
+    "actions": []
+   },
+   {
+    "key": "harbor-Init-6",
+    "title": "Init (line 51)",
+    "hint": "when player saved_LampLit != 1 and quest 5 not completed and quest 5 not solved and quest 5 not assigned and quest 4 not solved and quest 4 assigned",
+    "rule": "else of if (GetPlayer().saved_LampLit = 1) [line 11]; else of if (GetPlayer().QuestCompleted(5)) [line 20]; else of if (GetPlayer().QuestSolved(5)) [line 28]; else of if (GetPlayer().QuestAssigned(5)) [line 37]; else of if (GetPlayer().QuestSolved(4)) [line 48]; if (GetPlayer().QuestAssigned(4)) [line 50]",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "54",
+      "text": "The old lamp only runs when the fog clears, just like last winter. The harbor office keeps better time than my watch, unless the bell rings.",
+      "detail": "static, string 417",
+      "target": ""
+     },
+     {
+      "number": "55",
+      "text": "-----",
+      "detail": "static, string 718, then false",
+      "target": ""
+     },
+     {
+      "number": "56",
+      "text": "The chart is wrong.",
+      "detail": "choice, string 680 -> MenuClose (member, line 112)",
+      "target": "harbor-MenuClose"
+     }
+    ],
+    "actions": []
+   },
+   {
+    "key": "harbor-Init-7",
+    "title": "Init (line 60)",
+    "hint": "when player saved_LampLit != 1 and quest 5 not completed and quest 5 not solved and quest 5 not assigned and quest 4 not solved and quest 4 not assigned",
+    "rule": "else of if (GetPlayer().saved_LampLit = 1) [line 11]; else of if (GetPlayer().QuestCompleted(5)) [line 20]; else of if (GetPlayer().QuestSolved(5)) [line 28]; else of if (GetPlayer().QuestAssigned(5)) [line 37]; else of if (GetPlayer().QuestSolved(4)) [line 48]; else of if (GetPlayer().QuestAssigned(4)) [line 59]",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "62",
+      "text": "The repair list needs a new coat of paint, and nobody minds. The north signal needs a new coat of paint.",
+      "detail": "static, string 203",
+      "target": ""
+     },
+     {
+      "number": "63",
+      "text": "-----",
+      "detail": "static, string 718, then false",
+      "target": ""
+     },
+     {
+      "number": "64",
+      "text": "I have the key.",
+      "detail": "choice, string 228 -> MenuClose (member, line 112)",
+      "target": "harbor-MenuClose"
+     }
+    ],
+    "actions": []
+   },
+   {
+    "key": "harbor-LastPage",
+    "title": "LastPage",
+    "hint": "",
+    "rule": "",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "76",
+      "text": "Our ferry is heavier than it looks. My brother comes in before noon.",
+      "detail": "static, string 891",
+      "target": ""
+     },
+     {
+      "number": "77",
+      "text": "-----",
+      "detail": "static, string 718",
+      "target": ""
+     },
+     {
+      "number": "78",
+      "text": "I found your compass.",
+      "detail": "choice, string 609 -> \"Quit\" (menu method: closes this menu)",
+      "target": "harbor-quit"
+     }
+    ],
+    "actions": []
+   },
+   {
+    "key": "harbor-AnswerMore",
+    "title": "AnswerMore",
+    "hint": "",
+    "rule": "",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "84",
+      "text": "Let me carry that.",
+      "detail": "static, string 867",
+      "target": ""
+     },
+     {
+      "number": "85",
+      "text": "The boat is ready.",
+      "detail": "static, string 170",
+      "target": ""
+     },
+     {
+      "number": "86",
+      "text": "I have the key.",
+      "detail": "static, string 870",
+      "target": ""
+     },
+     {
+      "number": "87",
+      "text": "-----",
+      "detail": "static, string 718, then false",
+      "target": ""
+     },
+     {
+      "number": "88",
+      "text": "Thank you.",
+      "detail": "choice, string 770 -> MenuClose (member, line 112)",
+      "target": "harbor-MenuClose"
+     }
+    ],
+    "actions": [
+     "GetPlayer().StatModXP(900);",
+     "GetPlayer().StatModGold(100);",
+     "GetPlayer().SetQuestCompleted(5);"
+    ]
+   },
+   {
+    "key": "harbor-AnswerYes",
+    "title": "AnswerYes",
+    "hint": "",
+    "rule": "",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "98",
+      "text": "The north signal keeps better time than my watch.",
+      "detail": "static, string 123",
+      "target": ""
+     },
+     {
+      "number": "99",
+      "text": "-----",
+      "detail": "static, string 718, then false",
+      "target": ""
+     },
+     {
+      "number": "100",
+      "text": "How far is it to the lighthouse?",
+      "detail": "choice, string 655 -> AnswerWhere (member, line 104)",
+      "target": "harbor-AnswerWhere"
+     },
+     {
+      "number": "101",
+      "text": "I should go.",
+      "detail": "choice, string 441 -> MenuClose (member, line 112)",
+      "target": "harbor-MenuClose"
+     }
+    ],
+    "actions": [
+     "GetPlayer().SetQuestAssigned(5,true);"
+    ]
+   },
+   {
+    "key": "harbor-AnswerWhere",
+    "title": "AnswerWhere",
+    "hint": "",
+    "rule": "",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "107",
+      "text": "The night crew leaves from the second landing. The old lamp needs a new coat of paint.",
+      "detail": "static, string 251",
+      "target": ""
+     },
+     {
+      "number": "108",
+      "text": "-----",
+      "detail": "static, string 718, then false",
+      "target": ""
+     },
+     {
+      "number": "109",
+      "text": "I should go.",
+      "detail": "choice, string 441 -> MenuClose (member, line 112)",
+      "target": "harbor-MenuClose"
+     }
+    ],
+    "actions": []
+   },
+   {
+    "key": "harbor-MenuClose",
+    "title": "MenuClose",
+    "hint": "",
+    "rule": "",
+    "nextTalk": "",
+    "end": true,
+    "lines": [],
+    "actions": [
+     "Quit();"
+    ]
+   },
+   {
+    "key": "harbor-quit",
+    "title": "Quit",
+    "hint": "Closes this menu.",
+    "rule": "",
+    "nextTalk": "",
+    "end": true,
+    "lines": [],
+    "actions": []
+   }
+  ]
+ },
+ {
+  "title": "boathouse\\ferryconvo.s",
+  "editor": "boathouse_ferryconvo_s_Menu",
+  "member": "SMNU",
+  "start": "ferry-Roll01-1",
+  "opening": [
+   "Roll01();  (when level saved_AmberWedgeDunes = 1)",
+   "Roll02();  (when level saved_AmberWedgeDunes != 1)"
+  ],
+  "pages": [
+   {
+    "key": "ferry-Roll01-1",
+    "title": "Roll01 (line 19)",
+    "hint": "when Roll2 = 1 (always 1 on menu)",
+    "rule": "if (Roll2 = 1) [line 18]",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "21",
+      "text": "Our ferry needs a new coat of paint. Every crate should be checked twice.",
+      "detail": "static, string 557",
+      "target": ""
+     },
+     {
+      "number": "22",
+      "text": "-----",
+      "detail": "static, string 718, then false",
+      "target": ""
+     },
+     {
+      "number": "23",
+      "text": "I will help with the lamp.",
+      "detail": "choice, string 525 -> MenuClose (member, line 100)",
+      "target": "ferry-MenuClose"
+     }
+    ],
+    "actions": [
+     "return;"
+    ]
+   },
+   {
+    "key": "ferry-Roll01-2",
+    "title": "Roll01 (line 27)",
+    "hint": "when Roll2 = 2 (unreachable on menu)",
+    "rule": "if (Roll2 = 2) [line 26]",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "29",
+      "text": "The boat is ready.",
+      "detail": "static, string 795",
+      "target": ""
+     },
+     {
+      "number": "30",
+      "text": "-----",
+      "detail": "static, string 718, then false",
+      "target": ""
+     },
+     {
+      "number": "31",
+      "text": "I will help with the lamp.",
+      "detail": "choice, string 525 -> MenuClose (member, line 100)",
+      "target": "ferry-MenuClose"
+     }
+    ],
+    "actions": [
+     "return;"
+    ]
+   },
+   {
+    "key": "ferry-Roll01-3",
+    "title": "Roll01 (line 35)",
+    "hint": "when Roll2 = 3 (unreachable on menu)",
+    "rule": "if (Roll2 = 3) [line 34]",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "37",
+      "text": "The harbor office has been quiet since Tuesday.",
+      "detail": "static, string 652",
+      "target": ""
+     },
+     {
+      "number": "38",
+      "text": "-----",
+      "detail": "static, string 718, then false",
+      "target": ""
+     },
+     {
+      "number": "39",
+      "text": "I will help with the lamp.",
+      "detail": "choice, string 525 -> MenuClose (member, line 100)",
+      "target": "ferry-MenuClose"
+     }
+    ],
+    "actions": [
+     "return;"
+    ]
+   },
+   {
+    "key": "ferry-Roll02-1",
+    "title": "Roll02 (line 48)",
+    "hint": "when Roll = 1 (menu roll: 1 to 3)",
+    "rule": "if (Roll = 1) [line 47]",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "50",
+      "text": "The harbor office needs a new coat of paint, unless the bell rings.",
+      "detail": "static, string 498",
+      "target": ""
+     },
+     {
+      "number": "51",
+      "text": "-----",
+      "detail": "static, string 718, then false",
+      "target": ""
+     },
+     {
+      "number": "52",
+      "text": "Thank you.",
+      "detail": "choice, string 987 -> MenuClose (member, line 100)",
+      "target": "ferry-MenuClose"
+     }
+    ],
+    "actions": [
+     "return;"
+    ]
+   },
+   {
+    "key": "ferry-Roll02-2",
+    "title": "Roll02 (line 57)",
+    "hint": "when Roll = 2 (menu roll: 1 to 3)",
+    "rule": "if (Roll = 2) [line 56]",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "59",
+      "text": "The morning train was moved to the far side of the bay.",
+      "detail": "static, string 607",
+      "target": ""
+     },
+     {
+      "number": "60",
+      "text": "-----",
+      "detail": "static, string 718, then false",
+      "target": ""
+     },
+     {
+      "number": "61",
+      "text": "I would rather walk.",
+      "detail": "choice, string 393 -> MenuClose (member, line 100)",
+      "target": "ferry-MenuClose"
+     }
+    ],
+    "actions": [
+     "return;"
+    ]
+   },
+   {
+    "key": "ferry-Roll02-3",
+    "title": "Roll02 (line 66)",
+    "hint": "when Roll = 3 (menu roll: 1 to 3)",
+    "rule": "if (Roll = 3) [line 65]",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "68",
+      "text": "The morning train should be checked twice.",
+      "detail": "static, string 859",
+      "target": ""
+     },
+     {
+      "number": "69",
+      "text": "-----",
+      "detail": "static, string 718, then false",
+      "target": ""
+     },
+     {
+      "number": "70",
+      "text": "The boat is ready.",
+      "detail": "choice, string 293 -> MenuClose (member, line 100)",
+      "target": "ferry-MenuClose"
+     }
+    ],
+    "actions": [
+     "return;"
+    ]
+   },
+   {
+    "key": "ferry-Roll02-4",
+    "title": "Roll02 (line 74)",
+    "hint": "when Roll = 4 (unreachable on menu)",
+    "rule": "if (Roll = 4) [line 73]",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "76",
+      "text": "I would rather walk.",
+      "detail": "static, string 189",
+      "target": ""
+     },
+     {
+      "number": "77",
+      "text": "-----",
+      "detail": "static, string 718, then false",
+      "target": ""
+     },
+     {
+      "number": "78",
+      "text": "The boat is ready.",
+      "detail": "choice, string 269 -> MenuClose (member, line 100)",
+      "target": "ferry-MenuClose"
+     }
+    ],
+    "actions": [
+     "return;"
+    ]
+   },
+   {
+    "key": "ferry-Roll02-5",
+    "title": "Roll02 (line 83)",
+    "hint": "when Roll = 5 (unreachable on menu)",
+    "rule": "if (Roll = 5) [line 82]",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "85",
+      "text": "The long pier waits for nobody, just like last winter.",
+      "detail": "static, string 711",
+      "target": ""
+     },
+     {
+      "number": "86",
+      "text": "-----",
+      "detail": "static, string 718, then false",
+      "target": ""
+     },
+     {
+      "number": "87",
+      "text": "I will help with the lamp.",
+      "detail": "choice, string 166 -> MenuClose (member, line 100)",
+      "target": "ferry-MenuClose"
+     }
+    ],
+    "actions": [
+     "return;"
+    ]
+   },
+   {
+    "key": "ferry-MenuDone",
+    "title": "MenuDone",
+    "hint": "",
+    "rule": "",
+    "nextTalk": "",
+    "end": true,
+    "lines": [],
+    "actions": [
+     "Quit();",
+     "GetOpener().DestroyObjectMirror( GetOpener() );"
+    ]
+   },
+   {
+    "key": "ferry-MenuClose",
+    "title": "MenuClose",
+    "hint": "",
+    "rule": "",
+    "nextTalk": "",
+    "end": false,
+    "lines": [
+     {
+      "number": "103",
+      "text": "The boat is ready.",
+      "detail": "static, string 457",
+      "target": ""
+     },
+     {
+      "number": "104",
+      "text": "-----",
+      "detail": "static, string 718, then false",
+      "target": ""
+     },
+     {
+      "number": "105",
+      "text": "We should hurry.",
+      "detail": "choice, string 769 -> MenuDone (member, line 94)",
+      "target": "ferry-MenuDone"
+     }
+    ],
+    "actions": [
+     "GetPlayer().AddExperience( 50 );"
+    ]
+   }
+  ]
+ },
+ {
+  "title": "OldPilot",
+  "editor": "OldPilot",
+  "member": "Quests/R13[0] · OPCV 00C088BC",
+  "start": "pilot-0",
+  "opening": [],
+  "pages": [
+   {
+    "key": "pilot-0",
+    "title": "State 0 (slot 1)",
+    "hint": "Opening state",
+    "rule": "",
+    "nextTalk": "255",
+    "end": false,
+    "lines": [
+     {
+      "number": "line 1",
+      "text": "A spare key is written down in the green ledger. The tide stays closed until the wind drops, so plan for it.",
+      "detail": "Text_KeeperOb_4_1, key 0x00C088C3, element 3 status 0",
+      "target": ""
+     },
+     {
+      "number": "choice 1",
+      "text": "A spare key only runs when the fog clears. The harbor office needs a new coat of paint.",
+      "detail": "Choice_KeeperOb_4_1a, key 0x00C088CA, target 1, element 5 status 1",
+      "target": "pilot-1"
+     },
+     {
+      "number": "choice 2",
+      "text": "The weather station leaves from the second landing, and that suits me.",
+      "detail": "Choice_KeeperOb_4_1b, key 0x00C088D1, target 2, element 6 status 1",
+      "target": "pilot-2"
+     }
+    ],
+    "actions": []
+   },
+   {
+    "key": "pilot-1",
+    "title": "State 1 (slot 2)",
+    "hint": "",
+    "rule": "",
+    "nextTalk": "1",
+    "end": false,
+    "lines": [
+     {
+      "number": "line 1",
+      "text": "The north signal is written down in the green ledger, and nobody minds. That bridge was moved to the far side of the bay.",
+      "detail": "Text_KeeperOb_4_2, key 0x00C088D8, element 9 status 0",
+      "target": ""
+     }
+    ],
+    "actions": []
+   },
+   {
+    "key": "pilot-2",
+    "title": "State 2 (slot 3)",
+    "hint": "",
+    "rule": "",
+    "nextTalk": "255",
+    "end": false,
+    "lines": [
+     {
+      "number": "line 1",
+      "text": "Is there any work at the harbor?",
+      "detail": "Text_KeeperOb_4_3, key 0x00C088DF, element 12 status 0",
+      "target": ""
+     },
+     {
+      "number": "choice 1",
+      "text": "The tide goes out with the first train. The lower gate is written down in the green ledger, at least this year.",
+      "detail": "Choice_KeeperOb_4_3a, key 0x00C088E6, target 3, element 14 status 1",
+      "target": "pilot-3"
+     },
+     {
+      "number": "choice 2",
+      "text": "The repair list needs a new coat of paint, at least this year. Every crate was moved to the far side of the bay.",
+      "detail": "Choice_KeeperOb_4_3b, key 0x00C088ED, target 3, element 15 status 1",
+      "target": "pilot-3"
+     }
+    ],
+    "actions": []
+   },
+   {
+    "key": "pilot-3",
+    "title": "State 3 (slot 4)",
+    "hint": "",
+    "rule": "",
+    "nextTalk": "3",
+    "end": false,
+    "lines": [
+     {
+      "number": "line 1",
+      "text": "The north signal has been quiet since Tuesday, at least this year.",
+      "detail": "Text_KeeperOb_4_4, key 0x00C088F4, element 18 status 0",
+      "target": ""
+     }
+    ],
+    "actions": []
+   }
+  ]
+ }
+]

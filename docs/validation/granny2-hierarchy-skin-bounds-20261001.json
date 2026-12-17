@@ -1,0 +1,114 @@
+{
+  "schema": "granny2-hierarchy-skin-bounds-validation-v1",
+  "date": "2026-10-01",
+  "sourceCommit": "91e2949444a2e2baeea827a973384c8d2d7110b1",
+  "testCorrectionCommit": "1cd885dfa863289d85fd4b94904dc4f49475220d",
+  "initialRun": {
+    "name": "Granny2HierarchySkinBounds01",
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/Granny2HierarchySkinBounds01/result.json",
+      "sha256": "9ed80983d652629a6cde5f39e407e5715e53729f8e877c1187c15322ae43366e"
+    },
+    "stdout": {
+      "path": "TestOutput/archive-waveform-20260914/Granny2HierarchySkinBounds01/stdout.txt",
+      "sha256": "1505f8b8fb90d0fb48d098e7a7ced8e95dbdfece195ce4d466a269066cd558a7"
+    },
+    "warningsByBuild": [
+      197,
+      314
+    ],
+    "tests": {
+      "passed": 140,
+      "failed": 0,
+      "skipped": 0
+    },
+    "payload": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "8C75ABF5FA39107460AEFD4E1AAF302DBA4AB9DA31A08CA18A1B55D4A25BA82E",
+        "version": "0.1.0-preview.20260910.1+91e2949444a2e2baeea827a973384c8d2d7110b1"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "CF7608E1FDFE1DA73ECDD9F18FBEEE35E8867E0EE766E59872B5DAC6FD2E954D",
+        "version": "0.1.0-preview.20260910.1+91e2949444a2e2baeea827a973384c8d2d7110b1"
+      }
+    ]
+  },
+  "warningResolution": "Initial 140-case run passed with one new CA1861 in test expectations. The test-only correction hoists the same expected arrays and retains the verified runtime. The overlapping repeat is not additive.",
+  "scope": "Native-frame hierarchy and four-byte position/direction ranges connected to existing destination hierarchy/palette/position comparisons.",
+  "execution": {
+    "configuration": "Release",
+    "framework": "net10.0",
+    "analyzerProfile": "Full",
+    "isolatedCompiler": true,
+    "maxNodes": 1,
+    "minFreeGiB": 4,
+    "restore": false,
+    "buildProjectReferences": false,
+    "secondRun": "Tests only, unchanged verified runtime payload.",
+    "assets": "Retained assets; no fresh recursive restore."
+  },
+  "run": {
+    "name": "Granny2HierarchySkinBounds02",
+    "sourceCommit": "1cd885dfa863289d85fd4b94904dc4f49475220d",
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/Granny2HierarchySkinBounds02/result.json",
+      "sha256": "a0ff55af2b249723fd71dcda694ac842795d4c9d407a6b02bfced288e5489bc7"
+    },
+    "stdout": {
+      "path": "TestOutput/archive-waveform-20260914/Granny2HierarchySkinBounds02/stdout.txt",
+      "sha256": "7c49c647c5c4f20340c555f699194dd4d548c6f24f6bea20ec8bb1c3a5de01d2"
+    },
+    "status": "completed",
+    "sourceUnchanged": true,
+    "finishedUtc": "2026-10-01T18:03:11.6713931Z",
+    "warningsByBuild": [
+      313
+    ],
+    "errorsByBuild": [
+      0
+    ],
+    "tests": {
+      "passed": 140,
+      "failed": 0,
+      "skipped": 0
+    },
+    "payload": [
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "sha256": "8C75ABF5FA39107460AEFD4E1AAF302DBA4AB9DA31A08CA18A1B55D4A25BA82E",
+        "version": "0.1.0-preview.20260910.1+91e2949444a2e2baeea827a973384c8d2d7110b1"
+      },
+      {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "243CBADBB3A54EBD1E54FD04026A18C24A31B32589CC1598AE4309C272111A88",
+        "version": "0.1.0-preview.20260910.1+1cd885dfa863289d85fd4b94904dc4f49475220d"
+      }
+    ]
+  },
+  "coverage": [
+    "Original captured native hierarchy bits and synthetic skin arithmetic oracles",
+    "Sampled native SRT hierarchy through palettes to actual vertex displacement comparison",
+    "Arbitrary original indices, disjoint roots, 4096-node chain and bounded graph admission",
+    "Both native precisions, all flags, signed zeros, Float32 subnormals and raw byte weights",
+    "Original paired reduction, duplicate and zero-weight slots, unnormalized forward direction transport",
+    "Atomic output, cancellation, malformed indices and matrices, retained immutable inputs",
+    "Existing stored-world/palette and exact stored-skin compatibility checks"
+  ],
+  "limits": [
+    "Successful finite source evaluations only; complete source definedness and clock correspondence remain caller premises.",
+    "Native-frame forests do not infer ordinary matrix nodes or rigid palette attachments. Model adapters must supply actual source semantics.",
+    "Direction ranges preserve native transport but do not certify destination normal conversion.",
+    "Independent range subtraction can be conservative; complete writer interpolation and error admission remain unfinished.",
+    "Animated GLB/Blender admission unchanged; no clip dropped.",
+    "No fresh original DLL execution, consumer adoption, GUI/render capture, benchmark or release evidence."
+  ],
+  "consumer": {
+    "aweRuntime": "b3613aa134eb18889609e2aae1e212d2ef4a8168",
+    "aweDocumentation": "c63e7e7",
+    "sharedPin": "056372dfde9331b8a082e2590e456d100d93fb4a",
+    "changed": false
+  },
+  "review": "docs/complexity/granny2-hierarchy-skin-bounds.json"
+}

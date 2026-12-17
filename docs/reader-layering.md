@@ -1,5 +1,67 @@
 # Reader layering (M2.3)
 
+## Current Shared policy
+
+The October 29 policy classifies concrete codecs, glTF/GLB conversion, ISO and
+RenderWare readers, FFmpeg, and Khronos glTF validation as format implementations.
+Format-neutral source IO and decoded-session ownership remain common services;
+media categories remain isolated peers. Provider and decoder selection occupies
+the dispatch tier. Shared has no game-adapter implementation in this scope; those
+belong to the consumer policies. Scope and mandatory classification are unchanged,
+and no allowance was added.
+
+The October 29 repair (`bbdde5d5`) closed the 13 dependency records across five
+file pairs. `ImageAlphaAnalyzer`, `ImageFrameCensus` and `Png/NativePngTransform`
+now call the format-neutral dimension and allocation helpers on `ImageFramePolicy`.
+`ImageFrameDecoder` retains forwarding entry points for compatibility. Alpha analysis
+still preserves its static-PNG path and complete-image fallback; no duplicate scanner
+or additional acceptance limit was introduced. The recorded post-repair gate judged
+14,265 dependencies across 1,430 files with zero violations, issues, unclassified
+files or allowances. The earlier 31 peer violations and 103 unclassified files
+describe a superseded policy, not 134 demonstrated implementation defects.
+
+The November 19 source check confirms that those three files no longer depend on
+decoder dispatch. Recent DDS and image-header extractions now have exact format-tier
+entries in the [policy](../src/Slfx77.Multitool.DevTools/policies/shared-layering.json),
+matching the implementations they were extracted from. `DdsStreamReader` and
+`ImageHeaderStream` remain lower-level borrowed-stream helpers. No broad pattern or
+allowance hides future crossings. The focused `SharedImageLayeringTests` check uses
+current DDS source and the actual policy, including a negative control that removes
+the header classification. November 19 qualification passed that gate case and 97
+production image cases, with no skips: `ImageAlphaAnalyzerTests`,
+`ImageFrameDecoderTests`, `ImageFrameSelectionTests`, `PngNativeColorTransformTests`
+and `PngStreamNormalizationTests`. Both affected test projects built under the
+Development profile; no image production implementation was changed for this refresh.
+
+The historical inventory referenced by WORKING-STATE is absent from this restored
+checkout. The focused checks are not a refreshed whole-repository gate: a new complete
+inventory and judgement remain outstanding, with the static-analysis limits below.
+
+## Current Bethesda policy
+
+The canonical policy adopts the exact change from `940cc1e` against Bethesda
+`b29007b2`: five of nine allowance pairs are repaired. `ArchiveEntry` belongs to
+the contract layer; archive extraction uses format-tier interfaces; plugin
+identity resolution now lives beside ESM parsing. The four retained pairs are:
+
+- `BsaExtractor` → `FormatRegistry`
+- `ArchiveReader` → `ArchiveProbe`
+- `RecordParser` → `Tes3RecordParser`
+- `IndexedBitmap` → `DecodedTexture`
+
+The existing Bethesda report under
+`TestOutput/phasef-quality-20260928/devgate/layering.json` records 2,321 classified
+files, 47,221 judged dependencies, zero unclassified files/issues/violations,
+and four applied allowance pairs covering 18 dependency records. Foundation
+reviewed the five repairs in committed source and checked that the exact adopted
+policy matches the report's remaining allowances. It did not repeat the source
+inventory, application build or suite. Policy/report hashes and scope are in
+Shared `TestOutput/archive-waveform-20260914/LayeringPolicyAdoption01/result.json`.
+
+M2.3 remains incomplete: four allowance pairs still need application-owned
+repairs, and static analysis does not establish runtime layering. Earlier
+measurements below retain their original source and scope.
+
 M2.3 reads "organize readers and conversion: media category, then format, then game-specific
 adapters." Its recorded acceptance was "dependency checks", which cannot be run: `multitool-dev
 dependencies check` validates central NuGet versions and has no way to express a layering rule. The

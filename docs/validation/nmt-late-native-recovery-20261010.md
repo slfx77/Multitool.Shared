@@ -1,0 +1,11 @@
+# Late native media recovery checkpoint
+
+**Late native final-decline preparation (October 10):** NMT `b5230add`, clean exact Shared `3a0ea1e2`; canonical `1f9b8f5a`. Full Shared 511/0; NMT initial Full988/0, final App-only 335/0 with six unchanged references; 35 actual windowless request/ownership checks passed, normal exit and release. Shared retains the exact original input through decoded decline and optional application preparation; NativeMediaSession remains the playback owner. NMT qualifies only sole enabled observed A/V occurrences using strict original/output inventories and native output admission. Missing observations, disabled kinds and ambiguous inventories remain refused. Native late events, actual NMT conversion/playback, clock restoration and consumer retirement remain open. [JSON evidence](nmt-late-native-recovery-20261010.json).
+
+Implementation and NMT compilation are integrated. Actual request ownership is verified; player-event and converter acceptance is pending. No new playback clock, native session, provider parser, GUI surface or whole-video transcoding requirement was added. Existing Windows-first, FFmpeg and application-codec order remains.
+
+Final Shared build: 144.12s, 56 fixed inputs, 52 unchanged scoped findings. NMT initial Full: 333.03s/988 warnings, zero errors; nine brace findings repaired. Final App-only Full: 293.18s, 90 fixed inputs and six unchanged Shared references; 0 unchanged scoped findings and zero introduced. The Full builds retain repository-wide inherited debt. The two private reflection exceptions expose fixed production request methods only inside the development probe.
+
+Native request probe: nine scenarios, 35 passing assertions, 2.375s, 20 sampled zero MainWindowHandle observations, no forced termination. Sampling does not enumerate hidden or unsampled transient windows. Existing fixtures, source and nine named deployed files stayed fixed. Controlled provider/callback/cleanup failures are injections, not operating-system fault evidence.
+
+Source changes preserve initial fallback, STR/VID paths, converter/cache/output/CLI conventions and inherited parent staging, README and locks. The root driver preflight repair and historical first Shared attempt are retained in the JSON evidence. All M1–M6/TB1–TB6, fidelity, quality, platform and release work remains active.

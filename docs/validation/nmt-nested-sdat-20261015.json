@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "status": "Committed nested SDAT common-source adoption; focused consumer integration passed, wider acceptance open.",
+  "evidenceRoot": "TestOutput/nmt-nested-sdat-20261015",
+  "identity": {
+    "base": "bbaf2eebcf19787703149443f8fdd3bcf0e7463f",
+    "sourceCommit": "08388e37f4fd2ad9daee1f62845e04b77b25da69",
+    "handoffCommit": "f7147bb17e5cb6285072ae63f342d51e07abf088",
+    "exactUnchangedSharedPin": "d83bc64371760b9411c123eb77233412745c1b8c",
+    "source": {
+      "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs": "39257e5835c913f43c0a9145b758e053e570b94252c09ead4c5caa9a5327b24f",
+      "src/NeversoftMultitool/Core/Formats/ArchiveFs/CapturedArchiveFileSystem.cs": "03701d9a1f2ee1e5cacc2afed8a8a8b58bd376239a4d4d05ee5407bf516ad5d7",
+      "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedSdatCapturedInputTests.cs": "5b110611bab7ba40364e334d72ab77d7c963d0df0383ea2bbcc579d76c91b3df"
+    },
+    "qualifiedPayload": {
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll": "581fc22ceab251d98c60af6293f8591d8aec87c5ceac7f1afa1e7e330da33317",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Blender.dll": "7773769496a708827cf361e3c13fb9e508451b8af8554f1f84683e39f2f431b2",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Processing.dll": "32d537c7b477395dc748afc1085828929d7c87093106cce71a86d4bbe47cfc45",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll": "b0a12ccc0e15695cfb00f5422e25b33fc781425ce3ec9ae443d76ffbb2184eab",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll": "cb59fa06bc573717b239d002312a02c262ced430d478ada0bc05b1453dc85af1",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll": "153b7ac5bc2332b8013b13c2cc04c4dc13506360ec62b55f38c1f1999117378c",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/SharpGLTF.Core.dll": "1a11066888107bdaf09398ad0c8565417c430dc4fe295b8d41b9eb90050dde68",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll": "10e76fbac1d5e833bea2dd65da95f24e6085dbc66b1388a3ac0bd5640bf933b5",
+      "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": "6fa833e3a0ae7462bef5d357d5cf8fceb148727d7c4a0c4cd09d5e2c49e91f87",
+      "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll": "6a0045fbb1fbcebba7446336c5eb09ffde38d49d1567cadfb05ec68a08d75ed9",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": "256211b69cd415a1392f2273d3b7c6bdfbaab87a35ebafaf8b41fa6548aed3a8"
+    }
+  },
+  "deliveryStates": {
+    "implementation": "Existing captured PKR/PRE backend extended to already-supported SDAT; no parser, codec, API or dependency change.",
+    "consumerIntegration": "Full portable/test/Windows builds and89affected cases pass,8new and1existing real-cart catalog/header case.",
+    "acceptance": "Focused bounded admission/member/retirement checks; no GUI, complete soundtrack decode, platform publish or program completion claim."
+  },
+  "qualification": {
+    "builds": [
+      {
+        "prefix": "portable-app",
+        "warnings": 311,
+        "errors": 0,
+        "exitCode": 0
+      },
+      {
+        "prefix": "portable-tests",
+        "warnings": 0,
+        "errors": 1,
+        "exitCode": 1
+      },
+      {
+        "prefix": "portable-tests-v2",
+        "warnings": 617,
+        "errors": 0,
+        "exitCode": 0
+      },
+      {
+        "prefix": "windows-app",
+        "warnings": 288,
+        "errors": 0,
+        "exitCode": 0
+      }
+    ],
+    "tests": {
+      "tests": 89,
+      "passed": 89,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792089479959,
+      "stop": 1792089481666
+    },
+    "expectedByType": {
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.NestedSdatCapturedInputTests": 8,
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.NestedPkrCapturedInputTests": 17,
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.NestedPreCapturedInputTests": 30,
+      "NeversoftMultitool.Tests.Core.Formats.Nds.SdatStreamingInputTests": 21,
+      "NeversoftMultitool.Tests.Core.Formats.Nds.SdatStreamingExtractionTests": 12,
+      "NeversoftMultitool.Tests.Core.Formats.ArchiveFs.SdatCapturedArchiveSourceTests": 1
+    },
+    "newCases": 8,
+    "explicitRealCartCases": 1,
+    "initialFailure": "CS0246 in new test: missing ArchiveEntry namespace. Corrected import only; production source and already-qualified portable output unchanged.",
+    "finalChangedFileFindings": [],
+    "postBuildReviewSha256": "1eafb861c66631585e823d9fab3eb853eeb0ffadd537fd7c68855628298176f7",
+    "callableReview": {
+      "path": "docs/complexity/nmt-nested-sdat-20261015.json",
+      "sha256": "24b5ff4ec6ece469b6509516a89fd1fe68e7369216be6f6109526ff47964637a",
+      "changedOrNewCallables": 10,
+      "enclosedCallbacks": 13
+    }
+  },
+  "behavior": [
+    "Never asks parent.ReadEntry for the complete sound bank; uses existing bounded input preparation.",
+    "Original grammar, full-input admission, integer/actual-stream gates, carved advisory-size policy, names/FAT order/duplicate occurrences and member bytes remain.",
+    "Admitted raw member cursors own independent snapshots; source capture closes its original cursor before child publication.",
+    "Malformed/empty input remains declined; cancellation and failed-close ownership survive normal rejection for explicit retry.",
+    "PKR/PRE paths retain their original parsing and retirement marker semantics."
+  ],
+  "preservation": {
+    "locks": {
+      "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+      "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+      "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+      "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d"
+    },
+    "restoreAssets": {
+      "src/NeversoftMultitool/obj/project.assets.json": "f5850e60a8c6791757f6f49bc04ae486f27c53d70101fcc11a0b6fffd47eacd5",
+      "tests/NeversoftMultitool.Tests/obj/project.assets.json": "be8cea8284bd19606da08b840687033e57504092dba7ab155808bb3fb5e698e2",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Core/obj/project.assets.json": "3ba9a756640208b7051b35a36d820ea20171ffbd9bd6f71fbfbe1bc6c7d46d1c"
+    },
+    "qualifiedProducers": {
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll": "581fc22ceab251d98c60af6293f8591d8aec87c5ceac7f1afa1e7e330da33317",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll": "7773769496a708827cf361e3c13fb9e508451b8af8554f1f84683e39f2f431b2",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll": "32d537c7b477395dc748afc1085828929d7c87093106cce71a86d4bbe47cfc45",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll": "b0a12ccc0e15695cfb00f5422e25b33fc781425ce3ec9ae443d76ffbb2184eab",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.dll": "cb59fa06bc573717b239d002312a02c262ced430d478ada0bc05b1453dc85af1",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/bin/Release/net10.0/Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll": "153b7ac5bc2332b8013b13c2cc04c4dc13506360ec62b55f38c1f1999117378c",
+      "shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.dll": "1a11066888107bdaf09398ad0c8565417c430dc4fe295b8d41b9eb90050dde68",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll": "10e76fbac1d5e833bea2dd65da95f24e6085dbc66b1388a3ac0bd5640bf933b5"
+    },
+    "unchangedAffectedTests": {
+      "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+      "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPreCapturedInputTests.cs": "9d51863d2cebac0f3872282dc585004e576266f2636e5314da687047553274ae",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Nds/SdatStreamingInputTests.cs": "d9d200f18a1bdfff662ac303a32546d1526f042cc618f0c57c36be10cdd8fcef",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Nds/SdatStreamingExtractionTests.cs": "cb03bda71b4eb20f3af2e42e8e6a7c83cccacf7ae2d9de10effe423b3041a5ab",
+      "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/SdatCapturedArchiveSourceTests.cs": "8841a9cd1a7340bc548802bd7d9a4f4ea9581bdeb1f2e024feee004f6fd24147"
+    },
+    "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "inheritedStagingPreserved": true,
+    "rootReadmeExcludedAndPreserved": true,
+    "pinUnchanged": true,
+    "allEightDeployedProducersMatch": true,
+    "gui": false,
+    "wsl": false,
+    "publicPush": false,
+    "routineBackupCloneOrPayloadCopy": false
+  },
+  "limitations": [
+    "Complete archive admission and independent members use O(container/member bytes) temporary disk; catalog metadata and requested arrays still scale with content.",
+    "This removes a managed whole-bank copy, not all SDAT/audio decoding allocations. No measured whole-process memory or performance claim.",
+    "Real-cart check lists thirty tracks and reads one header without decoding its soundtrack.",
+    "All8unchanged qualified producer DLLs and locked restore assets reused; not a clean recursive restore/build/publish.",
+    "Native interaction, remaining adoption/buffering, codec/rendering fidelity, diagnostic debt, licensing and final platform/release readiness remain open."
+  ],
+  "logRetention": {
+    "policy": "Only named terminal owned logs over64KiB, verified lossless gzip, exact-path removal. Original failure and commands/results/source manifests retained.",
+    "logs": [
+      {
+        "original": "portable-app.log",
+        "archive": "portable-app.log.gz",
+        "originalBytes": 244495,
+        "archiveBytes": 9809,
+        "originalSha256": "5d3e93a4141ad3ff22e5fa4ab3c75f413725398fb6913f25b66b7e8938e451f6",
+        "archiveSha256": "254dd6564903b611091047927d957bee16e961cc66100d1fb680159ddcadb86c",
+        "roundTripVerified": true
+      },
+      {
+        "original": "portable-tests-v2.log",
+        "archive": "portable-tests-v2.log.gz",
+        "originalBytes": 497812,
+        "archiveBytes": 15244,
+        "originalSha256": "3e3353e72679e593a2807f5c13994c25391a4c5c8deaf140ce44acdc0654ce66",
+        "archiveSha256": "18de00dbf7e78a40137d9053e5dac43db3d4567c3abb0e0e7ff48db8cc101376",
+        "roundTripVerified": true
+      },
+      {
+        "original": "windows-app.log",
+        "archive": "windows-app.log.gz",
+        "originalBytes": 213256,
+        "archiveBytes": 8080,
+        "originalSha256": "c53e8b54a46df9a562f1a08a0df33262c7cc6e409987538b3bc0da5aa0ab2f1f",
+        "archiveSha256": "528a25dd7a1029bd89e5b377f17fd8a9f54c45be09bc6793f5d6cec36a0a6a4d",
+        "roundTripVerified": true
+      }
+    ]
+  }
+}

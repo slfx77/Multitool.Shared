@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-23T03:58:04.646751+00:00",
+  "status": "SOURCE_ONLY_UNBUILT_UNEXECUTED",
+  "scope": "Continue ordinary declared level-zero views and prevent optional display chains from refusing a valid declared graph through alias descriptor pressure. Existing D1 remains uncommitted; no consumer adoption.",
+  "sourceBindings": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+      "bytes": 23632,
+      "sha256": "6b90b479dfcdaf0a246aca0e0c8574187f332d2bfed081d36bb0e0d0fdc50e20"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "bytes": 64996,
+      "sha256": "b29a9fe7eba7bceb0680cb80966da5ac2446c137f095d0e5deee05d821bc8a22"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs",
+      "bytes": 17446,
+      "sha256": "3da7e5dff962b4a3242ed06530515e334dbabe4d4a2bb0f46a0ad7ea36d8b7de"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplaySamplerTests.cs",
+      "bytes": 9664,
+      "sha256": "3c10e5ed94f213b1fc5ec9082e68914badf10d3c599906f1cad212d6a0882e13"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneComponents.cs",
+      "bytes": 71294,
+      "sha256": "20f8c87af8251e24a82e1b033997273552e3d42d92e372c81b3cec5f1c78155b"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplayMipAdmission.cs",
+      "bytes": 5917,
+      "sha256": "a66bfe15c6619513f42e2c46e732bee9f5d7add219e2cf6081ee792263ebbe6a"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexturePlan.cs",
+      "bytes": 3566,
+      "sha256": "1ebd270aac1c24da5e001ab339c8f168f201b006ef672750600ceed8e6c9f5a7"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDisplayFilteringReport.cs",
+      "bytes": 6088,
+      "sha256": "afde273f6826590f194aeb8929758a12fa3b50c50c19cbb381f38d1ab2b41d84"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplayMipAdmissionTests.cs",
+      "bytes": 7292,
+      "sha256": "27ef4151f5a35eac0b313f9281f3179d56ba108a1a09700bd45423109b411f1f"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneTextureComponentPlanTests.cs",
+      "bytes": 7726,
+      "sha256": "fd317695fd08b9c0597ad2996e142f06241e94a8f9bf261c0f0b4c063742cd42"
+    }
+  ],
+  "priorSourcePlan": {
+    "path": "TestOutput/d1-declared-views-20261021/source-plan.json",
+    "bytes": 3766,
+    "sha256": "6df08f361c9094fca747b865e8001c68e81e386ddc6713ac65eef0f520efe8e4"
+  },
+  "plan": {
+    "path": "TestOutput/d1-declared-view-admission-20261022/plan.json",
+    "bytes": 443031,
+    "sha256": "12b3f7788fc6a3c32bfba4e7a88f7d10a1f59be9e39e99fa7e34937c3183c353"
+  },
+  "testInventory": {
+    "path": "TestOutput/d1-declared-view-admission-20261022/test-inventory.json",
+    "bytes": 6718,
+    "sha256": "3b2ecb2ab37c27261c0f32bbf62ebd49845ffbae8eb9b6225815a912c8248ca5"
+  },
+  "changes": [
+    {
+      "callables": [
+        "SceneDisplayMipAdmission.CountAdmitted",
+        "CountAdmitted.Fits"
+      ],
+      "time": "Existing order validation/sort/search costs remain. Additional exact predicate checked for baseline and each probed prefix; descriptor predicate cost is caller-supplied. Runtime prefix lookup is O(1); no byte/native footprint probe occurs for a rejected descriptor prefix. Binary search remains conservative when packed charges or descriptor predicates are nonmonotonic.",
+      "space": "Additional constant closure state only; no byte-cost sentinel or widened texture budget."
+    },
+    {
+      "callables": [
+        "SceneTextureResources.Initialize integration",
+        "SceneTextureResources.AdmitDisplayChains and its existing Totals closure"
+      ],
+      "time": "When ordinary level-zero aliases are required, O(I+C) to form exact descriptor counts in the SAME candidate order as byte admission. I is declared images, C is optional candidates. Existing packed byte probes/native footprint queries remain external; all new loops check the original cancellation token.",
+      "space": "Additional C+1 integer prefix entries only when aliases are required; no new native owner, texture resource, pixel copy or upload. Existing descriptor cap unchanged. Declared baseline refusal remains explicit; optional chains can reduce to zero."
+    },
+    {
+      "callables": [
+        "SceneTexturePlan.LevelZeroViewCount"
+      ],
+      "time": "O(1), counts color and data roles separately even when they share one resource. A separate original-component view is not charged as an ordinary alias.",
+      "space": "O(1), no allocation or GPU call."
+    },
+    {
+      "callables": [
+        "SceneDisplayMipAdmissionTests/five new test methods and lambdas",
+        "SceneTextureComponentPlanTests/one new six-case method"
+      ],
+      "time": "Thirteen new cases/six methods use independent exact-capacity, unlimited-byte, combined-budget, nonmonotonic, original-token and role-sharing expectations. No native allocation or million-image scene is performed.",
+      "space": "Constant tiny arrays/sets, at most four optional candidates. Planning-only mip records do not claim valid native footprints."
+    },
+    {
+      "callables": [
+        "NativeSceneDisplayFilteringReport.TextureBudgetImageCount XML documentation"
+      ],
+      "time": "Documentation includes both aligned allocation and descriptor budgets; property behavior is unchanged.",
+      "space": "No runtime change."
+    }
+  ],
+  "review": {
+    "finding": "Previously admission checked bytes, then alias descriptor overflow refused the complete graph even when its declared image levels fit.",
+    "implementation": "Joint exact descriptor/byte prefix admission with unchanged caps; original optional order, cancellation, declared sources, view formats, filtering defaults and loss reporting remain.",
+    "notClaimed": [
+      "No SDK/native/GUI/test execution of the new sources.",
+      "No consumer pin change, renderer parity or full D1 acceptance.",
+      "No maximum-cardinality subset claim, anisotropy, million-texture native acceptance or framework/publish/license clearance."
+    ]
+  },
+  "remainingGates": [
+    "Prepare/review strict bounded build/test controls before any request is armed.",
+    "Fresh peer RELEASED plus maintained admission; do not reuse the returned OTV grant.",
+    "Three Full builds, scoped diagnostic review, actual source/PDB and executed deployment binding; preserve successful unchanged phases.",
+    "Actual91-case/37-method result and independent native pixels/cleanup. No qualification follows from this inventory.",
+    "Coherent D1 source integration and peer-held en-US strings; GUI/consumer/platform/fidelity/quality/release gates remain open."
+  ]
+}

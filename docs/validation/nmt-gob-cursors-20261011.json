@@ -1,0 +1,430 @@
+{
+  "component": "GOB entry snapshots and staged streaming extraction",
+  "date": "2026-10-11",
+  "requirements": [
+    "M3 bounded archive reads and GUI/CLI processing",
+    "M2 actual pinned consumer builds",
+    "M6 scoped callable/quality review"
+  ],
+  "source": {
+    "commit": "38373dab9a0d502dfd7d47b1e7e82a7a882cf71d",
+    "buildBaseCommit": "e49f4394d20f479c82e6342cb7c657c41c0e24fe",
+    "sharedPin": "9a15962e1e573ea695ad2379d5efe206f6f883fa",
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Gob/GobArchive.cs",
+        "sha256": "9098c147b85ce4e3582f419ac44bc89bce2bd6b377811329ea063baa705ce014"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/GobArchiveFileSystem.cs",
+        "sha256": "fb2910bf65594208ab8b202c7a2fc05d0f90b7a02921d4eff251d1e013160cd4"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobArchiveTests.cs",
+        "sha256": "ce6162417dd20a1e1560e3a9085f49df3f396b0827f7ba295f6f2d7e7ac5278c"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GobArchiveFileSystemTests.cs",
+        "sha256": "7fecf0487c43ce9a8b6356d8aef6fa3e08d1b01327863187b54160f5d8dd8901"
+      }
+    ],
+    "locks": [
+      {
+        "path": "src/NeversoftMultitool/packages.lock.json",
+        "sha256": "09af5773a40f3173114ccaaef756132bbaf5368c8b8269ddae0cf5b240725fa0"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/packages.lock.json",
+        "sha256": "109848538cca160e4c6b43366404120f31c00c22b2263820f065ce9e6a193ebc"
+      },
+      {
+        "path": "tools/research/gbc/windows-level-route-oracle/packages.lock.json",
+        "sha256": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a"
+      },
+      {
+        "path": "tools/validation/video-browser-retirement-probe/packages.lock.json",
+        "sha256": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+      }
+    ],
+    "consumerArtifacts": [
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33558016,
+        "sha256": "a8c16ded0ed4a90a6bef01acca8b4de947d4b408d6ab7e9ab65fa7ae74782254"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "bytes": 32139264,
+        "sha256": "92e4586371a6c3accc91139601e9c695842884bbe95fc8f2bc93a3541f2c13f6"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "bytes": 10691584,
+        "sha256": "b6c1e87c81686e273725e2af625de03976b16f5b838f37a071c41339ffd15046"
+      }
+    ],
+    "qualifiedReferences": [
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "987ce2641b481f1166ee554cec887faa30490556bb27faa59883129e4062b207"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "987ce2641b481f1166ee554cec887faa30490556bb27faa59883129e4062b207"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+        "bytes": 1535488,
+        "sha256": "3a0116935f730a7f896a17fea7d8cd3cda4ade92779f8953f5a247bab3acc327"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 113664,
+        "sha256": "29b449830f36222768acd7da6cf238a7512871c4d77d6a9eae17133394c0db17"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "987ce2641b481f1166ee554cec887faa30490556bb27faa59883129e4062b207"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 113664,
+        "sha256": "29b449830f36222768acd7da6cf238a7512871c4d77d6a9eae17133394c0db17"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "987ce2641b481f1166ee554cec887faa30490556bb27faa59883129e4062b207"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+        "bytes": 1535488,
+        "sha256": "3a0116935f730a7f896a17fea7d8cd3cda4ade92779f8953f5a247bab3acc327"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 113664,
+        "sha256": "29b449830f36222768acd7da6cf238a7512871c4d77d6a9eae17133394c0db17"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+        "bytes": 1077248,
+        "sha256": "ec239afcdeae58a4cf280e12196b536ee822cfb6abd6ea41ceb80f0e77f27fe1"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "987ce2641b481f1166ee554cec887faa30490556bb27faa59883129e4062b207"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+        "bytes": 1535488,
+        "sha256": "3a0116935f730a7f896a17fea7d8cd3cda4ade92779f8953f5a247bab3acc327"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 113664,
+        "sha256": "29b449830f36222768acd7da6cf238a7512871c4d77d6a9eae17133394c0db17"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "bytes": 636416,
+        "sha256": "28d29820e6a1c008848391474ead35172c1d6637bc4f8f7fa4922d6970d69d15"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "bytes": 71680,
+        "sha256": "97966b8b7574ed802311a708e6fab645fb2b2d0015f9b4c85cd58cbe793a85f1"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+        "bytes": 1077248,
+        "sha256": "ec239afcdeae58a4cf280e12196b536ee822cfb6abd6ea41ceb80f0e77f27fe1"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+        "bytes": 2677760,
+        "sha256": "987ce2641b481f1166ee554cec887faa30490556bb27faa59883129e4062b207"
+      },
+      {
+        "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+        "bytes": 71680,
+        "sha256": "97966b8b7574ed802311a708e6fab645fb2b2d0015f9b4c85cd58cbe793a85f1"
+      }
+    ],
+    "binding": "Frozen precommit consumer inputs were compiled; final four runtime/test blobs match the committed source. Recorded pin and qualified dependency payloads are unchanged. No clean-checkout/publish claim."
+  },
+  "implementation": "Game-owned GobCodec, checksums, trailers, chain order, names, declared-size/2GB errors and byte API remain. One borrowed-stream copier supplies Shared generated snapshots for OpenRead and existing transactional publication for GUI/CLI archive extraction. Independent cursors retain compatibility seeking after source mutation/disposal. Failed later publication preserves earlier outputs and original destination.",
+  "compatibilityRepair": "GOB extraction now uses the existing transactional publisher and its conservative protected-source path/content alias rejection for the GOB and companion; original byte APIs and ordinary naming/counts remain.",
+  "builds": {
+    "portable": {
+      "exitCode": 0,
+      "seconds": 240.16533350001555,
+      "warnings": 931,
+      "errors": 0,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\GobArchiveFileSystemTests.cs(92,28): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\GobArchiveFileSystemTests.cs(119,32): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\GobArchiveFileSystemTests.cs(156,65): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\ArchiveFs\\GobArchiveFileSystemTests.cs(171,65): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+      ],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "8adf8d7e919a9089dee7f5d3d11b0878e34679d9c8983b5dab5bd13a50740a1c"
+    },
+    "tests-build-final": {
+      "exitCode": 0,
+      "seconds": 111.25707469996996,
+      "warnings": 620,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "e81186dfdfc6e9258e0f51c34d2c7d4d2e12b608ef80809c638a5970998a1402"
+    },
+    "windows": {
+      "exitCode": 0,
+      "seconds": 227.70711810002103,
+      "warnings": 332,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "56d86f05be70d5437002b5815d898a54a7896e74748878129ce8576118b41bd9"
+    }
+  },
+  "diagnostics": {
+    "initial": "Portable production/test graph931 warnings/0errors. Four introduced xUnit1051 warnings in cursor tests were repaired by forwarding the current test cancellation token. Production remained unchanged; final tests-only compile qualifies that repair. Global warning debt remains open.",
+    "documentationException": "Three test local functions retain descriptive implementation comments; XML documentation applies to type/member declarations under the C# documentation-comment specification. Their parent methods have useful XML documentation and local callbacks are included in scoped callable review.",
+    "documentationReference": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/language-specification/documentation-comments"
+  },
+  "testRuns": {
+    "focused": {
+      "receipt": {
+        "exitCode": 0,
+        "seconds": 5.145089700003155,
+        "warnings": null,
+        "errors": null,
+        "scopedDiagnostics": [],
+        "inputsUnchanged": true,
+        "locksUnchanged": true,
+        "preservation": {
+          "sharedHead": true,
+          "nmtHead": true,
+          "sharedIndex": true,
+          "nmtIndex": true,
+          "sharedReadme": true,
+          "nmtReadme": true,
+          "peerSuffix": true,
+          "pin": true,
+          "cleanSubmodule": true
+        },
+        "logSha256": "914e78ab0e86f7d0e219c5fda05b8bbced1738011e29f1396c8a1ab219c4bdfa"
+      },
+      "summary": {
+        "tests": 54,
+        "passed": 47,
+        "failed": 0,
+        "pending": 7,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791759237826,
+        "stop": 1791759238664
+      }
+    },
+    "real-cart-streams": {
+      "receipt": {
+        "exitCode": 0,
+        "seconds": 2.762761899968609,
+        "warnings": null,
+        "errors": null,
+        "scopedDiagnostics": [],
+        "inputsUnchanged": true,
+        "locksUnchanged": true,
+        "preservation": {
+          "sharedHead": true,
+          "nmtHead": true,
+          "sharedIndex": true,
+          "nmtIndex": true,
+          "sharedReadme": true,
+          "nmtReadme": true,
+          "peerSuffix": true,
+          "pin": true,
+          "cleanSubmodule": true
+        },
+        "logSha256": "74619119d1211151948863d5247462e82c69b92ccd6c1a391ac6ff5dbb729202"
+      },
+      "summary": {
+        "tests": 3,
+        "passed": 3,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791759244835,
+        "stop": 1791759245778
+      }
+    }
+  },
+  "newCases": 18,
+  "qualifiedUniqueChecks": 50,
+  "realFixtures": [
+    "Tony Hawk American Sk8land Nintendo DS final",
+    "Tony Hawk Downhill Jam Nintendo DS final",
+    "Tony Hawk Proving Ground Nintendo DS final"
+  ],
+  "fixtureEvidence": "Existing exact path/count/companion checks plus actual DefaultConfig.xml cursor bytes and EOF compared with unchanged array reconstruction. Whole-container corpus sweeps remain explicitly unrun.",
+  "callableReviews": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Gob/GobArchive.cs",
+      "sourceSha256": "9098c147b85ce4e3582f419ac44bc89bce2bd6b377811329ea063baa705ce014",
+      "reviewedMembers": "ReadFile, CopyFile, GetFileLength, ExtractFiles and staged writer callback",
+      "bounds": "CopyFile O(S+D+C) for stored bytes S, decoded bytes D and C chunks, excluding external reader/write costs. Peak managed scratch scales with largest stored and decoded chunk plus existing inflate MemoryStream/copies. ReadFile additionally owns D bytes. Extraction adds existing index/naming/sniffing, path/alias/content-comparison and filesystem costs; no full-file concatenation array.",
+      "status": "scoped changed-callable review"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/ArchiveFs/GobArchiveFileSystem.cs",
+      "sourceSha256": "fb2910bf65594208ab8b202c7a2fc05d0f90b7a02921d4eff251d1e013160cd4",
+      "reviewedMembers": "ReadEntry, OpenRead, GetFileIndex and snapshot producer callbacks",
+      "bounds": "Index admission O(1). ReadEntry has existing complete array costs. OpenRead uses CopyFile plus O(D) private disk/hash work with fixed Shared snapshot state; codec scratch still scales with largest chunk. Existing parsed index/parent-container memory excluded and retained by adapters.",
+      "status": "scoped changed-callable review"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Gob/GobArchiveTests.cs",
+      "sourceSha256": "ce6162417dd20a1e1560e3a9085f49df3f396b0827f7ba295f6f2d7e7ac5278c",
+      "reviewedMembers": "New focused cases, changed real-cart cursor check and new local callbacks",
+      "bounds": "Synthetic cases use bounded fixture bytes and O(N) assertions/I/O; real-cart setup retains existing container/index costs and reads only its configuration entry through the new cursor. External filesystem, test-runner and hashing costs separate. No repository-wide complexity clearance.",
+      "status": "scoped changed-callable review"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/GobArchiveFileSystemTests.cs",
+      "sourceSha256": "7fecf0487c43ce9a8b6356d8aef6fa3e08d1b01327863187b54160f5d8dd8901",
+      "reviewedMembers": "New focused cases, changed real-cart cursor check and new local callbacks",
+      "bounds": "Synthetic cases use bounded fixture bytes and O(N) assertions/I/O; real-cart setup retains existing container/index costs and reads only its configuration entry through the new cursor. External filesystem, test-runner and hashing costs separate. No repository-wide complexity clearance.",
+      "status": "scoped changed-callable review"
+    }
+  ],
+  "preservation": {
+    "nmtIndex": true,
+    "sharedIndex": true,
+    "nmtReadme": true,
+    "sharedReadme": true,
+    "peerSuffix": true,
+    "locks": true,
+    "cleanRecordedPin": true
+  },
+  "storage": {
+    "closedLogs": [
+      {
+        "path": "TestOutput/nmt-gob-cursors-20261011/focused.log.gz",
+        "originalBytes": 3110,
+        "gzipBytes": 918,
+        "sha256": "914e78ab0e86f7d0e219c5fda05b8bbced1738011e29f1396c8a1ab219c4bdfa"
+      },
+      {
+        "path": "TestOutput/nmt-gob-cursors-20261011/focused.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-gob-cursors-20261011/portable.log.gz",
+        "originalBytes": 745649,
+        "gzipBytes": 25302,
+        "sha256": "8adf8d7e919a9089dee7f5d3d11b0878e34679d9c8983b5dab5bd13a50740a1c"
+      },
+      {
+        "path": "TestOutput/nmt-gob-cursors-20261011/portable.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-gob-cursors-20261011/real-cart-streams.log.gz",
+        "originalBytes": 384,
+        "gzipBytes": 252,
+        "sha256": "74619119d1211151948863d5247462e82c69b92ccd6c1a391ac6ff5dbb729202"
+      },
+      {
+        "path": "TestOutput/nmt-gob-cursors-20261011/real-cart-streams.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-gob-cursors-20261011/tests-build-final.log.gz",
+        "originalBytes": 499704,
+        "gzipBytes": 15209,
+        "sha256": "e81186dfdfc6e9258e0f51c34d2c7d4d2e12b608ef80809c638a5970998a1402"
+      },
+      {
+        "path": "TestOutput/nmt-gob-cursors-20261011/tests-build-final.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-gob-cursors-20261011/windows.log.gz",
+        "originalBytes": 241015,
+        "gzipBytes": 8418,
+        "sha256": "56d86f05be70d5437002b5815d898a54a7896e74748878129ce8576118b41bd9"
+      },
+      {
+        "path": "TestOutput/nmt-gob-cursors-20261011/windows.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "originalBytes": 1489862,
+    "gzipBytes": 50199,
+    "payloadCopies": 0
+  },
+  "acceptance": {
+    "implementation": "Actual GOB browsing/extraction adapters use existing shared snapshot/publication ownership",
+    "consumerIntegration": "Actual portable and Windows consumer compiles; same clean pinned Shared projects and qualified references",
+    "open": [
+      "Codec still buffers each stored/decoded chunk and compressed inflate scratch; nested parent/index arrays remain.",
+      "Native archive/source replacement and storage-fault GUI interaction.",
+      "Broader codec/fidelity, clean recursive restores/publishes, Linux/macOS, diagnostics/licensing/release and full M1-M6/TB1-TB6."
+    ]
+  }
+}

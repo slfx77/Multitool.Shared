@@ -1,0 +1,690 @@
+{
+  "schema": 1,
+  "component": "NMT native Video browser retirement",
+  "revision": "1c679fce0aa13905fd915269f7fb0c8927de29d2",
+  "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/VideoBrowserPresentation.cs",
+      "sha256": "4f94e36e1f335d5ca1fcb0a512a1c2b02cfd6db0884a0758acdc1d835782ed8e",
+      "gitBlob": "f1a45333193247b915b620ec6d5738eb795dd791",
+      "committedSha256": "4f94e36e1f335d5ca1fcb0a512a1c2b02cfd6db0884a0758acdc1d835782ed8e",
+      "workingSha256": "4f94e36e1f335d5ca1fcb0a512a1c2b02cfd6db0884a0758acdc1d835782ed8e"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTab.xaml.cs",
+      "sha256": "42daff67a63259fb88f26f65d2f559f870313ea032b2d92047075564a31454fd",
+      "gitBlob": "c63a522313c7224059cb36a41735aa8cc86011a3",
+      "committedSha256": "42daff67a63259fb88f26f65d2f559f870313ea032b2d92047075564a31454fd",
+      "workingSha256": "42daff67a63259fb88f26f65d2f559f870313ea032b2d92047075564a31454fd"
+    },
+    {
+      "path": "tools/validation/video-browser-retirement-probe/VideoBrowserRetirementProbe.csproj",
+      "sha256": "ab558b894c35fa32c9dcd3065339524c9df1e740f870cd5580c7376701732eff",
+      "gitBlob": "2094a8755679eb87c3556e0857889423112d3e06",
+      "committedSha256": "ab558b894c35fa32c9dcd3065339524c9df1e740f870cd5580c7376701732eff",
+      "workingSha256": "ab558b894c35fa32c9dcd3065339524c9df1e740f870cd5580c7376701732eff"
+    },
+    {
+      "path": "tools/validation/video-browser-retirement-probe/Program.cs",
+      "sha256": "68d9ad2b96443893ca90fbe3cd8332a3d8e45cdcde09d60f421240af247d4380",
+      "gitBlob": "95696eea2f366d390417609bbeeb270a06eb944d",
+      "committedSha256": "68d9ad2b96443893ca90fbe3cd8332a3d8e45cdcde09d60f421240af247d4380",
+      "workingSha256": "68d9ad2b96443893ca90fbe3cd8332a3d8e45cdcde09d60f421240af247d4380"
+    },
+    {
+      "path": "tools/validation/video-browser-retirement-probe/VideoBrowserRetirementProbe.cs",
+      "sha256": "2d47b94f03458c6e77146a02bbd21dd4c2c4a97b2bae004ba65f3ed431d7addc",
+      "gitBlob": "13d38ba170a1dc9902e9412d612aee4f31ba301b",
+      "committedSha256": "2d47b94f03458c6e77146a02bbd21dd4c2c4a97b2bae004ba65f3ed431d7addc",
+      "workingSha256": "2d47b94f03458c6e77146a02bbd21dd4c2c4a97b2bae004ba65f3ed431d7addc"
+    },
+    {
+      "path": "tools/validation/video-browser-retirement-probe/app.manifest",
+      "sha256": "fe511d28678404da02e287380047f82cb99c9e338d2b1f11bc5333bd65e3d4b4",
+      "gitBlob": "e7c7621b438b9c8ad5ff3b4f9bec951f19b96730",
+      "committedSha256": "fe511d28678404da02e287380047f82cb99c9e338d2b1f11bc5333bd65e3d4b4",
+      "workingSha256": "fe511d28678404da02e287380047f82cb99c9e338d2b1f11bc5333bd65e3d4b4"
+    },
+    {
+      "path": "tools/validation/video-browser-retirement-probe/packages.lock.json",
+      "sha256": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d",
+      "gitBlob": "f5ee11cbc9b6c4cfbef680423643f062bd2c686f",
+      "committedSha256": "92c3cb3216d6a0e10490c6900a3ca562a06a0c89cf12c4685dc02b5c4dd49536",
+      "workingSha256": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+    },
+    {
+      "path": "tools/validation/video-browser-retirement-probe/ProbeApplication.xaml",
+      "sha256": "6e75db2a28aa06b4d8911fa826b0662592d5df9c88ac24d5a949735e4c4d4c74",
+      "gitBlob": "8e0f964f57b94594bf84dd720708283c313f2732",
+      "committedSha256": "6e75db2a28aa06b4d8911fa826b0662592d5df9c88ac24d5a949735e4c4d4c74",
+      "workingSha256": "6e75db2a28aa06b4d8911fa826b0662592d5df9c88ac24d5a949735e4c4d4c74"
+    },
+    {
+      "path": "tools/validation/video-browser-retirement-probe/ProbeApplication.xaml.cs",
+      "sha256": "4bf3902af54780e2e4ac7a9744d84ccdbfbcf5f619e90f9dc1005acd2fd02806",
+      "gitBlob": "a6ef713865b5124fdd096433bf602aeaf8defc27",
+      "committedSha256": "4bf3902af54780e2e4ac7a9744d84ccdbfbcf5f619e90f9dc1005acd2fd02806",
+      "workingSha256": "4bf3902af54780e2e4ac7a9744d84ccdbfbcf5f619e90f9dc1005acd2fd02806"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.exe",
+      "bytes": 492032,
+      "sha256": "946a1e04896ab50ea0cc66cf70112236b89c158eaa77ed76ef337fb8a8813480"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33224704,
+      "sha256": "fecfa167317dda85037ef562b33561a383f5958bab3fc9686b708d93b418a534"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+      "bytes": 1049600,
+      "sha256": "08017c8ba5be1b239ffa1e1005bba037933be243f68e49d039c6ffd455013104"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+      "bytes": 2653696,
+      "sha256": "0601f39d7d86a8f73ffaecc4188732b483119ec7b56de6e17f03cc6ded95eff9"
+    },
+    {
+      "path": "tools/validation/video-browser-retirement-probe/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/VideoBrowserRetirementProbe.exe",
+      "bytes": 294912,
+      "sha256": "e451fcc0db16280a15f2f437f8736f1d7129f2362878303febf0b632df82e920"
+    },
+    {
+      "path": "tools/validation/video-browser-retirement-probe/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/VideoBrowserRetirementProbe.dll",
+      "bytes": 197120,
+      "sha256": "7c728960cc28f0bc81ae2612fc61426c87df0303bd2a1c615e38b6646d14590f"
+    },
+    {
+      "path": "tools/validation/video-browser-retirement-probe/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33224704,
+      "sha256": "fecfa167317dda85037ef562b33561a383f5958bab3fc9686b708d93b418a534"
+    },
+    {
+      "path": "tools/validation/video-browser-retirement-probe/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+      "bytes": 1049600,
+      "sha256": "08017c8ba5be1b239ffa1e1005bba037933be243f68e49d039c6ffd455013104"
+    }
+  ],
+  "implementation": {
+    "sourceLease": "Transferred into existing Shared ThumbnailLoader; failed dependent cleanup retains the source owner",
+    "retirement": "Active/successful attempts shared; failed owners remain reachable; successful owners not repeated",
+    "generation": "Reserved before cleanup callbacks; stale replacement cannot republish",
+    "nativePlayer": "Release only after preview retirement succeeds"
+  },
+  "acceptance": {
+    "nativeObservations": 26,
+    "native": {
+      "schema": 1,
+      "status": "passed",
+      "actualPresentation": "NeversoftMultitool.VideoBrowserPresentation",
+      "applicationAssembly": "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "applicationAssemblySha256": "fecfa167317dda85037ef562b33561a383f5958bab3fc9686b708d93b418a534",
+      "sharedAssemblySha256": "08017c8ba5be1b239ffa1e1005bba037933be243f68e49d039c6ffd455013104",
+      "fixtureBytes": 4,
+      "observations": [
+        {
+          "Name": "actual-row-retains-original-entry",
+          "Passed": true
+        },
+        {
+          "Name": "lease-transferred-to-actual-loader",
+          "Passed": true
+        },
+        {
+          "Name": "root-retired-before-worker-drain",
+          "Passed": true
+        },
+        {
+          "Name": "source-readable-after-root-release",
+          "Passed": true
+        },
+        {
+          "Name": "active-clear-shared",
+          "Passed": true
+        },
+        {
+          "Name": "active-shutdown-shared",
+          "Passed": true
+        },
+        {
+          "Name": "source-readable-during-overlapping-drain",
+          "Passed": true
+        },
+        {
+          "Name": "worker-read-after-cancellation-before-release",
+          "Passed": true
+        },
+        {
+          "Name": "actual-source-retained-after-dependent-release-failure",
+          "Passed": true
+        },
+        {
+          "Name": "source-released-after-worker-drain",
+          "Passed": true
+        },
+        {
+          "Name": "actual-source-owner-retry-succeeded-once",
+          "Passed": true
+        },
+        {
+          "Name": "late-canceled-thumbnail-not-published",
+          "Passed": true
+        },
+        {
+          "Name": "successful-shutdown-reused",
+          "Passed": true
+        },
+        {
+          "Name": "failed-clear-retains-unfinished-owner",
+          "Passed": true
+        },
+        {
+          "Name": "replacement-retries-failed-clear",
+          "Passed": true
+        },
+        {
+          "Name": "clear-retry-does-not-repeat-successful-owner",
+          "Passed": true
+        },
+        {
+          "Name": "historical-clear-fault-does-not-poison-replacement",
+          "Passed": true
+        },
+        {
+          "Name": "clear-owners-released-once",
+          "Passed": true
+        },
+        {
+          "Name": "failed-shutdown-retains-owner",
+          "Passed": true
+        },
+        {
+          "Name": "shutdown-fault-replaced-by-success",
+          "Passed": true
+        },
+        {
+          "Name": "shutdown-retries-only-unfinished-owner",
+          "Passed": true
+        },
+        {
+          "Name": "successful-shutdown-stable",
+          "Passed": true
+        },
+        {
+          "Name": "owner-callback-reentered-actual-clear",
+          "Passed": true
+        },
+        {
+          "Name": "reentrant-clear-prevents-stale-replacement",
+          "Passed": true
+        },
+        {
+          "Name": "reentrant-owner-released-once",
+          "Passed": true
+        },
+        {
+          "Name": "fixture-unchanged",
+          "Passed": true
+        }
+      ],
+      "failure": null,
+      "scope": "Native video browser retirement; not codec, playback, or outer-tab fault qualification."
+    },
+    "nativeExit": {
+      "executableSha256": "E451FCC0DB16280A15F2F437F8736F1D7129F2362878303FEBF0B632DF82E920",
+      "timedOut": false,
+      "exitCode": 0,
+      "finishedUtc": "2026-10-09T16:33:21.1530206Z",
+      "pid": 38020,
+      "stderrBytes": 0
+    },
+    "gui": {
+      "checks": [
+        {
+          "name": "One exact consumer, original input, and fresh bounded receipt",
+          "status": "PASS"
+        },
+        {
+          "name": "Native Video route, one filtered thumbnail, and original preview",
+          "status": "PASS"
+        },
+        {
+          "name": "Source replacement clears the old row and preview and releases original input",
+          "status": "PASS"
+        }
+      ],
+      "observations": {
+        "scope": "One original VID1 Video thumbnail/preview, source replacement, conditional preference restoration and normal close. No codec parity, A/V synchronization, or outer-tab fault-injection claim.",
+        "started": "2026-10-09T16:30:01.4584193Z",
+        "launch": {
+          "exeSha256": "946a1e04896ab50ea0cc66cf70112236b89c158eaa77ed76ef337fb8a8813480",
+          "executable": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.exe",
+          "hwnd": "49481476",
+          "source": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's American Wasteland (2005-8-22, GC - Final)\\movies\\vid",
+          "pid": 48456,
+          "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644"
+        },
+        "restoration": {
+          "otherWorkflowsChanged": false,
+          "mode": "List",
+          "themeOrLanguageChanged": false,
+          "workflowBytesRestored": true,
+          "search": "",
+          "uiRestored": true
+        },
+        "shutdown": {
+          "stderrBytes": 0,
+          "forceTermination": false,
+          "exitCode": 0,
+          "normalClose": true
+        },
+        "capture": {
+          "sha256": "c10f51826458ffdfdd97f46062c93323c378892db8fdc4a459e42b2ec8300804",
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\video-browser-retirement-20261009\\video-gui-preview.png",
+          "visualReview": "Root viewed actual native capture: rounded cards, complete tile tooltip, video fully framed, transport below content, live0:04/0:10 caption; no codec/A-V/fidelity assertion.",
+          "bytes": 333415
+        },
+        "inputs": {
+          "sha256": "027abbd4487de5f8c724b421639ad048f654f38b5f2dc704245211a916a69776",
+          "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's American Wasteland (2005-8-22, GC - Final)\\movies\\vid\\atvi.vid",
+          "unchanged": true,
+          "exclusiveAfterShutdown": true,
+          "bytes": 1821888
+        },
+        "finished": "2026-10-09T16:31:16.7476083Z",
+        "preview": {
+          "filename": "atvi.vid",
+          "viewMode": "Thumbnails",
+          "info": "512x384 | 0:10 | 1.7 MB",
+          "timeline": "0:00 / 0:10",
+          "filter": "atvi"
+        },
+        "replacement": {
+          "oldRows": 0,
+          "source": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\ddx-loose-companion-20261009",
+          "originalInputExclusiveRead": true,
+          "previewCleared": true
+        }
+      },
+      "failures": [],
+      "elapsedSeconds": 75.2561011
+    },
+    "allExistingLocksUnchanged": 24,
+    "committedSourceCorrespondsToPayload": true
+  },
+  "builds": [
+    {
+      "path": "TestOutput/video-browser-retirement-20261009/restore-1-result.json",
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Action",
+        "restore",
+        "-Project",
+        "tools/validation/video-browser-retirement-probe/VideoBrowserRetirementProbe.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-dependencies"
+      ],
+      "exitCode": 0,
+      "startedAtUtc": "2026-10-09T16:02:14.531222+00:00",
+      "finishedAtUtc": "2026-10-09T16:02:27.110554+00:00",
+      "seconds": 12.579,
+      "candidateSha256": "6654af8e94f62184b35de9ffb3bbfcf45c57e29c17ba26cdeb7454ab29bb48fa",
+      "existingLockChanges": [],
+      "generatedLock": {
+        "path": "tools/validation/video-browser-retirement-probe/packages.lock.json",
+        "sha256": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+      }
+    },
+    {
+      "path": "TestOutput/video-browser-retirement-20261009/windows-1-result.json",
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "tools/validation/video-browser-retirement-probe/VideoBrowserRetirementProbe.csproj",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Property",
+        "Platform=x64",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 1,
+      "startedAtUtc": "2026-10-09T16:04:01.584214+00:00",
+      "finishedAtUtc": "2026-10-09T16:10:27.115465+00:00",
+      "seconds": 385.524,
+      "candidateSha256": "6654af8e94f62184b35de9ffb3bbfcf45c57e29c17ba26cdeb7454ab29bb48fa",
+      "applicationBase": "eeea2986141b865b7e56469778df769c28631802",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "changedFrozenInputs": [],
+      "generatedLock": {
+        "path": "tools/validation/video-browser-retirement-probe/packages.lock.json",
+        "sha256": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+      }
+    },
+    {
+      "path": "TestOutput/video-browser-retirement-20261009/restore-2-result.json",
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "tools/validation/video-browser-retirement-probe/VideoBrowserRetirementProbe.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Property",
+        "Platform=x64",
+        "-Action",
+        "restore",
+        "-BuildArgs",
+        "--no-dependencies",
+        "--locked-mode"
+      ],
+      "exitCode": 1,
+      "startedAtUtc": "2026-10-09T16:15:56.757765+00:00",
+      "finishedAtUtc": "2026-10-09T16:15:57.699242+00:00",
+      "seconds": 0.941,
+      "candidateSha256": "7e7efefe9fa8d7a01484407638c8e819dcedc94765f4b3d967e5a43655396bb2",
+      "applicationBase": "eeea2986141b865b7e56469778df769c28631802",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "changedFrozenInputs": []
+    },
+    {
+      "path": "TestOutput/video-browser-retirement-20261009/restore-3-result.json",
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "tools/validation/video-browser-retirement-probe/VideoBrowserRetirementProbe.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Property",
+        "Platform=x64;RestoreLockedMode=true",
+        "-Action",
+        "restore",
+        "-BuildArgs",
+        "--no-dependencies"
+      ],
+      "exitCode": 0,
+      "startedAtUtc": "2026-10-09T16:16:20.297125+00:00",
+      "finishedAtUtc": "2026-10-09T16:16:29.420377+00:00",
+      "seconds": 9.123,
+      "candidateSha256": "7e7efefe9fa8d7a01484407638c8e819dcedc94765f4b3d967e5a43655396bb2",
+      "applicationBase": "eeea2986141b865b7e56469778df769c28631802",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "changedFrozenInputs": []
+    },
+    {
+      "path": "TestOutput/video-browser-retirement-20261009/windows-2-result.json",
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "tools/validation/video-browser-retirement-probe/VideoBrowserRetirementProbe.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Property",
+        "Platform=x64",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 1,
+      "startedAtUtc": "2026-10-09T16:16:34.045808+00:00",
+      "finishedAtUtc": "2026-10-09T16:21:39.285022+00:00",
+      "seconds": 305.234,
+      "candidateSha256": "7e7efefe9fa8d7a01484407638c8e819dcedc94765f4b3d967e5a43655396bb2",
+      "applicationBase": "eeea2986141b865b7e56469778df769c28631802",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "changedFrozenInputs": []
+    },
+    {
+      "path": "TestOutput/video-browser-retirement-20261009/windows-3-result.json",
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "tools/validation/video-browser-retirement-probe/VideoBrowserRetirementProbe.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Property",
+        "Platform=x64",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "startedAtUtc": "2026-10-09T16:23:58.325438+00:00",
+      "finishedAtUtc": "2026-10-09T16:26:55.521317+00:00",
+      "seconds": 177.193,
+      "candidateSha256": "579ee2ae4ab13c6084caf715546c0630d011915df3c2c57270c1d04e2a5d2611",
+      "applicationBase": "eeea2986141b865b7e56469778df769c28631802",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "changedFrozenInputs": []
+    },
+    {
+      "path": "TestOutput/video-browser-retirement-20261009/windows-4-result.json",
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "tools/validation/video-browser-retirement-probe/VideoBrowserRetirementProbe.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Property",
+        "Platform=x64;BuildProjectReferences=false",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "startedAtUtc": "2026-10-09T16:32:17.713331+00:00",
+      "finishedAtUtc": "2026-10-09T16:33:01.711696+00:00",
+      "seconds": 43.998,
+      "candidateSha256": "6ba6d84aecca4f883029d9c7584294adabd5846db8d12edf8c6d2b1fd120e0b2",
+      "applicationBase": "eeea2986141b865b7e56469778df769c28631802",
+      "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+      "changedFrozenInputs": []
+    }
+  ],
+  "diagnostics": {
+    "finalCombinedWindows": {
+      "warnings": 35,
+      "errors": 0,
+      "seconds": 177.193
+    },
+    "finalProbeOnlyWindows": {
+      "warnings": 35,
+      "errors": 0,
+      "seconds": 43.998
+    },
+    "introducedScopedFindings": 0,
+    "productionInheritedScopedFindings": 27,
+    "qualityScope": "Production compiled with Full at windows-2; seven new/rewritten guards braced. Final probe source Full has no findings. 27 unchanged production statements and dependency warnings remain debt; incremental output does not clear them.",
+    "narrowExceptions": [
+      "S3011 controlled reflection in maintained probe methods only",
+      "No production analyzer suppression added"
+    ]
+  },
+  "earlierFailures": {
+    "windows1": "MSB4057 probe reference selected outer multitarget project",
+    "restore2": "PowerShell rejected forwarding second --locked-mode option; corrected using RestoreLockedMode=true",
+    "windows2": "Probe ReadOnlyMemory collection CS9174 plus helper diagnostics; all batch-repaired",
+    "native1": {
+      "exitCode": -1073741189,
+      "stderrBytes": 0,
+      "finishedUtc": "2026-10-09T16:27:52.1301959Z",
+      "pid": 17784,
+      "timedOut": false,
+      "executableSha256": "E451FCC0DB16280A15F2F437F8736F1D7129F2362878303FEBF0B632DF82E920"
+    },
+    "nativeBootstrap": "Code-only probe lacked generated XAML metadata. Compiled ApplicationDefinition repaired startup and native2 passed; no production change."
+  },
+  "review": {
+    "winui": "Scoped two-production-file review found no actionable defect; UI-thread contract",
+    "originalStagedDeletionsPreserved": 4,
+    "rootReadmeExcluded": true
+  },
+  "storage": {
+    "logs": [
+      {
+        "original": "restore-1.log",
+        "path": "TestOutput/video-browser-retirement-20261009/restore-1.log.gz",
+        "originalBytes": 625,
+        "originalSha256": "a4b75e6f7b9797a963371b3e005bc779ef857385bc1e76ece29cc92635be68f1",
+        "compressedBytes": 356,
+        "compressedSha256": "8d10fcc1c851145963368aad20194d55e9ec4affef64dadbfd6bb285185685d7",
+        "decompressedVerified": true
+      },
+      {
+        "original": "windows-1.log",
+        "path": "TestOutput/video-browser-retirement-20261009/windows-1.log.gz",
+        "originalBytes": 497593,
+        "originalSha256": "c2e2815e5e2e830d2a12a94468d6c36dfbc0ba1009dce94f8d5bea377d692024",
+        "compressedBytes": 19260,
+        "compressedSha256": "b184b0da4f8274dd3cc35a136a554920df1fe7d34831afff127846d7a6f4126d",
+        "decompressedVerified": true
+      },
+      {
+        "original": "restore-2.log",
+        "path": "TestOutput/video-browser-retirement-20261009/restore-2.log.gz",
+        "originalBytes": 84,
+        "originalSha256": "7832fcb3701a25e9e73e43e7d615a0c2f41bbdde5d4b88554174ea93231beead",
+        "compressedBytes": 93,
+        "compressedSha256": "cf55932cec6b721e168b30935f4354c30152cd702eb0bb8077855c7dd0a3b71c",
+        "decompressedVerified": true
+      },
+      {
+        "original": "restore-3.log",
+        "path": "TestOutput/video-browser-retirement-20261009/restore-3.log.gz",
+        "originalBytes": 645,
+        "originalSha256": "8b5ce4db45fe683140b972392a464e93fc1536dee73ba749e903bc745dea2eff",
+        "compressedBytes": 367,
+        "compressedSha256": "e7ce14f6f7371b85c8899acfe72e3990bc1b585b21b4ca54a4897e8255e1eb80",
+        "decompressedVerified": true
+      },
+      {
+        "original": "windows-2.log",
+        "path": "TestOutput/video-browser-retirement-20261009/windows-2.log.gz",
+        "originalBytes": 264064,
+        "originalSha256": "eb6891c687c757331d02d6853249825aebbd6ceb554875d5a4f4db6c2d0a947f",
+        "compressedBytes": 11559,
+        "compressedSha256": "41b6979834a46a4b15ab119b09de4e739e23aa299083d3d33e8d9c1a18e4d7bf",
+        "decompressedVerified": true
+      },
+      {
+        "original": "windows-3.log",
+        "path": "TestOutput/video-browser-retirement-20261009/windows-3.log.gz",
+        "originalBytes": 23172,
+        "originalSha256": "9acde4e7bea9233f049fb006956eb1e9c3b7f4e80d9911925f8b69282fb32b09",
+        "compressedBytes": 1064,
+        "compressedSha256": "aa1310a25780b1aa05578c946e71a803416c04c62e6af1474b81bf10a3b7e081",
+        "decompressedVerified": true
+      },
+      {
+        "original": "windows-4.log",
+        "path": "TestOutput/video-browser-retirement-20261009/windows-4.log.gz",
+        "originalBytes": 19912,
+        "originalSha256": "71bdae2aea8bb775844df924581ea46a7a9677d6dd4f92030ca1b83645141f99",
+        "compressedBytes": 891,
+        "compressedSha256": "fd706cfc885a893884905033a3a494081c37e320b2e4d3e04c64485f308f49ef",
+        "decompressedVerified": true
+      }
+    ],
+    "originalLogBytes": 806095,
+    "retainedGzipBytes": 33590,
+    "probeOutputs": [
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\bin",
+        "files": 684,
+        "bytes": 309214336,
+        "ownedNewProbeOutput": true
+      },
+      {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\validation\\video-browser-retirement-probe\\obj",
+        "files": 62,
+        "bytes": 6710123,
+        "ownedNewProbeOutput": true
+      }
+    ],
+    "probeOutputBytes": 315924459,
+    "probeOutputsRemoved": false,
+    "noCorpusOrManualPayloadCopies": true,
+    "cleanupStatus": "Blocked by automatic approval review: recursive and individually verified native PowerShell removal both rejected with only blocked by policy; no removal command ran.",
+    "cleanupRejections": 2,
+    "freedDisposableBuildBytes": 0,
+    "remainingDisposableBuildBytes": 315924459,
+    "ownedCompilerPipesAbsent": true,
+    "evidenceBytes": 441567
+  },
+  "gaps": [
+    "Outer Video tab forced-failure injection",
+    "Complete live codec and A/V parity, malformed/revision corpus coverage",
+    "Other browser/pane adoption and pointer/source navigation",
+    "Current full quality, clean recursive and platform/publish/release gates"
+  ],
+  "scope": "Windows GUI component plus actual native retained source/fault retry behavior. No new portable CLI, all-game codec/fidelity, clean/release or full-plan completion claim."
+}

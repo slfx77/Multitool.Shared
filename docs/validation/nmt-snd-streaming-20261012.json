@@ -1,0 +1,206 @@
+{
+  "date": "2026-10-12",
+  "scope": "Shared output writer extraction and NMT bounded SND conversion/metadata adoption",
+  "implementation": {
+    "sharedCommit": "4f881c599cc679d6ecf3862fc9b899881288ea60",
+    "nmtCommit": "7f26565abcc6756b925eafda4d3505bc87195180",
+    "inputsSha256": {
+      "src/NeversoftMultitool/Core/Formats/Audio/Thug2PcSndDecoder.cs": "805ebbc94961ce7f9a9a93224dc8443c8d6fbc0cf34cf0767766501804c209b2",
+      "src/NeversoftMultitool/Core/Formats/Audio/Thug2PcSndCodec.cs": "a4ba8de3e83041e8eb27e7b680aa39a3a86bfa453391eb48829de582a323c6a1",
+      "src/NeversoftMultitool/Core/Formats/Audio/XboxPcmDecoder.cs": "8d4360d7dfaba4cb893874500f079062a9dcb0bab2dc25423d66cb547f1fd15a",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "162704d8800b4f4012cce7f95579716f962a7fc7d5c6b04144cb6384d96dfdeb",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": "a9738893a39e1ff41814524a8d5e215b02ff41811f69449006ac9e4ed19a60cf",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "e48d45a872f1dbd26146212707acc73e4af0775d15997f72ef788acfe85ea795",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "5c73c8fb01a52789bdb861b6a4d298027fb6f09b9efd24c0d70928bf0c61a641",
+      "src/NeversoftMultitool/CLI/AudioCommand.cs": "756a7a799a4689dd7f6e6c4dc3d8d992354eb91d0d3dff46d01ab8ec501cb95e",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Thug2PcSndSourceTests.cs": "9d3dada989ad558833d32bb020f171828bd6e5c2af9c8a50b3d942c36f2455fa",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Thug2PcSndTestStream.cs": "e031f7e159182665172ae6981a4dd065e7bf3f051a210e2537efc3e8231db650"
+    },
+    "sharedInputsSha256": {
+      "src/Slfx77.Multitool.Media.Processing/Files/MediaOutputFileWriter.cs": "17e6e85a451a5539e0c56014b936fb97e4a24251b75bf32e1e73c083dfb67f93",
+      "tests/Slfx77.Multitool.Media.Tests/Files/MediaOutputFileWriterTests.cs": "55e4bb9230b8aceb4c466491e2d20aa8ac2a5cd13908e8856a3385fca931fc7a",
+      "tests/Slfx77.Multitool.Media.Tests/Files/MediaOutputFileWriterTestStream.cs": "ad4d6d0f992b290b961276ce65f625b747defd75d9d27af374fa58f5400c8fe3"
+    },
+    "gitBlobs": {
+      "src/NeversoftMultitool/Core/Formats/Audio/Thug2PcSndDecoder.cs": "acd3a7949d3802b60b036249c44f27338e26afce",
+      "src/NeversoftMultitool/Core/Formats/Audio/Thug2PcSndCodec.cs": "4f407cbbf75986f05de22fa2c9ed6dfe9400add0",
+      "src/NeversoftMultitool/Core/Formats/Audio/XboxPcmDecoder.cs": "22af92d54ab5128f55309718db841e144594c13e",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "ed6ba3632ee8dda6a74227ad6b92310a8b67157e",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": "bb20bbf6c9a4a0683a63d92a66c13657d70e031f",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "bdc9dc524567bee2492fb416057a291cf8f89a6f",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "6390ec2ac75eb40e261bb289b18475548d8e735b",
+      "src/NeversoftMultitool/CLI/AudioCommand.cs": "0b5adf1e7239456a3d949621c960436a6b96997a",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Thug2PcSndSourceTests.cs": "80c448fc921e32cf1c08106544e9fe6f278e6242",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/Thug2PcSndTestStream.cs": "83ee5fea82a777ed93071ca7fe2a3efb3517feb8"
+    },
+    "behavior": [
+      "One Shared owning writer replaces PCM lifecycle code and serves SND",
+      "SND retains engine state, exact nibble math, odd count, decoded RIFF discriminator and original format errors",
+      "Source conversion uses bounded windows and existing WAV serialization, source owner and publication",
+      "Loose-path and GUI metadata use bounded headers; forward SND snapshots establish the complete extent",
+      "GUI export/audition and normal/renamed CLI delegate without automatic payload arrays; explicit bytes retain priority"
+    ]
+  },
+  "builds": {
+    "runtime-final": {
+      "exitCode": 0,
+      "seconds": 17.57669430000533,
+      "warnings": 3,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "test-build-final2": {
+      "exitCode": 0,
+      "seconds": 34.01661800000147,
+      "warnings": 250,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "tests": {
+      "exitCode": 0,
+      "seconds": 6.01134810000076,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "nmt-restore-app": {
+      "exitCode": 0,
+      "seconds": 7.057813499995973,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "nmt-restore-tests": {
+      "exitCode": 0,
+      "seconds": 5.9747140999970725,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "nmt-portable-app": {
+      "exitCode": 0,
+      "seconds": 213.2719178000043,
+      "warnings": 846,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "nmt-portable-tests-final": {
+      "exitCode": 0,
+      "seconds": 155.69217010000284,
+      "warnings": 613,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "nmt-tests": {
+      "exitCode": 0,
+      "seconds": 10.695973900001263,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "nmt-corpus": {
+      "exitCode": 0,
+      "seconds": 9.250859100000525,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "nmt-windows": {
+      "exitCode": 0,
+      "seconds": 435.37821039999835,
+      "warnings": 1057,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    }
+  },
+  "tests": {
+    "tests": {
+      "tests": 10,
+      "passed": 10,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791817700850,
+      "stop": 1791817701194
+    },
+    "nmt-tests": {
+      "tests": 196,
+      "passed": 178,
+      "failed": 0,
+      "pending": 18,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791818367785,
+      "stop": 1791818370837
+    },
+    "nmt-corpus": {
+      "tests": 27,
+      "passed": 2,
+      "failed": 0,
+      "pending": 25,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791818406397,
+      "stop": 1791818409418
+    }
+  },
+  "newCases": {
+    "shared": 8,
+    "nmtSynthetic": 25,
+    "nmtCorpus": 2
+  },
+  "cli": {
+    "compatibilityCases": 6,
+    "descriptors": 63,
+    "unchangedHelpAndDescriptors": true,
+    "actualConversions": 4,
+    "exactSampleOutputs": 6,
+    "actualCasesSha256": "cc3a6d37bd6c878e3f8f0542985b6a50c48825aba0a8f8f12ed2067e8db62d58"
+  },
+  "payloadSha256": {
+    "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": "ace71b75861b5df932584070c88bdaaca6c225bcfb4ac290f3b55aab6e1dee6e",
+    "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": "267a890e8c440e1632aad7f0967e427348ee8d86f8500490f61d355da910b2d6"
+  },
+  "preservation": {
+    "indexes": true,
+    "readmes": true,
+    "peer": true,
+    "locks": true,
+    "pin": true,
+    "submoduleClean": true,
+    "submoduleCommittedLocks": true,
+    "frozenAdoption": true
+  },
+  "review": "Scoped WinUI/source adoption review has no actionable finding; matching Windows build and frozen source are bound. No GUI interaction.",
+  "historicalAttempts": [
+    "Initial Shared runtime had two CA1068 findings; token-last API successor passes",
+    "Initial Shared tests had disposal/constant-array findings; final250/0 has none scoped",
+    "Initial NMT test build had five XML/braces findings; property documentation and brace successor preserves assertions",
+    "Locked restore snapshots precede those test-only repairs; unchanged locks/pin and final recompilation remain verified"
+  ],
+  "closedLogs": {
+    "rawBytes": 2903813,
+    "gzipBytes": 124834,
+    "manifest": "TestOutput/nmt-snd-streaming-20261012/closed-log-manifest.json",
+    "sha256": "f610feca17c4fb28786fa50e8f41c31584eb6daaa200b78c007b088f3ebd276d"
+  },
+  "open": [
+    "Unselected corpus cases and native GUI SND audition/export/metadata/cancellation",
+    "Explicit byte/path conversion APIs, eager source backends and other encoded formats may still buffer",
+    "All M1-M6/TB1-TB6 broader fidelity, quality/licensing/platform/publish acceptance remains open"
+  ]
+}

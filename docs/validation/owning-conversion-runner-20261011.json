@@ -1,0 +1,288 @@
+{
+  "component": "Explicit owning stderr-only conversion through existing StreamingMediaProcess",
+  "date": "2026-10-11",
+  "requirements": [
+    "M3 processing ownership/cancellation/retirement",
+    "M6 scoped callable review"
+  ],
+  "source": {
+    "commit": "9a15962e1e573ea695ad2379d5efe206f6f883fa",
+    "buildBaseCommit": "cdd303a1e3d2615d709ffbe816a6951305ff45f2",
+    "inputs": [
+      {
+        "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessRunner.cs",
+        "sha256": "c01e746c6a567b0ce976f177f23272ba7128e7e81626cfffa7e4a774dd75a0f3"
+      },
+      {
+        "path": "src/Slfx77.Multitool.Media.Processing/Processes/StreamingMediaProcess.cs",
+        "sha256": "41f067201f13ff5df72393b6d92dd5511dc1bda4989a5af1612cb50595af9f05"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessOwnedRunnerTests.cs",
+        "sha256": "f8713efc798ec6e2e12a7e6cdc799c9df293d7ea4123cc6a4690db20b138fa2c"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessOwnedRunnerTestLease.cs",
+        "sha256": "56ec3d7150b84333211e41a8116599070c33664f16935ef6938caedc4480315a"
+      }
+    ],
+    "builtInputsMatchCommittedContent": true,
+    "artifacts": [
+      {
+        "path": "src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 114176,
+        "sha256": "47292e25b7abbb93b44356c07cb22af6cf239ef0f0aca5b9c7d9986fb3438aa2"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Tests.dll",
+        "bytes": 3643392,
+        "sha256": "fea28451896eae9d64b607acea9af11544e7b1fd9d5417cec80d610439092bc6"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Media.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll",
+        "bytes": 114176,
+        "sha256": "47292e25b7abbb93b44356c07cb22af6cf239ef0f0aca5b9c7d9986fb3438aa2"
+      }
+    ],
+    "consumerCommit": "27a3742f25ba34f0dbfbd084c49b79a1966b9095",
+    "consumerPin": "d6a3dd001475fa293f08f4b2b2f0319a41e5d681",
+    "consumerAdoption": "Not yet adopted. NMT remains on its clean verified d6a3dd00 pin; no submodule source edits."
+  },
+  "implementation": "New MediaProcessRunner.RunOwnedAsync uses the existing StreamingMediaProcess launch, job, drains and retry owner. Original nonzero exit and bounded stderr remain results; quiet execution has no whole-run timer. Completion grace begins at root exit or diagnostic EOF. Process and input retirement precede return; failed retirement exposes the same owner under StreamingMediaProcess.Retirement, retaining primary failure and original caller token.",
+  "compatibility": {
+    "legacyRunAsyncAndHelpersByteIdentical": true,
+    "legacyOrphanRegressionUnmodified": true,
+    "publicStreamingBehavior": "Existing redirected stdout and actual EOF/zero-exit requirements remain; stdin/diagnostic callbacks keep their existing lifecycle."
+  },
+  "builds": {
+    "initial": {
+      "exitCode": 0,
+      "seconds": 100.23736839997582,
+      "warnings": 689,
+      "errors": 0,
+      "scopedDiagnostics": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\Processes\\MediaProcessRunner.cs(70,21): warning S1163: Refactor this code to not throw exceptions in finally blocks. [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\Slfx77.Multitool.Media.Processing.csproj]",
+        "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\Processes\\MediaProcessRunner.cs(70,21): warning CA2219: Do not raise an exception from within a finally clause (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca2219) [C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\Slfx77.Multitool.Media.Processing.csproj]"
+      ],
+      "inputsUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndexSha256": true,
+        "nmtIndexSha256": true,
+        "sharedReadmeSha256": true,
+        "nmtReadmeSha256": true,
+        "peerSuffixSha256": true,
+        "nmtPin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "16976b098cd8b4c598c3afe54f7d5dff7467f959abdab7bfcc6fb302dbc6d895"
+    },
+    "corrected": {
+      "exitCode": 0,
+      "seconds": 48.37334489997011,
+      "warnings": 458,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndexSha256": true,
+        "nmtIndexSha256": true,
+        "sharedReadmeSha256": true,
+        "nmtReadmeSha256": true,
+        "peerSuffixSha256": true,
+        "nmtPin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "6699720354cd6810cc87b26f533bf583c6507e7e07812b73432ff9706cbe65ee"
+    }
+  },
+  "initialCorrection": "Initial build passed689/0 with two introduced finally-throw findings (S1163/CA2219). Refactored to capture primary ExceptionDispatchInfo, retire, then rethrow outside finally. Corrected affected build passes458/0 with no scoped findings. Both use Full analyzers; incremental warning totals do not clear inherited debt.",
+  "tests": {
+    "run": {
+      "exitCode": 0,
+      "seconds": 41.40160880004987,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndexSha256": true,
+        "nmtIndexSha256": true,
+        "sharedReadmeSha256": true,
+        "nmtReadmeSha256": true,
+        "peerSuffixSha256": true,
+        "nmtPin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "b3bc72595c8c5133a5762f6231664dab1ba7e075c4be03f66adf08260a111ef0"
+    },
+    "summary": {
+      "tests": 48,
+      "passed": 48,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791755308271,
+      "stop": 1791755346166
+    },
+    "new": [
+      {
+        "name": "Slfx77.Multitool.Media.Tests.Processes.MediaProcessOwnedRunnerTests.NonzeroExitPreservesDiagnosticsAndReleasesInputBeforeReturn",
+        "status": "passed"
+      },
+      {
+        "name": "Slfx77.Multitool.Media.Tests.Processes.MediaProcessOwnedRunnerTests.QuietExecutionHasNoWholeRunCompletionDeadline",
+        "status": "passed"
+      },
+      {
+        "name": "Slfx77.Multitool.Media.Tests.Processes.MediaProcessOwnedRunnerTests.ValidationAndPreCancellationDoNotTransferInput",
+        "status": "passed"
+      },
+      {
+        "name": "Slfx77.Multitool.Media.Tests.Processes.MediaProcessOwnedRunnerTests.CancellationPreservesTokenAndRetainsFailedInputRetirement",
+        "status": "passed"
+      },
+      {
+        "name": "Slfx77.Multitool.Media.Tests.Processes.MediaProcessOwnedRunnerTests.FailedInputReleaseRetainsTheSameOwnerAndRetriesWithoutDuplicateRelease",
+        "status": "passed"
+      },
+      {
+        "name": "Slfx77.Multitool.Media.Tests.Processes.MediaProcessOwnedRunnerTests.ExitedWindowsRootRetiresAssignedChildBeforeInputRelease",
+        "status": "passed"
+      }
+    ],
+    "unchangedAnchors": "42 existing runner/streaming/input/job checks, including demand-driven backpressure, cancellation callback retries, nonzero streaming errors and the unchanged inherited-stdout orphan regression."
+  },
+  "review": "Independent review of the two-file runtime diff and root review confirm validation before transfer, raw nonzero results, grace timing, token identity and retained failure ownership. No new process-owner framework or ordinary execution-limit policy. Documentation records original input cleanup exception types.",
+  "callableReviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessRunner.cs",
+      "sourceSha256": "c01e746c6a567b0ce976f177f23272ba7128e7e81626cfffa7e4a774dd75a0f3",
+      "members": [
+        "RunOwnedAsync"
+      ],
+      "inputVariables": [
+        "D retained diagnostic characters",
+        "q job accounting polls",
+        "r retained callbacks"
+      ],
+      "time": "O(D + q + r) including existing bounded diagnostic materialization and ordered retirement; r <= 4.",
+      "auxiliarySpace": "O(D) existing bounded diagnostics; O(1) incremental owner state.",
+      "externalCosts": "OS launch/pipe/process termination, scheduling and transferred input disposal; no whole-run deadline."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/StreamingMediaProcess.cs",
+      "sourceSha256": "41f067201f13ff5df72393b6d92dd5511dc1bda4989a5af1612cb50595af9f05",
+      "members": [
+        "StartAsync (producer overload)",
+        "StartConversionAsync",
+        "StartCoreAsync",
+        "CompleteConversionAsync",
+        "CompleteCoreAsync"
+      ],
+      "time": "Launch wrappers/core O(1) managed work excluding process argument/native setup costs. Completion O(D) diagnostic snapshot plus fixed-count task coordination.",
+      "auxiliarySpace": "O(1) incremental, existing bounded diagnostic storage separate.",
+      "externalCosts": "Process launch, OS pipes, Windows job setup, asynchronous completion and retirement."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessOwnedRunnerTests.cs",
+      "sourceSha256": "f8713efc798ec6e2e12a7e6cdc799c9df293d7ea4123cc6a4690db20b138fa2c",
+      "members": [
+        "NonzeroExitPreservesDiagnosticsAndReleasesInputBeforeReturn",
+        "QuietExecutionHasNoWholeRunCompletionDeadline",
+        "ValidationAndPreCancellationDoNotTransferInput",
+        "CancellationPreservesTokenAndRetainsFailedInputRetirement",
+        "FailedInputReleaseRetainsTheSameOwnerAndRetriesWithoutDuplicateRelease",
+        "ExitedWindowsRootRetiresAssignedChildBeforeInputRelease",
+        "StderrOnly",
+        "Watchdog"
+      ],
+      "time": "O(1) managed fixed fixtures/assertions",
+      "auxiliarySpace": "O(1)",
+      "externalCosts": "Shell startup, readiness, fixed-duration waits and child exit notifications."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessOwnedRunnerTestLease.cs",
+      "sourceSha256": "56ec3d7150b84333211e41a8116599070c33664f16935ef6938caedc4480315a",
+      "members": [
+        "MediaProcessOwnedRunnerTestLease",
+        "Attempts getter",
+        "CompletedReleases getter",
+        "DisposeAsync"
+      ],
+      "time": "O(1) excluding callback",
+      "auxiliarySpace": "O(1)",
+      "externalCosts": "Injected release assertion/failure callback."
+    }
+  ],
+  "preservation": {
+    "sharedHead": true,
+    "nmtHead": true,
+    "sharedIndexSha256": true,
+    "nmtIndexSha256": true,
+    "sharedReadmeSha256": true,
+    "nmtReadmeSha256": true,
+    "peerSuffixSha256": true,
+    "nmtPin": true,
+    "cleanSubmodule": true
+  },
+  "storage": {
+    "closedLogs": [
+      {
+        "path": "TestOutput/owning-conversion-runner-20261011/build-final.log.gz",
+        "originalBytes": 292916,
+        "gzipBytes": 15183,
+        "sha256": "6699720354cd6810cc87b26f533bf583c6507e7e07812b73432ff9706cbe65ee"
+      },
+      {
+        "path": "TestOutput/owning-conversion-runner-20261011/build-final.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/owning-conversion-runner-20261011/build.log.gz",
+        "originalBytes": 427219,
+        "gzipBytes": 23477,
+        "sha256": "16976b098cd8b4c598c3afe54f7d5dff7467f959abdab7bfcc6fb302dbc6d895"
+      },
+      {
+        "path": "TestOutput/owning-conversion-runner-20261011/build.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/owning-conversion-runner-20261011/focused.log.gz",
+        "originalBytes": 485,
+        "gzipBytes": 320,
+        "sha256": "b3bc72595c8c5133a5762f6231664dab1ba7e075c4be03f66adf08260a111ef0"
+      },
+      {
+        "path": "TestOutput/owning-conversion-runner-20261011/focused.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "originalBytes": 720620,
+    "gzipBytes": 39040,
+    "payloadCopies": 0
+  },
+  "acceptance": {
+    "sharedImplementation": "qualified in the actual portable assembly, including Windows job tests",
+    "open": [
+      "NMT owning conversion adapter, staged output and prepared-input/source retention, then exact pin adoption and actual consumer builds.",
+      "Distinct inherited-stderr completion-grace fixture not added in this slice.",
+      "Launch-to-job-assignment children and non-Windows exited-parent orphans remain unsupported.",
+      "No GUI, published-binary, clean recursive restore or whole-program M1-M6/TB1-TB6 fidelity/quality/licensing/platform acceptance."
+    ]
+  }
+}

@@ -1,0 +1,2170 @@
+{
+  "schemaVersion": 1,
+  "application": "OregonTrailViewer",
+  "recordedUtc": "2026-09-14T07:50:49.888Z",
+  "scope": "Complete exact-source registration inventory for the shared architecture planning gate. Preserve the whole program; plan all four consumers before serial application migration. This document is not new implementation, runtime verification or completed OTV adoption.",
+  "source": {
+    "checkout": "C:\\dev\\Multitool-validation\\20260912-build-v1\\OTWINRe",
+    "head": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c",
+    "sharedPin": "2d498be3aac356795a983f34088bfddfd93686f8",
+    "sourceClean": true
+  },
+  "resolution": "Each route family supplies actual shared controls/controllers, application adapters, target Shared families, ownership, master/TB requirements, source-bound acceptance and gaps. Target seams are planning obligations, not claims of current instantiation.",
+  "families": {
+    "shell": {
+      "currentShared": [
+        "ApplicationShell",
+        "ExploreShell",
+        "SourceToolbar",
+        "ThemeLanguageSettings",
+        "LocalizationController",
+        "WindowChrome",
+        "WindowLifetime",
+        "AwtTheme",
+        "PanelWidthClamp"
+      ],
+      "applicationAdapters": [
+        "MainWindow composition/status",
+        "ExploreWorkspace",
+        "AppStrings/LocalizedMessage",
+        "FolderPickerHelper"
+      ],
+      "targetShared": [
+        "WinUI.Shell",
+        "WinUI.Settings",
+        "WinUI.Localization",
+        "Core.Settings",
+        "Core.Browsing"
+      ],
+      "ownership": "Window owns the BrowserSession, localization/settings and persistent Data/Assets/Settings controls. Drain page operations before source and window cleanup. Replace MainWindow.Instance lookups with supplied owners.",
+      "requirements": [
+        "M1.1",
+        "M1.4",
+        "M3.3",
+        "M4.1",
+        "M4.2",
+        "R1",
+        "R2"
+      ],
+      "acceptance": [
+        "current-startup",
+        "historical-selection"
+      ],
+      "gaps": [
+        "shell",
+        "release"
+      ]
+    },
+    "browser": {
+      "currentShared": [
+        "BrowserSession/BrowserSnapshot/BrowserLease",
+        "IAssetSource/AssetReference",
+        "AssetCheckSelection<ScanNode>",
+        "CheckBoxState.Value",
+        "AWT card/splitter styles",
+        "PresentationActivity"
+      ],
+      "applicationAdapters": [
+        "OregonAssetSource/ScanCheckSelection",
+        "BatchConverterPage tree/sort/category controls",
+        "ScanNode/ScanNodeComparer"
+      ],
+      "targetShared": [
+        "Core.Browsing",
+        "WinUI.Browsing",
+        "WinUI.Tables",
+        "WinUI.Images"
+      ],
+      "ownership": "Exact eager source snapshot owns the catalog. Shared recursive checks receive opaque resource IDs. Preview focus is independent; export captures deduplicated selection under a source lease.",
+      "requirements": [
+        "M1.1",
+        "M1.3",
+        "M1.4",
+        "M3.3",
+        "M4.2",
+        "TB1",
+        "TB2",
+        "TB3",
+        "TB6"
+      ],
+      "acceptance": [
+        "historical-selection",
+        "current-startup"
+      ],
+      "gaps": [
+        "browser",
+        "categories",
+        "source"
+      ]
+    },
+    "resources": {
+      "currentShared": [
+        "IAssetSource",
+        "AssetReference",
+        "BrowserSession"
+      ],
+      "applicationAdapters": [
+        "ResourceContainer/IResourceContainer",
+        "PeResources/NeResources",
+        "ResourceId/ResourceEntry",
+        "LanguageResourceContainer",
+        "GameFolderScanner/AssetCatalog",
+        "PE/NE raw-bitmap registries"
+      ],
+      "targetShared": [
+        "Core.Assets",
+        "Core.Browsing",
+        "Media bounded resource/container processing"
+      ],
+      "ownership": "Identity retains source generation, relative container path, numeric-versus-named type/name and nullable resource language. Keep game schemas, palette/companion language selection, bitmap registries and legacy string layouts in OTV. Borrowed containers/streams have explicit disposal ownership.",
+      "requirements": [
+        "M1.4",
+        "M2.2",
+        "M2.3",
+        "M3.3",
+        "M3.5",
+        "M6.3",
+        "M6.7"
+      ],
+      "acceptance": [
+        "historical-selection",
+        "historical-portable"
+      ],
+      "gaps": [
+        "resource-streaming",
+        "source"
+      ]
+    },
+    "image": {
+      "currentShared": [
+        "ImagePreviewControl: fit/100%/continuous zoom/filtering/pan/checkerboard/loading",
+        "AWT shared cards/splitters"
+      ],
+      "applicationAdapters": [
+        "ImagePreviewDecoder",
+        "BitmapResourceConverter",
+        "RawBitmapConverter",
+        "StandardBitmapConverter",
+        "IconConverter",
+        "CursorConverter",
+        "PalettedImageRenderer"
+      ],
+      "targetShared": [
+        "Core.Media normalized image metadata",
+        "Media.Images/thumbnail processing",
+        "WinUI.Images",
+        "WinUI.Browsing"
+      ],
+      "ownership": "Lease the exact selected source, prepare pixels and reject stale completion before publishing to the retained shared control. OTV retains palette/strip/descriptor/icon-mask interpretation; common preparation, export and cache behavior moves to Shared.",
+      "requirements": [
+        "M1.3",
+        "M1.4",
+        "M2.2",
+        "M3.3",
+        "TB1",
+        "TB2",
+        "TB3",
+        "TB6"
+      ],
+      "acceptance": [
+        "historical-selection",
+        "historical-images"
+      ],
+      "gaps": [
+        "images",
+        "browser",
+        "source"
+      ]
+    },
+    "audio": {
+      "currentShared": [
+        "NativeMediaPreview",
+        "ExternalPlaybackTransport",
+        "IPlaybackSession/PlaybackSnapshot"
+      ],
+      "applicationAdapters": [
+        "BatchConverterPage MediaPlayer/stream ownership",
+        "MidiPlaybackSession/McidiPlayer Windows MCI",
+        "EmbeddedWaveConverter",
+        "MidiToWavConverter/MidiRenderOptions",
+        "SoundFontCache/DLS/SF2"
+      ],
+      "targetShared": [
+        "Core.Media/Playback",
+        "Media.Audio",
+        "WinUI.Playback: PreparedMediaInput/NativeMediaSession/waveform"
+      ],
+      "ownership": "Use one native playback clock. Pane departure stops playback; language-only changes retain the session. Drain decoders before input/source disposal. MCI remains Windows-only and lacks per-player volume. Portable rendering requires explicit SF2/DLS outside Windows.",
+      "requirements": [
+        "M1.4",
+        "M2.2",
+        "M3.3",
+        "M3.4",
+        "M3.5",
+        "M4.1",
+        "TB2",
+        "TB3",
+        "TB5",
+        "TB6"
+      ],
+      "acceptance": [
+        "historical-selection",
+        "historical-portable"
+      ],
+      "gaps": [
+        "audio",
+        "midi",
+        "resource-streaming"
+      ]
+    },
+    "inspection": {
+      "currentShared": [
+        "ExploreShell",
+        "LocalizationController"
+      ],
+      "applicationAdapters": [
+        "MainWindow catalog ListView/JSON TextBox",
+        "BatchConverterPage string ListView/text ScrollViewer",
+        "StringTableConverter",
+        "RcDataTextConverter"
+      ],
+      "targetShared": [
+        "Core portable table/property/text documents",
+        "WinUI.Tables",
+        "WinUI text/property presentation"
+      ],
+      "ownership": "Supply row/property/text documents without moving ScanNode or resource record classes into Core. Machine metadata and resource language remain invariant while display labels/messages change.",
+      "requirements": [
+        "M1.1",
+        "M3.3",
+        "M3.5",
+        "M4.2",
+        "TB1",
+        "TB6"
+      ],
+      "acceptance": [
+        "current-startup",
+        "historical-portable"
+      ],
+      "gaps": [
+        "inspection",
+        "shell"
+      ]
+    },
+    "operations": {
+      "currentShared": [
+        "BrowserSnapshot/leases",
+        "Portable settings contracts"
+      ],
+      "applicationAdapters": [
+        "Core.Converters.BatchConverter used by GUI and CLI",
+        "AssetExtractor",
+        "ConversionOptions/ConversionResult",
+        "CLI OperationResult serialization",
+        "page job/output-picker/progress orchestration"
+      ],
+      "targetShared": [
+        "Core.Operations: IExecutableOperation/CapabilityRegistry",
+        "Media exporters/output planning",
+        "WinUI job/options/results"
+      ],
+      "ownership": "Job retains captured source selection and lease independently of later checks/navigation. Preserve source/language grouping, aggregate CSV outputs, relative paths, collision/overwrite behavior, per-item errors, successful files and supplemental manifests.",
+      "requirements": [
+        "M1.4",
+        "M2.2",
+        "M2.3",
+        "M3.3",
+        "M3.4",
+        "M3.5",
+        "M4.1",
+        "M4.2",
+        "TB6"
+      ],
+      "acceptance": [
+        "historical-selection",
+        "historical-portable"
+      ],
+      "gaps": [
+        "operations",
+        "midi",
+        "release"
+      ]
+    },
+    "devtools": {
+      "currentShared": [
+        "Tracked build wrapper delegates to pinned Multitool.Build.psm1"
+      ],
+      "applicationAdapters": [
+        "otassetaudit/otnedump",
+        "C++ resource/asset/dialog/route/probe tools",
+        "Explore smoke harness",
+        "resource dump/roundtrip wrappers"
+      ],
+      "targetShared": [
+        "DevTools reports/quality/build coordination",
+        "Media reusable resource processing after parity",
+        "Preserved OTV-specific diagnostic adapters"
+      ],
+      "ownership": "Standalone tools own explicit inputs/outputs and do not add GUI destinations. Keep options/output contracts until a separately verified deliberate repair. Native game reconstruction scripts remain excluded.",
+      "requirements": [
+        "M0.3",
+        "M2.3",
+        "M3.3",
+        "M3.5",
+        "M6.1",
+        "M6.2",
+        "M6.3",
+        "M6.4",
+        "M6.5",
+        "M6.6",
+        "M6.7",
+        "R1",
+        "R2"
+      ],
+      "acceptance": [
+        "current-startup"
+      ],
+      "gaps": [
+        "diagnostics",
+        "release"
+      ]
+    }
+  },
+  "routes": [
+    {
+      "id": "launch.default",
+      "kind": "launch",
+      "entry": "Windows no arguments",
+      "family": "shell",
+      "registration": {
+        "path": "src/OregonTrailViewer/Program.cs",
+        "symbol": "Program.Main"
+      },
+      "behavior": "Calls GuiEntryPoint.Run. Non-Windows no arguments instead reaches CLI help."
+    },
+    {
+      "id": "launch.source",
+      "kind": "launch",
+      "entry": "Windows --gui [existing file or directory]",
+      "family": "shell",
+      "registration": {
+        "path": "src/OregonTrailViewer/Program.cs",
+        "symbol": "Program.Main"
+      },
+      "behavior": "At most one existing input; invalid shape exits2. OnLoaded opens StartupSource after settings initialization."
+    },
+    {
+      "id": "gui.data",
+      "kind": "destination",
+      "entry": "Explore / Data",
+      "family": "inspection",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/MainWindow.xaml.cs",
+        "symbol": "BuildShell"
+      },
+      "behavior": "Local catalog list and JSON metadata share Assets source.",
+      "automation": [
+        "Explore.data",
+        "Explore.Catalog",
+        "Explore.Metadata"
+      ]
+    },
+    {
+      "id": "gui.assets",
+      "kind": "destination",
+      "entry": "Explore / Assets",
+      "family": "browser",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/MainWindow.xaml.cs",
+        "symbol": "BuildShell"
+      },
+      "behavior": "Retained BatchConverterPage tree/preview/conversion workspace.",
+      "automation": [
+        "Explore.assets"
+      ]
+    },
+    {
+      "id": "gui.settings",
+      "kind": "destination",
+      "entry": "Settings",
+      "family": "shell",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/MainWindow.xaml.cs",
+        "symbol": "BuildSettingsPage/OnNavigationChanged"
+      },
+      "behavior": "Retained shared theme/language settings.",
+      "automation": [
+        "Navigation.Settings"
+      ]
+    },
+    {
+      "id": "gui.source.openfolder",
+      "kind": "gui-workflow",
+      "entry": "Source.OpenFolder",
+      "family": "shell",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/MainWindow.xaml.cs",
+        "symbol": "OpenFolder_Click"
+      },
+      "behavior": "One window source. Picker cancel preserves source; explicit open/refresh requests refresh:true.",
+      "automation": [
+        "Explore.OpenFolder"
+      ]
+    },
+    {
+      "id": "gui.source.openfile",
+      "kind": "gui-workflow",
+      "entry": "Source.OpenFile",
+      "family": "shell",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/MainWindow.xaml.cs",
+        "symbol": "OpenFile_Click"
+      },
+      "behavior": "One window source. Picker cancel preserves source; explicit open/refresh requests refresh:true.",
+      "automation": [
+        "Explore.OpenFile"
+      ]
+    },
+    {
+      "id": "gui.source.refresh",
+      "kind": "gui-workflow",
+      "entry": "Source.Refresh",
+      "family": "shell",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/MainWindow.xaml.cs",
+        "symbol": "Refresh_Click"
+      },
+      "behavior": "One window source. Picker cancel preserves source; explicit open/refresh requests refresh:true.",
+      "automation": [
+        "Explore.Refresh"
+      ]
+    },
+    {
+      "id": "gui.data.inspect",
+      "kind": "gui-workflow",
+      "entry": "Select catalog row",
+      "family": "inspection",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/MainWindow.xaml.cs",
+        "symbol": "BuildShell catalog.SelectionChanged"
+      },
+      "behavior": "Serialize exact AssetCatalogEntry into the read-only metadata TextBox; no shared property tree/search yet."
+    },
+    {
+      "id": "gui.assets.categories",
+      "kind": "gui-workflow",
+      "entry": "Category checkbox flyout",
+      "family": "browser",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+        "symbol": "TypeFilter_Click/ApplyTypeFilters"
+      },
+      "behavior": "Changes checked conversion intent, not row visibility. Initial enabled categories check convertible descendants. Keep this command separate from new shared visibility filters.",
+      "variants": [
+        "BitmapDescriptor",
+        "RawBitmap",
+        "StandardBitmap",
+        "Cursor",
+        "Icon",
+        "EmbeddedWav",
+        "StringTable",
+        "RcDataText",
+        "LooseBmp",
+        "LooseMid",
+        "LooseWav"
+      ],
+      "automation": [
+        "Assets.Categories"
+      ]
+    },
+    {
+      "id": "gui.assets.check",
+      "kind": "gui-workflow",
+      "entry": "Tri-state row checkbox",
+      "family": "browser",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+        "symbol": "NodeCheckBox_Loaded/NodeCheckBox_Click"
+      },
+      "behavior": "Shared checks aggregate recursively and preserve exclusions; CheckBoxState.Value bridges nullable native display."
+    },
+    {
+      "id": "gui.assets.select-all",
+      "kind": "gui-workflow",
+      "entry": "Select all",
+      "family": "browser",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+        "symbol": "SelectAll_Click"
+      },
+      "behavior": "Checks convertible nodes passing category intent without changing preview focus.",
+      "automation": [
+        "Assets.SelectAll"
+      ]
+    },
+    {
+      "id": "gui.assets.clear",
+      "kind": "gui-workflow",
+      "entry": "Deselect all",
+      "family": "browser",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+        "symbol": "DeselectAll_Click"
+      },
+      "behavior": "Clears shared checks without replacing preview/source.",
+      "automation": [
+        "Assets.DeselectAll"
+      ]
+    },
+    {
+      "id": "gui.assets.sort",
+      "kind": "gui-workflow",
+      "entry": "Column sort",
+      "family": "browser",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+        "symbol": "SortHeader_Click/ApplyTreeSort"
+      },
+      "behavior": "Local recursive native tree sorting; selection identity is independent.",
+      "variants": [
+        "Name",
+        "Detail",
+        "Size"
+      ]
+    },
+    {
+      "id": "gui.assets.preview",
+      "kind": "gui-workflow",
+      "entry": "Focus asset preview",
+      "family": "browser",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+        "symbol": "FilesTree_SelectionChanged/UpdatePreviewAsync"
+      },
+      "behavior": "Acquire source lease, cancel obsolete preparation, dispatch kind and reject stale image publication.",
+      "variants": [
+        "LooseBmp",
+        "BitmapDescriptor",
+        "RawBitmap",
+        "Cursor",
+        "Icon",
+        "StandardBitmap",
+        "LooseWav",
+        "EmbeddedWav",
+        "LooseMid",
+        "StringTable",
+        "RcDataText"
+      ]
+    },
+    {
+      "id": "gui.assets.convert",
+      "kind": "gui-workflow",
+      "entry": "Batch convert",
+      "family": "operations",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+        "symbol": "ConvertSelectedAsync"
+      },
+      "behavior": "Capture selected nodes under a source lease; pick destination and call same OTV BatchConverter as CLI. GUI currently uses default overwrite/MIDI options.",
+      "automation": [
+        "Assets.BatchConvert"
+      ]
+    },
+    {
+      "id": "gui.assets.cancel",
+      "kind": "gui-workflow",
+      "entry": "Cancel conversion",
+      "family": "operations",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+        "symbol": "CancelConvert_Click"
+      },
+      "behavior": "Cancel existing page-owned job; converter owns staging cleanup.",
+      "automation": [
+        "Assets.CancelConversion"
+      ]
+    },
+    {
+      "id": "gui.assets.resize",
+      "kind": "gui-workflow",
+      "entry": "Tree/preview splitter",
+      "family": "shell",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml",
+        "symbol": "PreviewPanels/GridSplitter"
+      },
+      "behavior": "Shared AWT splitter/card styling and PanelWidthClamp; retain declared minimum800x520.",
+      "automation": [
+        "Assets.PreviewSplitter"
+      ]
+    },
+    {
+      "id": "gui.preview.image",
+      "kind": "gui-workflow",
+      "entry": "Image controls",
+      "family": "image",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml",
+        "symbol": "ImagePreview"
+      },
+      "behavior": "Already instantiates the shared image viewer.",
+      "variants": [
+        "fit",
+        "100%",
+        "continuous zoom",
+        "filtering",
+        "pan"
+      ],
+      "automation": [
+        "Assets.ImagePreview",
+        "Image.ZoomMode",
+        "Image.Viewport"
+      ]
+    },
+    {
+      "id": "gui.preview.wave",
+      "kind": "gui-workflow",
+      "entry": "WAVE transport",
+      "family": "audio",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml",
+        "symbol": "NativeAudioPreview"
+      },
+      "behavior": "Shared transport; page still owns MediaPlayer/prepared embedded stream.",
+      "variants": [
+        "play/pause",
+        "stop",
+        "seek/timestamps",
+        "volume"
+      ],
+      "automation": [
+        "Assets.NativePlayback"
+      ]
+    },
+    {
+      "id": "gui.preview.midi",
+      "kind": "gui-workflow",
+      "entry": "MIDI transport",
+      "family": "audio",
+      "registration": {
+        "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml",
+        "symbol": "AudioTransport"
+      },
+      "behavior": "Shared transport follows adapter capabilities. Seek only when opened/duration known; no per-player volume.",
+      "variants": [
+        "play",
+        "pause/stop when open",
+        "seek when timed"
+      ],
+      "automation": [
+        "Assets.MidiPlayback"
+      ]
+    },
+    {
+      "id": "gui.settings.theme",
+      "kind": "gui-workflow",
+      "entry": "Theme",
+      "family": "shell",
+      "registration": {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Settings/ThemeLanguageSettings.cs",
+        "symbol": "OnSelectionChanged"
+      },
+      "behavior": "Shared live theme/storage; preserve focus outlines and existing workflows.",
+      "variants": [
+        "System",
+        "Light",
+        "Dark"
+      ],
+      "automation": [
+        "Settings.Theme"
+      ]
+    },
+    {
+      "id": "gui.settings.language",
+      "kind": "gui-workflow",
+      "entry": "Display language",
+      "family": "shell",
+      "registration": {
+        "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Settings/ThemeLanguageSettings.cs",
+        "symbol": "OnSelectionChanged"
+      },
+      "behavior": "Shared live controller plus app catalog refresh; GUI pseudo-language is distinct from resource language and CLI accepted values.",
+      "variants": [
+        "system",
+        "en-US",
+        "qps-ploc"
+      ],
+      "automation": [
+        "Settings.Language"
+      ]
+    },
+    {
+      "id": "cli.help",
+      "kind": "cli-command",
+      "entry": "help",
+      "family": "devtools",
+      "registration": {
+        "path": "src/OregonTrailViewer/CLI/ViewerCli.cs",
+        "symbol": "Help/Parse"
+      },
+      "behavior": "help, portable no arguments or -h/--help anywhere return usage; Windows no-argument interception opens GUI."
+    },
+    {
+      "id": "cli.capabilities",
+      "kind": "cli-command",
+      "entry": "capabilities",
+      "family": "resources",
+      "registration": {
+        "path": "src/OregonTrailViewer/CLI/ViewerCli.cs",
+        "symbol": "RunAsync capabilities"
+      },
+      "behavior": "SchemaVersion1, implemented commands/containers/conversions/platform fields; MeshVideoAndMapRendering=false. Always JSON, not a shared executable registry."
+    },
+    {
+      "id": "cli.scan",
+      "kind": "cli-command",
+      "entry": "scan",
+      "family": "resources",
+      "registration": {
+        "path": "src/OregonTrailViewer/CLI/ViewerCli.cs",
+        "symbol": "AssetCatalog.Scan"
+      },
+      "behavior": "Scan files and PE/NE resources with stable IDs and metadata; file/directory inputs."
+    },
+    {
+      "id": "cli.inspect",
+      "kind": "cli-command",
+      "entry": "inspect",
+      "family": "inspection",
+      "registration": {
+        "path": "src/OregonTrailViewer/CLI/ViewerCli.cs",
+        "symbol": "AssetCatalog.Scan"
+      },
+      "behavior": "Same catalog projection as scan; repeated --id restricts exact resources."
+    },
+    {
+      "id": "cli.extract",
+      "kind": "cli-command",
+      "entry": "extract",
+      "family": "operations",
+      "registration": {
+        "path": "src/OregonTrailViewer/CLI/ViewerCli.cs",
+        "symbol": "AssetExtractor.Extract"
+      },
+      "behavior": "Original-byte extraction with exact resource type/name/language output identity and independent failures. No equivalent explicit original-export GUI action yet."
+    },
+    {
+      "id": "cli.convert",
+      "kind": "cli-command",
+      "entry": "convert",
+      "family": "operations",
+      "registration": {
+        "path": "src/OregonTrailViewer/CLI/ViewerCli.cs",
+        "symbol": "BatchConverter.RunAsync"
+      },
+      "behavior": "Same local engine as GUI; explicit unsupported IDs report failures. Preserve output aggregation and SF2/DLS options."
+    },
+    {
+      "id": "cli.preferences",
+      "kind": "cli-command",
+      "entry": "preferences",
+      "family": "shell",
+      "registration": {
+        "path": "src/OregonTrailViewer/CLI/ViewerCli.cs",
+        "symbol": "ViewerPreferences.UpdateAsync"
+      },
+      "behavior": "Omitted values read settings; --theme/--language update supplied values. Option modes, not subcommands."
+    },
+    {
+      "id": "app.unhandled-exception",
+      "kind": "passive-diagnostic",
+      "entry": "UnhandledException logging",
+      "family": "devtools",
+      "registration": {
+        "path": "src/OregonTrailViewer/App.xaml.cs",
+        "symbol": "App_UnhandledException"
+      },
+      "behavior": "Writes [CRASH] debug diagnostics and leaves exception unhandled. No public diagnostics flag/view."
+    },
+    {
+      "id": "tool.otassetaudit.audit",
+      "kind": "diagnostic-tool",
+      "entry": "otassetaudit audit",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otassetaudit/Program.cs",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Managed helper emits binary_sections.csv, unreferenced_assets.csv and named_assets_for_review.csv for repeated --binary inputs."
+    },
+    {
+      "id": "tool.otnedump.hunttarget",
+      "kind": "diagnostic-tool",
+      "entry": "otnedump hunttarget",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otnedump/Program.cs",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Managed NE numeric-resource sprite CSV/BMP extraction; --category hunttarget is the sole category."
+    },
+    {
+      "id": "tool.otassetdump.hunt",
+      "kind": "diagnostic-tool",
+      "entry": "otassetdump hunt",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otassetdump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Standalone Windows resource/layout dump; each mode retains its own parser/options/output schema. trailmap/travel do not imply an interactive Maps destination."
+    },
+    {
+      "id": "tool.otassetdump.location",
+      "kind": "diagnostic-tool",
+      "entry": "otassetdump location",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otassetdump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Standalone Windows resource/layout dump; each mode retains its own parser/options/output schema. trailmap/travel do not imply an interactive Maps destination."
+    },
+    {
+      "id": "tool.otassetdump.event",
+      "kind": "diagnostic-tool",
+      "entry": "otassetdump event",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otassetdump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Standalone Windows resource/layout dump; each mode retains its own parser/options/output schema. trailmap/travel do not imply an interactive Maps destination."
+    },
+    {
+      "id": "tool.otassetdump.trailui",
+      "kind": "diagnostic-tool",
+      "entry": "otassetdump trailui",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otassetdump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Standalone Windows resource/layout dump; each mode retains its own parser/options/output schema. trailmap/travel do not imply an interactive Maps destination."
+    },
+    {
+      "id": "tool.otassetdump.shop",
+      "kind": "diagnostic-tool",
+      "entry": "otassetdump shop",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otassetdump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Standalone Windows resource/layout dump; each mode retains its own parser/options/output schema. trailmap/travel do not imply an interactive Maps destination."
+    },
+    {
+      "id": "tool.otassetdump.trailmap",
+      "kind": "diagnostic-tool",
+      "entry": "otassetdump trailmap",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otassetdump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Standalone Windows resource/layout dump; each mode retains its own parser/options/output schema. trailmap/travel do not imply an interactive Maps destination."
+    },
+    {
+      "id": "tool.otassetdump.travel",
+      "kind": "diagnostic-tool",
+      "entry": "otassetdump travel",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otassetdump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Standalone Windows resource/layout dump; each mode retains its own parser/options/output schema. trailmap/travel do not imply an interactive Maps destination."
+    },
+    {
+      "id": "tool.otassetdump.rafting",
+      "kind": "diagnostic-tool",
+      "entry": "otassetdump rafting",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otassetdump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Standalone Windows resource/layout dump; each mode retains its own parser/options/output schema. trailmap/travel do not imply an interactive Maps destination."
+    },
+    {
+      "id": "tool.otassetdump.hunttargets",
+      "kind": "diagnostic-tool",
+      "entry": "otassetdump hunttargets",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otassetdump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Standalone Windows resource/layout dump; each mode retains its own parser/options/output schema. trailmap/travel do not imply an interactive Maps destination."
+    },
+    {
+      "id": "tool.otassetdump.huntsounds",
+      "kind": "diagnostic-tool",
+      "entry": "otassetdump huntsounds",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otassetdump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Standalone Windows resource/layout dump; each mode retains its own parser/options/output schema. trailmap/travel do not imply an interactive Maps destination."
+    },
+    {
+      "id": "tool.otassetdump.hunttable",
+      "kind": "diagnostic-tool",
+      "entry": "otassetdump hunttable",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otassetdump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Standalone Windows resource/layout dump; each mode retains its own parser/options/output schema. trailmap/travel do not imply an interactive Maps destination."
+    },
+    {
+      "id": "tool.otassetdump.strings",
+      "kind": "diagnostic-tool",
+      "entry": "otassetdump strings",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otassetdump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Standalone Windows resource/layout dump; each mode retains its own parser/options/output schema. trailmap/travel do not imply an interactive Maps destination."
+    },
+    {
+      "id": "tool.otresdump.descriptor-range",
+      "kind": "diagnostic-tool",
+      "entry": "otresdump descriptor-range",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otresdump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Windows original-resource/descriptor/RC/RES export; mode flags are mutually exclusive. Preserve resource order option and raw identities."
+    },
+    {
+      "id": "tool.otresdump.dump-all-raw",
+      "kind": "diagnostic-tool",
+      "entry": "otresdump dump-all-raw",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otresdump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Windows original-resource/descriptor/RC/RES export; mode flags are mutually exclusive. Preserve resource order option and raw identities."
+    },
+    {
+      "id": "tool.otresdump.emit-rc",
+      "kind": "diagnostic-tool",
+      "entry": "otresdump emit-rc",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otresdump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Windows original-resource/descriptor/RC/RES export; mode flags are mutually exclusive. Preserve resource order option and raw identities."
+    },
+    {
+      "id": "tool.otresdump.emit-res",
+      "kind": "diagnostic-tool",
+      "entry": "otresdump emit-res",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otresdump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Windows original-resource/descriptor/RC/RES export; mode flags are mutually exclusive. Preserve resource order option and raw identities."
+    },
+    {
+      "id": "tool.otdialogdump.dump-dialogs",
+      "kind": "diagnostic-tool",
+      "entry": "otdialogdump dump-dialogs",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otdialogdump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Windows RT_DIALOG template inspection by executable and one-or-more IDs, not actor dialogue/audio playback."
+    },
+    {
+      "id": "tool.otroutedump.dump-routes",
+      "kind": "diagnostic-tool",
+      "entry": "otroutedump dump-routes",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otroutedump/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Windows route-resource CSV dump from one executable, not an interactive map viewer."
+    },
+    {
+      "id": "tool.otprobe.probe",
+      "kind": "diagnostic-tool",
+      "entry": "otprobe probe",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otprobe/main.cpp",
+        "symbol": "Main/main/option parser"
+      },
+      "behavior": "Native file/directory kind probe; default recursive, optional --shallow/--summary-only. No game reconstruction launch."
+    },
+    {
+      "id": "tool.build",
+      "kind": "tool-workflow",
+      "entry": "tools/scripts/build.ps1 -Action",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/scripts/build.ps1",
+        "symbol": "Invoke-MultitoolBuild"
+      },
+      "behavior": "Delegates to pinned shared coordinator; preserves defaults, memory admission and observational DryRun.",
+      "variants": [
+        "build",
+        "test",
+        "pack",
+        "publish",
+        "restore"
+      ]
+    },
+    {
+      "id": "tool.explore-smoke",
+      "kind": "tool-workflow",
+      "entry": "tools/scripts/test-explore-smoke.ps1",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/scripts/test-explore-smoke.ps1",
+        "symbol": "top-level UIAutomation helper"
+      },
+      "behavior": "Existing executable/source UIA harness; not a product route or new execution."
+    },
+    {
+      "id": "tool.resources.dump-otwin32",
+      "kind": "tool-workflow",
+      "entry": "tools/otresdump/dump-otwin32.ps1",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otresdump/dump-otwin32.ps1",
+        "symbol": "top-level native resource wrapper"
+      },
+      "behavior": "Explicit fixture/roundtrip wrapper; may invoke native build/resource compiler/linker. Preserved separate tool, not new GUI reconstruction."
+    },
+    {
+      "id": "tool.resources.verify-roundtrip",
+      "kind": "tool-workflow",
+      "entry": "tools/otresdump/verify-roundtrip.ps1",
+      "family": "devtools",
+      "registration": {
+        "path": "tools/otresdump/verify-roundtrip.ps1",
+        "symbol": "top-level native resource wrapper"
+      },
+      "behavior": "Explicit fixture/roundtrip wrapper; may invoke native build/resource compiler/linker. Preserved separate tool, not new GUI reconstruction."
+    }
+  ],
+  "cliContract": {
+    "commands": [
+      "help",
+      "capabilities",
+      "scan",
+      "inspect",
+      "extract",
+      "convert",
+      "preferences"
+    ],
+    "subcommands": [],
+    "commandCase": "First token lowercased invariantly; option spellings retain existing behavior.",
+    "options": [
+      "--json",
+      "--id repeatable",
+      "-o/--output",
+      "--force",
+      "--soundfont",
+      "--dls",
+      "--theme",
+      "--language",
+      "-h/--help"
+    ],
+    "exitCodes": {
+      "0": "success",
+      "1": "operation/item failure",
+      "2": "invalid arguments",
+      "130": "canceled"
+    },
+    "serialization": "Retain AssetCatalogEntry/OperationResult fields, SchemaVersion1 capabilities, machine casing and output conventions. Help/capabilities return before later command-specific validation; do not tighten silently.",
+    "banks": "--soundfont and --dls mutually exclusive and convert-only. Explicit bank outside Windows; existing local gm.dls default on Windows.",
+    "preferences": "Read when omitted; CLI themes system/light/dark and languages system/en-US. Read/set options are not subcommands; GUI also supplies qps-ploc for validation."
+  },
+  "assetKinds": {
+    "categoryChoices": [
+      "BitmapDescriptor",
+      "RawBitmap",
+      "StandardBitmap",
+      "Cursor",
+      "Icon",
+      "EmbeddedWav",
+      "StringTable",
+      "RcDataText",
+      "LooseBmp",
+      "LooseMid",
+      "LooseWav"
+    ],
+    "previewDispatch": [
+      "LooseBmp",
+      "BitmapDescriptor",
+      "RawBitmap",
+      "Cursor",
+      "Icon",
+      "StandardBitmap",
+      "LooseWav",
+      "EmbeddedWav",
+      "LooseMid",
+      "StringTable",
+      "RcDataText"
+    ],
+    "image": [
+      "LooseBmp",
+      "BitmapDescriptor",
+      "RawBitmap",
+      "Cursor",
+      "Icon",
+      "StandardBitmap"
+    ],
+    "audio": [
+      "LooseWav",
+      "EmbeddedWav",
+      "LooseMid"
+    ],
+    "text": [
+      "StringTable",
+      "RcDataText"
+    ],
+    "nonpreview": [
+      "Folder",
+      "Container",
+      "Unsupported"
+    ],
+    "identity": "ResourceEntry(ResourceId Type,ResourceId Name,ushort? LanguageId) retains numeric/name discriminators; source/display language are separate."
+  },
+  "diagnosticTools": [
+    {
+      "tool": "otassetaudit",
+      "path": "tools/otassetaudit/Program.cs",
+      "flags": [
+        "--binary",
+        "--help",
+        "--output",
+        "-h"
+      ],
+      "modes": [
+        "audit"
+      ],
+      "platform": "Managed .NET10; tool build parity pending",
+      "guiDestination": false,
+      "acceptance": "No current-source tool execution established by this inventory."
+    },
+    {
+      "tool": "otnedump",
+      "path": "tools/otnedump/Program.cs",
+      "flags": [
+        "--binary",
+        "--category",
+        "--help",
+        "--output",
+        "-h"
+      ],
+      "modes": [
+        "hunttarget"
+      ],
+      "platform": "Managed .NET10; tool build parity pending",
+      "guiDestination": false,
+      "acceptance": "No current-source tool execution established by this inventory."
+    },
+    {
+      "tool": "otassetdump",
+      "path": "tools/otassetdump/main.cpp",
+      "flags": [
+        "--background-id",
+        "--base-module",
+        "--composite-id",
+        "--death-layout-id",
+        "--end",
+        "--height",
+        "--help",
+        "--layout-id",
+        "--layout-module",
+        "--mirror-base-id",
+        "--normal-layout-id",
+        "--out-dir",
+        "--palette-id",
+        "--palette-module",
+        "--primary-base-id",
+        "--route-module",
+        "--start",
+        "--viewport-id",
+        "--width",
+        "-h"
+      ],
+      "modes": [
+        "hunt",
+        "location",
+        "event",
+        "trailui",
+        "shop",
+        "trailmap",
+        "travel",
+        "rafting",
+        "hunttargets",
+        "huntsounds",
+        "hunttable",
+        "strings"
+      ],
+      "platform": "Windows native resource API",
+      "guiDestination": false,
+      "acceptance": "No current-source tool execution established by this inventory."
+    },
+    {
+      "tool": "otresdump",
+      "path": "tools/otresdump/main.cpp",
+      "flags": [
+        "--descriptor-range",
+        "--dump-all-raw",
+        "--emit-rc",
+        "--emit-res",
+        "--help",
+        "--out-dir",
+        "--palette-id",
+        "--palette-module",
+        "--preserve-resource-order",
+        "-h"
+      ],
+      "modes": [
+        "descriptor-range",
+        "dump-all-raw",
+        "emit-rc",
+        "emit-res"
+      ],
+      "platform": "Windows native resource API",
+      "guiDestination": false,
+      "acceptance": "No current-source tool execution established by this inventory."
+    },
+    {
+      "tool": "otdialogdump",
+      "path": "tools/otdialogdump/main.cpp",
+      "flags": [
+        "--help",
+        "-h"
+      ],
+      "modes": [
+        "dump-dialogs"
+      ],
+      "platform": "Windows native resource API",
+      "guiDestination": false,
+      "acceptance": "No current-source tool execution established by this inventory."
+    },
+    {
+      "tool": "otroutedump",
+      "path": "tools/otroutedump/main.cpp",
+      "flags": [
+        "--help",
+        "-h"
+      ],
+      "modes": [
+        "dump-routes"
+      ],
+      "platform": "Windows native resource API",
+      "guiDestination": false,
+      "acceptance": "No current-source tool execution established by this inventory."
+    },
+    {
+      "tool": "otprobe",
+      "path": "tools/otprobe/main.cpp",
+      "flags": [
+        "--help",
+        "--shallow",
+        "--summary-only",
+        "-h"
+      ],
+      "modes": [
+        "probe"
+      ],
+      "platform": "Portable C++ processing",
+      "guiDestination": false,
+      "acceptance": "No current-source tool execution established by this inventory."
+    }
+  ],
+  "excludedReconstruction": {
+    "reason": "Native game reconstruction remains excluded by program.md. Every tracked otmatch/ghidra PS1/Python/Java script is listed; src/otwin/** remains outside migration. These tools are not forgotten or turned into product routes.",
+    "scriptCount": 72,
+    "scripts": [
+      {
+        "path": "tools/ghidra/otwin/run_function_match_manifest.ps1",
+        "sha256": "20b353feae25c90659207d83833eb465add9b9cd83f1c122fabc9d426ab9347d"
+      },
+      {
+        "path": "tools/ghidra/otwin/run_import.ps1",
+        "sha256": "eb26ec57ad93ba4beb7cf8366b174bd1f06d5c1f0f317e47da3a5c7ecdcada09"
+      },
+      {
+        "path": "tools/ghidra/otwin/run_resource_reference_audit.ps1",
+        "sha256": "614f2c94364367cc86b8c12a742547d40f450c1164b77c50e9b58102bcb8a3ca"
+      },
+      {
+        "path": "tools/ghidra/otwin/run_small_function_inventory.ps1",
+        "sha256": "9da5060ece11ee5032720e95ac8d2cdc5d74084094886c3fbca7a790cb5f99cb"
+      },
+      {
+        "path": "tools/ghidra/otwin/sync_scripts.ps1",
+        "sha256": "44ddb7f7cd67089fac77682ada04db0ee50e9d284c191e5481bd459a7171a30d"
+      },
+      {
+        "path": "tools/ghidra/otwin32/run_first_graphics_decompile.ps1",
+        "sha256": "a66cd7bb1774188b3f08dc5061ecc16662b541866589ec13f6c40017c7c2029d"
+      },
+      {
+        "path": "tools/ghidra/otwin32/run_function_match_manifest.ps1",
+        "sha256": "49f3fcede45a1e0f78357b871e56991d510846cb04c0f79773ba1708eee91f9a"
+      },
+      {
+        "path": "tools/ghidra/otwin32/run_function_metrics.ps1",
+        "sha256": "056037a9e2022cf640d678857710a7788d8091e93b9541c8780d56f02ee59189"
+      },
+      {
+        "path": "tools/ghidra/otwin32/run_graphics_api_triage.ps1",
+        "sha256": "61185120cd2d6e935f45e3935ca977f0c34eec213cf009da614474410b3e366d"
+      },
+      {
+        "path": "tools/ghidra/otwin32/run_import.ps1",
+        "sha256": "6678ca3508877ef61debe31a2682f23362d18941012de3fff5d97f600aabf018"
+      },
+      {
+        "path": "tools/ghidra/otwin32/run_resource_reference_audit.ps1",
+        "sha256": "0fca03f0c7c957aabe5df16070375e198c6a399be43ba52388726bbdc11af8dd"
+      },
+      {
+        "path": "tools/ghidra/otwin32/run_small_function_inventory.ps1",
+        "sha256": "61fbfa6d66f46e9340be967fe7889f505d0bb636efbb435c79074a74392ef6b5"
+      },
+      {
+        "path": "tools/ghidra/otwin32/scripts/OtwinApplyInitialGraphicsNames.java",
+        "sha256": "e5f201886fdf8cb58ea5e008047e4d480e047bdb8ef56f8ccced7c6cfa77a454"
+      },
+      {
+        "path": "tools/ghidra/otwin32/scripts/OtwinCreateFunctionsByAddress.java",
+        "sha256": "01e35e14de550ea5e697198e988dc49a83a5165b1f224261d4099e71824f3364"
+      },
+      {
+        "path": "tools/ghidra/otwin32/scripts/OtwinDecompileFunctionsByAddress.java",
+        "sha256": "9d3d70fe8dfce4ea33cd6e19cad262146df57f3aab430e68a9dcd67fbfd21b55"
+      },
+      {
+        "path": "tools/ghidra/otwin32/scripts/OtwinDumpAddressContext.java",
+        "sha256": "c723880034b74de4dfcc0fc372282624cc950b27948647535585f686fa16fee0"
+      },
+      {
+        "path": "tools/ghidra/otwin32/scripts/OtwinDumpBlitCallSites.java",
+        "sha256": "88c8df30bb5cf0ab93d6a68ec177d66b5d6d15a84343f76ca12377c9c4e363da"
+      },
+      {
+        "path": "tools/ghidra/otwin32/scripts/OtwinDumpDataWords.java",
+        "sha256": "1056b366e9d65a27b99c309321409429d6cb39392a9aac2d7ea11f6995a80aa6"
+      },
+      {
+        "path": "tools/ghidra/otwin32/scripts/OtwinDumpExternalImports.java",
+        "sha256": "ec2a7bb7ab22820fa76923efc30d3738b30e48a87272eed3bd7e4006d047e4cf"
+      },
+      {
+        "path": "tools/ghidra/otwin32/scripts/OtwinDumpFunctionMatchManifest.java",
+        "sha256": "8ebfcc5a9e2e3e564dd14fcabd1516bcdc54744b0268c0131501c1351c747c3f"
+      },
+      {
+        "path": "tools/ghidra/otwin32/scripts/OtwinDumpFunctionMetrics.java",
+        "sha256": "10451279c874c8c9a7bf9614459aeb46c05915c7d903ec98df32682705ae6ed9"
+      },
+      {
+        "path": "tools/ghidra/otwin32/scripts/OtwinDumpFunctionNeighborhood.java",
+        "sha256": "a1ae568ba0e87ba0ed28abcc9b154190a3524ba06d2bef3889d57359955e805e"
+      },
+      {
+        "path": "tools/ghidra/otwin32/scripts/OtwinDumpImportedApiCallers.java",
+        "sha256": "97465541bcab998e3a9da6e24ad5fc9f9ae3534e94d85ac101a26bc3f989179f"
+      },
+      {
+        "path": "tools/ghidra/otwin32/scripts/OtwinDumpInstructionWindow.java",
+        "sha256": "331d7a5e45c983a83a730258726b418953898b1adfd4a75d8116b0fdd8013bbb"
+      },
+      {
+        "path": "tools/ghidra/otwin32/scripts/OtwinDumpResourceReferences.java",
+        "sha256": "bff1ec49abc3c18b38384f16e524efd135141f7414aef75003443dd6ad49a0d7"
+      },
+      {
+        "path": "tools/ghidra/otwin32/scripts/OtwinDumpSmallFunctions.java",
+        "sha256": "1e63fd64bf4c7372a2d63da76cdae8e02b531f8d8b64a14967145f19c511c734"
+      },
+      {
+        "path": "tools/ghidra/otwin32/sync_scripts.ps1",
+        "sha256": "289a21945df2a00b458eea496aece6dba41248c20d6fb38abeb75c1fc020c925"
+      },
+      {
+        "path": "tools/otmatch/audit-function-masks.ps1",
+        "sha256": "e62d47d68afca83bb991b26fe0e46527d1c1baa667e9442df96146ef4a719e4d"
+      },
+      {
+        "path": "tools/otmatch/audit-vc4-product-sources.ps1",
+        "sha256": "229d25c01be2a70e6bcdd5cbfdb0bf23061b95d605e782c3a93ceda4227b8b5d"
+      },
+      {
+        "path": "tools/otmatch/build-match-candidates.ps1",
+        "sha256": "a0abb5a193bd8583fe4d83a6889d6de3c0066d450ee38dc0df784b6f3bc2ecbb"
+      },
+      {
+        "path": "tools/otmatch/build-vc4-products.ps1",
+        "sha256": "36e71641d8763a9aadd293eb642d8a6a6bf79297aeb813e8ed1a97b69956231e"
+      },
+      {
+        "path": "tools/otmatch/build_bulk_scaffold.ps1",
+        "sha256": "684fa737ac27a803f494d04044f4f7ee631da9458c2fc39889d1a1f19baa6f41"
+      },
+      {
+        "path": "tools/otmatch/canary-toolchain-comparison.ps1",
+        "sha256": "0588330377798bbd5573eaaf95b019028e7f6f74d28dfa6809df8bbdf72583b8"
+      },
+      {
+        "path": "tools/otmatch/carry-forward-recovery-ledgers.ps1",
+        "sha256": "ff9525231792860da3af744eb8324ef5c381309ba0218f896db8b10fb0d6b793"
+      },
+      {
+        "path": "tools/otmatch/compare-pe-images.ps1",
+        "sha256": "fabd5341c90937149ccaadab7844d1ce9076399461c8ba5b425e1a84d14c5cd6"
+      },
+      {
+        "path": "tools/otmatch/diff-symbol-bytes.ps1",
+        "sha256": "7fe050cd9ef7ac050eb1d952b570c232e9e1365911ca46961d5818691e5a23c7"
+      },
+      {
+        "path": "tools/otmatch/diff-symbol-disasm.ps1",
+        "sha256": "3dab1090d5dd066ccfa4ecc36489bb3386f7f1e00ef92c222af7cc16f371912e"
+      },
+      {
+        "path": "tools/otmatch/dump-pe-imports.ps1",
+        "sha256": "acd0bc361d4ab70b0537dff65472eb38893c9a617b64033f6ee9d82e35e88d25"
+      },
+      {
+        "path": "tools/otmatch/export-source-shape-patterns.ps1",
+        "sha256": "48e0a8c91894ef37c99df4579569f7c6edc9325c6889d5dc176360509f54ef0b"
+      },
+      {
+        "path": "tools/otmatch/find-semantic-duplicates.ps1",
+        "sha256": "bba08abc47195d905662640fd45feebed2f09821a3e1d67e5b0fa211b25d2966"
+      },
+      {
+        "path": "tools/otmatch/find-wip-alternate-candidates.ps1",
+        "sha256": "d861e0ce783602f453d315f674f820757ec6b1aa51cfcf0d758f709c22da8f4e"
+      },
+      {
+        "path": "tools/otmatch/gen_decomp_dev_report.py",
+        "sha256": "b7ad47c886aa62ca232a2810ab5acbf7dd651fe158530124edbcaadccd524a42"
+      },
+      {
+        "path": "tools/otmatch/generate-function-dossier.ps1",
+        "sha256": "6d693cb3fe7349030c43584e1d9f4dec95761dbd6843642cf8bbef3c4518d3bd"
+      },
+      {
+        "path": "tools/otmatch/generate-small-function-candidates.ps1",
+        "sha256": "47721e80267f4396a12956e022e60e2d9df3bdd7ff9130b663c735b79f52f196"
+      },
+      {
+        "path": "tools/otmatch/get-candidate-graph-lock-status.ps1",
+        "sha256": "f6a0a0ec58b23a0dd21ea5fb6adc53e85db8374642dea97e3df6407c37f15325"
+      },
+      {
+        "path": "tools/otmatch/invoke-product-reanchor-evidence.ps1",
+        "sha256": "0aa726f40f4d9e607c2761c1f14dd3f448fa847e8544419f342bd511f8917239"
+      },
+      {
+        "path": "tools/otmatch/invoke-recovery-wave.ps1",
+        "sha256": "5d614b96599616fd5c4569e08f1e9fc3ca91118491c0574ef636e127096c52e3"
+      },
+      {
+        "path": "tools/otmatch/invoke-source-shape-variants.ps1",
+        "sha256": "9b93aea41cadc3a14797f1fe7dcf102f7b1a26098714b498ab7d238cb4c3f968"
+      },
+      {
+        "path": "tools/otmatch/match-functions.ps1",
+        "sha256": "57cfca80be0c1b55a9407842908e6b477c6e1a0c484e16f8635c9ce21c9a56d6"
+      },
+      {
+        "path": "tools/otmatch/new-source-shape-plan.ps1",
+        "sha256": "816ce6120b3632a02bc0cb7113c0229777e7df8ce4115144a302c0132347ab38"
+      },
+      {
+        "path": "tools/otmatch/parse-pe-fingerprint.ps1",
+        "sha256": "7ced72c7c93098123c1f4865fea231040175fb1569fea3e16d0821836d39cc17"
+      },
+      {
+        "path": "tools/otmatch/parse-rich-header.ps1",
+        "sha256": "c4bdd911710c0b8d23a2b13a738c3d9f3ff73f21b398bcdc38eba1366c75d7cd"
+      },
+      {
+        "path": "tools/otmatch/reanchor-blank-candidate-rvas.ps1",
+        "sha256": "770b12848d936b69b662baaf9b36ff67be678f88e9e21c00c8032f6eaaf2548d"
+      },
+      {
+        "path": "tools/otmatch/refresh-recovery-session.ps1",
+        "sha256": "ddf1118a8c3916025cd246ed244aa488b99ff5343caef3cfcfaa48df7eef64a8"
+      },
+      {
+        "path": "tools/otmatch/report-progress-metrics.ps1",
+        "sha256": "769eddc0ac996652338d349dfb8af1bb6094ff56ca271900b3517400c56c81fc"
+      },
+      {
+        "path": "tools/otmatch/report-source-hygiene.ps1",
+        "sha256": "c9b10acc078d9f09ec76815988cf254d215b78575d30e3f112278c0d4f3852cf"
+      },
+      {
+        "path": "tools/otmatch/run-reccmp-report.ps1",
+        "sha256": "9b24522dac1eb83f0f94df39c011712e365125a6fdbed0418167221c0dcd55a3"
+      },
+      {
+        "path": "tools/otmatch/scan-wip-residuals.ps1",
+        "sha256": "0e1d320f8c52cf179fd5928f0460d720e8d0a955dd3f659d8bc88eca9950cf53"
+      },
+      {
+        "path": "tools/otmatch/strings-grep.ps1",
+        "sha256": "451d45931a624371f49aabd295624d2a1cd025638bdaa8793ab2f1c9b9072eaa"
+      },
+      {
+        "path": "tools/otmatch/sweep-c2-flags.ps1",
+        "sha256": "d5213511999db79a688ef00a1d5e6caf48fb8020fb2d144361a82ed31a206016"
+      },
+      {
+        "path": "tools/otmatch/test-build-cache-contract.ps1",
+        "sha256": "28ee4fdd04a2553610b48509fd382d3071a976caa0d1ef2f9cb052ada9ebc150"
+      },
+      {
+        "path": "tools/otmatch/test-carry-forward-recovery-ledgers-contract.ps1",
+        "sha256": "075325cac52b301ff4eac2905e4e83cf547f422fee4b0f6eb873b352640dc865"
+      },
+      {
+        "path": "tools/otmatch/test-decomp-harness-parity.ps1",
+        "sha256": "166a84f2bd166d921242a51c1edf546ae5fadaa3af2a65134afd510c27ccb6f6"
+      },
+      {
+        "path": "tools/otmatch/test-diff-symbol-disasm-contract.ps1",
+        "sha256": "1652cecf8fd09fb8ce812bd1ec56fd182a718032fa29de2e14bff7e682538e72"
+      },
+      {
+        "path": "tools/otmatch/test-function-dossier-contract.ps1",
+        "sha256": "0a3cd6f389c266aa6ba3f1972f810a567f0b89a14bb83fed3a5c4e1df7cfc05c"
+      },
+      {
+        "path": "tools/otmatch/test-product-reanchor-evidence-contract.ps1",
+        "sha256": "cc476477f57f7261634fac2237af49c20a1881945277595aaca38b8ed2c32c04"
+      },
+      {
+        "path": "tools/otmatch/test-progress-metrics-contract.ps1",
+        "sha256": "0ac38b24382365e0b9cc5e7a0ea783a46057865a4a0e50e10651a5b42066b7a1"
+      },
+      {
+        "path": "tools/otmatch/test-recovery-wave-contract.ps1",
+        "sha256": "890017d5b0b4fd67f7144696fb605a7348108740ee20a87d741780aa413ed580"
+      },
+      {
+        "path": "tools/otmatch/test-source-shape-plan-contract.ps1",
+        "sha256": "ec346d73f0c069ee70ca9a8c56911e04fea77fbe971f3c8de4fb447386f3f9db"
+      },
+      {
+        "path": "tools/otmatch/test-source-shape-warm-baseline-contract.ps1",
+        "sha256": "03fc64fd4b86e12337ebd0c3eee76d4cfb85c32c0d7bf16459ae0fabd6dbdaa1"
+      },
+      {
+        "path": "tools/otmatch/test-verification-contract.ps1",
+        "sha256": "14ad652458fa2eb87b7728f5deba0216f676e3fe405d52b52c1acc3f5ca1702a"
+      },
+      {
+        "path": "tools/otmatch/test-wip-queue-contract.ps1",
+        "sha256": "816e52d0f27b8d150aad98a0df2d06ceefd7eac8a0c1331122052b34272e8f1c"
+      }
+    ]
+  },
+  "inactiveOrAbsent": [
+    {
+      "item": "Explore Maps",
+      "disposition": "Shared generic item explicitly hidden by SetViewAvailable(\"maps\",false). No OTV map capability."
+    },
+    {
+      "item": "LegacyOpenFolderButton/GameFolderPathText/old heading",
+      "disposition": "Collapsed legacy rows; old button has no active Click registration. SourceToolbar is authoritative."
+    },
+    {
+      "item": "3D/models/actors/portraits/video/script semantics/dialogue playback/Recovery",
+      "disposition": "No corresponding destination/NodeKind/main CLI operation. Diagnostic dump names do not establish those product capabilities."
+    },
+    {
+      "item": "GUI diagnostics/capture/viewer-parity flags",
+      "disposition": "None registered; passive exception logging and standalone diagnostics mapped separately."
+    }
+  ],
+  "notApplicableRequirementParts": {
+    "TB2": "Video tiles absent; image/audio portions remain applicable.",
+    "TB4": "No actor destination/resolver; do not add portrait pane.",
+    "M2.1": "No model conversion/viewer path.",
+    "M1.2/M2.5/M2.6": "No BMT Recovery/DDX/repacker/DMP counterparts.",
+    "M4.3/M4.4/M4.5/M5.1/M5.2/M5.3": "No actor/dialogue/FUZ/DialogueViews routes. RT_DIALOG means Win32 UI templates, not spoken dialogue."
+  },
+  "acceptance": {
+    "current-startup": {
+      "path": "docs/validation/gui-startup-20260914.json",
+      "sha256": "e6f400f2bcdc6b8f970ea4f456b17a29f915523c1cc605f1bae7749e80868869",
+      "selector": "successfulApplications[run=OTV-1]",
+      "head": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c",
+      "pin": "2d498be3aac356795a983f34088bfddfd93686f8",
+      "warnings": 17,
+      "errors": 0,
+      "rendered": true,
+      "settings": true,
+      "exitCode": 0,
+      "exeSha256": "498627e67b6036c81f5402fdfbfbde226e3264d27f06304476f9331758ba3357",
+      "payload": {
+        "path": "TestOutput/gui-startup-20260914/OTV-1/payload-correspondence.json",
+        "sha256": "56eac10ef97dae51d5fdef19169dad285cbbf8cd835311e664812483dacf610f"
+      },
+      "scope": "Exact27b1/2d498 Release GUI build with0errors/17warnings, rendered responsive startup, Settings and normal exit0; payload/PDB source correspondence. Not full workflow/publish/CLI acceptance."
+    },
+    "historical-selection": {
+      "path": "TestOutput/pending-otv-selection/acceptance-final.json",
+      "sha256": "1231579da1e26ac2b66a93e8dbefc88519b98b18f4031c44ee991f2df19dabad",
+      "head": "ee2f0a259233b198b85c93dffe93f0b2f1ef1075",
+      "pin": "31b6bf8294039bd63542645fffee6899f426d103",
+      "nativeChecks": 50,
+      "limitations": [
+        "No forced retired application callback or in-flight export/source replacement; portable tests and source review cover those identity guards.",
+        "This gate uses synthetic images and native WAV; existing MCI backend code is unchanged.",
+        "No late tree discovery support or new browser session; complete eager OTV topology is captured under its existing exact BrowserSnapshot.",
+        "Existing decoders still read source paths; this does not establish source-byte immutability across external same-path writes.",
+        "Original/primary OTV repositories have not been integrated by this gate."
+      ],
+      "scope": "Recorded50native checks and4exact exports: recursive/mixed checks, independent focus, category intent, duplicate WAVE names, resource languages, pane return/refresh/source replacement. Historical source only; no new27b1 equivalence claim."
+    },
+    "historical-portable": {
+      "path": "docs/application-migration-workflows.md",
+      "section": "Integrated Oregon Trail recursive selection",
+      "sourceBoundary": "Prior actual ots2 source and separately qualified portable documents, not current27b1 binaries.",
+      "scope": "Ledger records179Linux cases/7Windows-bank skips, published scan521/convert421 without failures including explicit DLS,156Windows cases/30corpus skips and7new adapter cases. Preserve original receipts; no new execution."
+    },
+    "historical-images": {
+      "path": "docs/application-migration-workflows.md",
+      "section": "Acceptance artifact index",
+      "scope": "Earlier image/window-lifetime/responsive-pane receipts cover cursor/strip pixels, zoom/filtering and800pixel layout at their own checkpoints. Current27b1 workflow revalidation remains required."
+    }
+  },
+  "gaps": {
+    "shell": "Revalidate current localization/pseudo/focus outline/unopened flyout/keyboard/resize with retained source/session. Replace singleton dependencies through explicit owners.",
+    "browser": "Adopt shared tree/table/search/List-Thumbnail/tooltips and check/focus/per-mode scroll behavior. Add applicable image/audio tiles and512MiB per-app cache with full resource/companion identity.",
+    "categories": "Preserve category-as-export-selection commands. New visibility filters/search must not silently rewrite checked intent; distinguish labels and acceptance.",
+    "source": "Catalog leases do not establish immutable bytes under external same-path writes. Current in-flight preview/export source replacement and disposal need separate payload-bound checks.",
+    "resource-streaming": "Resources and embedded WAVE still allocate complete byte arrays/streams. Add bounded exact-resource/prepared-source adapters with cancellation and language-aware ownership.",
+    "images": "Share normalized thumbnail preparation/export while preserving palette/descriptor/strip/mask pixels. Existing shared image viewer does not complete browser migration.",
+    "audio": "Adopt NativeMediaSession ownership and bounded preparation/waveforms on one clock; stop on pane departure and retain language-only sessions. Persistent envelope/physical scrub/stress gates remain.",
+    "midi": "GUI lacks CLI SF2/DLS selectors; add contextual options. Preserve MCI platform/volume limits. Sample blocks are bounded but complete MIDI/SoundFont parsing remains separate memory work.",
+    "inspection": "Replace local catalog JSON/string list/text widgets with shared native documents, preserving machine fields and string layouts; RCDATA text does not imply script semantics.",
+    "operations": "Extract OTV-local shared GUI/CLI BatchConverter and page job machinery into executable shared operations; preserve aggregation/relative paths/language directories/overwrite/errors. Add applicable explicit original extraction GUI action.",
+    "diagnostics": "No current tool-specific execution gate here. Verify help quirks before separate repairs: otassetaudit --help returns2; otnedump WantsHelp is not handled before empty-file validation; otdialogdump standalone --help fails argc guard.",
+    "release": "Final recursive restores/builds/publishes, Linux/macOS applicable binary tests, licensing/notices, graphs, callable/analyzer/benchmark gates remain. Public publication is separate."
+  },
+  "crossCuttingRequirements": [
+    "M0.1",
+    "M0.2",
+    "M0.3",
+    "M2.3",
+    "M6.1",
+    "M6.2",
+    "M6.3",
+    "M6.4",
+    "M6.5",
+    "M6.6",
+    "M6.7",
+    "R1",
+    "R2",
+    "R3",
+    "TB6"
+  ],
+  "ledgerInputs": [
+    {
+      "path": "docs/program.md",
+      "sha256": "27be2135c8cb2cbde12a83ec0235e39b5d9c803d2ae89a909919988a24453dde"
+    },
+    {
+      "path": "docs/browser-thumbnail-waveform-scope.md",
+      "sha256": "8dde68c880cabecd15c0ead0877aefb98c536199664246a3797d4a0fc448de54"
+    },
+    {
+      "path": "docs/serial-application-migration.md",
+      "sha256": "7109fef32a12847105473061556994a7f42ee7db7b75b9dec7798effe834acd4"
+    },
+    {
+      "path": "docs/application-migration-workflows.md",
+      "sha256": "42da0c467fa3ae274a2fad3c4291da424b54edd00943bb46e34a676daec92507"
+    }
+  ],
+  "registrationFiles": [
+    {
+      "path": "CMakeLists.txt",
+      "sha256": "2305706458c90934a4cbfd8ec1acde53485b4bb9e77971ed87304d19816bf2b5",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "OregonTrailViewer.slnx",
+      "sha256": "97ea1a575791ce4ccc456418996b02a9b0486f50b43bfccfb40469aab71beb40",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Controls/ExploreShell.cs",
+      "sha256": "a7b8611b0fb927834a3b9b66ef11e39878e22e7a090b5451c8278abd215352b1",
+      "ownerCommit": "2d498be3aac356795a983f34088bfddfd93686f8"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Images/ImagePreviewControl.xaml",
+      "sha256": "02f68e400c648cad058b1af0872555f98602139819cf75a403800bdfcc80b58d",
+      "ownerCommit": "2d498be3aac356795a983f34088bfddfd93686f8"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Playback/ExternalPlaybackTransport.cs",
+      "sha256": "d7c130414b1466b081de5d53ef238500996cc9cc1dcdca8330210a455c74275f",
+      "ownerCommit": "2d498be3aac356795a983f34088bfddfd93686f8"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Playback/NativeMediaPreview.cs",
+      "sha256": "ae2ce7adaad1bdc9c87fef136cfdee7c4e8580c51bb1c6df4f16abb1af81ce2a",
+      "ownerCommit": "2d498be3aac356795a983f34088bfddfd93686f8"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Settings/ThemeLanguageSettings.cs",
+      "sha256": "c34a762c6fd5a592ca668381d5025c8086bd0d8fd52fa5508e5aaecf30fd7315",
+      "ownerCommit": "2d498be3aac356795a983f34088bfddfd93686f8"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Shell/ApplicationShell.xaml",
+      "sha256": "a10394a496723bc7e37ee06059208a9aa4de2c50965ff448685f777d2bdff981",
+      "ownerCommit": "2d498be3aac356795a983f34088bfddfd93686f8"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/Shell/ApplicationShell.xaml.cs",
+      "sha256": "875eb441384d3c6fa09f5760b8c09175bd2e7a87310346c24ce85c27460613ee",
+      "ownerCommit": "2d498be3aac356795a983f34088bfddfd93686f8"
+    },
+    {
+      "path": "src/OregonTrailViewer/App.xaml",
+      "sha256": "230b00ad21f2b2280d60d8ae3fe32692d7f9600f0539e0ae79a4984059355bc0",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/App.xaml.cs",
+      "sha256": "958360d0b7a33bcd834c82056fe6541079a8876c914cd0e93dc0d8e5bb0008a4",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/App/Controls/FolderPickerHelper.cs",
+      "sha256": "730db5a37805c790cd4950030fa7708effebc336f7b3310dbaa74bb137544f44",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/App/ImagePreviewDecoder.cs",
+      "sha256": "a32752e39aa0ddef511d3f32e37447af5b2d13b89663cdb40268ed69554dfc4c",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/App/MainWindow.xaml",
+      "sha256": "360fe1f6d532aee36f2df260aca45980ade537f358897454cdb255920aa9f96c",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/App/MainWindow.xaml.cs",
+      "sha256": "4571a1543690ccb2e91062655ce1c509f717079c61680b5e2cb926160202c48e",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml",
+      "sha256": "e2db4cade08d24ce51f547483ef821b0f7a66268e274e3efde600ff4070f4562",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+      "sha256": "81b99f8f7e1e9d457a854c5b7b0db69e5257cbd2d5068068d78cb0a4629bb3a6",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/App/Playback/MidiPlaybackSession.cs",
+      "sha256": "535450943ea519879950cbaaf4c000c39c848a4e9ac43aa49e246b3474cadee9",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/CLI/ViewerCli.cs",
+      "sha256": "d44f5dbcefc3c6afbec292a2d14612c8b17ec174e4cdc6115b9fcea4a88b68b2",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/AssetCatalog.cs",
+      "sha256": "96623d8950242ea5bef5b6e44b6167627ba5303f5c557448e055fc9c47f39cf2",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/AssetExtractor.cs",
+      "sha256": "179097673ba90ca735e4cd9b33341c43df9dde85c637fb9717ae84227c80baa9",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Browsing/ExploreWorkspace.cs",
+      "sha256": "7b9c441ccd45608c2eb1a6dab354937ecc2a3482e9008e3dc822dfc6c0d0b00a",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Browsing/OregonAssetSource.cs",
+      "sha256": "8e66def1e863573019f3ce0e3c0f87314eadf563214cf8019063a9176f13833d",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Browsing/ScanCheckSelection.cs",
+      "sha256": "69fe292a509bf09d2ee6532586a54667cdb027e79a5ee46aea311836177ed8d7",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Converters/BatchConverter.cs",
+      "sha256": "389685c705eb23f2414957ac797ba2bc26a308cee620e9bfab678e6181e67c04",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Converters/ConversionOptions.cs",
+      "sha256": "303bcdc80583ce0f41af0e4e2738b5bb70402b2d024a5bcc0352afdddc84790e",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Converters/MidiRenderOptions.cs",
+      "sha256": "bba6de22f740573b490603d9edb96bde61c9f101e8a22acbee1f66591d64a080",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/Converters/MidiToWavConverter.cs",
+      "sha256": "76051e0e973da36c29df7141c18c737ddd0bfd0394067b9f5c23bc926a3b7af2",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/IResourceContainer.cs",
+      "sha256": "8286f5c7f9561d648014c768b72ce984806d81307384f521ac3ac4a2a02af5aa",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/NodeKind.cs",
+      "sha256": "8fa897ca169d3445e759f1a928aef716dce83a776acf0d70c00c7a105bca2760",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/ResourceContainer.cs",
+      "sha256": "35ee5cb445415115320e869c49203f7d42d323d954f3f3fc029a4cedd3e015fd",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/ScanNode.cs",
+      "sha256": "baf67d70de32594e915b9f458f886dea9a2220f21c936632204938c71cea8d28",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/Core/ViewerPreferences.cs",
+      "sha256": "85d27612f8e2b45b6190ec567efdab3f9dba06e49a7b19e9aa71dd3e740d0efb",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/GuiEntryPoint.cs",
+      "sha256": "bfabfe0d69112243071e6267575fcd4cb06b8af5e41c960b81dbdc1641cc5825",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/OregonTrailViewer.csproj",
+      "sha256": "dde1465ca1ba519f8de9fba90b8935aa5db978dfccb7e36b0b4be811ca5d3f2c",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "src/OregonTrailViewer/Program.cs",
+      "sha256": "cff112ac9c7a7df205fed7330faa0e800e93f2ea2b894fff9cb81f630a4665b2",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "tools/otassetaudit/Program.cs",
+      "sha256": "ed9e086c71d71348b785ffb290edd5f501a2ab5aa68b78518e12b175980870a2",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "tools/otassetaudit/otassetaudit.csproj",
+      "sha256": "b9b61b53c5c7fa8ed5fb32c53e030d041cba5984614a27abe3fea109ccf797b4",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "tools/otassetdump/main.cpp",
+      "sha256": "022f67c43074ae36ff3d81ee78c97630d2206a9c14d6e895da35fbf665764072",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "tools/otdialogdump/main.cpp",
+      "sha256": "2fd027c9d8e9cbdf216b281098e4950a47fbf5b4c33a0e8a4c21e867c02a0558",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "tools/otnedump/Program.cs",
+      "sha256": "d1fe174a54582b63a4f164f48e180b15a920ce0c0a5abf0dab37c3a7753827ad",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "tools/otnedump/otnedump.csproj",
+      "sha256": "492fa6b01593dcaa16638153db5e62c4cec4a47ab7779b059e0bdca284979480",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "tools/otprobe/main.cpp",
+      "sha256": "cfb14dc96667eef35969abdcf62b8034721cc49695c918141b3b9434eccd8b4e",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "tools/otresdump/dump-otwin32.ps1",
+      "sha256": "97174f094cc7fc35288bcd74858526945ca27153e1599b4bab11690fed807581",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "tools/otresdump/main.cpp",
+      "sha256": "b92a998c329ebea39473d628af33e90af3a275be9339bece71f19f78093fe4e8",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "tools/otresdump/verify-roundtrip.ps1",
+      "sha256": "3d3dc027273f6a548c0d80af1fd834e82f3b12dced71056044a257b0ccf202e8",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "tools/otroutedump/main.cpp",
+      "sha256": "974d05081dbeea7d187f62745f7f57d3c7a5775856570c09a51405eccae8ff6f",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "tools/scripts/build.ps1",
+      "sha256": "330c6baec49933e2533e641d3163c182c72262a5c208f6933794a4de49f404c6",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    },
+    {
+      "path": "tools/scripts/test-explore-smoke.ps1",
+      "sha256": "721af373a788ac3c0c944680bbe05060caafde7c9238fd453fdabd14b9074b24",
+      "ownerCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c"
+    }
+  ],
+  "coverageProof": {
+    "definition": "Count mounted destinations, application workflows, main commands, standalone diagnostic operating modes and development wrappers separately. Inherited stock controls are summarized under their control route; variants are not extra destinations.",
+    "routeCounts": {
+      "launch": 2,
+      "destination": 3,
+      "gui-workflow": 18,
+      "cli-command": 7,
+      "passive-diagnostic": 1,
+      "diagnostic-tool": 21,
+      "tool-workflow": 4
+    },
+    "totalRouteRecords": 56,
+    "mainCliSubcommands": 0,
+    "categoryChoices": 11,
+    "previewKinds": 11,
+    "sourceCommands": [
+      [
+        "Source.OpenFolder",
+        "Explore.OpenFolder",
+        "OpenFolder_Click"
+      ],
+      [
+        "Source.OpenFile",
+        "Explore.OpenFile",
+        "OpenFile_Click"
+      ],
+      [
+        "Source.Refresh",
+        "Explore.Refresh",
+        "Refresh_Click"
+      ]
+    ],
+    "pageXamlBindings": [
+      {
+        "control": "BitmapFilterToggle",
+        "event": "Click",
+        "handler": "TypeFilter_Click",
+        "tag": "BitmapDescriptor"
+      },
+      {
+        "control": "RawBitmapFilterToggle",
+        "event": "Click",
+        "handler": "TypeFilter_Click",
+        "tag": "RawBitmap"
+      },
+      {
+        "control": "StandardBitmapFilterToggle",
+        "event": "Click",
+        "handler": "TypeFilter_Click",
+        "tag": "StandardBitmap"
+      },
+      {
+        "control": "CursorFilterToggle",
+        "event": "Click",
+        "handler": "TypeFilter_Click",
+        "tag": "Cursor"
+      },
+      {
+        "control": "IconFilterToggle",
+        "event": "Click",
+        "handler": "TypeFilter_Click",
+        "tag": "Icon"
+      },
+      {
+        "control": "EmbeddedWavFilterToggle",
+        "event": "Click",
+        "handler": "TypeFilter_Click",
+        "tag": "EmbeddedWav"
+      },
+      {
+        "control": "StringsFilterToggle",
+        "event": "Click",
+        "handler": "TypeFilter_Click",
+        "tag": "StringTable"
+      },
+      {
+        "control": "RcDataTextFilterToggle",
+        "event": "Click",
+        "handler": "TypeFilter_Click",
+        "tag": "RcDataText"
+      },
+      {
+        "control": "LooseBmpFilterToggle",
+        "event": "Click",
+        "handler": "TypeFilter_Click",
+        "tag": "LooseBmp"
+      },
+      {
+        "control": "MidiFilterToggle",
+        "event": "Click",
+        "handler": "TypeFilter_Click",
+        "tag": "LooseMid"
+      },
+      {
+        "control": "WaveFilterToggle",
+        "event": "Click",
+        "handler": "TypeFilter_Click",
+        "tag": "LooseWav"
+      },
+      {
+        "control": "SelectAllButton",
+        "event": "Click",
+        "handler": "SelectAll_Click",
+        "tag": null
+      },
+      {
+        "control": "DeselectAllButton",
+        "event": "Click",
+        "handler": "DeselectAll_Click",
+        "tag": null
+      },
+      {
+        "control": "NameHeaderButton",
+        "event": "Click",
+        "handler": "SortHeader_Click",
+        "tag": "Name"
+      },
+      {
+        "control": "DetailsHeaderButton",
+        "event": "Click",
+        "handler": "SortHeader_Click",
+        "tag": "Detail"
+      },
+      {
+        "control": "SizeHeaderButton",
+        "event": "Click",
+        "handler": "SortHeader_Click",
+        "tag": "Size"
+      },
+      {
+        "control": "FilesTree",
+        "event": "SelectionChanged",
+        "handler": "FilesTree_SelectionChanged",
+        "tag": null
+      },
+      {
+        "control": "CheckBox",
+        "event": "Loaded",
+        "handler": "NodeCheckBox_Loaded",
+        "tag": null
+      },
+      {
+        "control": "CheckBox",
+        "event": "Click",
+        "handler": "NodeCheckBox_Click",
+        "tag": null
+      },
+      {
+        "control": "CancelConvertButton",
+        "event": "Click",
+        "handler": "CancelConvert_Click",
+        "tag": null
+      },
+      {
+        "control": "BatchConvertButton",
+        "event": "Click",
+        "handler": "BatchConvert_Click",
+        "tag": null
+      }
+    ],
+    "uniquePageHandlers": [
+      "BatchConvert_Click",
+      "CancelConvert_Click",
+      "DeselectAll_Click",
+      "FilesTree_SelectionChanged",
+      "NodeCheckBox_Click",
+      "NodeCheckBox_Loaded",
+      "SelectAll_Click",
+      "SortHeader_Click",
+      "TypeFilter_Click"
+    ],
+    "managedProgramEntries": [
+      "src/OregonTrailViewer/Program.cs",
+      "tools/otassetaudit/Program.cs",
+      "tools/otnedump/Program.cs"
+    ],
+    "nativeMainEntries": [
+      "tools/otassetdump/main.cpp",
+      "tools/otdialogdump/main.cpp",
+      "tools/otprobe/main.cpp",
+      "tools/otresdump/main.cpp",
+      "tools/otroutedump/main.cpp"
+    ],
+    "nativeCMakeTargets": [
+      "otprobe",
+      "otresdump",
+      "otdialogdump",
+      "otroutedump",
+      "otassetdump"
+    ],
+    "allTrackedAppCsXamlCount": 67,
+    "allTrackedAppCsXamlManifestSha256": "d6e6a898f8b6c472c9684b7b007ab3bc2879866752c4ab0c838f06ab4feaae4e",
+    "registrationFileCount": 49,
+    "hashConvention": "Raw checked-out bytes. App manifest is sorted recursive tracked src/OregonTrailViewer CS/XAML records{path,sha256}, SHA256 over UTF8 compact sorted-key JSON.",
+    "checks": [
+      "CLI guard equals seven inventoried commands; no subcommand dispatcher.",
+      "All11category Tags match all11preview NodeKind cases.",
+      "All3SourceToolbar.AddCommand registrations included.",
+      "All21active page event bindings resolve to9mapped handlers.",
+      "All3managed Program.cs and5native main.cpp entries classified; all5CMake executable targets accounted for.",
+      "All12otassetdump main modes match explicit inventory.",
+      "Each route resolves a hashed registration file and family; requirement IDs checked against hashed master/TB ledgers.",
+      "All72tracked reconstruction PS1/Python/Java scripts explicitly excluded with hashes."
+    ],
+    "limitations": "Static registration census, not a Roslyn graph, arbitrary reflection/dynamic invocation proof, complete tool parameter semantics audit or runtime route reachability test. No generated/build/ignored scripts or private corpus copied."
+  }
+}

@@ -1,0 +1,336 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-09-14",
+  "baseline": "281c7ababbbcf8d6ae3a1b92e5488fd418a00f38",
+  "observedCommitAtReview": "281c7ababbbcf8d6ae3a1b92e5488fd418a00f38",
+  "scope": "Source-derived callable complexity and ownership review of the two new native window workflow service files. No SDK, native picker, GUI, build, package or publish execution.",
+  "hashDefinition": "SHA-256 of physical file bytes, LF-normalized file bytes and exact tree-sitter declaration spans. XML documentation is bound by whole-file hashes. Auto-getter and interface declarations are separately accounted for; generated async state-machine members are not additional authored methods.",
+  "invalidationPolicy": "Any reviewed source/declaration/provenance/project-rule hash change invalidates the corresponding review; re-review before claiming source correspondence. A later commit ID alone does not rewrite historical acceptance.",
+  "accounting": {
+    "sourceFiles": 2,
+    "authoredExecutableBodies": 7,
+    "compilerSynthesizedAutoGetters": 1,
+    "interfaceMethodDeclarations": 5,
+    "interfaceAbstractGetterDeclarations": 1,
+    "logicalMembersIncludingContracts": 14,
+    "localFunctions": 0,
+    "authoredAnonymousCallbacks": 0,
+    "propertyWrapperDoubleCounting": false
+  },
+  "variablesPolicy": "Each callable declares its own meaningful input/callback/native variables. Local complexity excludes borrowed graph size, output storage and external SDK/callback work only where explicitly stated. Worst end-to-end picker and arbitrary callback latency is unbounded; no blanket O(1) workflow claim is made.",
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/IWindowWorkflowServices.cs",
+      "physicalSha256": "1d28a67ca89efef796a32c7d03f81f640e4206d305934ff9ac57a793d6ecfff4",
+      "lfSha256": "1d28a67ca89efef796a32c7d03f81f640e4206d305934ff9ac57a793d6ecfff4",
+      "bytes": 3599,
+      "parserRootHasError": false
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/WindowWorkflowServices.cs",
+      "physicalSha256": "e06163fef0e21bcd45c9f6b8cdf515eea862b15013d0a884ef32fec5573af6e6",
+      "lfSha256": "e06163fef0e21bcd45c9f6b8cdf515eea862b15013d0a884ef32fec5573af6e6",
+      "bytes": 7585,
+      "parserRootHasError": false
+    }
+  ],
+  "callables": [
+    {
+      "id": "Slfx77.Multitool.WinUI.Workflows.WindowWorkflowServices.WindowWorkflowServices",
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/WindowWorkflowServices.cs",
+      "name": "WindowWorkflowServices",
+      "kind": "constructor_declaration",
+      "line": 34,
+      "physicalDeclarationSha256": "3a6b26c8bc40a0e86828bee7eb744bc9b3f4e3e5be1fe32c5291d86151caaae2",
+      "lfDeclarationSha256": "3a6b26c8bc40a0e86828bee7eb744bc9b3f4e3e5be1fe32c5291d86151caaae2",
+      "inputVariables": [
+        "H: existing HWND/dispatcher interop work",
+        "B: borrowed object graph reachable from supplied window/controller/callbacks"
+      ],
+      "expectedTime": "O(1) local: five null guards, dispatcher-thread check, one HWND request, one zero-handle check and fixed assignments; plus H.",
+      "worstCaseTime": "O(1) local control/reference work plus native dispatcher/HWND interop latency H; native exception construction/stack capture is outside this local bound.",
+      "auxiliarySpace": "O(1) newly allocated service fields. B is retained through borrowed references/callback closures, not copied or disposed; counting the reachable application graph as new allocation would be incorrect.",
+      "externalCosts": "Reads Window.DispatcherQueue and its HasThreadAccess, then WindowNative.GetWindowHandle exactly once. No picker, I/O, source scan, localization lookup or callback execution occurs.",
+      "ownership": "Captures borrowed HWND/dispatcher and original controller/delegates. Caller supplies one live same-window composition on its UI thread and owns shutdown. Zero HWND is rejected; no service event subscriptions or disposal contract.",
+      "assumptions": "Five arguments are supplied directly; property/interop behavior is not assumed to have bounded wall-clock latency. The service cannot prove that an arbitrary supplied localization controller belongs to the supplied window.",
+      "review": "Source-derived review, not measured performance or native acceptance."
+    },
+    {
+      "id": "Slfx77.Multitool.WinUI.Workflows.WindowWorkflowServices.PickFolderAsync",
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/WindowWorkflowServices.cs",
+      "name": "PickFolderAsync",
+      "kind": "method_declaration",
+      "line": 62,
+      "physicalDeclarationSha256": "6bec37afcb30f843083a97fbc9681539dc94752750579255fd59fcb088dfd28d",
+      "lfDeclarationSha256": "6bec37afcb30f843083a97fbc9681539dc94752750579255fd59fcb088dfd28d",
+      "inputVariables": [
+        "P: UTF-16 length of returned folder path",
+        "L: native picker, user interaction and storage-provider latency",
+        "M: native picker/provider allocations"
+      ],
+      "expectedTime": "O(1) local admission/setup plus L and path marshaling. A completed result can require O(P) character transfer; dismissal yields null.",
+      "worstCaseTime": "No finite end-to-end time bound: a user can leave the modal picker open indefinitely. Local setup is O(1); native UI/storage/interop and returned-path transfer are external.",
+      "auxiliarySpace": "O(1) managed orchestration/task state per call, plus M owned by WinRT and O(P) result string/output storage. No folder enumeration or source payload is buffered by this service.",
+      "externalCosts": "Dispatcher thread check; FolderPicker activation; one wildcard FileTypeFilter.Add; InitializeWithWindow using the captured HWND; PickSingleFolderAsync; StorageFolder.Path interop. Native provider activity may involve filesystem, shell or remote services and is not bounded here.",
+      "ownership": "The method keeps its picker alive while awaiting it, preserving the UI synchronization context. Caller prevents concurrent shutdown/new requests and rejects late results before source publication. No session is opened; dismissal is a null path.",
+      "assumptions": "The captured window remains a valid owner throughout native interaction. Pending picker cancellation/closure and workflow disposal checks are intentionally supplied by the consumer.",
+      "review": "Source-derived review, not measured performance or native acceptance."
+    },
+    {
+      "id": "Slfx77.Multitool.WinUI.Workflows.WindowWorkflowServices.PickFileAsync",
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/WindowWorkflowServices.cs",
+      "name": "PickFileAsync",
+      "kind": "method_declaration",
+      "line": 79,
+      "physicalDeclarationSha256": "da0ab0e5a984e9bf23e9ac8c6fc3667be293fa508205e79632e3c4ebce4dabdf",
+      "lfDeclarationSha256": "da0ab0e5a984e9bf23e9ac8c6fc3667be293fa508205e79632e3c4ebce4dabdf",
+      "inputVariables": [
+        "F: extension-filter count",
+        "E: total UTF-16 filter characters",
+        "W: total whitespace-prefix characters actually inspected, W <= E",
+        "P: returned file-path characters",
+        "Q: cost of arbitrary IReadOnlyList.Count/enumerator operations",
+        "V: native filter validation, marshaling and insertion costs",
+        "L/M: native picker latency/allocations"
+      ],
+      "expectedTime": "O(F) local for ordinary arrays/lists with nonblank filters beginning with a non-whitespace character; each filter is visited once. Add Q + V + L and returned-path marshaling.",
+      "worstCaseTime": "O(F + W), hence O(F + E), local validation/enumeration under constant-time ordinary collection operations; arbitrary IReadOnlyList implementations contribute Q. End-to-end time is unbounded in L; native filter-vector growth/validation belongs to V and is not assumed constant.",
+      "auxiliarySpace": "O(1) newly allocated managed enumeration/async state; no filter-array copy is created. WinRT receives F filters and can retain/copy their E characters; native allocations M are not bounded by this review. O(P) returned string is output. The caller filter list can remain reachable during the async operation.",
+      "externalCosts": "Count and enumeration on the caller-provided IReadOnlyList; BCL Unicode whitespace validation; FileOpenPicker activation; WinRT validation/insertion of unchanged filters; captured-HWND initialization; native picker/provider interaction and Path marshaling.",
+      "ownership": "Source-opening and extension/format admission stay with the caller. Null/empty/blank filters are rejected; malformed native filter syntax is left to WinRT. No sorting, deduplication, extension rewriting or source ownership is added.",
+      "assumptions": "Caller does not mutate the filter collection concurrently. Array/List Count and enumeration operations are normally constant time, but the interface itself does not guarantee that. The window stays alive and late picker completion is checked by the consumer.",
+      "review": "Source-derived review, not measured performance or native acceptance."
+    },
+    {
+      "id": "Slfx77.Multitool.WinUI.Workflows.WindowWorkflowServices.SetStatus",
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/WindowWorkflowServices.cs",
+      "name": "SetStatus",
+      "kind": "method_declaration",
+      "line": 100,
+      "physicalDeclarationSha256": "3df59bb8eb007cd662cb03888261b7a642dd32a6919cba7344771dc8017d71c5",
+      "lfDeclarationSha256": "3df59bb8eb007cd662cb03888261b7a642dd32a6919cba7344771dc8017d71c5",
+      "inputVariables": [
+        "T: raw status characters",
+        "Cstatus/Sstatus: supplied status callback time/allocations"
+      ],
+      "expectedTime": "O(1) local null validation and one delegate invocation, plus Cstatus.",
+      "worstCaseTime": "O(1) local plus arbitrary Cstatus; this method does not scan, copy or localize T characters.",
+      "auxiliarySpace": "O(1) local; callback allocations/retention are Sstatus. The input string is forwarded by reference.",
+      "externalCosts": "Exactly one application callback executes inline; UI changes, dispatcher policy, localization, logging or other work in that callback are not assigned a blanket complexity bound.",
+      "ownership": "Raw text and empty-string clearing are preserved; callback executes on the current calling thread and exceptions propagate. No window lookup or dispatch occurs.",
+      "assumptions": "Caller obeys the application callback owner’s thread/lifetime policy. Null is rejected; empty text is permitted.",
+      "review": "Source-derived review, not measured performance or native acceptance."
+    },
+    {
+      "id": "Slfx77.Multitool.WinUI.Workflows.WindowWorkflowServices.SetStatusResource",
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/WindowWorkflowServices.cs",
+      "name": "SetStatusResource",
+      "kind": "method_declaration",
+      "line": 111,
+      "physicalDeclarationSha256": "76a18d1af467e1050e886c9033551b444bab007254515dfb54874c71826d5bb9",
+      "lfDeclarationSha256": "76a18d1af467e1050e886c9033551b444bab007254515dfb54874c71826d5bb9",
+      "inputVariables": [
+        "K: resource-key UTF-16 length",
+        "Wk: leading whitespace inspected, Wk <= K",
+        "A: argument-array length",
+        "Cresource/Sresource: resource callback time/allocations"
+      ],
+      "expectedTime": "O(1) local for an ordinary nonblank key starting with a non-whitespace character, then one callback; add Cresource.",
+      "worstCaseTime": "O(K) local Unicode whitespace validation plus Cresource. The service does not enumerate A arguments or perform a resource lookup/format.",
+      "auxiliarySpace": "O(1) local: key and argument array are forwarded unchanged. Caller construction of a params array is outside this method and can allocate O(A); callback capture/copy/format storage is Sresource.",
+      "externalCosts": "BCL key validation scans only as necessary. All localization lookup, formatting, argument ToString behavior, language-dependent output length, callback capture and UI work remain inside Cresource/Sresource; the service does not claim those are O(1).",
+      "ownership": "Original resource key and argument-array identity reach the supplied callback. That callback must capture values it retains; this adapter adds no translation or ownership of the array/objects. Null array and blank key are rejected; exceptions propagate.",
+      "assumptions": "Nonblank keys normally have a non-whitespace first character. The array and contained objects remain caller-owned; the consuming status owner preserves live language updates.",
+      "review": "Source-derived review, not measured performance or native acceptance."
+    },
+    {
+      "id": "Slfx77.Multitool.WinUI.Workflows.WindowWorkflowServices.ReportFailure",
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/WindowWorkflowServices.cs",
+      "name": "ReportFailure",
+      "kind": "method_declaration",
+      "line": 124,
+      "physicalDeclarationSha256": "6349443ddc5aedd9cb4616b00ac1a5e3d6f2156e2af317e87da342d913715353",
+      "lfDeclarationSha256": "6349443ddc5aedd9cb4616b00ac1a5e3d6f2156e2af317e87da342d913715353",
+      "inputVariables": [
+        "Wf: workflow identifier UTF-16 length",
+        "Pf: leading whitespace inspected, Pf <= Wf",
+        "Cfailure/Sfailure: supplied diagnostic callback time/allocations",
+        "X: exception graph/message/stack reachable from the supplied failure"
+      ],
+      "expectedTime": "O(1) local for a normally nonblank workflow identifier, null-check the exception and invoke once; add Cfailure.",
+      "worstCaseTime": "O(Wf) local whitespace validation plus arbitrary Cfailure. This method does not traverse or stringify X.",
+      "auxiliarySpace": "O(1) local; original workflow/exception references are passed unchanged. Diagnostic serialization, logging output, nested exception traversal and retention are Sfailure.",
+      "externalCosts": "Supplied callback runs synchronously on the calling thread and may perform console/filesystem/localized-status work. Those costs and any callback-thrown exception remain observable rather than being suppressed.",
+      "ownership": "Caller and callback retain diagnostics/lifetime policy; original exception identity is preserved. No source/session is disposed and no fallback sink or singleton is introduced.",
+      "assumptions": "Caller invokes the service under its diagnostic sink’s thread contract. Blank workflow/null exception is rejected before callback invocation.",
+      "review": "Source-derived review, not measured performance or native acceptance."
+    },
+    {
+      "id": "Slfx77.Multitool.WinUI.Workflows.WindowWorkflowServices.VerifyPickerThread",
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/WindowWorkflowServices.cs",
+      "name": "VerifyPickerThread",
+      "kind": "method_declaration",
+      "line": 133,
+      "physicalDeclarationSha256": "e5cf8c17098372247c27431188e0eba0015e459c20c3cbe30a3c2353758ceadb",
+      "lfDeclarationSha256": "e5cf8c17098372247c27431188e0eba0015e459c20c3cbe30a3c2353758ceadb",
+      "inputVariables": [
+        "D: dispatcher HasThreadAccess property/interop cost"
+      ],
+      "expectedTime": "O(1) local predicate and branch plus D.",
+      "worstCaseTime": "O(1) local plus D and exception construction/stack capture on rejection; no user input or collection traversal.",
+      "auxiliarySpace": "O(1) local. Failure exception bookkeeping is runtime-owned and independent of filter/path content.",
+      "externalCosts": "Reads the captured dispatcher’s HasThreadAccess. It does not enqueue, change synchronization context, touch source state or request a window handle.",
+      "ownership": "Rejects off-owner-thread constructor/picker use before native picker setup. It does not validate window liveness after an await; the consumer retains that policy.",
+      "assumptions": "The captured dispatcher is from the supplied live window. This guard is used for construction and pickers, not to silently marshal status callbacks.",
+      "review": "Source-derived review, not measured performance or native acceptance."
+    }
+  ],
+  "autoAccessors": [
+    {
+      "id": "Slfx77.Multitool.WinUI.Workflows.WindowWorkflowServices.Localization",
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/WindowWorkflowServices.cs",
+      "name": "Localization",
+      "kind": "property_declaration",
+      "line": 57,
+      "physicalDeclarationSha256": "cd935047f81850927971265c53dbeaefcb69068f9da963e9ece638711c9b52c8",
+      "lfDeclarationSha256": "cd935047f81850927971265c53dbeaefcb69068f9da963e9ece638711c9b52c8",
+      "accounting": "Compiler-synthesized getter counted separately from seven authored bodies. Property declaration and get; span are both bound.",
+      "accessorPhysicalSha256": "97c4504b9f7580bbdf7a2a8a3a4a68807c766ddf5b3b47087f77f48ee720be86",
+      "accessorLfSha256": "97c4504b9f7580bbdf7a2a8a3a4a68807c766ddf5b3b47087f77f48ee720be86",
+      "expectedTime": "O(1) backing-field reference read.",
+      "worstCaseTime": "O(1) local getter; no localization query or resource traversal.",
+      "auxiliarySpace": "O(1), no allocation.",
+      "externalCosts": "None in the getter; later calls on the returned LocalizationController have their own UI-thread/lifetime/cost contracts.",
+      "ownership": "Returns the same borrowed controller assigned during construction; consumers must not dispose it."
+    }
+  ],
+  "interfaceDeclarations": [
+    {
+      "id": "Slfx77.Multitool.WinUI.Workflows.IWindowWorkflowServices.Localization",
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/IWindowWorkflowServices.cs",
+      "name": "Localization",
+      "kind": "property_declaration",
+      "line": 16,
+      "physicalDeclarationSha256": "1e601d729e10a56d81a3a256231182553fe726b51a66e7fdeb83b4c1646b6c75",
+      "lfDeclarationSha256": "1e601d729e10a56d81a3a256231182553fe726b51a66e7fdeb83b4c1646b6c75",
+      "accounting": "Interface contract declaration; no authored executable body and no implementation complexity claimed.",
+      "implementation": "WindowWorkflowServices.Localization",
+      "ownership": "Borrowed window/controller/callback contract; picker UI thread, caller shutdown and late-result responsibility are documented.",
+      "accessor": {
+        "name": "get",
+        "physicalSha256": "97c4504b9f7580bbdf7a2a8a3a4a68807c766ddf5b3b47087f77f48ee720be86",
+        "lfSha256": "97c4504b9f7580bbdf7a2a8a3a4a68807c766ddf5b3b47087f77f48ee720be86",
+        "kind": "abstract interface getter, no body"
+      }
+    },
+    {
+      "id": "Slfx77.Multitool.WinUI.Workflows.IWindowWorkflowServices.PickFolderAsync",
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/IWindowWorkflowServices.cs",
+      "name": "PickFolderAsync",
+      "kind": "method_declaration",
+      "line": 21,
+      "physicalDeclarationSha256": "786a6ac8de34514405a9565680441d4fb7fd670cf138adcd16c2e05ebb86d7c4",
+      "lfDeclarationSha256": "786a6ac8de34514405a9565680441d4fb7fd670cf138adcd16c2e05ebb86d7c4",
+      "accounting": "Interface contract declaration; no authored executable body and no implementation complexity claimed.",
+      "implementation": "WindowWorkflowServices.PickFolderAsync",
+      "ownership": "Borrowed window/controller/callback contract; picker UI thread, caller shutdown and late-result responsibility are documented."
+    },
+    {
+      "id": "Slfx77.Multitool.WinUI.Workflows.IWindowWorkflowServices.PickFileAsync",
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/IWindowWorkflowServices.cs",
+      "name": "PickFileAsync",
+      "kind": "method_declaration",
+      "line": 30,
+      "physicalDeclarationSha256": "ae3e1bb80bed70625f8281922c36833d61550f911a825b9e3f52c8d94e5bec48",
+      "lfDeclarationSha256": "ae3e1bb80bed70625f8281922c36833d61550f911a825b9e3f52c8d94e5bec48",
+      "accounting": "Interface contract declaration; no authored executable body and no implementation complexity claimed.",
+      "implementation": "WindowWorkflowServices.PickFileAsync",
+      "ownership": "Borrowed window/controller/callback contract; picker UI thread, caller shutdown and late-result responsibility are documented."
+    },
+    {
+      "id": "Slfx77.Multitool.WinUI.Workflows.IWindowWorkflowServices.SetStatus",
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/IWindowWorkflowServices.cs",
+      "name": "SetStatus",
+      "kind": "method_declaration",
+      "line": 35,
+      "physicalDeclarationSha256": "25573e8fb4e4a7a445c1caa0cdbb79ba1b1753fe30ae68a46878a1807f3fc421",
+      "lfDeclarationSha256": "25573e8fb4e4a7a445c1caa0cdbb79ba1b1753fe30ae68a46878a1807f3fc421",
+      "accounting": "Interface contract declaration; no authored executable body and no implementation complexity claimed.",
+      "implementation": "WindowWorkflowServices.SetStatus",
+      "ownership": "Borrowed window/controller/callback contract; picker UI thread, caller shutdown and late-result responsibility are documented."
+    },
+    {
+      "id": "Slfx77.Multitool.WinUI.Workflows.IWindowWorkflowServices.SetStatusResource",
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/IWindowWorkflowServices.cs",
+      "name": "SetStatusResource",
+      "kind": "method_declaration",
+      "line": 43,
+      "physicalDeclarationSha256": "35ce9186348dc90c27b6a41d9d3d4474c03fdacd766329de03a1f97b89e5db02",
+      "lfDeclarationSha256": "35ce9186348dc90c27b6a41d9d3d4474c03fdacd766329de03a1f97b89e5db02",
+      "accounting": "Interface contract declaration; no authored executable body and no implementation complexity claimed.",
+      "implementation": "WindowWorkflowServices.SetStatusResource",
+      "ownership": "Borrowed window/controller/callback contract; picker UI thread, caller shutdown and late-result responsibility are documented."
+    },
+    {
+      "id": "Slfx77.Multitool.WinUI.Workflows.IWindowWorkflowServices.ReportFailure",
+      "path": "src/Slfx77.Multitool.WinUI/Workflows/IWindowWorkflowServices.cs",
+      "name": "ReportFailure",
+      "kind": "method_declaration",
+      "line": 51,
+      "physicalDeclarationSha256": "d3fa205f0acad8ee809abc73db9d96c35ce7bb21cb74e014b73af2813ecdcea1",
+      "lfDeclarationSha256": "d3fa205f0acad8ee809abc73db9d96c35ce7bb21cb74e014b73af2813ecdcea1",
+      "accounting": "Interface contract declaration; no authored executable body and no implementation complexity claimed.",
+      "implementation": "WindowWorkflowServices.ReportFailure",
+      "ownership": "Borrowed window/controller/callback contract; picker UI thread, caller shutdown and late-result responsibility are documented."
+    }
+  ],
+  "ownershipConclusions": [
+    "Constructor captures one existing HWND and dispatcher and retains fixed borrowed references; it creates no source/session owner or window subscriptions.",
+    "Picker requests enforce captured UI-thread ownership. The service deliberately has no window-close/picker cancellation policy; consumer must prevent new requests and reject late completion before using disposed panes or retired sources.",
+    "Callbacks execute inline on caller thread without dispatch, translation or exception suppression. Resource arrays and exceptions retain identity; the application captures/owns what it stores.",
+    "Argument validation rejects null owners/delegates, zero HWND, empty/null filters, blank filters/keys/workflow names and null status text/argument array/exception as documented. Native filter syntax remains a WinRT responsibility.",
+    "No material source defect found within this bounded review; source review cannot verify SDK activation, actual HWND dialog ownership or UI behavior."
+  ],
+  "donorProvenance": {
+    "commit": "ef8e9791d7916dc609c4e321a42653887f310487",
+    "noticePath": "src/Slfx77.Multitool.WinUI/Workflows/NOTICE.md",
+    "noticePhysicalSha256": "b697667cfbd66cae0b73d98eb7effe89cdaa772e1db36e6bc32a6ca5f38e599c",
+    "verifiedDonorBlobs": [
+      {
+        "path": "src/AweMultitool/App/Helpers/TabChrome.cs",
+        "gitBlobSha256": "034987a1261ae0ac07fa0b1dcec7d98f5ee7ef765163914c55542a25080a870f",
+        "noticeSha256Matches": true
+      },
+      {
+        "path": "src/AweMultitool/App/Tabs/ModelsTab.xaml.cs",
+        "gitBlobSha256": "609b8c9c55ffabe299df7ee5e1d83415021c7a2cc15207e0750975515ca890e1",
+        "noticeSha256Matches": true
+      }
+    ],
+    "licensedScope": "Owned native picker setup and status/diagnostic glue only under accepted 0BSD authorization; full donor file hashes do not relicense or import all code in ModelsTab. No copied application MIT file or SDK/decoder implementation."
+  },
+  "noticeDistribution": {
+    "projectPath": "src/Slfx77.Multitool.WinUI/Slfx77.Multitool.WinUI.csproj",
+    "projectPhysicalSha256": "458add4365fb037eba7f56f6fada7c77faa65474e4050e42ca8c061b6f832abf",
+    "matchedRule": {
+      "Update": "**/LICENSE.*;**/NOTICE.md",
+      "Pack": "true",
+      "PackagePath": "notices/WinUI/%(RecursiveDir)%(Filename)%(Extension)",
+      "CopyToOutputDirectory": "PreserveNewest",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "TargetPath": "notices/Slfx77.Multitool.WinUI/%(RecursiveDir)%(Filename)%(Extension)"
+    },
+    "matchedRelativePath": "Workflows/NOTICE.md",
+    "expectedBuildAndPublishPath": "notices/Slfx77.Multitool.WinUI/Workflows/NOTICE.md",
+    "expectedPackagePath": "notices/WinUI/Workflows/NOTICE.md",
+    "staticInclusion": "The existing wildcard None-update rule matches the new source notice under normal SDK default None-item inclusion; Pack=true and both build/publish copy attributes are PreserveNewest. No source-project changes are needed.",
+    "acceptance": "Static project XML/path verification only. Evaluated MSBuild items and actual copied/package bytes remain unverified until consumer build/publish acceptance."
+  },
+  "requiredNativeAcceptance": [
+    "Construct on the real owning UI thread; an off-thread picker request must fail without opening a dialog.",
+    "Exercise folder wildcard and file .grn/.gr2/.glb plus animation .gr2 filters through the actual consumer; dismissal returns null without changing source.",
+    "Verify dialog HWND ownership remains with the originally supplied window and does not use any later active singleton.",
+    "Close/retire a pane with a picker pending and verify consumer late-result checks prevent source publication or use after disposal."
+  ],
+  "testDecision": "No delegate-mirroring unit tests added. Portable tests cannot establish HWND/WinRT interaction; the meaningful remaining validation is native consumer acceptance with exact source/payload evidence."
+}

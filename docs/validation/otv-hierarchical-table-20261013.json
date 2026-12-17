@@ -1,0 +1,176 @@
+{
+  "date": "2026-10-13",
+  "component": "Native hierarchical table adoption in Oregon Trail",
+  "sharedCommit": "5c506e5a95fa3b8ac754387c9e16b25206d69e34",
+  "applicationCommit": "052e68ebabdb7e45f2ab9446312efb0abb5091a4",
+  "recordedPin": "5c506e5a95fa3b8ac754387c9e16b25206d69e34",
+  "workingPin": "5c506e5a95fa3b8ac754387c9e16b25206d69e34",
+  "buildParentApplication": "8ff0462b53479b3833624a95a4c461bd1e6645cc",
+  "committedSourceMatches": true,
+  "implementation": "committed",
+  "consumerIntegration": "committed and Windows compiled",
+  "nativeAcceptance": "pending; Bethesda owns desktop",
+  "sources": {
+    "shared": [
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Tables/FileTableBehavior.cs",
+        "sha256": "c47b2b7587c0eb6701713f44cc79344da20db11404e84eac2aaa766a970650a9",
+        "gitBlob": "5a404ccd7f37921d9a26ba0b0ac7b0e8ec29072c"
+      },
+      {
+        "path": "src/Slfx77.Multitool.WinUI/Tables/TableState.cs",
+        "sha256": "fc48e8bcb3d626067a02cb0bfe6b6fec0f0bb4f64454107a45f64aaad4494228",
+        "gitBlob": "e86c820444daf48b45c5068733781aef5488717d"
+      },
+      {
+        "path": "tools/Slfx77.Multitool.ControlGallery/TableLocalizationProbe.cs",
+        "sha256": "22bbd15a86fa27cd6b5b0ffdc67b005f60e30c5563a6be6df8e62ae7fff5ff70",
+        "gitBlob": "19d116b7872adc4d80407212edeeb4ade264decd"
+      }
+    ],
+    "application": [
+      {
+        "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml",
+        "sha256": "65662191fd884e54fb030d9a199f19866e50893e5aa535ed4d42ab0ec14eba3d",
+        "gitBlob": "08d7f8f9ec60b8912b612a9fdcfe7fae90e20b12"
+      },
+      {
+        "path": "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs",
+        "sha256": "3a593a30dd4f1e8b6feb4ee23dc9d6c628a2b3fcf4df5c63a33cbf615bcc7a3a",
+        "gitBlob": "227403319fcc52aae5a9bd60b1a6f5453d7c0462"
+      },
+      {
+        "path": "src/OregonTrailViewer/Core/Browsing/ScanNodeComparer.cs",
+        "sha256": "adf569d9ebd0887c76a0c97acf74bff8896e580653e53e8e64b0812cfe555289",
+        "gitBlob": "4e098ca9888f879f0756b8b48748ecc3299fea76"
+      },
+      {
+        "path": "src/OregonTrailViewer/Core/Browsing/ScanNodeSortColumn.cs",
+        "sha256": "67e07e56e719720dbe0305aca3034dae1ca3bb6e9b7ec68f9eb480e0cf7c8256",
+        "gitBlob": "349ffe6097b386a4d0c94fffafa8c8eb87a72886"
+      },
+      {
+        "path": "tests/OregonTrailViewer.Tests/Core/ScanNodeComparerTests.cs",
+        "sha256": "63982d520f7f2334586bd2a60f256c87246ba3d0747e010f73a0e2fb80dd92e9",
+        "gitBlob": "247ffc054d546841369829c7f0f4366adda3aea0"
+      }
+    ]
+  },
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\OregonTrailViewer.dll",
+      "bytes": 655872,
+      "sha256": "f1cf1b5bc5727214adc72e61d3b012d991dfe4657d9e30b76b852e7a437585d1"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "bytes": 1096192,
+      "sha256": "d59046093c4d09215d6a7438309b24fe89090e056d5220c69a682ebb252260cc"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\App\\Pages\\BatchConverterPage.xbf",
+      "bytes": 11240,
+      "sha256": "3c7ee65c97c5889243c341f63ee8dc89b7394a28c074c8fa6be1b51a62de480a"
+    }
+  ],
+  "checks": {
+    "portableFull": {
+      "warnings": 6,
+      "errors": 0,
+      "seconds": 31.51,
+      "log": "portable.log.gz"
+    },
+    "focusedTests": {
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791902885067,
+      "stop": 1791902885720
+    },
+    "sharedGalleryFull": {
+      "warnings": 515,
+      "errors": 0,
+      "seconds": 187.59,
+      "log": "shared-windows-final.log.gz",
+      "qualification": "Runtime before the final minimum-bookkeeping assignment; final runtime compiled in settled-pin consumer build. Native probe only compiled, not executed."
+    },
+    "consumerWindowsFull": {
+      "warnings": 558,
+      "errors": 0,
+      "seconds": 170.53,
+      "log": "otv-windows-final.log.gz",
+      "changedSourceDiagnostics": []
+    },
+    "preliminaryRuns": [
+      "First Shared/Gallery build passed1165/0; introduced S1244 and two CS1587 findings have corrected successors.",
+      "First OTV Windows build passed125/0 but is preliminary: checkout completed10:00:21-05:00, four seconds after build start. Final qualification ran only after the exact clean pin was checked."
+    ],
+    "scopedWinUIReview": "No remaining introduced code findings; native behavior remains unverified."
+  },
+  "behavior": [
+    "Explicit borrowed TreeView and original node projection; flat source/filter APIs reject this mode.",
+    "Application retains original sibling comparison, node wrappers, checks, expansion, focus and thumbnail order.",
+    "Shared owns localized headers, resizing, realized-row fit, indentation-aware sizing and cell copy.",
+    "Unloaded/recycled rows and flow-direction callbacks retire with the table."
+  ],
+  "limits": [
+    "No GUI, keyboard, accessibility, deep/narrow layout, RTL, recycling, copy or remount acceptance performed.",
+    "Existing horizontal scroll policy remains; deep hierarchy at narrow widths needs native acceptance.",
+    "Tree auto-fit measures realized rows; it does not enumerate hidden source descendants.",
+    "Local-function descriptions use ordinary comments because compiler XML comments there produce CS1587.",
+    "Dependency warning debt and all other fidelity, quality, licensing, platform and release gates remain open."
+  ],
+  "costs": {
+    "siblingComparison": "O(name/detail length); constant auxiliary space; stable sibling ordering remains application OrderBy.",
+    "layout": "Traverses realized native rows and visual ancestry; no full source-node projection/materialization is added. Tracks only realized rows until unload/recycle."
+  },
+  "storage": {
+    "directory": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\otv-hierarchical-table-20261013",
+    "logs": [
+      {
+        "name": "portable.log",
+        "originalBytes": 74369,
+        "gzipBytes": 6521,
+        "sha256": "4d1659fd9aab4813dc38941620b65b4cd4358444f27a8e441f254b2f519e2b0b"
+      },
+      {
+        "name": "shared-windows.log",
+        "originalBytes": 1511212,
+        "gzipBytes": 125051,
+        "sha256": "e93957d271a6d6587d74c9a0ead638992abb40dd335ac54da50acc5ff2dc31ee"
+      },
+      {
+        "name": "shared-windows-final.log",
+        "originalBytes": 767949,
+        "gzipBytes": 61312,
+        "sha256": "46128c634d5903e3752d385a390dbbcc82c79b77b256e2a62175c4ddeb9462ca"
+      },
+      {
+        "name": "otv-windows.log",
+        "originalBytes": 364197,
+        "gzipBytes": 33403,
+        "sha256": "16a205e5ee5e148c8c55b8c736ae1ccf8c3ac2c56b7461fcd6d1e35749a4aa2b"
+      },
+      {
+        "name": "otv-windows-final.log",
+        "originalBytes": 811998,
+        "gzipBytes": 68224,
+        "sha256": "56a516a9a8546ba69f826f53477555267f53f6907617373d7d2fb000280c2d92"
+      }
+    ],
+    "originalBytes": 3529725,
+    "gzipBytes": 294511
+  },
+  "operationsNotPerformed": [
+    "GUI interaction",
+    "BMT edits or pin changes",
+    "WSL startup",
+    "dependency upgrades",
+    "backup generations",
+    "public pushes or publication"
+  ]
+}

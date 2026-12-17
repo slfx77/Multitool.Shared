@@ -1,0 +1,70 @@
+{
+  "nmtBase": "3827e6bad818ce989bc6b33bc36cd12d68aec35b",
+  "sharedCommit": "64f53d2899038013e26813211ba0d38ee2b8768c",
+  "source": {
+    "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs": "0abd103061a018a7294622a4b82d31e0abb330b7cc1aed121bb0891fb5b97892"
+  },
+  "sourceBefore": "4f69081bc3cd3fdb0056a76df18bf9dbc335376cb82250bbe369b529f882fd83",
+  "windows": {
+    "name": "windows",
+    "exitCode": 0,
+    "finishedUtc": "2026-10-15T03:46:50.2831190+00:00",
+    "startedUtc": "2026-10-15T03:41:49.7135703+00:00",
+    "warnings": 308,
+    "errors": 0,
+    "scopedDiagnostics": 0
+  },
+  "dependencyOutputsReused": {
+    "exactPinUnchanged": true,
+    "BuildProjectReferences": false,
+    "qualifiedSourceReceipt": "docs/validation/nmt-retained-preview-20261014.json"
+  },
+  "tests": {
+    "tests": 135,
+    "passed": 135,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792036059318,
+    "stop": 1792036062572
+  },
+  "testScope": "Existing StaticDffNativePreviewTests, SkinnedDffNativePreviewTests, DffThumbnailCompanionTests and BinMeshNativePreviewTests; unchanged portable payload. No decoder/Core/test source changes.",
+  "winuiReview": {
+    "skill": "winui-code-review",
+    "afterWindowsBuild": true,
+    "source": {
+      "src/NeversoftMultitool/App/Tabs/MeshBrowserThumbnailProducer.cs": "0abd103061a018a7294622a4b82d31e0abb330b7cc1aed121bb0891fb5b97892"
+    },
+    "issues": [],
+    "checks": [
+      "Every DFF row advertises potential animation; early gate now permits strict source inspection.",
+      "Existing zero-skeleton DffSkinnedSceneAdapter route delegates directly to strict static admission.",
+      "Source skeleton/clip and Shared skin/clip refusal prevents rest skins becoming idle portraits.",
+      "Original source/companion/cache/native ownership remains unchanged."
+    ],
+    "limits": [
+      "No native gallery pixel or replacement acceptance."
+    ]
+  },
+  "builtPayload": {
+    "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+    "sha256": "f33a844d41d16d2f7a6b560afe0e9d0ed53d500ac62be7e3e88a137b5e1d8470"
+  },
+  "locksAndInheritedIndexUnchanged": true,
+  "behavior": [
+    "Static DFF reaches the existing prepared-scene thumbnail route previously blocked by IsAnimatableCharacter.",
+    "Actual skins and animation clips remain refused for static thumbnails; no bind-pose-as-idle claim.",
+    "Strict native admission and source/material/companion handling are retained without a second parse, smoothing pass or geometry copy.",
+    "Cache recipe and bounded native ownership remain unchanged."
+  ],
+  "limits": [
+    "No actual gallery/native pixel, source-replacement or GPU acceptance.",
+    "True actor portraits still require verified idle/head metadata and complete normalized animation.",
+    "Existing 308 warnings/advisory-feed failures remain debt.",
+    "No clean recursive, release, publish or platform qualification.",
+    "Named hashes do not freeze the entire inherited dirty build closure."
+  ],
+  "nmtCommit": "5f03da8667691df9c1909283c75d2e44e2c63f91"
+}

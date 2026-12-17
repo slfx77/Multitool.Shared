@@ -1,0 +1,101 @@
+{
+  "component": "OTV shared search and visibility filters",
+  "date": "2026-10-13",
+  "application": "C:\\dev\\Multitool\\OTWINRe",
+  "base": "3f95b70fd98f87d4ac32d6aa81c68c265324ee24",
+  "checkpoint": "b393ec747a712b4569b2158643efabd7c4874bfc",
+  "shared_pin": "82f2fa0a4fe42b67d060a2c30e52be33ac8afd8f",
+  "source_sha256": {
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml": "f8b9aff70ca83adad8517d4ccc6cd91d12e1bef3bac0034a67f94e2cffb5da8c",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": "87f2729b4f69c7c0781dae3f1917d1e046f5c61bc307d166c314c98efb5441fc",
+    "src/OregonTrailViewer/Core/Browsing/ScanBrowserProjection.cs": "289845237879df76f3c840f56f289870bfc3879f1aa613b9c83fd1a3290caf31",
+    "src/OregonTrailViewer/Resources/en-US.json": "27b1d27da0f03314cc05b9fe482d4f2b516bb410cda0e74820a90e15c300b472",
+    "tests/OregonTrailViewer.Tests/Core/ScanBrowserProjectionTests.cs": "c00b9797fd2d787fb9b7e5cef0820ba1714aaec64f17629bbfb8a9012a01237e"
+  },
+  "implementation": "Existing Shared toolbar, type control/selection and hierarchical filtering instantiated by the native resource browser. No Shared source or pin change.",
+  "consumer_integration": "Original wrappers and source identities retained; category export checks remain independent of visibility; logical hidden preview focus preserved. Native notification timing is not yet accepted.",
+  "build_profile": "Release, Full analyzers, isolated compiler, locked dependencies, maintained coordinator, one root build at a time",
+  "builds": {
+    "portable": {
+      "exit_code": 0,
+      "warning_count": 1,
+      "error_count": 0,
+      "elapsed": "00:00:16.60",
+      "changed_file_findings": [],
+      "analyzer_crashes": [],
+      "log": "TestOutput/otv-search-20261013/portable.log.gz",
+      "raw_sha256": "d919d5b6561721582b75c3e6d2aa2cface033765b91dff542e098ff5421b50ca",
+      "raw_bytes": 63532,
+      "gzip_bytes": 5083
+    },
+    "windows": {
+      "exit_code": 0,
+      "warning_count": 113,
+      "error_count": 0,
+      "elapsed": "00:01:30.83",
+      "changed_file_findings": [],
+      "analyzer_crashes": [],
+      "log": "TestOutput/otv-search-20261013/windows.log.gz",
+      "raw_sha256": "c51bb85d21084ad117a5f9b5fc47023094c0657e94685b5a2174bf04bcc7fd4b",
+      "raw_bytes": 348480,
+      "gzip_bytes": 32133
+    }
+  },
+  "tests": {
+    "classes": [
+      "ScanBrowserProjectionTests",
+      "ScanCheckSelectionTests"
+    ],
+    "total": 15,
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "new_cases": 8,
+    "max_threads": 2,
+    "artifact": "TestOutput/otv-search-20261013/focused.ctrf.json",
+    "sha256": "b3486e267b6944e243ce439377fc4e9bcd52a7d97dacd94b115463a8c5b15f35"
+  },
+  "payloads": {
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": {
+      "sha256": "c80b16fc3756ccb6393858049c32c9ff91f8ca2b5fab00439e8db45a42aa5c1a",
+      "bytes": 233472
+    },
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": {
+      "sha256": "11d168ec0966456388397be3173934f60d614167c95d59bec0ce3eecef8139e8",
+      "bytes": 501760
+    },
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": {
+      "sha256": "dfb282823e0003b99066375b15ad3ab62dbdb5c4989342c86e0cf85942683fa7",
+      "bytes": 166912
+    }
+  },
+  "review": {
+    "winui": "After successful Windows compilation, changed XAML and native coordination checked against winui-code-review; no introduced actionable issue. Existing classic tree binding and JSON live catalogs retained, no parallel localization.",
+    "complexity": {
+      "variables": "N source nodes; T present leaf kinds (bounded by NodeKind); L inspected text; V visible nodes; ki visible children per parent. Source tree is fixed after scanning.",
+      "ScanBrowserProjection.Attach": "O(N + L + T log T) time, O(N + T + longest metadata fields) retained/working storage; shared synchronous notifications are external costs.",
+      "ScanBrowserProjection.SetQuery/OnTypesChanged": "O(N + L) time, O(N + longest metadata fields) auxiliary; native consumer notification cost separate.",
+      "ScanBrowserProjection.Publish": "O(V) time and identity-set storage, plus observer costs.",
+      "ScanBrowserProjection.Contains/IsVisible": "Expected O(1) lookup, O(1) extra space.",
+      "ScanBrowserProjection.Clear/Dispose": "O(N + V) release work, shared callback/collection retirement costs external.",
+      "ScanBrowserProjection.ctor/Query/VisibleItems/BeginUpdate/OnVisibleItemsChanged/IsAsset/Admits": "O(1) relative to source size; type lookup bounded by finite enum. No I/O.",
+      "ScanBrowserProjection.SearchFields": "O(metadata character count) formatting time and temporary storage; six fields, no decoding.",
+      "BatchConverterPage.PopulateTree": "O(N) wrapper creation plus Attach; O(N) wrappers.",
+      "BatchConverterPage.ApplyBrowserProjection": "O(N + sum(ki log ki)) managed time, O(N + max ki) auxiliary, plus native vector/selection/layout costs.",
+      "BatchConverterPage.OnSearchChanged/OnBrowserChanged": "Delegates the corresponding projection costs, no additional source ownership.",
+      "tests": "Tiny synthetic trees plus a two-file scanner fixture; source hashes invalidate this scoped review. Existing whole-repository review remains open."
+    }
+  },
+  "pending": [
+    "Native keyboard/filter-menu/localization/DPI and hidden-preview interaction",
+    "List/thumbnail mode and cache integration",
+    "Waveforms and remaining processing/domain adoption",
+    "Global diagnostics, ownership/licensing and platform/release gates"
+  ],
+  "preserved": [
+    "Inherited README and untracked source/docs/scripts",
+    "Exact clean Shared submodule",
+    "Bethesda held source and peer-owned GUI window"
+  ],
+  "storage": "Only bounded logs/receipt retained; closed logs compressed and original bytes verified before removal; no payload copies/backups or WSL."
+}

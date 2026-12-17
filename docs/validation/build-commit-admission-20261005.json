@@ -1,0 +1,104 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "status": "shared-coordinator-and-AWE-adoption-validated",
+  "baseCommit": "5ebb7fe6e2b3fe5d59850cf778b7e5835d3c882a",
+  "source": [
+    {
+      "path": "tools/scripts/Multitool.Build.psm1",
+      "sha256": "7413d5911477da739cce764b1a456d967f204f72a395275be83c628e5e08fb73"
+    },
+    {
+      "path": "tools/scripts/build.ps1",
+      "sha256": "01ededefc813d673243302e937ac93e538bcef9e1fb97ad23ff5bffbc524fa5d"
+    },
+    {
+      "path": "tools/scripts/application-build.ps1",
+      "sha256": "6e80c1e6386176ad6ab50f5368c2689ef926281a814783a8781f4e1b788b94ab"
+    },
+    {
+      "path": "tools/tests/test_build_coordination.py",
+      "sha256": "9618b7d2e90b2b1f2a2ce7de9221182306addcfa910cf7db4ef5f2ea616b5afd"
+    }
+  ],
+  "scope": "Owner requested Windows build admission account for page-file-backed memory capacity instead of blocking solely on physical RAM.",
+  "policy": {
+    "windowsAvailablePhysicalGiB": 1,
+    "windowsCurrentCommitHeadroomGiB": 4,
+    "nonWindowsAvailablePhysicalGiB": 4,
+    "lowPhysicalAutomaticNodes": 1,
+    "commitFormula": "CommitLimit - CommittedBytes from one native Windows CIM memory snapshot",
+    "pagefile": "Current allocated backing capacity is included in CommitLimit. Configured maximum/future growth and address-space capacity are not added; system configuration is untouched.",
+    "compatibility": "MinFreeGB remains an explicit physical floor. New MinCommitHeadroomGB applies only on Windows. Fixed global production mutex identities, two slots, per-checkout exclusion, abandoned-owner recovery, BMT isolation, explicit nodes and exit/cleanup behavior remain."
+  },
+  "validation": {
+    "suite": {
+      "tests": 25,
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "elapsedSeconds": 37.741,
+      "evidence": {
+        "path": "TestOutput/build-commit-admission-20261005/tests2.log",
+        "sha256": "ed380a0e53275e3f45abb047963951bb651b1284bb777b105595be5eeea9595d"
+      }
+    },
+    "finalSpellingRepair": {
+      "passed": 1,
+      "failed": 0,
+      "elapsedSeconds": 3.398,
+      "evidence": {
+        "path": "TestOutput/build-commit-admission-20261005/final-test.log",
+        "sha256": "708bda3c2d3eb223289d2ca96e44ec2a87a07bd1b95bcb3ab5dfa89e99a24b33"
+      },
+      "note": "Raw-string prefix removes a Python invalid-escape warning. Complete executable AST was asserted equal before/after; the repaired memory-refusal case then passed with warnings treated as errors."
+    },
+    "liveDryRun": {
+      "exitCode": 0,
+      "evidence": {
+        "path": "TestOutput/build-commit-admission-20261005/final-dry-run.log",
+        "sha256": "9f3481f53901dcf8482cf6014d069632ed0597148cf263ef47f997e9a40cf68f"
+      },
+      "note": "Prints actual native Windows RAM/commit counters and effective thresholds without acquiring a slot or invoking the SDK."
+    },
+    "history": [
+      {
+        "path": "TestOutput/build-commit-admission-20261005/tests1.log",
+        "sha256": "dac05fdb2019f92facf7f3d7aa57c19bb0470012e24afcabae006d2e242e8e2d"
+      },
+      {
+        "path": "TestOutput/build-commit-admission-20261005/repaired-test.log",
+        "sha256": "1c71543e31f96845554a989f484aaf4eff80d568bb8eb3a1d4259da756f66d20"
+      },
+      {
+        "path": "TestOutput/build-commit-admission-20261005/repaired-test2.log",
+        "sha256": "785afc6e01f35721b66132f226bd50bde054f364cad57d37cf66bbc133feb1af"
+      }
+    ],
+    "historyExplanation": "First suite had 24 passes and one test-shell exit-status failure. Follow-up refusals were due to both production slots being occupied by a separate Bethesda validation runner. The tests now use per-case native mutex namespaces shared by their subprocesses, preserving real exclusion/abandonment while avoiding production-slot interference. Production namespace is asserted unchanged."
+  },
+  "review": {
+    "path": "docs/complexity/build-commit-admission.json",
+    "sha256": "3271a5a5bb7227cd3981ca19bbc94a8b7ee05882d930428baef8445dda817fbb"
+  },
+  "limits": "Admission snapshots are not reservations or guarantees against later allocation by any process. Native Windows was exercised; non-Windows policy is mocked, not a new Linux/macOS platform run. Older consumer pins retain their earlier coordinator until deliberate adoption. No WSL, system/pagefile changes, unrelated process termination, backup or public publication.",
+  "consumerAdoption": {
+    "repository": "AweMultitool",
+    "applicationCommit": "901ad106d935c983876e0556afd8924dd245300f",
+    "sharedPin": "d57bdab3a707cfd07f5711fe8757476bd6a2f879",
+    "windowsBuild": {
+      "exitCode": 0,
+      "warnings": 762,
+      "errors": 0,
+      "elapsed": "00:05:10.85",
+      "applicationCommit": "901ad106d935c983876e0556afd8924dd245300f",
+      "sharedPin": "d57bdab3a707cfd07f5711fe8757476bd6a2f879",
+      "evidence": {
+        "path": "TestOutput/native-export-integration-20261005/windows1.log",
+        "sha256": "0d9c3a2772c7d44c08bb0b6845f671cad9a45728ccff3881c671cefa6d0d2317"
+      },
+      "note": "Full isolated one-node Windows build. No changed-file diagnostics. Aggregate warnings include rebuilt dependencies; this is not a whole-repository warning-remediation claim or GUI interaction check."
+    },
+    "remaining": "Other consumer pins remain unchanged until deliberate adoption."
+  }
+}

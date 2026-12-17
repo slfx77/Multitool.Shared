@@ -1,0 +1,159 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "date": "2026-10-06",
+  "baseCommit": "a8c011f87b02503dcc28c0ff9819c38f5ef96075",
+  "scope": "Eight changed production callables and all fourteen authored test methods plus three assertion lambdas. Unchanged production methods, compiler-generated members, consumer execution and full-export coverage are outside this review.",
+  "sourceHashDefinition": "SHA-256 and byte length of exact working-tree file bytes, including checkout newlines. Each review source key resolves to the containing file below; any file edit invalidates all its rows. baseCommit is provenance, not a claim these bytes are committed.",
+  "callableCount": 25,
+  "productionCallableCount": 8,
+  "testCallableCount": 17,
+  "newTestCases": 8,
+  "sources": {
+    "point": { "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs", "sourceSha256": "22b8536b4c4e6dccf4868a84229898c2b629ddc7c832975fc6b8d2088b1908ce", "sourceBytes": 24567 },
+    "certificate": { "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyArithmeticCertificate.cs", "sourceSha256": "c8308f0460aa1875a1d6a295206cd432048c7eeb93e0f5caa0c8a60d94160e1a", "sourceBytes": 30543 },
+    "tests": { "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneHierarchySignedDestinationCutTests.cs", "sourceSha256": "fd7862a4c3e63af2a3d6ae9164adcf16eb356e46e2dd09d8321c2cdc94cf6220", "sourceBytes": 13284 }
+  },
+  "inputs": {
+    "F": "Destination factors in one admitted node; matrix dimensions are fixed at sixteen components.",
+    "D": "Retained ancestor depth, at most MaximumDepth = 256 for optional queries.",
+    "N": "Admitted nodes retained in one hierarchy phase.",
+    "tests": "Fixed fixtures with at most three nodes and constant matrix/vector dimensions; three rows of SignedCutsRetainUncertainty count as three cases. IndependentCutDepths is a fixed three-int static field, not an authored callable."
+  },
+  "commonExternalCosts": "Fixed interval/outward-arithmetic kernels, collection access, allocation/GC and cancellation/exception dispatch are external primitive costs. Tests additionally use xUnit assertions, failure diagnostics and System.Numerics. No file/network I/O occurs in the reviewed callables.",
+  "premises": [
+    "Only completed actual destination world images may be attached after original finite matrix admission; the runtime owner is borrowed, with no copied runtime matrix array. Reference and output owners must be identical to the destination recurrence. Shape/owner checks do not independently prove the caller's same-node/window/execution premise.",
+    "Each signed component intersects the outward actual-minus-reference image with the independently certified symmetric component error. A disjoint or nonfinite component disables signed attachment atomically, retaining the unsigned comparison snapshot. Generic matrix attachment intentionally retains only unsigned evidence.",
+    "Signed point contraction applies to the complete remaining tail. Its magnitude is added outward to the unchanged unsigned strict-descendant prefix; cancellation never crosses into that prefix. Complete per-axis candidates only refine independent minima.",
+    "The original full bounded traversal, local contractions, terminal root/output charge, finite-result admission and cancellation checks must all finish before any result is published. Signed cuts introduce no early success, source arithmetic change, reassociated runtime execution, tolerance change or sample-based acceptance.",
+    "Constant additional work per cut preserves O(D) point queries with O(1) scratch and no per-query heap allocation. Finalized per-node comparison storage stays O(N); original hierarchy, palette and geometry costs remain separately charged."
+  ],
+  "validation": {
+    "build1": { "profile": "Full", "warnings": 759, "errors": 0, "elapsed": "00:02:17.95", "log": "TestOutput/native-motion-images-20261005/signed-destination-build1.log" },
+    "tests1": { "passed": 173, "failures": 0, "errors": 0, "xmlSeconds": 5.205, "report": "TestOutput/native-motion-images-20261005/signed-destination-tests1/tests.xml", "scope": "Before the test-only IndependentCutDepths extraction; runtime source unchanged." },
+    "build2": { "profile": "Full", "warnings": 314, "errors": 0, "changedFileDiagnostics": 0, "elapsed": "00:01:09.44", "log": "TestOutput/native-motion-images-20261005/signed-destination-build2.log" },
+    "tests2": { "passed": 8, "failures": 0, "errors": 0, "xmlSeconds": 0.446, "runnerSeconds": 3.851, "report": "TestOutput/native-motion-images-20261005/signed-destination-tests2/tests.xml", "scope": "All eight changed cases after the test-only warning repair; a focused rerun, not eight additional unique cases." },
+    "status": "Local build and focused reports terminal; final zero changed-file diagnostics. Runtime source committed at839cda87; actual AWE portable build passes563/0, but retail remains refused.",
+    "consumerStatus": "AWE7e790bd with exact candidate839cda87 passes Full portable build17. Reporter advances from failing vertex155 to157, then refuses bound0.000502604064560766 against0.0005 at time0; no output or measured displacement. Candidate not adopted; retained animation and Windows checks remain pending. See AWE receipt signedDestinationCandidate."
+  },
+  "reviews": [
+    {
+      "source": "point", "callables": ["SceneHierarchyPointComparison(SceneHierarchyPointComparison, ReadOnlySpan<double>, SceneAffineMatrixEnvelope?)"],
+      "inputs": "Admitted sixteen-component snapshot and completed immutable same-phase recurrence; optional runtime image.",
+      "time": "O(1); copies sixteen doubles and a fixed number of references.",
+      "auxiliarySpace": "O(1); one record plus one sixteen-double array; ancestors, local contributions and runtime image are shared.",
+      "assumptionsAndExternalCosts": "Private callers establish fixed snapshot shape and admission. Optional runtime is an immutable borrowed owner, not a new matrix payload. Allocation/GC is external; no ancestor walk occurs."
+    },
+    {
+      "source": "point", "callables": ["WithCompletedMatrixComparison(ReadOnlySpan<double>)"],
+      "inputs": "Candidate complete unsigned comparison bounds.",
+      "time": "O(1); rejects wrong length before validating at most sixteen lanes.",
+      "auxiliarySpace": "O(1); valid attachment owns a fixed snapshot; invalid input returns this.",
+      "assumptionsAndExternalCosts": "The producer establishes complete same-phase bounds; shape checks alone do not. Cloning deliberately omits a signed runtime owner, so replacement cannot silently reuse signed evidence. Calls ValidComparison and the fixed clone."
+    },
+    {
+      "source": "point", "callables": ["WithCompletedDestinationComparison(SceneAffineMatrixEnvelope, SceneAffineMatrixEnvelope, SceneHierarchyOutputTransform?, ReadOnlySpan<double>)"],
+      "inputs": "Completed destination runtime image, identical retained reference/output owners, sixteen independent complete bounds.",
+      "time": "O(1); identity/shape checks and at most sixteen signed intersections.",
+      "auxiliarySpace": "O(1); one copied bound snapshot/record and at most one borrowed runtime reference.",
+      "assumptionsAndExternalCosts": "Non-destination recurrence, null runtime, owner mismatch or invalid bounds return this. Any failed signed lane, including an unused point lane, yields an unsigned-only clone. Successful attachment still relies on original completed matrix admission and caller provenance; interval checks and clone allocation are external."
+    },
+    {
+      "source": "point", "callables": ["ValidComparison(ReadOnlySpan<double>)"],
+      "inputs": "Arbitrary candidate span.",
+      "time": "O(1); length check then at most sixteen finite/nonnegative tests.",
+      "auxiliarySpace": "O(1); no allocation or retained span.",
+      "assumptionsAndExternalCosts": "Checks numerical shape only, not certificate provenance or soundness; double predicates are fixed primitive costs."
+    },
+    {
+      "source": "point", "callables": ["RefineCompletedCut(ReadOnlySpan<Bound>, ReadOnlySpan<double>, Span<double>, Span<int>, int)"],
+      "inputs": "Four descendant-contracted point intervals, three unsigned prefix/minimum lanes and current traversal step.",
+      "time": "O(1); three axes by four rows plus at most three SignedCut calls.",
+      "auxiliarySpace": "O(1); borrowed spans and scalar candidates only.",
+      "assumptionsAndExternalCosts": "Evaluated before charging the current node. Both unsigned and signed tails include its complete remaining hierarchy/root losses; each independently adds the strict-descendant prefix. Only finite strict improvements update private per-axis minima/depths. Original traversal and publication gates remain mandatory; outward products/sums and SignedCut are external fixed kernels."
+    },
+    {
+      "source": "point", "callables": ["SignedCut(ReadOnlySpan<Bound>, SceneAffineMatrixEnvelope, ReadOnlySpan<double>, int)"],
+      "inputs": "Four finite point intervals, qualified immutable runtime/reference images, admitted component bounds and axis 0..2.",
+      "time": "O(1); four component intersections and signed interval multiply/add terms.",
+      "auxiliarySpace": "O(1); interval accumulator and scalar state, no matrix/point array.",
+      "assumptionsAndExternalCosts": "Retains signs through the complete dot before taking magnitude; point and image uncertainty remain intervals. Tests each component before zero-term skipping. Nonfinite/failed evidence returns infinity, preserving preexisting candidates. It neither models a new runtime execution order nor cancels the descendant prefix."
+    },
+    {
+      "source": "point", "callables": ["TrySignedDifference(Bound, Bound, double, out Bound)"],
+      "inputs": "Completed actual/reference component intervals and admitted finite nonnegative symmetric error.",
+      "time": "O(1); outward subtraction, two finite checks and fixed interval intersection.",
+      "auxiliarySpace": "O(1); scalar/interval locals and one out value.",
+      "assumptionsAndExternalCosts": "Both enclosures independently contain the same actual deviation. Returns false for nonfinite subtraction or empty intersection without inventing an error value; zero is a valid nonempty intersection. Error admission is established by callers; interval constructors/arithmetic are external fixed costs."
+    },
+    {
+      "source": "certificate", "callables": ["EncloseSourceWorldNode(SceneAffineMatrixEnvelope, SceneHierarchyDestinationNode, SceneHierarchyNodeError?, SceneHierarchyOutputTransform?, bool, CancellationToken)"],
+      "inputs": "One authoritative source-world range, F admitted destination factors, completed parent/output and recurrence inclusion flag.",
+      "time": "O(F); original destination factor execution plus optional O(F) recurrence preparation, then constant signed attachment.",
+      "auxiliarySpace": "O(1) live fixed-size matrices/arrays per node; O(F) total transient allocation across factor passes and O(N) retained hierarchy evidence.",
+      "assumptionsAndExternalCosts": "The enclosing hierarchy supplies a valid nonempty factor chain and completed parent. Preserves original factor order, Float32 arithmetic, authoritative source reference and finite admission; signed attachment occurs only afterward. Does not recompute source worlds from local factors. Called FloatProduct, DestinationPointComparison, result constructors and cancellation/GC costs remain external; includePointComparison=false adds no recurrence."
+    },
+    {
+      "source": "tests", "callables": ["SourceWorldCertificateAttachesSignedDestinationImages()"],
+      "inputs": "One exact reference and fixed cancelling runtime matrix.",
+      "time": "O(1); one-node production preparation, signed/unsigned queries and fixed assertions.",
+      "auxiliarySpace": "O(1); fixed matrices/evidence and three-lane results.",
+      "assumptionsAndExternalCosts": "Checks actual Vector3.Transform cancellation, identical retained reference/runtime values, destination-only evidence and depth charge; unsigned replacement remains about two while signed result is near zero. Production kernels, xUnit and System.Numerics costs are external; assertion callbacks are listed separately."
+    },
+    {
+      "source": "tests", "callables": ["SignedCutsRetainUncertainty(int)"],
+      "inputs": "Three fixed theory rows: same-sign deviations, uncertain image lanes, uncertain point coefficients.",
+      "time": "O(1) per row, including one-node preparation/query and three-axis assertions.",
+      "auxiliarySpace": "O(1); fixed sixteen-/four-/three-lane arrays and one-node evidence.",
+      "assumptionsAndExternalCosts": "Expected bounds distinguish valid signed cancellation from loss of independent uncertainty. Framework theory enumeration, production queries and allocations are external."
+    },
+    {
+      "source": "tests", "callables": ["SignedCutsKeepDescendantPrefixAndIndependentAxisWinners()"],
+      "inputs": "Fixed three-node chain and independent complete world boxes.",
+      "time": "O(1); depth-three query, three winning-axis checks and fixed matrix products.",
+      "auxiliarySpace": "O(1); three records and fixed arrays; shared IndependentCutDepths has three values.",
+      "assumptionsAndExternalCosts": "Requires bounds 3,3,1 and cut steps 2,1,0 while retaining separate descendant charges. An independently composed stored matrix execution lies in the admitted world boxes. Assertion/production/matrix arithmetic costs are external."
+    },
+    {
+      "source": "tests", "callables": ["SymmetricIntersectionNarrowsOrDeclinesTheSignedCandidate()"],
+      "inputs": "Fixed broad image, narrow symmetric bounds and one disjoint unused component.",
+      "time": "O(1); two attachments/queries and a sixteen-lane mutation.",
+      "auxiliarySpace": "O(1); fixed image/comparison/result arrays and records.",
+      "assumptionsAndExternalCosts": "Mutating input comparison to NaN must not affect the copied snapshot. Valid intersection tightens to one; a disjoint q.Z-unused lane disables the whole signed attachment and preserves unsigned bound two. Framework and fixed production costs are external."
+    },
+    {
+      "source": "tests", "callables": ["SignedAttachmentRequiresDestinationAndExactOwners()"],
+      "inputs": "Fixed destination/source records, equal-valued distinct reference/output owners and invalid optional bounds.",
+      "time": "O(1); bounded set of rejected attachment attempts and identity assertions.",
+      "auxiliarySpace": "O(1); fixed records/matrices and fifteen-/sixteen-lane arrays.",
+      "assumptionsAndExternalCosts": "Rejects owner substitution, null runtime, wrong length, NaN and source-only recurrence, including null reference on that source path. Assertions check the unchanged record identity; allocation/framework/production costs are external."
+    },
+    {
+      "source": "tests", "callables": ["SignedCutDoesNotBypassPublicationGuards()"],
+      "inputs": "Fixed zero-cut root and overflowing child, mismatched output and pre-canceled token.",
+      "time": "O(1); bounded rejection/cancellation queries with at most two-node traversal.",
+      "auxiliarySpace": "O(1); fixed evidence, sentinel arrays and disposable cancellation source.",
+      "assumptionsAndExternalCosts": "All failure paths retain caller sentinels 7,8,9; available zero cuts cannot mask original traversal overflow or cancellation. Cancellation exception identity is checked through the separately listed callback; xUnit/exception/production costs are external."
+    },
+    {
+      "source": "tests", "callables": ["Destination(SceneAffineMatrixEnvelope, SceneHierarchyNodeError?, double[])", "Complete(SceneAffineMatrixEnvelope, SceneHierarchyNodeError?, double[], SceneAffineMatrixEnvelope)", "CutRuntime(double, double, double)", "CancellationMatrix()", "Identity()", "Point()", "Contributions(double)", "Translation(double)"],
+      "inputs": "Fixed matrix dimensions and at most one supplied parent record; scalar fixture values.",
+      "time": "O(1) each; Complete/Contributions scan sixteen lanes, other helpers perform fixed construction or one admitted factory call. No helper traverses an ancestor chain.",
+      "auxiliarySpace": "O(1) each; privately owned fixed arrays/matrices and bounded records, borrowing supplied parent/reference owners.",
+      "assumptionsAndExternalCosts": "Destination supplies actual cancellation coefficients at a root and identity coefficients for descendants. Complete derives conservative whole-image bounds then attaches the matching image; CutRuntime contains the same cancelling execution with independent uncertainty. Remaining helpers create explicit fixed evidence/points/losses. Production constructors, interval operations, allocation and Assert.IsType are external."
+    },
+    {
+      "source": "tests", "callables": ["SourceWorldCertificateAttachesSignedDestinationImages: Assert.All(signed) static assertion lambda", "SourceWorldCertificateAttachesSignedDestinationImages: Assert.All(previous) static assertion lambda"],
+      "inputs": "One scalar error per invocation, each invoked for three fixed result lanes.",
+      "time": "O(1) per invocation; one numeric range assertion.",
+      "auxiliarySpace": "O(1); noncapturing delegates, no retained result data.",
+      "assumptionsAndExternalCosts": "Checks signed near-zero and unsigned near-two ranges separately. Enumeration and failure diagnostics are framework costs."
+    },
+    {
+      "source": "tests", "callables": ["SignedCutDoesNotBypassPublicationGuards: Assert.Throws<OperationCanceledException> lambda"],
+      "inputs": "Captured fixed root recurrence, three result sentinels and pre-canceled token.",
+      "time": "O(1) for this pre-canceled path, before traversal; general underlying query is O(D).",
+      "auxiliarySpace": "O(1); bounded closure/delegate and fixed Point result.",
+      "assumptionsAndExternalCosts": "Invokes the real query and allows its cancellation exception to propagate to Assert.Throws. Delegate allocation, Point construction and exception dispatch are external; the enclosing test verifies token identity and unchanged caller storage."
+    }
+  ]
+}

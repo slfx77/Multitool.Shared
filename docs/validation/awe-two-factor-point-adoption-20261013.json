@@ -1,0 +1,128 @@
+{
+  "schemaVersion": 1,
+  "status": "passed",
+  "applicationBuildCommit": "ec686b7d4088890ef4093bcadf88c104107f36f5",
+  "sharedCommit": "ba1944809b0c989d2366c680bd1f48ac44eca81c",
+  "profile": "Full",
+  "locked": true,
+  "isolated": true,
+  "maxNodes": 1,
+  "portable": {
+    "currentUniqueWarnings": 364,
+    "priorUniqueWarnings": 364,
+    "elapsed": "00:03:05.92",
+    "errors": 0,
+    "scopedDiagnostics": 0,
+    "warnings": 550,
+    "introducedWarningIdentities": 0
+  },
+  "windows": {
+    "currentUniqueWarnings": 180,
+    "priorUniqueWarnings": 180,
+    "elapsed": "00:03:22.00",
+    "errors": 0,
+    "scopedDiagnostics": 0,
+    "warnings": 254,
+    "introducedWarningIdentities": 0
+  },
+  "tests": {
+    "tests": 8,
+    "passed": 8,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791936601500,
+    "stop": 1791936681690
+  },
+  "sourceLocksAndPortablePayloadUnchanged": true,
+  "reporterProbeRun": false,
+  "bookkeepingFailure": "Initial warning recorder StrictMode empty-property failure after successful portable build; retained original runner and failure receipt; resume reused that same build with no production changes.",
+  "artifacts": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-two-factor-point-adoption-20261013\\source.json",
+      "bytes": 6249,
+      "sha256": "460ca8de1ef7f42486c1a3b75a90e4c842ac3e42459e4108b4ae7638a57a5fca"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-two-factor-point-adoption-20261013\\qualify.ps1",
+      "bytes": 6304,
+      "sha256": "4eceb5ceab69575865fb0810cbf82e2223efedf39586c88bb5f5f65c56db6ca0"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-two-factor-point-adoption-20261013\\runner-failure.json",
+      "bytes": 355,
+      "sha256": "b488bba8b8a6a7650dd6bf977f7b6124383875e2a0ebc24372c65c6d192a3a73"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-two-factor-point-adoption-20261013\\resume.ps1",
+      "bytes": 6470,
+      "sha256": "44173042314cf41a90770cbcb52e63912c7cb2d27cbce5824d0b5a8e56602017"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-two-factor-point-adoption-20261013\\portable-build.log",
+      "bytes": 370466,
+      "sha256": "143974c71439e1cfabc2a5b32804644660f78e0df7502f76032764719b97af5d"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-two-factor-point-adoption-20261013\\portable-warnings.json",
+      "bytes": 115,
+      "sha256": "b22d5df58c46b3dd30355c02448c83eb5425a8b17089cb5141c7607ad2dd588e"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-two-factor-point-adoption-20261013\\tests.log",
+      "bytes": 367,
+      "sha256": "b185c2ab9f8040757aead602ccfeaf5e2a536e18e0efd92a6270510f320b2372"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-two-factor-point-adoption-20261013\\tests.json",
+      "bytes": 9340,
+      "sha256": "e8c5978c3a2bf9bdaafbf7260833bca7ef9cbb44705184ef15972f37f5bd50a3"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-two-factor-point-adoption-20261013\\windows-build.log",
+      "bytes": 180216,
+      "sha256": "72239b8bcbfbb07d0d24fbba680cd48ece1f0f40aae49d2bb31f2484bfbe9aee"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-two-factor-point-adoption-20261013\\windows-warnings.json",
+      "bytes": 114,
+      "sha256": "0d3c1ee1b2d0f5c5756328684a6c9aa5cb3d734fb9b4acf1c8e0a11fdc7587a9"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-two-factor-point-adoption-20261013\\payloads.json",
+      "bytes": 2421,
+      "sha256": "d2ec5a06cecb4d2714d1b5bdfe7ca1d361455d94c9b164139ec69810d28af86e"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-two-factor-point-adoption-20261013\\phases.jsonl",
+      "bytes": 247,
+      "sha256": "1d05fc1b19e5fc265b9601fb3fb3e9f061191e8ddd347873ad37e7ea512f3ffd"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\awe-two-factor-point-adoption-20261013\\complete.json",
+      "bytes": 415,
+      "sha256": "68c1cb7c932b725af20a6c0e56dfe937a11f91a81fb71ff911f8f7e5fea9c133"
+    }
+  ],
+  "applicationAdoptionCommit": "aa5b7f53b1d904ff60a8e04e8e5347893dbeb71b",
+  "adoptionComplete": {
+    "utc": "2026-10-14T00:14:51.0188252+00:00",
+    "applicationCommit": "ec686b7d4088890ef4093bcadf88c104107f36f5",
+    "sharedCommit": "ba1944809b0c989d2366c680bd1f48ac44eca81c",
+    "tests": {
+      "tests": 8,
+      "passed": 8,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791936601500,
+      "stop": 1791936681690
+    },
+    "reporterProbeRun": false
+  },
+  "nativeAcceptance": "Not run in this component; desktop remains peer-owned."
+}

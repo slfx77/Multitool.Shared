@@ -1,0 +1,251 @@
+{
+  "date": "2026-10-11",
+  "component": "NMT classic QB stream parsing",
+  "nmtCommit": "55d38330f2a205fad007d516aef44aec06a027de",
+  "parent": "c22678864e89df5b57f9769ecaa7bfa8a629f4ce",
+  "sharedRuntimeAndExactCleanPin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+  "implementation": {
+    "windowBytes": 65536,
+    "singleTokenizerPreserved": true,
+    "sectionedByteParserRetained": true,
+    "sourceAndGuiCliOperationWiring": [
+      "metadata",
+      "uncached-details",
+      "script-export"
+    ],
+    "sourceLeaseAndJobOwnersUnchanged": true
+  },
+  "ownedInputs": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Qb/QbFile.cs",
+      "sha256": "2bc0b0aae8dc59d9891ab77887865ed7850fca6b90277bc8df26bdae9ff4d2b5"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Qb/QbTokenInput.cs",
+      "sha256": "df61c43d483213071903fa06f0de5eeeaf15b7ec6373165cacc174b225a4b201"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Script/ScriptAssetParser.cs",
+      "sha256": "8efbd46212190118107825d7b35ad5775a86b81e3f73ac1bc1a0fb8a8871147a"
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Script/ScriptExportOperation.cs",
+      "sha256": "526b404b2041c7b35ec9e1810be09189d48e3a8791b11e042719a5c4cbaefbff"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml.cs",
+      "sha256": "f22e040ab62656c3d863b92bfd1d07a9d267442fc23ca695810f766f23eba6d5"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Qb/QbStreamParserTests.cs",
+      "sha256": "6d50295a03455bcba59eba4674819466a355e6278e5e2ce28b70aaafc84f1390"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptAssetParserStreamTests.cs",
+      "sha256": "80f0e8c0f60020933010328dad37cae2a7bac1008d7857542d420b01cb299379"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptParserObservedStream.cs",
+      "sha256": "5b4c0abf35f3bc2764acc22892193e3ca0a0e4357678c58e99c4258548543f50"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptParserStreamSource.cs",
+      "sha256": "b6f5241043a0f4847f1911ff3e24be50068036717ba6431e508162e96c1e3b0a"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptArchiveCatalogTests.cs",
+      "sha256": "4d8d180c2517b98197bd02dfece44d1beedfcb98d3f551a327922ade349ea143"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptAssetParserTests.cs",
+      "sha256": "26973ec5340b6e90aa7288257f657c427a3a6eaffc7328b8befaf6c8f3de9043"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptExportOperationTests.cs",
+      "sha256": "5534feffa2644f3d1c71b7ddf96e81a260659aac1a3b349fdd8ca7d28166d20e"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptSourceScannerTests.cs",
+      "sha256": "3c7bad74045ddda3478805b3f29e11e6f277450949e7185ae57cb88aae7fb4be"
+    }
+  ],
+  "sourceMatchesCompiledCommittedInputs": true,
+  "inheritedStagingAndReadmePreserved": true,
+  "inheritedQbFileTestsEditsOutsideCommit": true,
+  "tests": {
+    "initialDistinctPasses": 177,
+    "newCases": 29,
+    "finalCallSiteRerunPasses": 43,
+    "reports": [
+      {
+        "report": "Qb.xml",
+        "total": 85,
+        "failed": 0,
+        "skipped": 0,
+        "sha256": "cbe31226e14f4a331acafa64054cddfb64964956f8217fb261f1537dfd225f9f"
+      },
+      {
+        "report": "Script.xml",
+        "total": 88,
+        "failed": 0,
+        "skipped": 0,
+        "sha256": "f125793cc470bb01e17fac9d2ffb2d4581709cb31c5ed9c2b7935bf2984830c8"
+      },
+      {
+        "report": "QbCli.xml",
+        "total": 4,
+        "failed": 0,
+        "skipped": 0,
+        "sha256": "871596a0c53c5ff891c42cd13e94553bc75f394c1c82ca75eade88e6b6f808f7"
+      },
+      {
+        "report": "ScriptCalls.xml",
+        "total": 43,
+        "failed": 0,
+        "skipped": 0,
+        "sha256": "25fdc53154d71fe4c3b55fdbffff9a142c4a2a63649094b64988ca3016ab9ef7"
+      }
+    ]
+  },
+  "builds": {
+    "initialFullPortable": {
+      "exitCode": 0,
+      "seconds": 221.54919869999867,
+      "warnings": 939,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "inputsUnchanged": true,
+      "stagingPreserved": true,
+      "readmePreserved": true,
+      "logSha256": "4e1c775a8966f4c5c0f9085bb43484ab5a03b2867198bcda2537f9135ed9468e"
+    },
+    "finalTestsOnly": {
+      "exitCode": 0,
+      "seconds": 108.52522070001578,
+      "warnings": 620,
+      "errors": 0,
+      "changedFileDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Script\\ScriptArchiveCatalogTests.cs(81,31): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Script\\ScriptSourceScannerTests.cs(32,41): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Script\\ScriptSourceScannerTests.cs(34,51): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Script\\ScriptSourceScannerTests.cs(93,41): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Script\\ScriptArchiveCatalogTests.cs(164,27): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Script\\ScriptSourceScannerTests.cs(140,49): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Script\\ScriptSourceScannerTests.cs(264,41): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]",
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Script\\ScriptAssetParserTests.cs(48,19): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+      ],
+      "inputsUnchanged": true,
+      "stagingPreserved": true,
+      "readmePreserved": true,
+      "logSha256": "5194fb7bb1f7e1cdc14775625c983f39c4093804f9cef1b18d2a29bcba04711b"
+    },
+    "finalWindowsApplicationOnly": {
+      "exitCode": 0,
+      "seconds": 184.11856610001996,
+      "warnings": 334,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "inputsUnchanged": true,
+      "stagingPreserved": true,
+      "readmePreserved": true,
+      "logSha256": "b823b42a2f96f6188636e68aac5885e0cd6447f2a069f34050c2aa1c8275e2d0"
+    }
+  },
+  "diagnostics": {
+    "introducedCrossCallWarnings": 10,
+    "introducedWarningsRepaired": 10,
+    "otherEightTouchedFileTestWarningsRemainInherited": true,
+    "finalWindowsChangedFileFindings": 0,
+    "qualityDebtNotCleared": true
+  },
+  "unchangedQualifiedReferences": [
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Processing\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "0e7fb7829315d8789b45fcd26e46346738ee97ff06c1cd7a6f66ca347c77a960"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.dll",
+      "sha256": "05c4de1e518cffb09fd6eb10b9bb53dd2753c5d76d28f5225c71a7fe92f96085"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "21307082f31dbfeefff73d6fe9a7b65c1d483cad721b798c8f323c2ced11687a"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "c5556c5ca759ab7c07e734656d2d8464a93bb417d3509ce6be62aac3ac1d0a2f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "7ec9cbbae11b7fa94b08268caa4d759239e045d7ea8d13dd01292576f5e21e99"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "0e7fb7829315d8789b45fcd26e46346738ee97ff06c1cd7a6f66ca347c77a960"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf571ccdff4b1ab41869cbae1daf77cc0303ad15b09b53ff68b06033f0cf2a3f"
+    },
+    {
+      "path": "shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI.Direct3D12.Shaders\\bin\\x64\\Release\\net10.0\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "7ec9cbbae11b7fa94b08268caa4d759239e045d7ea8d13dd01292576f5e21e99"
+    }
+  ],
+  "remaining": [
+    "sectioned QB buffering and within-parser cancellation",
+    "legacy path/byte-only source buffering",
+    "recognized token/item graph and decompiler allocation costs",
+    "real streamed archive and native source-replacement/keyboard/localization acceptance",
+    "BMT canonical composition handover",
+    "full M1-M6/TB1-TB6; AWE acceptance, fidelity, dependency, licensing, quality, platform and release readiness"
+  ],
+  "noDesktopGpuWslBackupsWorktreesClonesPayloadCopiesPublicationOrR6Freeze": true,
+  "ignoredEvidenceDirectory": "TestOutput/nmt-qb-streaming-20261011",
+  "logStorage": {
+    "beforeBytes": 1497734,
+    "afterBytes": 49707,
+    "closedLogs": 5,
+    "losslessRoundtripVerified": true
+  }
+}

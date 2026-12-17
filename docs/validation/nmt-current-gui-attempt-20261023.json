@@ -1,0 +1,43 @@
+{
+  "status": "GUI_ACCEPTANCE_OPEN_AUTOMATION_DID_NOT_REACH_AUDIO_LIST",
+  "applicationCommit": "c2e9757c8e7a85bd6a82fde46641e581ad49dacd",
+  "sharedPin": "4d4f00b424c1f79152168516f29eab363f6f5585",
+  "originalDeadlineUtc": "2026-10-23T11:10:42.6454983+00:00",
+  "firstAttempt": "Launcher refused before app creation because default Development output differs from qualified Full output. Explicit Full evaluation repaired the launcher only. CLI93684/readers terminal; root released lease on original thread18 after independently observing no app. Raw failure unchanged.",
+  "secondAttempt": {
+    "ownedApplicationPid": 66372,
+    "elapsedSeconds": 33.6614697,
+    "failure": "NMT Audio destination did not appear.",
+    "checks": 0,
+    "images": 0,
+    "normalExit": true,
+    "cliAndReadersTerminal": true,
+    "leaseReleased": true,
+    "matchingHoldRemoved": true
+  },
+  "bounds": "No SDK, source edit, media output, listening or visual pass. Stop retry loop; inspect actual navigation/source-readiness/selector behavior in a later bounded GUI batch. AWE named GUI proof remains separate.",
+  "sourceOrProductFailureInferred": false,
+  "forceTerminationUsed": false,
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-waveform-gui-20261023\\actual-r1\\result.json",
+      "sha256": "b2830dd8991e69b2c010fbc483b54ca4c1f8c6961dff32ae080bcaf254260e46",
+      "bytes": 4054
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-waveform-gui-20261023\\activation-r1\\root-launch-resolution.json",
+      "sha256": "c7616051b0fd3dc4aeab881e4416329d33aa0648ad761b6c76636bd90901ac2a",
+      "bytes": 418
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-waveform-gui-20261023\\actual-r2\\result.json",
+      "sha256": "14c6aca19ecf3d6018170b6595ee3a610cdee85c6f1a924de6f42349a50ccbc5",
+      "bytes": 7429
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-waveform-gui-20261023\\activation-r2\\result.json",
+      "sha256": "7dab0791b25dd8a90cbea179b4cb8ccc9d717648524a98102cf6b952dadadbe3",
+      "bytes": 519
+    }
+  ]
+}

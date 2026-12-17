@@ -1,0 +1,47 @@
+{
+  "reviews": [
+    {
+      "inputSizeVariables": "T tracks; K retained native input keys; H synthesized helper keys; Q requested times; C source controls; F new factor keys.",
+      "sourceSha256": "f60a2fcc6c1557123b45c7732b4ee850edfce803caefb41345be750e5006d582",
+      "assumptionsAndExternalCosts": "Only varying Granny2Candidate inputs change. Original source controls, selectors and earlier requested input times remain; factor-only knots carry no native source evidence. Fresh Lower and whole-clip geometry proof remain mandatory. Old factors remain immutable; unrelated/invariant owners are shared. Callback charges/cancellation persist.",
+      "auxiliarySpace": "Existing original/current/replacement owners remain charged; O(K+Q) union/native inputs plus bounded generated factors. The combined128MiB allowance is unchanged.",
+      "callables": [
+        "Refine",
+        "MergeKeys (documentation clarification only)"
+      ],
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGrannySrtAnimation.cs",
+      "time": "Refine retains O(T) plan identity/accounting traversal plus per changed track O((K+Q)log(K+Q)) key union, existing source sampling and bounded adaptive factorization. Old H helper knots no longer contribute to native union visits.",
+      "status": "source-reviewed; Full build and40 focused cases passed; consumer pending"
+    },
+    {
+      "inputSizeVariables": "K native times; H helper times; Q requests; F new factor keys; fixed small source controls.",
+      "sourceSha256": "4794f9c37ee37513d8757d653585183e3e0f15df3de1d704139b4d90325a5a1f",
+      "assumptionsAndExternalCosts": "Fixture must actually produce helper-only knots; asserts exact native union including repeated-selector side bits, no promoted synthetic knots, immutable prior keys/values, retained source/topology/fidelity, exact source samples and unchanged complete factor bounds. It does not replace consumer/full-clip evidence.",
+      "auxiliarySpace": "O(H+K+Q+F) test snapshots, key unions and prepared factors, with constant scratch per segment.",
+      "callables": [
+        "RefinePreservesPriorKeysSourceIdentityAndUnchangedTopology",
+        "RefinementReusesInvariantNativeTrackBesideVaryingOriginalMotion",
+        "RefinementKeepsNativeSelectorKeysWithoutPromotingHelperSubdivisions",
+        "AssertFreshFactorBounds"
+      ],
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2CandidatePlanTests.cs",
+      "time": "Production preparation/refinement costs plus O(H+K+Q) hash unions and O(H*(K+Q)) membership assertions; fresh factor coverage is O(F).",
+      "status": "source-reviewed; Full build and40 focused cases passed; consumer pending"
+    },
+    {
+      "inputSizeVariables": "K native input times; Q=64 requested keys; H resulting helper keys.",
+      "sourceSha256": "e7d8a9abdacc9a63fa35c6408e270b128584e520fc284d3ff95a3e9401cde12b",
+      "assumptionsAndExternalCosts": "Keeps full clip processing, exact64 requested-key batch, excluded65th request, immutable original source/time owners and subsequent window checks. Corrects the prior test contract that required synthetic helper keys to become native inputs.",
+      "auxiliarySpace": "Existing bounded conversion and O(K) original input snapshot.",
+      "callables": [
+        "SixtyFourRequestedKeysRepairBeforeTheRemainingFailedWindows"
+      ],
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2WindowEvidenceTests.cs",
+      "time": "Unchanged full animation conversion fixture plus O((K+Q)*K) retained-input membership assertions.",
+      "status": "source-reviewed; Full build and40 focused cases passed; consumer pending"
+    }
+  ],
+  "scope": "All changed authored callable bodies and associated key-union documentation for native refinement key retention.",
+  "hashDefinition": "Exact full-file SHA256 binds reviewed callable groups; subsequent changes invalidate affected review.",
+  "schema": "callable-review-v1"
+}

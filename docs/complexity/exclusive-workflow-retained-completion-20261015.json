@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "scope": "Four changed/new production declarations and nine maintained test/helper declarations; nested callbacks charged to containers. Not file/repository coverage.",
+  "commit": "a25fe2d7b376c5acd10383848690e9cbe118a9a8",
+  "sourceManifest": "TestOutput/exclusive-workflow-retained-completion-20261015/source.json",
+  "source": {
+    "src/Slfx77.Multitool.Core/Workflows/ExclusiveWorkflowOperation.cs": "3a6d587a7fdff1886ff8a2590f208210fa979dbb2393f43a45761716103714f9",
+    "tests/Slfx77.Multitool.Core.Tests/ExclusiveWorkflowRetainedCompletionTests.cs": "58b2c3ca24bd6309c0046ddaaa6d2791af16efbda949c0f7fd8dda95add35b18",
+    "docs/retained-workflow-operation.md": "bf22bb30ae94be142064be2ba3822ee6aa646451a9e51034bce053df707568b3"
+  },
+  "callableCount": 13,
+  "productionCount": 4,
+  "testHelperCount": 9,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Workflows/ExclusiveWorkflowOperation.cs",
+      "declaration": "public Task RunTrackedAsync(",
+      "line": 137,
+      "endLine": 138,
+      "sourceSha256": "3a6d587a7fdff1886ff8a2590f208210fa979dbb2393f43a45761716103714f9",
+      "lfNormalizedCallableSha256": "5bcb44fe2d866fc5660ed50a6f8d0b76e20777962c2a630206169af2159829dc",
+      "inputSizeVariables": [
+        "A: actions retained during owner lifetime",
+        "E: distinct processing/callback failures, at most2 per completion"
+      ],
+      "time": "Expected amortized O(1) admission/task-set work, worst O(A) for set growth/collision; completion O(E) expected identity deduplication plus caller callbacks/action costs. Wrapper dispatch O(1).",
+      "auxiliarySpace": "O(1+E) per active action; opt-in keeps O(A) task/diagnostic references through owner lifetime. External action/exception graphs are caller-sized.",
+      "assumptionsAndExternalCosts": "Calls on existing serialized context; reentrant callbacks may admit/retire but must not await their own action. Same pending HashSet and cached disposal machinery, no new registry or source owner. Ordinary completion policy unchanged; opt-in history is observed again by reusable drains.",
+      "reviewStatus": "Source-hashed reviewed at committeda25fe2d7;64/64affectedtests including8new pass,FullCore187/test331warnings0errors/no scoped findings; consumer/native acceptance separate."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Workflows/ExclusiveWorkflowOperation.cs",
+      "declaration": "public Task RunTrackedUntilRetiredAsync(",
+      "line": 154,
+      "endLine": 155,
+      "sourceSha256": "3a6d587a7fdff1886ff8a2590f208210fa979dbb2393f43a45761716103714f9",
+      "lfNormalizedCallableSha256": "32d9e10ffadbdfad386a6ebe04438752b9b2e2ffa377c4c3882003be39cb2a5c",
+      "inputSizeVariables": [
+        "A: actions retained during owner lifetime",
+        "E: distinct processing/callback failures, at most2 per completion"
+      ],
+      "time": "Expected amortized O(1) admission/task-set work, worst O(A) for set growth/collision; completion O(E) expected identity deduplication plus caller callbacks/action costs. Wrapper dispatch O(1).",
+      "auxiliarySpace": "O(1+E) per active action; opt-in keeps O(A) task/diagnostic references through owner lifetime. External action/exception graphs are caller-sized.",
+      "assumptionsAndExternalCosts": "Calls on existing serialized context; reentrant callbacks may admit/retire but must not await their own action. Same pending HashSet and cached disposal machinery, no new registry or source owner. Ordinary completion policy unchanged; opt-in history is observed again by reusable drains.",
+      "reviewStatus": "Source-hashed reviewed at committeda25fe2d7;64/64affectedtests including8new pass,FullCore187/test331warnings0errors/no scoped findings; consumer/native acceptance separate."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Workflows/ExclusiveWorkflowOperation.cs",
+      "declaration": "private Task AdmitTrackedAsync(",
+      "line": 163,
+      "endLine": 179,
+      "sourceSha256": "3a6d587a7fdff1886ff8a2590f208210fa979dbb2393f43a45761716103714f9",
+      "lfNormalizedCallableSha256": "f39b83480c43fd22078be66533fcb7de66e39505fded5af923636c7011b89ec5",
+      "inputSizeVariables": [
+        "A: actions retained during owner lifetime",
+        "E: distinct processing/callback failures, at most2 per completion"
+      ],
+      "time": "Expected amortized O(1) admission/task-set work, worst O(A) for set growth/collision; completion O(E) expected identity deduplication plus caller callbacks/action costs. Wrapper dispatch O(1).",
+      "auxiliarySpace": "O(1+E) per active action; opt-in keeps O(A) task/diagnostic references through owner lifetime. External action/exception graphs are caller-sized.",
+      "assumptionsAndExternalCosts": "Calls on existing serialized context; reentrant callbacks may admit/retire but must not await their own action. Same pending HashSet and cached disposal machinery, no new registry or source owner. Ordinary completion policy unchanged; opt-in history is observed again by reusable drains.",
+      "reviewStatus": "Source-hashed reviewed at committeda25fe2d7;64/64affectedtests including8new pass,FullCore187/test331warnings0errors/no scoped findings; consumer/native acceptance separate."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Workflows/ExclusiveWorkflowOperation.cs",
+      "declaration": "private async Task CompleteTrackedAsync(",
+      "line": 229,
+      "endLine": 260,
+      "sourceSha256": "3a6d587a7fdff1886ff8a2590f208210fa979dbb2393f43a45761716103714f9",
+      "lfNormalizedCallableSha256": "62f09d327419dca2fc8c18f11860bb2fdb3984633533af4fdac62f7cbe5a3a6b",
+      "inputSizeVariables": [
+        "A: actions retained during owner lifetime",
+        "E: distinct processing/callback failures, at most2 per completion"
+      ],
+      "time": "Expected amortized O(1) admission/task-set work, worst O(A) for set growth/collision; completion O(E) expected identity deduplication plus caller callbacks/action costs. Wrapper dispatch O(1).",
+      "auxiliarySpace": "O(1+E) per active action; opt-in keeps O(A) task/diagnostic references through owner lifetime. External action/exception graphs are caller-sized.",
+      "assumptionsAndExternalCosts": "Calls on existing serialized context; reentrant callbacks may admit/retire but must not await their own action. Same pending HashSet and cached disposal machinery, no new registry or source owner. Ordinary completion policy unchanged; opt-in history is observed again by reusable drains.",
+      "reviewStatus": "Source-hashed reviewed at committeda25fe2d7;64/64affectedtests including8new pass,FullCore187/test331warnings0errors/no scoped findings; consumer/native acceptance separate."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/ExclusiveWorkflowRetainedCompletionTests.cs",
+      "name": "ExclusiveWorkflowRetainedCompletionTests.SettledFaultRetainsExactFailureUntilDisposal",
+      "line": 17,
+      "endLine": 60,
+      "sourceSha256": "58b2c3ca24bd6309c0046ddaaa6d2791af16efbda949c0f7fd8dda95add35b18",
+      "lfNormalizedCallableSha256": "be04734a4b14388809454458cadaa7dc5e6e7f1dac59fe0793a07ecaeee4dc82",
+      "inputSizeVariables": [
+        "H: admitted workflow tasks (at most2 in these fixtures)",
+        "F: terminal failure causes (at most1 in these fixtures)"
+      ],
+      "time": "O(1) fixed test setup/branches/assertions, plus external workflow/runtime costs below.",
+      "auxiliarySpace": "O(1) fixed gates, task references, failure lists and counters.",
+      "assumptionsAndExternalCosts": "Actual ExclusiveWorkflowOperation admission/drain/retirement, Task/TCS scheduling, assertion library, cancellation dispatch and thread-pool execution are external. No fixture IO, codec, native, GUI or network work. Fixed test bounds H<=2 simultaneous/retained actions and F<=1 normal cause; aggregate inspection is O(F) for these fixed fixtures. Tests retain no arbitrary source payload. Controlled gates are released in finally; no elapsed-time sleeps are used.",
+      "nestedAnonymousFunctionsChargedHere": 8,
+      "xmlDocumentation": "Useful summary, applicable params and Task returns documented.",
+      "reviewStatus": "Source-hashed reviewed at committeda25fe2d7;64/64affectedtests including8new pass,FullCore187/test331warnings0errors/no scoped findings; consumer/native acceptance separate."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/ExclusiveWorkflowRetainedCompletionTests.cs",
+      "name": "ExclusiveWorkflowRetainedCompletionTests.BusyJoinDoesNotRetainDefaultTaskAfterItSettles",
+      "line": 65,
+      "endLine": 91,
+      "sourceSha256": "58b2c3ca24bd6309c0046ddaaa6d2791af16efbda949c0f7fd8dda95add35b18",
+      "lfNormalizedCallableSha256": "35f3a68d8c1a98044d416fb63bc5f02f43ab3fbcba73d268a0c92f596570590b",
+      "inputSizeVariables": [
+        "H: admitted workflow tasks (at most2 in these fixtures)",
+        "F: terminal failure causes (at most1 in these fixtures)"
+      ],
+      "time": "O(1) fixed test setup/branches/assertions, plus external workflow/runtime costs below.",
+      "auxiliarySpace": "O(1) fixed gates, task references, failure lists and counters.",
+      "assumptionsAndExternalCosts": "Actual ExclusiveWorkflowOperation admission/drain/retirement, Task/TCS scheduling, assertion library, cancellation dispatch and thread-pool execution are external. No fixture IO, codec, native, GUI or network work. Fixed test bounds H<=2 simultaneous/retained actions and F<=1 normal cause; aggregate inspection is O(F) for these fixed fixtures. Tests retain no arbitrary source payload. Controlled gates are released in finally; no elapsed-time sleeps are used.",
+      "nestedAnonymousFunctionsChargedHere": 6,
+      "xmlDocumentation": "Useful summary, applicable params and Task returns documented.",
+      "reviewStatus": "Source-hashed reviewed at committeda25fe2d7;64/64affectedtests including8new pass,FullCore187/test331warnings0errors/no scoped findings; consumer/native acceptance separate."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/ExclusiveWorkflowRetainedCompletionTests.cs",
+      "name": "ExclusiveWorkflowRetainedCompletionTests.DisposalWaitsForActiveActionAndSharesItsTask",
+      "line": 96,
+      "endLine": 120,
+      "sourceSha256": "58b2c3ca24bd6309c0046ddaaa6d2791af16efbda949c0f7fd8dda95add35b18",
+      "lfNormalizedCallableSha256": "047ea0d2574ea18a7f3448d778b3d0c878fba0054ea45136a5a5e78af4557703",
+      "inputSizeVariables": [
+        "H: admitted workflow tasks (at most2 in these fixtures)",
+        "F: terminal failure causes (at most1 in these fixtures)"
+      ],
+      "time": "O(1) fixed test setup/branches/assertions, plus external workflow/runtime costs below.",
+      "auxiliarySpace": "O(1) fixed gates, task references, failure lists and counters.",
+      "assumptionsAndExternalCosts": "Actual ExclusiveWorkflowOperation admission/drain/retirement, Task/TCS scheduling, assertion library, cancellation dispatch and thread-pool execution are external. No fixture IO, codec, native, GUI or network work. Fixed test bounds H<=2 simultaneous/retained actions and F<=1 normal cause; aggregate inspection is O(F) for these fixed fixtures. Tests retain no arbitrary source payload. Controlled gates are released in finally; no elapsed-time sleeps are used.",
+      "nestedAnonymousFunctionsChargedHere": 3,
+      "xmlDocumentation": "Useful summary, applicable params and Task returns documented.",
+      "reviewStatus": "Source-hashed reviewed at committeda25fe2d7;64/64affectedtests including8new pass,FullCore187/test331warnings0errors/no scoped findings; consumer/native acceptance separate."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/ExclusiveWorkflowRetainedCompletionTests.cs",
+      "name": "ExclusiveWorkflowRetainedCompletionTests.CompletionReentryRetainsNestedActionUntilDisposal",
+      "line": 125,
+      "endLine": 166,
+      "sourceSha256": "58b2c3ca24bd6309c0046ddaaa6d2791af16efbda949c0f7fd8dda95add35b18",
+      "lfNormalizedCallableSha256": "8adc895eabb0b0eb71f5c8026bd1dc679452bac69b91f0c847255f9064fcf634",
+      "inputSizeVariables": [
+        "H: admitted workflow tasks (at most2 in these fixtures)",
+        "F: terminal failure causes (at most1 in these fixtures)"
+      ],
+      "time": "O(1) fixed test setup/branches/assertions, plus external workflow/runtime costs below.",
+      "auxiliarySpace": "O(1) fixed gates, task references, failure lists and counters.",
+      "assumptionsAndExternalCosts": "Actual ExclusiveWorkflowOperation admission/drain/retirement, Task/TCS scheduling, assertion library, cancellation dispatch and thread-pool execution are external. No fixture IO, codec, native, GUI or network work. Fixed test bounds H<=2 simultaneous/retained actions and F<=1 normal cause; aggregate inspection is O(F) for these fixed fixtures. Tests retain no arbitrary source payload. Controlled gates are released in finally; no elapsed-time sleeps are used.",
+      "nestedAnonymousFunctionsChargedHere": 5,
+      "xmlDocumentation": "Useful summary, applicable params and Task returns documented.",
+      "reviewStatus": "Source-hashed reviewed at committeda25fe2d7;64/64affectedtests including8new pass,FullCore187/test331warnings0errors/no scoped findings; consumer/native acceptance separate."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/ExclusiveWorkflowRetainedCompletionTests.cs",
+      "name": "ExclusiveWorkflowRetainedCompletionTests.PreCanceledWorkerStillRunsTheActionsCancellationHandler",
+      "line": 171,
+      "endLine": 200,
+      "sourceSha256": "58b2c3ca24bd6309c0046ddaaa6d2791af16efbda949c0f7fd8dda95add35b18",
+      "lfNormalizedCallableSha256": "02c198472ab80e2ed7df356847f1058d23c809c4f9a9763e5be394f18478bd47",
+      "inputSizeVariables": [
+        "H: admitted workflow tasks (at most2 in these fixtures)",
+        "F: terminal failure causes (at most1 in these fixtures)"
+      ],
+      "time": "O(1) fixed test setup/branches/assertions, plus external workflow/runtime costs below.",
+      "auxiliarySpace": "O(1) fixed gates, task references, failure lists and counters.",
+      "assumptionsAndExternalCosts": "Starting callback cancels the linked token before action invocation. Action enters once and awaits Task.Run with that already-canceled token, so its worker body must not run; the action-local catch handles the same token and returns success. Task/cancellation/owner scheduling and assertions are external; no sleeps or IO.",
+      "nestedAnonymousFunctionsChargedHere": 3,
+      "xmlDocumentation": "Useful summary, applicable params and Task returns documented.",
+      "reviewStatus": "Source-hashed reviewed at committeda25fe2d7;64/64affectedtests including8new pass,FullCore187/test331warnings0errors/no scoped findings; consumer/native acceptance separate."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/ExclusiveWorkflowRetainedCompletionTests.cs",
+      "name": "ExclusiveWorkflowRetainedCompletionTests.UnhandledCancellationRetainsTokenAndCanceledCompletion",
+      "line": 205,
+      "endLine": 222,
+      "sourceSha256": "58b2c3ca24bd6309c0046ddaaa6d2791af16efbda949c0f7fd8dda95add35b18",
+      "lfNormalizedCallableSha256": "e95b50c19f74684598aa243b88db6f07f96f00308caf9abab3b9f7a750c91857",
+      "inputSizeVariables": [
+        "H: admitted workflow tasks (at most2 in these fixtures)",
+        "F: terminal failure causes (at most1 in these fixtures)"
+      ],
+      "time": "O(1) fixed test setup/branches/assertions, plus external workflow/runtime costs below.",
+      "auxiliarySpace": "O(1) fixed gates, task references, failure lists and counters.",
+      "assumptionsAndExternalCosts": "Actual ExclusiveWorkflowOperation admission/drain/retirement, Task/TCS scheduling, assertion library, cancellation dispatch and thread-pool execution are external. No fixture IO, codec, native, GUI or network work. Fixed test bounds H<=2 simultaneous/retained actions and F<=1 normal cause; aggregate inspection is O(F) for these fixed fixtures. Tests retain no arbitrary source payload. Controlled gates are released in finally; no elapsed-time sleeps are used.",
+      "nestedAnonymousFunctionsChargedHere": 5,
+      "xmlDocumentation": "Useful summary, applicable params and Task returns documented.",
+      "reviewStatus": "Source-hashed reviewed at committeda25fe2d7;64/64affectedtests including8new pass,FullCore187/test331warnings0errors/no scoped findings; consumer/native acceptance separate."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/ExclusiveWorkflowRetainedCompletionTests.cs",
+      "name": "ExclusiveWorkflowRetainedCompletionTests.ReusableDrainReobservesRetainedHistoryOnEachPass",
+      "line": 227,
+      "endLine": 247,
+      "sourceSha256": "58b2c3ca24bd6309c0046ddaaa6d2791af16efbda949c0f7fd8dda95add35b18",
+      "lfNormalizedCallableSha256": "cf1c5dfb25df8bc5d1eac14640e5be87613a21af6dcfefd88abeb22249c349ae",
+      "inputSizeVariables": [
+        "H: admitted workflow tasks (at most2 in these fixtures)",
+        "F: terminal failure causes (at most1 in these fixtures)"
+      ],
+      "time": "O(1) fixed test setup/branches/assertions, plus external workflow/runtime costs below.",
+      "auxiliarySpace": "O(1) fixed gates, task references, failure lists and counters.",
+      "assumptionsAndExternalCosts": "Actual ExclusiveWorkflowOperation admission/drain/retirement, Task/TCS scheduling, assertion library, cancellation dispatch and thread-pool execution are external. No fixture IO, codec, native, GUI or network work. Fixed test bounds H<=2 simultaneous/retained actions and F<=1 normal cause; aggregate inspection is O(F) for these fixed fixtures. Tests retain no arbitrary source payload. Controlled gates are released in finally; no elapsed-time sleeps are used.",
+      "nestedAnonymousFunctionsChargedHere": 8,
+      "xmlDocumentation": "Useful summary, applicable params and Task returns documented.",
+      "reviewStatus": "Source-hashed reviewed at committeda25fe2d7;64/64affectedtests including8new pass,FullCore187/test331warnings0errors/no scoped findings; consumer/native acceptance separate."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/ExclusiveWorkflowRetainedCompletionTests.cs",
+      "name": "ExclusiveWorkflowRetainedCompletionTests.BeginDisposal",
+      "line": 252,
+      "endLine": 252,
+      "sourceSha256": "58b2c3ca24bd6309c0046ddaaa6d2791af16efbda949c0f7fd8dda95add35b18",
+      "lfNormalizedCallableSha256": "83b2ad36e3e392f882a24e3f13fd30399f36a2966f9f3d5d92d907ba418fcb3b",
+      "inputSizeVariables": [
+        "H: admitted workflow tasks (at most2 in these fixtures)",
+        "F: terminal failure causes (at most1 in these fixtures)"
+      ],
+      "time": "O(1) fixed test setup/branches/assertions, plus external workflow/runtime costs below.",
+      "auxiliarySpace": "O(1) fixed gates, task references, failure lists and counters.",
+      "assumptionsAndExternalCosts": "One fresh DisposeAsync ValueTask is converted once; actual permanent retirement captures/observes H workflow tasks and F failure causes. Repeated calls observe the existing owner task; no blocking waits.",
+      "nestedAnonymousFunctionsChargedHere": 0,
+      "xmlDocumentation": "Useful summary, applicable params and Task returns documented.",
+      "reviewStatus": "Source-hashed reviewed at committeda25fe2d7;64/64affectedtests including8new pass,FullCore187/test331warnings0errors/no scoped findings; consumer/native acceptance separate."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/ExclusiveWorkflowRetainedCompletionTests.cs",
+      "name": "ExclusiveWorkflowRetainedCompletionTests.NewGate",
+      "line": 256,
+      "endLine": 256,
+      "sourceSha256": "58b2c3ca24bd6309c0046ddaaa6d2791af16efbda949c0f7fd8dda95add35b18",
+      "lfNormalizedCallableSha256": "934040e0b6659238723e75b64277eae7f8a9d15f4f5050fe27b3bb7c71fa0e76",
+      "inputSizeVariables": [
+        "H: admitted workflow tasks (at most2 in these fixtures)",
+        "F: terminal failure causes (at most1 in these fixtures)"
+      ],
+      "time": "O(1) fixed test setup/branches/assertions, plus external workflow/runtime costs below.",
+      "auxiliarySpace": "O(1) fixed gates, task references, failure lists and counters.",
+      "assumptionsAndExternalCosts": "TaskCompletionSource construction and later continuation scheduling are runtime costs; RunContinuationsAsynchronously prevents inline continuation execution in gate setters.",
+      "nestedAnonymousFunctionsChargedHere": 0,
+      "xmlDocumentation": "Useful summary, applicable params and Task returns documented.",
+      "reviewStatus": "Source-hashed reviewed at committeda25fe2d7;64/64affectedtests including8new pass,FullCore187/test331warnings0errors/no scoped findings; consumer/native acceptance separate."
+    }
+  ],
+  "qualification": {
+    "core-build": {
+      "startedUtc": "2026-10-15T14:28:17.9418937+00:00",
+      "exitCode": 0,
+      "name": "core-build",
+      "finishedUtc": "2026-10-15T14:28:54.3638849+00:00",
+      "emittedWarnings": 187,
+      "errors": 0,
+      "scopedFindings": []
+    },
+    "tests-build": {
+      "startedUtc": "2026-10-15T14:28:55.1785238+00:00",
+      "exitCode": 0,
+      "name": "tests-build",
+      "finishedUtc": "2026-10-15T14:29:54.6247153+00:00",
+      "emittedWarnings": 331,
+      "errors": 0,
+      "scopedFindings": []
+    },
+    "tests": {
+      "startedUtc": "2026-10-15T14:29:57.1100807+00:00",
+      "exitCode": 0,
+      "name": "tests",
+      "finishedUtc": "2026-10-15T14:30:03.8361412+00:00"
+    }
+  },
+  "limits": "No native/consumer/source-replacement acceptance; default contracts are covered by unchanged existing workflow tests. Source changes invalidate affected reviews."
+}

@@ -1,0 +1,89 @@
+{
+  "date": "2026-10-12",
+  "component": "Optional native browser/inspector composition in the existing BrowserWorkspace",
+  "implementationCommit": "784e30d6604be8b7228b65b2264be14a492d5d87",
+  "sourceHashes": {
+    "src/Slfx77.Multitool.WinUI/Layout/BrowserWorkspace.xaml.cs": "eab87da2fc3739ab78eeccd394a2b69ada4414abf7797c7ebc56a213f0c6d86c",
+    "src/Slfx77.Multitool.WinUI/Layout/BrowserWorkspace.xaml": "0469f63acd69ad838af74403bc70c0ba9712de88c4d3116c0f8b7f625332a7b1",
+    "src/Slfx77.Multitool.WinUI/Layout/BrowserWorkspaceFillPanel.cs": "e18d789dc27195fbca711a7e1267c8149b5ca80f0dfce5a58c05afa0ee4f215c",
+    "tools/Slfx77.Multitool.ControlGallery/CollapsiblePanelProbeWindow.cs": "412d4119ae5bb984739cd14b47dc2134cb1eb72d62795dd9da602fab507a1fa5"
+  },
+  "implementation": [
+    "HasPreview defaults true; absent-preview composition explicitly uses Browser or Inspector fill and the existing inspector.",
+    "Retained column objects put the native splitter directly between the actual browser and inspector.",
+    "Existing collapse and width-clamp owners restore either expansion order, session widths and native strips without disposing application content.",
+    "Default three-column fill behavior and existing enum values remain unchanged."
+  ],
+  "builds": {
+    "winui": {
+      "exitCode": 0,
+      "seconds": 118.96568579999439,
+      "warnings": 104,
+      "errors": 0,
+      "inputsUnchanged": true
+    },
+    "nativeProbe": {
+      "exitCode": 0,
+      "seconds": 83.14419559999078,
+      "warnings": 298,
+      "errors": 0,
+      "inputsUnchanged": true
+    }
+  },
+  "qualification": "The only change after library compilation corrects four new probe assertion warnings; the final probe build qualifies those assertions. Runtime source hashes remain the library producer inputs.",
+  "review": {
+    "introducedDiagnostics": 0,
+    "existingSourceMappedDiagnostics": 34,
+    "nativeCase": "Added to existing probe, ExpectedCases20; not executed."
+  },
+  "acceptance": {
+    "sharedImplementation": "Committed and compiled; scope covers the native layout API and probe.",
+    "consumerIntegration": "Pending; every application pin remains unchanged.",
+    "nativeInteraction": "Queued: both fill policies/collapse orders, retained mounts/parents/identity, language, repeated initialization, narrow-host sizing, splitter input, focus, themes and disposal."
+  },
+  "bethesda": {
+    "headObserved": "8f30d02368b0a331d1d3dec855769ce95fa3f0dc",
+    "pinUnchanged": "799ea467feac3a7873ff4a1b8713906bc68d3f9f",
+    "reservedPathsUnchanged": true,
+    "pending": "The two-file native picker/window draft needs3cf83f1b or a descendant; owner pin coordination is pending. Layout adoption needs its own source/acceptance scope."
+  },
+  "retention": [
+    {
+      "file": "gallery-qualified.log.gz",
+      "originalBytes": 185950,
+      "compressedBytes": 9293,
+      "sha256": "8359a246acaeb545d2b034e7985fc6268f2f38b3dd44b0a8de389ca77ae650ab"
+    },
+    {
+      "file": "gallery-qualified.stderr.log.gz",
+      "originalBytes": 0,
+      "compressedBytes": 49,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "gallery.log.gz",
+      "originalBytes": 188502,
+      "compressedBytes": 9440,
+      "sha256": "977a1cde5b8d3aec5c94ea830a2dfb62f8431148f0cb69f774413d95eabb5c65"
+    },
+    {
+      "file": "gallery.stderr.log.gz",
+      "originalBytes": 0,
+      "compressedBytes": 39,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "winui.log.gz",
+      "originalBytes": 60727,
+      "compressedBytes": 3369,
+      "sha256": "56f5646ac4c410bd88040f103b0f3d7aa238bccb972a53e133d34efd20ebbb9b"
+    },
+    {
+      "file": "winui.stderr.log.gz",
+      "originalBytes": 0,
+      "compressedBytes": 37,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "fullProgram": "M1\u2013M6 and TB1\u2013TB6 remain active; no full migration, native interaction or release completion claim."
+}

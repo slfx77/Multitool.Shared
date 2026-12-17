@@ -1,0 +1,887 @@
+{
+  "schema": "awt-archive-browser-scoped-callable-review-v1",
+  "recordedUtc": "2026-09-14T05:58:29.034792+00:00",
+  "checkout": "C:\\dev\\Multitool-validation\\20260912-integration\\AweMultitool",
+  "baselineCommit": "a58997cfa5cb292c6b7c0a1561d8124bdad99a2c",
+  "observedHead": "414fec605d739f56cd19bde3289e8315d936a608",
+  "sharedCommit": "38179c81a1430c5d2593fde9df5ab44a1b123e72",
+  "scope": "Changed authored callables in the two archive presentation files, two changed MainWindow callables and root-owned ReadSourceCommit. Producer/tests have an independent owner review. Prior reviews remain historical; no full census is claimed.",
+  "hashConvention": "Raw SHA256 identifies exact current file bytes; LF-normalized UTF-8 SHA256 identifies each complete callable definition and executable body. XML comments affect file hashes, not definition hashes.",
+  "status": "Source-reviewed only; no SDK build, GUI launch or behavioral test was run by this reviewer.",
+  "inputSizeVariables": {
+    "N": "Fixed source catalog records; all are flat leaves in this adapter.",
+    "V": "Visible source records, at most N.",
+    "C": "Changed check states in one coherent controller notification.",
+    "P": "Total characters in catalog paths/identities inspected by attachment/filtering.",
+    "p": "Characters in one record path/identity.",
+    "Q": "Current search query characters.",
+    "M": "Total formatted metadata characters requested across refreshed tiles.",
+    "d": "One returned display string length.",
+    "D": "Displayed/serialized error, path or diagnostic text length.",
+    "L": "Loaded assembly informational-version characters.",
+    "A": "Retained unfinished or failed handler tasks.",
+    "R": "Overlapping retired thumbnail owners whose drain has not been observed.",
+    "E": "External synchronous event/binding callback work, with no assumed fixed bound."
+  },
+  "commonAssumptions": [
+    "UI lifecycle, selection and display callbacks execute on the owning WinUI thread.",
+    "Dictionary bounds are expected under ordinary hash distribution; pathological collisions can add O(N) per lookup and O(N squared) across catalog attachment.",
+    "String comparison/hashing/formatting costs depend on inspected/output characters; query scanning uses the conservative O(P*(Q+1)) bound.",
+    "Native layout, decoding, filesystem, reflection, rendering and callback costs are separated from local asymptotic bounds.",
+    "Only a fresh shared ThumbnailLoader receives BeginSession; source leases outlive every worker access and queued UI publication is generation-gated.",
+    "Implicit compiler-generated accessors and anonymous callback bodies are accounted under enclosing authored callables; expression-bodied properties and explicit accessors are individually included."
+  ],
+  "files": [
+    {
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "sourceFileSha256": "baeb775d10563d826ea8acd35a35aa1e0cd248e1dcb0561394e17018071fd76e",
+      "sourceFileLfSha256": "774ac658684055a2fc4f73a4909b29dbb8579c8407cf265623d3d7bc6a106703",
+      "syntaxParse": "No ERROR or missing nodes; installed parser flags only its known empty-collection [] representation. Compiler build is separate acceptance.",
+      "changedCallableCount": 20,
+      "unchangedCallableCount": 11,
+      "unchangedDefinitions": [
+        {
+          "symbol": "ArchiveTab.ShowView(string view)",
+          "definitionLfSha256": "e93a24a9763e1dee54eb515f3a74a90f2a093848027c78f28ca5e9a0730c8a6e"
+        },
+        {
+          "symbol": "ArchiveTab.ConfigureButton(Button button, string textKey, string automationId, RoutedEventHandler handler)",
+          "definitionLfSha256": "41ade7ffd0682f6bb73d975a1a11b948a0978b8fc3ba745475793346ce6eea35"
+        },
+        {
+          "symbol": "ArchiveTab.CurrentSelectionSnapshot()",
+          "definitionLfSha256": "d44c6a41528f73e40d7a2d5786c7572c5743176251e0d26128e50e505e911c38"
+        },
+        {
+          "symbol": "ArchiveTab.Focus(CabinetCatalogEntry entry)",
+          "definitionLfSha256": "4cee5adbf63a05bab9d57ad867fa1a1ebf2c5df95b8bed83ab8efd2525c41e99"
+        },
+        {
+          "symbol": "ArchiveTab.ClearPreview()",
+          "definitionLfSha256": "d4f7d05d659469a6ea5416fa4d652af9157036f7698d698b281c581fbe70b1b4"
+        },
+        {
+          "symbol": "ArchiveTab.ReleaseWavePreview()",
+          "definitionLfSha256": "798f03831151f1d7b3ffeef052a8f1f31381849e756b309dd63f372e5b13b4a3"
+        },
+        {
+          "symbol": "ArchiveTab.PreviewAsync(CabinetCatalogEntry entry)",
+          "definitionLfSha256": "b8c37ea0c4e47a1abb856a40cad3b333bdfec9ecec59885ba0e0d84fa4b013f4"
+        },
+        {
+          "symbol": "ArchiveTab.ExportAsync()",
+          "definitionLfSha256": "403be8f136b4aa489d823ed9b9c11a82bc761423f2bc66f60b3b8f60ab4b53c3"
+        },
+        {
+          "symbol": "ArchiveTab.OnPlaybackFailed(object? sender, string message)",
+          "definitionLfSha256": "7e81df5b1b9c881d62d0e589b527c895f0cf7f7ee2a6aa892aa8b0187c5b55a1"
+        },
+        {
+          "symbol": "ArchiveTab.RetirePlaybackAsync()",
+          "definitionLfSha256": "754e076a5db41c30f89f82ae0ad456901a4ce19185b58a1ac0a5c4d3fafc045a"
+        },
+        {
+          "symbol": "ArchiveTab.DisposeAsync()",
+          "definitionLfSha256": "447e6734f8c33ccda0f54a75e88dd2b1ef6b82c5f2b3c2c39c7e18bc5b129611"
+        }
+      ],
+      "removedOrSignatureReplaced": [
+        "ArchiveTab.Bind(ExploreWorkspace workspace)",
+        "ArchiveTab.ArchiveRow.ToString()"
+      ]
+    },
+    {
+      "path": "src/AweMultitool/App/Tabs/ArchiveGalleryItem.cs",
+      "sourceFileSha256": "42f9e8f5b42d223e2c230e66aee927d9db0b4e7b3930dea7002319a87bb1abfb",
+      "sourceFileLfSha256": "23c16eac2f380c3147d7b4c7ee4868048983b59782b7bed644f2c9699d99a487",
+      "syntaxParse": "No ERROR or missing nodes; installed parser flags only its known empty-collection [] representation. Compiler build is separate acceptance.",
+      "changedCallableCount": 12,
+      "unchangedCallableCount": 0,
+      "unchangedDefinitions": [],
+      "removedOrSignatureReplaced": []
+    },
+    {
+      "path": "src/AweMultitool/App/MainWindow.xaml.cs",
+      "sourceFileSha256": "aa8e0abf2e7cfcf0cc46035366da14bcd5b2a868f404321ea0ec8e757f744943",
+      "sourceFileLfSha256": "99ff867d01504ffa324d9460dd7f6fe0d3a6455c020cb78741885e6229eba83f",
+      "syntaxParse": "No ERROR or missing nodes; installed parser flags only its known empty-collection [] representation. Compiler build is separate acceptance.",
+      "changedCallableCount": 2,
+      "unchangedCallableCount": 30,
+      "unchangedDefinitions": [
+        {
+          "symbol": "MainWindow.AppNavigation",
+          "definitionLfSha256": "bfca7500883f7010aad7d2cc0ae3dd7f95b785cffbdadca13c5ff5516fdd5910"
+        },
+        {
+          "symbol": "MainWindow.ExploreNavigationItem",
+          "definitionLfSha256": "8600d7be509191b7082dd9a5ab3c8283018c3407bca895ed3364759236db8c08"
+        },
+        {
+          "symbol": "MainWindow.WindowRoot",
+          "definitionLfSha256": "624bf92f6e485ee7d58be89c9031e4ca5b412f6a6f867bcd3a11fc71a1489f5e"
+        },
+        {
+          "symbol": "MainWindow.StatusText",
+          "definitionLfSha256": "3acdcc6b87df2c7aabffe0f92388bb87d42217f6e6bb53eeac39de36f74316ec"
+        },
+        {
+          "symbol": "MainWindow._strings",
+          "definitionLfSha256": "17ae94e3f94394a499bfab9c296abb35c0ffad3d9d87cc6e327d345621d58adc"
+        },
+        {
+          "symbol": "MainWindow.SetStatus(string text)",
+          "definitionLfSha256": "7485207937afcdd3ba714b71576ac7eab08dc1bd2543b74049028cd34c73c456"
+        },
+        {
+          "symbol": "MainWindow.SetStatusResource(string key, params object?[] arguments)",
+          "definitionLfSha256": "e630c70c389558feee6cf7bcfd034f77611c45d885701f659833f9cfbeb9c7e3"
+        },
+        {
+          "symbol": "MainWindow.SizeAndCenter()",
+          "definitionLfSha256": "4d2be856c4a2778f94728d504a425f77dd29662e74689cd5a02196cde93d2582"
+        },
+        {
+          "symbol": "MainWindow.OnLoaded(object sender, RoutedEventArgs args)",
+          "definitionLfSha256": "4e0557ed8bc4bc6126008f26e3cb3561d60540d7feb738dcc8b6e93798b4b590"
+        },
+        {
+          "symbol": "MainWindow.ReportStartupFailure(Exception failure)",
+          "definitionLfSha256": "c924c1ae444bc9a4767a38724401e9435c1c360e6184900f785f084eb963ce3f"
+        },
+        {
+          "symbol": "MainWindow.BuildShell(CultureInfo culture)",
+          "definitionLfSha256": "f49b2588418d0f5415c674c42eed3a1161641dcd3ce7dc3a4255ececf33c9bbd"
+        },
+        {
+          "symbol": "MainWindow.AddPaneNavigation(string view, string label, string pane)",
+          "definitionLfSha256": "5c1afe8a1fa7431bcbbdf328af6cab2f93e4845c2c66f0ff5e21e5e80202975d"
+        },
+        {
+          "symbol": "MainWindow.OnNavigationSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)",
+          "definitionLfSha256": "d4f838003580d50ef89b8f5eaa61130c7766b8e5c925ec0595065782b89b7b30"
+        },
+        {
+          "symbol": "MainWindow.ShowExplore()",
+          "definitionLfSha256": "7d06edeef1b5c58771e9ffd86c55a01d7d92b7bb107d84d2e8a5cdee9241bb88"
+        },
+        {
+          "symbol": "MainWindow.OnExploreViewChanged(object? sender, string view)",
+          "definitionLfSha256": "33eb5adaac9fceac48079d7a4da9203254c9a0c0a1c80bc80e216d7b57c21518"
+        },
+        {
+          "symbol": "MainWindow.SynchronizeExploreNavigation()",
+          "definitionLfSha256": "e88b404ebe0fceb00a578c287b6dbc266a409f9a0f256899537961eac3a5cf8d"
+        },
+        {
+          "symbol": "MainWindow.BuildSettingsPanel()",
+          "definitionLfSha256": "324619d522aa640fec2cead78ef14767ecd42742b1b2f4ea9ef968b90fef122e"
+        },
+        {
+          "symbol": "MainWindow.OnDisplayLanguageChanged(object? sender, EventArgs args)",
+          "definitionLfSha256": "0810a9e7b50dac09cd68b1a2c48202de1e5686eb86f7b062abe1ae7feb84ef36"
+        },
+        {
+          "symbol": "MainWindow.RefreshDisplayLanguage()",
+          "definitionLfSha256": "10b914f2416f798d06e2866e44f7d9e4238c75bb5415e563706037c720c59e9a"
+        },
+        {
+          "symbol": "MainWindow.OpenFolder_Click(object sender, RoutedEventArgs args)",
+          "definitionLfSha256": "4347fbf4f90c5f33c358ab1f2383b4d636b74cf6d8957487dd16eaf13f6e38cd"
+        },
+        {
+          "symbol": "MainWindow.OpenArchive_Click(object sender, RoutedEventArgs args)",
+          "definitionLfSha256": "7b00a43910d14ab63634041723230ee27494981a1718bb77d15e56b4108854a8"
+        },
+        {
+          "symbol": "MainWindow.Refresh_Click(object sender, RoutedEventArgs args)",
+          "definitionLfSha256": "6f7d9cb55e1a2fd83018c26bf1b575f0998eb5acd8f338a9757312f03c9cc489"
+        },
+        {
+          "symbol": "MainWindow.OnSourceChanged(object? sender, EventArgs args)",
+          "definitionLfSha256": "0ee79bc42cc0cd65bb0a8062440adb7e6ef1ac3b03a72211e1cfde78bde43692"
+        },
+        {
+          "symbol": "MainWindow.SelectView(string view)",
+          "definitionLfSha256": "39165ca261daff73aa7365ddb6761d63f2c821a06d90687963ef27c8b21009d8"
+        },
+        {
+          "symbol": "MainWindow.SetViewerPresentation(string? pane)",
+          "definitionLfSha256": "65a73d1e7eef746e1fc152704bbdaad3c1c6f6a14d65d682ab42419f8227022c"
+        },
+        {
+          "symbol": "MainWindow.CompleteLevelPresentationAsync(bool active, TaskCompletionSource completion)",
+          "definitionLfSha256": "279b88c24c02930641688e0b3edf6a599a5045c68120c319e601fe845a96c686"
+        },
+        {
+          "symbol": "MainWindow.DisposeAsync()",
+          "definitionLfSha256": "d7a8a5982a35e074ea52767d2d6092b17fd4f86deaa1019a097595fbf991d8dd"
+        },
+        {
+          "symbol": "MainWindow.DisposeCoreAsync()",
+          "definitionLfSha256": "15880cc262c08ae2a93747dbda700c9b3d0217171e468587ab84fffbd1c912e5"
+        },
+        {
+          "symbol": "MainWindow.Release(IDisposable? resource, List<Exception> failures)",
+          "definitionLfSha256": "53c3d73ad585868bd8ab98414bb43f7047ffead1ed2111fdc167ae12bcad1b9d"
+        },
+        {
+          "symbol": "MainWindow.ReleaseAsync(IAsyncDisposable? resource, List<Exception> failures)",
+          "definitionLfSha256": "aedf8e5503a11b28de7453351a295cde4556d04fbc2d64f806743cb9409c9934"
+        }
+      ],
+      "removedOrSignatureReplaced": []
+    },
+    {
+      "path": "src/AweMultitool/Core/Diagnostics/ViewerParityTrace.cs",
+      "sourceFileSha256": "2ef30691e7e657a0f78d5f9c7c52987204b7dbf014379b58802a9c5d041aff57",
+      "sourceFileLfSha256": "0c9f012c160e6e88b5edb2ce0bb19b36c213f6cd2405efae4c99a2706ff73994",
+      "syntaxParse": "No ERROR or missing nodes; installed parser flags only its known empty-collection [] representation. Compiler build is separate acceptance.",
+      "changedCallableCount": 1,
+      "unchangedCallableCount": 4,
+      "unchangedDefinitions": [
+        {
+          "symbol": "ViewerParityTrace.ViewerParityTrace(string path)",
+          "definitionLfSha256": "9e00dc1e7d3c23dfb4c399437d3c05881e1ac410c6a0435e33c3e3072654d06f"
+        },
+        {
+          "symbol": "ViewerParityTrace.Record(string kind, object data)",
+          "definitionLfSha256": "2e0ca3f8501f008fa9c6ade5fc87c50bafba05cdd8fb0997ae043559e338a8bb"
+        },
+        {
+          "symbol": "ViewerParityTrace.DisposeAsync()",
+          "definitionLfSha256": "fbc29f4efcb5bbffd1faa3ace698dadbdcec9d6c1d275a10c0c3027662b3af13"
+        },
+        {
+          "symbol": "ViewerParityTrace.WriteAsync(FileStream stream)",
+          "definitionLfSha256": "c985f0c66632024ae45a9a6af21f89dd8242871d00144aa5a976d7dfef115321"
+        }
+      ],
+      "removedOrSignatureReplaced": []
+    }
+  ],
+  "callables": [
+    {
+      "symbol": "ArchiveTab.ArchiveTab()",
+      "kind": "constructor_declaration",
+      "signature": "public ArchiveTab()",
+      "startLine": 63,
+      "endLine": 143,
+      "definitionLfSha256": "8f3d7f9a719b05bf83f23e68ed92407160e5e0ad029cc1b5c1b22684b4d9b859",
+      "bodyLfSha256": "bd4baf56a22960da405c1f5a69cc6e16b148eeafae9da0b4bf1f7c9196801c53",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "definition changed",
+      "baselineDefinitionLfSha256": "e1cab495136fa2d27dcdfedb20898e647cf7c5e1eb1be4812bb3fe5b12b8e599",
+      "time": "O(1) local construction for a fixed number of controls and registrations.",
+      "auxiliarySpace": "O(1) local controls and delegates.",
+      "behaviorAndAssumptions": "Creates the existing preview plus shared toolbar/gallery, AWT cards and splitter. Row focus uses single selection; check bindings retain the existing selection owner. No source payload is opened.",
+      "externalCostsAndFailures": "WinUI control construction, theme resource lookup, native bindings and later callback work. Missing resources or invalid native properties can throw; GUI startup remains separate acceptance.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.Bind(ExploreWorkspace workspace, LocalizationController localization, BrowserViewSettings viewSettings,\n        ApplicationThumbnailCache thumbnailCache)",
+      "kind": "method_declaration",
+      "signature": "public void Bind(ExploreWorkspace workspace, LocalizationController localization, BrowserViewSettings viewSettings,\n        ApplicationThumbnailCache thumbnailCache)",
+      "startLine": 150,
+      "endLine": 166,
+      "definitionLfSha256": "bbf5b1d41a9a2c46248d298242c7e94746f4b3b7a316db064d349c5514f661c2",
+      "bodyLfSha256": "a5d7faa4a5cd4a055336f9b43a6f94a15c2e7f95f68f8738e1d3a2cf1934e496",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(N + P*(Q+1)) through source attachment and current filter; fixed local registration.",
+      "auxiliarySpace": "O(N+P) new catalog presentation and shared selection/projection storage.",
+      "behaviorAndAssumptions": "Rejects disposed, null or repeated binding; borrows window workspace/localization/cache and initializes one workflow preference.",
+      "externalCostsAndFailures": "Toolbar settings I/O is asynchronous; source attachment and native binding costs follow the reviewed callees. Source retirement during attachment or metadata/controller errors propagate.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.InitializeToolbarAsync(BrowserViewSettings settings)",
+      "kind": "method_declaration",
+      "signature": "private async Task InitializeToolbarAsync(BrowserViewSettings settings)",
+      "startLine": 170,
+      "endLine": 174,
+      "definitionLfSha256": "05a92ad3505af5fb5088f686582b9d4f166284b0ee9af19eef3ad630890d4af1",
+      "bodyLfSha256": "123cf15f3b8b97a3da3ff50362ae6c033c99aa2aa77ece7247192959d6cbae90",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(1) local await/dispatch plus O(D) error message binding on failure.",
+      "auxiliarySpace": "O(1) async state; O(D) failure display.",
+      "behaviorAndAssumptions": "Initializes the retained shared toolbar, reports initialization failure only while live, and does not create another settings owner.",
+      "externalCostsAndFailures": "Shared settings read, native binding initialization and mode restoration have independent costs; caught failures are displayed, not counted as success.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.OnViewSettingsFailed(object? sender, Exception error)",
+      "kind": "method_declaration",
+      "signature": "private void OnViewSettingsFailed(object? sender, Exception error)",
+      "startLine": 178,
+      "endLine": 181,
+      "definitionLfSha256": "9dc1d24ce7db018241b5d9fe75d89fe923149cf1c09af74f859940050b094212",
+      "bodyLfSha256": "3957837593aaca16151d39031ea662b2c1585efeac31f5c2496cfd7a88e4a703",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(D) display binding on the live failure path; otherwise O(1).",
+      "auxiliarySpace": "O(D) display text, excluding native binding state.",
+      "behaviorAndAssumptions": "Reports preference storage errors without replacing source or mode.",
+      "externalCostsAndFailures": "Existing UiText/native binding and error-message retrieval; callback runs on the owning UI thread.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.OnDisplayLanguageChanged(object? sender, EventArgs args)",
+      "kind": "method_declaration",
+      "signature": "private void OnDisplayLanguageChanged(object? sender, EventArgs args)",
+      "startLine": 185,
+      "endLine": 189,
+      "definitionLfSha256": "e3ed9e97ce237113ed2433bff870520e1f6c5713c73c6a517e6b419d3957cf0b",
+      "bodyLfSha256": "7338dd7f31969747cff3c4faa190cb9a17ab31fc8a9f49640fe9dad61f0dd732",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(N + M + E) including synchronously requested formatted metadata.",
+      "auxiliarySpace": "O(1) iteration; up to O(M) refreshed native text.",
+      "behaviorAndAssumptions": "Updates the same tiles and catalog references; does not reload source, filter, decode artwork, mutate checks or restart preview.",
+      "externalCostsAndFailures": "Shared PropertyChanged dispatch and localized formatting/native binding costs; callback handlers can throw.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.Track(Task task)",
+      "kind": "method_declaration",
+      "signature": "private void Track(Task task)",
+      "startLine": 211,
+      "endLine": 215,
+      "definitionLfSha256": "ac6acc1ce744d59461ddfad06db28ff64b5137ea2250e172e6ee403e89407b5b",
+      "bodyLfSha256": "5e7e29cb6252d4d1b92959d81eb4419c482fb9248e729ef3a32d31906846a589",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "definition changed",
+      "baselineDefinitionLfSha256": "15ba4c6c2ea1f38d90b48d7719fa3b09913647da9832ec6e5afcb507ae19238d",
+      "time": "O(A) compaction and amortized O(1) append.",
+      "auxiliarySpace": "Amortized O(1) added task; O(A) retained list capacity.",
+      "behaviorAndAssumptions": "Removes only successful completed tasks. Failed or canceled handlers remain observable at shutdown.",
+      "externalCostsAndFailures": "Task status reads only; task execution is external. Repeated failed handlers remain retained until shutdown, proportional to their count.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.OnSourceChanged(object? sender, EventArgs args)",
+      "kind": "method_declaration",
+      "signature": "private void OnSourceChanged(object? sender, EventArgs args)",
+      "startLine": 218,
+      "endLine": 255,
+      "definitionLfSha256": "892fa9e9197db98285778ec3014962eabcf685c1af0513578aa18d7582b3f7f6",
+      "bodyLfSha256": "2ac17d16e4f43f033a30034f6801830056e2106395f19cf7fc990d5094ebfa0e",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "definition changed",
+      "baselineDefinitionLfSha256": "ace4ca99cc44f125db279a59009ab6488677080847a14846363872fe6fbb00c1",
+      "time": "Expected O(N + P*(Q+1) + E), including initial and retained-filter projections.",
+      "auxiliarySpace": "O(N+P) new presentation/selection storage plus outstanding retired owners R.",
+      "behaviorAndAssumptions": "Detaches old thumbnail work first, clears obsolete preview, creates exact object-identity tile/check mappings, suppresses selection callbacks during replacement and reapplies the retained query/filters.",
+      "externalCostsAndFailures": "Source cancellation callbacks, asynchronous old worker drain, shared selection hashing, native collection/binding callbacks and unchanged preview retirement. No synchronous old-worker wait or payload read is introduced.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.OnChecksChanged(object? sender, AssetChecksChangedEventArgs<CabinetCatalogEntry> args)",
+      "kind": "method_declaration",
+      "signature": "private void OnChecksChanged(object? sender, AssetChecksChangedEventArgs<CabinetCatalogEntry> args)",
+      "startLine": 268,
+      "endLine": 274,
+      "definitionLfSha256": "3e501976926042a9146356d44c35f93a248984655dfcddd89c28b26fece8fa4b",
+      "bodyLfSha256": "6bcf5f31f2b04150778464d498480918858e1222d4daf059efdf66488db0c3f1",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "definition changed",
+      "baselineDefinitionLfSha256": "533c88bcd829d537281e906ec56190b9d2ba3069ce23f85421f9478fb7897a81",
+      "time": "Expected O(C + E + log(N+1)).",
+      "auxiliarySpace": "O(1) iteration plus formatted summary text.",
+      "behaviorAndAssumptions": "Rejects retired owners; refreshes only changed check bindings and counts. It does not rebuild/filter rows or refocus preview.",
+      "externalCostsAndFailures": "Shared selection raises notifications after committing state; native two-way echo is handled by the tile equality guard. External callbacks can throw after the selection is committed.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.OnSearchChanged(object? sender, EventArgs args)",
+      "kind": "method_declaration",
+      "signature": "private void OnSearchChanged(object? sender, EventArgs args)",
+      "startLine": 278,
+      "endLine": 278,
+      "definitionLfSha256": "8672f59bf11aea597c643398c453cae6dffde3c53ee68f6977eeb58162b4dfaa",
+      "bodyLfSha256": "177b73ed1e0579fff481a98348b628f62bac543b96f5ec30d5c1f664f8e4bc65",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(N + P*(Q+1) + E) via ApplyFilter.",
+      "auxiliarySpace": "O(N) shared candidate/projection storage.",
+      "behaviorAndAssumptions": "Uses the same retained shared projection for native search input.",
+      "externalCostsAndFailures": "See ApplyFilter; no file I/O.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.OnFilterChanged(object sender, RoutedEventArgs args)",
+      "kind": "method_declaration",
+      "signature": "private void OnFilterChanged(object sender, RoutedEventArgs args)",
+      "startLine": 282,
+      "endLine": 282,
+      "definitionLfSha256": "9e8601883e0e9c42944400c28c2c65fbd6100cad922fefe60eb970c7000c1384",
+      "bodyLfSha256": "177b73ed1e0579fff481a98348b628f62bac543b96f5ec30d5c1f664f8e4bc65",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(N + P*(Q+1) + E) via ApplyFilter.",
+      "auxiliarySpace": "O(N) shared candidate/projection storage.",
+      "behaviorAndAssumptions": "Combines domain checkbox facts with the existing query, without changing check intent.",
+      "externalCostsAndFailures": "See ApplyFilter; no file I/O.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.ApplyFilter()",
+      "kind": "method_declaration",
+      "signature": "private void ApplyFilter()",
+      "startLine": 285,
+      "endLine": 300,
+      "definitionLfSha256": "03439ba50402007ae78799733e04b45e420628041b916e8cbe0d7ab216d3bbfe",
+      "bodyLfSha256": "52932c989d2d1297f4f148fd40f2859a570eef95ea1997ae2df2fa154eddf93c",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "definition changed",
+      "baselineDefinitionLfSha256": "ac20f1fdf235fd8e386ef0b73291a89105777002d6aa1a59703ee4f5dd5caefb",
+      "time": "O(N + P*(Q+1) + V + E), using a conservative substring-search bound.",
+      "auxiliarySpace": "O(N) shared candidate/projection storage; O(1) local state.",
+      "behaviorAndAssumptions": "Suppresses native selection changes during projection, retains hidden preview focus and checks, and restores the same focused object when visible. Shared controller avoids a reset when the ordered result is unchanged.",
+      "externalCostsAndFailures": "Ordinal-ignore-case substring matching and native collection/layout callbacks; callbacks occur on the owner thread. Hidden focus is intentionally retained until another row is focused or source replaced.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.CheckVisible()",
+      "kind": "method_declaration",
+      "signature": "private void CheckVisible()",
+      "startLine": 303,
+      "endLine": 307,
+      "definitionLfSha256": "a3b8a01542b92bcd897024f91b5da61454841bbb0932b7c663d64f30c8eef064",
+      "bodyLfSha256": "1a84c235be20019bfe88eecc48e0ea41c32ab7d7b139a31c3c6acf2caf2c04d6",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "Expected O(V*log(V+1) + E) for shared flat-leaf command and changed-state sorting.",
+      "auxiliarySpace": "O(V) shared command/change collections.",
+      "behaviorAndAssumptions": "Applies all visible leaves through the existing coherent check owner; does not select preview focus. Exact current snapshot is required.",
+      "externalCostsAndFailures": "Shared AssetCheckSelection.Apply notifications; stale source/reentrant mutation rejection and external callback failures are not swallowed.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.OnSelectionChanged(object sender, SelectionChangedEventArgs args)",
+      "kind": "method_declaration",
+      "signature": "private void OnSelectionChanged(object sender, SelectionChangedEventArgs args)",
+      "startLine": 311,
+      "endLine": 317,
+      "definitionLfSha256": "7d7173144757d1d6e2caa0267e8f6d2ba260f27a34de94ce0c6bf86393f4ec4b",
+      "bodyLfSha256": "22da54606554efeec86527d3730ac4066040964e7c68ee9f1d22f49c4804ec1d",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "definition changed",
+      "baselineDefinitionLfSha256": "9d9b73b4377e08e7645caaeb43a5bce06b72514c008cf08ca8e6e2e45305da46",
+      "time": "Expected O(1) local identity guards, then existing Focus costs plus O(D) metadata.",
+      "auxiliarySpace": "O(1) local references; existing preview preparation state is external.",
+      "behaviorAndAssumptions": "Rejects suppressed, updating, retired and foreign row callbacks. Only exact current rows become preview focus; no export checks are written.",
+      "externalCostsAndFailures": "Unchanged Focus/PreviewAsync scheduling, metadata bindings and preview preparation/decoding/temporary-file costs remain external and bounded by their existing policy.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.OnContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)",
+      "kind": "method_declaration",
+      "signature": "private void OnContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)",
+      "startLine": 321,
+      "endLine": 327,
+      "definitionLfSha256": "6e2b3eefd4757a78b5751bc50537222f150b8f88161963a518b87fc073c81073",
+      "bodyLfSha256": "2602884b9c5979d97d387a2520449141e9e94c5584af3a93195a485994540498",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "Expected O(p) for the automation ID string; otherwise O(1).",
+      "auxiliarySpace": "O(p) exact row ID.",
+      "behaviorAndAssumptions": "Clears recycled IDs and only labels an exact current catalog object. Shared template owns accessible metadata and checkbox controls.",
+      "externalCostsAndFailures": "WinUI container recycling and dependency-property access; no I/O.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.OnThumbnailRequested(object? sender, ThumbnailTile tile)",
+      "kind": "method_declaration",
+      "signature": "private void OnThumbnailRequested(object? sender, ThumbnailTile tile)",
+      "startLine": 332,
+      "endLine": 343,
+      "definitionLfSha256": "2a9d713f009108918e10eb5848e7fe178ec53d7500b4a1e012aec3f300fce899",
+      "bodyLfSha256": "07545fec09e58e177c9168fc9d5f6a5192fcfd4d41360d3d96cd95aadcdc3400",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "Expected O(p) metadata/identity admission plus bounded shared enqueue; first request creates O(1) worker state.",
+      "auxiliarySpace": "O(1) local state plus the shared bounded queue/cache.",
+      "behaviorAndAssumptions": "Admits only an exact current image candidate; delegates actual bytes to the shared worker and producer. Error display is gated by the same source snapshot.",
+      "externalCostsAndFailures": "Shared loader construction/queueing and native failure binding; decoding, hashing and cache I/O execute on the worker. No whole payload is read on the GUI thread.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.CreateThumbnailLoader(BrowserSnapshot snapshot)",
+      "kind": "method_declaration",
+      "signature": "private ThumbnailLoader<AssetReference> CreateThumbnailLoader(BrowserSnapshot snapshot)",
+      "startLine": 349,
+      "endLine": 372,
+      "definitionLfSha256": "6009b52442143f770125175ade98b9e44a061e2ce4c8fb122c004737361df82d",
+      "bodyLfSha256": "a737c17272f3c0d91021aa1f2fafb05e399102f0487b1a34bcb87e6ec4949dbf",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(1) local setup and fresh session creation; no previous worker exists to drain.",
+      "auxiliarySpace": "O(1) owner/session state plus shared bounded worker storage.",
+      "behaviorAndAssumptions": "Captures a lease before creating a metadata-only producer; sets device-pixel size from 96 DIPs and current scale. Publishes fields only after successful setup; partial construction retains cleanup ownership.",
+      "externalCostsAndFailures": "Worker/task start, source lease acquisition and native rasterization metadata. Invalid or retired snapshots throw; construction failures rethrow after asynchronous cleanup is retained.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.RetireThumbnails()",
+      "kind": "method_declaration",
+      "signature": "private void RetireThumbnails()",
+      "startLine": 375,
+      "endLine": 383,
+      "definitionLfSha256": "c7eeba12c6ff71090a21c859e16b5aa61dc3068e60461de8e2aabe2ffa2949b3",
+      "bodyLfSha256": "898cfd235d1ace9b7f5b5c95cf433d354d3ed3c70300de932275adb368f644c5",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(1) local detach and two-task aggregation.",
+      "auxiliarySpace": "O(1) additional retained retirement task; O(R) across overlapping retirements.",
+      "behaviorAndAssumptions": "Clears the active fields before starting cancellation/drain, so a new source cannot reuse the retired session.",
+      "externalCostsAndFailures": "Cancellation callbacks may run synchronously; actual worker drain/source disposal is awaited asynchronously. Every retirement result remains retained for shutdown.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.RetireThumbnailOwnerAsync(ThumbnailLoader<AssetReference>? loader, BrowserLease? lease)",
+      "kind": "method_declaration",
+      "signature": "private static async Task RetireThumbnailOwnerAsync(ThumbnailLoader<AssetReference>? loader, BrowserLease? lease)",
+      "startLine": 389,
+      "endLine": 401,
+      "definitionLfSha256": "f22eb5cefca948cf6a2ea8fd137b61ecf952382ffb29e4bb5617767d1e9e4b00",
+      "bodyLfSha256": "f5a4a24bdaa521a8a9bf90e087a8d25eb89c94640e28addd056d86874a284dac",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(1) local control flow; elapsed time depends on decoder drain and source disposal.",
+      "auxiliarySpace": "O(1) async state and at most two captured failures.",
+      "behaviorAndAssumptions": "Always awaits the shared worker before releasing the source lease, including failure paths, and preserves independent worker/source exceptions.",
+      "externalCostsAndFailures": "Native decoding/inflate stages are bounded but not interruptible within a stage. Worker/source disposal and EDI stack capture are external; paired failures become AggregateException.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.UpdateSelectionStatus()",
+      "kind": "method_declaration",
+      "signature": "private void UpdateSelectionStatus()",
+      "startLine": 404,
+      "endLine": 409,
+      "definitionLfSha256": "93b680f8a00ee3bbf68b9dd239d1ccf0fee348fe33921e9830eb14494d3246c1",
+      "bodyLfSha256": "f7120f28e5f60fb0c75041f542f187c676833ce297ce121c19efac5f10703fc2",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "definition changed",
+      "baselineDefinitionLfSha256": "240b93b487397aa9b57a99eab283c8a1615cf9c35da4df7b925d06a3f22578de",
+      "time": "O(log(N+1) + E) for numeric formatting and binding.",
+      "auxiliarySpace": "O(log(N+1)) formatted summary; O(1) local state.",
+      "behaviorAndAssumptions": "Counts source-visible and globally checked records separately and enables export only while live, checked and idle.",
+      "externalCostsAndFailures": "Localized formatting and WinUI bindings; no source enumeration or payload I/O.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveTab.DisposeCoreAsync()",
+      "kind": "method_declaration",
+      "signature": "private async Task DisposeCoreAsync()",
+      "startLine": 603,
+      "endLine": 662,
+      "definitionLfSha256": "02ea5230eaf9f9d5b5f3fcda5943bd460fe3f6773ca284b65c9f61c0cb750fe4",
+      "bodyLfSha256": "395a44d6decd451b4cfce4ece6d37bf4f40c291e199243924500865cc6525b55",
+      "path": "src/AweMultitool/App/Tabs/ArchiveTab.cs",
+      "change": "definition changed",
+      "baselineDefinitionLfSha256": "2ea2d2df798a0b7a7840d3add25708b2803f79ed1c3e6bec7090acf679a212af",
+      "time": "O(A + R + N + E) local cleanup, excluding asynchronous operations still running.",
+      "auxiliarySpace": "O(A) task aggregation; existing retired state R is drained.",
+      "behaviorAndAssumptions": "Detaches callbacks, stops media, cancels exports, drains retained work and thumbnails, then independently releases media, toolbar, gallery, projection and borrowed references even when cleanup fails.",
+      "externalCostsAndFailures": "Settings write completion, shared worker/native media drain, cancellation callbacks, export/preview temporary-file cleanup and source disposal. Cleanup failures remain observable; later finally failures may supersede earlier unrelated failures as in the existing disposal structure.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveGalleryItem.ArchiveGalleryItem(CabinetCatalogEntry entry, AssetCheckSelection<CabinetCatalogEntry> selection,\n        Func<BrowserSnapshot?> currentSnapshot, IStringCatalog catalog)",
+      "kind": "constructor_declaration",
+      "signature": "internal ArchiveGalleryItem(CabinetCatalogEntry entry, AssetCheckSelection<CabinetCatalogEntry> selection,\n        Func<BrowserSnapshot?> currentSnapshot, IStringCatalog catalog)",
+      "startLine": 25,
+      "endLine": 40,
+      "definitionLfSha256": "b7cd437535adcf23e9aa5e26828ba7ad5d4df7fc68b8a61c5890dc117c8b726b",
+      "bodyLfSha256": "b2876c7d59c478b75bb30056b73a675bb6bc5f3755f981c120a349425790d4e0",
+      "path": "src/AweMultitool/App/Tabs/ArchiveGalleryItem.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "Expected O(p) extension classification and exact membership check.",
+      "auxiliarySpace": "O(p) temporary extension text; O(1) retained borrowed references.",
+      "behaviorAndAssumptions": "Validates arguments and exact catalog membership; audio/video suffixes are display hints, not format validation. Required Reference/DisplayName are supplied by the only construction site.",
+      "externalCostsAndFailures": "Path parsing and selection dictionary lookup; invalid arguments/membership throw. No source/cache I/O or decoding.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveGalleryItem.Caption",
+      "kind": "property_declaration",
+      "signature": "public override string Caption",
+      "startLine": 46,
+      "endLine": 47,
+      "definitionLfSha256": "1b3a11b29df8c9d793a5b76940d0883a2988e7557003eed255a802179d5767fb",
+      "bodyLfSha256": "a7ab6e7602923bea2e16a08dbe454243a131e4e0b4da93925a522a812fb33b6c",
+      "path": "src/AweMultitool/App/Tabs/ArchiveGalleryItem.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(d) localized text formatting.",
+      "auxiliarySpace": "O(d) returned text.",
+      "behaviorAndAssumptions": "Displays duration unknown for nominal timed media; other records retain byte count. Does not invent duration.",
+      "externalCostsAndFailures": "Catalog formatting/lookups and numeric culture behavior; no probing.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveGalleryItem.ListCaption",
+      "kind": "property_declaration",
+      "signature": "public override string ListCaption",
+      "startLine": 50,
+      "endLine": 50,
+      "definitionLfSha256": "49c2017aaee2e4debc4b5dc3f77ae13dfbfd34da027dd4d9029a991acab2c385",
+      "bodyLfSha256": "0b87367622715151b7e6689cf79972a76d5bd35ebed85e51d3f53ff3a3903b48",
+      "path": "src/AweMultitool/App/Tabs/ArchiveGalleryItem.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(d) localized full path, exact record identity and byte formatting.",
+      "auxiliarySpace": "O(d) returned text.",
+      "behaviorAndAssumptions": "Retains metadata hidden by the compact thumbnail label, including duplicate-path record identity.",
+      "externalCostsAndFailures": "Catalog formatting; no source read.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveGalleryItem.Badge",
+      "kind": "property_declaration",
+      "signature": "public override string Badge",
+      "startLine": 53,
+      "endLine": 53,
+      "definitionLfSha256": "fdbca552d32cfdc619659ebe6842751e8d89f72aefc86c1e776092d3d382e47a",
+      "bodyLfSha256": "9285fa9aa4415d07b235fb2e24aa9c6597b46a7c4fcb01ceb221b02f78ef5bf3",
+      "path": "src/AweMultitool/App/Tabs/ArchiveGalleryItem.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(d) localized collision-label lookup; otherwise O(1).",
+      "auxiliarySpace": "O(1) borrowed catalog string.",
+      "behaviorAndAssumptions": "Indicates catalog export-name conflicts without changing the original record name.",
+      "externalCostsAndFailures": "Existing catalog lookup only; HasConflictingPath is a precomputed catalog fact.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveGalleryItem.CanRequestThumbnail",
+      "kind": "property_declaration",
+      "signature": "public override bool CanRequestThumbnail",
+      "startLine": 56,
+      "endLine": 56,
+      "definitionLfSha256": "e4f3af1128881d0bfb9647dcfc0f672f49344f06c424fc56470211432a98b43d",
+      "bodyLfSha256": "7ec0426d94b91f72662abad29fa09946840a385251d15420327b32e40431610d",
+      "path": "src/AweMultitool/App/Tabs/ArchiveGalleryItem.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(p) metadata-only extension admission.",
+      "auxiliarySpace": "O(p) temporary extension text.",
+      "behaviorAndAssumptions": "Uses the producer single candidate policy; actual decoding still checks original owned bytes.",
+      "externalCostsAndFailures": "Producer policy checks only descriptor lengths and extension. No payload/cache I/O.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveGalleryItem.NoArtworkGlyph",
+      "kind": "property_declaration",
+      "signature": "public override string NoArtworkGlyph",
+      "startLine": 59,
+      "endLine": 59,
+      "definitionLfSha256": "2a3f5dbb243f7395a736a67352c0b159f443c89983afea8e7b3aff07bdb7d4ba",
+      "bodyLfSha256": "e6bfc2ec9827f509f01282624aa53dda903c1a25a93832b8f1b91e6725409372",
+      "path": "src/AweMultitool/App/Tabs/ArchiveGalleryItem.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(1).",
+      "auxiliarySpace": "O(1) interned glyph string.",
+      "behaviorAndAssumptions": "Uses music-note artwork for nominal audio and a file marker otherwise; no fake rendered thumbnails.",
+      "externalCostsAndFailures": "Native font rendering is external.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveGalleryItem.CanCheck",
+      "kind": "property_declaration",
+      "signature": "public override bool CanCheck",
+      "startLine": 62,
+      "endLine": 62,
+      "definitionLfSha256": "ddd022d19097d71920f7dc69a465f37092682e313491bb9012a98bb4d322055e",
+      "bodyLfSha256": "5ed468f67048515e1f87a3d658ff452eaacbff19f01e332cf8a26f5630a3044f",
+      "path": "src/AweMultitool/App/Tabs/ArchiveGalleryItem.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(1) exact snapshot comparisons.",
+      "auxiliarySpace": "O(1).",
+      "behaviorAndAssumptions": "Allows native check presentation only for the current nonretired owner returned by the callback.",
+      "externalCostsAndFailures": "CurrentSelectionSnapshot performs fixed owner/token checks, no enumeration or I/O.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveGalleryItem.IsChecked.get",
+      "kind": "accessor_declaration",
+      "signature": "get",
+      "startLine": 67,
+      "endLine": 67,
+      "definitionLfSha256": "570e73c8099c3648f6f7b8035dd1752961737a9a2359af9db707707d2ec6a6a0",
+      "bodyLfSha256": "525b9a94bb49cde442d00d3a999aeb3f70eec94c7bf0919bb1b6fc6bc88a8afa",
+      "path": "src/AweMultitool/App/Tabs/ArchiveGalleryItem.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "Expected O(1) reference-identity lookup; worst O(N) under hash collisions.",
+      "auxiliarySpace": "O(1).",
+      "behaviorAndAssumptions": "Reads the existing fixed controller state; no separate check collection exists.",
+      "externalCostsAndFailures": "Selection lookup rejects an unattached node, prevented by constructor admission.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveGalleryItem.IsChecked.set",
+      "kind": "accessor_declaration",
+      "signature": "set",
+      "startLine": 68,
+      "endLine": 77,
+      "definitionLfSha256": "b5c2c9cc3af819386572c4c93a97db698f4af2e66010053840eabfc995abe56a",
+      "bodyLfSha256": "38231e19a5c0a5286db8ca71d9871dc695738835357afb5571defb0101566524",
+      "path": "src/AweMultitool/App/Tabs/ArchiveGalleryItem.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "Expected O(1 + E) for a single flat leaf; worst O(N + E) hash collisions.",
+      "auxiliarySpace": "O(1) single-command/change state.",
+      "behaviorAndAssumptions": "Equality guard prevents two-way native binding echo from mutating the controller during Changed notification. Current exact snapshot guards writes; rejected stale callbacks refresh the authoritative state. Focus is never changed.",
+      "externalCostsAndFailures": "Shared check-controller notifications and native binding callbacks; source retirement/reentrant unrelated mutation can throw. Flat topology has no ancestor traversal.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveGalleryItem.Metadata",
+      "kind": "property_declaration",
+      "signature": "public override string Metadata",
+      "startLine": 81,
+      "endLine": 85,
+      "definitionLfSha256": "632794e3ae1c5d01086fad11b3a8504be2c2247dcaa9ea0a7089ace212d8d6b9",
+      "bodyLfSha256": "d4238f071a263a5a4f2d584fa72f9235e8720758b10fa7a120cb81264b9adbba",
+      "path": "src/AweMultitool/App/Tabs/ArchiveGalleryItem.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(d+p) formatting and metadata-only candidate hint.",
+      "auxiliarySpace": "O(d+p) output and temporary extension text.",
+      "behaviorAndAssumptions": "Includes all original detail/list fields, explicit unknown duration for timed media and unavailable artwork only for non-candidates. Successful image artwork never retains an unavailable assertion.",
+      "externalCostsAndFailures": "Catalog formatting and candidate metadata check. It does not decode or infer image dimensions/media duration.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveGalleryItem.RefreshChecks()",
+      "kind": "method_declaration",
+      "signature": "public void RefreshChecks()",
+      "startLine": 88,
+      "endLine": 88,
+      "definitionLfSha256": "2c19e98551b66f0b06ffe742b0cc9d467099e01b584bf73fdaf931589c5cee89",
+      "bodyLfSha256": "1923cb32c076f9eadc8dc38edfda99e9117b8bdd6c0da3d8441f688b08c54d21",
+      "path": "src/AweMultitool/App/Tabs/ArchiveGalleryItem.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(E) notification dispatch.",
+      "auxiliarySpace": "O(1) property-change event data.",
+      "behaviorAndAssumptions": "Refreshes the existing check binding after the controller committed a coherent batch.",
+      "externalCostsAndFailures": "Native two-way callbacks can echo the value; the setter equality guard prevents reentry.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ArchiveGalleryItem.SetDisplayCatalog(IStringCatalog catalog)",
+      "kind": "method_declaration",
+      "signature": "public void SetDisplayCatalog(IStringCatalog catalog)",
+      "startLine": 92,
+      "endLine": 97,
+      "definitionLfSha256": "d8ab51ae7e1e053d6dc0d39c290c690771182f58c63fbfcccc14cec0bd9cbbdb",
+      "bodyLfSha256": "24a53194e439e857e772c42b50b09033a232fda9d9dc66c88dd3ae11b6dd71a6",
+      "path": "src/AweMultitool/App/Tabs/ArchiveGalleryItem.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(E+d+p) when native subscribers synchronously reread metadata; O(1) local replacement.",
+      "auxiliarySpace": "O(1) catalog reference plus external refreshed text.",
+      "behaviorAndAssumptions": "Replaces the catalog and calls the shared metadata refresh API without dropping bitmap, checks, source or preview focus.",
+      "externalCostsAndFailures": "Argument validation and shared property notifications/native catalog formatting; no payload I/O.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "MainWindow.MainWindow()",
+      "kind": "constructor_declaration",
+      "signature": "public MainWindow()",
+      "startLine": 65,
+      "endLine": 91,
+      "definitionLfSha256": "61fbbc7512d939e4ebd1f232c397a474b2e65bd4d30b5907599642fada26850d",
+      "bodyLfSha256": "eaa8fdd9da156bc22bd74afea7a54a3ee5ba4ff64cdf0287751f16171a27556c",
+      "path": "src/AweMultitool/App/MainWindow.xaml.cs",
+      "change": "definition changed",
+      "baselineDefinitionLfSha256": "29290228f3efb128ee782c516a6928b96871663d944e21c5f790aa9d52aa0005",
+      "time": "Fixed local startup wiring plus existing shell work; new archive binding costs O(N+P*(Q+1)) if a source already exists.",
+      "auxiliarySpace": "Existing window/control owners plus O(N+P) archive source presentation.",
+      "behaviorAndAssumptions": "Adds archive workflow layout settings beside the existing per-user workflow file and supplies window localization/cache explicitly. All other constructor body statements are preserved.",
+      "externalCostsAndFailures": "Existing BuildShell, settings path resolution, Window/WinUI initialization and later async workflow read. Existing external startup operations are not claimed constant-time.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "MainWindow.InitializeNativePreview(Core.CommandLine.ViewerParityOptions? parity = null)",
+      "kind": "method_declaration",
+      "signature": "private void InitializeNativePreview(Core.CommandLine.ViewerParityOptions? parity = null)",
+      "startLine": 218,
+      "endLine": 235,
+      "definitionLfSha256": "66527698dd9f303a29d4926283eb664880bffd459473e3c648e2ccc26aaacdbc",
+      "bodyLfSha256": "508199ddfaae9b0eede337985d4b7d2a08476dce3546d5817a1bc2b0aa831d57",
+      "path": "src/AweMultitool/App/MainWindow.xaml.cs",
+      "change": "definition changed",
+      "baselineDefinitionLfSha256": "6ebd109f1a616f66a84444995fc08d9aa6604b067d60b1f5bf2099d4a812989e",
+      "time": "O(D+L) route metadata construction and loaded version scanning, plus existing lazy viewer setup.",
+      "auxiliarySpace": "O(D+L) metadata strings/serialization, existing bounded trace queue.",
+      "behaviorAndAssumptions": "Only replaces stale hard-coded shared commit metadata with ReadSourceCommit(actual loaded Direct3D12Graphics assembly). Capture/rendering capability declarations are unchanged.",
+      "externalCostsAndFailures": "Existing trace creation, asynchronous trace writer, reflection lookup and lazy graphics/view registration. Assembly metadata alone is explicitly not payload proof.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    },
+    {
+      "symbol": "ViewerParityTrace.ReadSourceCommit(Assembly assembly)",
+      "kind": "method_declaration",
+      "signature": "internal static string? ReadSourceCommit(Assembly assembly)",
+      "startLine": 40,
+      "endLine": 48,
+      "definitionLfSha256": "cab733afe43e0fbe67464f5f4fb51ce1d6e02acfef4ebbc6f25acbb7cf008920",
+      "bodyLfSha256": "587f7fb7cd703d665ca32dc760057c6c4e8fc0e8a573a5028fd9f0b7fb07bbba",
+      "path": "src/AweMultitool/Core/Diagnostics/ViewerParityTrace.cs",
+      "change": "new or signature replaced",
+      "baselineDefinitionLfSha256": null,
+      "time": "O(L) last-separator scan plus fixed 40-character validation/lowercasing.",
+      "auxiliarySpace": "O(1) bounded 40-character suffix allocations, excluding reflection metadata retrieval.",
+      "behaviorAndAssumptions": "Returns a lowercase exactly 40-hex metadata suffix, null when absent or malformed, and rejects null assembly. Does not guess from a checkout or previous pin.",
+      "externalCostsAndFailures": "Reflection/custom-attribute metadata lookup and runtime attribute construction; the result is declared source metadata, not executable/compiled-source verification.",
+      "reviewStatus": "reviewed-current-source; runtime acceptance pending separately"
+    }
+  ],
+  "catalog": {
+    "path": "src/AweMultitool/Resources/en-US.json",
+    "sha256": "25e27365624221c247ca278285a206a83a3d78dbd4adb4285949a180b6ab9f43",
+    "uniqueKeys": 325,
+    "newKeys": [
+      "Archive.ReadableOnly",
+      "Archive.RenamedOnly",
+      "Archive.ItemCaption",
+      "Archive.ItemListCaption",
+      "Archive.Renamed",
+      "Archive.ArtworkUnavailable",
+      "Archive.DurationUnknown"
+    ]
+  },
+  "diffWhitespaceCheck": {
+    "command": "git diff --check",
+    "exitCode": 0,
+    "diagnostics": "",
+    "gitLineEndingWarningsOnly": "warning: in the working copy of 'src/AweMultitool/Core/Browsing/CabinetImageThumbnailProducer.cs', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'src/AweMultitool/Core/Formats/Images/DdsFile.cs', LF will be replaced by CRLF the next time Git touches it"
+  },
+  "reviewedCallableCount": 35,
+  "preservedCallableDefinitionCount": 45,
+  "acceptanceGaps": [
+    "Current-source Release build, exact payload correspondence, portable producer regressions and native UI acceptance are root-owned, not performed by this source review.",
+    "Native check focus separation, mode-specific scrolling, source replacement during decoding, pending-work shutdown, resizing, keyboard navigation and live localization require actual control execution.",
+    "Cabinet image candidates now schedule real bounded poster generation. Audio artwork, audio duration probing, video posters and recursive source-tree presentation are outside this scoped flat catalog increment.",
+    "Existing standalone preview and export processing bodies are unchanged; their broader whole-payload preview buffering and operation consolidation remain program work."
+  ]
+}

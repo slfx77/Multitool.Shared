@@ -1,0 +1,128 @@
+{
+  "component": "OTV shared native WAVE session and progressive waveform",
+  "date": "2026-10-13",
+  "application": "C:\\dev\\Multitool\\OTWINRe",
+  "base": "33e4ff1fcd0eb25c5cb07924837f3d858b57b2fe",
+  "checkpoint": "dfdea4e962c12f51bcb793e2fc5dfcaf681f8705",
+  "shared_pin": "82f2fa0a4fe42b67d060a2c30e52be33ac8afd8f",
+  "implementation": "Loose and language-specific embedded WAVE instantiate Shared NativeMediaSession and WindowsFirstMediaInput, native progressive waveform and per-application envelope cache. Raw MediaPlayer ownership and secondary WinRT memory copy removed.",
+  "integration": "Separate source lease transfers with immutable encoded input. Shared owns playback/analysis replacement, cancellation and retirement. Failed staging retains ordered prerequisites; obsolete cleanup cannot replace current preview details. Original MIDI and encoded resource interpretation retained.",
+  "source_sha256": {
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml": "4a5db063e66daf11827688d739bea2ee769fbbf2105e45d26e260b6fa9888b8e",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": "e990d5e28d6d9947dfaeab4d086eaa8583b6cc3d886d60a755bd9a59cfe369a1",
+    "src/OregonTrailViewer/Core/Playback/ScanWavePreparation.cs": "9836bcb59c5479be8cd2b7989c50de7d70ce0dbf8aa33295a570288ae156f507",
+    "tests/OregonTrailViewer.Tests/Core/ScanWavePreparationTests.cs": "ba0359abcdff8479a936034be9b1c6224a9c49f9fad2165c98700f895755876a",
+    "tests/OregonTrailViewer.Tests/Core/FailingWaveInputStream.cs": "ce84ebd09e5c41fa7f9fd7b0611e16f49e88c280a9e03ae266ac49864e5b5820"
+  },
+  "built_source_sha256": {
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml": "4a5db063e66daf11827688d739bea2ee769fbbf2105e45d26e260b6fa9888b8e",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": "bc10b60d8783a2fe674a3684b5c12ec0faec0b3ae13ae349a766482456de35a7",
+    "src/OregonTrailViewer/Core/Playback/ScanWavePreparation.cs": "9836bcb59c5479be8cd2b7989c50de7d70ce0dbf8aa33295a570288ae156f507",
+    "tests/OregonTrailViewer.Tests/Core/ScanWavePreparationTests.cs": "ba0359abcdff8479a936034be9b1c6224a9c49f9fad2165c98700f895755876a",
+    "tests/OregonTrailViewer.Tests/Core/FailingWaveInputStream.cs": "ce84ebd09e5c41fa7f9fd7b0611e16f49e88c280a9e03ae266ac49864e5b5820"
+  },
+  "post_build_delta": "One comment changes Shared owns its explicit retirement retry to Shared retains and reports failed cleanup. Exact inverse replacement reproduces built hash; no executable change. Native retirement reports retained failures without automatic retry.",
+  "build_profile": "Release, Full analyzers, isolated, locked existing dependencies, maintained coordinator; no GUI/WSL",
+  "builds": {
+    "portable-final.log": {
+      "log": "TestOutput/otv-waveforms-20261013/portable-final.log.gz",
+      "raw_sha256": "274032449ec6d91dd5ac25f700c8ba5bb7701257b0992002ee7e0e003c5f2975",
+      "raw_bytes": 72460,
+      "gzip_bytes": 5678,
+      "warnings": 6,
+      "errors": 0,
+      "elapsed": "00:00:20.00",
+      "application_findings": [
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\ScanThumbnailProducerTests.cs(64,42): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]"
+      ]
+    },
+    "portable.log": {
+      "log": "TestOutput/otv-waveforms-20261013/portable.log.gz",
+      "raw_sha256": "86875482b0d183eaf16e55fd4c2904828d3979d1ee76cd14de1c74392aa63358",
+      "raw_bytes": 72715,
+      "gzip_bytes": 5855,
+      "warnings": 6,
+      "errors": 0,
+      "elapsed": "00:00:18.79",
+      "application_findings": [
+        "C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\Core\\ScanThumbnailProducerTests.cs(64,42): warning xUnit1051: Calls to methods which accept CancellationToken should use TestContext.Current.CancellationToken to allow test cancellation to be more responsive. (https://xunit.net/xunit.analyzers/rules/xUnit1051) [C:\\dev\\Multitool\\OTWINRe\\tests\\OregonTrailViewer.Tests\\OregonTrailViewer.Tests.csproj]"
+      ]
+    },
+    "windows-final.log": {
+      "log": "TestOutput/otv-waveforms-20261013/windows-final.log.gz",
+      "raw_sha256": "cde18b83821e9a3dc981da65ab04c6e3342a7cc9399905a8f3d179c7a43360c3",
+      "raw_bytes": 196346,
+      "gzip_bytes": 16345,
+      "warnings": 21,
+      "errors": 0,
+      "elapsed": "00:00:42.04",
+      "application_findings": []
+    },
+    "windows.log": {
+      "log": "TestOutput/otv-waveforms-20261013/windows.log.gz",
+      "raw_sha256": "f64ebbf604a67465a8bb3b8d4f6b27060d7259275ead4a782adf828a69ba7fbb",
+      "raw_bytes": 198459,
+      "gzip_bytes": 16774,
+      "warnings": 23,
+      "errors": 0,
+      "elapsed": "00:00:40.98",
+      "application_findings": [
+        "C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\App\\Pages\\BatchConverterPage.xaml.cs(27,9): warning CS8601: Possible null reference assignment. [C:\\dev\\Multitool\\OTWINRe\\src\\OregonTrailViewer\\OregonTrailViewer.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+      ]
+    }
+  },
+  "tests": {
+    "classes": [
+      "ScanWavePreparationTests",
+      "EmbeddedWaveConverterTests",
+      "WaveAudioConverterTests"
+    ],
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0,
+    "new": 8,
+    "artifact": "TestOutput/otv-waveforms-20261013/focused-final.ctrf.json",
+    "sha256": "8f45b891e8a1ff0d68a23a83a2a472317ad18412dabd0a026c6e36f19bc030ad"
+  },
+  "payloads": {
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": {
+      "sha256": "ca9549e8215e437607e5a6e3c6fe2c8a36cdbde85261a45919532f2a89bdc6e9",
+      "bytes": 243712
+    },
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": {
+      "sha256": "343e2a01c78e880eb86d3a0cc0c8f777ba38ab0ff89b59bbd3d8c41c4653b2e0",
+      "bytes": 531456
+    },
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": {
+      "sha256": "ffdc9d22dfd54ed63847c90c6b12e37d6329557c34e704aa4613e46cd9d7c7da",
+      "bytes": 190464
+    }
+  },
+  "review": {
+    "winui": "Scoped post-build review finds no introduced runtime blocker in pinned session ownership, selection cancellation, native disposal, theme style or retained UI. New inherited-cleanup handoff and obsolete-error fixes pass focused checks. Comment corrected to avoid claiming automatic cleanup retry. Native acceptance remains open.",
+    "diagnostics": "No introduced changed-file finding in final builds. Existing xUnit1051 in unchanged ScanThumbnailProducerTests remains. Incremental totals do not clear inherited diagnostic debt. Initial nullable-cache warning has a passing successor.",
+    "costs": "N catalog entries, E encoded bytes, B fixed buffer: occurrence lookup O(N) time/O(1) auxiliary memory once per selection; loose staging O(E) I/O, O(B) managed copy space and O(E) temporary disk. Embedded extraction retains original module/resource parsing and whole-payload allocation. Playback/envelope/cursor costs belong to pinned Shared; retirement depends on external native/decoder/I/O completion. Full source-hashed callable coverage remains open."
+  },
+  "compatibility": {
+    "autoplay": "Explicit false preserves prior raw MediaPlayer default; selection does not start playback.",
+    "reference": "https://learn.microsoft.com/en-us/windows/apps/develop/media-playback/play-audio-and-video-with-mediaplayer",
+    "codecs": "Windows-first WAVE; no external dependency or fallback codec introduced."
+  },
+  "pending": [
+    "Native playback/waveform readiness, cache, seeking, replacement, pane stop/reset and shutdown",
+    "Native theme/language/accessibility/resizing/DPI checks",
+    "Legacy whole-module/payload buffering in embedded extraction",
+    "MIDI shared session, explicit sound-bank and bounded generation adoption",
+    "Remaining operations/domain migration and quality/licensing/platform/publish gates"
+  ],
+  "preserved": [
+    "Inherited README/untracked docs/licenses/scripts",
+    "Exact clean Shared pin and existing package versions/locks",
+    "Bethesda peer-controlled files, pin and GUI window"
+  ],
+  "storage": {
+    "raw_log_bytes": 539980,
+    "compressed_log_bytes": 44652,
+    "policy": "Closed logs verified lossless before raw removal; tests remove fixtures; no backup, clone or payload copy"
+  }
+}

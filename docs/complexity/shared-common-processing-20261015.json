@@ -1,0 +1,2385 @@
+{
+  "schemaVersion": 1,
+  "title": "Shared common processing: current scoped complexity bindings",
+  "status": "Qualified Shared source bound to existing scoped reviews; five consumer adapter reviews remain unapplied drafts.",
+  "scope": "Coordinator22, GS2, DDS12 production and22 test/helper review entries preserved. Current canonical Shared coverage is53 entries; five additional consumer-draft analyses are explicitly separate. No repository-wide/full-file callable coverage.",
+  "sourceManifest": {
+    "path": "TestOutput/operation-coordinator-extraction-draft-20261015/source-common-processing-successor.json",
+    "sha256": "8c2e15f2c00f5e494de3970482b86786de0d25008ee1fa2f0b789878fb08c6d7",
+    "baseCommit": "5ccfb85258fa583d776e5022d52cf0df5fe64938",
+    "implementationCommits": {
+      "coordinator": "7f52c15ff6667ff6f205281790fd8e05d4db2c20",
+      "media": "7edfc41c33b9e375cb78991fe5b44e146783720c"
+    }
+  },
+  "hashDefinition": "Exact physical source and LF-normalized UTF-8 hashes. Current callable spans begin at the declaration/accessor's indented line and end at its closing brace or expression semicolon, excluding adjacent XML/attributes/trailing LF. Historical hash schemes are matched and retained per entry. Nested callbacks remain inside their original reviewed enclosing spans.",
+  "sources": [
+    {
+      "repository": "Multitool.Shared",
+      "path": "docs/owned-source-licensing.md",
+      "fileSha256": "a47bda7eabd4af5b969cad052676254a02244c0ebde052e821f4bcaf8b63c4c1",
+      "lfNormalizedFileSha256": "a47bda7eabd4af5b969cad052676254a02244c0ebde052e821f4bcaf8b63c4c1",
+      "reviewedCallables": 0
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/NOTICE.md",
+      "fileSha256": "e0b730bc695a688d23cff73339dec9cefcbd9135ad6e842ea0e9cd1590820802",
+      "lfNormalizedFileSha256": "e0b730bc695a688d23cff73339dec9cefcbd9135ad6e842ea0e9cd1590820802",
+      "reviewedCallables": 0
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+      "fileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedFileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "reviewedCallables": 15
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Images/DdsExporter.cs",
+      "fileSha256": "5eb9261296421bd14f4a7068bf649956d384aeacefdaafd51a44149fefdcb20d",
+      "lfNormalizedFileSha256": "5eb9261296421bd14f4a7068bf649956d384aeacefdaafd51a44149fefdcb20d",
+      "reviewedCallables": 2
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Images/DdsHeaderWriter.cs",
+      "fileSha256": "6767ce12f27b51c50d45896a994d8c5e43cd4a29e4141900c24b6a124354023f",
+      "lfNormalizedFileSha256": "6767ce12f27b51c50d45896a994d8c5e43cd4a29e4141900c24b6a124354023f",
+      "reviewedCallables": 5
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Images/DdsPacked16Format.cs",
+      "fileSha256": "c9de16bd798ab54674b3839744daa1be70a7303d08e8d2be9217836a6d9dc316",
+      "lfNormalizedFileSha256": "c9de16bd798ab54674b3839744daa1be70a7303d08e8d2be9217836a6d9dc316",
+      "reviewedCallables": 0
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Images/NOTICE.Ps2Gs16Addressing.md",
+      "fileSha256": "a7cb54b1586659c209abc82ca1516b182a836e448d07a8ac63dd3a08f79707a9",
+      "lfNormalizedFileSha256": "a7cb54b1586659c209abc82ca1516b182a836e448d07a8ac63dd3a08f79707a9",
+      "reviewedCallables": 0
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Images/NOTICE.md",
+      "fileSha256": "08ad074c1dad92588155927a8991e78193a81043abf7d3d7389eda342e5e1ab4",
+      "lfNormalizedFileSha256": "08ad074c1dad92588155927a8991e78193a81043abf7d3d7389eda342e5e1ab4",
+      "reviewedCallables": 0
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Images/Ps2Gs16Addressing.cs",
+      "fileSha256": "ec38ad711a927288a12ce5f10f09b89e98261188496d4a5631abdb94e0ba1e6c",
+      "lfNormalizedFileSha256": "ec38ad711a927288a12ce5f10f09b89e98261188496d4a5631abdb94e0ba1e6c",
+      "reviewedCallables": 1
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Images/RgbaDdsMipChain.cs",
+      "fileSha256": "c75258155e7514aa302c8a0db8adbe6222bdf217d6e13e0731627b2c552158e5",
+      "lfNormalizedFileSha256": "c75258155e7514aa302c8a0db8adbe6222bdf217d6e13e0731627b2c552158e5",
+      "reviewedCallables": 1
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Concurrency/OperationCoordinatorTests.cs",
+      "fileSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+      "lfNormalizedFileSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+      "reviewedCallables": 7
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+      "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedFileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "reviewedCallables": 14
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+      "fileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedFileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "reviewedCallables": 8
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Slfx77.Multitool.Media.csproj",
+      "fileSha256": "da96fa2f0baf2226ded054a7e81322a5e4e04dd509d5d97fadfc369ba1f374cf",
+      "lfNormalizedFileSha256": "026e473e2999404370c574fa7a62cf596c21bd884f3806f5db0524221e1eb42b",
+      "reviewedCallables": 0
+    }
+  ],
+  "historicalReviewSources": [
+    {
+      "path": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json",
+      "sha256": "201f103295a35676b3ddb31bd80e64bf2918d1495ddfa5e23988924a8a886f64"
+    },
+    {
+      "path": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity-hardening-addendum.json",
+      "sha256": "bffbe106c9bb8c5ec20dec675ee9b0ba2d6efbf7108d88aa5cf2deabc54a7ffa"
+    },
+    {
+      "path": "TestOutput/ps2-gs-addressing-draft-20261015/complexity.json",
+      "sha256": "87c2901018ccd25fcea14f81473ffd3d55028c9ec7799e3cd452ca76fe3eeaec"
+    },
+    {
+      "path": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json",
+      "sha256": "0b1a0941caf8cb4c895016a7d2ba7f51edb32fa221e0cf753b8742d87701e9b9"
+    }
+  ],
+  "ddsLineEndingAttestation": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Images/DdsExporter.cs",
+      "historicalCandidateSha256": "a988288e39d01176bca220c911b2004f6c558789a656995aeb626d6e58fc6329",
+      "currentPhysicalSha256": "5eb9261296421bd14f4a7068bf649956d384aeacefdaafd51a44149fefdcb20d",
+      "lfNormalizedSourceSha256": "5eb9261296421bd14f4a7068bf649956d384aeacefdaafd51a44149fefdcb20d",
+      "status": "Exact LF-normalized source equality; physical differences are line endings only where present."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Images/DdsHeaderWriter.cs",
+      "historicalCandidateSha256": "a6db5f5cf5471e5e4ac20591c09605c5396d45f43f61f99b801007cd443bf85f",
+      "currentPhysicalSha256": "6767ce12f27b51c50d45896a994d8c5e43cd4a29e4141900c24b6a124354023f",
+      "lfNormalizedSourceSha256": "6767ce12f27b51c50d45896a994d8c5e43cd4a29e4141900c24b6a124354023f",
+      "status": "Exact LF-normalized source equality; physical differences are line endings only where present."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Images/DdsPacked16Format.cs",
+      "historicalCandidateSha256": "b6edf350f284756a3073f80b7865b6a9c110d26ab914671c52849b2cbf1734e9",
+      "currentPhysicalSha256": "c9de16bd798ab54674b3839744daa1be70a7303d08e8d2be9217836a6d9dc316",
+      "lfNormalizedSourceSha256": "c9de16bd798ab54674b3839744daa1be70a7303d08e8d2be9217836a6d9dc316",
+      "status": "Exact LF-normalized source equality; physical differences are line endings only where present."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Images/RgbaDdsMipChain.cs",
+      "historicalCandidateSha256": "bd94970e2e41767c89c2cc54c0bc9b62d3ac6c5e903099cdc3477ae02aa933ae",
+      "currentPhysicalSha256": "c75258155e7514aa302c8a0db8adbe6222bdf217d6e13e0731627b2c552158e5",
+      "lfNormalizedSourceSha256": "c75258155e7514aa302c8a0db8adbe6222bdf217d6e13e0731627b2c552158e5",
+      "status": "Exact LF-normalized source equality; physical differences are line endings only where present."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+      "historicalCandidateSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "currentPhysicalSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedSourceSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "status": "Exact LF-normalized source equality; physical differences are line endings only where present."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+      "historicalCandidateSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "currentPhysicalSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedSourceSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "status": "Exact LF-normalized source equality; physical differences are line endings only where present."
+    }
+  ],
+  "variablesByReviewFamily": {
+    "coordinator": {
+      "R": "Cancellation registrations on the captured lease, including arbitrary user callbacks invoked synchronously by CTS.Cancel.",
+      "M": "Supplied mutation/teardown callback work and allocations; callback body complexity is unconstrained by this coordinator.",
+      "W": "Contention/reentrancy waiting on coordinator/source locks; no finite wall-time bound is guaranteed.",
+      "L": "Outstanding caller-retained current/superseded leases. Coordinator stores only current; aggregate lease/registration storage depends on L and per-lease R.",
+      "T_cancel(R)": "Runtime cancellation traversal plus the sum of callback work; conventionally O(R+sum callback time), with exception collection/registration internals charged to the .NET runtime.",
+      "T_CTSDispose(R)": "Runtime token-source cleanup plus lock waiting; not worker drainage or a proof that external token users finished.",
+      "R_previous": "Registrations on the predecessor, including arbitrary synchronous callback work.",
+      "R_unreturned": "Registrations retained by this new lease if foreign callbacks obtained its token before failed admission unwinds."
+    },
+    "GS16": "Fixed32-entry lookup tables and fixed integer operations; no coordinate-sized iteration.",
+    "DDS": "N=borrowed packed words, K=caller-provided mips, N_i=words per mip; original per-entry assumptions/bounds retained verbatim."
+  },
+  "coverage": {
+    "totalReviewedEntriesIncludingDeferred": 58,
+    "currentSharedEntries": 53,
+    "deferredConsumerEntries": 5,
+    "coordinatorEntries": 22,
+    "coordinatorProductionEntries": 15,
+    "coordinatorTests": 7,
+    "coordinatorNestedCallbacks": 26,
+    "GS16Entries": 2,
+    "GS16CurrentShared": 1,
+    "GS16DeferredConsumer": 1,
+    "DDSProductionEntries": 12,
+    "DDSCurrentSharedProduction": 8,
+    "DDSDeferredConsumerProduction": 4,
+    "DDSTestHelperEntries": 22,
+    "sharedSourceManifestFiles": 14,
+    "ddsNormalizedSourceFiles": 6
+  },
+  "reviews": [
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\OperationCoordinator.cs",
+      "line": 24,
+      "endLine": 44,
+      "callable": "OperationCoordinator.Dispose",
+      "fileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedFileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedCallableSha256": "cf17deab31303fd1cbd66f111561ee08a32216e1c67b2115177dbabd32a1212f",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/0",
+        "sha256": "cf17deab31303fd1cbd66f111561ee08a32216e1c67b2115177dbabd32a1212f",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+        "line": 24,
+        "name": "OperationCoordinator.Dispose",
+        "kind": "method_declaration",
+        "workingTreeSourceSha256": "29b1447448c2f3e596fa797ec4e8724233799ffaaaff8d707797deaf23515430",
+        "lfNormalizedCallableSha256": "cf17deab31303fd1cbd66f111561ee08a32216e1c67b2115177dbabd32a1212f",
+        "inputSizeVariables": [
+          "R",
+          "M",
+          "W"
+        ],
+        "time": "O(1) ownership mutation plus W and T_cancel(R).",
+        "auxiliarySpace": "O(1) local state; existing lease/registration graph remains caller owned.",
+        "assumptionsAndExternalCosts": "Coordinator admission closes before synchronous cancellation outside its ownership lock. It neither drains workers nor completes/disposes the lease. Cancellation callbacks may throw after disposal is committed.",
+        "nestedAnonymousFunctionsChargedHere": 0,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\OperationCoordinator.cs",
+      "line": 56,
+      "endLine": 82,
+      "callable": "OperationCoordinator.Begin",
+      "fileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedFileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedCallableSha256": "0e7b8e1b416d1c4a35f86ab8729fc60f78f8a90a368a5931374d3181e81ad880",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity-hardening-addendum.json#/changedCallables/0",
+        "sha256": "0e7b8e1b416d1c4a35f86ab8729fc60f78f8a90a368a5931374d3181e81ad880",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/1"
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "name": "OperationCoordinator.Begin",
+        "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+        "line": 56,
+        "workingTreeSourceSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+        "lfNormalizedCallableSha256": "0e7b8e1b416d1c4a35f86ab8729fc60f78f8a90a368a5931374d3181e81ad880",
+        "kind": "method_declaration",
+        "inputSizeVariables": [
+          "R_previous",
+          "R_unreturned",
+          "W"
+        ],
+        "time": "O(1) admission/allocation plus W and T_cancel(R_previous); on callback failure also O(1) completion ownership checks, W and T_CTSDispose(R_unreturned). Foreign callback work is external and may reenter admission.",
+        "auxiliarySpace": "O(1) own lease/CTS/lock and local references, plus runtime registration and cancellation exception storage; allocations made by reentrant callbacks remain external.",
+        "assumptionsAndExternalCosts": "Installs before predecessor dispatch. A dispatch failure completes this exact unreturned lease with null teardown and rethrows the original exception. Reference identity protects a newer callback-admitted successor. No worker drain or arbitrary callback termination/lock-order guarantee is added.",
+        "nestedAnonymousFunctionsChargedHere": 0,
+        "reviewStatus": "Source reviewed; repair and behavioral witnesses unbuilt/unexecuted under owner hold."
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\OperationCoordinator.cs",
+      "line": 92,
+      "endLine": 105,
+      "callable": "OperationCoordinator.CancelCurrent",
+      "fileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedFileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedCallableSha256": "641913e3343e19e319da136a88f2fce4c7df9fdc655784afdf1a07b87c82a624",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/2",
+        "sha256": "641913e3343e19e319da136a88f2fce4c7df9fdc655784afdf1a07b87c82a624",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+        "line": 80,
+        "name": "OperationCoordinator.CancelCurrent",
+        "kind": "method_declaration",
+        "workingTreeSourceSha256": "29b1447448c2f3e596fa797ec4e8724233799ffaaaff8d707797deaf23515430",
+        "lfNormalizedCallableSha256": "641913e3343e19e319da136a88f2fce4c7df9fdc655784afdf1a07b87c82a624",
+        "inputSizeVariables": [
+          "R",
+          "M",
+          "W"
+        ],
+        "time": "O(1) capture/intent plus W and T_cancel(R).",
+        "auxiliarySpace": "O(1) local reference plus runtime callback/exception costs.",
+        "assumptionsAndExternalCosts": "Captures the current lease before foreign callbacks run outside the coordinator lock. Reentrant callbacks may install another lease; the returned identity remains the originally captured one. Intent precedes dispatch and exceptions.",
+        "nestedAnonymousFunctionsChargedHere": 0,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\OperationCoordinator.cs",
+      "line": 113,
+      "endLine": 132,
+      "callable": "OperationCoordinator.TryApply",
+      "fileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedFileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedCallableSha256": "8058ac5bdd98489c602476b23889fccc3f034f281e6a1e80240545fc4f0875aa",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/3",
+        "sha256": "8058ac5bdd98489c602476b23889fccc3f034f281e6a1e80240545fc4f0875aa",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+        "line": 101,
+        "name": "OperationCoordinator.TryApply",
+        "kind": "method_declaration",
+        "workingTreeSourceSha256": "29b1447448c2f3e596fa797ec4e8724233799ffaaaff8d707797deaf23515430",
+        "lfNormalizedCallableSha256": "8058ac5bdd98489c602476b23889fccc3f034f281e6a1e80240545fc4f0875aa",
+        "inputSizeVariables": [
+          "R",
+          "M",
+          "W"
+        ],
+        "time": "O(1) identity/generation checks plus W and T_mutation(M) when admitted.",
+        "auxiliarySpace": "O(1) local state plus callback allocations.",
+        "assumptionsAndExternalCosts": "Mutation runs under the coordinator lock. It must be finite and must not wait on work requiring that lock. Exceptions propagate unchanged; coordinator provides no rollback of callback side effects.",
+        "nestedAnonymousFunctionsChargedHere": 0,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\OperationCoordinator.cs",
+      "line": 139,
+      "endLine": 165,
+      "callable": "OperationCoordinator.Complete",
+      "fileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedFileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedCallableSha256": "0eadd6cdaae048cd00da1c06bdfbc10c98c0f9357b9f18158aaba9d17c711ec0",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/4",
+        "sha256": "0eadd6cdaae048cd00da1c06bdfbc10c98c0f9357b9f18158aaba9d17c711ec0",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+        "line": 127,
+        "name": "OperationCoordinator.Complete",
+        "kind": "method_declaration",
+        "workingTreeSourceSha256": "29b1447448c2f3e596fa797ec4e8724233799ffaaaff8d707797deaf23515430",
+        "lfNormalizedCallableSha256": "0eadd6cdaae048cd00da1c06bdfbc10c98c0f9357b9f18158aaba9d17c711ec0",
+        "inputSizeVariables": [
+          "R",
+          "M",
+          "W"
+        ],
+        "time": "O(1) atomic completion/ownership work plus W, optional T_mutation(M), and T_CTSDispose(R).",
+        "auxiliarySpace": "O(1) local state plus callback/runtime cleanup costs.",
+        "assumptionsAndExternalCosts": "Only the first completion proceeds. Current identity clears before teardown; token source disposal runs in finally even if teardown throws. Complete does not wait for arbitrary workers; callers must already have drained token users.",
+        "nestedAnonymousFunctionsChargedHere": 0,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\OperationCoordinator.cs",
+      "line": 188,
+      "endLine": 192,
+      "callable": "OperationLease.ctor",
+      "fileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedFileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedCallableSha256": "b2fde0abd0bc651cb3918f22cf042e515465cfa053ba6387c8fe444d594d1d94",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/5",
+        "sha256": "b2fde0abd0bc651cb3918f22cf042e515465cfa053ba6387c8fe444d594d1d94",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+        "line": 176,
+        "name": "OperationLease.ctor",
+        "kind": "constructor_declaration",
+        "workingTreeSourceSha256": "29b1447448c2f3e596fa797ec4e8724233799ffaaaff8d707797deaf23515430",
+        "lfNormalizedCallableSha256": "b2fde0abd0bc651cb3918f22cf042e515465cfa053ba6387c8fe444d594d1d94",
+        "inputSizeVariables": [
+          "R",
+          "M",
+          "W"
+        ],
+        "time": "O(1) initialization and fixed .NET allocation.",
+        "auxiliarySpace": "O(1) lease/CTS/lock state before registrations.",
+        "assumptionsAndExternalCosts": "Retains its coordinator and immutable generation. No game, source, GUI or worker ownership is introduced.",
+        "nestedAnonymousFunctionsChargedHere": 0,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\OperationCoordinator.cs",
+      "line": 201,
+      "endLine": 207,
+      "callable": "OperationLease.Token.get",
+      "fileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedFileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedCallableSha256": "aff47f73ef634f08ac5acc1cae45b78a1f2dbb603fa469b90b4905590d7a26fc",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/6",
+        "sha256": "aff47f73ef634f08ac5acc1cae45b78a1f2dbb603fa469b90b4905590d7a26fc",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+        "line": 189,
+        "name": "OperationLease.Token.get",
+        "kind": "explicit_accessor",
+        "workingTreeSourceSha256": "29b1447448c2f3e596fa797ec4e8724233799ffaaaff8d707797deaf23515430",
+        "lfNormalizedCallableSha256": "aff47f73ef634f08ac5acc1cae45b78a1f2dbb603fa469b90b4905590d7a26fc",
+        "inputSizeVariables": [
+          "R",
+          "M",
+          "W"
+        ],
+        "time": "O(1) token access plus W.",
+        "auxiliarySpace": "O(1).",
+        "assumptionsAndExternalCosts": "Source lock serializes token property access with completion/disposal and cancellation dispatch. Access after completion may throw ObjectDisposedException; obtaining a token does not extend the lease lifetime.",
+        "nestedAnonymousFunctionsChargedHere": 0,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\OperationCoordinator.cs",
+      "line": 214,
+      "endLine": 215,
+      "callable": "OperationLease.CancellationRequested.get",
+      "fileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedFileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedCallableSha256": "d650bb36a4ba5d1baecd1bc0ace64811df31e815b294f7437f9b0609b3929a18",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/7",
+        "sha256": "d650bb36a4ba5d1baecd1bc0ace64811df31e815b294f7437f9b0609b3929a18",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+        "line": 202,
+        "name": "OperationLease.CancellationRequested.get",
+        "kind": "expression_accessor",
+        "workingTreeSourceSha256": "29b1447448c2f3e596fa797ec4e8724233799ffaaaff8d707797deaf23515430",
+        "lfNormalizedCallableSha256": "d650bb36a4ba5d1baecd1bc0ace64811df31e815b294f7437f9b0609b3929a18",
+        "inputSizeVariables": [
+          "R",
+          "M",
+          "W"
+        ],
+        "time": "O(1) volatile read.",
+        "auxiliarySpace": "O(1).",
+        "assumptionsAndExternalCosts": "Reads committed intent independently of callback dispatch progress; does not acquire ownership or cancel anything.",
+        "nestedAnonymousFunctionsChargedHere": 0,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\OperationCoordinator.cs",
+      "line": 225,
+      "endLine": 228,
+      "callable": "OperationLease.TryApply",
+      "fileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedFileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedCallableSha256": "89988a45272709b8c93d75f0967b052360c7acd6f6badac8c9be1e72f977ed3a",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/8",
+        "sha256": "89988a45272709b8c93d75f0967b052360c7acd6f6badac8c9be1e72f977ed3a",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+        "line": 213,
+        "name": "OperationLease.TryApply",
+        "kind": "method_declaration",
+        "workingTreeSourceSha256": "29b1447448c2f3e596fa797ec4e8724233799ffaaaff8d707797deaf23515430",
+        "lfNormalizedCallableSha256": "89988a45272709b8c93d75f0967b052360c7acd6f6badac8c9be1e72f977ed3a",
+        "inputSizeVariables": [
+          "R",
+          "M",
+          "W"
+        ],
+        "time": "T_owner.TryApply: O(1)+W+optional T_mutation(M).",
+        "auxiliarySpace": "O(1) forwarding state plus callback costs.",
+        "assumptionsAndExternalCosts": "Exact lease identity is forwarded; no copied generation or independent current owner.",
+        "nestedAnonymousFunctionsChargedHere": 0,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\OperationCoordinator.cs",
+      "line": 238,
+      "endLine": 253,
+      "callable": "OperationLease.TryApplyUnlessCancellationRequested",
+      "fileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedFileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedCallableSha256": "42b28bb5f272db8bc35cd73c4c05c3b3adf9b0131cafaceacce2f1c1734af5da",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/9",
+        "sha256": "42b28bb5f272db8bc35cd73c4c05c3b3adf9b0131cafaceacce2f1c1734af5da",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+        "line": 226,
+        "name": "OperationLease.TryApplyUnlessCancellationRequested",
+        "kind": "method_declaration",
+        "workingTreeSourceSha256": "29b1447448c2f3e596fa797ec4e8724233799ffaaaff8d707797deaf23515430",
+        "lfNormalizedCallableSha256": "42b28bb5f272db8bc35cd73c4c05c3b3adf9b0131cafaceacce2f1c1734af5da",
+        "inputSizeVariables": [
+          "R",
+          "M",
+          "W"
+        ],
+        "time": "O(1) closure/intent check plus W and optional T_mutation(M).",
+        "auxiliarySpace": "O(1) closure and captured result plus callback costs.",
+        "assumptionsAndExternalCosts": "The one authored callback checks accepted intent under the coordinator mutation lock, then invokes the supplied mutation and marks success. Its local work is O(1); arbitrary mutation time/space remains external. No successful terminal update is admitted after intent.",
+        "nestedAnonymousFunctionsChargedHere": 1,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\OperationCoordinator.cs",
+      "line": 263,
+      "endLine": 266,
+      "callable": "OperationLease.Complete",
+      "fileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedFileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedCallableSha256": "008900b26381883461b93c30693a48ec136a7c6c36a497a7ecf577dabddf998d",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/10",
+        "sha256": "008900b26381883461b93c30693a48ec136a7c6c36a497a7ecf577dabddf998d",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+        "line": 251,
+        "name": "OperationLease.Complete",
+        "kind": "method_declaration",
+        "workingTreeSourceSha256": "29b1447448c2f3e596fa797ec4e8724233799ffaaaff8d707797deaf23515430",
+        "lfNormalizedCallableSha256": "008900b26381883461b93c30693a48ec136a7c6c36a497a7ecf577dabddf998d",
+        "inputSizeVariables": [
+          "R",
+          "M",
+          "W"
+        ],
+        "time": "T_owner.Complete: O(1)+W+optional T_mutation(M)+T_CTSDispose(R).",
+        "auxiliarySpace": "O(1) forwarding state plus callback/runtime costs.",
+        "assumptionsAndExternalCosts": "Caller ends this exact lease only after token users finish; repeated completion does not repeat teardown.",
+        "nestedAnonymousFunctionsChargedHere": 0,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\OperationCoordinator.cs",
+      "line": 269,
+      "endLine": 272,
+      "callable": "OperationLease.MarkCancellationRequested",
+      "fileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedFileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedCallableSha256": "542e6eb3cc74d1b869b031c28d18509094d49cd629f86f7f845a3e1279fc95d8",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/11",
+        "sha256": "542e6eb3cc74d1b869b031c28d18509094d49cd629f86f7f845a3e1279fc95d8",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+        "line": 257,
+        "name": "OperationLease.MarkCancellationRequested",
+        "kind": "method_declaration",
+        "workingTreeSourceSha256": "29b1447448c2f3e596fa797ec4e8724233799ffaaaff8d707797deaf23515430",
+        "lfNormalizedCallableSha256": "542e6eb3cc74d1b869b031c28d18509094d49cd629f86f7f845a3e1279fc95d8",
+        "inputSizeVariables": [
+          "R",
+          "M",
+          "W"
+        ],
+        "time": "O(1) interlocked exchange.",
+        "auxiliarySpace": "O(1).",
+        "assumptionsAndExternalCosts": "Commits idempotent intent before callback reentry; no callback dispatch or source cleanup.",
+        "nestedAnonymousFunctionsChargedHere": 0,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\OperationCoordinator.cs",
+      "line": 277,
+      "endLine": 292,
+      "callable": "OperationLease.DispatchCancellation",
+      "fileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedFileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedCallableSha256": "8a033d51b045cad680b7b51f5bbfb0174e9ec07787e898f753b8d2a541da9774",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/12",
+        "sha256": "8a033d51b045cad680b7b51f5bbfb0174e9ec07787e898f753b8d2a541da9774",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+        "line": 265,
+        "name": "OperationLease.DispatchCancellation",
+        "kind": "method_declaration",
+        "workingTreeSourceSha256": "29b1447448c2f3e596fa797ec4e8724233799ffaaaff8d707797deaf23515430",
+        "lfNormalizedCallableSha256": "8a033d51b045cad680b7b51f5bbfb0174e9ec07787e898f753b8d2a541da9774",
+        "inputSizeVariables": [
+          "R",
+          "M",
+          "W"
+        ],
+        "time": "O(1) intent/state work plus W and T_cancel(R).",
+        "auxiliarySpace": "O(1) local state plus retained registrations and runtime cancellation exception collection.",
+        "assumptionsAndExternalCosts": "Synchronous CTS.Cancel runs while the source lock is held. Completed/already-canceled sources are skipped; no automatic retry or worker drainage. Callback reentry and lock ordering remain caller responsibilities.",
+        "nestedAnonymousFunctionsChargedHere": 0,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\OperationCoordinator.cs",
+      "line": 296,
+      "endLine": 299,
+      "callable": "OperationLease.TryBeginCompletion",
+      "fileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedFileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedCallableSha256": "4db570ebf3234ba13c4baa219352a8a51134b83b32ca6abada8470527697d24e",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/13",
+        "sha256": "4db570ebf3234ba13c4baa219352a8a51134b83b32ca6abada8470527697d24e",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+        "line": 284,
+        "name": "OperationLease.TryBeginCompletion",
+        "kind": "method_declaration",
+        "workingTreeSourceSha256": "29b1447448c2f3e596fa797ec4e8724233799ffaaaff8d707797deaf23515430",
+        "lfNormalizedCallableSha256": "4db570ebf3234ba13c4baa219352a8a51134b83b32ca6abada8470527697d24e",
+        "inputSizeVariables": [
+          "R",
+          "M",
+          "W"
+        ],
+        "time": "O(1) interlocked exchange.",
+        "auxiliarySpace": "O(1).",
+        "assumptionsAndExternalCosts": "Claims first completion atomically; does not itself retire the token source or current surface.",
+        "nestedAnonymousFunctionsChargedHere": 0,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\Concurrency\\OperationCoordinator.cs",
+      "line": 302,
+      "endLine": 314,
+      "callable": "OperationLease.DisposeSource",
+      "fileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedFileSha256": "0d2ece724a7ea24356c31309affd1e7099dd6b3448781fa10e9dda4d3e13bdd2",
+      "lfNormalizedCallableSha256": "749693c39bffe05bd3ffb3dd569e2eb305933fe0abce54626aaac78e39fb6110",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/14",
+        "sha256": "749693c39bffe05bd3ffb3dd569e2eb305933fe0abce54626aaac78e39fb6110",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "src/Slfx77.Multitool.Core/Concurrency/OperationCoordinator.cs",
+        "line": 290,
+        "name": "OperationLease.DisposeSource",
+        "kind": "method_declaration",
+        "workingTreeSourceSha256": "29b1447448c2f3e596fa797ec4e8724233799ffaaaff8d707797deaf23515430",
+        "lfNormalizedCallableSha256": "749693c39bffe05bd3ffb3dd569e2eb305933fe0abce54626aaac78e39fb6110",
+        "inputSizeVariables": [
+          "R",
+          "M",
+          "W"
+        ],
+        "time": "O(1) guard work plus W and T_CTSDispose(R).",
+        "auxiliarySpace": "O(1) local state; runtime token registration cleanup is external.",
+        "assumptionsAndExternalCosts": "Serializes with token reads and cancellation callbacks; disposed flag prevents repeat disposal. CancellationTokenSource runtime disposal must not be confused with worker or registration-use completion.",
+        "nestedAnonymousFunctionsChargedHere": 0,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Concurrency/OperationCoordinatorTests.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Concurrency\\OperationCoordinatorTests.cs",
+      "line": 11,
+      "endLine": 29,
+      "callable": "OperationCoordinatorTests.ReplacementRejectsLatePredecessorProgressStatusAndEnd",
+      "fileSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+      "lfNormalizedFileSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+      "lfNormalizedCallableSha256": "ebf5dac9a824287a954ba6905b4bdd7f0ba19b285639ed2b5d491f3bb5edb017",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/15",
+        "sha256": "ebf5dac9a824287a954ba6905b4bdd7f0ba19b285639ed2b5d491f3bb5edb017",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Concurrency/OperationCoordinatorTests.cs",
+        "line": 11,
+        "name": "OperationCoordinatorTests.ReplacementRejectsLatePredecessorProgressStatusAndEnd",
+        "kind": "method_declaration",
+        "workingTreeSourceSha256": "1bb0b8027fd1833d9fadd42e5b7df92134d0e9f395db751dfcb2bc8ec7e0c4a7",
+        "lfNormalizedCallableSha256": "ebf5dac9a824287a954ba6905b4bdd7f0ba19b285639ed2b5d491f3bb5edb017",
+        "inputSizeVariables": [
+          "fixed test inputs"
+        ],
+        "time": "O(1) for these fixed test sizes, excluding xUnit/runtime scheduling, failure formatting and lock waits.",
+        "auxiliarySpace": "O(1) fixed leases, registrations, lists and assertions; runtime/framework costs external.",
+        "assumptionsAndExternalCosts": "Six constant-size List.Add mutation callbacks are charged here; predecessor rejections do not invoke three stale updates. At most three list elements are retained.",
+        "nestedAnonymousFunctionsChargedHere": 6,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Concurrency/OperationCoordinatorTests.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Concurrency\\OperationCoordinatorTests.cs",
+      "line": 33,
+      "endLine": 56,
+      "callable": "OperationCoordinatorTests.SupersededOperationCanStillReadAndRegisterItsTokenUntilCompletion",
+      "fileSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+      "lfNormalizedFileSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+      "lfNormalizedCallableSha256": "f958c785728fdaf47b7ceeff0059bac4ce7704dc585a04cc98b87b1de1a5e646",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/16",
+        "sha256": "f958c785728fdaf47b7ceeff0059bac4ce7704dc585a04cc98b87b1de1a5e646",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Concurrency/OperationCoordinatorTests.cs",
+        "line": 33,
+        "name": "OperationCoordinatorTests.SupersededOperationCanStillReadAndRegisterItsTokenUntilCompletion",
+        "kind": "method_declaration",
+        "workingTreeSourceSha256": "1bb0b8027fd1833d9fadd42e5b7df92134d0e9f395db751dfcb2bc8ec7e0c4a7",
+        "lfNormalizedCallableSha256": "f958c785728fdaf47b7ceeff0059bac4ce7704dc585a04cc98b87b1de1a5e646",
+        "inputSizeVariables": [
+          "fixed test inputs"
+        ],
+        "time": "O(1) for these fixed test sizes, excluding xUnit/runtime scheduling, failure formatting and lock waits.",
+        "auxiliarySpace": "O(1) fixed leases, registrations, lists and assertions; runtime/framework costs external.",
+        "assumptionsAndExternalCosts": "Four callbacks: token-read observer, registration observer, one increment registration and disposed-token exception observer. Token lifetime is tested with one synchronous registration.",
+        "nestedAnonymousFunctionsChargedHere": 4,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Concurrency/OperationCoordinatorTests.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Concurrency\\OperationCoordinatorTests.cs",
+      "line": 60,
+      "endLine": 70,
+      "callable": "OperationCoordinatorTests.CompletedLatestOperationRejectsQueuedMutation",
+      "fileSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+      "lfNormalizedFileSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+      "lfNormalizedCallableSha256": "50d7167c5179691397cf54822e495f6953110610accaa17c9832727c7399652d",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/17",
+        "sha256": "50d7167c5179691397cf54822e495f6953110610accaa17c9832727c7399652d",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Concurrency/OperationCoordinatorTests.cs",
+        "line": 60,
+        "name": "OperationCoordinatorTests.CompletedLatestOperationRejectsQueuedMutation",
+        "kind": "method_declaration",
+        "workingTreeSourceSha256": "1bb0b8027fd1833d9fadd42e5b7df92134d0e9f395db751dfcb2bc8ec7e0c4a7",
+        "lfNormalizedCallableSha256": "50d7167c5179691397cf54822e495f6953110610accaa17c9832727c7399652d",
+        "inputSizeVariables": [
+          "fixed test inputs"
+        ],
+        "time": "O(1) for these fixed test sizes, excluding xUnit/runtime scheduling, failure formatting and lock waits.",
+        "auxiliarySpace": "O(1) fixed leases, registrations, lists and assertions; runtime/framework costs external.",
+        "assumptionsAndExternalCosts": "Three constant List.Add callbacks are charged here; only terminal mutation is admitted. One list element is retained.",
+        "nestedAnonymousFunctionsChargedHere": 3,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Concurrency/OperationCoordinatorTests.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Concurrency\\OperationCoordinatorTests.cs",
+      "line": 74,
+      "endLine": 93,
+      "callable": "OperationCoordinatorTests.CancelCurrentTargetsOnlyNewestActiveOperation",
+      "fileSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+      "lfNormalizedFileSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+      "lfNormalizedCallableSha256": "a1eefc519443ac5820138e14f5efac86a451e69c77055f71b339822232999b40",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/18",
+        "sha256": "a1eefc519443ac5820138e14f5efac86a451e69c77055f71b339822232999b40",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Concurrency/OperationCoordinatorTests.cs",
+        "line": 74,
+        "name": "OperationCoordinatorTests.CancelCurrentTargetsOnlyNewestActiveOperation",
+        "kind": "method_declaration",
+        "workingTreeSourceSha256": "1bb0b8027fd1833d9fadd42e5b7df92134d0e9f395db751dfcb2bc8ec7e0c4a7",
+        "lfNormalizedCallableSha256": "a1eefc519443ac5820138e14f5efac86a451e69c77055f71b339822232999b40",
+        "inputSizeVariables": [
+          "fixed test inputs"
+        ],
+        "time": "O(1) for these fixed test sizes, excluding xUnit/runtime scheduling, failure formatting and lock waits.",
+        "auxiliarySpace": "O(1) fixed leases, registrations, lists and assertions; runtime/framework costs external.",
+        "assumptionsAndExternalCosts": "Two constant increment cancellation registrations; synchronous dispatch and exact captured lease identity are observed.",
+        "nestedAnonymousFunctionsChargedHere": 2,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Concurrency/OperationCoordinatorTests.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Concurrency\\OperationCoordinatorTests.cs",
+      "line": 97,
+      "endLine": 111,
+      "callable": "OperationCoordinatorTests.AcceptedCancellationIntentBlocksSuccessfulTerminalMutation",
+      "fileSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+      "lfNormalizedFileSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+      "lfNormalizedCallableSha256": "c20fd63eda922ab7f6858bc780f97756b434cf7f021562c2d634df50213d0d66",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity.json#/callables/19",
+        "sha256": "c20fd63eda922ab7f6858bc780f97756b434cf7f021562c2d634df50213d0d66",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "path": "tests/Slfx77.Multitool.Core.Tests/Concurrency/OperationCoordinatorTests.cs",
+        "line": 97,
+        "name": "OperationCoordinatorTests.AcceptedCancellationIntentBlocksSuccessfulTerminalMutation",
+        "kind": "method_declaration",
+        "workingTreeSourceSha256": "1bb0b8027fd1833d9fadd42e5b7df92134d0e9f395db751dfcb2bc8ec7e0c4a7",
+        "lfNormalizedCallableSha256": "c20fd63eda922ab7f6858bc780f97756b434cf7f021562c2d634df50213d0d66",
+        "inputSizeVariables": [
+          "fixed test inputs"
+        ],
+        "time": "O(1) for these fixed test sizes, excluding xUnit/runtime scheduling, failure formatting and lock waits.",
+        "auxiliarySpace": "O(1) fixed leases, registrations, lists and assertions; runtime/framework costs external.",
+        "assumptionsAndExternalCosts": "Three constant List.Add callbacks; one success callback is rejected, two status mutations survive. Two list elements are retained.",
+        "nestedAnonymousFunctionsChargedHere": 3,
+        "reviewStatus": "source reviewed; unbuilt/unexecuted candidate, existing limitations retained"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Concurrency/OperationCoordinatorTests.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Concurrency\\OperationCoordinatorTests.cs",
+      "line": 115,
+      "endLine": 134,
+      "callable": "OperationCoordinatorTests.FailedReplacementAdmissionReleasesItsUnreturnedLease",
+      "fileSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+      "lfNormalizedFileSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+      "lfNormalizedCallableSha256": "5fb196eb63efe2e2d3b0dcc506e42c46668653b3a98b95155a6a03cc9b54d165",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity-hardening-addendum.json#/changedCallables/1",
+        "sha256": "5fb196eb63efe2e2d3b0dcc506e42c46668653b3a98b95155a6a03cc9b54d165",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "name": "OperationCoordinatorTests.FailedReplacementAdmissionReleasesItsUnreturnedLease",
+        "path": "tests/Slfx77.Multitool.Core.Tests/Concurrency/OperationCoordinatorTests.cs",
+        "line": 115,
+        "workingTreeSourceSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+        "lfNormalizedCallableSha256": "5fb196eb63efe2e2d3b0dcc506e42c46668653b3a98b95155a6a03cc9b54d165",
+        "kind": "method_declaration",
+        "inputSizeVariables": [
+          "fixed fixture sizes",
+          "W"
+        ],
+        "time": "O(1) fixed managed fixture/assertion work plus reviewed coordinator runtime cancellation/disposal and lock/callback costs; no scheduling or wall-time bound claimed.",
+        "auxiliarySpace": "O(1) fixed leases, registration, original exception and assertion callbacks; framework exception formatting/runtime costs external.",
+        "assumptionsAndExternalCosts": "One predecessor, one unreturned replacement and one registration; exact original cause is asserted inside the AggregateException. The unreturned token is released and no current lease survives.",
+        "nestedAnonymousFunctionsChargedHere": 3,
+        "callbacksChargedHere": [
+          "Registration captures/cancels the replacement then throws the exact existing IOException; O(1) local work plus nested coordinator cancellation.",
+          "Assert.Throws invokes Begin; cost is charged through reviewed Begin and fixed one-registration failure collection.",
+          "Disposed-token assertion reads the captured unreturned lease; O(1) plus source lock wait/runtime assertion handling."
+        ],
+        "reviewStatus": "Authored behavioral witness source reviewed; not executed or compiled."
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Concurrency/OperationCoordinatorTests.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Concurrency\\OperationCoordinatorTests.cs",
+      "line": 138,
+      "endLine": 163,
+      "callable": "OperationCoordinatorTests.FailedReplacementAdmissionPreservesReentrantSuccessor",
+      "fileSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+      "lfNormalizedFileSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+      "lfNormalizedCallableSha256": "972d1a990a11ecc35e7cd07b34966a1c2750aed0dfbfc00f1f6ae3bbffd212c8",
+      "historicalSpan": {
+        "review": "TestOutput/operation-coordinator-extraction-draft-20261015/complexity-hardening-addendum.json#/changedCallables/2",
+        "sha256": "972d1a990a11ecc35e7cd07b34966a1c2750aed0dfbfc00f1f6ae3bbffd212c8",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "name": "OperationCoordinatorTests.FailedReplacementAdmissionPreservesReentrantSuccessor",
+        "path": "tests/Slfx77.Multitool.Core.Tests/Concurrency/OperationCoordinatorTests.cs",
+        "line": 138,
+        "workingTreeSourceSha256": "17f361b45c48590a4758d039ad65ed9c2e5860d3b6c4fdf2999951facb7e1e22",
+        "lfNormalizedCallableSha256": "972d1a990a11ecc35e7cd07b34966a1c2750aed0dfbfc00f1f6ae3bbffd212c8",
+        "kind": "method_declaration",
+        "inputSizeVariables": [
+          "fixed fixture sizes",
+          "W"
+        ],
+        "time": "O(1) fixed managed fixture/assertion work plus reviewed coordinator runtime cancellation/disposal and lock/callback costs; no scheduling or wall-time bound claimed.",
+        "auxiliarySpace": "O(1) fixed leases, registration, original exception and assertion callbacks; framework exception formatting/runtime costs external.",
+        "assumptionsAndExternalCosts": "One predecessor, one failed replacement and one reentrant successor. The exact cause and released failed token are asserted while the successor remains mutable and completable.",
+        "nestedAnonymousFunctionsChargedHere": 4,
+        "callbacksChargedHere": [
+          "Registration captures/cancels unreturned replacement, admits one newer successor then throws the exact existing IOException; bounded nested Begin/CancelCurrent calls.",
+          "Assert.Throws invokes outer Begin; cost includes the one fixed reentrant registration and nested admissions.",
+          "Disposed-token assertion reads only the unreturned lease; O(1) plus source lock wait/runtime assertion handling.",
+          "Admitted successor mutation increments one local integer; O(1) time/space under the coordinator lock."
+        ],
+        "reviewStatus": "Authored behavioral witness source reviewed; not executed or compiled."
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Images/Ps2Gs16Addressing.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Images\\Ps2Gs16Addressing.cs",
+      "line": 37,
+      "endLine": 57,
+      "callable": "GetWordAddress",
+      "fileSha256": "ec38ad711a927288a12ce5f10f09b89e98261188496d4a5631abdb94e0ba1e6c",
+      "lfNormalizedFileSha256": "ec38ad711a927288a12ce5f10f09b89e98261188496d4a5631abdb94e0ba1e6c",
+      "lfNormalizedCallableSha256": "6ebd5fb2966ee5f8fd6f081cca14806172c922db3595ec23a88edf7a8fcf7787",
+      "historicalSpan": {
+        "review": "TestOutput/ps2-gs-addressing-draft-20261015/complexity.json#/callables/0",
+        "sha256": "6ebd5fb2966ee5f8fd6f081cca14806172c922db3595ec23a88edf7a8fcf7787",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "Multitool.Shared",
+        "path": "src/Slfx77.Multitool.Media/Images/Ps2Gs16Addressing.cs",
+        "name": "GetWordAddress",
+        "line": 37,
+        "endLine": 57,
+        "sourceSha256": "ec38ad711a927288a12ce5f10f09b89e98261188496d4a5631abdb94e0ba1e6c",
+        "lfNormalizedSourceSha256": "ec38ad711a927288a12ce5f10f09b89e98261188496d4a5631abdb94e0ba1e6c",
+        "lfNormalizedCallableSha256": "6ebd5fb2966ee5f8fd6f081cca14806172c922db3595ec23a88edf7a8fcf7787",
+        "time": "O(1) fixed integer operations/table lookups; no iteration proportional to coordinates, dimensions or table length.",
+        "auxiliarySpace": "O(1) per invocation; ReadOnlySpan borrows the original table. Shared static initialization owns two32-entry int arrays (256payload bytes plus runtime headers), once per type.",
+        "assumptionsAndExternalCosts": "No VRAM allocation/access, source I/O, GPU, cancellation, scheduling or callbacks. Existing unchecked arithmetic and caller bounds remain; runtime initialization/index/exception costs are separate. Actual callers provide unchanged32-entry internal arrays.",
+        "xmlDocumentation": "Current domain, params, result and unchecked/index behavior documented.",
+        "reviewStatus": "Draft source-reviewed; uncompiled/unexecuted"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Images/DdsExporter.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Images\\DdsExporter.cs",
+      "line": 26,
+      "endLine": 33,
+      "callable": "public static void WritePacked16Header(Stream output, int width, int height, DdsPacked16Format format, int mipMapCount = 0)",
+      "fileSha256": "5eb9261296421bd14f4a7068bf649956d384aeacefdaafd51a44149fefdcb20d",
+      "lfNormalizedFileSha256": "5eb9261296421bd14f4a7068bf649956d384aeacefdaafd51a44149fefdcb20d",
+      "lfNormalizedCallableSha256": "a3a7a86d52d5fa381b6513759ba70dd232a3062949f1be6b68ddabbde8b4fbf0",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/0",
+        "sha256": "a3a7a86d52d5fa381b6513759ba70dd232a3062949f1be6b68ddabbde8b4fbf0",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "src/Slfx77.Multitool.Media/Images/DdsExporter.cs",
+        "callable": "public static void WritePacked16Header(Stream output, int width, int height, DdsPacked16Format format, int mipMapCount = 0)",
+        "line": 26,
+        "sourceSha256": "a3a7a86d52d5fa381b6513759ba70dd232a3062949f1be6b68ddabbde8b4fbf0",
+        "fileSha256": "a988288e39d01176bca220c911b2004f6c558789a656995aeb626d6e58fc6329",
+        "inputVariables": "N=borrowed packed words; K=caller-provided mip count; N_i=words in level i",
+        "time": "O(1), fixed128/148-byte header or constant mask mapping",
+        "auxiliarySpace": "O(1), fixed borrowed header or128-byte stack window",
+        "assumptions": "Synchronous serialized writes and immutable borrowed input for the call; low-level header intentionally preserves unchecked words without chain admission. Format selection is finite.",
+        "externalCosts": "Directory/file creation, bounded Stream.Write and final caller-owned stream disposal; storage may block or fail and resource-exhaustion timing is not promised.",
+        "reviewStatus": "Source-reviewed unapplied draft; build/test/analyzer and actual consumer qualification pending"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Images/DdsExporter.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Images\\DdsExporter.cs",
+      "line": 45,
+      "endLine": 77,
+      "callable": "public static void WritePacked16Pixels(Stream output, ReadOnlySpan<ushort> pixels, CancellationToken cancellationToken = default)",
+      "fileSha256": "5eb9261296421bd14f4a7068bf649956d384aeacefdaafd51a44149fefdcb20d",
+      "lfNormalizedFileSha256": "5eb9261296421bd14f4a7068bf649956d384aeacefdaafd51a44149fefdcb20d",
+      "lfNormalizedCallableSha256": "b244aa3903b73057e3924db9521f8e90f755f94ce39b48c503aaab65289c1b83",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/1",
+        "sha256": "b244aa3903b73057e3924db9521f8e90f755f94ce39b48c503aaab65289c1b83",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "src/Slfx77.Multitool.Media/Images/DdsExporter.cs",
+        "callable": "public static void WritePacked16Pixels(Stream output, ReadOnlySpan<ushort> pixels, CancellationToken cancellationToken = default)",
+        "line": 45,
+        "sourceSha256": "b244aa3903b73057e3924db9521f8e90f755f94ce39b48c503aaab65289c1b83",
+        "fileSha256": "a988288e39d01176bca220c911b2004f6c558789a656995aeb626d6e58fc6329",
+        "inputVariables": "N=borrowed packed words; K=caller-provided mip count; N_i=words in level i",
+        "time": "Little-endian local scheduling O(ceil(N/32768)) plus O(N) destination writing; big-endian local conversion O(N) plus output writes",
+        "auxiliarySpace": "Little-endian O(1), direct borrowed bounded byte spans; big-endian O(min(65536,2*N)) heap conversion buffer",
+        "assumptions": "Synchronous serialized writes and immutable borrowed input for the call; low-level header intentionally preserves unchecked words without chain admission. Format selection is finite.",
+        "externalCosts": "Directory/file creation, bounded Stream.Write and final caller-owned stream disposal; storage may block or fail and resource-exhaustion timing is not promised.",
+        "reviewStatus": "Source-reviewed unapplied draft; build/test/analyzer and actual consumer qualification pending"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Images/DdsHeaderWriter.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Images\\DdsHeaderWriter.cs",
+      "line": 22,
+      "endLine": 37,
+      "callable": "internal static void WritePacked16(Span<byte> destination, int width, int height, DdsPacked16Format format, int mipMapCount)",
+      "fileSha256": "6767ce12f27b51c50d45896a994d8c5e43cd4a29e4141900c24b6a124354023f",
+      "lfNormalizedFileSha256": "6767ce12f27b51c50d45896a994d8c5e43cd4a29e4141900c24b6a124354023f",
+      "lfNormalizedCallableSha256": "23c6423ac305fd21ccbb9c3b54c149cf911894441911877458bef3327020537f",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/2",
+        "sha256": "23c6423ac305fd21ccbb9c3b54c149cf911894441911877458bef3327020537f",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "src/Slfx77.Multitool.Media/Images/DdsHeaderWriter.cs",
+        "callable": "internal static void WritePacked16(Span<byte> destination, int width, int height, DdsPacked16Format format, int mipMapCount)",
+        "line": 22,
+        "sourceSha256": "23c6423ac305fd21ccbb9c3b54c149cf911894441911877458bef3327020537f",
+        "fileSha256": "a6db5f5cf5471e5e4ac20591c09605c5396d45f43f61f99b801007cd443bf85f",
+        "inputVariables": "N=borrowed packed words; K=caller-provided mip count; N_i=words in level i",
+        "time": "O(1), fixed128/148-byte header or constant mask mapping",
+        "auxiliarySpace": "O(1), fixed borrowed header or128-byte stack window",
+        "assumptions": "Synchronous serialized writes and immutable borrowed input for the call; low-level header intentionally preserves unchecked words without chain admission. Format selection is finite.",
+        "externalCosts": "Directory/file creation, bounded Stream.Write and final caller-owned stream disposal; storage may block or fail and resource-exhaustion timing is not promised.",
+        "reviewStatus": "Source-reviewed unapplied draft; build/test/analyzer and actual consumer qualification pending"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Images/DdsHeaderWriter.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Images\\DdsHeaderWriter.cs",
+      "line": 46,
+      "endLine": 57,
+      "callable": "internal static void WriteLegacy(Span<byte> destination, int width, int height, uint pitch, uint declaredMipCount, DdsPixelLayout layout)",
+      "fileSha256": "6767ce12f27b51c50d45896a994d8c5e43cd4a29e4141900c24b6a124354023f",
+      "lfNormalizedFileSha256": "6767ce12f27b51c50d45896a994d8c5e43cd4a29e4141900c24b6a124354023f",
+      "lfNormalizedCallableSha256": "f792990289ac175bb17731ba2c91b452ee130541fa2799159b4b10d01e93e1d5",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/3",
+        "sha256": "f792990289ac175bb17731ba2c91b452ee130541fa2799159b4b10d01e93e1d5",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "src/Slfx77.Multitool.Media/Images/DdsHeaderWriter.cs",
+        "callable": "internal static void WriteLegacy(Span<byte> destination, int width, int height, uint pitch, uint declaredMipCount, DdsPixelLayout layout)",
+        "line": 46,
+        "sourceSha256": "f792990289ac175bb17731ba2c91b452ee130541fa2799159b4b10d01e93e1d5",
+        "fileSha256": "a6db5f5cf5471e5e4ac20591c09605c5396d45f43f61f99b801007cd443bf85f",
+        "inputVariables": "N=borrowed packed words; K=caller-provided mip count; N_i=words in level i",
+        "time": "O(1), fixed128/148-byte header or constant mask mapping",
+        "auxiliarySpace": "O(1), fixed borrowed header or128-byte stack window",
+        "assumptions": "Synchronous serialized writes and immutable borrowed input for the call; low-level header intentionally preserves unchecked words without chain admission. Format selection is finite.",
+        "externalCosts": "Directory/file creation, bounded Stream.Write and final caller-owned stream disposal; storage may block or fail and resource-exhaustion timing is not promised.",
+        "reviewStatus": "Source-reviewed unapplied draft; build/test/analyzer and actual consumer qualification pending"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Images/DdsHeaderWriter.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Images\\DdsHeaderWriter.cs",
+      "line": 66,
+      "endLine": 78,
+      "callable": "internal static void WriteDx10(Span<byte> destination, int width, int height, uint pitch, uint declaredMipCount, uint dxgiFormat)",
+      "fileSha256": "6767ce12f27b51c50d45896a994d8c5e43cd4a29e4141900c24b6a124354023f",
+      "lfNormalizedFileSha256": "6767ce12f27b51c50d45896a994d8c5e43cd4a29e4141900c24b6a124354023f",
+      "lfNormalizedCallableSha256": "cc6935e79fe880d3eba467c38fdae0bf5d8ebbdca981e03a82ca55d00296f144",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/4",
+        "sha256": "cc6935e79fe880d3eba467c38fdae0bf5d8ebbdca981e03a82ca55d00296f144",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "src/Slfx77.Multitool.Media/Images/DdsHeaderWriter.cs",
+        "callable": "internal static void WriteDx10(Span<byte> destination, int width, int height, uint pitch, uint declaredMipCount, uint dxgiFormat)",
+        "line": 66,
+        "sourceSha256": "cc6935e79fe880d3eba467c38fdae0bf5d8ebbdca981e03a82ca55d00296f144",
+        "fileSha256": "a6db5f5cf5471e5e4ac20591c09605c5396d45f43f61f99b801007cd443bf85f",
+        "inputVariables": "N=borrowed packed words; K=caller-provided mip count; N_i=words in level i",
+        "time": "O(1), fixed128/148-byte header or constant mask mapping",
+        "auxiliarySpace": "O(1), fixed borrowed header or128-byte stack window",
+        "assumptions": "Synchronous serialized writes and immutable borrowed input for the call; low-level header intentionally preserves unchecked words without chain admission. Format selection is finite.",
+        "externalCosts": "Directory/file creation, bounded Stream.Write and final caller-owned stream disposal; storage may block or fail and resource-exhaustion timing is not promised.",
+        "reviewStatus": "Source-reviewed unapplied draft; build/test/analyzer and actual consumer qualification pending"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Images/DdsHeaderWriter.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Images\\DdsHeaderWriter.cs",
+      "line": 86,
+      "endLine": 98,
+      "callable": "private static void WriteCommon(Span<byte> destination, int width, int height, uint pitch, uint declaredMipCount)",
+      "fileSha256": "6767ce12f27b51c50d45896a994d8c5e43cd4a29e4141900c24b6a124354023f",
+      "lfNormalizedFileSha256": "6767ce12f27b51c50d45896a994d8c5e43cd4a29e4141900c24b6a124354023f",
+      "lfNormalizedCallableSha256": "09db33d2bda9e42caf5bf2e760731889022afe05d16f46e8daf271074d6967cb",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/5",
+        "sha256": "09db33d2bda9e42caf5bf2e760731889022afe05d16f46e8daf271074d6967cb",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "src/Slfx77.Multitool.Media/Images/DdsHeaderWriter.cs",
+        "callable": "private static void WriteCommon(Span<byte> destination, int width, int height, uint pitch, uint declaredMipCount)",
+        "line": 86,
+        "sourceSha256": "09db33d2bda9e42caf5bf2e760731889022afe05d16f46e8daf271074d6967cb",
+        "fileSha256": "a6db5f5cf5471e5e4ac20591c09605c5396d45f43f61f99b801007cd443bf85f",
+        "inputVariables": "N=borrowed packed words; K=caller-provided mip count; N_i=words in level i",
+        "time": "O(1), fixed128/148-byte header or constant mask mapping",
+        "auxiliarySpace": "O(1), fixed borrowed header or128-byte stack window",
+        "assumptions": "Synchronous serialized writes and immutable borrowed input for the call; low-level header intentionally preserves unchecked words without chain admission. Format selection is finite.",
+        "externalCosts": "Directory/file creation, bounded Stream.Write and final caller-owned stream disposal; storage may block or fail and resource-exhaustion timing is not promised.",
+        "reviewStatus": "Source-reviewed unapplied draft; build/test/analyzer and actual consumer qualification pending"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Images/DdsHeaderWriter.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Images\\DdsHeaderWriter.cs",
+      "line": 104,
+      "endLine": 105,
+      "callable": "private static void Write(Span<byte> destination, int offset, uint value)",
+      "fileSha256": "6767ce12f27b51c50d45896a994d8c5e43cd4a29e4141900c24b6a124354023f",
+      "lfNormalizedFileSha256": "6767ce12f27b51c50d45896a994d8c5e43cd4a29e4141900c24b6a124354023f",
+      "lfNormalizedCallableSha256": "ecc36b0f6a4191d77b7917b0736be24b1543b5d4628ee0e280ac637ac2ae4128",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/6",
+        "sha256": "ecc36b0f6a4191d77b7917b0736be24b1543b5d4628ee0e280ac637ac2ae4128",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "src/Slfx77.Multitool.Media/Images/DdsHeaderWriter.cs",
+        "callable": "private static void Write(Span<byte> destination, int offset, uint value)",
+        "line": 104,
+        "sourceSha256": "ecc36b0f6a4191d77b7917b0736be24b1543b5d4628ee0e280ac637ac2ae4128",
+        "fileSha256": "a6db5f5cf5471e5e4ac20591c09605c5396d45f43f61f99b801007cd443bf85f",
+        "inputVariables": "N=borrowed packed words; K=caller-provided mip count; N_i=words in level i",
+        "time": "O(1), fixed128/148-byte header or constant mask mapping",
+        "auxiliarySpace": "O(1), fixed borrowed header or128-byte stack window",
+        "assumptions": "Synchronous serialized writes and immutable borrowed input for the call; low-level header intentionally preserves unchecked words without chain admission. Format selection is finite.",
+        "externalCosts": "Directory/file creation, bounded Stream.Write and final caller-owned stream disposal; storage may block or fail and resource-exhaustion timing is not promised.",
+        "reviewStatus": "Source-reviewed unapplied draft; build/test/analyzer and actual consumer qualification pending"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media/Images/RgbaDdsMipChain.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Images\\RgbaDdsMipChain.cs",
+      "line": 386,
+      "endLine": 398,
+      "callable": "private static void WriteHeader(Span<byte> output, int width, int height, int count, bool wide)",
+      "fileSha256": "c75258155e7514aa302c8a0db8adbe6222bdf217d6e13e0731627b2c552158e5",
+      "lfNormalizedFileSha256": "c75258155e7514aa302c8a0db8adbe6222bdf217d6e13e0731627b2c552158e5",
+      "lfNormalizedCallableSha256": "6b00766d13211837f41f88d781be895fa24e1012bf2dba53c85fec2933d05e9a",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/7",
+        "sha256": "6b00766d13211837f41f88d781be895fa24e1012bf2dba53c85fec2933d05e9a",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "src/Slfx77.Multitool.Media/Images/RgbaDdsMipChain.cs",
+        "callable": "private static void WriteHeader(Span<byte> output, int width, int height, int count, bool wide)",
+        "line": 386,
+        "sourceSha256": "6b00766d13211837f41f88d781be895fa24e1012bf2dba53c85fec2933d05e9a",
+        "fileSha256": "bd94970e2e41767c89c2cc54c0bc9b62d3ac6c5e903099cdc3477ae02aa933ae",
+        "inputVariables": "N=borrowed packed words; K=caller-provided mip count; N_i=words in level i",
+        "time": "O(1), fixed128/148-byte header or constant mask mapping",
+        "auxiliarySpace": "O(1), fixed borrowed header or128-byte stack window",
+        "assumptions": "Synchronous serialized writes and immutable borrowed input for the call; low-level header intentionally preserves unchecked words without chain admission. Format selection is finite.",
+        "externalCosts": "Directory/file creation, bounded Stream.Write and final caller-owned stream disposal; storage may block or fail and resource-exhaustion timing is not promised.",
+        "reviewStatus": "Source-reviewed unapplied draft; build/test/analyzer and actual consumer qualification pending"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExporterTests.cs",
+      "line": 55,
+      "endLine": 69,
+      "callable": "public void PackedHeadersMatchIndependentGoldens(DdsPacked16Format format, int width, int height, int mipMapCount, string goldenHex)",
+      "fileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedFileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedCallableSha256": "938bd2614285f44c54bed9a7c2f9eb160ffd0dfa69d2bd6573358aceaaa1b62c",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/12",
+        "sha256": "938bd2614285f44c54bed9a7c2f9eb160ffd0dfa69d2bd6573358aceaaa1b62c",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+        "callable": "public void PackedHeadersMatchIndependentGoldens(DdsPacked16Format format, int width, int height, int mipMapCount, string goldenHex)",
+        "line": 55,
+        "sourceSha256": "938bd2614285f44c54bed9a7c2f9eb160ffd0dfa69d2bd6573358aceaaa1b62c",
+        "fileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+        "sourceSpanKind": "declared method/constructor",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(1) local assertions/accessor work plus delegated exercised work",
+        "auxiliarySpace": "O(1) local state plus existing small fixture state",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExporterTests.cs",
+      "line": 73,
+      "endLine": 88,
+      "callable": "public void HeaderPreservesUncheckedDimensionsPitchAndNonMipCount()",
+      "fileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedFileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedCallableSha256": "b19538c3920f56a60d8bd4e8cbef7200abb13abc830d90e000537edc24fd8262",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/13",
+        "sha256": "b19538c3920f56a60d8bd4e8cbef7200abb13abc830d90e000537edc24fd8262",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+        "callable": "public void HeaderPreservesUncheckedDimensionsPitchAndNonMipCount()",
+        "line": 73,
+        "sourceSha256": "b19538c3920f56a60d8bd4e8cbef7200abb13abc830d90e000537edc24fd8262",
+        "fileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+        "sourceSpanKind": "declared method/constructor",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(1) local assertions/accessor work plus delegated exercised work",
+        "auxiliarySpace": "O(1) local state plus existing small fixture state",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExporterTests.cs",
+      "line": 92,
+      "endLine": 104,
+      "callable": "public void UnknownFormatRejectsBeforeDestinationWrite()",
+      "fileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedFileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedCallableSha256": "1bbd0e47a112a8787c67bccc5c84dfdf791264c84d78a908fa1b41141bb67c77",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/14",
+        "sha256": "1bbd0e47a112a8787c67bccc5c84dfdf791264c84d78a908fa1b41141bb67c77",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+        "callable": "public void UnknownFormatRejectsBeforeDestinationWrite()",
+        "line": 92,
+        "sourceSha256": "1bbd0e47a112a8787c67bccc5c84dfdf791264c84d78a908fa1b41141bb67c77",
+        "fileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+        "sourceSpanKind": "declared method/constructor",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(1) local assertions/accessor work plus delegated exercised work",
+        "auxiliarySpace": "O(1) local state plus existing small fixture state",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExporterTests.cs",
+      "line": 108,
+      "endLine": 128,
+      "callable": "public void PackedPixelsAppendExactLittleEndianWordsInBoundedWindows()",
+      "fileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedFileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedCallableSha256": "e84d0d76886ff67efdb2f34913abd51e76078e1d397e6346a158c54a8a6863fb",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/15",
+        "sha256": "e84d0d76886ff67efdb2f34913abd51e76078e1d397e6346a158c54a8a6863fb",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+        "callable": "public void PackedPixelsAppendExactLittleEndianWordsInBoundedWindows()",
+        "line": 108,
+        "sourceSha256": "e84d0d76886ff67efdb2f34913abd51e76078e1d397e6346a158c54a8a6863fb",
+        "fileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+        "sourceSpanKind": "declared method/constructor",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(N) fixture/oracle/output-copy work plus exercised exporter cost",
+        "auxiliarySpace": "O(N+K), intentional small independent fixture/snapshots/write observations",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExporterTests.cs",
+      "line": 135,
+      "endLine": 157,
+      "callable": "public void DestinationFailurePreservesOriginalErrorAndPartialBytes(bool header)",
+      "fileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedFileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedCallableSha256": "728ffcd175c8d8b6060a6bf3ef6c1a86a266b2ccd0fa8505cf6e4695700dddf0",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/16",
+        "sha256": "728ffcd175c8d8b6060a6bf3ef6c1a86a266b2ccd0fa8505cf6e4695700dddf0",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+        "callable": "public void DestinationFailurePreservesOriginalErrorAndPartialBytes(bool header)",
+        "line": 135,
+        "sourceSha256": "728ffcd175c8d8b6060a6bf3ef6c1a86a266b2ccd0fa8505cf6e4695700dddf0",
+        "fileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+        "sourceSpanKind": "declared method/constructor",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(N) fixture/oracle/output-copy work plus exercised exporter cost",
+        "auxiliarySpace": "O(N+K), intentional small independent fixture/snapshots/write observations",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExporterTests.cs",
+      "line": 164,
+      "endLine": 185,
+      "callable": "public void PixelCancellationPreservesOriginalTokenAndAcceptedBytes(bool beforeWrite)",
+      "fileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedFileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedCallableSha256": "52be1fe007549c7177efc16daf345dd350cee8fbfb4647f4e6f3a6ca5aa3be32",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/17",
+        "sha256": "52be1fe007549c7177efc16daf345dd350cee8fbfb4647f4e6f3a6ca5aa3be32",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+        "callable": "public void PixelCancellationPreservesOriginalTokenAndAcceptedBytes(bool beforeWrite)",
+        "line": 164,
+        "sourceSha256": "52be1fe007549c7177efc16daf345dd350cee8fbfb4647f4e6f3a6ca5aa3be32",
+        "fileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+        "sourceSpanKind": "declared method/constructor",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(N) fixture/oracle/output-copy work plus exercised exporter cost",
+        "auxiliarySpace": "O(N+K), intentional small independent fixture/snapshots/write observations",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExporterTests.cs",
+      "line": 189,
+      "endLine": 197,
+      "callable": "private static ushort[] CreatePixels()",
+      "fileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedFileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedCallableSha256": "0afed12bc6fcc64f48794fd3d5a1fe21900ba0e716305f3f0dd82e34f6937391",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/18",
+        "sha256": "0afed12bc6fcc64f48794fd3d5a1fe21900ba0e716305f3f0dd82e34f6937391",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+        "callable": "private static ushort[] CreatePixels()",
+        "line": 189,
+        "sourceSha256": "0afed12bc6fcc64f48794fd3d5a1fe21900ba0e716305f3f0dd82e34f6937391",
+        "fileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+        "sourceSpanKind": "declared method/constructor",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(N) fixture/oracle/output-copy work plus exercised exporter cost",
+        "auxiliarySpace": "O(N+K), intentional small independent fixture/snapshots/write observations",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExporterTests.cs",
+      "line": 201,
+      "endLine": 206,
+      "callable": "private static void AssertBorrowed(DdsExportTestStream output)",
+      "fileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedFileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+      "lfNormalizedCallableSha256": "a7ea8a9c95e0a7166993c3b26b0284fab1b0c0881a8ee392537aaae6a50797cb",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/19",
+        "sha256": "a7ea8a9c95e0a7166993c3b26b0284fab1b0c0881a8ee392537aaae6a50797cb",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExporterTests.cs",
+        "callable": "private static void AssertBorrowed(DdsExportTestStream output)",
+        "line": 201,
+        "sourceSha256": "a7ea8a9c95e0a7166993c3b26b0284fab1b0c0881a8ee392537aaae6a50797cb",
+        "fileSha256": "12ae8ee46229bdc3aed792ba39bb79e81620b78bba41f81e1f6e93ba93c12b82",
+        "sourceSpanKind": "declared method/constructor",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(1) local assertions/accessor work plus delegated exercised work",
+        "auxiliarySpace": "O(1) local state plus existing small fixture state",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExportTestStream.cs",
+      "line": 50,
+      "endLine": 54,
+      "callable": "public override void Flush()",
+      "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedFileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedCallableSha256": "194426257a5119f23414c7b0bef92982985bd91b17a485854c34b1f060e04e42",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/20",
+        "sha256": "194426257a5119f23414c7b0bef92982985bd91b17a485854c34b1f060e04e42",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+        "callable": "public override void Flush()",
+        "line": 50,
+        "sourceSha256": "194426257a5119f23414c7b0bef92982985bd91b17a485854c34b1f060e04e42",
+        "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+        "sourceSpanKind": "declared method/constructor",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(1) local assertions/accessor work plus delegated exercised work",
+        "auxiliarySpace": "O(1) local state plus existing small fixture state",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExportTestStream.cs",
+      "line": 60,
+      "endLine": 64,
+      "callable": "public override void Write(byte[] buffer, int offset, int count)",
+      "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedFileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedCallableSha256": "1624c10a076bd453759da7dde4fb201dd81030f37c2d87c6dad520060f0caa64",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/21",
+        "sha256": "1624c10a076bd453759da7dde4fb201dd81030f37c2d87c6dad520060f0caa64",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+        "callable": "public override void Write(byte[] buffer, int offset, int count)",
+        "line": 60,
+        "sourceSha256": "1624c10a076bd453759da7dde4fb201dd81030f37c2d87c6dad520060f0caa64",
+        "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+        "sourceSpanKind": "declared method/constructor",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(N) fixture/oracle/output-copy work plus exercised exporter cost",
+        "auxiliarySpace": "O(N+K), intentional small independent fixture/snapshots/write observations",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExportTestStream.cs",
+      "line": 68,
+      "endLine": 78,
+      "callable": "public override void Write(ReadOnlySpan<byte> buffer)",
+      "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedFileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedCallableSha256": "f873f211873b3ed08548c9963db9cdf407719455a1f633c7aeeecb5178c2098d",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/22",
+        "sha256": "f873f211873b3ed08548c9963db9cdf407719455a1f633c7aeeecb5178c2098d",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+        "callable": "public override void Write(ReadOnlySpan<byte> buffer)",
+        "line": 68,
+        "sourceSha256": "f873f211873b3ed08548c9963db9cdf407719455a1f633c7aeeecb5178c2098d",
+        "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+        "sourceSpanKind": "declared method/constructor",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(N) fixture/oracle/output-copy work plus exercised exporter cost",
+        "auxiliarySpace": "O(N+K), intentional small independent fixture/snapshots/write observations",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExportTestStream.cs",
+      "line": 81,
+      "endLine": 81,
+      "callable": "public override int Read(byte[] buffer, int offset, int count)",
+      "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedFileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedCallableSha256": "4e7fc30c3d4f4892c938230fa2f6236297be8df3d21fcab0075ca70196cf2ceb",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/23",
+        "sha256": "4e7fc30c3d4f4892c938230fa2f6236297be8df3d21fcab0075ca70196cf2ceb",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+        "callable": "public override int Read(byte[] buffer, int offset, int count)",
+        "line": 81,
+        "sourceSha256": "4e7fc30c3d4f4892c938230fa2f6236297be8df3d21fcab0075ca70196cf2ceb",
+        "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+        "sourceSpanKind": "declared method/constructor",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(1) local assertions/accessor work plus delegated exercised work",
+        "auxiliarySpace": "O(1) local state plus existing small fixture state",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExportTestStream.cs",
+      "line": 83,
+      "endLine": 83,
+      "callable": "public override long Seek(long offset, SeekOrigin origin)",
+      "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedFileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedCallableSha256": "7f9dea5ef493b57050cc5351acd58e8e2efa3e1830631851542b16d73519755e",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/24",
+        "sha256": "7f9dea5ef493b57050cc5351acd58e8e2efa3e1830631851542b16d73519755e",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+        "callable": "public override long Seek(long offset, SeekOrigin origin)",
+        "line": 83,
+        "sourceSha256": "7f9dea5ef493b57050cc5351acd58e8e2efa3e1830631851542b16d73519755e",
+        "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+        "sourceSpanKind": "declared method/constructor",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(1) local assertions/accessor work plus delegated exercised work",
+        "auxiliarySpace": "O(1) local state plus existing small fixture state",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExportTestStream.cs",
+      "line": 85,
+      "endLine": 85,
+      "callable": "public override void SetLength(long value)",
+      "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedFileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedCallableSha256": "77259df0e021296918324ff45a3b746ca202fe9a82423827ea8ff8c42f5ba52e",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/25",
+        "sha256": "77259df0e021296918324ff45a3b746ca202fe9a82423827ea8ff8c42f5ba52e",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+        "callable": "public override void SetLength(long value)",
+        "line": 85,
+        "sourceSha256": "77259df0e021296918324ff45a3b746ca202fe9a82423827ea8ff8c42f5ba52e",
+        "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+        "sourceSpanKind": "declared method/constructor",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(1) local assertions/accessor work plus delegated exercised work",
+        "auxiliarySpace": "O(1) local state plus existing small fixture state",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExportTestStream.cs",
+      "line": 89,
+      "endLine": 97,
+      "callable": "protected override void Dispose(bool disposing)",
+      "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedFileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedCallableSha256": "e594c462a909821c275c1761449303844647e3a76184dff1f46fa080ccae96d5",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/26",
+        "sha256": "e594c462a909821c275c1761449303844647e3a76184dff1f46fa080ccae96d5",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+        "callable": "protected override void Dispose(bool disposing)",
+        "line": 89,
+        "sourceSha256": "e594c462a909821c275c1761449303844647e3a76184dff1f46fa080ccae96d5",
+        "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+        "sourceSpanKind": "declared method/constructor",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(1) local assertions/accessor work plus delegated exercised work",
+        "auxiliarySpace": "O(1) local state plus existing small fixture state",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExportTestStream.cs",
+      "line": 11,
+      "endLine": 11,
+      "callable": "get Bytes",
+      "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedFileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedCallableSha256": "7c224bb919e27da0e36d1b6cc33d470eb63010d6903e31708af123a2732915a0",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/27",
+        "sha256": "7c224bb919e27da0e36d1b6cc33d470eb63010d6903e31708af123a2732915a0",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+        "callable": "get Bytes",
+        "line": 11,
+        "sourceSha256": "7c224bb919e27da0e36d1b6cc33d470eb63010d6903e31708af123a2732915a0",
+        "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+        "sourceSpanKind": "expression-bodied property getter",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(N) fixture/oracle/output-copy work plus exercised exporter cost",
+        "auxiliarySpace": "O(N+K), intentional small independent fixture/snapshots/write observations",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExportTestStream.cs",
+      "line": 32,
+      "endLine": 32,
+      "callable": "get CanRead",
+      "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedFileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedCallableSha256": "9b4febd91c710c5505564962d298d6eee33c43cb0877a80211c9fd4cbd01fe48",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/28",
+        "sha256": "9b4febd91c710c5505564962d298d6eee33c43cb0877a80211c9fd4cbd01fe48",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+        "callable": "get CanRead",
+        "line": 32,
+        "sourceSha256": "9b4febd91c710c5505564962d298d6eee33c43cb0877a80211c9fd4cbd01fe48",
+        "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+        "sourceSpanKind": "expression-bodied property getter",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(1) local assertions/accessor work plus delegated exercised work",
+        "auxiliarySpace": "O(1) local state plus existing small fixture state",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExportTestStream.cs",
+      "line": 34,
+      "endLine": 34,
+      "callable": "get CanSeek",
+      "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedFileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedCallableSha256": "cde459923253413a72fa971cc98ea7c77aebe55abd68a4dcd1b11f66705d5158",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/29",
+        "sha256": "cde459923253413a72fa971cc98ea7c77aebe55abd68a4dcd1b11f66705d5158",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+        "callable": "get CanSeek",
+        "line": 34,
+        "sourceSha256": "cde459923253413a72fa971cc98ea7c77aebe55abd68a4dcd1b11f66705d5158",
+        "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+        "sourceSpanKind": "expression-bodied property getter",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(1) local assertions/accessor work plus delegated exercised work",
+        "auxiliarySpace": "O(1) local state plus existing small fixture state",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExportTestStream.cs",
+      "line": 36,
+      "endLine": 36,
+      "callable": "get CanWrite",
+      "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedFileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedCallableSha256": "a3ef6394ac7f4586c79f1306e8d969c129009aece1bd623f06f8ed7a4d390f14",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/30",
+        "sha256": "a3ef6394ac7f4586c79f1306e8d969c129009aece1bd623f06f8ed7a4d390f14",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+        "callable": "get CanWrite",
+        "line": 36,
+        "sourceSha256": "a3ef6394ac7f4586c79f1306e8d969c129009aece1bd623f06f8ed7a4d390f14",
+        "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+        "sourceSpanKind": "expression-bodied property getter",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(1) local assertions/accessor work plus delegated exercised work",
+        "auxiliarySpace": "O(1) local state plus existing small fixture state",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExportTestStream.cs",
+      "line": 38,
+      "endLine": 38,
+      "callable": "get Length",
+      "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedFileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedCallableSha256": "c906a95dba27e64f0e1eee8d33cbce8b007235f1637bfae4634af8023586ab26",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/31",
+        "sha256": "c906a95dba27e64f0e1eee8d33cbce8b007235f1637bfae4634af8023586ab26",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+        "callable": "get Length",
+        "line": 38,
+        "sourceSha256": "c906a95dba27e64f0e1eee8d33cbce8b007235f1637bfae4634af8023586ab26",
+        "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+        "sourceSpanKind": "expression-bodied property getter",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(1) local assertions/accessor work plus delegated exercised work",
+        "auxiliarySpace": "O(1) local state plus existing small fixture state",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExportTestStream.cs",
+      "line": 44,
+      "endLine": 44,
+      "callable": "get Position",
+      "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedFileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedCallableSha256": "ba69ab93e503076b9e48e2dcd5db3064f2da43cc4ed64807493fe6fd899448e4",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/32",
+        "sha256": "ba69ab93e503076b9e48e2dcd5db3064f2da43cc4ed64807493fe6fd899448e4",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+        "callable": "get Position",
+        "line": 44,
+        "sourceSha256": "ba69ab93e503076b9e48e2dcd5db3064f2da43cc4ed64807493fe6fd899448e4",
+        "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+        "sourceSpanKind": "explicit accessor statement; containing property documents both failures",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(1) local assertions/accessor work plus delegated exercised work",
+        "auxiliarySpace": "O(1) local state plus existing small fixture state",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+      "sourceScope": "canonical Shared",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\Images\\DdsExportTestStream.cs",
+      "line": 46,
+      "endLine": 46,
+      "callable": "set Position",
+      "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedFileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+      "lfNormalizedCallableSha256": "9d8add5f2f70ad77fb52a8b226fbf01e59bece67ee496eb084cbf11d9893edc4",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/33",
+        "sha256": "9d8add5f2f70ad77fb52a8b226fbf01e59bece67ee496eb084cbf11d9893edc4",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Images/DdsExportTestStream.cs",
+        "callable": "set Position",
+        "line": 46,
+        "sourceSha256": "9d8add5f2f70ad77fb52a8b226fbf01e59bece67ee496eb084cbf11d9893edc4",
+        "fileSha256": "c1860dd4cc2caac2a1745b4821ecb9e4d26fc7965772198c1eca51ecedee84db",
+        "sourceSpanKind": "explicit accessor statement; containing property documents both failures",
+        "inputVariables": "N=small synthetic packed words/output bytes; W<=65536; K=observed write count",
+        "time": "O(1) local assertions/accessor work plus delegated exercised work",
+        "auxiliarySpace": "O(1) local state plus existing small fixture state",
+        "assumptions": "Largest pixel fixture32771 words; output stream intentionally buffers bounded synthetic bytes. No source-text implementation mirror or execution.",
+        "externalCosts": "MemoryStream storage and assertions; exercised Stream.Write/cancellation behavior is described by actual tests, not a runtime pass claim.",
+        "reviewStatus": "Source-reviewed authored test/helper; unexecuted future candidate"
+      }
+    }
+  ],
+  "deferredConsumerDraftReviews": [
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Texture/Ps2/Ps2GsVram.PixelFormats.cs",
+      "sourceScope": "unapplied consumer draft",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\ps2-gs-addressing-draft-20261015\\nmt\\candidate\\src\\NeversoftMultitool\\Core\\Formats\\Texture\\Ps2\\Ps2GsVram.PixelFormats.cs",
+      "line": 43,
+      "endLine": 47,
+      "callable": "GetWordAddressPSMCT16",
+      "fileSha256": "ff7bb64888cf9e767f37ede274e1d521e89a97de65f50cca89b65cbff8406904",
+      "lfNormalizedFileSha256": "45068b0b7dc1f4dcdb7ebc90a54c9f87892ad6aee343882aa0531dc695bd81a5",
+      "lfNormalizedCallableSha256": "56bbddb4c927756442d348210c6cd0faf1aa12afa98e2f510c7b48810575cddc",
+      "historicalSpan": {
+        "review": "TestOutput/ps2-gs-addressing-draft-20261015/complexity.json#/callables/1",
+        "sha256": "56bbddb4c927756442d348210c6cd0faf1aa12afa98e2f510c7b48810575cddc",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "NeversoftMultitool",
+        "path": "src/NeversoftMultitool/Core/Formats/Texture/Ps2/Ps2GsVram.PixelFormats.cs",
+        "name": "GetWordAddressPSMCT16",
+        "line": 43,
+        "endLine": 47,
+        "sourceSha256": "ff7bb64888cf9e767f37ede274e1d521e89a97de65f50cca89b65cbff8406904",
+        "lfNormalizedSourceSha256": "45068b0b7dc1f4dcdb7ebc90a54c9f87892ad6aee343882aa0531dc695bd81a5",
+        "lfNormalizedCallableSha256": "56bbddb4c927756442d348210c6cd0faf1aa12afa98e2f510c7b48810575cddc",
+        "time": "O(1) fixed integer operations/table lookups; no iteration proportional to coordinates, dimensions or table length.",
+        "auxiliarySpace": "O(1) per invocation; ReadOnlySpan borrows the original table. Shared static initialization owns two32-entry int arrays (256payload bytes plus runtime headers), once per type.",
+        "assumptionsAndExternalCosts": "No VRAM allocation/access, source I/O, GPU, cancellation, scheduling or callbacks. Existing unchecked arithmetic and caller bounds remain; runtime initialization/index/exception costs are separate. Actual callers provide unchanged32-entry internal arrays.",
+        "xmlDocumentation": "Current domain, params, result and unchecked/index behavior documented.",
+        "reviewStatus": "Draft source-reviewed; uncompiled/unexecuted"
+      }
+    },
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+      "sourceScope": "unapplied consumer draft",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-dds-export-draft-20261015\\candidate\\consumer\\src\\NeversoftMultitool\\Core\\BinaryIO\\DdsWriter.cs",
+      "line": 23,
+      "endLine": 55,
+      "callable": "public static void WriteDds(string outputPath, int width, int height, ColorFormat format, ushort[] pixelData)",
+      "fileSha256": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b",
+      "lfNormalizedFileSha256": "53b7016719f97dcd6199dc2d51cfa01e655a20a12757f45f64f25522e5ca57ab",
+      "lfNormalizedCallableSha256": "14ece91d7c59f753b9a06bd37e42cea3576f1965838a61939af9f862bd1353d9",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/8",
+        "sha256": "14ece91d7c59f753b9a06bd37e42cea3576f1965838a61939af9f862bd1353d9",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "consumer",
+        "path": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+        "callable": "public static void WriteDds(string outputPath, int width, int height, ColorFormat format, ushort[] pixelData)",
+        "line": 23,
+        "sourceSha256": "14ece91d7c59f753b9a06bd37e42cea3576f1965838a61939af9f862bd1353d9",
+        "fileSha256": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b",
+        "inputVariables": "N=borrowed packed words; K=caller-provided mip count; N_i=words in level i",
+        "time": "O(K + sum N_i) for K mip levels; single surface K=1",
+        "auxiliarySpace": "O(min(65536,2*max N_i)) serialization memory plus existing path/file state; supplied mip arrays remain borrowed",
+        "assumptions": "Synchronous serialized writes and immutable borrowed input for the call; low-level header intentionally preserves unchecked words without chain admission. Format selection is finite.",
+        "externalCosts": "Directory/file creation, bounded Stream.Write and final caller-owned stream disposal; storage may block or fail and resource-exhaustion timing is not promised.",
+        "reviewStatus": "Source-reviewed unapplied draft; build/test/analyzer and actual consumer qualification pending"
+      }
+    },
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+      "sourceScope": "unapplied consumer draft",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-dds-export-draft-20261015\\candidate\\consumer\\src\\NeversoftMultitool\\Core\\BinaryIO\\DdsWriter.cs",
+      "line": 65,
+      "endLine": 81,
+      "callable": "public static void WriteDds(string outputPath, ColorFormat format, PvrMipChain mipChain)",
+      "fileSha256": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b",
+      "lfNormalizedFileSha256": "53b7016719f97dcd6199dc2d51cfa01e655a20a12757f45f64f25522e5ca57ab",
+      "lfNormalizedCallableSha256": "357cc5a2ebd761483df4491c6346056dd6a38b7472d423f6fcd708b9c6b9a658",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/9",
+        "sha256": "357cc5a2ebd761483df4491c6346056dd6a38b7472d423f6fcd708b9c6b9a658",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "consumer",
+        "path": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+        "callable": "public static void WriteDds(string outputPath, ColorFormat format, PvrMipChain mipChain)",
+        "line": 65,
+        "sourceSha256": "357cc5a2ebd761483df4491c6346056dd6a38b7472d423f6fcd708b9c6b9a658",
+        "fileSha256": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b",
+        "inputVariables": "N=borrowed packed words; K=caller-provided mip count; N_i=words in level i",
+        "time": "O(K + sum N_i) for K mip levels; single surface K=1",
+        "auxiliarySpace": "O(min(65536,2*max N_i)) serialization memory plus existing path/file state; supplied mip arrays remain borrowed",
+        "assumptions": "Synchronous serialized writes and immutable borrowed input for the call; low-level header intentionally preserves unchecked words without chain admission. Format selection is finite.",
+        "externalCosts": "Directory/file creation, bounded Stream.Write and final caller-owned stream disposal; storage may block or fail and resource-exhaustion timing is not promised.",
+        "reviewStatus": "Source-reviewed unapplied draft; build/test/analyzer and actual consumer qualification pending"
+      }
+    },
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+      "sourceScope": "unapplied consumer draft",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-dds-export-draft-20261015\\candidate\\consumer\\src\\NeversoftMultitool\\Core\\BinaryIO\\DdsWriter.cs",
+      "line": 87,
+      "endLine": 88,
+      "callable": "private static void WritePixelData(Stream output, ushort[] pixelData)",
+      "fileSha256": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b",
+      "lfNormalizedFileSha256": "53b7016719f97dcd6199dc2d51cfa01e655a20a12757f45f64f25522e5ca57ab",
+      "lfNormalizedCallableSha256": "610cff265698e547861546ade3288dfc0b31f28fc762f63da164fbb24bd5b8b0",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/10",
+        "sha256": "610cff265698e547861546ade3288dfc0b31f28fc762f63da164fbb24bd5b8b0",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "consumer",
+        "path": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+        "callable": "private static void WritePixelData(Stream output, ushort[] pixelData)",
+        "line": 87,
+        "sourceSha256": "610cff265698e547861546ade3288dfc0b31f28fc762f63da164fbb24bd5b8b0",
+        "fileSha256": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b",
+        "inputVariables": "N=borrowed packed words; K=caller-provided mip count; N_i=words in level i",
+        "time": "O(N) packed words and destination writes",
+        "auxiliarySpace": "O(min(65536,2*N)) heap output buffer; borrowed input and stream, no whole payload copy",
+        "assumptions": "Synchronous serialized writes and immutable borrowed input for the call; low-level header intentionally preserves unchecked words without chain admission. Format selection is finite.",
+        "externalCosts": "Directory/file creation, bounded Stream.Write and final caller-owned stream disposal; storage may block or fail and resource-exhaustion timing is not promised.",
+        "reviewStatus": "Source-reviewed unapplied draft; build/test/analyzer and actual consumer qualification pending"
+      }
+    },
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+      "sourceScope": "unapplied consumer draft",
+      "physicalBindingPath": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-dds-export-draft-20261015\\candidate\\consumer\\src\\NeversoftMultitool\\Core\\BinaryIO\\DdsWriter.cs",
+      "line": 93,
+      "endLine": 100,
+      "callable": "private static DdsPacked16Format GetSharedFormat(ColorFormat format)",
+      "fileSha256": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b",
+      "lfNormalizedFileSha256": "53b7016719f97dcd6199dc2d51cfa01e655a20a12757f45f64f25522e5ca57ab",
+      "lfNormalizedCallableSha256": "b3255587ea541c5d3bcb3b0c9628a1db04bab41a89f28d9cb9ced7ed5b9fa5c2",
+      "historicalSpan": {
+        "review": "TestOutput/nmt-dds-export-draft-20261015/callable-complexity.json#/reviews/11",
+        "sha256": "b3255587ea541c5d3bcb3b0c9628a1db04bab41a89f28d9cb9ced7ed5b9fa5c2",
+        "matchingHashSchemes": [
+          "indentedDeclaration"
+        ],
+        "supersededReview": null
+      },
+      "bindingStatus": "Existing reviewed span matched; no unchanged-body re-audit.",
+      "analysis": {
+        "repository": "consumer",
+        "path": "src/NeversoftMultitool/Core/BinaryIO/DdsWriter.cs",
+        "callable": "private static DdsPacked16Format GetSharedFormat(ColorFormat format)",
+        "line": 93,
+        "sourceSha256": "b3255587ea541c5d3bcb3b0c9628a1db04bab41a89f28d9cb9ced7ed5b9fa5c2",
+        "fileSha256": "22a1015a8d00bd378b46d86b025f5a37c7e246e33215b9aefaf23f63220dc89b",
+        "inputVariables": "N=borrowed packed words; K=caller-provided mip count; N_i=words in level i",
+        "time": "O(1), fixed128/148-byte header or constant mask mapping",
+        "auxiliarySpace": "O(1), fixed borrowed header or128-byte stack window",
+        "assumptions": "Synchronous serialized writes and immutable borrowed input for the call; low-level header intentionally preserves unchecked words without chain admission. Format selection is finite.",
+        "externalCosts": "Directory/file creation, bounded Stream.Write and final caller-owned stream disposal; storage may block or fail and resource-exhaustion timing is not promised.",
+        "reviewStatus": "Source-reviewed unapplied draft; build/test/analyzer and actual consumer qualification pending"
+      }
+    }
+  ],
+  "qualification": {
+    "reference": "TestOutput/operation-coordinator-extraction-draft-20261015/implementation-commits.json",
+    "sha256": "95a5774a29b072b706c25479493d3d589ef69698b81d5311271e9da777421381",
+    "observed": {
+      "portableWarnings": 763,
+      "mediaTestBuildWarnings": 260,
+      "errors": 0,
+      "coordinatorPassed": 7,
+      "ddsPassed": 56,
+      "newDdsPassed": 10,
+      "changedCsDiagnostics": [],
+      "retainedImageSharpAdvisories": 5
+    },
+    "limits": "Shared Full Core graph and scoped coordinator/DDS tests only. Existing historical draft labels remain under analysis as authorship-time states. Consumer adoption and runtime/platform/release acceptance are not inferred."
+  },
+  "importedGsTerms": {
+    "source": "src/Slfx77.Multitool.Media/Images/NOTICE.Ps2Gs16Addressing.md",
+    "sha256": "a7cb54b1586659c209abc82ca1516b182a836e448d07a8ac63dd3a08f79707a9",
+    "status": "Imported THUG-derived address calculation/tables remain excluded from root0BSD. No original permission grant identified; imported licensing/distribution review remains open. Owner transfer authorization does not relicense imported terms.",
+    "boundsAndOwnership": "Original fixed arithmetic/table bounds remain as reviewed. Application owns block-order selection, VRAM allocation/bounds, masks, format interpretation and I/O. No GS hardware parity or independent clean-room claim."
+  },
+  "unmappedAndAcceptanceGaps": [
+    "Five NMT adapter entries bind only their ignored candidate files. Current NMT source/pin is not claimed to use these facades until its separate adoption and tests pass.",
+    "Only listed methods/constructors/accessors are reviewed. Enum/auto-properties/implicit constructors and unrelated existing DDS methods/mip-chain callables, maintained fixtures/tools and other repository callables are not promoted into coverage by file-hash binding.",
+    "Coordinator26 nested callbacks are explicitly charged to enclosing reviews. DDS nested callbacks remain inside historical enclosing hashes/bounds, without a separate complete callback inventory or repository callable census.",
+    "GS16 static table initializer storage remains accounted separately, not as a reviewed callable. Library compilation does not prove GS hardware semantics; existing consumer GS/ImgV2 tests remain the adoption gate.",
+    "Synchronous external Stream.Write, cancellation registrations, mutation callbacks, locks and storage/native cleanup retain their original potentially blocking/failing external costs. No performance benchmark or finite callback latency is established.",
+    "Five retained ImageSharp advisories, imported-source licensing, full analyzers/graphs/callable coverage, GUI/native/platform publishes and release readiness remain separate work."
+  ],
+  "consolidationLimits": "Existing analysis and qualification receipts consolidated by source metadata parsing/hashing only. No unchanged-body source audit, production/test execution, build, GUI, primary source/pin/index/mailbox edits or commits by this reviewer."
+}

@@ -1,0 +1,325 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "applicationCommit": "544faa3084969b249abd1a8d683d09514d87fc01",
+  "sharedCommit": "cee508393093b5f62c850bd708639ee1bd36c3aa",
+  "scope": "Real NewsReporter model+idle animation after the passing synthetic native animation export cases; CLI compatibility and native Models paths remain separately identified.",
+  "inputs": [
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_model.GR2",
+      "bytes": 83352,
+      "sha256": "5075c22256bb07187ac2fdbb7b12f9bd950a12b2bd79dfd029b06f034288aa28"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_idle1.GR2",
+      "bytes": 36925,
+      "sha256": "e4fa9174e0b83e9537cc04a4e9466e49d9dbb586c9e8187e59ce7acf59bde08d"
+    }
+  ],
+  "windowsBuild": {
+    "profile": "Full",
+    "framework": "net10.0-windows10.0.26100.0",
+    "errors": 0,
+    "warnings": 215,
+    "elapsed": "00:04:36.65",
+    "log": "AweMultitool/TestOutput/native-normal-adoption-20261005/windows-build1.log"
+  },
+  "cliCompatibility": {
+    "route": "GrannyCommand -> LegacyModelDocument -> GltfModelExporter.Save, preserving its current interchange/material policy. Not the new Models native writer.",
+    "published": true,
+    "commandExitCode": 0,
+    "totalSeconds": 41.9363511,
+    "preparationAndHashingSeconds": 40.0274232,
+    "outputs": [
+      {
+        "path": "C:\\dev\\Multitool\\AweMultitool\\TestOutput\\native-export-integration-20261005\\retail-cee50839\\export\\reporter_model.glb",
+        "bytes": 579848,
+        "sha256": "c7eef3292fc2d20c42dc2df5959a7937819b45cbd25db8276c7676910e32c66b"
+      }
+    ]
+  },
+  "nativeModels": {
+    "route": "Source ModelPreviewRequest -> ModelExportSourceContext -> ModelExportOperation -> ModelGlbWriter; no compatibility fallback accepted.",
+    "peakWorkingSetBytes": 154226688,
+    "published": false,
+    "preparationAndHashingSeconds": 1.2161703,
+    "failure": {
+      "type": "System.NotSupportedException",
+      "Message": "Animated affine conversion exceeded its 128 MiB working allowance.",
+      "StackTrace": "   at Slfx77.Multitool.Media.Models.ModelGltfAnimatedAffineConversion.CheckBudget(Int64 inputBytes, Int32 retainedKeys) in C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfAnimatedAffineConversion.cs:line 251\r\n   at Slfx77.Multitool.Media.Models.ModelGltfAnimatedAffineConversion.Lower(ModelGltfAnimatedAffineInput source, Int64 retainedBytes, Action`1 chargeWork, CancellationToken token) in C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfAnimatedAffineConversion.cs:line 90\r\n   at Slfx77.Multitool.Media.Models.ModelGltfGrannySrtAnimation.Refine(ModelGltfGrannySrtPlan plan, ModelDocument originalDocument, Int32 clipIndex, IReadOnlyList`1 additionalOutputTimes, CancellationToken token, Action`1 chargeWork, ModelGltfGrannySrtPlan retainedAdmissionPlan, Int64 additionalRetainedBytes) in C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfGrannySrtAnimation.cs:line 191\r\n   at Slfx77.Multitool.Media.Models.ModelGltfGranny2AnimationConversion.ApplyCore(ModelGlbPlan plan, ModelDocument derived, ModelGltfAnimationMap map, ModelGltfGranny2StaticEvidence context, CancellationToken token) in C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfGranny2AnimationConversion.cs:line 82\r\n   at Slfx77.Multitool.Media.Models.ModelGltfGranny2AnimationConversion.Apply(ModelGlbPlan plan, ModelDocument derived, ModelGltfAnimationMap map, CancellationToken token) in C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfGranny2AnimationConversion.cs:line 30\r\n   at Slfx77.Multitool.Media.Models.ModelGltfLowering.Apply(ModelGlbPlan plan, Int64 maximumImageWorkingBytes, CancellationToken token) in C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGltfLowering.cs:line 73\r\n   at Slfx77.Multitool.Media.Models.ModelGlbWriter.WriteAsync(ModelWriteRequest request, CancellationToken cancellationToken) in C:\\dev\\Multitool\\AweMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\Models\\ModelGlbWriter.cs:line 122\r\n   at AweMultitool.Core.Operations.ModelExportOperation.ExportNativeAsync(ModelExportRequest request, ModelPreviewPreparation prepared, ModelDocument scene, CancellationToken cancellationToken) in C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\Core\\Operations\\ModelExportOperation.cs:line 107\r\n   at AweMultitool.Core.Operations.ModelExportOperation.ExecuteCoreAsync(ModelExportRequest request, CancellationToken cancellationToken) in C:\\dev\\Multitool\\AweMultitool\\src\\AweMultitool\\Core\\Operations\\ModelExportOperation.cs:line 40\r\n   at Program.<Main>$(String[] args) in C:\\dev\\Multitool\\AweMultitool\\TestOutput\\native-export-integration-20261005\\retail-runner\\Program.cs:line 113",
+      "data": {
+        "Slfx77.Multitool.Media.Models.HierarchyProgress": {
+          "attempts": 65,
+          "sourceWork": 336702,
+          "acceptedWindows": 1,
+          "refinedAttempts": 0,
+          "requestedKeys": 64,
+          "refinementPasses": 0,
+          "clip": 0,
+          "window": null,
+          "pendingSiblings": 0,
+          "stage": "refinement",
+          "node": null,
+          "primitive": null,
+          "vertex": null,
+          "visitedVertices": 2876,
+          "declinedPositionBound": null,
+          "declinedNormalDegrees": null,
+          "declinedRawNormalLengthChange": null,
+          "nativePosition": null,
+          "nativeNormal": null,
+          "localMilliseconds": 0,
+          "geometryMilliseconds": 2092.3395,
+          "sourceMilliseconds": 142.5558,
+          "destinationMilliseconds": 1335.4515,
+          "paletteMilliseconds": 468.8397,
+          "otherMilliseconds": 6183.5069,
+          "lastRefusal": null,
+          "lastAcceptedClip": -1,
+          "lastAcceptedWindow": null,
+          "lastRefusedClip": null,
+          "lastRefusedWindow": null,
+          "lastRefusedNode": null,
+          "lastRefusedVertex": null,
+          "lastRefusedBound": null,
+          "lastRefusedPositionBound": null,
+          "lastRefusedNormalDegrees": null,
+          "lastRefusedRawNormalLengthChange": null,
+          "lastRefusedNativeNormal": null
+        }
+      },
+      "inner": null
+    },
+    "elapsedSeconds": 21.1318866
+  },
+  "captures": {
+    "observation": "All four images inspected. Original and CLI export closely match visually at0 and0.5seconds but pixel differences remain. Original source PNG hashes equal preceding source captures. Two frames and common renderer do not establish independent source-game or whole-clip fidelity.",
+    "results": [
+      {
+        "sourceSha256": "5075C22256BB07187AC2FDBB7B12F9BD950A12B2BD79DFD029B06F034288AA28",
+        "outputSha256": "CAF76EDD9FC8A63B6B97E68B7654ACC0A9B990F524BDA92EA102360F876D11ED",
+        "bytes": 53707,
+        "name": "reporter-source-0",
+        "arguments": [
+          "capture",
+          "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_model.GR2",
+          "--renderer",
+          "native",
+          "--width",
+          "640",
+          "--height",
+          "480",
+          "-o",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-motion-images-20261005\\reporter-compatibility-cee50839\\reporter-source-0.png",
+          "--animation",
+          "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_idle1.GR2",
+          "--animation-time",
+          "0",
+          "--camera-x",
+          "-191.303895",
+          "--camera-y",
+          "219.471563",
+          "--camera-z",
+          "275.787442",
+          "--yaw",
+          "-35.232622",
+          "--pitch",
+          "-15",
+          "--fov",
+          "50"
+        ],
+        "exitCode": 0
+      },
+      {
+        "sourceSha256": "5075C22256BB07187AC2FDBB7B12F9BD950A12B2BD79DFD029B06F034288AA28",
+        "outputSha256": "A64BA21056D127CD7AF4D01F0AC10D6415EADBD8ABFC8392F48D390053AD8981",
+        "bytes": 55534,
+        "name": "reporter-source-half",
+        "arguments": [
+          "capture",
+          "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_model.GR2",
+          "--renderer",
+          "native",
+          "--width",
+          "640",
+          "--height",
+          "480",
+          "-o",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-motion-images-20261005\\reporter-compatibility-cee50839\\reporter-source-half.png",
+          "--animation",
+          "C:\\dev\\Multitool\\AweMultitool\\Sample\\Builds\\SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)\\DATA1\\Models\\NewsReporter\\reporter_idle1.GR2",
+          "--animation-time",
+          "0.5",
+          "--camera-x",
+          "-191.303895",
+          "--camera-y",
+          "219.471563",
+          "--camera-z",
+          "275.787442",
+          "--yaw",
+          "-35.232622",
+          "--pitch",
+          "-15",
+          "--fov",
+          "50"
+        ],
+        "exitCode": 0
+      },
+      {
+        "sourceSha256": "C7EEF3292FC2D20C42DC2DF5959A7937819B45CBD25DB8276C7676910E32C66B",
+        "outputSha256": "C9418032ACC4119319A91DE9923855B8A1F9CFE13A716747B3283E4492460B67",
+        "bytes": 53720,
+        "name": "reporter-export-0",
+        "arguments": [
+          "capture",
+          "C:/dev/Multitool/AweMultitool/TestOutput/native-export-integration-20261005/retail-cee50839/export/reporter_model.glb",
+          "--renderer",
+          "native",
+          "--width",
+          "640",
+          "--height",
+          "480",
+          "-o",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-motion-images-20261005\\reporter-compatibility-cee50839\\reporter-export-0.png",
+          "--animation-time",
+          "0",
+          "--camera-x",
+          "-191.303895",
+          "--camera-y",
+          "219.471563",
+          "--camera-z",
+          "275.787442",
+          "--yaw",
+          "-35.232622",
+          "--pitch",
+          "-15",
+          "--fov",
+          "50"
+        ],
+        "exitCode": 0
+      },
+      {
+        "sourceSha256": "C7EEF3292FC2D20C42DC2DF5959A7937819B45CBD25DB8276C7676910E32C66B",
+        "outputSha256": "159AAF364E1F38DBAB4D8806A997990852101862535446F711A3060DDC52BABB",
+        "bytes": 55542,
+        "name": "reporter-export-half",
+        "arguments": [
+          "capture",
+          "C:/dev/Multitool/AweMultitool/TestOutput/native-export-integration-20261005/retail-cee50839/export/reporter_model.glb",
+          "--renderer",
+          "native",
+          "--width",
+          "640",
+          "--height",
+          "480",
+          "-o",
+          "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\native-motion-images-20261005\\reporter-compatibility-cee50839\\reporter-export-half.png",
+          "--animation-time",
+          "0.5",
+          "--camera-x",
+          "-191.303895",
+          "--camera-y",
+          "219.471563",
+          "--camera-z",
+          "275.787442",
+          "--yaw",
+          "-35.232622",
+          "--pitch",
+          "-15",
+          "--fov",
+          "50"
+        ],
+        "exitCode": 0
+      }
+    ],
+    "passed": true,
+    "pixelComparison": {
+      "comparison": "Original native GR2 versus existing CLI interchange GLB, same native renderer/camera. Two frame comparison only; does not qualify new certified export or full-clip fidelity.",
+      "frames": [
+        {
+          "frame": "0",
+          "size": [
+            640,
+            480
+          ],
+          "changedPixels": 274,
+          "maxChannelDifference": 70,
+          "differenceBounds": [
+            243,
+            40,
+            370,
+            408
+          ]
+        },
+        {
+          "frame": "half",
+          "size": [
+            640,
+            480
+          ],
+          "changedPixels": 284,
+          "maxChannelDifference": 85,
+          "differenceBounds": [
+            245,
+            40,
+            375,
+            423
+          ]
+        }
+      ]
+    },
+    "payload": [
+      {
+        "file": "AweMultitool.dll",
+        "sha256": "3c203e2a46bd22fb619d642a4147f14d4b9a41d1bbbc076480881a859c85fa40"
+      },
+      {
+        "file": "Slfx77.Multitool.Core.dll",
+        "sha256": "be4422bb3ad219bc22c8ee4b054cbcf59a667444cacdd4ee726d4addad2f175a"
+      },
+      {
+        "file": "Slfx77.Multitool.Media.dll",
+        "sha256": "9863295197d6ecd152c6cfd281d2a556593e1d099fdd1a43b8116d3eb2399ee6"
+      },
+      {
+        "file": "Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "sha256": "348b9786361799eaf3ce7c3929093d2792183049e8f8b7c022e836029ab0ae8f"
+      }
+    ]
+  },
+  "next": "Refinement currently promotes synthesized factor knots into new native samples. Retain prior candidate Input.Times plus requested native times, regenerate helper factors and retain whole-clip certification. This is being implemented separately, not validated by these receipts. Keep128MiB cap unchanged.",
+  "fullProgram": "incomplete",
+  "evidence": [
+    {
+      "path": "TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/run.json",
+      "sha256": "01914ccbd703ab2cd4a1bb9944c484916dedaccf1de4092b0eb10e2948989037",
+      "repository": "Multitool.Shared"
+    },
+    {
+      "path": "TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/pixel-comparison.json",
+      "sha256": "4592241b0a46fe6145441de8eb7ce8f54259b7e03d730fc6e6c1c62a51aebc1b",
+      "repository": "Multitool.Shared"
+    },
+    {
+      "path": "TestOutput/native-normal-adoption-20261005/windows-build1.log",
+      "sha256": "e12c1363a984771e9ad3ba0ac39b59d4dc072b349e1bca505f2d42db51a3edc3",
+      "repository": "AweMultitool"
+    },
+    {
+      "path": "TestOutput/native-export-integration-20261005/retail-cee50839/progress.json",
+      "sha256": "49c707bc58da731fcdbd470bfd59dbf27cf72d6f540fdce04257f59bd9e755b9",
+      "repository": "AweMultitool"
+    },
+    {
+      "path": "TestOutput/native-export-integration-20261005/retail-native-cee50839/progress.json",
+      "sha256": "596e5016406fb57ce881bd54215e72be3f48ef33782d66b03054b9bf1e36335a",
+      "repository": "AweMultitool"
+    },
+    {
+      "path": "TestOutput/native-export-integration-20261005/retail-native-cee50839/process.json",
+      "sha256": "d12e780a66a8fee3a7ae8d17c887a57eba06a481004d32868532347805fe6ea4",
+      "repository": "AweMultitool"
+    }
+  ],
+  "storage": "Four640x480 PNGs and one579848-byte compatibility GLB; no application payload copies, backups or new checkout."
+}

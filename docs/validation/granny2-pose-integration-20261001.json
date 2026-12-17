@@ -1,0 +1,160 @@
+{
+  "schema": "granny2-pose-integration-validation-v1",
+  "date": "2026-10-01",
+  "productionOriginCommit": "612a5ede79ecc71f2a15e5939e9e5ad964ff9958",
+  "coreAndBlenderSourceCommit": "49444333e54b2e69f160b0dcffc6498525bc3fea",
+  "mediaSourceCommit": "914ad884078d1c0ae7b38c07f22e0350ab4a15ff",
+  "scope": "Typed Granny 2 single full-weight noncycling source frames through Core pose banks; independent GLB/Blender refusal boundaries. No consumer adoption or original hierarchy/skinning acceptance.",
+  "checks": {
+    "core": {
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Granny2PoseIntegrationTests02/result.json",
+        "sha256": "f25997e83095b59699f1f607fe86e152327cc7119d2ca3c7aff3ba2cce002a31",
+        "status": "completed"
+      },
+      "testsPassed": 420,
+      "newCases": 41,
+      "buildWarnings": 197,
+      "testBuildWarnings": 313,
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "0F776C5761E6CB9D7B6D6856A4B7603205A1E2E02DBF0EBFBB89C80276F807E9",
+          "version": "0.1.0-preview.20260910.1+49444333e54b2e69f160b0dcffc6498525bc3fea"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "9CC85DCC2B822B0627082459C92DFD10EE3A03BB26841E7AD30D5BA9C40C3C1D",
+          "version": "0.1.0-preview.20260910.1+49444333e54b2e69f160b0dcffc6498525bc3fea"
+        }
+      ]
+    },
+    "media": {
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Granny2PoseMedia02/result.json",
+        "sha256": "124f6c5fd7b975df6ac64344eefea64902fd593145b6fc97cc5efb7f84421829",
+        "status": "completed"
+      },
+      "testsPassed": 33,
+      "buildWarnings": 201,
+      "testBuildWarnings": 254,
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "BECF7EA7F1147F0EF4888D7FF9B6E7FD38A51E27487CCFE15661CF1EB4BBA64B",
+          "version": "0.1.0-preview.20260910.1+914ad884078d1c0ae7b38c07f22e0350ab4a15ff"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "ABE09D157D5C77ED22D37386BEF93FF7D6A94F82030CD10AD7C41509C7AC55EB",
+          "version": "0.1.0-preview.20260910.1+914ad884078d1c0ae7b38c07f22e0350ab4a15ff"
+        }
+      ]
+    },
+    "blender": {
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Granny2PoseBlender01/result.json",
+        "sha256": "4d961de2b95a15b34fd53522032cc5f30c18ae3ac47b4264b5996c40ee688215",
+        "status": "completed"
+      },
+      "testsPassed": 53,
+      "buildWarnings": 109,
+      "testBuildWarnings": 112,
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media.Blender\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.dll",
+          "sha256": "644064824B65758F609A99109EE00D0BAFECE82DF80990E87D0705F482DEB284",
+          "version": "0.1.0-preview.20260910.1+49444333e54b2e69f160b0dcffc6498525bc3fea"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Blender.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Blender.Tests.dll",
+          "sha256": "40F774E5A76A70E2DC210BCE54CA0BAFE926DD36C4CF3B8B03931524C86F52FC",
+          "version": "0.1.0-preview.20260910.1+49444333e54b2e69f160b0dcffc6498525bc3fea"
+        }
+      ]
+    }
+  },
+  "nativeComparison": {
+    "receipt": {
+      "path": "TestOutput/archive-waveform-20260914/Granny2TypedPipelineNative03/result.json",
+      "sha256": "b170b91d5eb2978bb967db175be308f9ff44ea858a51dc0b6c0a227a8d300758",
+      "status": "completed"
+    },
+    "sourceTracks": 50,
+    "sourceCurveRecords": 150,
+    "boundBones": 42,
+    "unboundTracks": 8,
+    "sampleTimes": 9,
+    "precisionModes": [
+      "PC24",
+      "PC53"
+    ],
+    "poseRows": 756,
+    "rawLanes": 12852,
+    "matrices": 1512,
+    "matrixLanes": 24192,
+    "mismatchRawLanes": 0,
+    "mismatchMatrixLanes": 0,
+    "scope": "Original stored controlled poses and independently retained local/identity-root matrix outputs, through typed sources and actual ScenePoseEvaluator on disconnected roots. No original multi-bone hierarchy or skinning claim."
+  },
+  "diagnosticExceptions": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseLayerValidation.cs",
+      "line": 51,
+      "rule": "S1244",
+      "status": "intentional-exact-admission; warning retained",
+      "reason": "Only exactly one full-weight native transform contribution is implemented. A tolerance would admit unsupported partial/overweight blending. Nonfinite weights are rejected first. Tests exercise full, zero, partial and repeated positive layers."
+    }
+  ],
+  "historicalAttempts": [
+    {
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Granny2PoseIntegrationCore01/result.json",
+        "sha256": "0d0c9ca4afdb3d4e20b7be15a152836a0d79c8aa3e044b5e9f8724e6416e0025",
+        "status": "failed"
+      },
+      "note": "Both Full compilations passed; an invalid runner wildcard prevented test execution. Tests02 repairs only the filter and reuses both exact binaries."
+    },
+    {
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Granny2PoseMedia01/result.json",
+        "sha256": "cf052f70f0b83b35682b5460708e786c03d6ac8ba2991f7ff0195a3df90c9bfa",
+        "status": "completed"
+      },
+      "note": "All 33 cases passed; three new nested-conditional findings were corrected in 914ad884 and checked again by Media02."
+    },
+    {
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Granny2TypedPipelineNative01/result.json",
+        "sha256": "5904a19fc68f3d44a1401e1db4202e068b2b2e903b7d693d46c95a03d5ecf894",
+        "status": "failed"
+      },
+      "note": "Diagnostic constructor binding converted a null optional JSON string to empty text; no pose comparison ran. Runner now passes NullString explicitly."
+    },
+    {
+      "receipt": {
+        "path": "TestOutput/archive-waveform-20260914/Granny2TypedPipelineNative02/result.json",
+        "sha256": "c1815de440d6bc4d15a703bfc5c8cbf851ee01867808d8a552ecb6feb6066aca",
+        "status": "failed"
+      },
+      "note": "Checkout lock admission timed out while Media compiled; no comparison ran. Native03 ran sequentially after that build."
+    }
+  ],
+  "awe": {
+    "commit": "12d58ccaf2d654548b8684c3215e0ba8faf4e88b",
+    "sharedPin": "8ecc8b7c8a65a494cf67522bb92188e383eeeab7",
+    "workingTreeClean": true,
+    "adopted": false
+  },
+  "remaining": [
+    "Original full hierarchy and palette/deformation parity",
+    "AWE combined raw-SRT production adapter",
+    "Qualified loop/multiple-control behavior where required",
+    "Independent GLB/Blender lowering and complete output/readback",
+    "Individual test-callable complexity review and Media changed-callable review",
+    "Actual consumer GUI/render/lifecycle and benchmark evidence",
+    "Remaining six-milestone and TB1-TB6 program"
+  ],
+  "allOwnedChecksTerminal": true,
+  "publicPushOrRelease": false
+}

@@ -1,0 +1,105 @@
+{
+  "date": "2026-10-15",
+  "status": "Actual Bitmap scan ownership adoption committed; native acceptance open",
+  "states": {
+    "implementation": "Local saved scan-task bookkeeping removed through one existing Shared retained-completion owner per source; no duplicated scan scheduler or new source/cancellation owner.",
+    "consumerIntegration": "Actual primary NMT source and exact a25fe2d7 submodule commit; both the pinned Core and Windows app built. Deployed Core matches that actual pinned build.",
+    "acceptance": "Full pinned-Core and Windows builds pass with no scoped findings. Shared64cases including8new are source-bound prerequisite evidence, not a fresh NMT/GUI test run. Native reentry/cancel/replacement/close acceptance remains open."
+  },
+  "commit": "49f0a16f87b557225659b05207565bc9c917751b",
+  "parent": "6ba23e585fe72bc81094bfb0fc39604b82e1ecf8",
+  "sharedPin": "a25fe2d7b376c5acd10383848690e9cbe118a9a8",
+  "previousSharedPin": "7edfc41c33b9e375cb78991fe5b44e146783720c",
+  "paths": [
+    "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs",
+    "shared/Multitool.Shared"
+  ],
+  "source": {
+    "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs": "f5d51f949dd11952107096e10767b959f5af7d5941ae257db4d4dbe403173ef0",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Workflows/ExclusiveWorkflowOperation.cs": "3a6d587a7fdff1886ff8a2590f208210fa979dbb2393f43a45761716103714f9"
+  },
+  "qualification": {
+    "pinned-core-build": {
+      "exitCode": 0,
+      "startedUtc": "2026-10-15T14:35:17.1148245+00:00",
+      "name": "pinned-core-build",
+      "finishedUtc": "2026-10-15T14:35:53.0525436+00:00",
+      "emittedWarnings": 188,
+      "errors": 0,
+      "scopedFindings": []
+    },
+    "windows-build": {
+      "exitCode": 0,
+      "startedUtc": "2026-10-15T14:35:54.2518359+00:00",
+      "name": "windows-build",
+      "finishedUtc": "2026-10-15T14:40:34.4692002+00:00",
+      "emittedWarnings": 288,
+      "errors": 0,
+      "scopedFindings": []
+    }
+  },
+  "payload": {
+    "hashes": {
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": "02d4bc3298776982bd1089a329a99dc58fc2a590730eb42154b149053b3cf8f8",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll": "095a0b176e59eb26f9045a36a54d32691ebb8e412569286e8c345433fee4bb20"
+    },
+    "qualifiedUnchangedReferences": {
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll": "581fc22ceab251d98c60af6293f8591d8aec87c5ceac7f1afa1e7e330da33317",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Blender/bin/Release/net10.0/Slfx77.Multitool.Media.Blender.dll": "7773769496a708827cf361e3c13fb9e508451b8af8554f1f84683e39f2f431b2",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll": "18e818632724984cdb145f24d8b4e2ceeb6f89a50acb2fd3e94f309fe83a5ab8",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll": "813d78579c8208dd90f8ebd4e0a05f59ef27e9f5ebcbff58c1ed59ee68dd9b5e",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12/bin/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.Direct3D12.dll": "cb59fa06bc573717b239d002312a02c262ced430d478ada0bc05b1453dc85af1",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI.Direct3D12.Shaders/bin/Release/net10.0/Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll": "153b7ac5bc2332b8013b13c2cc04c4dc13506360ec62b55f38c1f1999117378c",
+      "shared/Multitool.Shared/third_party/SharpGLTF/bin/Release/net10.0/SharpGLTF.Core.dll": "1a11066888107bdaf09398ad0c8565417c430dc4fe295b8d41b9eb90050dde68"
+    },
+    "newCore": {
+      "sourceManifest": "source-applied.json",
+      "pin": "a25fe2d7b376c5acd10383848690e9cbe118a9a8",
+      "sha256": "095A0B176E59EB26F9045A36A54D32691EBB8E412569286E8C345433FEE4BB20",
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll"
+    },
+    "matchingDeployedUnchangedReferences": {
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll": "581fc22ceab251d98c60af6293f8591d8aec87c5ceac7f1afa1e7e330da33317",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Blender.dll": "7773769496a708827cf361e3c13fb9e508451b8af8554f1f84683e39f2f431b2",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Processing.dll": "18e818632724984cdb145f24d8b4e2ceeb6f89a50acb2fd3e94f309fe83a5ab8",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll": "813d78579c8208dd90f8ebd4e0a05f59ef27e9f5ebcbff58c1ed59ee68dd9b5e",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll": "cb59fa06bc573717b239d002312a02c262ced430d478ada0bc05b1453dc85af1",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll": "153b7ac5bc2332b8013b13c2cc04c4dc13506360ec62b55f38c1f1999117378c",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/SharpGLTF.Core.dll": "1a11066888107bdaf09398ad0c8565417c430dc4fe295b8d41b9eb90050dde68"
+    },
+    "matchingImportedNoticeCopies": [
+      {
+        "output": "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/notices/Slfx77.Multitool.Media/Images/Ps2GsUploadMapping.NOTICE.md",
+        "sha256": "288fc38a06a604bc523f2d58fcec93370e30351fe7ee55d883a8242660252e4b"
+      },
+      {
+        "output": "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/notices/Slfx77.Multitool.Media/Images/NOTICE.Ps2Gs16Addressing.md",
+        "sha256": "a7cb54b1586659c209abc82ca1516b182a836e448d07a8ac63dd3a08f79707a9"
+      }
+    ]
+  },
+  "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "rootReadmeExcluded": true,
+  "locks": {
+    "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+    "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+    "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+    "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d",
+    "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d"
+  },
+  "behavior": [
+    "Original ScanAsync and ResetExploreAsync are byte-identical. Original linked CTS, scan/reporting/UI/decoder paths and output/CLI behavior remain.",
+    "Owner is published before entering ScanAsync, closing the old scan-task assignment gap. It remains visible until scan/preview/thumbnail drainage finishes, preserving reentrant reset access to the same cached drain.",
+    "Completed normal callback errors remain observable at source reset. Existing Shared retirement adds an aggregate layer while preserving original non-cancellation objects. Sole unhandled OCE keeps token/canceled status but can surface TaskCanceledException.",
+    "Only the old source's captured owner is reference-cleared after combined drainage; archive/source and retained conversion cleanup remain afterward."
+  ],
+  "sharedPrerequisite": "docs/validation/exclusive-workflow-retained-completion-20261015.json",
+  "reusedReferences": "Only ExclusiveWorkflowOperation runtime source changed since exact7ed; seven previously qualified dependency DLLs and prior locked restore assets reused unchanged. No portable implementation/test source change, clean recursive build, new platform/publish or native check claimed.",
+  "complexity": "docs/complexity/nmt-bitmap-scan-retained-adoption-20261015.json",
+  "winuiReview": "TestOutput/nmt-bitmap-scan-retained-adoption-20261015/winui-code-review.json",
+  "evidencePacket": "TestOutput/nmt-bitmap-scan-retained-adoption-20261015",
+  "limits": [
+    "Inherited broader dirty compilation inputs are not wholly frozen; named source/locks/index/pin/payload define this checkpoint.",
+    "Native scan/preview/thumbnail interaction, failed cleanup/source replacement/close, actual corpus parity, clean recursive/platform/publish, diagnostic/licensing and full program acceptance remain open."
+  ]
+}

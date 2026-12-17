@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-17T04:06:20.592192+00:00",
+  "sourceCommit": "c377c66055c7bcb550ed88a023d9e5bb83e3cb3d",
+  "handoffCommit": "629f4ad6a511034caa6ef4423c3e9175d2cf1985",
+  "sourceBaselineCommit": "5b43a695171a32c4cbe15eb6b12bdb8e6967f6f3",
+  "sharedPin": "10a768a0f41df9dbbcfa921a6012a9b0adb0acd1",
+  "packet": "TestOutput/nmt-gba-native-animation-20261017",
+  "implementation": "THPS2 GBA single-clip morph documents feed Shared native playback directly, preserving corner, material, target and key domains. Unsupported content retains compatibility encoding. Autoplay follows current-source and active-pane admission.",
+  "consumerIntegration": "Three production paths and one test host committed. Existing Shared native clock, controls, source retention and retirement reused; no Shared API or pin change.",
+  "acceptance": "Focused parser/adapter, Full builds, source correspondence and actual offscreen samples passed. Complete migration, interaction and fidelity acceptance remain open.",
+  "builds": {
+    "policy": "Release/Full/Isolated/MaxNodes=1/locked --no-restore; maintained default admission and exact qualified Shared producers.",
+    "portable": {
+      "exitCode": 0,
+      "warnings": 313,
+      "errors": 0
+    },
+    "tests": {
+      "exitCode": 0,
+      "warnings": 625,
+      "errors": 0
+    },
+    "windows": {
+      "exitCode": 0,
+      "warnings": 290,
+      "errors": 0
+    },
+    "introducedOrTouchedFindings": 0,
+    "evidence": "{portable,tests,windows}-build.json and corresponding -diagnostics.json; existing warning debt remains."
+  },
+  "tests": {
+    "summary": {
+      "tests": 9,
+      "passed": 9,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792209486190,
+      "stop": 1792209486757
+    },
+    "syntheticCases": 8,
+    "explicitRealCases": 1,
+    "executionExitCode": 0,
+    "evidence": "test-filters.json; test-execution.json; gba-native-animation-tests.json",
+    "coverage": "Independent scene ownership, complete target/corner/key copies, unsupported domains, malformed geometry/timing, cancellation/arguments and original Spider-Man Kickflip parser correspondence."
+  },
+  "rejectedAttempt": {
+    "initialTestWarnings": 626,
+    "errors": 0,
+    "introducedFinding": "S3358",
+    "repair": "Fixture-only nested-ternary sentinel extraction; identical cases/assertions. Zero tests executed before repair; accepted portable build retained without replay.",
+    "evidence": "attempt1-source.json; attempt1-tests-build.json; attempt1-tests-diagnostics.json; analyzer-repair.json",
+    "finalCompiledTestSha256": "e939941fb4140a9be88e2c43ba21265d48bb4af8c3754800ee03db39866f26c3"
+  },
+  "sourceBinding": {
+    "sourceManifestSha256": "f575f5d11e985a0a4f1aa108bee6380ff4f21f8bd111aa0688feb96ef3087741",
+    "commitProofSha256": "c987c1ee81cf53264597e84833f76c41f7175a258c84b3ac7c9c75a0a7e47b45",
+    "payloadCorrespondenceSha256": "49c1ae905cf1963e013dbb8816268a5812fd89c74f1da17ea1713f44c3e5ac7d",
+    "evidence": "source.json records four exact raw compiled CRLF hashes. commit.json binds all four to normalized committed Git blobs, with normalizedTextMatches=true. source-correspondence.json binds PDBs and deployed producers. Later working edits are outside this receipt.",
+    "pdbBindings": {
+      "portable": 1,
+      "windows": 3,
+      "testsAndHelpers": 5,
+      "total": 9
+    },
+    "deploymentPairs": 24,
+    "qualifiedSharedProducerEvidenceSha256": "414f5299b77b0578dbb92efcd613ceff544fdf3662824d1a63639aefa65333cb"
+  },
+  "preservation": {
+    "inheritedStatusRecords": 310,
+    "protectedOriginalFiles": 26,
+    "originalStagingMatches": true,
+    "originalStagingSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "evidence": "baseline.json, maintained guards and commit.json; no post-commit freeze replay."
+  },
+  "visual": {
+    "passed": true,
+    "executionExitCode": 0,
+    "evidence": "visual-probe/results/receipt.json; visual-execution.json",
+    "receiptSha256": "5eedfa880b5b317f9c861cdab9b8b301a3de3fd2adc9cf3c98d30f8d16b316e0",
+    "reviewPage": "visual-probe/results/index.html",
+    "selection": "Original THPS2 GBA record 13/outfit 0/Kickflip clip 20; Shared clip 0.",
+    "triangles": 234,
+    "targets": 18,
+    "keys": 18,
+    "sampledKeys": [
+      0,
+      9,
+      17
+    ],
+    "sampleTimesSeconds": [
+      0,
+      0.15,
+      0.28333333
+    ],
+    "images": "Three nonempty, pairwise-distinct 384x384 native PNGs using one identical rest-pose orthographic camera.",
+    "pngBytes": 18642,
+    "elapsedSeconds": 4.084699,
+    "cleanupFailures": [],
+    "guiStarted": false,
+    "interchangeEncoded": false,
+    "payloadCopied": false,
+    "inspection": "Parent visually inspected all three PNGs. No native transport or GUI interaction acknowledgment is implied."
+  },
+  "openGaps": [
+    "Actual application controls/autoplay/seek/pause and source-replacement/hidden-pane lifecycle interaction.",
+    "Complete clip/game fidelity, independent engine comparison and animated GLB/Blender export parity; three native samples do not establish these.",
+    "Existing 60 Hz LINEAR timing remains Assumed; engine timing is unverified.",
+    "Pre-existing discovery does not carve raw GBA ROMs nested in other archives. Already-carved supported archive entries remain applicable.",
+    "Other GBA families/extensions retain compatibility; Windows publish, portable platforms and complete migration/release acceptance remain open."
+  ],
+  "logRetention": {
+    "manifest": "log-retention.json",
+    "sha256": "8d1f9f0f580379e7f5d865ffb7fd3b6e54c3dbc3f127744bee9ac51b7d644139",
+    "logs": 9,
+    "rawBytes": 1472407,
+    "gzipBytes": 49793,
+    "fullDecompressedReadbackBeforeIndividualRawUnlink": true
+  }
+}

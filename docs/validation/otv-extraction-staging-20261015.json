@@ -1,0 +1,302 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-15",
+  "component": "OTV original-asset Shared staging and failed-input retention",
+  "status": "implementation and consumer integration committed; focused qualification passed with recorded reporter-only successor; native and release acceptance open",
+  "recordDestination": "docs/validation/otv-extraction-staging-20261015.json",
+  "repository": "C:/dev/Multitool/OTWINRe",
+  "sourceCommit": "2ed36f0f6c4b8bd89fecae5dbdfdc7e891d971dd",
+  "handoffCommit": "b9fbf44090601395451ae38988e07d69f339faab",
+  "baseCommit": "b719033f6fcb3315f5693f0ab15194ad96b1949a",
+  "recordedSharedPinBeforeCommit": "3a5056bf9583f2ce8ebd8ba2775c006e94edc102",
+  "workingSharedPin": "43fcf43e16a4e659da802e3398f8077d9366edec",
+  "qualifiedSource": {
+    "src/OregonTrailViewer/Core/AssetExtractor.cs": "67754d9815f6ea7fb8c1f7e9cc7e153f10fe854ccdd9524620647bee0f15a68a",
+    "src/OregonTrailViewer/Core/Operations/AssetExtractionOperation.cs": "009bf48f3fe41b08d40483e9be0b39312c31120ee363e11cc50cf582c30b095a",
+    "src/OregonTrailViewer/App/MainWindow.Extraction.cs": "e446556a9455a266faca45f0f235f774e425b7dffb2aebe237cb4438b20586f2",
+    "src/OregonTrailViewer/CLI/ViewerCli.cs": "2c1d14cf5c6324c114c9485fde8546e33bd95e1f0883ebcc61afb6191a487713",
+    "src/OregonTrailViewer/Program.cs": "392f77e229520a96903d16ffb783368d01ae5108515568e0e0e646eba7a86e2e",
+    "src/OregonTrailViewer/Core/Operations/OregonOperations.cs": "f2245a8cae99503368c14851f2394513b7315103eb1bd3061f8da5533e780aef",
+    "tests/OregonTrailViewer.Tests/Core/AssetExtractionStagingTests.cs": "e80f543d9c57ee73e9e4eb8fd453a5e36708f3d53a23964679936ae7954bffc8",
+    "tests/OregonTrailViewer.Tests/Core/AssetExtractionInputTestStream.cs": "afdbe2a39abc4dd6e694ca9c08cee7c6518ec15e59df685fcf0d8b1680225941"
+  },
+  "behavior": [
+    "Delegates generation staging and exact File.Move overwrite publication to qualified Shared43fcf43e; EOF copying uses Stream.CopyToAsync, resource-language identity/output layout remain unchanged.",
+    "Original source closes before publication. Read/cancel/late-close failures retain exact errors and unfinished input; existing ordered owners retire cursor before captured source.",
+    "GUI keeps independent pre-picker outer and job leases, observes marked cancellation before job normalization, and preserves original execution/presentation errors alongside independent source cleanup.",
+    "GUI and CLI share registered otv.extract; ordinary aggregate recovery respects their distinct original leaf policies. Marked input faults stop later batch admission; CLI retries once before normalizing or propagating unresolved original."
+  ],
+  "evidenceRoot": "TestOutput/otv-extraction-staging-20261015",
+  "sourceManifest": {
+    "path": "consumer/successor/consumer-source.json",
+    "sha256": "9f318d4704ae8d1a8b0c17c69bdbe24732899a16ed5d16bdbaeb29a126c846b3"
+  },
+  "qualificationContract": {
+    "path": "consumer/qualify-contract.json",
+    "sha256": "82489c2dc1bfcc7979139cc8fd7e856913740f774a971be004bfb73eae67f9d3"
+  },
+  "historicalSourceReview": {
+    "path": "draft/otv/review-v2.json",
+    "sha256": "64c1fa4322bf6c9e69e1a401975a0e879d3ad7094fc0eac5b22b198f1cd92486"
+  },
+  "sharedPrerequisite": {
+    "commit": "43fcf43e16a4e659da802e3398f8077d9366edec",
+    "validation": "docs/validation/staged-stream-publication-20261015.json",
+    "consumerAdoptionQualified": true
+  },
+  "builds": [
+    {
+      "name": "consumer/windows-recursive",
+      "status": "passed",
+      "exitCode": 0,
+      "warnings": 558,
+      "errors": 0,
+      "startedUtc": "2026-10-15T21:32:29.0795144+00:00",
+      "finishedUtc": "2026-10-15T21:35:17.6981265+00:00",
+      "receipt": {
+        "path": "consumer/windows-recursive-step.json",
+        "sha256": "b0547c9f33ef72406996f748aaa1b1bd977f04e30e6b0d04e8f2e3d2e24dfc69"
+      },
+      "command": {
+        "path": "consumer/windows-recursive-command.json",
+        "sha256": "f978ea9d11bda275b5735da8f1b0cd12f0b652fd61bcdd92a58f20134c87c0d8"
+      },
+      "log": {
+        "path": "consumer/windows-recursive.log",
+        "sha256": "97c95735651693a25a21c2b3e86e8d21aa970e587c49872246c04db789a40b9f"
+      },
+      "analyzerProfile": "Full",
+      "referencesRebuilt": true
+    },
+    {
+      "name": "consumer/portable-app",
+      "status": "passed",
+      "exitCode": 0,
+      "warnings": 6,
+      "errors": 0,
+      "startedUtc": "2026-10-15T21:35:21.0642739+00:00",
+      "finishedUtc": "2026-10-15T21:35:34.1605629+00:00",
+      "receipt": {
+        "path": "consumer/portable-app-step.json",
+        "sha256": "3d0099cd2fc2040e2c4b482c1285070cc4760226afc5ee7b7078dd696e0ef553"
+      },
+      "command": {
+        "path": "consumer/portable-app-command.json",
+        "sha256": "6242c5d9dc4bb07f7df4aba1ab173ed7d697e6d28d36b359de96da84bf5f1b57"
+      },
+      "log": {
+        "path": "consumer/portable-app.log",
+        "sha256": "3ceb6b3c62ba01db2abfaefbf984b8f47a51bbbdfda6138346bb506d456c063c"
+      },
+      "analyzerProfile": "Full",
+      "referencesRebuilt": false
+    },
+    {
+      "name": "consumer/portable-tests",
+      "status": "passed",
+      "exitCode": 0,
+      "warnings": 6,
+      "errors": 0,
+      "startedUtc": "2026-10-15T21:35:37.3288127+00:00",
+      "finishedUtc": "2026-10-15T21:35:54.7319419+00:00",
+      "receipt": {
+        "path": "consumer/portable-tests-step.json",
+        "sha256": "846811b6dafb07c237b6e16ac84e922b09e201336525a49ac54f0006381fe425"
+      },
+      "command": {
+        "path": "consumer/portable-tests-command.json",
+        "sha256": "39c507123651ecb521482298af3f6c880dbda1c60394019e011f7bdc22409ad5"
+      },
+      "log": {
+        "path": "consumer/portable-tests.log",
+        "sha256": "4c5e14697207ea7288449873cf30eeaf44960784b10fe2bd7f156322efc9ce9e"
+      },
+      "analyzerProfile": "Full",
+      "referencesRebuilt": false
+    },
+    {
+      "name": "consumer/successor/windows-app",
+      "status": "passed",
+      "exitCode": 0,
+      "warnings": 20,
+      "errors": 0,
+      "startedUtc": "2026-10-15T21:37:41.4517480+00:00",
+      "finishedUtc": "2026-10-15T21:38:25.2905800+00:00",
+      "receipt": {
+        "path": "consumer/successor/windows-app-step.json",
+        "sha256": "9e71e68f2dd7c74f892e2bf4889105570d595d1cbdc7016868e504fec071559f"
+      },
+      "command": {
+        "path": "consumer/successor/windows-app-command.json",
+        "sha256": "d5eaebb456f85b68e95d6b5731d170db43e32de99f4bfb7ac083a0ca124a4307"
+      },
+      "log": {
+        "path": "consumer/successor/windows-app.log",
+        "sha256": "7fcf90ff4140b1747093cd8330ef33ab6616cf11108581ee30fc3605a169eef0"
+      },
+      "analyzerProfile": "Full",
+      "referencesRebuilt": false
+    },
+    {
+      "name": "consumer/successor/portable-app",
+      "status": "passed",
+      "exitCode": 0,
+      "warnings": 5,
+      "errors": 0,
+      "startedUtc": "2026-10-15T21:38:28.8115874+00:00",
+      "finishedUtc": "2026-10-15T21:38:40.9623611+00:00",
+      "receipt": {
+        "path": "consumer/successor/portable-app-step.json",
+        "sha256": "7d5f58c0ec37abdf447ca278bc0dff1f7d3cf59b146d5f7a0002361194d414b5"
+      },
+      "command": {
+        "path": "consumer/successor/portable-app-command.json",
+        "sha256": "b263fa3817a294025d98e18c066a5947b4f2430d1ee8bf0f3249917c341ca881"
+      },
+      "log": {
+        "path": "consumer/successor/portable-app.log",
+        "sha256": "9670eeb03a256adafcb6a1eff02f3eb3b7ac14ca53c35f8ff2d7306e264d7d24"
+      },
+      "analyzerProfile": "Full",
+      "referencesRebuilt": false
+    }
+  ],
+  "tests": {
+    "expectedTotal": 21,
+    "expectedNew": 5,
+    "expectedClasses": [
+      {
+        "type": "OregonTrailViewer.Tests.Core.AssetExtractionOperationTests",
+        "cases": 6
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.AssetExtractionBatchTests",
+        "cases": 6
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.PortableCliTests",
+        "cases": 4
+      },
+      {
+        "type": "OregonTrailViewer.Tests.Core.AssetExtractionStagingTests",
+        "cases": 5
+      }
+    ],
+    "actual": {
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792100165029,
+      "stop": 1792100166729
+    },
+    "report": {
+      "path": "consumer/tests.json",
+      "sha256": "13140039efb7f0a771eb80b561b602797ba5b1d58e21979dbd030e56602cf889"
+    },
+    "runnerOptions": {
+      "path": "consumer/runner-options.json",
+      "sha256": "25c425d4dd90b381be970a335030f0377eb7df070a88f668b92a3e2bb1cdec80"
+    },
+    "unchangedCohortsNotRepeated": [
+      "Earlier95preview/browser/resource cases as a whole",
+      "Earlier33DLS cases"
+    ],
+    "executedPayloadBinding": {
+      "path": "consumer/draft-records/payload-correspondence.json",
+      "sha256": "121d3012969c5bacab4e0dcbeafb13c1a9cd89f9af3a42a83a60725cbcbcc5a4"
+    },
+    "reuseAfterReporterRepair": "All operation and test bodies unchanged; equivalent Program-only filter edit received two application rebuilds. Original21-case execution is not relabeled against later app binaries."
+  },
+  "diagnostics": {
+    "initial": {
+      "path": "consumer/draft-records/diagnostics-initial.json",
+      "sha256": "861f3cbf8c8fd5b1313b3a0bbaa58b89e3b121689e180d9ffd4e1da70c8067c7"
+    },
+    "final": {
+      "path": "consumer/successor/diagnostics-final.json",
+      "sha256": "772bc141a9958131cbde1bdb2a620196f5fb51c595990c05d4da7339cdb9db66"
+    },
+    "introducedScopedRemaining": 0,
+    "debt": "Initial recursive558 and test6 warnings remain source-bound debt; final app20/5 warnings do not clear the full dependency graph."
+  },
+  "postBuildReview": {
+    "path": "consumer/post-build-review-final.json",
+    "sha256": "bfd6e8d949540d43e9afc7cb2e153ec8dfb300be984d6ad23b260207ad589715"
+  },
+  "payload": {
+    "path": "consumer/successor/payload-correspondence-final.json",
+    "sha256": "a6a4df62dc78de0c5bd3d45a4f884c2686f4dadb0d2136a2daafe418f39881a0"
+  },
+  "sourceCommitReceipt": {
+    "path": "consumer/source-commit.json",
+    "sha256": "e24c70163a28d3bda0576bcfe8703dd1e401622ef013479d8e8bcb69a66d58af"
+  },
+  "compressionIndex": {
+    "path": "consumer/compressed-log-index.json",
+    "sha256": "614d36217a3dcd9e69722acb9b27c8e2ffb98ab09b753a1f99a4a4f54c5c4d82"
+  },
+  "preservation": {
+    "inheritedIndexSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "readmeSha256": "731ea8156cc6081cd20f7c73ad6861652b03dcb1db97ba8b67a3d913621d7fb4",
+    "preservedUntracked": {
+      "CLAUDE.md": "811f20502ae5094e57c8ac20af1c480de5f0c8be8236cc7c736dbc6893121a83",
+      "LICENSE": "be49396d6aa01e9a75b67c2b994c937ce2821dda6395f36da1fd53725c593a87",
+      "docs/compact-navigation.md": "de7035fc10758cb77989754ed81e4a5a856c0415716998773aee5faa31151e92",
+      "docs/modernization.md": "59f131d85fe0971b1e1e823901afc8ae5ec94893dba9f03e06f61ab5b0ca0b81",
+      "tools/scripts/test-explore-smoke.ps1": "721af373a788ac3c0c944680bbe05060caafde7c9238fd453fdabd14b9074b24"
+    },
+    "locks": {
+      "src/OregonTrailViewer/packages.lock.json": "977a395cd9eb34510659c0ad6ac8ae68a01b13ce3cae3ffa60fc7db3131b9566",
+      "tests/OregonTrailViewer.Tests/packages.lock.json": "bf15ef22a3ac77ba06c02f40a2f3240fbeb4554b0aabe5e51c9e02ecda829ca3",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Core/packages.lock.json": "2a36ea8727fbcbd6dcc3353681fc9e3fae6938cb81f771cb08a12e828c91209d",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media/packages.lock.json": "0819e94cae857d29bf428e4001ff58eace2739ae6fcd958aef3f82fcdd61152c",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/packages.lock.json": "0d54c8bab2e303ce31e287352d001600111190bb59339c42288ce01000629c36",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/packages.lock.json": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348",
+      "shared/Multitool.Shared/third_party/SharpGLTF/packages.lock.json": "a29c6aa8cfb81874ff8bb78dc369d7416f28c9b8cc47e99592bfc019b20c41eb"
+    },
+    "restoredAssets": {
+      "src/OregonTrailViewer/obj/project.assets.json": "3053ae4670f6592f3df9ea0599c2ee4ea857814e286fb4e6c30075d0d140d445",
+      "tests/OregonTrailViewer.Tests/obj/project.assets.json": "d90e3dee86c65a8a023db85b24efcc1c615d3f5324b8dc46c835500554f89551",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Core/obj/project.assets.json": "632a632efae8bf6224a8eb2e7de77f2fa9560e661f0d4200351d53019d948bdb",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media/obj/project.assets.json": "113733e13eeaf66a6cf48f3c2c72b28df1c415de3b7efbd9fd624e6b248bd9af",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.Media.Processing/obj/project.assets.json": "81f6ab0aa837b4e873701e22aadce81895f3feaa0def452016c3975c8f5f440f",
+      "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/obj/project.assets.json": "13a46d56cdc6694c0ec6165e75444e80e1f3de45e4cb843ccac1f74c0f6ff538",
+      "shared/Multitool.Shared/third_party/SharpGLTF/obj/project.assets.json": "0807eba58679a36204c5423957b3d37ae985c6fc3657eba83ad6316cc39d6903"
+    },
+    "closureDigest": "80a6af54063d3b7d55981a7a6120d4af0cc13d0405adb7be746961f0e251b771",
+    "closureTrackedInputCount": 2677,
+    "terminalVerified": true,
+    "verification": "Frozen guards passed after all qualification phases; source checkpoint verified exact physical/committed LF correspondence, recorded pin43fc, original index/README/locks/assets and local notes."
+  },
+  "limits": [
+    "Native picker/source-replacement/cancellation/presentation fault acceptance remains open; portable cases do not replace GUI acceptance.",
+    "Five root-authored extractor tests cover real staging/cursor cleanup/source-last ownership, not hostedCLI or native canceled-job race execution.",
+    "Failed temporary deletion is reported by Shared but has no new retry owner; no input/payload lifetime depends on that closed output file."
+  ],
+  "initialSourceManifest": {
+    "path": "consumer/consumer-source.json",
+    "sha256": "d0438fad9b1e713971a9ad416ea2a5dba1939167451c1a9c3609ecbd966069d5"
+  },
+  "initialPostBuildReview": {
+    "path": "consumer/post-build-review.json",
+    "sha256": "b2ae6c99db2071ada92b09e0839ab8b3391de08071478f865e78ccf8bcef9179"
+  },
+  "handoffCommitReceipt": {
+    "path": "consumer/handoff-commit.json",
+    "sha256": "79d87647d9441723ef05274a37c309dbbf117135b54e3d397f497c8e81ab4dee"
+  },
+  "qualifications": [
+    {
+      "path": "consumer/qualification.json",
+      "sha256": "241e93340f83546278429c546af48923a7fa5b8022c927f1ce9734fb557b44b5"
+    },
+    {
+      "path": "consumer/successor/qualification.json",
+      "sha256": "90356cee3549bf588746c9d5a2309eece4acfe2e42833a6015e0bb02e3d4afb8"
+    }
+  ]
+}

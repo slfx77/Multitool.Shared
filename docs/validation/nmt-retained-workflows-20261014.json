@@ -1,0 +1,142 @@
+{
+  "sharedCommit": "6218a86aebfe98398ae89f3bc0d8e95a150cd850",
+  "nmtBase": "5f22297497a7387648aff7455cd79b4bf586372f",
+  "sourceAndLocksUnchanged": true,
+  "inheritedIndexUnchanged": true,
+  "phases": {
+    "shared-final3-build": {
+      "exitCode": 0,
+      "warnings": 331,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T16:37:34.9397373+00:00",
+      "finishedUtc": "2026-10-14T16:38:07.2256693+00:00"
+    },
+    "shared-final3-tests": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T16:38:07.7721850+00:00",
+      "finishedUtc": "2026-10-14T16:38:09.5478479+00:00"
+    },
+    "portable-final2": {
+      "exitCode": 0,
+      "warnings": 921,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T16:53:32.3788454+00:00",
+      "finishedUtc": "2026-10-14T16:58:03.3338484+00:00",
+      "introducedWarningIdentities": []
+    },
+    "tests-final2": {
+      "exitCode": 0,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T16:58:05.5755669+00:00",
+      "finishedUtc": "2026-10-14T16:58:12.1657844+00:00"
+    },
+    "windows": {
+      "exitCode": 0,
+      "warnings": 522,
+      "errors": 0,
+      "scopedDiagnostics": 0,
+      "startedUtc": "2026-10-14T16:59:26.1804845+00:00",
+      "finishedUtc": "2026-10-14T17:04:27.4256113+00:00",
+      "introducedWarningIdentities": []
+    }
+  },
+  "tests": {
+    "shared-final3-tests": {
+      "passed": 27
+    },
+    "newSharedCases": 9,
+    "tests-final2": {
+      "passed": 91
+    },
+    "newConsumerCases": 15
+  },
+  "source": {
+    "src/NeversoftMultitool/App/Tabs/MeshExportWorkflow.cs": "4ca70bf6cb19817c552eff1ea2d6ea373a652f7fe55be967ed50506b9b137031",
+    "src/NeversoftMultitool/Core/Formats/Archives/JarArchive.cs": "0f1394b905bc7c400055a9d5cfd60e54d1105782e411b8d677ca5768ed175933",
+    "src/NeversoftMultitool/Core/Formats/Archives/RetainedArchiveInput.cs": "945370f263e5f1c1997c1934fa5b3c139b1eea53b1ef5b9f7ec1c634a32099a7",
+    "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs": "8d4935a0cd18b2a10f093da0e1774b5e3ac6c36d348d0d5f5580e188498f47d2",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Archives/JarBorrowedSourceTests.cs": "554bbbdb861c730f41b901a6a987d34d34a7d11fb287d198ce02c4e260cc6172",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Archives/RetainedJarInputTests.cs": "5ecc028a64bfabb87cac086c91e46d6cd2777681ea02b006a0439bb1fe4432d7",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Archives/RetainedJarFixture.cs": "e84f83ac4ac1fc1de4bdc7df5aba576ab933a75d4ff2bb669e3826356b8e3fb9"
+  },
+  "initialSharedQualification": {
+    "passed": 27,
+    "errors": 0,
+    "warnings": 767,
+    "newTestWarnings": [
+      "S8969 at210",
+      "S5034 at327",
+      "S5034 at370"
+    ],
+    "successor": "shared-final3-build/shared-final3-tests; runtime unchanged, test-only corrections"
+  },
+  "provenance": "Shared retained lifecycle and new tests are eligible owner-authored0BSD; NMT-specific cache projection, messages and JAR interpretation remain adapters. No new imported library implementation.",
+  "limits": [
+    "Working consumer retains inherited changes; no clean-checkout, publish or GUI acceptance.",
+    "JAR probe/error boundary, CRC/manifest/path limits, batch naming and public APIs are retained.",
+    "CUT/NDS keep original composite-only retirement; raw snapshot marker projection is JAR-only.",
+    "Snapshot-deletion failure itself is not forced; existing marked prerequisite retry semantics are covered.",
+    "JAR declares the standard top-level ZIP metadata wrapper source-cause link; arbitrary nested InnerException traversal is not added.",
+    "Existing analyzer/advisory debt and native workflow acceptance remain open."
+  ],
+  "consumerInitialQualification": {
+    "portable": {
+      "warnings": 1456,
+      "errors": 0,
+      "productionSourceUnchangedInFirstSuccessor": true
+    },
+    "tests": {
+      "passed": 89,
+      "failed": 2,
+      "cause": "new assertions expected IOException rather than ZipArchive InvalidDataException preserving original InnerException"
+    },
+    "successor": "portable-final2/tests-final2; JAR-specific declared source-cause link closes marker retention gap"
+  },
+  "consumerFirstSuccessor": {
+    "passed": 90,
+    "failed": 1,
+    "finding": "wrapped source marker was not projected; corrected in RetainedArchiveInput using existing declared preparation-link API"
+  },
+  "sharedTestCorrectionAttempts": [
+    {
+      "phase": "shared-final-build",
+      "passed": 27,
+      "scopedFinding": "CS8602 after helper conversion"
+    },
+    {
+      "phase": "shared-final2-build",
+      "passed": 27,
+      "scopedFinding": "S8969 on now redundant null-forgiving operator"
+    },
+    {
+      "phase": "shared-final3-build",
+      "passed": 27,
+      "scopedFindings": []
+    }
+  ],
+  "qualificationStage": "portable-and-Windows",
+  "nmtCommit": "ab5c560c6e3d1d8583adbc4385fa4b624765cf72",
+  "winuiReview": {
+    "skill": "winui-code-review",
+    "scope": [
+      "App/Tabs/ArchiveExtractorTab.xaml.cs: retained JAR admission in existing LatestOnlyJob worker",
+      "App/Tabs/MeshExportWorkflow.cs: thin source-lifetime adapter and its existing call sites"
+    ],
+    "issues": [],
+    "notes": [
+      "No XAML, bindings, styles or interaction identifiers changed in this batch.",
+      "Listing stays off the UI context; revision checks and result publication remain existing lifecycle.",
+      "Source acquisition and presentation callbacks preserve serialized caller context.",
+      "Existing diagnostic wording is retained; broad localization/MVVM/analyzer debt remains outside this review.",
+      "Windows GUI build qualified; no native interaction or startup acceptance performed."
+    ]
+  },
+  "runtimeCommit": "00bb2af7b680e115169a477bd0e0db3f1daac9c2"
+}

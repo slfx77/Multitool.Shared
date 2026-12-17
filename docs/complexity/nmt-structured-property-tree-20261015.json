@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "status": "NMT scoped source costs verified under completed own-pin qualification; native interaction untested.",
+  "consumerBase": "91c4f5ee4b119135804e0db2ed52c8e4becd77a9",
+  "sharedCommit": "692e6ace083050b91669a2fe545e95e06aa1a151",
+  "scope": "Two NMT C# paths; ten existing callable assessments and exact declaration/body/callable hashes and line spans retained. All ten were matched against applied physical source before builds; the final full guard confirms the same frozen source remained. No local functions occur in these spans; lambdas remain charged to their containers. Catalog JSON has no executable callables.",
+  "sourceManifest": {
+    "path": "qualification-v2/consumer-source.json",
+    "sha256": "50004ad89d3f54148e712f40d37140ddfda31d4c8d96e2dcc92a36601d65a24e"
+  },
+  "predecessorCosts": {
+    "path": "../complexity-post-build.json",
+    "sha256": "f3cf22eef5d71fcb5ac70d586178aa54900db80c2e86b549618bfe4535dd6d96"
+  },
+  "inputVariables": {
+    "R": "Admitted property occurrences, including every repeated immutable subtree occurrence, <=65536",
+    "L": "Resolved/source display text characters; existing full summaries are not newly size-capped",
+    "T": "Already parsed TRG commands/arguments/operations examined"
+  },
+  "sourcePathCount": 2,
+  "callableCount": 10,
+  "explicitLocalFunctionCount": 0,
+  "assessmentsAndHashesRetained": true,
+  "physicalSourceAndAllTenSlicesMatched": true,
+  "finalFrozenSourceGuardPassed": true,
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Script/ScriptDocumentAdapter.cs",
+      "sourceSha256": "1ec0c35508629a16db75d3df3b603883401b299c88a89f68c3abd011a7cf4618",
+      "sourceLfSha256": "1ec0c35508629a16db75d3df3b603883401b299c88a89f68c3abd011a7cf4618",
+      "callables": [
+        {
+          "name": "CreateTrgNode",
+          "kind": "method",
+          "startLine": 176,
+          "endLine": 203,
+          "declarationSha256": "e210a746a0383189db46c0a5ebc1b47a572a8ae2bb225f80fee2db8f7fb19c68",
+          "bodySha256": "174f12c492f3497dbb2336ff465b33f92ce8a4a4045bd3429f1be9c895ef0ffb",
+          "callableSha256": "e125550329d717f99e771bd8b6c0296610534e5509738bec03170889a85be940",
+          "time": "O(T+L) existing summary formatting plus at most R admitted child rows; one legacy fallback pass if expanded detail exceeds budget",
+          "additionalSpace": "O(R+L) copied presentation and summary text; old decoded model remains application-owned",
+          "externalCosts": "Existing ScriptDocumentFormatting scalar/command formatting and bounded shared document constructors; cancellation observed between child copies. No decoder/source/session work.",
+          "callbacksChargedToContainer": true
+        },
+        {
+          "name": "CreateTrgSections",
+          "kind": "method",
+          "startLine": 246,
+          "endLine": 310,
+          "declarationSha256": "2b48a75da723c39e93c427b3e0e59dd4d1f179ccdaba795dab52286c1ab23391",
+          "bodySha256": "ad52ce6de8839c3dd5d5fdba24fc54f6734681475b6ca49381a22d482092a737",
+          "callableSha256": "42d48a1a7113bc38b8f3f6b5a56a5e586634f22a6d8f4f75d3fdc067b3955469",
+          "time": "O(T+L) existing summary formatting plus at most R admitted child rows; one legacy fallback pass if expanded detail exceeds budget",
+          "additionalSpace": "O(R+L) copied presentation and summary text; old decoded model remains application-owned",
+          "externalCosts": "Existing ScriptDocumentFormatting scalar/command formatting and bounded shared document constructors; cancellation observed between child copies. No decoder/source/session work.",
+          "callbacksChargedToContainer": true
+        },
+        {
+          "name": "CreateChild",
+          "kind": "method",
+          "startLine": 317,
+          "endLine": 321,
+          "declarationSha256": "b764bd445ef2e02bd8cc2036c057023ed54056ebf692f39bd4832ec5b51b9b14",
+          "bodySha256": "1ddc7d43151eadad62b96a268366dd6eaf92586e485951da3c0d3fe57b3ef179",
+          "callableSha256": "801f9f40f1f04451a9a1ceb9bc77ad2a2692d78968820604b0afaf469cb43d17",
+          "time": "O(L) scalar or invariant ordinal formatting",
+          "additionalSpace": "O(L) copied display expression",
+          "externalCosts": "Existing parsed value formatting; CreateChild checks caller cancellation.",
+          "callbacksChargedToContainer": true
+        },
+        {
+          "name": "RawValue",
+          "kind": "method",
+          "startLine": 326,
+          "endLine": 328,
+          "declarationSha256": "5166d69882ab7cdbb474fb9d5feed41bb1599e98fe3f2935cfdd13973b6ed403",
+          "bodySha256": "8c1334152ea1a3143de7efc70adef05b6b024e88a8d6128706144071ed2876c0",
+          "callableSha256": "e231cfe8d39e5dc413bdc99c6a6c3fdc295eff80f43d4fb7ad5602ee8ea1708a",
+          "time": "O(L) scalar or invariant ordinal formatting",
+          "additionalSpace": "O(L) copied display expression",
+          "externalCosts": "Existing parsed value formatting; CreateChild checks caller cancellation.",
+          "callbacksChargedToContainer": true
+        },
+        {
+          "name": "Ordinal",
+          "kind": "method",
+          "startLine": 333,
+          "endLine": 333,
+          "declarationSha256": "52ad6b109f801f31382e1900c4f66a000a50e36aea50ab24ff2a1ae794f3adf2",
+          "bodySha256": "097a71550790a939f9bad3471cdb424e3c1d6673522ebc66b7df13252c4ed089",
+          "callableSha256": "26d4c0fe07971cea84f11c802b59a750d842565d26bdd6ef803b10f899244f54",
+          "time": "O(L) scalar or invariant ordinal formatting",
+          "additionalSpace": "O(L) copied display expression",
+          "externalCosts": "Existing parsed value formatting; CreateChild checks caller cancellation.",
+          "callbacksChargedToContainer": true
+        }
+      ]
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptDocumentAdapterTests.cs",
+      "sourceSha256": "f042132174d3abbdf0cb36647c33141736a4e01c0a71cb3360564ca2fd169fb8",
+      "sourceLfSha256": "f042132174d3abbdf0cb36647c33141736a4e01c0a71cb3360564ca2fd169fb8",
+      "callables": [
+        {
+          "name": "TrgNode_PreservesPropertiesSectionsAndRawHex",
+          "kind": "method",
+          "startLine": 27,
+          "endLine": 76,
+          "declarationSha256": "9bd418e619bc1a1935f529571a7684b1c811040860d8514c804bb2ec5ff43949",
+          "bodySha256": "df53004b690fbc6ba29e4d8929f0c31fb4f173d7c0949133616e1d3d71d363e3",
+          "callableSha256": "c4c469be81d16f566dc55151a6cfa8bd5bfaeff934f6991608ef7000af558d85",
+          "time": "O(1) fixed fixture locally; actual model/projection/constructor costs charged externally",
+          "additionalSpace": "O(1) bounded fixture locally",
+          "externalCosts": "Actual new document/controller/adapter APIs and xUnit assertions; no test/build/GUI execution claimed.",
+          "callbacksChargedToContainer": true
+        },
+        {
+          "name": "TrgFormatting_DoesNotDependOnCurrentCulture",
+          "kind": "method",
+          "startLine": 215,
+          "endLine": 235,
+          "declarationSha256": "a889ce28d6bd70d8c89b716187b53d94fd7e1cdc399d2f9bb814a0565a82c209",
+          "bodySha256": "9f591841d8547afbe76def06ec4ab12931a76f64fbb9a2f7c79c93de9c3c0920",
+          "callableSha256": "3336636f56276548862fbcc06569db09d32177a1d68a304a7fc16f6da597107b",
+          "time": "O(1) fixed fixture locally; actual model/projection/constructor costs charged externally",
+          "additionalSpace": "O(1) bounded fixture locally",
+          "externalCosts": "Actual new document/controller/adapter APIs and xUnit assertions; no test/build/GUI execution claimed.",
+          "callbacksChargedToContainer": true
+        },
+        {
+          "name": "TrgChildren_KeepDuplicateNamesIndependentAndCopyParsedValues",
+          "kind": "method",
+          "startLine": 279,
+          "endLine": 305,
+          "declarationSha256": "eec56e1b9e0721bd35e8a33b015ec403cd7d9a069915e6cec88b8a679bec4b61",
+          "bodySha256": "9672136e1eb2081d4c72126f79f82a42197885069c764da43aa61fa0d022ecf0",
+          "callableSha256": "f33a649ac282e2f401070f3e27171e190eed86679d469b8c084b26366c973827",
+          "time": "O(1) fixed fixture locally; actual model/projection/constructor costs charged externally",
+          "additionalSpace": "O(1) bounded fixture locally",
+          "externalCosts": "Actual new document/controller/adapter APIs and xUnit assertions; no test/build/GUI execution claimed.",
+          "callbacksChargedToContainer": true
+        },
+        {
+          "name": "TrgHierarchyLimitFallsBackToCompleteOriginalSummary",
+          "kind": "method",
+          "startLine": 309,
+          "endLine": 318,
+          "declarationSha256": "c2828c990d45c7ee41ac1be9a0feb04eb4b672c809e83b1a99d1df492447a419",
+          "bodySha256": "8a983ff2eb52e11a71f205053571e585f275b9fa27e3e56293cccc3674a52397",
+          "callableSha256": "9f4b2a9acd7093badaa4e30cd7e3bef1ed833f2ce34199903d2064b6db9518a0",
+          "time": "O(R+L) fixture/expected summary and actual hierarchy fallback",
+          "additionalSpace": "O(R+L) arguments, expected/source summary and failed admitted candidate",
+          "externalCosts": "Actual formatting + budget rejection + complete legacy fallback; no source parsing.",
+          "callbacksChargedToContainer": true
+        },
+        {
+          "name": "TrgChildren_OmitsUnavailableStructureAndKeepsQbText",
+          "kind": "method",
+          "startLine": 322,
+          "endLine": 340,
+          "declarationSha256": "29a633864faac2b5ed3d5ef06a20528e151b46a343b18a22363f512bb89ec288",
+          "bodySha256": "b22e47f6be64f8602966aea0b5596fe113d5566787a68b4c4ec1a0634b7e3607",
+          "callableSha256": "d5aff46123f2e27f9103d730106556db1b3207b34759fa87d59bd73ab217d267",
+          "time": "O(1) fixed fixture locally; actual model/projection/constructor costs charged externally",
+          "additionalSpace": "O(1) bounded fixture locally",
+          "externalCosts": "Actual new document/controller/adapter APIs and xUnit assertions; no test/build/GUI execution claimed.",
+          "callbacksChargedToContainer": true
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Source cost assessments are retained, not runtime measurements.",
+    "Shared occurrence admission bounds expanded detail; source-summary bytes and parsed model allocations are not newly capped.",
+    "Shared controller/native reconciliation costs remain separate; no consumer-wide audit is claimed."
+  ],
+  "execution": {
+    "builds": false,
+    "tests": false,
+    "gui": false,
+    "sourceEdits": false,
+    "pin": false,
+    "commit": false
+  },
+  "implementationCommit": "f77048e669d977fd414d97cd18e93ebcca1656b4",
+  "evidenceRoot": "TestOutput/structured-property-tree-20261015/nmt-adoption"
+}

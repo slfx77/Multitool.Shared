@@ -1,0 +1,703 @@
+{
+  "schema": 1,
+  "component": "NMT native Audio, normalized texture channels and authored N64 mip preview",
+  "revision": "6fb9ceeb9ab202c0cd64d0f7638a34f7ad7a6c83",
+  "channelRevision": "1604def9e8ed509ad2c0803fedc3a0eab84fc69a",
+  "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+  "scope": "Committed adapters and bounded actual native GUI acceptance; no original-game N64 pixel or codec fidelity claim.",
+  "status": {
+    "implementation": "Normalized channel and original N64 mip adapters committed; existing Shared native image/media implementations reused.",
+    "consumerIntegration": "Actual Windows payloads exercised against frozen source manifests; final N64 4/4 batch passed.",
+    "acceptance": "Synthetic workflows only; full Audio/Textures suite, original-game fidelity and complete migration/release readiness remain open."
+  },
+  "historicalChannelSources": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+      "frozenRawSha256": "83c17839aa1659c0c49f01efda75860ce61f787de9568e27646c8a410edc3857",
+      "gitBlob": "93c8ba14d3f240e06057324cf7019b48a13e8e1b",
+      "committedNormalizedSha256": "d0dce67eddeff0ceaeebbcf843c101d47c4b85525f7d90caf6157aa1b5054e76",
+      "lineEndings": "Frozen CRLF compiler input; committed LF blob.",
+      "normalizedFrozenMatchesCommit": true
+    }
+  ],
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+      "frozenRawSha256": "16ad5175e8339f773349251385b4707e05ee34ffd466b21e2437e6209785df1a",
+      "gitBlob": "f8c5f00b36a32bc7511abb91e02877b55c0bf3d6",
+      "committedNormalizedSha256": "82b9d7ec7b9b7da651d1b013b9b4108423b4d706379ab2cae384e5c9caedd30c",
+      "lineEndings": "Frozen CRLF compiler input; committed LF blob.",
+      "normalizedFrozenMatchesCommit": true,
+      "frozenRawMatchesCurrent": true
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTabTextureOperations.cs",
+      "frozenRawSha256": "c068b11472295c299d26939dacabb5fa40ab2f547ef77406550f9f262e78fe6d",
+      "gitBlob": "274e421786ae955421a49df9e4c84c6122ea3603",
+      "committedNormalizedSha256": "bbc36917556d9a0cb3a1f4899636d5e7e47934324e37dcace14d0150b9e3ffc7",
+      "lineEndings": "Frozen CRLF compiler input; committed LF blob.",
+      "normalizedFrozenMatchesCommit": true,
+      "frozenRawMatchesCurrent": true
+    }
+  ],
+  "sourceCorrespondence": "Raw launch receipts report pre-commit checkout HEADs. Frozen compiler source manifests and actual payload hashes identify tested candidates; raw launch revisions are preserved.",
+  "builds": [
+    {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Property",
+        "Platform=x64",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "startedAtUtc": "2026-10-09T16:54:00.848300+00:00",
+      "seconds": 277.475,
+      "candidateSha256": "2f3ed628d06c6b56f061df2b330a34ebb742ab9d8024579a5952e8b31adcb840",
+      "changedFrozenInputs": [],
+      "runtimeCommit": "1604def9e8ed509ad2c0803fedc3a0eab84fc69a",
+      "warnings": 339,
+      "errors": 0,
+      "profile": "Full",
+      "sourceManifest": {
+        "path": "TestOutput/audio-texture-acceptance-20261009/candidate-source.json",
+        "bytes": 1428,
+        "sha256": "2f3ed628d06c6b56f061df2b330a34ebb742ab9d8024579a5952e8b31adcb840"
+      },
+      "existingLockCount": 24,
+      "warningScope": "Dependency and analyzer debt remains; not repository-wide zero-warning acceptance."
+    },
+    {
+      "command": [
+        "pwsh",
+        "-NoProfile",
+        "-File",
+        "tools/scripts/build.ps1",
+        "-Project",
+        "src/NeversoftMultitool/NeversoftMultitool.csproj",
+        "-Configuration",
+        "Release",
+        "-AnalyzerProfile",
+        "Full",
+        "-MaxNodes",
+        "1",
+        "-ShutdownAfter",
+        "-Property",
+        "Platform=x64",
+        "-Framework",
+        "net10.0-windows10.0.19041.0",
+        "-BuildArgs",
+        "--no-restore"
+      ],
+      "exitCode": 0,
+      "startedAtUtc": "2026-10-09T17:07:19.411972+00:00",
+      "seconds": 288.159,
+      "candidateSha256": "305eddfb6309142cdda38598850d4fcfb3b12b0e9abf0a9500542727abebf966",
+      "changedFrozenInputs": [],
+      "runtimeCommit": "6fb9ceeb9ab202c0cd64d0f7638a34f7ad7a6c83",
+      "warnings": 339,
+      "errors": 0,
+      "profile": "Full",
+      "sourceManifest": {
+        "path": "TestOutput/n64-mip-preview-20261009/candidate-source.json",
+        "bytes": 5527,
+        "sha256": "305eddfb6309142cdda38598850d4fcfb3b12b0e9abf0a9500542727abebf966"
+      },
+      "existingLockCount": 24,
+      "warningScope": "Dependency and analyzer debt remains; not repository-wide zero-warning acceptance."
+    }
+  ],
+  "payloads": {
+    "historicalChannelCandidate": [
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.exe",
+        "bytes": 492032,
+        "sha256": "d5548ecbe9fbf109501fa59be92fe1b4e6258547a32147009f1e8138da2e4345"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33224704,
+        "sha256": "c30c9afdebedb62fd959abbc231bdfab454c738630484ea853e637c50345812d"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+        "bytes": 1049600,
+        "sha256": "08017c8ba5be1b239ffa1e1005bba037933be243f68e49d039c6ffd455013104"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+        "bytes": 2653696,
+        "sha256": "0601f39d7d86a8f73ffaecc4188732b483119ec7b56de6e17f03cc6ded95eff9"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll",
+        "bytes": 1496064,
+        "sha256": "0ff3d6eae6d0152cb23daf8b84852039e7d22343e9956cb1e05d94a04d81be32"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "bytes": 596480,
+        "sha256": "9d86b7c560e796eeae1545590af34e11e7dedc1cfce810544fe95bf96706e223"
+      }
+    ],
+    "authoredMipCandidate": [
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.exe",
+        "bytes": 492032,
+        "sha256": "8fc5dd062e8475c0ad2fd199713373a81ebc54764bb3989305d8d86147db0d64"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33226240,
+        "sha256": "f7de9cb3bc961a2b5dd74fa3d454a9a7bae796fa5bf52761ca752d77ae381443"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+        "bytes": 2653696,
+        "sha256": "0601f39d7d86a8f73ffaecc4188732b483119ec7b56de6e17f03cc6ded95eff9"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll",
+        "bytes": 1496064,
+        "sha256": "0ff3d6eae6d0152cb23daf8b84852039e7d22343e9956cb1e05d94a04d81be32"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+        "bytes": 1049600,
+        "sha256": "08017c8ba5be1b239ffa1e1005bba037933be243f68e49d039c6ffd455013104"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll",
+        "bytes": 596480,
+        "sha256": "9d86b7c560e796eeae1545590af34e11e7dedc1cfce810544fe95bf96706e223"
+      }
+    ]
+  },
+  "guiAttempts": [
+    {
+      "receipt": {
+        "path": "TestOutput/audio-texture-acceptance-20261009/audio-texture-gui-results.json",
+        "bytes": 4948,
+        "sha256": "c3fd7a1aca2ec8b8b5f781dc3aa9034e3e26af7142d72896068d078db8205b2d"
+      },
+      "passed": 1,
+      "failed": 1,
+      "reached": 2,
+      "planned": 8,
+      "elapsedSeconds": 38.1827588,
+      "checks": [
+        {
+          "status": "PASS",
+          "name": "Exact final consumer, original small fixtures and one owned process"
+        },
+        {
+          "status": "FAIL",
+          "name": "Native Audio waveform and one paused source position",
+          "detail": "Could not establish a paused one-second position."
+        }
+      ],
+      "failures": [
+        "Native Audio waveform and one paused source position: Could not establish a paused one-second position."
+      ],
+      "startedUtc": "2026-10-09T16:59:03.8288293Z",
+      "finishedUtc": "2026-10-09T16:59:42.0501738Z",
+      "launch": {
+        "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+        "pid": 14664,
+        "hwnd": "58199528",
+        "applicationRuntime": "1c679fce0aa13905fd915269f7fb0c8927de29d2"
+      },
+      "restoration": {
+        "themeOrLanguageControlsTouched": false,
+        "workflowBytesRestored": true,
+        "browserValues": {
+          "AudioConverter": {
+            "mode": "List",
+            "search": ""
+          }
+        },
+        "uiRestored": true
+      },
+      "shutdown": {
+        "normalClose": true,
+        "forceTermination": false,
+        "exitCode": 0,
+        "stderrBytes": 0
+      },
+      "inputs": {
+        "unchanged": true,
+        "exclusiveAfterShutdown": true
+      },
+      "disposition": "Harness could not establish stable paused position. Normal close and restoration passed; corrected readiness supplies the subsequent positive Audio evidence."
+    },
+    {
+      "receipt": {
+        "path": "TestOutput/audio-texture-acceptance-20261009/audio-texture-gui-attempt2-results.json",
+        "bytes": 10549,
+        "sha256": "0844fb06c30a644bfe96154520179a5225e4bf737a8f58b73b9db31db934c0eb"
+      },
+      "passed": 6,
+      "failed": 1,
+      "reached": 7,
+      "planned": 8,
+      "elapsedSeconds": 103.7981081,
+      "checks": [
+        {
+          "name": "Exact final consumer, original small fixtures and one owned process",
+          "status": "PASS"
+        },
+        {
+          "name": "Native Audio waveform and one paused source position",
+          "status": "PASS"
+        },
+        {
+          "name": "Audio modes and visibility-only search retain original preview and paused clock",
+          "status": "PASS"
+        },
+        {
+          "name": "Direct native mid-clip departure stops and resets playback without waiting for natural end",
+          "status": "PASS"
+        },
+        {
+          "name": "Audio source replacement clears preview and releases its prepared input",
+          "status": "PASS"
+        },
+        {
+          "name": "Texture preview focus, independent check, modes and search retention",
+          "status": "PASS"
+        },
+        {
+          "status": "FAIL",
+          "name": "Texture zoom, filtering and normalized channel controls use Shared presentation",
+          "detail": "Expected one visible '100%' in HWND 52037380; found 2."
+        }
+      ],
+      "failures": [
+        "Texture zoom, filtering and normalized channel controls use Shared presentation: Expected one visible '100%' in HWND 52037380; found 2.",
+        "UI restoration: Expected one visible 'Zoom to fit' in HWND 52037380; found 2."
+      ],
+      "startedUtc": "2026-10-09T17:03:04.8989861Z",
+      "finishedUtc": "2026-10-09T17:04:48.7234374Z",
+      "launch": {
+        "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644",
+        "hwnd": "52037380",
+        "applicationRuntime": "1c679fce0aa13905fd915269f7fb0c8927de29d2",
+        "pid": 68600
+      },
+      "restoration": {
+        "workflowBytesRestored": true,
+        "uiRestored": false,
+        "detail": "Expected one visible 'Zoom to fit' in HWND 52037380; found 2."
+      },
+      "shutdown": {
+        "forceTermination": false,
+        "stderrBytes": 0,
+        "normalClose": true,
+        "exitCode": 0
+      },
+      "inputs": {
+        "unchanged": true,
+        "exclusiveAfterShutdown": true
+      },
+      "disposition": "Partial pass only. Zoom and restoration selectors found two visible accessibility aliases. Final planned Texture replacement check was not reached. Workflow bytes restored despite failed UI restoration."
+    },
+    {
+      "receipt": {
+        "path": "TestOutput/n64-mip-preview-20261009/n64-mip-gui-results.json",
+        "bytes": 2161,
+        "sha256": "b85cf661ba6d0225ad092b07259b7a3dbf44c5dd70568568bf10c45af0323027"
+      },
+      "passed": 0,
+      "failed": 1,
+      "reached": 1,
+      "planned": 4,
+      "elapsedSeconds": 0.1510612,
+      "checks": [
+        {
+          "name": "Exact candidate and one bounded synthetic N64 source reach the native mip selector",
+          "detail": "Could not find a part of the path 'C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\n64-mip-preview-20261009\\TestOutput\\n64-mip-preview-20261009\\candidate-source.json'.",
+          "status": "FAIL"
+        }
+      ],
+      "failures": [
+        "Exact candidate and one bounded synthetic N64 source reach the native mip selector: Could not find a part of the path 'C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\n64-mip-preview-20261009\\TestOutput\\n64-mip-preview-20261009\\candidate-source.json'.",
+        "Cleanup: The owned process, original preferences or retained small inputs are not completely restored."
+      ],
+      "startedUtc": "2026-10-09T17:16:41.3360318Z",
+      "finishedUtc": "2026-10-09T17:16:41.5304443Z",
+      "launch": null,
+      "restoration": null,
+      "shutdown": null,
+      "inputs": null,
+      "disposition": "Configuration preflight failed before launch: repository-relative paths were incorrectly resolved under the evidence directory. Cleanup nulls do not establish an application leak because no application launched."
+    },
+    {
+      "receipt": {
+        "path": "TestOutput/n64-mip-preview-20261009/n64-mip-gui-attempt2-results.json",
+        "bytes": 30196,
+        "sha256": "db087336efa5f99d9449bdc8c201d3f451b77b9cd9be4ca661e1c8b402f8ab3c"
+      },
+      "passed": 4,
+      "failed": 0,
+      "reached": 4,
+      "planned": 4,
+      "elapsedSeconds": 72.5813423,
+      "checks": [
+        {
+          "status": "PASS",
+          "name": "Exact candidate and one bounded synthetic N64 source reach the native mip selector"
+        },
+        {
+          "status": "PASS",
+          "name": "Authored level labels and dimensions retain channel, zoom, checks and existing viewport state"
+        },
+        {
+          "status": "PASS",
+          "name": "Replacement retires authored options and checks while the single-level preview remains usable"
+        },
+        {
+          "status": "PASS",
+          "name": "Original preferences, normal owned shutdown and small input release"
+        }
+      ],
+      "failures": [],
+      "startedUtc": "2026-10-09T17:19:06.7928687Z",
+      "finishedUtc": "2026-10-09T17:20:19.4272917Z",
+      "launch": {
+        "head": "1604def9e8ed509ad2c0803fedc3a0eab84fc69a",
+        "hwnd": "12845202",
+        "pid": 40428,
+        "sharedPin": "a99845df58ab584a684d77e8f060c25d82e81644"
+      },
+      "restoration": {
+        "themeOrLanguageTouched": false,
+        "uiRestored": true,
+        "workflowBytesRestored": true
+      },
+      "shutdown": {
+        "exitCode": 0,
+        "normalClose": true,
+        "stderrBytes": 0,
+        "forceTermination": false
+      },
+      "inputs": {
+        "unchanged": true,
+        "exclusiveAfterShutdown": true
+      },
+      "disposition": "All four scoped checks pass after evidence-relative path correction and owned ComboBox selection."
+    }
+  ],
+  "audioObservations": {
+    "waveform": "Waveform: 1 channels",
+    "stableReadinessSamples": 3,
+    "pausedNativeClock": {
+      "value": 250.0,
+      "stockMinimum": 0.0,
+      "caption": "0:01 / 0:04",
+      "enabled": true,
+      "playName": "Play",
+      "smallChange": 1.0,
+      "stockValue": 25.0,
+      "minimum": 0.0,
+      "readOnly": false,
+      "largeChange": 10.0,
+      "stage": "paused-seek-settling",
+      "maximum": 1000.0,
+      "stockMaximum": 100.0,
+      "utc": "2026-10-09T17:03:19.8443659Z"
+    },
+    "behavior": {
+      "waveformStatus": "Waveform: 1 channels",
+      "departure": {
+        "naturalEndBeforeDeparture": false,
+        "nativeTransitionMilliseconds": 269.6026,
+        "beforeFraction": 308.46355,
+        "laterFraction": 0.0,
+        "afterFraction": 0.0,
+        "afterPlayButton": "Play",
+        "beforePlayButton": "Pause"
+      },
+      "filename": "common-operation.vag",
+      "noExportCheckControl": "Audio intentionally converts all parent rows",
+      "modeAndSearchRetained": true,
+      "replacement": {
+        "previewCleared": true,
+        "inputExclusiveRead": true
+      },
+      "pausedFraction": 250.0
+    },
+    "texture": {
+      "noExportPerformed": true,
+      "previewInfo": "16-bit (RGB565, rectangle)\n0xDEADC0DE",
+      "modeAndSearchRetained": true,
+      "dimensions": "1 × 2",
+      "checkRetained": true
+    },
+    "qualification": "Six-pass attempt remains failed overall; no complete eight-check suite, export, codec fidelity or Audio screenshot claimed."
+  },
+  "authoredMipObservations": {
+    "preview": {
+      "source": "119-byte synthetic authored chain",
+      "exportPerformed": false,
+      "dimensions": "4 × 4",
+      "mipCaption": "Mip 0 · 4 × 4"
+    },
+    "levels": {
+      "selected": [
+        {
+          "zoom": "100%",
+          "channel": "Alpha",
+          "dimensions": "2 × 2",
+          "level": 1,
+          "caption": "Mip 1 · 2 × 2",
+          "checkRetained": true
+        },
+        {
+          "zoom": "100%",
+          "channel": "Alpha",
+          "dimensions": "1 × 1",
+          "level": 2,
+          "caption": "Mip 2 · 1 × 1",
+          "checkRetained": true
+        },
+        {
+          "zoom": "100%",
+          "channel": "Alpha",
+          "dimensions": "4 × 4",
+          "level": 0,
+          "caption": "Mip 0 · 4 × 4",
+          "checkRetained": true
+        }
+      ],
+      "nonzeroPanExercised": false,
+      "viewport": {
+        "verticalPercent": -1.0,
+        "supportsScrollPattern": true,
+        "horizontalPercent": -1.0
+      },
+      "pixelParityClaim": false
+    },
+    "replacement": {
+      "inputsUnchangedAndExclusive": true,
+      "dimensions": "1 × 2",
+      "mipSelectorHidden": true,
+      "source": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-texture-operation-20261008\\fixture",
+      "oldChecksRetired": true
+    }
+  },
+  "capture": {
+    "artifact": {
+      "path": "TestOutput/n64-mip-preview-20261009/n64-mip-gui-attempt2-preview.png",
+      "bytes": 140147,
+      "sha256": "3fe0203737bf0b2ef86e6d4ff23ed1f9b7a631d56f4844704f316c8ee97a9e67"
+    },
+    "source": "Synthetic authored 2x2 lower level",
+    "rawReceiptReviewState": "Pending root inspection; no pixel comparison performed",
+    "rootReview": {
+      "inspected": true,
+      "basis": "Parent attestation in current task/message after raw receipt was written.",
+      "observed": "Actual NMT preview with stock theme, authored-mip selector and 2x2 lower level."
+    },
+    "pixelComparisonPerformed": false,
+    "originalGameParityClaim": false
+  },
+  "fixtures": {
+    "syntheticAudio": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-audio-operation-20261008\\fixture\\common-operation.vag",
+      "source": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-audio-operation-20261008\\fixture",
+      "name": "common-operation.vag",
+      "bytes": 50400,
+      "sha256": "a7d59c16bc12b429a98de9f31dea8a4e52fd46532b6524e046a9637ffabcd720",
+      "seconds": 4,
+      "synthetic": true,
+      "fixtureRecipe": "3150 SPU ADPCM blocks; existing common-operation fixture"
+    },
+    "syntheticSingleLevelReplacement": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-texture-operation-20261008\\fixture\\model.psx",
+      "bytes": 76,
+      "sha256": "f67956a9fa8adfe885eebc797c773b7f3773bee49c643c00ea5bc84927f0c3d2",
+      "source": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-texture-operation-20261008\\fixture",
+      "name": "model.psx",
+      "width": 1,
+      "height": 2,
+      "synthetic": true
+    },
+    "syntheticAuthoredMips": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\TestOutput\\n64-mip-preview-20261009\\fixture\\authored-mips.tex.n64",
+      "bytes": 119,
+      "sha256": "878626e67242451b4cb2216dd81331790d819fe561fc4aa01970c9abd468d677",
+      "name": "authored-mips.tex.n64",
+      "synthetic": true,
+      "recipe": "N64TexFileTests.N64TexTestBuilder.CreateDictionaryWithCompleteStoredMipChain: exact 48-byte 4x4/2x2 recipe plus one canonical 8-byte RGBA16 1x1 row; payload size becomes 56; no generated image mips.",
+      "levels": [
+        {
+          "level": 0,
+          "width": 4,
+          "height": 4
+        },
+        {
+          "level": 1,
+          "width": 2,
+          "height": 2
+        },
+        {
+          "level": 2,
+          "width": 1,
+          "height": 1
+        }
+      ]
+    },
+    "originalGameReference": {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 2 (2001-8-21, N64 - Final)\\Tony Hawk's Pro Skater 2 (USA).z64",
+      "bytes": 16777216,
+      "sha256": "6ac38612aaae84f8bba22a33a165c17fba3072b16999edcc9a86ab726008d726",
+      "member": "textures/1566_psxtxt_221c0004.tex.n64",
+      "test": "N64TexFileTests.Ia8Record_ExposesItsCompleteShaPinnedMipChain",
+      "usedInThisBatch": false,
+      "reason": "Original record is a ROM-carved member, not an existing small loose input. No ROM carve or corpus copy was performed."
+    },
+    "sourceOpening": {
+      "singleLooseFileAccepted": false,
+      "route": "Folder source with one 119-byte synthetic record",
+      "evidence": [
+        "App/ExploreWorkspace.cs:158 constructs ExploreArchiveSource for OpenFile",
+        "App/Tabs/TextureTabFileScanner.cs:93 returns no texture rows for a missing archive backend; only GBC has a direct raw-input exception"
+      ],
+      "runtimeChange": false
+    }
+  },
+  "preflightConfiguration": {
+    "firstManifestSha256": "b7cb48feb891f12d5627ea540645ce5c2f69b8cc44789179b22548d2a8907bac",
+    "firstAttemptScriptSha256": "c880c0804596c5d486aa9b310b4b34d54a35009b22f05c8c3b7678d00c2b50d5",
+    "nativeLaunch": false,
+    "incorrectPaths": {
+      "sourceManifest": "TestOutput/n64-mip-preview-20261009/candidate-source.json",
+      "buildReceipt": "TestOutput/n64-mip-preview-20261009/windows-result.json"
+    },
+    "correction": "These paths are evidence-directory-relative, not repository-relative. Agent tightened requested ComboBox selection-container scoping before root resumed."
+  },
+  "artifacts": [
+    {
+      "path": "TestOutput/audio-texture-acceptance-20261009/audio-texture-fixtures.json",
+      "bytes": 4597,
+      "sha256": "f7fca9305a4e976510e91574ef0820f4afe12822701dda79afa0e573ed197a77"
+    },
+    {
+      "path": "TestOutput/audio-texture-acceptance-20261009/audio-texture-gui-run.ps1",
+      "bytes": 26900,
+      "sha256": "5dd8bf5a4e233b15fce83d127559f358f0e1e1d77af552f0fe6ea65e27a08ecf"
+    },
+    {
+      "path": "TestOutput/audio-texture-acceptance-20261009/audio-texture-gui-attempt2-run.ps1",
+      "bytes": 29630,
+      "sha256": "39c30440890068fe7df38d5a4bf199a29888a4634f4af721489d446724d3c925"
+    },
+    {
+      "path": "TestOutput/audio-texture-acceptance-20261009/candidate-source.json",
+      "bytes": 1428,
+      "sha256": "2f3ed628d06c6b56f061df2b330a34ebb742ab9d8024579a5952e8b31adcb840"
+    },
+    {
+      "path": "TestOutput/audio-texture-acceptance-20261009/inherited-lock-correspondence.json",
+      "bytes": 5341,
+      "sha256": "4701580dd3d61634fa34c5a5c642f34a685e1214b6ff7b0c7ec25edb6df19d49"
+    },
+    {
+      "path": "TestOutput/audio-texture-acceptance-20261009/windows-result.json",
+      "bytes": 656,
+      "sha256": "a73e8b4b503cc3762a953e569b045d31e0bf315640d1baa9a7bd270775547abe"
+    },
+    {
+      "path": "TestOutput/audio-texture-acceptance-20261009/windows.log",
+      "bytes": 248913,
+      "sha256": "6604ceff8444edb7dabcd3322b376fed69a29e23a203fe2a5a3be35d0a7ab428"
+    },
+    {
+      "path": "TestOutput/n64-mip-preview-20261009/candidate-source.json",
+      "bytes": 5527,
+      "sha256": "305eddfb6309142cdda38598850d4fcfb3b12b0e9abf0a9500542727abebf966"
+    },
+    {
+      "path": "TestOutput/n64-mip-preview-20261009/n64-mip-gui-fixtures.json",
+      "bytes": 6595,
+      "sha256": "768267076a77920af3c314a8334eabfb790c67ac5554917bd7f01fb5bb451506"
+    },
+    {
+      "path": "TestOutput/n64-mip-preview-20261009/n64-mip-gui-run.ps1",
+      "bytes": 25021,
+      "sha256": "b1a53190459499b07437954671a41a76a618dbe1d85484c93804db16323fe263"
+    },
+    {
+      "path": "TestOutput/n64-mip-preview-20261009/n64-mip-gui-attempt2-run.ps1",
+      "bytes": 25443,
+      "sha256": "bfdca8b77faabd58790756e95afbe4daca923e0adb5fa83625637fc92cd70c19"
+    },
+    {
+      "path": "TestOutput/n64-mip-preview-20261009/preflight-configuration.json",
+      "bytes": 590,
+      "sha256": "93de7ba78e934e35bf5efd3026453bdd617ee8de5840677a81d3f93479b07e6a"
+    },
+    {
+      "path": "TestOutput/n64-mip-preview-20261009/windows-result.json",
+      "bytes": 656,
+      "sha256": "c3d9d53edf8e9650ce407b931fea26ae3964acb8ae428e76a29ab7a7211b51b8"
+    },
+    {
+      "path": "TestOutput/n64-mip-preview-20261009/windows.log",
+      "bytes": 248913,
+      "sha256": "2e307c27aa3fb2d5aa5b88766bfa458419046e2c1be03c197f470f42affbb68d"
+    },
+    {
+      "path": "TestOutput/n64-mip-preview-20261009/n64-mip-gui-attempt2-preview.png",
+      "bytes": 140147,
+      "sha256": "3fe0203737bf0b2ef86e6d4ff23ed1f9b7a631d56f4844704f316c8ee97a9e67"
+    }
+  ],
+  "preservation": {
+    "sharedPinUnchanged": true,
+    "frozenSourceAndLocksUnchangedAfterBuild": true,
+    "inheritedStagedDeletions": [
+      "D\ttools/corpus/SampleGenerator/SampleGeneratorBuildOperations.cs",
+      "D\ttools/corpus/SampleGenerator/SampleGeneratorDiscOperations.cs",
+      "D\ttools/corpus/SampleGenerator/SampleGeneratorTypes.cs",
+      "D\ttools/corpus/SampleGenerator/SampleGeneratorXboxIsoOperations.cs"
+    ],
+    "portableTests": "Not repeated: only App adapters changed and are excluded from portable compilation; parser and extraction contracts unchanged.",
+    "newCorpusOrManualPayloadCopies": 0,
+    "rawFailedReceiptsPreserved": true
+  },
+  "storage": {
+    "previousVideoProbeOutput": {
+      "remainingBytes": 315924459,
+      "qualification": "Historical Video probe SDK bin/obj, untouched this pass; prior cleanup rejected."
+    },
+    "publishedMailboxDraft": {
+      "path": "C:/dev/Multitool/Multitool.Shared/TestOutput/nmt-bitmap-channels-20261009/mailbox-claim-draft.md",
+      "remainingBytes": 751970,
+      "qualification": "Parent reports automatic approval rejected verified single-file removal before shell execution with blocked by policy. No deletion or bypass."
+    },
+    "draftCopies": "Only this compact JSON/Markdown; existing evidence, corpus and payloads referenced, not copied."
+  },
+  "openGaps": [
+    "Complete eight-check Audio/Textures suite did not pass; final replacement check was not reached. Final four-check N64 batch separately covers Texture replacement.",
+    "Nonzero pan and transparency pixels not exercised by tiny opaque fixtures.",
+    "Original-game IA8, auxiliary planes, partial chains, malformed inputs and forced in-flight cancellation not exercised by native batch.",
+    "No palette, frame, other-format mip adoption, export validation or tile pixel comparison.",
+    "Codec/revision fidelity, full A/V synchronization and replacement/shutdown fault injection remain outside scoped acceptance.",
+    "Remaining browser/native/domain adoption, diagnostic/licensing debt, clean recursive builds, platform publishes and full NMT migration remain open."
+  ]
+}

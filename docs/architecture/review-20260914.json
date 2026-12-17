@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "status": "Architecture registration and component-boundary review complete; consumer parity and release readiness remain open.",
+  "method": "Four independent static route maps; source file hashes and existing requirement IDs verified again before consumer edits. Source changes invalidate affected inventory scope, not historical evidence.",
+  "consumers": [
+    {
+      "application": "awt",
+      "sourceCommit": "8e0aadc8d4690b6257564651eedeb07504abeeb1",
+      "sharedCommit": "6c05e3c91051fc82b4c67eb9d0ee4ffc383be50a",
+      "inventory": "docs/architecture/routes-awt.json",
+      "inventorySha256": "e3268f0ce0df1c49407dc023f38a2e5b8dffd97f6a5ab8a1c871f3d6a7cc4220",
+      "verifiedSourceFiles": 109,
+      "sourceClean": true,
+      "requirementsValid": true
+    },
+    {
+      "application": "nmt",
+      "sourceCommit": "c19f092306ba0df29f63f4cca182c3a81a8863ab",
+      "sharedCommit": "b089516208ea8e40c8d383f2c6929d5e592ecac0",
+      "inventory": "docs/architecture/routes-nmt.json",
+      "inventorySha256": "b3472a81658689a9e5274ec4288098a3b48972b1dd2f311862a85286121f3c76",
+      "verifiedSourceFiles": 177,
+      "sourceClean": true,
+      "requirementsValid": true
+    },
+    {
+      "application": "bmt",
+      "sourceCommit": "9f08c55d2631803a5e39f691e0ad71dc93c250cc",
+      "sharedCommit": "2d498be3aac356795a983f34088bfddfd93686f8",
+      "inventory": "docs/architecture/routes-bmt.json",
+      "inventorySha256": "68c59e1f2a1f41c41b221c60481d0f02f2d10d99c7b7dec7d7e67fbf26de279b",
+      "verifiedSourceFiles": 277,
+      "sourceClean": true,
+      "requirementsValid": true
+    },
+    {
+      "application": "otv",
+      "sourceCommit": "27b1e64e69b42b0e8fc9dbab63b0420cbe0d365c",
+      "sharedCommit": "2d498be3aac356795a983f34088bfddfd93686f8",
+      "inventory": "docs/architecture/routes-otv.json",
+      "inventorySha256": "305da957460201c24e9945438268e5f7eb007dd3512594a052c1923f2bbc5505",
+      "verifiedSourceFiles": 49,
+      "sourceClean": true,
+      "requirementsValid": true
+    }
+  ],
+  "design": "docs/architecture/shared-workflow-design.md",
+  "activeApplication": "AweMultitool",
+  "nextApplicationOrder": [
+    "NeversoftMultitool",
+    "BethesdaMultitool",
+    "OregonTrailViewer"
+  ],
+  "corrections": [
+    "Verified ModelsTab.xaml.cs picker filters .grn/.gr2/.glb; ASE remains a folder/parity input, not a direct-picker extension. Source hashes and counts unchanged."
+  ]
+}

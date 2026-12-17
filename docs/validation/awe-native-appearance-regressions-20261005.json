@@ -1,0 +1,96 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "aweCommit": "e48d38ee874b2480d99da9c5cc617e9427a17e78",
+  "sharedPin": "c11b7268841c1f742a0035033cb37399ff5e0d0f",
+  "status": "fresh-tests-failed-integration-open",
+  "scope": "Separate native rig/animation appearance expectations from the retained browser projection in eleven existing regression cases. Application runtime is unchanged from 3a049ca.",
+  "source": [
+    {
+      "path": "tests/AweMultitool.Tests/Core/Formats/Mesh/Gr2ModelAppearanceBuilderTests.cs",
+      "sha256": "e656d25a50f0e6327e7f9954be36a97c807390ae69d22c82074af708005d5a3f"
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Formats/Mesh/Gr2NativeAppearanceOracle.cs",
+      "sha256": "021882d1c6735fceb2d3826810907eea8d674a1601eea90956725cb7b17c95e3"
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Formats/Mesh/Gr2NativeAnimationOracle.cs",
+      "sha256": "c09ad825584e3676bf2716b4afb7acea78fb5411596d9579c1c9c92bb74c7e7c"
+    },
+    {
+      "path": "tests/AweMultitool.Tests/Core/Formats/Mesh/Gr2CompatibilityAppearanceOracle.cs",
+      "sha256": "e2b15641a3ae2a1ff739bbdea5d63ec4880311681438a9242c2b5bd4837d1a19"
+    }
+  ],
+  "changes": [
+    "Native rest assertions use literal fixture nodes, complete frames, palette identities, authored inverse-bind bits, original byte-weight lanes and source triangle positions. File-export readback must match these independent native points.",
+    "Native animation assertions retain the raw group placement and complete declared duration, exact controller targets/precision/controls and fixed analytical matrix/point expectations through forward/backward seeks.",
+    "Browser checks have separate diagonal-projected bind/placement, quaternion SLERP and virtual-terminal quadratic expectations. They no longer compare projected output to the unprojected compatibility adapter.",
+    "Material, image ownership, callback counts, unsupported-codec refusal, encoded source retention and cancellation checks remain. Static cases explicitly require zero animations. No relaxed fallback or accepted writer refusal replaces a successful-output assertion."
+  ],
+  "reviews": [
+    {
+      "repository": "AweMultitool",
+      "path": "docs/complexity/gr2-native-appearance-regression-tests.json",
+      "sha256": "e630397c9559736dfeea37a639fa0fcf344bc0edefac365472c43168cbb07d7e"
+    },
+    {
+      "repository": "AweMultitool",
+      "path": "docs/complexity/gr2-native-appearance-oracle.json",
+      "sha256": "43be2c61f8140bb780206dede51cd790eeff811bd7ff4cb2be3a007e81e5c6a0"
+    },
+    {
+      "repository": "AweMultitool",
+      "path": "docs/complexity/gr2-native-animation-oracle.json",
+      "sha256": "315e81fa2b6e2fe60fcd570d509dd6c33b6996f3b186da076efbcda1c21153db"
+    },
+    {
+      "repository": "AweMultitool",
+      "path": "docs/complexity/gr2-compatibility-appearance-oracle.json",
+      "sha256": "81b8fd2f99792304939eef1add6b97b3804a805fe99400fd02e2ded8b1e9abc3"
+    }
+  ],
+  "admission": {
+    "repository": "AweMultitool",
+    "path": "TestOutput/gr2-native-appearance-20261005/admission1.json",
+    "sha256": "7fb1dd1bc172c667775574ee4a3ce46754974adc7a8a14d8b656790245cc7b0b"
+  },
+  "execution": "First Full portable test-project build timed out at the unchanged 4 GiB admission gate after 120 seconds. No compiler or tests started. That attempt preceded the final browser-oracle integration; source1.json records its earlier inputs, source2.json the committed final inputs. No passing result is claimed for this checkpoint.",
+  "currentMemory": "Latest Windows-native observation about 2.88 GiB free. No WSL command or memory override used. No live owned heavy process remains.",
+  "resume": [
+    "From canonical AWE, run tools/scripts/build.ps1 -Project tests/AweMultitool.Tests/AweMultitool.Tests.csproj -Framework net10.0 -AnalyzerProfile Full -Isolated -MaxNodes 1 -TimeoutMinutes 2 -BuildArgs @('--no-restore','-v:quiet','/flp:logfile=TestOutput/gr2-native-appearance-20261005/build2.log;verbosity=normal;encoding=UTF-8') after normal memory admission is available.",
+    "Then run TestOutput/gr2-native-appearance-20261005/run.ps1 -RunName tests1. It selects only Gr2ModelAppearanceBuilderTests, waits the exact child, records real exit, and preserves failures with a two-minute runtime bound.",
+    "Investigate any native/export or fixture discrepancy without substituting weaker expectations. Update this receipt with fresh results; eight former failures remain open until the corrected cases pass."
+  ],
+  "open": "Native file export and compatibility replay checks are unexecuted on these new expectations. Original-game fidelity, R1/R2 animated conversion, black whole-window captures, M1-M6/TB1-TB6 and release/platform acceptance remain open.",
+  "previousVerified": {
+    "repository": "Multitool.Shared",
+    "path": "docs/validation/awe-gr2-material-selection-20261005.json",
+    "sha256": "c2ccb88e1d96afffea05ab002e1f421d4546c48a3800a88076ec0c05b99a2bc2"
+  },
+  "storage": "No new payload copies, captures, backups or checkouts. Only source, small review/receipt files and the bounded local test runner were added. No public push or release.",
+  "freshExecution": {
+    "aweCommit": "cfd32d4d2696f5b16af18f4fd2766cbfcfb2bdef",
+    "build": {
+      "repository": "AweMultitool",
+      "path": "TestOutput/audio-export-plan-20261005/build1.log",
+      "sha256": "47b7af163a3841e3dd4f3f68104d1e5ff2aaa2d4ed0b43df1105617ebb352024"
+    },
+    "junit": {
+      "repository": "AweMultitool",
+      "path": "TestOutput/gr2-native-appearance-20261005/tests1/tests.xml",
+      "sha256": "33403580ceffc3b4a9c737b84ccebd08d311868dec3f75ad58ff02ab5343e6c3"
+    },
+    "run": {
+      "repository": "AweMultitool",
+      "path": "TestOutput/gr2-native-appearance-20261005/tests1/run.json",
+      "sha256": "177fea073a0276ca4a376533b1e47e917b35266adc4d2d0c2c4e572aee28b793"
+    },
+    "passed": 3,
+    "failed": 8,
+    "skipped": 0,
+    "finding": "Seven cases reach direct SceneGltfBuilder export and are refused by raw Granny2 admission. One unresolved-material case reaches legacy material validation in numerical pose evaluation. Native literal geometry/curve assertions before those boundaries pass; these failures are not accepted skips.",
+    "next": "Use existing certified writer in actual GUI export operation and retain its fidelity result. Keep separate browser checks. Extend explicit source-space numerical evaluation to retain structurally valid source materials without claiming renderer/writer readiness. Correct eight new test-only analyzer findings, then run against freshly built corrected source."
+  }
+}

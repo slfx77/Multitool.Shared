@@ -1,0 +1,140 @@
+{
+  "baseCommit": "63da126fc82686fed3504d6d65a81f9bccae37e3",
+  "sharedPin": "d7080cceff754bc0c04a9a83447a235b52aa6022",
+  "sourceManifestSha256": "243236307ded675328c3ca4783689e135b294363bf8c81c0447d6515b04887b9",
+  "phases": {
+    "portable": {
+      "startedUtc": "2026-10-14T03:24:02.0721126+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-14T03:24:37.0704564+00:00",
+      "name": "portable",
+      "logSha256": "aaa3825c604dfc19fb6a8e63ab4c5d30d70d3be862a6afa5bdcd01b8a0d3c976",
+      "warningTotals": [
+        "6"
+      ],
+      "errorTotals": [
+        "0"
+      ],
+      "restoreServiceWarnings": [],
+      "introducedWarningIdentities": [],
+      "scopedWarningIdentities": []
+    },
+    "tests": {
+      "startedUtc": "2026-10-14T03:24:40.7503006+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-14T03:24:55.8949305+00:00",
+      "name": "tests",
+      "logSha256": "ffd9678c8f58c872b7f0e07f34e1a0d2c10b03adfa6cb898198409f4730e8fce"
+    },
+    "windows": {
+      "finishedUtc": "2026-10-14T03:26:50.5283027+00:00",
+      "exitCode": 0,
+      "name": "windows",
+      "startedUtc": "2026-10-14T03:25:47.0618317+00:00",
+      "logSha256": "936268a0c6f921396567367ec11c34359357310adf8f744f6059e6643adc7a7c",
+      "warningTotals": [
+        "21"
+      ],
+      "errorTotals": [
+        "0"
+      ],
+      "restoreServiceWarnings": [],
+      "introducedWarningIdentities": [],
+      "scopedWarningIdentities": []
+    }
+  },
+  "tests": {
+    "tests": 229,
+    "passed": 229,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791948281543,
+    "stop": 1791948295724
+  },
+  "notRun": [],
+  "newCases": {
+    "total": 13,
+    "passed": 13,
+    "nonPassed": []
+  },
+  "sourceUnchanged": true,
+  "locksUnchanged": true,
+  "indexUnchanged": true,
+  "limits": [
+    "Existing checkout preserved; no clean recursive publish claim.",
+    "Builds use existing restored assets with --no-restore; no fresh locked restore claim.",
+    "No GUI interaction.",
+    "Embedded bytes are captured; loose handles retain file identity without preventing external Unix in-place writes. Discovery is not atomic.",
+    "No private snapshot disposal failure injection was performed; existing ordered ownership is reused."
+  ],
+  "sourceHashes": {
+    "src/OregonTrailViewer/App/ImagePreviewDecoder.cs": "b40b1e9880735d018f74406b3827c452677f1fb89046349a34a1792298e62b94",
+    "src/OregonTrailViewer/Core/AssetCatalog.cs": "ecc59d4608306c5cd8a8b86dd2b8c2a76612a22ede1b233b965cb4aaaef98741",
+    "src/OregonTrailViewer/Core/BitmapHeader.cs": "20bf97168cc360b6b2fb1dcb50dc6ac38e54df8f0d0a2b83c95306cd9a5c7e62",
+    "src/OregonTrailViewer/Core/Browsing/OregonAssetSource.cs": "dbcb29a7d179345e9364faea4bb0b4a10883bf9a9751e48ad6ed9f878a55ac63",
+    "src/OregonTrailViewer/Core/Browsing/ScanThumbnailProducer.cs": "0f45bedc64b9b561f093c13be6a3a106fb8e3505c4acec977ecb5fef7d25d8b8",
+    "src/OregonTrailViewer/Core/Converters/LooseBmpConverter.cs": "4e2d8aa92a8b6754555ac59443ad110cede344c4a15d158027d931b4834fdc94",
+    "src/OregonTrailViewer/Core/Converters/MidiToWavConverter.cs": "30013b57706002de7d75abc711c697bdaa6b683e9ff625840ae6338ecff4e206",
+    "src/OregonTrailViewer/Core/Converters/WaveAudioConverter.cs": "df3ac01d13114f785e933c37c797684d0f3e9f8f1e02852b9212442888e585c9",
+    "src/OregonTrailViewer/Core/GameFolderScanner.cs": "661bd6f2b62000b7182bb97a2481e2e1e0d8569b9e9032202ddad37996c99df6",
+    "src/OregonTrailViewer/Core/MidiHeader.cs": "a34b4764f4dfea94373b74648f3e0ea1ee22d18c06a9fd27b3b9a6ff609bad68",
+    "src/OregonTrailViewer/Core/NeResources.cs": "20c788b1c213dce363d451c6b82b33eab0cea74831185fc76fea6578e64c873a",
+    "src/OregonTrailViewer/Core/OregonResourceInputs.cs": "578cd3ab8c0498b3d5792311329b4581b4b3b5769aa800f8ce0f4b776641def0",
+    "src/OregonTrailViewer/Core/PeResources.cs": "12eba2e0c4c531365bc555933cf4d82ee26ce668b7ea926abd0b5a20f102adae",
+    "src/OregonTrailViewer/Core/Playback/ScanMidiPreparation.cs": "0f7221655acd260fb97dfd5f502fcbf85ef0f03d4aa9b2aaa3c2e001df20c108",
+    "src/OregonTrailViewer/Core/Playback/ScanWavePreparation.cs": "319d2a3328c8c78fc8d15fdd4e1b19028c7792f3d895bbe6e098de63da72092c",
+    "src/OregonTrailViewer/Core/ResourceCaptureBudget.cs": "61a51ace2913d1a646424e30eca392af0c321d32edfe96009d65f3185131b78a",
+    "src/OregonTrailViewer/Core/ResourceCaptureReservation.cs": "4e2a1a4f5b946c709a01f80ed047eb4d6b05063bbb971713f527820fa7d6eaa3",
+    "src/OregonTrailViewer/Core/ResourceContainer.cs": "0ad0cd54334202cedcb3b6c7568dd45b79460ed72e18771766d19d6c71d5dbd5",
+    "src/OregonTrailViewer/Core/ResourcePayloadStore.cs": "ab5efc8ef9f1d7d83a8113aa761ebb407307171b623dc4bd66e6d2fbe3a1d7c5",
+    "src/OregonTrailViewer/Core/ScanNode.cs": "8c661ba087a45714adbc6b8f8f7f680e0b76dc5ee3098c375fc1749442c9e92f",
+    "src/OregonTrailViewer/Core/WaveHeader.cs": "41ba28e3cc6b278b0b6693d7c49936a902f346a69e970992601d004e1adfee63",
+    "tests/OregonTrailViewer.Tests/Core/OregonLooseInputTests.cs": "58c33ff2a6b6733079778bd1c53c6af327aa9d62a7c1f854c0571cbc9678dcbb",
+    "tests/OregonTrailViewer.Tests/Core/ResourceCaptureBudgetTests.cs": "7a79f43ebea49c3a921cd10b276c93b65cd61a3f4c6bcce9ddcf2152b648fe26",
+    "tests/OregonTrailViewer.Tests/Core/RetainedHeaderTests.cs": "10bb7b83bc9daea348060bad792086ec3dd1ba3d041bb3d4fd4d48f1300e1e45"
+  },
+  "payloads": {
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": {
+      "sha256": "04902f10bec12bb7a3b090558278cc23fe1abfeaf2c52859ee0362e4b23814e4",
+      "bytes": 590848
+    },
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": {
+      "sha256": "a10913a0f4e202f7427b3b0c819510fc6f98d3ccd7ecc6809b198448e50950b3",
+      "bytes": 310272
+    },
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": {
+      "sha256": "9e6f2c94e20d5c65fa533ed17b5c3cc31d294d4dd3fdaa1e80cc2db0fef6be58",
+      "bytes": 680448
+    }
+  },
+  "applicationCommit": "7783b21558477e398b0acffff8605419e1c92bde",
+  "review": {
+    "scope": [
+      "src/OregonTrailViewer/App/ImagePreviewDecoder.cs",
+      "src/OregonTrailViewer/Core/Browsing/ScanThumbnailProducer.cs",
+      "src/OregonTrailViewer/Core/Playback/ScanWavePreparation.cs",
+      "src/OregonTrailViewer/Core/Playback/ScanMidiPreparation.cs"
+    ],
+    "findings": [],
+    "checks": [
+      "Retained cursors and random-access adapters remain scoped through decode/staging.",
+      "Existing source lease owns native preview lifetime.",
+      "No payload capture added to native image decoder UI path.",
+      "No XAML, binding, localization, theme or control changes."
+    ],
+    "limits": [
+      "No native WinRT interaction performed."
+    ],
+    "independentReview": "Read-only agent found no introduced retention/disposal defects."
+  },
+  "initialRun": {
+    "tests": 229,
+    "passed": 225,
+    "failed": 4,
+    "cause": "File.Move(overwrite) fixture failed against retained Windows handles; File.Replace successor passes.",
+    "newDiagnostic": "S6966 test cursor disposal corrected with await DisposeAsync."
+  }
+}

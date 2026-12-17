@@ -76,7 +76,7 @@ internal sealed class ScenePipelineProbeInputs
             }
         }
         Draws = draws.AsReadOnly();
-        Document = new SceneDocument("native-pipeline-probe", "frozen-analytic-inputs", [new SceneDefinition("all", [0])],
+        Document = new ModelDocument("native-pipeline-probe", "frozen-analytic-inputs", [new SceneDefinition("all", [0])],
             [new SceneNode("root", Matrix4x4.Identity, meshIndex: 0)], [new SceneMesh("source-order", primitives)],
             materials, images, samplers, sourceIdentity: CasesSha256);
     }
@@ -86,7 +86,7 @@ internal sealed class ScenePipelineProbeInputs
     /// <summary>Gets exact flattened source draw order, identical to primitive/instance indices.</summary>
     internal IReadOnlyList<JsonObject> Draws { get; }
     /// <summary>Gets the valid immutable neutral source used by the actual production geometry and texture owners.</summary>
-    internal SceneDocument Document { get; }
+    internal ModelDocument Document { get; }
 
     /// <summary>Resolves the first contiguous source instance for one frozen case identity.</summary>
     /// <param name="definition">An exact frozen case object.</param>

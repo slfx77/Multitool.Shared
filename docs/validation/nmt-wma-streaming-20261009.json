@@ -1,0 +1,188 @@
+{
+  "scope": "NMT WMA bounded source conversion; all M1-M6/TB1-TB6 remain active",
+  "baseline": {
+    "sharedCommit": "9c35f1ba346e4742a0f885b9fcff71c11575449a",
+    "nmtCommit": "91474e9607bca37473ddef783f5bf55fc55a2bb1",
+    "sharedPin": "6ba1b0ab1aab6322473ed8f2f922dce096d65045",
+    "staged": "D\ttools/corpus/SampleGenerator/SampleGeneratorBuildOperations.cs\nD\ttools/corpus/SampleGenerator/SampleGeneratorDiscOperations.cs\nD\ttools/corpus/SampleGenerator/SampleGeneratorTypes.cs\nD\ttools/corpus/SampleGenerator/SampleGeneratorXboxIsoOperations.cs\n"
+  },
+  "sharedRuntimeCommit": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+  "nmtRuntimeCommit": "8aab2dc92b0e27861bd61af4ffd65afecf8f9399",
+  "tests": [
+    {
+      "exitCode": 0,
+      "seconds": 5.6562283,
+      "command": [
+        "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.exe",
+        "--filter-class",
+        "Slfx77.Multitool.Media.Tests.Processes.MediaProcessInputFileTests"
+      ],
+      "testDllSha256": "1d904611cd836acaf7346973ca8bfa12313a01cf72a81944803b01c068e6a7f9",
+      "total": 31,
+      "failed": 0,
+      "succeeded": 31,
+      "skipped": 0
+    },
+    {
+      "exitCode": 0,
+      "seconds": 6.6096836,
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.WmaSourceConversionTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.StandardAudioFormatSupportTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.AudioConversionOperationTests"
+      ],
+      "testDllSha256": "97ae20a865b9e1120bc440ee3c07eaadaf6fed93934af71cc95b1c8de6a89422",
+      "total": 46,
+      "failed": 0,
+      "succeeded": 46,
+      "skipped": 0
+    }
+  ],
+  "committedSourceCorrespondence": [
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessInputFile.cs",
+      "sha256": "f5f461ffddc9f093fdb6f56684b9db7cbfa88a4850561203d2efffb234fd4a48",
+      "commit": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+      "normalizedBlobMatch": true
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputFileTests.cs",
+      "sha256": "89c429a9e1974bc018ae861eb241887e291baa218e8cf951b611768f894c0317",
+      "commit": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+      "normalizedBlobMatch": true
+    },
+    {
+      "root": "C:\\dev\\Multitool\\Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessInputTestStream.cs",
+      "sha256": "df51ef97d401c66f25a6b1444216df05c37e5a62863b0db59616a2c2857b77f2",
+      "commit": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+      "normalizedBlobMatch": true
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/StandardAudioFormatSupport.cs",
+      "sha256": "079b4961d78d935c6b4724cca444b4aa090485c2bcf16e09b13d51f7a0116611",
+      "commit": "8aab2dc92b0e27861bd61af4ffd65afecf8f9399",
+      "normalizedBlobMatch": true
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+      "sha256": "3bd284381b817b745fee1f7cd0aac0ceef40117c008459ae6ffc4d1e513e24b5",
+      "commit": "8aab2dc92b0e27861bd61af4ffd65afecf8f9399",
+      "normalizedBlobMatch": true
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "sha256": "1f9b40bb8da0112d187b12502b2f6a2633d29f466cc9dcefc2e78dca95404be4",
+      "commit": "8aab2dc92b0e27861bd61af4ffd65afecf8f9399",
+      "normalizedBlobMatch": true
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/WmaSourceConversionTests.cs",
+      "sha256": "3d95412aa5dc97b1e67712d2adb1e5fb7b1c4a9e1decce46c4b0d193fd5d7736",
+      "commit": "8aab2dc92b0e27861bd61af4ffd65afecf8f9399",
+      "normalizedBlobMatch": true
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessInputFile.cs",
+      "sha256": "f5f461ffddc9f093fdb6f56684b9db7cbfa88a4850561203d2efffb234fd4a48",
+      "commit": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+      "normalizedBlobMatch": true
+    }
+  ],
+  "payloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+      "bytes": 32004096,
+      "sha256": "a2a051ba8725b3d639b299ef7a13cfb58b6590c9f74c28d7aedc817b42f6b73c"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+      "bytes": 108032,
+      "sha256": "1b30cc8dbf61538ed26901cf4cc79cbe8c06e933505ff1be852be4a36c2bb6bc"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "bytes": 33277440,
+      "sha256": "f3baa1b950f1aaa0037d0c8779b36403956b85a14ebaca665d7781e562148e30"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+      "bytes": 107520,
+      "sha256": "08c4284c26e2857b62347d638742a4a75af2e3f54ec035098f8a91d51062086e"
+    }
+  ],
+  "review": "Independent initial review found cleanup masking cancellation/post-publication failure; repair and three focused output/cleanup cases pass final narrow review.",
+  "retainedDiagnostics": "Four unchanged Shared process-input test findings: S5034 at221/246/315, S6966 at313. Existing repository debt remains.",
+  "boundaries": [
+    "No real WMA decoder smoke/GUI/platform publish/clean recursive restore/release check.",
+    "Synthetic ASF admission and injected decoder tests establish ownership and publication, not codec/audio fidelity.",
+    "Prepared payload precedence remains legacy; only unprepared WMA source conversion becomes bounded.",
+    "Compatibility AssetSource.OpenRead implementations can still buffer.",
+    "Private input staging precedes ASF/output admission; combined storage/malformed-input failure ordering can differ from legacy byte preparation.",
+    "Private input disk equals consumed input; source copy uses64KiB, unknown length useslong.MaxValue without new format cap.",
+    "Original cursor closes before decoder; protected private input retires after decoder/WAV validation, before publication.",
+    "Caller retains source/archive lease; cancellation keeps original exception/token with independent cleanup details in Data.",
+    "No player/codec selection/dependency/peer source/pin/GUI/WSL/backups/clones/payload copies/publication change."
+  ],
+  "bytesFreed": 4356523,
+  "builds": [
+    {
+      "mode": "shared",
+      "attempt": 1,
+      "seconds": 90.1417661,
+      "warnings": 687,
+      "errors": 0,
+      "scopedFindings": [],
+      "sourceCount": 3,
+      "lockCount": 21,
+      "changedFrozenInputs": []
+    },
+    {
+      "mode": "portable",
+      "attempt": 1,
+      "seconds": 301.0726385,
+      "warnings": 1365,
+      "errors": 0,
+      "scopedFindings": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Audio\\StandardAudioFormatSupport.cs(371,13): warning S6966: Await DisposeAsync instead. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]"
+      ],
+      "sourceCount": 5,
+      "lockCount": 29,
+      "changedFrozenInputs": []
+    },
+    {
+      "mode": "portable",
+      "attempt": 2,
+      "seconds": 262.1098817,
+      "warnings": 931,
+      "errors": 0,
+      "scopedFindings": [],
+      "sourceCount": 5,
+      "lockCount": 29,
+      "changedFrozenInputs": []
+    },
+    {
+      "mode": "windows",
+      "attempt": 1,
+      "seconds": 314.9372724,
+      "warnings": 982,
+      "errors": 0,
+      "scopedFindings": [],
+      "sourceCount": 5,
+      "lockCount": 29,
+      "changedFrozenInputs": []
+    }
+  ],
+  "fullReceipt": "TestOutput/nmt-wma-streaming-20261009/manifest.json"
+}

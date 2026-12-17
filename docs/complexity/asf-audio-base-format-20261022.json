@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-22T20:15:19.687Z",
+  "status": "PASSED_FOCUSED_PORTABLE_API_SCOPE_NOT_CONSUMER_QUALIFIED",
+  "scope": "Expose first ASF audio base fields already admitted and read, enabling BMT to remove its second object walk. Codec/private extension decoding is outside this slice.",
+  "sourceBindings": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Audio/AsfAudioStreamFormat.cs",
+      "sha256": "009702475ef5e1aa28c6d542a3e83d6c8a345bd38618ef207946f0cb038324a8",
+      "bytes": 1495
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Audio/AsfAudioContainerInfo.cs",
+      "sha256": "fe9f8192bba407987e36bea5d86da18709ebe410c93d1b1d7fae96790d1a9bc2",
+      "bytes": 1628
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Audio/AsfAudioContainerReader.cs",
+      "sha256": "15727c7399a31e12767c1bce14753b4421cfc62c61670455925a0d6335b835dd",
+      "bytes": 27929
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/AsfAudioStreamFormatTests.cs",
+      "sha256": "cd4b4eda2664192025515e198c40b68826b12026884633403b5f3917ccca0a09",
+      "bytes": 4980
+    }
+  ],
+  "contracts": {
+    "selection": "First audio Stream Properties object in header order. Later declarations remain validated; duplicate stream numbers are neither merged nor silently selected for playback.",
+    "data": "Seven original unsigned values: flags, tag, channels, sample rate, average byte rate, block alignment, bits. StreamNumber masks seven bits independently, retaining raw flags.",
+    "noNewAdmission": "HasPositiveAudioFields and all original graph/data/EOF/cancellation/stable-input gates are unchanged.",
+    "noAdditionalInput": "No extra reads, skips or codec-extension materialization; fields are copied from the existing104-byte/64KiB working buffer."
+  },
+  "costs": [
+    {
+      "callables": [
+        "AsfAudioStreamFormat positional constructor/generated field getters",
+        "AsfAudioStreamFormat.StreamNumber.get",
+        "AsfAudioStreamFormat generated equality/hash/deconstruction/string representation"
+      ],
+      "inputs": "Seven fixed-width unsigned values, with StreamNumber derived by constant mask.",
+      "time": "O(1), including generated operations over seven fixed fields.",
+      "auxSpace": "O(1) immutable value; generated ToString may allocate a bounded formatted string.",
+      "externalCosts": "BCL integer formatting only for generated ToString; no I/O, codec or GPU calls.",
+      "assumptions": "This metadata does not establish codec availability or expose codec-private extension bytes."
+    },
+    {
+      "callables": [
+        "AsfAudioContainerInfo(double?,long,AsfAudioStreamFormat)",
+        "AsfAudioContainerInfo.FirstAudioStream.get"
+      ],
+      "inputs": "Original admitted duration/extent plus one literal first-audio value.",
+      "time": "O(1) assignment/getter.",
+      "auxSpace": "O(1) one value added to existing info object, no per-stream collection.",
+      "externalCosts": "Existing managed info allocation only.",
+      "assumptions": "Internal construction follows the unchanged complete container admission."
+    },
+    {
+      "callables": [
+        "AsfAudioContainerReader.ReadContainerAsync",
+        "AsfAudioContainerReader.ReadHeaderObjectsAsync",
+        "AsfAudioContainerReader.ReadStreamObjectAsync"
+      ],
+      "inputs": "Borrowed stable stream, H declared bounded header objects, N complete bytes, optional captured extent and request token.",
+      "time": "Verified seekable input remains O(H) bounded header reads/skips plus last-byte and EOF checks; sequential/no-Length input remains O(N) bounded draining. Added field capture is O(1) per audio object.",
+      "auxSpace": "Existing104-byte seekable or64KiB drain buffer,16-byte file ID and async/scalar state plus one nullable first-format value; O(1) irrespective of H/N.",
+      "externalCosts": "Virtual filesystem reads/seek/Length checks, cancellation, asynchronous dispatch and original error paths. No new source traversal, allocation proportional to object size, codec validation or decoder call.",
+      "assumptions": "All fields are captured before the existing shared buffer is reused. Positive unsigned admission is unchanged, including uint.MaxValue rates, zero unknown bit widths and arbitrary average rates. Later invalid audio still rejects the entire container."
+    },
+    {
+      "callables": [
+        "AsfAudioStreamFormatTests.OriginalUnsignedFieldsAreCapturedWithoutExtraReads",
+        "AsfAudioStreamFormatTests.HeaderOrderAndDuplicateStreamIdentityArePreserved",
+        "AsfAudioStreamFormatTests.LaterMalformedAudioStillRejectsTheContainer"
+      ],
+      "inputs": "Six literal synthetic seekable/fragmented-forward cases across3methods using existing test fixture builders.",
+      "time": "O(F) fixture authoring/comparison/draining for small literal F; seekable reader costs remain O(H).",
+      "auxSpace": "O(F) small authored byte arrays and fixed reader/observer state; no game corpus, process, decoder or payload-sized metadata collection.",
+      "externalCosts": "xUnit and existing in-memory source observations/fixture builders.",
+      "assumptions": "The unchanged sparse-reader regression already pins279 metadata bytes. New test asserts that same bound and exact values, first-object ordering despite buffer reuse and duplicate IDs, and continued rejection of later corruption."
+    }
+  ],
+  "review": {
+    "method": "Root read complete changed reader/info/type/tests and the BMT AsfAudioHeader consumer. Existing admission predicate and all I/O calls stay unchanged; patch whitespace check passed. No compiler/analyzer/test claim.",
+    "independentReviewAvailable": false,
+    "execution": "R2Full Media206/0 andTests291/0 plus R3exact118/47 pass with source/PDB/deployment binding; no BMTadoption yet."
+  },
+  "staticTests": {
+    "newCases": 6,
+    "newMethods": 3,
+    "executed": true
+  },
+  "remainingGates": [
+    "Coordinate BMT adoption after exact Shared commit; preserve CLI fields and default first-audio semantics.",
+    "Whole Shared build/platform/release and complete multi-stream playback remain separate."
+  ],
+  "qualification": {
+    "record": "docs/validation/shared-audio-metadata-20261022.json",
+    "asfCases": 72,
+    "asfMethods": 22,
+    "wholeAffectedCases": 118,
+    "wholeAffectedMethods": 47,
+    "affectedSourceDiagnostics": 0
+  }
+}

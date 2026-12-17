@@ -1,0 +1,352 @@
+[
+ {
+  "script": "create_pause_menu",
+  "file": "sample_pause",
+  "name": "Pause",
+  "headers": [
+   {
+    "command": "make_sub_menu",
+    "line": 40,
+    "end": 49,
+    "conditions": [],
+    "caption": "Pause",
+    "back": "handle_back",
+    "pos": "(240, 90)",
+    "size": "(260, 420)"
+   }
+  ],
+  "items": [
+   {
+    "command": "add_menu_item",
+    "line": 52,
+    "end": 56,
+    "conditions": [],
+    "caption": "Continue",
+    "id": "menu_continue",
+    "choose": "handle_continue"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 58,
+    "end": 62,
+    "conditions": [],
+    "caption": "Options",
+    "id": "menu_options",
+    "choose": "create_options_menu"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 64,
+    "end": 68,
+    "conditions": [
+     "if GameModeEquals is_career"
+    ],
+    "caption": "View goals",
+    "id": "menu_view_goals",
+    "choose": "create_goals_menu"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 70,
+    "end": 74,
+    "conditions": [
+     "if GameModeEquals is_career",
+     "if GoalIsActive"
+    ],
+    "caption": "Retry goal",
+    "id": "menu_retry_goal",
+    "choose": "retry_goal"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 76,
+    "end": 80,
+    "conditions": [
+     "if NOT inNetGame"
+    ],
+    "caption": "Restart",
+    "id": "menu_restart",
+    "choose": "restart_run"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 82,
+    "end": 86,
+    "conditions": [
+     "if GameModeEquals is_singlesession",
+     "if NOT (DEMO_BUILD)"
+    ],
+    "caption": "Change level",
+    "id": "menu_change_level",
+    "choose": "create_level_menu"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 88,
+    "end": 92,
+    "conditions": [
+     "if inNetGame"
+    ],
+    "caption": "Player list",
+    "id": "menu_player_list",
+    "choose": "create_player_list"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 94,
+    "end": 98,
+    "conditions": [
+     "if InSplitScreenGame"
+    ],
+    "caption": "Swap sides",
+    "id": "menu_swap_sides",
+    "choose": "swap_sides"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 100,
+    "end": 104,
+    "conditions": [
+     "if GameModeEquals is_creategoals"
+    ],
+    "caption": "Create goals",
+    "id": "menu_create_goals",
+    "choose": "create_goal_editor"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 106,
+    "end": 110,
+    "conditions": [],
+    "caption": "Quit",
+    "id": "menu_quit",
+    "choose": "confirm_quit"
+   }
+  ]
+ },
+ {
+  "script": "create_options_menu",
+  "file": "sample_options",
+  "name": "Options",
+  "headers": [
+   {
+    "command": "make_sub_menu",
+    "line": 120,
+    "end": 129,
+    "conditions": [],
+    "caption": "Options",
+    "back": "create_pause_menu",
+    "pos": "(240, 90)",
+    "size": "(260, 420)"
+   }
+  ],
+  "items": [
+   {
+    "command": "add_menu_item",
+    "line": 132,
+    "end": 136,
+    "conditions": [],
+    "caption": "Sound",
+    "id": "menu_sound",
+    "choose": "create_sound_menu"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 138,
+    "end": 142,
+    "conditions": [],
+    "caption": "Controller setup",
+    "id": "menu_controller_setup",
+    "choose": "create_controller_menu"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 144,
+    "end": 148,
+    "conditions": [
+     "if OnXbox"
+    ],
+    "caption": "Screen",
+    "id": "menu_screen",
+    "choose": "create_screen_menu"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 150,
+    "end": 154,
+    "conditions": [
+     "if IsPS2"
+    ],
+    "caption": "Memory card",
+    "id": "menu_memory_card",
+    "choose": "create_card_menu"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 156,
+    "end": 160,
+    "conditions": [
+     "if IsNGC"
+    ],
+    "caption": "Disc options",
+    "id": "menu_disc_options",
+    "choose": "create_disc_menu"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 162,
+    "end": 166,
+    "conditions": [
+     "if OnXbox / else"
+    ],
+    "caption": "Network",
+    "id": "menu_network",
+    "choose": "create_network_menu"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 168,
+    "end": 172,
+    "conditions": [
+     "if NOT inNetGame",
+     "if CheatsUnlocked"
+    ],
+    "caption": "Cheats",
+    "id": "menu_cheats",
+    "choose": "create_cheats_menu"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 174,
+    "end": 178,
+    "conditions": [],
+    "caption": "Done",
+    "id": "menu_done",
+    "choose": "handle_back"
+   }
+  ]
+ },
+ {
+  "script": "create_screen_menu",
+  "file": "sample_options",
+  "name": "Screen",
+  "headers": [
+   {
+    "command": "make_sub_menu",
+    "line": 220,
+    "end": 229,
+    "conditions": [],
+    "caption": "Screen",
+    "back": "create_options_menu",
+    "pos": "(240, 90)",
+    "size": "(260, 420)"
+   }
+  ],
+  "items": [
+   {
+    "command": "add_menu_item",
+    "line": 232,
+    "end": 236,
+    "conditions": [],
+    "caption": "Brightness",
+    "id": "menu_brightness",
+    "choose": "adjust_brightness"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 238,
+    "end": 242,
+    "conditions": [],
+    "caption": "Standard",
+    "id": "menu_standard",
+    "choose": "screen_standard"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 244,
+    "end": 248,
+    "conditions": [],
+    "caption": "Widescreen",
+    "id": "menu_widescreen",
+    "choose": "screen_wide"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 250,
+    "end": 254,
+    "conditions": [
+     "if InSplitScreenGame"
+    ],
+    "caption": "Split horizontal",
+    "id": "menu_split_horizontal",
+    "choose": "split_horizontal"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 256,
+    "end": 260,
+    "conditions": [
+     "if InSplitScreenGame"
+    ],
+    "caption": "Split vertical",
+    "id": "menu_split_vertical",
+    "choose": "split_vertical"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 262,
+    "end": 266,
+    "conditions": [],
+    "caption": "Done",
+    "id": "menu_done",
+    "choose": "handle_back"
+   }
+  ]
+ },
+ {
+  "script": "create_controller_menu",
+  "file": "sample_options",
+  "name": "Controller setup",
+  "headers": [
+   {
+    "command": "make_sub_menu",
+    "line": 300,
+    "end": 309,
+    "conditions": [],
+    "caption": "Controller setup",
+    "back": "create_options_menu",
+    "pos": "(240, 90)",
+    "size": "(260, 420)"
+   }
+  ],
+  "items": [
+   {
+    "command": "add_menu_item",
+    "line": 312,
+    "end": 316,
+    "conditions": [],
+    "caption": "Vibration",
+    "id": "menu_vibration",
+    "choose": "toggle_vibration"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 318,
+    "end": 322,
+    "conditions": [],
+    "caption": "Swap sticks",
+    "id": "menu_swap_sticks",
+    "choose": "toggle_sticks"
+   },
+   {
+    "command": "add_menu_item",
+    "line": 324,
+    "end": 328,
+    "conditions": [],
+    "caption": "Done",
+    "id": "menu_done",
+    "choose": "handle_back"
+   }
+  ]
+ }
+]

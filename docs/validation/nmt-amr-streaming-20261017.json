@@ -1,0 +1,235 @@
+{
+  "date": "2026-10-17",
+  "application": "NeversoftMultitool",
+  "sourceCommit": "0da3123b226eb3befaad60bb0d1cd0d7f451d053",
+  "exactSharedPin": "b26448c2bd28dcee5f8470360c6a56ed1f590540",
+  "canonicalSharedBasis": "cc4e5f0ac94c516348ebb8c999857cb410664f10",
+  "implementation": "AMR NB/WB source conversion/audition and content discovery use existing Shared input ownership and one existing mobile decode/publication/retirement core; prepared payloads and non-AMR policies retain precedence.",
+  "sourceHashes": {
+    "src/NeversoftMultitool/Core/Formats/Audio/MobileAudioFormatSupport.cs": "3a77867be29403cfabc74d142aecddfe5237024bac47fa115e0a81ef2770a333",
+    "src/NeversoftMultitool/Core/Formats/Audio/AmrStreamProbe.cs": "caee18b630b9adf95fd89c98bd672d5944bd5eaba226eca5388a24b4828b933a",
+    "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs": "c3b000eafb36c14d8fd318e7db47f50d4c0d984f426ed07e49f7eead97a6fb11",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs": "bc897bfc17f7599474fd2feba1f3a231e4b707d683cc183c9d0ea50c6206aa20",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "197d41e34f2d938f87ee43a82b01d11a7894b95b975d92b80c6f414124dea38d",
+    "src/NeversoftMultitool/CLI/AudioCommand.cs": "8a326e9d3762c46833150954f75c03401736b34a2c46d23b189ee1deb7b5ee09",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AmrSourceConversionTests.cs": "d4d606ee44ab5d8f65d1ac4446bf3c96c6073cf55df208ea49847769643b97ec"
+  },
+  "tests": {
+    "uniqueQualifiedCases": 68,
+    "newCases": 24,
+    "freshR4FixtureCases": 4,
+    "retainedUnchangedR3Cases": 64,
+    "failuresRemaining": 0,
+    "skips": 0,
+    "initialRun": {
+      "tests": 68,
+      "passed": 66,
+      "failed": 2,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792269914900,
+      "stop": 1792269917119
+    },
+    "fixtureRerun": {
+      "tests": 4,
+      "passed": 4,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792270151523,
+      "stop": 1792270151846
+    },
+    "qualification": "Production portable source is unchanged betweenR3/R4. Only4-case fixture changed; all assertions retained. No replay of64unaffected case bodies. Windows-only initializer was not part of portable compilation."
+  },
+  "builds": {
+    "portable-tests-r3": {
+      "summary": {
+        "Warning": 934,
+        "Error": 0
+      },
+      "scopedFindings": [],
+      "introducedScopedFindings": []
+    },
+    "portable-tests-r4": {
+      "summary": {
+        "Warning": 625,
+        "Error": 0
+      },
+      "scopedFindings": [],
+      "introducedScopedFindings": []
+    },
+    "windows": {
+      "summary": {
+        "Warning": 293,
+        "Error": 0
+      },
+      "scopedFindings": [],
+      "introducedScopedFindings": []
+    }
+  },
+  "buildPolicy": {
+    "normalProjectReferences": true,
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "lockedNoRestore": true,
+    "memoryOverride": false,
+    "coordinator": "consumer-pinned maintained implementation"
+  },
+  "builtPayloads": {
+    "portable": {
+      "assemblySha256": "f5a7b62c705f8d370ad8a1ffbff3711608878aa15da4fa5e6d93138dcfbb5689",
+      "pdbSha256": "7febe34a15cceb67cb9a91b8128f2964f6a213fb5f9c4b93dc114efd545dd008",
+      "pdbGuid": "a1740d75-c9cd-4a0e-a60a-263831f2fcd0"
+    },
+    "windows": {
+      "assemblySha256": "864f3f1f053cd4d8f6e5c049515995393a72d204a1ccd4b65399b93b2fc44c90",
+      "pdbSha256": "15173c5bc405f92d3bb147258f0b93bfcca605b6612cbcc3607a30a1f2b72986",
+      "pdbGuid": "75088a6c-1509-4d1e-9c49-11625e88b655"
+    },
+    "testDeployed": {
+      "assemblySha256": "f5a7b62c705f8d370ad8a1ffbff3711608878aa15da4fa5e6d93138dcfbb5689",
+      "pdbSha256": "7febe34a15cceb67cb9a91b8128f2964f6a213fb5f9c4b93dc114efd545dd008",
+      "pdbGuid": "a1740d75-c9cd-4a0e-a60a-263831f2fcd0"
+    },
+    "tests": {
+      "assemblySha256": "94f04a487bf90a90048cd56ac94c55cbf61a92675b5f4cb1d5ba0ffd9f60bafc",
+      "pdbSha256": "7f6a3e830a2052d83fd56170c52608e8add3de428e3c1997f409b124cef6deef",
+      "pdbGuid": "006b9eb6-4b4f-4747-8e88-c2c51b548d96"
+    }
+  },
+  "sourceBindingCount": 15,
+  "testDeploymentMatched": true,
+  "postBuildWinUIReview": "Final changed GUI uses existing background preparation, generation/dispatcher guards and retained rows; no XAML, control, binding or resources added. Nested initializer simplified before first Windows build; no scoped compiler/analyzer findings.",
+  "preservation": {
+    "inheritedExpandedStatusRecords": 312,
+    "protectedFileHashes": 26,
+    "stagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "consumerPinClean": true,
+    "peerSourceAndClaimsUntouched": true
+  },
+  "reviewScope": {
+    "callableRows": 25,
+    "completeRepositoryCensus": false,
+    "sourceReview": "No functional blocker; task/nullable/control-flow diagnostics and EOF cancellation repaired before qualification."
+  },
+  "historicalAttempts": [
+    "Initial Full build940warnings/0errors:5introduced warning identities at6positions. R2 retained2identities; final production/test builds have none in scoped files.",
+    "Initial68-case run66pass/2fail: a WAV no-seek fixture advertised CanSeek but refused position updates. Only the4-case fixture changed to existing proper seekable/forward short-read helper; assertions and production portable source unchanged. Rerun4pass. Earlier failures retained."
+  ],
+  "storage": {
+    "logRetention": {
+      "closedLogs": [
+        {
+          "raw": "amr-tests-r4.log",
+          "rawBytes": 376,
+          "rawSha256": "110ecdc9cccf1d1a3e56fef8d4bec01ebdcafc048a59e735d0c68e3a3c1df9d3",
+          "gzip": "amr-tests-r4.log.gz",
+          "gzipBytes": 247,
+          "gzipSha256": "5def3aa2a96905e987d311a0b69840dfb71531f85914a286944d80c60f467273",
+          "readbackVerified": true
+        },
+        {
+          "raw": "amr-tests.log",
+          "rawBytes": 7169,
+          "rawSha256": "5ade5f81f634203975ad75e5cb6990536c205061675af8c625f867617378674d",
+          "gzip": "amr-tests.log.gz",
+          "gzipBytes": 1001,
+          "gzipSha256": "117603b9347cff43830e42c29dee080b63ce712184b1c0cf11fcfa861b357de3",
+          "readbackVerified": true
+        },
+        {
+          "raw": "bind-source.log",
+          "rawBytes": 67,
+          "rawSha256": "8fae267a84b8647403fe7e5dda11f4f1bfd00c207ab86f4c3d2874c677b581b8",
+          "gzip": "bind-source.log.gz",
+          "gzipBytes": 87,
+          "gzipSha256": "2c8a22753332eb79474259029059a2fe572cb0afdc6541543e1663afc89876d8",
+          "readbackVerified": true
+        },
+        {
+          "raw": "portable-tests-r2.log",
+          "rawBytes": 750172,
+          "rawSha256": "94b846bff500754f27e8c6a294346834ec74c22355c07c94a149d382faad8c7c",
+          "gzip": "portable-tests-r2.log.gz",
+          "gzipBytes": 25474,
+          "gzipSha256": "7110d0f8e6f80c69bf7f2d98529dafdd6c4fd1002f5adbdef0b15706f5566c87",
+          "readbackVerified": true
+        },
+        {
+          "raw": "portable-tests-r3.log",
+          "rawBytes": 749038,
+          "rawSha256": "2971e2b5c725abae32c37941b54051cd8c0f1b91ea8b9df2151159febbfc8108",
+          "gzip": "portable-tests-r3.log.gz",
+          "gzipBytes": 24075,
+          "gzipSha256": "01efad8de5465069e9d57eb268a7b06698006bb4e5f04c6454fb7931f88a401c",
+          "readbackVerified": true
+        },
+        {
+          "raw": "portable-tests-r4.log",
+          "rawBytes": 505764,
+          "rawSha256": "6442a391a06153dbaf654529f0ad693ffab62061460d14b6f6580879b3632892",
+          "gzip": "portable-tests-r4.log.gz",
+          "gzipBytes": 15259,
+          "gzipSha256": "4344dae2ed7b405a8c887005118bb7d93d7fc162bcbf49c1812325665b0770d9",
+          "readbackVerified": true
+        },
+        {
+          "raw": "portable-tests.log",
+          "rawBytes": 752566,
+          "rawSha256": "b0a3fc94cdd331094459a19be8b425c7c665364885e8022642b620fa596b15b6",
+          "gzip": "portable-tests.log.gz",
+          "gzipBytes": 25099,
+          "gzipSha256": "2ae233ceaa0490c32210423d4cf615d4a2065d45b72e77722f4d28f26d47f159",
+          "readbackVerified": true
+        },
+        {
+          "raw": "tests-r4.log",
+          "rawBytes": 376,
+          "rawSha256": "110ecdc9cccf1d1a3e56fef8d4bec01ebdcafc048a59e735d0c68e3a3c1df9d3",
+          "gzip": "tests-r4.log.gz",
+          "gzipBytes": 247,
+          "gzipSha256": "5def3aa2a96905e987d311a0b69840dfb71531f85914a286944d80c60f467273",
+          "readbackVerified": true
+        },
+        {
+          "raw": "tests.log",
+          "rawBytes": 1891,
+          "rawSha256": "f566c5b946d6220d5ab5cd7d40d19ef47192d8d09fe09bef1a9bd742f4ab38f7",
+          "gzip": "tests.log.gz",
+          "gzipBytes": 702,
+          "gzipSha256": "e9341ac47a6c6437058caab1ceb37d44cebed49043852f094c96c4478c71a78b",
+          "readbackVerified": true
+        },
+        {
+          "raw": "windows.log",
+          "rawBytes": 221342,
+          "rawSha256": "e773694a80f791ed63fa50afdbd03d92b70d292d84db9c9d9653ef903ff1eaaa",
+          "gzip": "windows.log.gz",
+          "gzipBytes": 9655,
+          "gzipSha256": "25e716f9508310b1a7124f076d2719464c68f183e6a2801c006ce67e432779c6",
+          "readbackVerified": true
+        }
+      ],
+      "rawBytes": 2988761,
+      "retainedBytes": 101846,
+      "payloadCopies": 0
+    },
+    "privatePacketBytesAtRecord": 366707,
+    "privatePacket": "TestOutput/nmt-amr-streaming-20261017",
+    "routineBackups": false,
+    "payloadCopies": 0
+  },
+  "acceptanceGaps": [
+    "Native GUI playback/listening, source replacement and broader interaction remain open; no desktop input or window was launched.",
+    "The64MiB format ceiling is source-reviewed, not newly boundary-tested by this cohort. Source staging retains O(n) temporary disk and previous practical Array.MaxLength input ceiling.",
+    "Other mobile formats and custom ReadBytes-only AssetSource fallbacks retain existing buffering.",
+    "No new real-codec/private-corpus, Linux/macOS, publish, complete diagnostic/complexity or release acceptance is claimed."
+  ],
+  "programStatus": "M1-M6 andTB1-TB6 remain active; this is one application implementation/integration checkpoint."
+}

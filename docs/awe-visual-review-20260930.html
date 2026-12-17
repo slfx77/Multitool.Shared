@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>AWE native rendering — visual review, September 30, 2026</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #e9edf2; background: #11151b; line-height: 1.55; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 1200px; margin: auto; padding: 32px 24px 64px; }
+    h1, h2, h3 { line-height: 1.2; }
+    h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 0 0 16px; }
+    h2 { font-size: 1.5rem; margin: 0 0 12px; }
+    h3 { font-size: 1.15rem; margin: 0 0 8px; }
+    p { margin: 0 0 16px; }
+    a { color: #97c9ff; text-underline-offset: .18em; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #f8d574; outline-offset: 4px; }
+    code { font-size: .94em; overflow-wrap: anywhere; }
+    .intro { max-width: 82ch; }
+    .muted { color: #b8c3d0; }
+    nav { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 24px 0 32px; }
+    section { margin-top: 32px; padding: 24px; border: 1px solid #526071; border-radius: 12px; background: #1a212b; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    figure { margin: 0; min-width: 0; }
+    .image { display: grid; place-items: center; overflow: hidden; background: #303944; border: 1px solid #687583; border-radius: 8px; }
+    .image a { display: block; width: 100%; line-height: 0; }
+    img { display: block; max-width: 100%; height: auto; margin: auto; }
+    .portrait img { width: 100%; }
+    .small { max-width: 512px; }
+    figcaption { margin-top: 12px; }
+    .meta { margin-top: 8px; font-size: .9rem; color: #c4cdd8; }
+    .notice { padding: 12px 16px; border-left: 4px solid #f3cd78; background: #292820; border-radius: 4px; }
+    .pending { border-style: dashed; }
+    details { margin-top: 16px; }
+    summary { cursor: pointer; }
+    .hash { font-size: .85rem; }
+    footer { margin-top: 32px; color: #b8c3d0; font-size: .9rem; }
+    @media (max-width: 700px) { main { padding: 24px 16px 40px; } section { padding: 18px; } .grid { grid-template-columns: 1fr; } }
+    @media (prefers-color-scheme: light) {
+      :root { color: #18202a; background: #f1f4f7; }
+      section { background: #fff; border-color: #9da8b5; }
+      a { color: #174f91; }
+      .muted, .meta, footer { color: #485566; }
+      .notice { background: #fff5d9; border-left-color: #a67500; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>AWE native rendering: visual review</h1>
+    <p class="notice"><a href="awe-eight-games-visual-review-20261006.html"><strong>October 6: one native mesh preview from each of the eight supported AWE games</strong></a> — characters and props, with full-size images and explicit animation limits.</p>
+    <p class="muted">Gary native idle, Files and Recovery GUI: October 7, 2026 · Export comparison: October 5 · Historical comparisons: September 25–30</p>
+    <p class="intro">The latest captures show Gary's original Granny 2 idle animation running in AWE's native Direct3D 12 backend. The Reporter export comparison remains below with its own source and validation limits. Click any image to open the original.</p>
+    <p class="muted">Later processing update: shared encoded-input reads now allocate about 80% fewer bytes for seekable input and 60% fewer for forward-only input in the recorded 4 MiB comparison. This changes buffering, not the layouts shown below. <a href="shared-bounded-input.md">Measured results and pending build checks</a>.</p>
+    <p class="notice"><strong>Eye posing remains authored.</strong> These captures do not add or demonstrate gaze tracking toward the viewer. The character GUI also retains its visible “Incomplete preview” warning. Earlier screenshots retain their recorded source versions; the current static export increment does not establish completed migration or a clean release.</p>
+  </header>
+  <nav aria-label="Review sections">
+    <a href="#script-navigation">Scripts navigation check</a>
+    <a href="#levels-layers">Shared Levels controls</a>
+    <a href="#gary-idle">Gary native idle animation</a>
+    <a href="#recovery-layout">Recovery workspace and long translated text</a>
+    <a href="#files-displayed-image">Export the displayed image frame or mip</a>
+    <a href="#recovery-inspection">Recovered geometry inspection</a>
+    <a href="#reporter-roundtrip">Fresh character export comparison</a>
+    <a href="#material-selection">Current material-selection check</a>
+    <a href="#prepared-captures">Preparation reuse checkpoint</a>
+    <a href="#barrel-depth">Barrel transparency correction</a>
+    <a href="#native-animation">Native animation and conversion preview</a>
+    <a href="#image-recovery">Image-frame failure recovery</a>
+    <a href="#static-granny2">Original static Granny 2 export</a>
+    <a href="#model-instances">Repeated model placements</a>
+    <a href="#native-commands">Responsive native viewer commands</a>
+    <a href="#browser-toolbar">Responsive browser search</a>
+    <a href="#camera-polish">Camera interaction and layout update</a>
+    <a href="#authored-cameras">Native authored cameras</a>
+    <a href="#updated-character">Updated character framing</a>
+    <a href="#updated-prop">Updated prop framing</a>
+    <a href="#fresh-gui">Fresh GUI screenshots</a>
+    <a href="#antialiasing">Historical antialiasing comparison</a>
+    <a href="#renderer">Shared renderer recheck</a>
+    <a href="#jimmy">Historical Jimmy portrait</a>
+    <a href="#door">Jimmy Neutron model</a>
+  </nav>
+
+  <section id="script-navigation" aria-labelledby="script-navigation-title">
+    <h2 id="script-navigation-title">Scripts: shared return history</h2>
+    <p>October 7: the actual rebuilt AWE pane passes self-reference, cross-file return and manual-selection return checks using two small GAM fixtures. Back now uses Shared's bounded history while retaining source identity and distinct explicit return steps.</p>
+    <p class="notice">Visual confirmation remains open: both captures show a black client area despite successful native UI Automation interactions. These are retained as failed visual evidence, not presented as completed UI rendering.</p>
+    <p><a href="../TestOutput/catalog-script-navigation-20261007/check1/result.json">Interaction results</a> · <a href="../TestOutput/catalog-script-navigation-20261007/check1/01-cross-file-reference.png">Original black capture</a> · <a href="../../AweMultitool/docs/validation/awe-catalog-script-navigation-20261007.json">Source and build receipt</a></p>
+  </section>
+
+  <section id="levels-layers" aria-labelledby="levels-layers-title">
+    <h2 id="levels-layers-title">Levels: shared layer controls</h2>
+    <p>October 7: the actual AWE Windows application, using Jimmy Neutron's original first level. The shared checkbox dropdown replaces four fixed toolbar checkboxes. Show all and Hide all each recompose once while preserving the selected level, story setting, camera pose and field of view.</p>
+    <div class="grid">
+      <figure><div class="image"><a href="../TestOutput/omcv-row-layers-20261007/gui3/layers-none.png"><img src="../TestOutput/omcv-row-layers-20261007/gui3/layers-none.png" width="1486" height="933" alt="AWE Levels with the shared Layers dropdown open, four unchecked categories, descriptions and bulk commands"></a></div><figcaption>Shared layer checklist with original category descriptions and bulk actions.</figcaption></figure>
+      <figure><div class="image"><a href="../TestOutput/omcv-row-layers-20261007/gui3/level-top.png"><img src="../TestOutput/omcv-row-layers-20261007/gui3/level-top.png" width="1486" height="933" alt="Jimmy Neutron's first level in AWE's native top view with optional layers hidden and story 108 retained"></a></div><figcaption>Bare level geometry after hiding optional entities, icons, collision and sky.</figcaption></figure>
+    </div>
+    <p class="meta">AWE runtime commits <code>ff0efd5</code> and <code>7a9ae81</code>; 153 focused tests pass, one explicit corpus case not run. Portable Full build has no warnings/errors; Windows x64 Full build has 759 broader warnings, zero errors and no diagnostics in changed files. The existing incomplete-preview warning remains: this is control integration evidence, not full renderer parity. <a href="../../AweMultitool/docs/validation/awe-omcv-level-layers-20261007.json">Source, payload, benchmark and GUI record</a>.</p>
+  </section>
+
+  <section id="gary-idle" aria-labelledby="gary-idle-title">
+    <h2 id="gary-idle-title">Gary: native idle animation</h2>
+    <p>October 7: <em>The SpongeBob SquarePants Movie</em>, PC final. AWE now retains the source group's loop-motion metadata and admits this known zero-displacement clip under its declared Granny sampling policy. The earlier eight-game review could show this model only in its rest pose.</p>
+    <div class="grid">
+      <figure><div class="image"><a href="../TestOutput/gr2-root-motion-20261007/gary-idle-0.png"><img src="../TestOutput/gr2-root-motion-20261007/gary-idle-0.png" width="800" height="600" alt="Gary's original idle pose at zero seconds, facing the camera with extended eye stalks"></a></div><figcaption>0 seconds</figcaption></figure>
+      <figure><div class="image"><a href="../TestOutput/gr2-root-motion-20261007/gary-idle-0.5.png"><img src="../TestOutput/gr2-root-motion-20261007/gary-idle-0.5.png" width="800" height="600" alt="Gary at half a second of the original idle clip; the eye stalks and body have shifted"></a></div><figcaption>0.5 seconds</figcaption></figure>
+      <figure><div class="image"><a href="../TestOutput/gr2-root-motion-20261007/gary-idle-1.png"><img src="../TestOutput/gr2-root-motion-20261007/gary-idle-1.png" width="800" height="600" alt="Gary at one second with a different authored eye-stalk and body pose"></a></div><figcaption>1 second</figcaption></figure>
+    </div>
+    <p class="meta">AWE <code>d67b212</code> · working Shared <code>9bfc195d</code> · fixed camera · 1,576 triangles · three fresh native captures · 122 focused tests passed.</p>
+    <p class="notice">These are original-source native animation samples. They do not establish GLB or Blender animation-export fidelity, full game-controller behavior, or completed AWE migration. Nonzero and periodic root movement remain unsupported.</p>
+    <p><a href="../../AweMultitool/docs/validation/awe-zero-root-motion-apng-20261007.json">Source, payload and validation record</a></p>
+  </section>
+
+  <section id="recovery-layout" aria-labelledby="recovery-layout-title">
+    <h2 id="recovery-layout-title">Recovery: more room for the preview</h2>
+    <p>The output folder and export commands now sit below the entire workspace. At the recorded window size, the English native viewport grows from 120 to 189 pixels high. Long translated commands can scroll while preserving a 160-pixel scene surface. Source, selection and the independent Recovery input remain intact.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/awe-recovery-shape-20261007/layout-check2/01-layout-english.png"><img src="../TestOutput/awe-recovery-shape-20261007/layout-check2/01-layout-english.png" alt="Actual AWE Recovery window with a larger shaded cube preview and output controls below all three panels" loading="lazy"></a></div>
+        <figcaption>English layout. Keyboard Tab reaches the output picker; the selected recovered payload exports byte for byte.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/awe-recovery-shape-20261007/layout-check2/02-layout-pseudo.png"><img src="../TestOutput/awe-recovery-shape-20261007/layout-check2/02-layout-pseudo.png" alt="Actual AWE Recovery window with expanded pseudo-localized text and the scene scroll host positioned to reveal the full viewport" loading="lazy"></a></div>
+        <figcaption>Long-string check after scrolling the native preview section. Controls above and below the scene remain in the scrollable content; the output footer remains separate.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">October 7 · AWE layout commit <code>b8bd91b</code> · working Shared <code>9bfc195d</code>. Synthetic recovered geometry, with unresolved source materials explicitly reported. These screenshots do not establish game-rendering or animation fidelity.</p>
+    <p><a href="../../AweMultitool/docs/validation/awe-recovery-layout-texture-limits-20261007.json">Build and interaction receipt</a>. The parallel Textures change refuses oversized previews before pixel allocation and restores its empty hint: <a href="../TestOutput/awe-recovery-shape-20261007/texture-admission-check2/03-policy-refusal.png">actual refusal</a>, <a href="../TestOutput/awe-recovery-shape-20261007/texture-admission-check2/04-recovered.png">subsequent valid frame</a>. Follow-up <code>80334f1</code> also replaces the stale error with a localized ready status, retaining the selected frame through language changes.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/awe-recovery-shape-20261007/texture-status-check1/04-recovered.png"><img src="../TestOutput/awe-recovery-shape-20261007/texture-status-check1/04-recovered.png" alt="Actual Textures window showing blue GIF frame 2 and Image ready in the bottom status bar after an oversized image was refused" loading="lazy"></a></div>
+        <figcaption>Successful image selection clears the previous failure through the current preview owner.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/awe-recovery-shape-20261007/texture-status-check1/05-pseudo-status.png"><img src="../TestOutput/awe-recovery-shape-20261007/texture-status-check1/05-pseudo-status.png" alt="Actual pseudo-localized Textures window retaining blue GIF frame 2 and its translated ready status" loading="lazy"></a></div>
+        <figcaption>Language changes retain frame 2, its pixels and export capture. Status is visible again when returning from Settings to Textures.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="files-displayed-image" aria-labelledby="files-displayed-image-title">
+    <h2 id="files-displayed-image-title">Files: export the displayed image frame or mip</h2>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/awe-recovery-shape-20261007/files-check2/dds-exported.png"><img src="../TestOutput/awe-recovery-shape-20261007/files-check2/dds-exported.png" loading="lazy" alt="Actual AWE Files pane displaying an authored DDS mip, with Export displayed image PNG and the successful output status."></a></div>
+        <figcaption class="meta">October 7 · AWE <code>0461ac0</code> · working Shared <code>9bfc195d</code><br><a href="../../AweMultitool/docs/validation/awe-files-displayed-image-export-20261007.json">Implementation and actual GUI receipt</a></figcaption>
+      </figure>
+      <div>
+        <p>Files now exports the authored RGBA pixels of the selected frame or mip through the same Shared PNG writer used by Textures. The command retains the successful preview and its source identity; exporting checked original files remains separate.</p>
+        <p>Actual GUI checks exported a later GIF frame and an authored DDS mip. Both files matched the preceding Textures exports byte for byte. A damaged later frame retained the valid first frame, which could still be exported. Changing the language retained the completed output status.</p>
+        <p class="meta"><a href="../TestOutput/awe-recovery-shape-20261007/files-check2/gif-exported.png">GIF frame screenshot</a> · <a href="../TestOutput/awe-recovery-shape-20261007/files-check2/failed-frame-exported.png">Damaged-frame recovery screenshot</a></p>
+        <p class="notice">These are small synthetic fixtures. They establish the displayed-frame workflow, not broad archive or image-format compatibility. The first black capture is retained in the receipt; the passing run activated the actual preview before examining its pixels.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="recovery-inspection" aria-labelledby="recovery-inspection-title">
+    <h2 id="recovery-inspection-title">Recovery: inspect the recovered geometry</h2>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/awe-recovery-shape-20261007/check-picking3/01-selected-shape.png"><img src="../TestOutput/awe-recovery-shape-20261007/check-picking3/01-selected-shape.png" loading="lazy" alt="Actual AWE OMT carving pane with a selected shaded synthetic cube, original source offset and a rasterized triangle hit in the native inspector."></a></div>
+        <figcaption class="meta">October 7 · AWE <code>0461ac0</code> · working Shared <code>9bfc195d</code><br><a href="../../AweMultitool/docs/validation/awe-recovered-shape-preview-20261007.json">Recovered Shape receipt</a></figcaption>
+      </figure>
+      <div>
+        <p>The native preview reads the recovered shape from the retained scan range. A real pointer click selected primitive 0, triangle 2 and retained the source generation, scene, node and occurrence identity. Switching to wireframe retained that selected object.</p>
+        <p>Shared's default ambient light now leaves room for directional shading. The first synthetic cube had the wrong source winding; correcting that fixture, without another application change, exposed the distinct shaded faces shown here. The earlier images remain recorded.</p>
+        <p class="notice">This fixture is a synthetic cube. Original materials, textures and visibility remain unresolved and are disclosed by the preview. This verifies inspection and the default illumination on known geometry, not original game-material fidelity. The preview is compact at this window size.</p>
+        <p class="meta"><a href="../TestOutput/awe-recovery-shape-20261007/check-picking3/03-unselected-lit.png">Unselected shaded geometry</a> · <a href="../TestOutput/awe-recovery-shape-20261007/check-picking3/02-selected-wireframe.png">Wireframe screenshot</a> · <a href="../TestOutput/awe-recovery-shape-20261007/check-picking3/result.json">Exact interaction evidence</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="reporter-roundtrip" aria-labelledby="reporter-roundtrip-title">
+    <h2 id="reporter-roundtrip-title">NewsReporter: original animation and CLI export</h2>
+    <p>October 5: the actual NewsReporter model and <code>reporter_idle1.GR2</code> from <em>Lights, Camera, Pants!</em>, PC September 16, 2005 revision. Both frames use the same native camera and animation position of 0.5 seconds.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/reporter-source-half.png"><img src="../TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/reporter-source-half.png" width="640" height="480" alt="Original Granny model at half a second of idle, with a hand at its headset and purple jacket."></a></div>
+        <figcaption>Original GR2 model and animation. <a href="../TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/reporter-source-0.png">Original at zero seconds</a>.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/reporter-export-half.png"><img src="../TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/reporter-export-half.png" width="640" height="480" alt="Reopened CLI GLB at half a second, closely matching the original character and idle pose."></a></div>
+        <figcaption>Reopened GLB from the existing Granny CLI. <a href="../TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/reporter-export-0.png">Export at zero seconds</a>.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">AWE <code>544faa3</code>, Shared <code>cee50839</code>. Full Windows build passes with 215 aggregate warnings and zero errors. Four native captures pass. The original PNGs exactly match the preceding source captures. The exported frames differ at 274 pixels (zero seconds) and 284 pixels (0.5 seconds), with maximum channel differences of 70 and 85 out of 255. <a href="../TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/run.json">Capture commands and hashes</a> · <a href="../TestOutput/native-motion-images-20261005/reporter-compatibility-cee50839/pixel-comparison.json">Pixel comparison</a>.</p>
+    <p class="notice">This is the retained CLI interchange path, not the newly validated Models export path. The latter now passes unchanged sparse and quadratic synthetic animation tests, including saved-file replay, but the real-character Models conversion stops at the 128 MiB animation working allowance before publication. <a href="validation/awe-native-animation-retail-20261005.json">Separate path results and remaining work</a>. Two rendered poses do not establish complete clip fidelity, original-game shading or GUI acceptance.</p>
+  </section>
+
+  <section id="material-selection" aria-labelledby="material-selection-title">
+    <h2 id="material-selection-title">Material selection follows the identified game revision</h2>
+    <p>AWE now selects Granny 2 textures using the retained Lights, Camera, Pants! lookup rules when the source contains the exact identified engine files. Other revisions retain the existing generic lookup. Preview, inspection and conversion share this selection and its source metadata.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/staged-preparation-20261005/material-selection/barrel-source.png"><img src="../TestOutput/staged-preparation-20261005/material-selection/barrel-source.png" width="640" height="480" alt="Fresh native original Granny barrel render, with solid front planks and no rear band showing through."></a></div>
+        <figcaption>The original barrel and unchanged saved GLB still exactly match the corrected render.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/staged-preparation-20261005/material-selection/reporter-half.png"><img src="../TestOutput/staged-preparation-20261005/material-selection/reporter-half.png" width="640" height="480" alt="Fresh native Reporter idle pose at half a second, with purple jacket and headset."></a></div>
+        <figcaption>Original Reporter idle at 0.5 seconds. <a href="../TestOutput/staged-preparation-20261005/material-selection/reporter-0.png">Pose at zero seconds</a>. Both frames match the previous capture exactly.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">October 5: AWE <code>3a049ca</code>, unchanged Shared pin <code>c11b7268</code>. Windows build passes with three existing warnings; 49 focused cases and four native captures pass. <a href="validation/awe-gr2-material-selection-20261005.json">Source, test failures and image evidence</a>.</p>
+    <p class="notice">Eight older appearance-test failures remain open. These unchanged offscreen renders check regressions; they do not establish original-game shading or completed animated conversion. Whole-window captures remain black on ordinary AWE and unchanged Neversoft startup, so GUI visual acceptance also remains open.</p>
+  </section>
+
+  <section id="prepared-captures" aria-labelledby="prepared-captures-title">
+    <h2 id="prepared-captures-title">Current native captures after preparation reuse</h2>
+    <p>AWE now shares the renderer's prepared sample for GUI framing and avoids a second material-only pose evaluation during native captures and thumbnails. These fresh images come from the actual Windows application command, using its native offscreen renderer.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/staged-preparation-20261005/capture-preflight2/barrel-export.png"><img src="../TestOutput/staged-preparation-20261005/capture-preflight2/barrel-export.png" width="640" height="480" alt="Current native barrel capture: solid wooden front planks and a visible bottom metal band."></a></div>
+        <figcaption>The original GR2 and saved GLB still reproduce the earlier corrected barrel PNG exactly.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/staged-preparation-20261005/capture-preflight2/reporter-half.png"><img src="../TestOutput/staged-preparation-20261005/capture-preflight2/reporter-half.png" width="640" height="480" alt="Current native Reporter character at half a second of its original idle animation, with authored clothing and headset textures."></a></div>
+        <figcaption>Original Reporter model and idle animation at 0.5 seconds. <a href="../TestOutput/staged-preparation-20261005/capture-preflight2/reporter-0.png">Compare the pose at zero seconds</a>.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">October 5: AWE <code>dbdb12a</code>, Shared pin <code>c11b7268</code>. Four native capture commands pass. Incremental Full Windows build: three existing warnings, zero errors. <a href="validation/awe-capture-preflight-20261005.json">Source, payload and image evidence</a>.</p>
+    <p class="notice">These are offscreen renders, not fresh GUI screenshots. The GUI responds to automation and reports native presentation, but captured windows remain black even after switching to Settings. That visual acceptance gap remains open. The animated GLB conversion and original-game material fidelity also remain unverified.</p>
+  </section>
+
+  <section id="barrel-depth" aria-labelledby="barrel-depth-title">
+    <h2 id="barrel-depth-title">Barrel: rear faces no longer show through the front</h2>
+    <p>The owner caught this defect in the earlier capture. Both pictures below render the same saved GLB with the same native camera, geometry, normals and texture. The correction is in Shared's native renderer.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/trashcan-export.png"><img src="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/trashcan-export.png" width="640" height="480" alt="Before: the rear metal band shows through the barrel's front planks."></a></div>
+        <figcaption>Before: blended triangles did not write depth, so later rear faces overwrote opaque front pixels.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/trashcan-export-interpolation.png"><img src="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/trashcan-export-interpolation.png" width="640" height="480" alt="After: a solid wooden barrel with its front planks uninterrupted and the metal band confined to the bottom rim."></a></div>
+        <figcaption>After: opaque coverage writes depth; soft coverage remains blended. Fully opaque vertex regions remain exact through perspective interpolation, removing the speckles exposed by the first correction.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">Actual AWE <code>da74e94c</code> Windows Release payload, exact Shared pin <code>5cf29f32</code>. Native offscreen capture, 640 × 480. The unchanged GLB has SHA-256 <code>ED57BA1FC9A18F0390E29233FFDC169D3AA37FFBD728DFA0BC5AC474F5CE4EDD</code>.</p>
+    <p>The locked Full build passed with 761 warnings and zero errors. Nine focused WARP pixel tests pass, covering uniform and perspective-interpolated opaque, soft, transparent, nearly opaque and tiny positive alpha. This is a focused renderer repair, not a clean analyzer or complete migration result.</p>
+    <p class="notice">The original game's material settings remain unverified: AWE currently infers ordinary blending from soft texture alpha. Arbitrary ordering of overlapping soft fragments also remains a renderer limitation. The earlier source/export image match did not establish correct rendering.</p>
+    <details><summary>Evidence and unsuccessful first correction</summary>
+      <p><a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/barrel-interpolation-receipt.json">Payload hashes, input hashes and capture commands</a> · <a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/awe-fixed-build-interpolation.json">Build result</a> · <a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/gpu-alpha-final.log">Nine GPU test results</a>.</p>
+      <p>The first correction, Shared <code>6a234ad3</code>, passed four uniform-color GPU cases but <a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/trashcan-export-fixed.png">left visible speckles</a>. That failed capture prompted the interpolation correction and broader regression coverage; it is not counted as visual acceptance.</p>
+    </details>
+  </section>
+
+  <section id="native-animation" aria-labelledby="native-animation-title">
+    <h2 id="native-animation-title">Reporter animation: actual native rendering</h2>
+    <p>Four seconds of <code>reporter_idle1.GR2</code>, captured at 12 frames per second with a fixed front three-quarter camera. Left: the original Granny model and animation. Right: the saved, explicitly unverified GLB candidate. Both sides use AWE's native renderer; this is an offscreen capture, not game footage or a GUI recording.</p>
+    <video controls muted loop preload="metadata" style="display:block;width:100%;border-radius:8px;background:#11151b" aria-label="Four-second native comparison: original Granny animation on the left, unverified converted GLB on the right">
+      <source src="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/reporter-native-comparison.mp4" type="video/mp4">
+      <a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/reporter-native-comparison.mp4">Open the native animation MP4</a>.
+    </video>
+    <p class="notice"><strong>Animated conversion is still incomplete.</strong> The GLB is the October 4 diagnostic candidate, which has measured animation errors and does not pass production export checks. Today's work tightens the conversion error calculation; it does not change the retained candidate shown here. <a href="../TestOutput/archive-waveform-20260914/BlenderNativeCandidates02/reporter-playback-unverified/index.html">Original-runtime, GLB and Blender measurements</a>.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/reporter-front.png"><img src="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/reporter-front.png" width="640" height="480" alt="Textured Reporter character facing right in a native three-quarter full-body capture, with one hand against his headset."></a></div>
+        <figcaption>Original model and animation at 0.5 seconds, including authored textures and skin deformation.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/trashcan-export.png"><img src="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/trashcan-export.png" width="640" height="480" alt="Native rendering of the successfully converted static Granny model: a textured wooden barrel filled with nuts."></a></div>
+        <figcaption>Defective historical render: the back of the barrel shows through its front. The original Granny model and saved GLB produced identical PNGs, which did not establish correct rendering. This model has no animation clips.</figcaption>
+      </figure>
+    </div>
+    <details><summary>Capture versions and limits</summary>
+      <p>AWE payload <code>886c49f5</code>, bundled Core <code>34434e80</code>, native Direct3D 12 <code>0478fea3</code>. These are the existing usable application binaries, separate from the newer canonical Shared conversion-bound builds. Renderer selection was explicitly <code>native</code>, with no browser fallback. The static GLB was saved by the successful October 1 CLI conversion. No new application pin, release, full-clip error certification or interactive GUI acceptance is claimed.</p>
+      <p><a href="../TestOutput/archive-waveform-20260914/NativeAnimationPreview20261005/animation-receipt.json">Capture commands, input versions, frame hashes and video readback</a>. Intermediate animation PNGs are removed after video verification.</p>
+    </details>
+  </section>
+
+  <section id="image-recovery" aria-labelledby="image-recovery-title">
+    <h2 id="image-recovery-title">A failed image frame preserves the usable preview</h2>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/ImageFrameRetirementGui20261004/06-batch-restored-red.png"><img src="../TestOutput/archive-waveform-20260914/ImageFrameRetirementGui20261004/06-batch-restored-red.png" loading="lazy" alt="Actual AWE Files window: red first frame remains visible, Frame 1 is restored, and the second-frame decoding error appears above the image."></a></div>
+        <figcaption>After a deliberately corrupt second frame fails, the native selector returns to Frame 1 and the existing pixels remain visible. The separate tooltip at right is included by the window-capture tool.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/ImageFrameRetirementGui20261004/07-valid-second-blue.png"><img src="../TestOutput/archive-waveform-20260914/ImageFrameRetirementGui20261004/07-valid-second-blue.png" loading="lazy" alt="Actual AWE Files window: a valid APNG displays a blue second frame with Frame 2 selected and no preceding error."></a></div>
+        <figcaption>A valid image then shows its blue second frame, with the previous error cleared.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">AWE <code>886c49f5</code> · exact Shared pin <code>535f8b87</code> · Windows Release, zero build warnings/errors. Captured October 4 local time / October 5 UTC. These synthetic image fixtures contain no private game assets.</p>
+    <p>Consecutive selections and same-folder source Refresh also show the expected final image. Normal window closure releases all fixture files. The exit code was not captured, and these tiny inputs do not prove replacement overlapped an active decode. Textures failure recovery and wider lifecycle checks remain open.</p>
+    <p><a href="image-frame-selection.md">Scope and remaining acceptance</a> · <a href="../TestOutput/archive-waveform-20260914/ImageFrameRetirementGui20261004/review.json">Reviewed result</a> · <a href="../TestOutput/archive-waveform-20260914/ImageFrameRetirementGui20261004/result.json">Unmodified harness result</a></p>
+  </section>
+
+  <section id="static-granny2" aria-labelledby="static-granny2-title">
+    <h2 id="static-granny2-title">Original static Granny 2: CLI conversion and native render</h2>
+    <p>This is the original Lights Camera Pants PC <code>trashcan_model.GR2</code>, which depicts a barrel of nuts. Its root declares zero animation clips; no clips were removed to make the export succeed. AWE's real <code>mesh convert</code> command produced the saved GLB used for this native capture.</p>
+    <figure>
+      <div class="image"><a href="../TestOutput/archive-waveform-20260914/AweGranny2StaticCapture02/trashcan-export.png"><img src="../TestOutput/archive-waveform-20260914/AweGranny2StaticCapture02/trashcan-export.png" width="640" height="480" alt="Actual native AWE capture of the exported Granny 2 prop: a wooden barrel filled with cartoon nuts, against a dark background."></a></div>
+      <figcaption>240 vertices, 324 triangles, retained embedded texture and unlit material. This uses the capture command's default framing; it is not a new thumbnail-camera preset.</figcaption>
+    </figure>
+    <p class="meta">AWE runtime <code>ec771637</code> · exact Shared pin <code>0478fea3</code> · Windows Release, native offscreen capture at 640 × 480. The CLI output is 100,872 bytes. The capture process exits successfully.</p>
+    <p>The actual CLI initially exposed reflection-only bone/clip metadata serialization. The fix uses Shared's generated JSON contracts, and the test host now uses the same reflection-disabled setting as the portable application. All 130 focused cases pass. Source warnings remain visible, including the unavailable authored companion path; this asset supplies an embedded image.</p>
+    <p>The export reports a static position error bound of <code>3.81585e-6</code> under the unchanged <code>0.0005</code> allowance. Normal-direction conversion and omitted metadata have separate fidelity rows. This is not an original-game lighting or pixel comparison.</p>
+    <p><a href="../TestOutput/archive-waveform-20260914/AweGranny2StaticCli02/trashcan.glb">Exported GLB</a> · <a href="../TestOutput/archive-waveform-20260914/AweGranny2StaticCli02/conversion.json">Conversion report</a> · <a href="validation/awe-static-granny2-adoption-20261001.json">Source, build and validation record</a></p>
+    <p class="notice">Correction, October 5: the static export command and capture process completed, but the owner identified incorrect transparency in the pictured barrel. The original game material's blend, alpha-test and depth settings remain unverified. Animated raw Granny 2 export, original group/model placement binding, rigid attachments and interactive GUI acceptance remain open.</p>
+  </section>
+
+  <section id="model-instances">
+    <h2>Repeated placements retain their own identity</h2>
+    <p>This synthetic GLB stores seven mesh definitions but places eight boxes, including its ground slab. The Details panel now correctly reports 96 triangles instead of the old definition-only count of 84. Original GLB export bytes remain unchanged.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/ModelInstancesGui01/02-instance-inspection.png"><img src="../TestOutput/archive-waveform-20260914/ModelInstancesGui01/02-instance-inspection.png" alt="Actual AWE native viewer highlights the front green instance, node 12, occurrence 7, with 96 triangles in Details."></a></div>
+        <figcaption>Front green placement: node 12, occurrence 7, exact rasterized triangle hit.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/ModelInstancesGui01/03-original-placement.png"><img src="../TestOutput/archive-waveform-20260914/ModelInstancesGui01/03-original-placement.png" alt="Actual AWE native viewer highlights another placement of the same green mesh, node 2, occurrence 1."></a></div>
+        <figcaption>Center green placement: the same mesh, node 2, occurrence 1. Back restores the first instance selection.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">AWE build <code>38609b6</code>, runtime change <code>9e3bfc2a</code> · exact Shared pin <code>527ee4ad</code>. Windows Release builds with zero warnings/errors. The GUI exits normally with zero remaining graphics leases, no owner-release failures and no dropped trace events.</p>
+    <p><a href="../TestOutput/archive-waveform-20260914/ModelInstancesGui01/01-placed-instances.png">Unselected scene</a> · <a href="../TestOutput/archive-waveform-20260914/ModelInstancesGui01/process.json">Source, payload and fixture hashes</a></p>
+    <p>Later processing check: AWE <code>9f12960</code> / Shared <code>8ecc8b7c</code> streams fingerprinted ASE text without a second complete raw-byte copy. Its <a href="../TestOutput/archive-waveform-20260914/StreamedTextAweCapture01/ase.png">actual synthetic ASE native capture</a> is pixel-identical to the retained baseline; <a href="shared-bounded-input.md#fingerprinted-text-streaming">tests and allocation evidence</a> record the separate processing improvement.</p>
+    <p class="notice">This checks instance counting, picking and history on synthetic content. It does not establish new private-game rendering fidelity or complete migration.</p>
+  </section>
+
+  <section id="native-commands">
+    <h2>Native viewer commands stay visible with long captions</h2>
+    <p>The shared camera and rendering controls now wrap when their labels outgrow the available width. English keeps one compact row; expanded pseudo-localized captions use two rows. These are actual captures from the same AWE process, with Fly mode and wireframe retained through the language change.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/NativeCommandAweUi04/01-english-fly-wireframe.png"><img src="../TestOutput/archive-waveform-20260914/NativeCommandAweUi04/01-english-fly-wireframe.png" alt="Actual AWE viewer with Fly, View, Frame, Wireframe and Save image on one row"></a></div>
+        <figcaption>English: all five commands fit on one row above the native viewport.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/NativeCommandAweUi04/02-pseudo-fly-wireframe.png"><img src="../TestOutput/archive-waveform-20260914/NativeCommandAweUi04/02-pseudo-fly-wireframe.png" alt="Actual AWE viewer with expanded labels wrapping rendering controls onto a second row"></a></div>
+        <figcaption>Expanded captions: rendering commands wrap below the camera commands without clipping or overlap.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">AWE runtime <code>e0de00df</code> · exact Shared pin <code>177aea09</code> · canonical layout <code>c534cd43</code>. The source, camera pose and lens remain retained. The viewport resizes to accommodate the second command row.</p>
+    <p><a href="../TestOutput/archive-waveform-20260914/NativeCommandAweUi04/03-system-orbit-solid.png">Restored system language, Orbit and solid rendering</a> · <a href="native-command-layout.md">Implementation, checks and remaining gaps</a></p>
+    <p class="notice">This synthetic scene checks controls and lifecycle, not new game rendering fidelity. The Release build and corrected GUI check pass; narrow-width, keyboard, high-contrast and text-scaling checks remain open. Full animation exports remain separate unfinished work.</p>
+  </section>
+
+  <section id="browser-toolbar" aria-labelledby="browser-toolbar-title">
+    <h2 id="browser-toolbar-title">Search with room to type</h2>
+    <p>The actual AWE Models browser now puts search on its own row when commands would crowd it. The existing list, thumbnail, checkbox-filter and action controls remain available. The search field measures 302 pixels at the default pane width.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/BrowserToolbarAweGui02/english-default.png"><img src="../TestOutput/archive-waveform-20260914/BrowserToolbarAweGui02/english-default.png" width="1486" height="933" alt="Actual AWE Models browser with full-width Search above view, filter and action controls."></a></div>
+        <figcaption><h3>Normal presentation</h3>Native controls and the existing scene stay in place. Wider browser allocations can use one toolbar row.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/BrowserToolbarAweGui02/pseudo-thumbnails.png"><img src="../TestOutput/archive-waveform-20260914/BrowserToolbarAweGui02/pseudo-thumbnails.png" width="1486" height="933" alt="Actual AWE after switching to expanded pseudo-localized captions, with retained landmarks search and separated browser commands."></a></div>
+        <figcaption><h3>Long labels, retained search</h3>The <code>landmarks</code> query and source survive the live language change and list/thumbnail switching. Browser commands remeasure after their captions change.</figcaption>
+      </figure>
+    </div>
+    <p class="notice">The separate 3D viewer top controls still overflow in long-label mode; that issue is visible above and remains open. Physical splitter dragging and keyboard checks were blocked by Windows foreground activation. These synthetic scene captures establish browser layout, not game-rendering parity.</p>
+    <p class="meta">AWE <code>b0784f13</code> · exact Shared pin <code>efdd5ec3</code> · canonical toolbar <code>ef7acdab</code> · <a href="../TestOutput/archive-waveform-20260914/BrowserToolbarAweGui02/acceptance.json">Interaction, source and screenshot hashes</a> · <a href="browser-filter-toolbar-v1.md">Component scope</a></p>
+    <details><summary>Before the browser fix and native checkbox filters</summary>
+      <div class="grid">
+        <figure><div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweGui02/english-hint-fixed.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweGui02/english-hint-fixed.png" width="1486" height="933" loading="lazy" alt="Earlier actual AWE screenshot: search squeezed beside all browser commands."></a></div><figcaption>The previous toolbar crowded search into the remaining space.</figcaption></figure>
+        <figure><div class="image"><a href="../TestOutput/archive-waveform-20260914/BrowserToolbarAweGui02/english-filters.png"><img src="../TestOutput/archive-waveform-20260914/BrowserToolbarAweGui02/english-filters.png" loading="lazy" alt="Actual AWE native filter popup with type checkboxes."></a></div><figcaption>The existing native checkbox filter popup remains available. The tool capture includes the popup surface.</figcaption></figure>
+      </div>
+    </details>
+  </section>
+
+  <section id="camera-polish" aria-labelledby="camera-polish-title">
+    <h2 id="camera-polish-title">Camera guidance that fits</h2>
+    <p>Fresh actual AWE screenshots after fixing the inspection prompt. It explains authored-camera interaction and uses the full card width when there is no selection or history. The camera, source and animation view remain retained during language changes.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweGui02/english-hint-fixed.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweGui02/english-hint-fixed.png" width="1486" height="933" alt="Actual AWE authored camera with complete English guidance below the animation controls and no empty selection commands."></a></div>
+        <figcaption><h3>English</h3>The disabled selection commands no longer crowd the guidance. They remain available when a selection or inspection history exists.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweGui02/localized-hint-fixed.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweGui02/localized-hint-fixed.png" width="1486" height="933" alt="Actual AWE with expanded pseudo-localized strings; the complete authored camera guidance fits in the inspection card."></a></div>
+        <figcaption><h3>Long-string layout check</h3>The brackets and tildes deliberately expand captions. The guidance now fits; System default language was restored after the check.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">AWE <code>2b5a8970</code> · Shared pin <code>6bd2d2fe</code> · canonical layout change <code>4e89ef41</code> · <a href="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweGui02/process.json">Built payload and normal shutdown</a></p>
+    <details>
+      <summary>Before the layout fix, animated error recovery, and copied capture replay</summary>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweUi04/02-localized-hint.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweUi04/02-localized-hint.png" width="1486" height="933" loading="lazy" alt="Before: the expanded camera prompt is clipped beside disabled inspection commands."></a></div>
+        <figcaption><strong>Before:</strong> the long prompt clipped beside disabled commands. This was found in the actual consumer and fixed in Shared.</figcaption>
+      </figure>
+      <div class="grid">
+        <figure>
+          <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweUi04/04-invalid-animation.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweUi04/04-invalid-animation.png" width="1486" height="933" loading="lazy" alt="AWE pauses at a deliberately invalid animated camera basis and disables Save image."></a></div>
+          <figcaption><h3>Invalid animated pose</h3>At two seconds, Fixture03 deliberately reflects the camera basis. Playback pauses, capture is disabled, and the prior image is not accepted as a current frame.</figcaption>
+        </figure>
+        <figure>
+          <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweUi04/05-recovered-animation.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweUi04/05-recovered-animation.png" width="1486" height="933" loading="lazy" alt="AWE recovers the same authored camera after seeking to four seconds; its error disappears and Save image is enabled."></a></div>
+          <figcaption><h3>Seek to recover</h3>Seeking to zero or four seconds restores the same camera without reloading or reselecting it.</figcaption>
+        </figure>
+      </div>
+      <figure class="small">
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraCopiedReplay02/capture.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraCopiedReplay02/capture.png" width="553" height="439" loading="lazy" alt="Actual native CLI render from the capture command copied in AWE at two seconds."></a></div>
+        <figcaption>The copied GUI capture command replays through the actual native CLI, retaining the camera, lens, dimensions and two-second animation time. <a href="../TestOutput/archive-waveform-20260914/AuthoredCameraCopiedReplay02/result.json">Replay receipt</a>.</figcaption>
+      </figure>
+      <p class="meta">These are synthetic camera fixtures, not game-fidelity evidence. <a href="../TestOutput/archive-waveform-20260914/AuthoredCameraPolishAweUi04/interaction-acceptance.json">Interaction evidence</a> records source replacement, language retention and recovery. Physical keyboard checks remain open because Windows refused foreground activation. Earlier harness failures remain retained and explained in the <a href="native-authored-cameras.md">component record</a>.</p>
+    </details>
+  </section>
+
+  <section id="authored-cameras" aria-labelledby="authored-cameras-title">
+    <h2 id="authored-cameras-title">Native authored cameras in AWE</h2>
+    <p>The native viewer now follows camera placements from the loaded scene using the same animation sample as its geometry. The View menu distinguishes repeated camera names by node index. Returning to Free camera restores the retained viewing pose and lens.</p>
+    <p class="notice"><strong>Synthetic landmark fixture.</strong> These are actual application screenshots of <code>AuthoredCameraViewerFixture02</code>, with colored geometric landmarks and an animated camera parent. They demonstrate this camera workflow, not game rendering fidelity, complete migration, or release acceptance.</p>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUi03/02-perspective-t0.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUi03/02-perspective-t0.png" width="1486" height="933" alt="Actual AWE native viewer showing the synthetic colored landmarks from authored perspective camera node 8, paused at zero seconds."></a></div>
+        <figcaption><h3>Perspective camera at 0 seconds</h3>Placement node 8 uses its authored aspect and infinite far plane. The sampled eye position is <code>(6, 6, 10)</code>.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUi03/03-perspective-t2.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUi03/03-perspective-t2.png" width="1486" height="933" alt="The same AWE fixture and authored perspective camera after seeking to two seconds, showing the changed landmark framing."></a></div>
+        <figcaption><h3>The same camera at 2 seconds</h3>The camera parent moves the eye to <code>(8, 6, 10)</code>, retaining its orientation. The animation transport remains paused at the requested time.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUi03/04-mirrored-orthographic.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUi03/04-mirrored-orthographic.png" width="1486" height="933" loading="lazy" alt="Actual AWE native orthographic view of the landmark fixture with the horizontal projection mirrored by its authored negative half-extent."></a></div>
+        <figcaption><h3>Signed orthographic projection</h3>Placement node 9 remains at <code>(7, 6, 10)</code>. Its negative horizontal half-extent mirrors the view, with the red landmark to the right of the blue landmark. The authored near plane is zero.</figcaption>
+      </figure>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/08-authored-inspection.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/08-authored-inspection.png" width="1486" height="933" loading="lazy" alt="Actual AWE authored-camera viewport with a selected landmark outlined and the shared inspection details visible."></a></div>
+        <figcaption><h3>Inspection from the displayed camera</h3>A stationary click highlights the selected landmark and shows its inspection details. Picking uses the actual presented authored camera while free-camera movement controls are disabled.</figcaption>
+      </figure>
+    </div>
+    <p class="meta">September 30 · AWE <code>d07cd9829c144a7d6df3fbdfde0737aebfc495fd</code><br>Shared pin <code>91d6b0c6c46e59a1b45f90601f5633afb1ffb5f7</code><br><a href="native-authored-cameras.md">Implementation and acceptance record</a> · <a href="../TestOutput/archive-waveform-20260914/AuthoredCameraViewerFixture02/fixture.json">Exact synthetic fixture</a> · <a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweGui02/process.json">Exact application process and payload receipt</a></p>
+    <details>
+      <summary>Camera menu, rejection, free-camera restoration, and receipt limits</summary>
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/07-authored-menu.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/07-authored-menu.png" width="1908" height="961" loading="lazy" alt="Tool montage of the actual AWE window and camera-menu popup windows, listing separate authored camera placements and Free camera."></a></div>
+        <figcaption><strong>Tool montage of actual windows.</strong> The capture tool combined the application and its popup windows into this image; it is not a single-window screenshot. The two Survey placements remain distinct by node index.</figcaption>
+      </figure>
+      <div class="grid">
+        <figure>
+          <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/05-invalid-camera-refused.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/05-invalid-camera-refused.png" width="1486" height="933" loading="lazy" alt="AWE reports an invalid reflected camera basis while retaining the prior orthographic camera pose and lens."></a></div>
+          <figcaption><h3>Invalid placement refused</h3>The reflected basis at node 10 is rejected explicitly. The previous camera pose and lens remain selected.</figcaption>
+        </figure>
+        <figure>
+          <div class="image"><a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/06-free-restored.png"><img src="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/06-free-restored.png" width="1486" height="933" loading="lazy" alt="AWE returns to the retained free-camera view with navigation controls enabled and animation still paused at two seconds."></a></div>
+          <figcaption><h3>Free camera restored</h3>The retained free pose and lens return, navigation becomes available again, and the clip stays at 2 seconds.</figcaption>
+        </figure>
+      </div>
+      <p class="meta">The <a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUi03/authored-camera-ui.json">first receipt</a> passed its first four observations, then failed an incorrect assertion that the complete projection would remain identical when the error row resized the viewport. The <a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweUiContinuation01/authored-camera-ui.json">continuation receipt</a> checks the retained pose and lens and passes rejection and free-camera restoration. The resize correctly recalculates the projection. The original failed receipt remains available.</p>
+      <p class="meta">The application exited with code 0. Its <a href="../TestOutput/archive-waveform-20260914/AuthoredCameraAweGui02/parity.jsonl">closed native trace</a> records zero remaining graphics leases, no owner-cleanup failures, and no dropped events. The trace's generic visual-parity field remains unassessed; the screenshots provide the separate visual review for this fixture.</p>
+    </details>
+  </section>
+
+  <section id="updated-character" aria-labelledby="updated-character-title">
+    <h2 id="updated-character-title">NewsReporter: updated character framing</h2>
+    <p>The same actual <em>Lights, Camera, Pants!</em> NewsReporter model, paired with <code>reporter_idle1.GR2</code> at time zero, captured at 512 × 512. The right-facing side is retained; the camera is shallower and the portrait frames the head and shoulders. The eyes retain the source pose.</p>
+    <div class="grid">
+      <figure>
+        <div class="image portrait"><a href="../TestOutput/archive-waveform-20260914/RenderingFoundationAwePortraitCapture01/reporter-portrait.png"><img src="../TestOutput/archive-waveform-20260914/RenderingFoundationAwePortraitCapture01/reporter-portrait.png" width="512" height="512" alt="Before: NewsReporter portrait with the previous higher camera angle."></a></div>
+        <figcaption><h3>Before: higher angle</h3><div class="meta">September 29 · AWE <code>9ec200a</code> · Shared <code>7825bd3</code><br><a href="../TestOutput/archive-waveform-20260914/RenderingFoundationAwePortraitCapture01/result.json">Previous capture receipt</a></div></figcaption>
+      </figure>
+      <figure>
+        <div class="image portrait"><a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweCapture01/reporter-portrait.png"><img src="../TestOutput/archive-waveform-20260914/PortraitPresetsAweCapture01/reporter-portrait.png" width="512" height="512" alt="After: NewsReporter in a shallower right-facing three-quarter head-and-shoulders portrait, with the source eye pose retained."></a></div>
+        <figcaption><h3>Now: shallower three-quarter view</h3><div class="meta"><time datetime="2026-09-30T06:50:44Z">September 30, 06:50 UTC</time><br>AWE <code>a5771b9</code> · Shared <code>e558ea72</code><br><a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweCapture01/result.json">New capture receipt: reporter case passed</a></div></figcaption>
+      </figure>
+    </div>
+    <p class="meta">The actor command exited zero and produced the requested PNG. The combined two-case receipt reports a failure because the separate prop CLI command was unsupported; that does not invalidate the successful actor case.</p>
+  </section>
+
+  <section id="updated-prop" aria-labelledby="updated-prop-title">
+    <h2 id="updated-prop-title">Prop framing in the actual gallery</h2>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGuiScreens01/prop-tile.png"><img src="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGuiScreens01/prop-tile.png" width="108" height="132" alt="Actual AWE gallery tile for DoorPP1: a lower-left isometric door thumbnail, checkbox, label and byte count."></a></div>
+        <figcaption class="meta">September 30 · Actual 108 × 132 GUI element screenshot, including its checkbox and label.<br>AWE <code>a5771b9</code> · Shared <code>e558ea72</code><br><a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGuiScreens01/result.json">GUI interaction and screenshot receipt</a></figcaption>
+      </figure>
+      <div>
+        <p>The native gallery thumbnail for the real Jimmy Neutron <code>doors.omt</code> source uses the lower-left isometric prop preset through the cached thumbnail path. This is the actual tile shown in AWE, not a standalone 512-square render.</p>
+        <p class="notice">The attempted prop command with <code>--portrait</code> exited 1 and produced no image. That CLI option currently requires supported Granny character anatomy. Prop framing is shown here through the working GUI gallery path; no successful prop CLI render is claimed.</p>
+        <p><a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweCapture01/result.json">Retained actor success and prop failure</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="fresh-gui" aria-labelledby="fresh-gui-title">
+    <h2 id="fresh-gui-title">AWE running with the new gallery presets</h2>
+    <figure>
+      <div class="image"><a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGuiScreens01/characters-idle.png"><img src="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGuiScreens01/characters-idle.png" width="1486" height="933" loading="lazy" alt="AWE character gallery and native viewport showing NewsReporter with its paired idle clip selected and paused at zero. The Incomplete preview warning remains visible."></a></div>
+      <figcaption><h3>Character gallery and native preview</h3><p>The new portrait is visible in the gallery. The paired idle clip is selected and paused at time zero; the viewport uses the named <strong>Back</strong> view to show this model’s front. Its camera is independent of the cached portrait camera.</p><p class="notice">“Incomplete preview” remains visible. The source-derived appearance and unparsed source bytes still have a fidelity warning; this screenshot does not conceal it or establish complete source fidelity.</p></figcaption>
+    </figure>
+    <figure>
+      <div class="image"><a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGuiScreens01/props-final.png"><img src="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGuiScreens01/props-final.png" width="1486" height="933" loading="lazy" alt="AWE running with the actual Jimmy Neutron door model and its prop gallery thumbnail."></a></div>
+      <figcaption><h3>Prop gallery and native preview</h3>The full application screenshot gives context for the small prop tile above.</figcaption>
+    </figure>
+    <p class="meta">September 30 · AWE <code>a5771b9</code> (preset implementation <code>1bd232e</code> plus accessibility changes), Shared pin <code>e558ea72</code>, a narrow backport from canonical <code>4e89a03e</code>.<br><a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGuiScreens01/result.json">GUI receipt</a> · <a href="../TestOutput/archive-waveform-20260914/PortraitPresetsAweGui01/result.json">Windows build receipt</a></p>
+    <details><summary>What was built and checked</summary><p>The Windows build succeeded with 755 warnings and zero errors. It compiled AWE <code>99fcaba</code> plus five explicitly hashed source edits, later committed as the implementation and accessibility checkpoints above. The capture receipt verifies those hashes against the later checkout. This is identified working-source and built-payload evidence, not a clean-checkout release or publish check.</p></details>
+  </section>
+
+  <section id="antialiasing" aria-labelledby="antialiasing-title">
+    <h2 id="antialiasing-title">Historical comparison: before and after antialiasing</h2>
+    <p><em>SpongeBob SquarePants: Lights, Camera, Pants!</em>, September 16, 2005 PC build. Both captures use <code>reporter_model.GR2</code> with <code>reporter_idle1.GR2</code> at time zero, the native portrait camera, and a 512 × 512 output. Compare the hair, headset and body outline.</p>
+    <div class="grid">
+      <figure>
+        <div class="image portrait"><a href="../TestOutput/archive-waveform-20260914/ReporterNativePortraitCapture01/reporter-portrait.png"><img src="../TestOutput/archive-waveform-20260914/ReporterNativePortraitCapture01/reporter-portrait.png" width="512" height="512" alt="NewsReporter idle portrait before antialiasing, showing the actor’s hair, headset, face and purple suit."></a></div>
+        <figcaption><h3>Before antialiasing</h3>Original native portrait output. Historical high angle; right-facing side retained.
+          <div class="meta"><time datetime="2026-09-28T23:21:15Z">September 28, 23:21 UTC</time><br>AWE <code>f34af8f</code> · Shared <code>b42af50</code><br><a href="../TestOutput/archive-waveform-20260914/ReporterNativePortraitCapture01/result.json">Exact source, pin, command and hashes</a></div>
+        </figcaption>
+      </figure>
+      <figure>
+        <div class="image portrait"><a href="../TestOutput/archive-waveform-20260914/MultisampleAweNativeCapture01/reporter-portrait.png"><img src="../TestOutput/archive-waveform-20260914/MultisampleAweNativeCapture01/reporter-portrait.png" width="512" height="512" alt="The same NewsReporter idle portrait after antialiasing, with smoother outline and cutout edges."></a></div>
+        <figcaption><h3>After antialiasing</h3>Shared multisample rendering adopted by AWE; the pose and framing are unchanged. Historical high angle; right-facing side retained.
+          <div class="meta"><time datetime="2026-09-28T23:55:36Z">September 28, 23:55 UTC</time><br>AWE <code>eb8c116</code> · Shared <code>a48c9a3</code><br><a href="../TestOutput/archive-waveform-20260914/MultisampleAweNativeCapture01/result.json">Exact source, pin, command and hashes</a></div>
+        </figcaption>
+      </figure>
+    </div>
+    <p class="meta">These captures verify the native portrait path for this asset. They do not establish all actor profiles, interactive gallery behavior or full game fidelity.</p>
+  </section>
+
+  <section id="renderer" aria-labelledby="renderer-title">
+    <h2 id="renderer-title">The later shared renderer preserved this output</h2>
+    <div class="grid">
+      <figure class="small">
+        <div class="image portrait"><a href="../TestOutput/archive-waveform-20260914/RenderingFoundationAwePortraitCapture01/reporter-portrait.png"><img src="../TestOutput/archive-waveform-20260914/RenderingFoundationAwePortraitCapture01/reporter-portrait.png" width="512" height="512" loading="lazy" alt="NewsReporter portrait captured after AWE adopted the extracted shared rendering foundation; identical to the after-antialiasing PNG."></a></div>
+        <figcaption class="meta">Historical high angle; predates the new framing. Eye posing remains authored in both versions.<br><time datetime="2026-09-29T08:08:54Z">September 29, 08:08 UTC</time><br>AWE <code>9ec200a</code> · Shared <code>7825bd3</code><br><a href="../TestOutput/archive-waveform-20260914/RenderingFoundationAwePortraitCapture01/result.json">Capture receipt</a></figcaption>
+      </figure>
+      <div>
+        <p>The later production capture is byte-identical to the antialiased image above. It provides a concrete check that moving shader compilation, pipeline ownership and resource retirement into Shared preserved this portrait.</p>
+        <p>This was a native CLI capture that exited successfully. It is not a fresh screenshot of the application interface.</p>
+        <details><summary>Matching PNG SHA-256</summary><p class="hash"><code>E5FEFCDBF13A80C06761830ABBD428649D4F70219F2215656452CDCA3DD187C2</code></p></details>
+        <p class="meta"><a href="../../AweMultitool/docs/shared-programmable-rendering-adoption.md">Application adoption record</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="jimmy" aria-labelledby="jimmy-title">
+    <h2 id="jimmy-title">Jimmy: retained portrait capture</h2>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/Granny1NativePortrait01/idle0.png"><img src="../TestOutput/archive-waveform-20260914/Granny1NativePortrait01/idle0.png" width="480" height="320" loading="lazy" alt="Historical native Jimmy Neutron portrait at idle time zero, viewed from above at an isometric angle; the tall hair extends beyond the image."></a></div>
+        <figcaption class="meta">Historical high angle; right-facing side retained.<br><time datetime="2026-09-25T03:51:46Z">September 25, 03:51 UTC</time><br>AWE <code>11b0132</code> · Shared <code>e0379b3</code><br><a href="../TestOutput/archive-waveform-20260914/Granny1NativePortrait01/result.json">Capture receipt for rest and two idle times</a></figcaption>
+      </figure>
+      <div>
+        <p><em>The Adventures of Jimmy Neutron vs. Jimmy Negatron</em>, August 28, 2002 PC build: <code>jimmybase.grn</code> with <code>jimmyidle.grn</code> at time zero, captured using <code>--portrait</code>.</p>
+        <p class="notice">Historical framing evidence only. Jimmy faces the requested side, but this high-angle view does not demonstrate the requested shallow three-quarter head-and-shoulders framing or gaze toward the viewer. It also predates the recent Granny source-curve and pose corrections, and excludes the top of Jimmy’s extended hair.</p>
+        <p>Its source receipt remains useful for an eventual comparison using the same asset and settings.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="door" aria-labelledby="door-title">
+    <h2 id="door-title">An actual Jimmy Neutron OMT model</h2>
+    <div class="grid">
+      <figure>
+        <div class="image"><a href="../TestOutput/archive-waveform-20260914/RenderingFoundationAweSceneCapture01/omt.png"><img src="../TestOutput/archive-waveform-20260914/RenderingFoundationAweSceneCapture01/omt.png" width="480" height="320" loading="lazy" alt="Native render of a textured rectangular door or gate model from Jimmy Neutron Boy Genius."></a></div>
+        <figcaption class="meta"><time datetime="2026-09-29T08:08:39Z">September 29, 08:08 UTC</time><br>AWE <code>9ec200a</code> · Shared <code>7825bd3</code><br><a href="../TestOutput/archive-waveform-20260914/RenderingFoundationAweSceneCapture01/result.json">Capture receipt: OMT case</a></figcaption>
+      </figure>
+      <div>
+        <p><em>Jimmy Neutron: Boy Genius</em>, October 2, 2001 PC build: <code>doors.omt</code>, shape ordinal 6, rendered through the production native CLI at 480 × 320.</p>
+        <p>This shows game geometry and its resolved texture. It is a single model, not a full-level capture or an assessment of navigation and inspection.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>Local review page: no external scripts, fonts, images or network assets. Images and receipts are referenced in place; no payload copies were created. The ignored TestOutput directory must be present beside this repository’s docs directory.</footer>
+</main>
+</body>
+</html>

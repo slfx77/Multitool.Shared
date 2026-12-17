@@ -8,6 +8,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <!-- Exercise the actual lazy row lookup and sizing gate without constructing native controls. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Tables/TableSourceItems.cs" Link="Tables/TableSourceItems.cs" />
     <!-- Exercise the exact native ownership implementation without constructing XAML or a GPU. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/INativeViewport*.cs" Link="Rendering/%(Filename)%(Extension)" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportSession.cs" Link="Rendering/NativeViewportSession.cs" />
@@ -15,15 +17,155 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFrame.cs" Link="Rendering/NativeViewportFrame.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportRetirement.cs" Link="Rendering/NativeViewportRetirement.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportRenderState.cs" Link="Rendering/NativeViewportRenderState.cs" />
+    <!-- Drive the exact frame statistics, ring and timer with injected timestamps, without a panel or a GPU. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFrameStatistics.cs" Link="Rendering/NativeViewportFrameStatistics.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFrameStatisticsSnapshot.cs" Link="Rendering/NativeViewportFrameStatisticsSnapshot.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFrameTiming.cs" Link="Rendering/NativeViewportFrameTiming.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFrameReasons.cs" Link="Rendering/NativeViewportFrameReasons.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFrameWindow.cs" Link="Rendering/NativeViewportFrameWindow.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/NativeViewportFrameTimer.cs" Link="Rendering/NativeViewportFrameTimer.cs" />
+    <!-- Turn adoption marks into phases without a view, dispatcher or device. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAdoptionTiming.cs" Link="Scenes/NativeSceneAdoptionTiming.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAdoptionMarks.cs" Link="Scenes/NativeSceneAdoptionMarks.cs" />
     <!-- Test the actual clock and time conversion without a substitute native view or graphics backend. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePlaybackClock.cs" Link="Scenes/ScenePlaybackClock.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAnimationClip.cs" Link="Scenes/NativeSceneAnimationClip.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneAnimationLabels.cs" Link="Scenes/NativeSceneAnimationLabels.cs" />
     <!-- Admit PNG bytes through the exact hand-written validator without Windows imaging or a GPU. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePngAdmission.cs" Link="Scenes/ScenePngAdmission.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePngIdatStream.cs" Link="Scenes/ScenePngIdatStream.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneGray16Pixels.cs" Link="Scenes/SceneGray16Pixels.cs" />
     <!-- Exercise the exact determinant-sign arithmetic without a device or scene document. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRigidOrientation.cs" Link="Scenes/SceneRigidOrientation.cs" />
     <!-- Pin when cleanup may touch native pointer capture, without a panel, pointer or dispatcher. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneCameraCleanup.cs" Link="Scenes/NativeSceneCameraCleanup.cs" />
+    <!-- Exercise native track-selection admission without substituting a Windows playback engine. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaTrackSupportPolicy.cs" Link="Playback/NativeMediaTrackSupportPolicy.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaTrackSupportState.cs" Link="Playback/NativeMediaTrackSupportState.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeVideoProfilePolicy.cs" Link="Playback/NativeVideoProfilePolicy.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeMediaUnsupportedException.cs" Link="Playback/NativeMediaUnsupportedException.cs" />
+    <Compile Include="..\..\src\Slfx77.Multitool.WinUI.Direct3D12\Scenes\NativeSceneCameraCleanupAction.cs" Link="NativeSceneCameraCleanupAction.cs" />
+    <!-- Pin the viewport camera key table, gestures and gains against the World tab without XAML or a dispatcher. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/ViewportCameraInputPolicy.cs" Link="Rendering/ViewportCameraInputPolicy.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/ViewportPointerBinding.cs" Link="Rendering/ViewportPointerBinding.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/ViewportKeyCommand.cs" Link="Rendering/ViewportKeyCommand.cs" />
+    <!-- Pin the map raster upload plan and its device-pixel placement without Win2D, XAML or a GPU. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapRasterUploadPlan.cs" Link="Maps/MapRasterUploadPlan.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapRasterPlacement.cs" Link="Maps/MapRasterPlacement.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapRasterAlpha.cs" Link="Maps/MapRasterAlpha.cs" />
+    <!-- Pin the map shape batch plan (runs in paint order, the alpha rule, the limits) without Win2D, XAML or a GPU. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapShapeBatchPlan.cs" Link="Maps/MapShapeBatchPlan.cs" />
+    <!-- Pin the tile cache, request table, upload budget and status text without Win2D, XAML, a dispatcher or a GPU. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileCache.cs" Link="Maps/MapTileCache.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileRequestTable.cs" Link="Maps/MapTileRequestTable.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileUploadBudget.cs" Link="Maps/MapTileUploadBudget.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileStatusText.cs" Link="Maps/MapTileStatusText.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapTileKey.cs" Link="Maps/MapTileKey.cs" />
+    <!-- Exercise exact pooled ownership/epoch/upload helpers without XAML or native execution. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileBufferPool.cs" Link="PooledTiles/MapTileBufferPool.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileUploadLease.cs" Link="PooledTiles/MapTileUploadLease.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Maps/MapTileUploadMailbox.cs" Link="PooledTiles/MapTileUploadMailbox.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapRasterTileLease.cs" Link="PooledTiles/MapRasterTileLease.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapRaster.cs" Link="PooledTiles/MapRaster.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapPoint.cs" Link="PooledTiles/MapPoint.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapRectangle.cs" Link="PooledTiles/MapRectangle.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapValidation.cs" Link="PooledTiles/MapValidation.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Maps/MapLimits.cs" Link="PooledTiles/MapLimits.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Media/DecodedImage.cs" Link="PooledTiles/DecodedImage.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Media/Images/PixelBuffers.cs" Link="PooledTiles/PixelBuffers.cs" />
+    <!-- Parse the world catalog's row template markup without XAML or a window. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Worlds/WorldCatalogRowMarkup.cs" Link="Worlds/WorldCatalogRowMarkup.cs" />
+    <!-- Pin which sections of the scene render pane show for its content, without XAML or a window. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Rendering/SceneRenderPaneSections.cs" Link="Rendering/SceneRenderPaneSections.cs" />
+    <!-- Pin the standard source commands' order and where an application's own command goes, without XAML. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Browsing/SourceCommandOrder.cs" Link="Browsing/SourceCommandOrder.cs" />
+    <!-- Pin the hex view's key table, theme rules, position line and status rules (a refused offset worded as Core's
+         HexOffsetInput words it) without XAML or a window. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexKeyboardRouter.cs"
+             Link="Documents/Hex/HexKeyboardRouter.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexViewCommand.cs"
+             Link="Documents/Hex/HexViewCommand.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexKeyTarget.cs"
+             Link="Documents/Hex/HexKeyTarget.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexViewThemeRules.cs"
+             Link="Documents/Hex/HexViewThemeRules.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexPositionText.cs"
+             Link="Documents/Hex/HexPositionText.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexViewStatus.cs"
+             Link="Documents/Hex/HexViewStatus.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexViewMode.cs"
+             Link="Documents/Hex/HexViewMode.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexRowLayout.cs"
+             Link="Documents/Hex/HexRowLayout.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexOffsetInput.cs"
+             Link="Documents/Hex/HexOffsetInput.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Localization/IStringCatalog.cs"
+             Link="Localization/IStringCatalog.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexViewColors.cs"
+             Link="Documents/Hex/HexViewColors.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexViewPalette.cs"
+             Link="Documents/Hex/HexViewPalette.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexViewPair.cs"
+             Link="Documents/Hex/HexViewPair.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexLegendEntry.cs"
+             Link="Documents/Hex/HexLegendEntry.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexRegionKind.cs"
+             Link="Documents/Hex/HexRegionKind.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Presentation/ArgbColor.cs" Link="Presentation/ArgbColor.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Presentation/WcagContrast.cs"
+             Link="Presentation/WcagContrast.cs" />
+    <!-- Read the hex view's style dictionary as text to check its brushes against Core's HexViewColors. -->
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI/Styles/HexViewStyles.xaml"
+                      Link="Styles/HexViewStyles.xaml" LogicalName="HexViewStyles.xaml" />
+    <!-- Pin the hex scroll bar's row arithmetic, the copy rule and the minimap drag without XAML or a window. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexScrollRange.cs"
+             Link="Documents/Hex/HexScrollRange.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexCopyText.cs"
+             Link="Documents/Hex/HexCopyText.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexMinimapDrag.cs"
+             Link="Documents/Hex/HexMinimapDrag.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexMinimapSampler.cs"
+             Link="Documents/Hex/HexMinimapSampler.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexMinimapViewport.cs"
+             Link="Documents/Hex/HexMinimapViewport.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexMinimapBand.cs"
+             Link="Documents/Hex/HexMinimapBand.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexRegion.cs" Link="Documents/Hex/HexRegion.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexRegionSet.cs"
+             Link="Documents/Hex/HexRegionSet.cs" />
+    <!-- Pin the legend's wrapping rule, the toolbar's choice lists and the search bar's result line without XAML. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexLegendFlow.cs"
+             Link="Documents/Hex/HexLegendFlow.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexDocumentOffset.cs"
+             Link="Documents/Hex/HexDocumentOffset.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexToolbarChoices.cs"
+             Link="Documents/Hex/HexToolbarChoices.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexSearchFeedback.cs"
+             Link="Documents/Hex/HexSearchFeedback.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.Core/Documents/AssetContentEncoding.cs"
+             Link="Documents/AssetContentEncoding.cs" />
+    <!-- Pin the columns' sideways scroll arithmetic (with Core's HexRowLayout, linked above), the move to a search
+         match and the search bar's narrow-pane rule (BMT review update 141) without XAML or a window. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexSideScroll.cs"
+             Link="Documents/Hex/HexSideScroll.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexSearchRowFlow.cs"
+             Link="Documents/Hex/HexSearchRowFlow.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexNarrowFit.cs"
+             Link="Documents/Hex/HexNarrowFit.cs" />
+    <!-- The record view's banding, expansion state and child cap, without XAML or a window. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Records/RecordBandNode.cs" Link="Records/RecordBandNode.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Records/RecordRowBanding.cs" Link="Records/RecordRowBanding.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Records/RecordRowExpansion.cs" Link="Records/RecordRowExpansion.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Records/RecordChildCap.cs" Link="Records/RecordChildCap.cs" />
+    <!-- Read the hex view's sources and the en-US catalog as text: no partial type, no app namespace, catalog keys
+         only, automation ids under the host's prefix, the offset box and the match status on the layout's offset
+         base, no stated color, and the column styles and theme kept right under a Windows contrast theme. -->
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/*.cs"
+                      Link="HexSources/%(Filename)%(Extension)" LogicalName="HexSource.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.Core/Resources/en-US.json"
+                      Link="HexSources/en-US.json" LogicalName="HexStrings.en-US.json" />
+    <!-- Read the waveform drawing as text: the played layer in the accent theme brush, the unplayed in the foreground. -->
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeWaveformDrawing.cs"
+                      Link="PlaybackSources/NativeWaveformDrawing.cs" LogicalName="PlaybackSource.NativeWaveformDrawing.cs" />
   </ItemGroup>
 </Project>

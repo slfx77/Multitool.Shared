@@ -1,0 +1,897 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "d362278919ccd162fa471c9927eae2b58954fc44",
+  "coreSourceCommit": "d362278919ccd162fa471c9927eae2b58954fc44",
+  "scope": "Only the listed new stored-normal and source-space Core bodies/tests, new Media static lowering/evidence/measurement/metadata bodies/tests, and changed integration methods. This is a scoped callable/complexity inventory, not a whole-file numerical or quality audit. Generated getters/constructors/state-machine members, unchanged containing-file methods and external helper bodies are excluded. No authored local functions occur in the listed bodies; contained lambdas and the HashSet method-group callback are identified.",
+  "sourceHashDefinition": "SHA256 of exact committed Git blob bytes at each per-file sourceCommit, without checkout newline conversion; sourceBlob is its Git SHA1.",
+  "supersession": "Stored-normal identities remain d896a727. The earlier Media implementation snapshot is bd732c2b; cf32fca5 adds the explicit source-space Core entry point and refreshes only the Media evidence call and static fixture. Per-file commits distinguish these snapshots. Containing-file hashes do not renew historical reviews of unchanged methods. At 536b417e only the SceneValidation identity and static writer test identity are refreshed, plus a supporting documentation-only SceneSkinLaneDisplacement identity; source-space runtime logic is unchanged. At d3622789 the evaluator, validation coordinator and source-space tests are refreshed, SceneSkinValidation.Validate and ComposeWorlds are added to the callable scope, and joint-local source-space admission is implemented. Media fixture/source hashes remain unchanged.",
+  "reviewStatus": "source-reviewed for listed callable complexity; final focused Full Core and Media builds/tests passed at d3622789",
+  "callableCount": 136,
+  "authoredMethodAndConstructorCount": 86,
+  "containedLambdaCount": 50,
+  "productionCallableCount": 50,
+  "testCallableCount": 86,
+  "validation": {
+    "core": {
+      "status": "Granny2StoredNormalCore01 completed Full isolated Core/Core.Tests builds and 66/66 selected cases, zero failed/skipped; sourceUnchanged=true.",
+      "sourceCommit": "d896a7273578b167071fb1fe448490ec3a2632e2",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2StoredNormalCore01/result.json",
+      "receiptSha256": "bd457e8f0ef7541171cc42424a4e3c25d1089a75af139db1fe239348dd68c06f",
+      "newStoredNormalCases": 11
+    },
+    "media": {
+      "status": "Media04 completed Full isolated Media/Media.Tests builds with 201/254 existing warnings, zero errors/new findings, and 63/63 selected cases with zero failed/skipped; sourceUnchanged=true. The checked Core03 payload was retained.",
+      "sourceCommit": "d362278919ccd162fa471c9927eae2b58954fc44",
+      "historical": "Media01 Full builds passed with 212/257 warnings; 53/62 tests passed, with all nine new static cases failing during invalid common-ancestor fixture construction. Media02 at bd732c2b built Full Media/tests with 201/254 existing warnings and no new findings, then passed 55/62 cases; the remaining source-space admission and ordinary-animation fixture findings prompted cf32fca5. Media03 at 536b417e built Full Media/tests with 201/254 existing warnings and no errors/new findings, then passed 62/63 cases; the sole compactSkin case was refused by source JointLocalIdentity admission before the numeric path.",
+      "newStaticWriterCases": 10,
+      "newMetadataCases": 6,
+      "maintainedAnimatedRefusalCases": 2,
+      "scope": "Final receipts establish the listed focused synthetic Core/Media checks only. Historical failed attempts remain recorded; no GUI, AWE consumer pin, corpus, animated clip, original-game rendering or Blender claim is made.",
+      "priorReceipt": "TestOutput/archive-waveform-20260914/Granny2StaticMedia03/result.json",
+      "priorReceiptSha256": "131ab3923428e046e43ddf1df6e610d3996ee88ddc11a82759f68b3789434acc",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2StaticMedia04/result.json",
+      "receiptSha256": "287a8360fdcedc539d0ebc3d0953e971f4fbf180ee6c3434801b7ed3c2f3543b",
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Media\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "sha256": "1B4759A8BBBD130F795817733CAEA743C5326582ED45E2B6966AF28F8C52D40D",
+          "version": "0.1.0-preview.20260910.1+d362278919ccd162fa471c9927eae2b58954fc44"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Media.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Tests.dll",
+          "sha256": "B8DF527940AA7514672F7762192808ED075662B8E8FA8D101ECF4859F1E22C7C",
+          "version": "0.1.0-preview.20260910.1+d362278919ccd162fa471c9927eae2b58954fc44"
+        }
+      ],
+      "resolvedFindings": "The original-coordinate source-space path, authored-TRS fixture and explicit JointLocalIdentity palette admission are covered by the final focused passing checks. Original documents/frames/raw slots remain owned by the source; no fixture or source-mutation shortcut replaces the native path."
+    },
+    "scope": "No native rerun, full animated clip, original-game rendering, AWE consumer pin/GUI or Blender export validation is claimed.",
+    "coreSourceSpace": {
+      "status": "Core03 completed Full isolated Core/Core.Tests builds with 197/313 existing warnings, zero errors/new findings, and 92/92 selected cases with zero failed/skipped; sourceUnchanged=true.",
+      "sourceCommit": "d362278919ccd162fa471c9927eae2b58954fc44",
+      "receipt": "TestOutput/archive-waveform-20260914/Granny2SourceSpaceCore03/result.json",
+      "receiptSha256": "5abeac3af6984b63868e16928f5185b83e5a1baf5e1b20e2caaf9c219f8afa41",
+      "sourceSpaceCases": 10,
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\src\\Slfx77.Multitool.Core\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "sha256": "87B908DB6C081E883147D2694C660650892A2DE955179E805912C4665C154097",
+          "version": "0.1.0-preview.20260910.1+d362278919ccd162fa471c9927eae2b58954fc44",
+          "sourceCommit": "d362278919ccd162fa471c9927eae2b58954fc44"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.Tests.dll",
+          "sha256": "37A3495A11014B4DED582B23CB71404966A38C6D650FCB38C5334561396C515F",
+          "version": "0.1.0-preview.20260910.1+d362278919ccd162fa471c9927eae2b58954fc44",
+          "sourceCommit": "d362278919ccd162fa471c9927eae2b58954fc44"
+        }
+      ],
+      "historical": [
+        {
+          "status": "Core01 at cf32fca5 completed Full Core/Core.Tests builds and 87/87 cases, zero failed/skipped/errors; sourceUnchanged=true. Core had 199 warnings including two new ambiguous XML cref CS0419 findings; tests had 313 existing warnings. Both cref references are corrected at 536b417e without runtime logic changes.",
+          "sourceCommit": "cf32fca5374c038a89f4c8e458f8861398b6159b",
+          "receipt": "TestOutput/archive-waveform-20260914/Granny2SourceSpaceCore01/result.json",
+          "receiptSha256": "3b4cb7d0abf8115d5d81ba2e018e637feeecd88c85f4d24caf0390c065724d02"
+        },
+        {
+          "status": "Core02 at 536b417e completed Full Core/Core.Tests builds with 197/313 existing warnings, zero errors/new findings, and 87/87 cases with zero failed/skipped; sourceUnchanged=true.",
+          "sourceCommit": "536b417e076c5856de1f013c224968f3dcbe1839",
+          "receipt": "TestOutput/archive-waveform-20260914/Granny2SourceSpaceCore02/result.json",
+          "receiptSha256": "e43abbd373df7ab4e03938a485aae4628cb639ed2fbf16986c96c6f5c99975d9"
+        }
+      ]
+    }
+  },
+  "benchmarkStatus": "No benchmark; time and space descriptions are source-derived.",
+  "inputVariables": {
+    "N/E": "source nodes/child edges",
+    "M/P/K": "source meshes/primitives/retained primitive ordinals",
+    "V/I/S": "vertices/index elements/influence slots; suffix selected/raw/all specifies domain",
+    "J": "palette joints, counted once per distinct selected skin unless a call explicitly publishes all source palettes",
+    "G/E_g/A": "output graph nodes/edges/affine recipes",
+    "D_drawn": "sum of per-placement primitive/vertex/influence work; repeated instances count repeatedly",
+    "R/B/Q": "fidelity rows/binary payload bytes/JSON bytes",
+    "T_x/S_x": "time/space of the named actual existing external call; these are retained costs, not an O(1) assertion"
+  },
+  "assumptionsAndExternalCosts": [
+    "Array-backed indexed owners give O(1) lookup. HashSet/Dictionary/GroupBy bounds are average-case hashing; adversarial collisions may be quadratic in key count. Ordered equality and string comparison costs are counted separately. Influence cache collisions are explicitly capped, not assumed absent.",
+    "Fixed-dimensional interval arithmetic, cofactor/condition checks, Float32 operations, allocations, JIT/GC, xUnit diagnostics and cancellation checks have nonzero implementation cost. No speed benchmark or allocation-free claim is made.",
+    "Static admission requires original Animations.Count==0. Existing 65,536-node, 33,554,432-vertex-visit, 1,048,576-node/joint-phase and 67,108,864-influence/direction-phase ceilings remain active. A full source pose workspace has the existing 512 MiB allowance; its construction/deformation cost is external and counted.",
+    "Metadata admits four MiB complete JSON and 128 MiB estimated binary/JSON working storage; source geometry/candidate copies, graph storage, image decode/encode and serialization have separate existing owners/budgets. A bound on retained cache bytes is not a bound on total temporary allocation across all vertices.",
+    "SharpGLTF VisualParent searches logical nodes and child membership; WorldMatrix recursively invokes that search along ancestors. These external costs are explicitly retained for helper correspondence and test readback. No parent index cache was introduced.",
+    "Core numeric review here is limited to work shape and ownership of the new bodies. Existing arithmetic proofs and the separate implementation reviews remain their own evidence; source-reviewed does not mean formal proof, whole-file census, corpus parity or final Media validation.",
+    "Every listed review group has scoped source-reviewed status. Contained selectors/predicates are O(1) per invocation except the documented feature-string comparison and external predicate callee; assertion/conversion lambdas retain their owning callee costs. Closure state is O(1). No lambda body has a hidden independent collection traversal."
+  ],
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportArithmetic.cs",
+      "sourceCommit": "d896a7273578b167071fb1fe448490ec3a2632e2",
+      "sourceBlob": "70d21483ff5e36ccd96ca563ad4586760ebb8299",
+      "sourceSha256": "2130d0a9fdc21a8a28dbca67e1727fb2ae7a221b3095773122e9919634d91059",
+      "sourceBytes": 25631,
+      "reviews": [
+        {
+          "callables": [
+            "CompareStoredNormal",
+            "IdealNormal"
+          ],
+          "time": "O(1): fixed three-vector/nine-cofactor/sixteen-envelope lanes.",
+          "auxiliarySpace": "O(1): fixed interval/vector arrays.",
+          "assumptionsAndExternalCosts": "Delegates fixed-dimensional interval norm, cofactor, determinant, sign correction and normalized chord arithmetic. Ideal output transport occurs after the authoritative source store; no source inverse is reconstructed."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportCertificate.cs",
+      "sourceCommit": "d896a7273578b167071fb1fe448490ec3a2632e2",
+      "sourceBlob": "081d10c1658fee84e6b9fa0a14f600e8d8212b98",
+      "sourceSha256": "4252e6b61e9415988b076130a6b294bc7c2f94e4deb4321169e8fa9d37788b0a",
+      "sourceBytes": 19946,
+      "reviews": [
+        {
+          "callables": [
+            "EncloseStoredNormal"
+          ],
+          "time": "O(1): fixed input validation and two fixed-dimensional direction calculations.",
+          "auxiliarySpace": "O(1): destination evaluation, source comparison and result.",
+          "assumptionsAndExternalCosts": "Calls existing Evaluate and new CompareStoredNormal; finite, determinant, conditioning and cancellation failures remain explicit. Other certificate overloads are outside this review."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneStoredNormalError.cs",
+      "sourceCommit": "d896a7273578b167071fb1fe448490ec3a2632e2",
+      "sourceBlob": "ba433911df77ca904ac1cdf98a726cb37308ca2e",
+      "sourceSha256": "4489270caee8a2f45ea5110dc4f77a5130cbf167e55643e247aec0a066eac4fd",
+      "sourceBytes": 3313,
+      "reviews": [
+        {
+          "callables": [
+            "SceneStoredNormalError constructor"
+          ],
+          "time": "O(1).",
+          "auxiliarySpace": "O(1) result.",
+          "assumptionsAndExternalCosts": "Stores source amplitude/direction and independent ideal/destination angular errors; the final degree sum is capped at 180. Generated property accessors are excluded."
+        }
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredNormalCertificateTests.cs",
+      "sourceCommit": "d896a7273578b167071fb1fe448490ec3a2632e2",
+      "sourceBlob": "27e7e618d90fb7992a31ba7d00744a584cc3e34e",
+      "sourceSha256": "dec5981a3a92688f9c1349c5fdfcc578367767e42ac8c8b3050a4ad8c33b62f3",
+      "sourceBytes": 15282,
+      "reviews": [
+        {
+          "callables": [
+            "StoredForwardNormalDoesNotRequireAnInvertibleSourceMap",
+            "SourceAmplitudeAndSignedZeroRemainIndependentOfAngularLoss",
+            "NonuniformShearBoundsActualForwardVersusInverseTransposeNormals",
+            "ReflectedDestinationPreservesTheActualNormalOrientation",
+            "OutputConversionRetainsOriginalLengthAndReflectionSign",
+            "WrittenNormalChangesAreChargedWithoutAnAdmissionClamp",
+            "DestinationAndOutputProofFailuresRemainExplicit",
+            "MalformedInputsRemainExplicit",
+            "CancellationPreventsPublication",
+            "SolveNormal",
+            "TargetNormal",
+            "Angle"
+          ],
+          "time": "O(1) per fixed fixture/case: nine perturbations at most; helpers use fixed 3x4 elimination, three-vector operations or one angle.",
+          "auxiliarySpace": "O(1) fixture and fixed certificate storage.",
+          "assumptionsAndExternalCosts": "Nine test methods execute eleven cases (the amplitude theory has three rows); three helpers and fourteen assertion lambdas are included. Independent elimination and executed target normal arithmetic are observers, not proof implementation copies.",
+          "containedLambdas": {
+            "count": 14,
+            "identities": [
+              "DestinationAndOutputProofFailuresRemainExplicit: Throws #1",
+              "DestinationAndOutputProofFailuresRemainExplicit: Throws #2",
+              "DestinationAndOutputProofFailuresRemainExplicit: Throws #3",
+              "DestinationAndOutputProofFailuresRemainExplicit: Throws #4",
+              "DestinationAndOutputProofFailuresRemainExplicit: Throws #5",
+              "MalformedInputsRemainExplicit: Throws #1",
+              "MalformedInputsRemainExplicit: Throws #2",
+              "MalformedInputsRemainExplicit: Throws #3",
+              "MalformedInputsRemainExplicit: Throws #4",
+              "MalformedInputsRemainExplicit: Throws #5",
+              "MalformedInputsRemainExplicit: Throws #6",
+              "MalformedInputsRemainExplicit: Throws #7",
+              "MalformedInputsRemainExplicit: Throws #8",
+              "CancellationPreventsPublication: Throws"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGlbWriter.cs",
+      "sourceCommit": "bd732c2b4eb607acccb6fea4c871501d7bb7fda1",
+      "sourceBlob": "c39376c8a8bd67963b799da99599eef5ed07beed",
+      "sourceSha256": "a9697096fc677fc881517a120d08686ef27ffea99c2ed6094ff7e81fd4bfb17c",
+      "sourceBytes": 12126,
+      "reviews": [
+        {
+          "callables": [
+            "WriteAsync"
+          ],
+          "time": "O(T_materialValidation + T_lowering + T_graph + T_carriers + T_staticMetadata + B_output), plus filesystem/progress callback latency.",
+          "auxiliarySpace": "O(S_lowering + S_graph + S_carriers + S_staticMetadata + S_serializer).",
+          "assumptionsAndExternalCosts": "Actual existing lowering, SceneGltfBuilder, all applicable carriers and GltfExporter publication remain delegated. Static proof and metadata finish before SaveToPathWithLength. Early skip paths avoid these costs; this is not a constant-time async method."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAdmission.cs",
+      "sourceCommit": "bd732c2b4eb607acccb6fea4c871501d7bb7fda1",
+      "sourceBlob": "e4a836e9b86752333485a09d588e466497d27d38",
+      "sourceSha256": "d70900d757f037d66655e3811850818ae1782d1e4c3a3d15647d586f4dd843d6",
+      "sourceBytes": 28702,
+      "reviews": [
+        {
+          "callables": [
+            "Plan"
+          ],
+          "time": "O(T_validation + T_coordinates/layers/draw + T_staticPrepare + T_affine/animationPlanning + T_signedLanes + T_Rows).",
+          "auxiliarySpace": "O(S_plans + S_staticCandidate + S_reports), with immutable constructor copies.",
+          "assumptionsAndExternalCosts": "The static branch rejects any original clip; ordinary animation/hierarchy branches retain their existing external bounded planners. Any scans up to N nodes.",
+          "containedLambdas": {
+            "count": 1,
+            "identities": [
+              "Plan: source.Nodes.Any world-composition predicate"
+            ]
+          }
+        },
+        {
+          "callables": [
+            "Rows"
+          ],
+          "time": "O(N + P_kept + materials_used + images_used + skins + tracks + R + sum(actual delegated feature-planner costs)).",
+          "auxiliarySpace": "O(skins + accumulated material/image plans + limitations + R) including consumer-owned report rows; O(1) iterator state beyond that.",
+          "assumptionsAndExternalCosts": "Loops selected primitive plans, material/image plans, nodes, skins and existing clip planners. Includes the maintained matrix-track Any predicate; its IsSupported callee is an existing external check. Static input has zero tracks, not a format-wide constant bound.",
+          "containedLambdas": {
+            "count": 1,
+            "identities": [
+              "Rows: animation.MatrixTracks.Any unsupported-matrix predicate"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAffineLowering.cs",
+      "sourceCommit": "bd732c2b4eb607acccb6fea4c871501d7bb7fda1",
+      "sourceBlob": "74d684059bd58d920773adfafbb20fff8bdffe09",
+      "sourceSha256": "ec31a255d2868139bc0fcaa2e70b8c352690d08f046dad76be012d4b21cc36e9",
+      "sourceBytes": 12823,
+      "reviews": [
+        {
+          "callables": [
+            "NodeRow"
+          ],
+          "time": "O(1) fixed fields and bounded numeric formatting.",
+          "auxiliarySpace": "O(1) row and description.",
+          "assumptionsAndExternalCosts": "Distinguishes a native flags-aware destination candidate from the original raw frame metadata; other affine methods are outside scope."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfCarriers.cs",
+      "sourceCommit": "bd732c2b4eb607acccb6fea4c871501d7bb7fda1",
+      "sourceBlob": "10174db78b8cf7d57bc5335658df415ae0f451fc",
+      "sourceSha256": "52bdd42e511f29bcd99c851fe439c0bc4e7b5e38f242481dbf86afbe8c83d75b",
+      "sourceBytes": 48765,
+      "reviews": [
+        {
+          "callables": [
+            "AffineTransforms"
+          ],
+          "time": "O(A * (G + E_g)) worst case with current SharpGLTF VisualParent scans, plus O(A) fixed matrix conversion/JSON records.",
+          "auxiliarySpace": "O(A) JSON output; O(1) per-record arithmetic.",
+          "assumptionsAndExternalCosts": "A recipes; validates actual helper parent and local matrices, then records ordinary original matrix or flags-aware native candidate. Dictionary enumeration is linear; native ComposeWorld receives cancellation. Other carrier routines are not renewed by this hash."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfLowering.cs",
+      "sourceCommit": "bd732c2b4eb607acccb6fea4c871501d7bb7fda1",
+      "sourceBlob": "fdd56da382403297be5190e73b0074b208f0726c",
+      "sourceSha256": "391f6a5548e44eb340a73ca23c86fec931369970eb13896efd203fac1cc8d443",
+      "sourceBytes": 20096,
+      "reviews": [
+        {
+          "callables": [
+            "Apply"
+          ],
+          "time": "O(T_layers/images/materials/meshes/skins/resources + T_node/scene/animationCopies + T_affineMeasurement + T_coordinates/reflection + T_staticEvidence + T_finalValidation/channels).",
+          "auxiliarySpace": "O(S_derived documents/geometry + S_imageWorkspace + S_staticEvidence + S_reports); intermediate owners may coexist.",
+          "assumptionsAndExternalCosts": "Explicitly includes repeated existing affine measurement and final static evidence; image preparation/encoding and general animation conversion are external costs, not hidden O(1) operations. Pixels are released in finally."
+        },
+        {
+          "callables": [
+            "Meshes"
+          ],
+          "time": "O(P_kept + sum(T_primitivePreparation + T_shading + copied vertex/index/attribute elements + fidelity rows)).",
+          "auxiliarySpace": "O(prepared geometry and copied primitive/resource references).",
+          "assumptionsAndExternalCosts": "Each kept primitive is prepared from the same-index candidate, then cloned with mapped material and winding. Pixel-dependent shading and geometry preparation retain external costs."
+        },
+        {
+          "callables": [
+            "Nodes"
+          ],
+          "time": "O(N + E_selected + copied morph-weight elements).",
+          "auxiliarySpace": "O(N + E_selected + copied morph-weight elements) in the consuming document; O(1) iterator state.",
+          "assumptionsAndExternalCosts": "Uses candidate local representation but selected layer children and compact mesh/skin IDs. Constructor ownership copies, including child lists, are counted."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticLowering.cs",
+      "sourceCommit": "bd732c2b4eb607acccb6fea4c871501d7bb7fda1",
+      "sourceBlob": "43a9eee7351f69e30efef6fd26b0aa5d3dca1db2",
+      "sourceSha256": "e06e136531bb1844801e5802b7b69596b2f6591ad881e6783c08428f4980494f",
+      "sourceBytes": 8073,
+      "reviews": [
+        {
+          "callables": [
+            "Prepare"
+          ],
+          "time": "O(N + M + P + V_selected + D_raw + D_ownerCopies), plus existing frame conversion and constructor validation/copy costs.",
+          "auxiliarySpace": "O(N + M + P + D_raw + D_ownerCopies).",
+          "assumptionsAndExternalCosts": "D_raw counts copied raw primitive vertices/indices/slots/other owned arrays; ordinary primitives are shared. Pre-reserves 200*V_raw + 4*I_raw bytes against 128 MiB; at most 65,536 nodes. All resources preserve original indices. The selector calls Ordinary once per primitive, not once per mesh.",
+          "containedLambdas": {
+            "count": 1,
+            "identities": [
+              "Prepare: mesh.Primitives.Select -> Ordinary"
+            ]
+          }
+        },
+        {
+          "callables": [
+            "Ordinary"
+          ],
+          "time": "O(1) for ordinary input; O(V + I + S + D_attributes) for raw input, S=4V.",
+          "auxiliarySpace": "O(V + I + S + D_attributes) destination ownership; fixed-capacity positive-joint set.",
+          "assumptionsAndExternalCosts": "Four-slot classification uses HashSet average O(1) operations. Copies raw decoded values into a separate ordinary candidate while retaining original source ownership; zero-total or duplicate-positive signatures refuse."
+        },
+        {
+          "callables": [
+            "Rows"
+          ],
+          "time": "O(N + P + R_raw) on admitted static input, including delegated Granny2Admission.Rows.",
+          "auxiliarySpace": "O(1) iterator state plus O(R_raw) consumed rows.",
+          "assumptionsAndExternalCosts": "Yields source-indexed metadata rows followed by three fixed pending proof rows; no original clips are dropped."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs",
+      "sourceCommit": "cf32fca5374c038a89f4c8e458f8861398b6159b",
+      "sourceBlob": "04919e14e3dda01ef939e78e3ee6d711c968db20",
+      "sourceSha256": "268fadac7fd3d50860a49eabea039e3cc068b2dbea80aebd3309fb3d4a56c44f",
+      "sourceBytes": 13800,
+      "reviews": [
+        {
+          "callables": [
+            "Measure"
+          ],
+          "time": "O(T_Selected + T_Parents + T_Preflight + T_pose + T_hierarchy + J_selected + D_drawn + C_cache), with fixed-dimensional numerical costs per matrix/point/direction.",
+          "auxiliarySpace": "O(N + E + drawnNodes + S_pose + S_hierarchy + J_largestSelectedSkin + S_cache + I_max).",
+          "assumptionsAndExternalCosts": "CreateSourceSpace validates and retains the original document without applying its declared units/basis; EvaluateRest actually publishes all source worlds/palettes and selected posed geometry; do not reduce T_pose to only node traversal. EncloseStoredWorlds visits all N source nodes and fixed destination factors. One prepared palette/cache is processed at a time; GroupBy retains drawn nodes. Stored palettes and identity-bind arrays are copied per selected skin.",
+          "containedLambdas": {
+            "count": 2,
+            "identities": [
+              "Measure: drawn.Where skin-presence predicate",
+              "Measure: GroupBy source skin key"
+            ]
+          }
+        },
+        {
+          "callables": [
+            "Selected"
+          ],
+          "time": "Average O(N_selected + E_selected + sceneRootReferences).",
+          "auxiliarySpace": "O(N_selected) set and explicit pending stack.",
+          "assumptionsAndExternalCosts": "HashSet.Add is average O(1); current Where(result.Add) is one method-group delegate to the existing HashSet operation, not an additional authored lambda. Iterative traversal is bounded by the already validated scene domain."
+        },
+        {
+          "callables": [
+            "Parents"
+          ],
+          "time": "Average O(N + E_source + E_selected).",
+          "auxiliarySpace": "O(N) two parent arrays.",
+          "assumptionsAndExternalCosts": "SequenceEqual compares every candidate child list; HashSet membership is average O(1). Selected reparenting is explicitly refused."
+        },
+        {
+          "callables": [
+            "Preflight"
+          ],
+          "time": "Average O(N_selected + D log D + P_visits + J_selected), D=drawn node count.",
+          "auxiliarySpace": "O(D + skins_selected), excluding borrowed source domains.",
+          "assumptionsAndExternalCosts": "The selected filter is followed by sorting. Primitive counts charge vertex/influence work without scanning every vertex here; distinct skins scan ordered joint/bind lists once. Dictionary/set accesses assume average O(1).",
+          "containedLambdas": {
+            "count": 1,
+            "identities": [
+              "Preflight: selected.Where drawn-node predicate"
+            ]
+          }
+        },
+        {
+          "callables": [
+            "RequireWrittenSkin"
+          ],
+          "time": "O(J_skin).",
+          "auxiliarySpace": "O(1).",
+          "assumptionsAndExternalCosts": "SequenceEqual and a second finite-size-per-joint inverse-bind comparison preserve exact palette order and authored binds."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+      "sourceCommit": "bd732c2b4eb607acccb6fea4c871501d7bb7fda1",
+      "sourceBlob": "eee3a05a07d011fda78cecc52259c915fec2dfd0",
+      "sourceSha256": "f398a13bfa50b8d04723299229a4f9e3f5cb9c902721ca04378b84cef2fece35",
+      "sourceBytes": 13167,
+      "reviews": [
+        {
+          "callables": [
+            "ModelGltfGranny2StaticMeasurement primary constructor",
+            "Rows"
+          ],
+          "time": "O(1).",
+          "auxiliarySpace": "O(1) retained references/maxima or three result rows.",
+          "assumptionsAndExternalCosts": "Constructor borrows completed immutable evidence. Rows publishes separate position, normal-angle and raw-normal amplitude results."
+        },
+        {
+          "callables": [
+            "VisitNode"
+          ],
+          "time": "O(P_node + sum(T_VisitPrimitive)).",
+          "auxiliarySpace": "O(max(S_VisitPrimitive)) plus shared palette/cache.",
+          "assumptionsAndExternalCosts": "Every actual prepared primitive is mapped through the retained original ordinal before visiting vertices."
+        },
+        {
+          "callables": [
+            "VisitPrimitive"
+          ],
+          "time": "Average O(V + S_total + C_cache + T_position/directionProofs); raw source uses four slots, ordinary slots remain input-dependent.",
+          "auxiliarySpace": "O(I_max + S_cache), excluding borrowed pose/palette and constant returned certificates.",
+          "assumptionsAndExternalCosts": "Allocates three I-wide scratch arrays and a positive-joint set. Each vertex validates ordered slots, then performs actual source raw deformation and destination proof or existing ordinary proof. C_cache is at most O(sum_vertex(I_vertex*(1+collidingEntries))), collidingEntries <= 1,024; misses add O(I_vertex) preparation. The cache retains at most its 8 MiB estimate. No geometric vertex-result cache or continuous-time proof is added."
+        },
+        {
+          "callables": [
+            "StoredPointDifference",
+            "RequireWrittenNormal",
+            "SameVector"
+          ],
+          "time": "O(1): fixed three-axis/output matrix/vector operations.",
+          "auxiliarySpace": "O(1).",
+          "assumptionsAndExternalCosts": "StoredPointDifference compares the completed source Float32 point after ideal output conversion with independent destination reference/errors. Normal storage checks compare exact Float32 bits."
+        },
+        {
+          "callables": [
+            "Require"
+          ],
+          "time": "O(1) success; O(domain.Length) failure-message formatting.",
+          "auxiliarySpace": "O(1) success; O(domain.Length) diagnostic text.",
+          "assumptionsAndExternalCosts": "All current domain arguments are fixed literals. Nonfinite/excess complete bounds refuse; no partial maxima become acceptance."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMetadata.cs",
+      "sourceCommit": "bd732c2b4eb607acccb6fea4c871501d7bb7fda1",
+      "sourceBlob": "f84f4fb491d1da0acd3b0b1abe855c58f8531ee4",
+      "sourceSha256": "8e89054d3430ff79588650a7e7ec8ee1b420637353be9afc014436698e8dd3db",
+      "sourceBytes": 15573,
+      "reviews": [
+        {
+          "callables": [
+            "Apply"
+          ],
+          "time": "Average O(N + M + P + K + B + Q + A*(G+E_g) + T_bufferRegistration).",
+          "auxiliarySpace": "O(B + Q + N_raw + P), including private payload, cloned extras and serialization.",
+          "assumptionsAndExternalCosts": "B=64*N_rawFrames + 12*V_allOriginal + 20*V_raw. Writes all original primitive identities, including undrawn ones. Existing extras serialization has O(Q_existing) cost before reservation; the caller already owns a bounded carrier. Final metadata publishes only after encoding, size/cancellation checks and one buffer view; unpublished graph access must be exclusive."
+        },
+        {
+          "callables": [
+            "Reserve"
+          ],
+          "time": "Average O(N + M + P + K + A*(G+E_g)).",
+          "auxiliarySpace": "O(1) own counters; external VisualParent enumerator scratch.",
+          "assumptionsAndExternalCosts": "Counts vertex/slot payload from cardinalities without reading each vertex. Reserves 1,024 fixed JSON bytes plus 512 per frame/primitive, validates ordered draw mappings and helper correspondence. Dictionary lookup assumes average O(1)."
+        },
+        {
+          "callables": [
+            "Primitive"
+          ],
+          "time": "O(V_primitive + S_raw), S_raw=4V when tagged.",
+          "auxiliarySpace": "O(1) JSON record and iterator state; writes into caller-reserved binary payload.",
+          "assumptionsAndExternalCosts": "Writes original unnormalized normal bits, then all ordered original joint words and byte weights. The maintained Select lambda reads one normal.",
+          "containedLambdas": {
+            "count": 1,
+            "identities": [
+              "Primitive: source.Vertices.Select normal selector"
+            ]
+          }
+        },
+        {
+          "callables": [
+            "RequireBudget",
+            "WriteFrame",
+            "WriteFloat"
+          ],
+          "time": "O(1).",
+          "auxiliarySpace": "O(1).",
+          "assumptionsAndExternalCosts": "RequireBudget checks Q<=4 MiB and 2*B+4*Q<=128 MiB. Frame writes exactly sixteen Float32 words; WriteFloat writes one exact bit pattern. Existing graph geometry/object overhead belongs to caller budgets."
+        }
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2AdmissionTests.cs",
+      "sourceCommit": "bd732c2b4eb607acccb6fea4c871501d7bb7fda1",
+      "sourceBlob": "e550057e652aaeabfaeb9439a895b72fe6faae5f",
+      "sourceSha256": "7f41660d768ccd18ce1ea60f00c4695fb1229d5ff5118d04e1f6176a9f519e0b",
+      "sourceBytes": 7446,
+      "reviews": [
+        {
+          "callables": [
+            "RegisteredWriterRefusesCompleteOutputBeforeStaging"
+          ],
+          "time": "O(T_plan + T_resolveRefusal + T_writeRefusal + R + filesystem observation), fixed current fixtures.",
+          "auxiliarySpace": "O(S_plan + S_refusal + R), fixed current fixtures.",
+          "assumptionsAndExternalCosts": "Only this changed theory is reviewed: two retained animated-source cases. Other methods and the existing Document fixture are not re-reviewed.",
+          "containedLambdas": {
+            "count": 4,
+            "identities": [
+              "RegisteredWriterRefusesCompleteOutputBeforeStaging: Assert.Contains node row",
+              "RegisteredWriterRefusesCompleteOutputBeforeStaging: Assert.Contains animation row",
+              "RegisteredWriterRefusesCompleteOutputBeforeStaging: Assert.Throws ResolveFidelity",
+              "RegisteredWriterRefusesCompleteOutputBeforeStaging: Assert.ThrowsAsync WriteAsync"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbGranny2StaticTests.cs",
+      "sourceCommit": "536b417e076c5856de1f013c224968f3dcbe1839",
+      "sourceBlob": "78a98ed6b2a39254ecb2b5a1193bf815e27e7eb6",
+      "sourceSha256": "fd4fcde7ea811a8ba3dfc054921c6fd7f22cd1718982978f63d7c89b0d3d5d3c",
+      "sourceBytes": 21522,
+      "reviews": [
+        {
+          "callables": [
+            "StaticSkinPublishesBoundedGeometryWithoutMutatingSource",
+            "UnboundedNormalChangeRefusesPublication",
+            "OrdinaryAnimationBesideRawRestIsNotSilentlyDropped",
+            "DuplicatePositiveSourceSlotsAreNotImplicitlyMerged",
+            "CanceledStaticConversionDoesNotPublish"
+          ],
+          "time": "O(T_pose + T_plan + T_resolve + T_write + T_reload + V_fixture*T_readback + R), as reached by each case.",
+          "auxiliarySpace": "O(S_pose + S_plans + S_graphs + B_GLB + source snapshots).",
+          "assumptionsAndExternalCosts": "Five methods, ten cases. The fifth accepted-output variant retains source units 0.125 and caller scale 2, then independently checks output positions against one combined 0.25 conversion. Fixtures are fixed-size, but full production preparation/GLB I/O is actually called; ResolveFidelity and WriteAsync may repeat preparation. Native source is observed through the explicit Core source-space evaluator, destination through loaded SharpGLTF accessors; no original DLL runs.",
+          "containedLambdas": {
+            "count": 5,
+            "identities": [
+              "StaticSkinPublishesBoundedGeometryWithoutMutatingSource: skin.Joints.Select logical index",
+              "StaticSkinPublishesBoundedGeometryWithoutMutatingSource: originalVertices.Select UV",
+              "StaticSkinPublishesBoundedGeometryWithoutMutatingSource: Assert.Single amplitude row",
+              "CanceledStaticConversionDoesNotPublish: Assert.ThrowsAny ResolveFidelity",
+              "CanceledStaticConversionDoesNotPublish: Assert.ThrowsAnyAsync WriteAsync"
+            ]
+          }
+        },
+        {
+          "callables": [
+            "AssertRefusedAsync"
+          ],
+          "time": "O(T_plan + T_resolve + T_write + filesystem observation).",
+          "auxiliarySpace": "O(S_plan + delegated refusal work).",
+          "assumptionsAndExternalCosts": "Helper accepts arbitrary source input; current small fixtures do not make the helper constant-time.",
+          "containedLambdas": {
+            "count": 2,
+            "identities": [
+              "AssertRefusedAsync: Assert.Throws ResolveFidelity",
+              "AssertRefusedAsync: Assert.ThrowsAsync WriteAsync"
+            ]
+          }
+        },
+        {
+          "callables": [
+            "Document",
+            "AngleDegrees"
+          ],
+          "time": "O(1) for fixed fixture shape or fixed vector arithmetic.",
+          "auxiliarySpace": "O(1).",
+          "assumptionsAndExternalCosts": "Document constructs the corrected common-ancestor skeleton, fixed three-vertex/four-joint skin and optional one ordinary clip targeting an explicitly authored TRS mesh node; parameters do not change collection sizes. The metersPerUnit scalar changes metadata only, not fixture cardinality."
+        },
+        {
+          "callables": [
+            "ReadPosition",
+            "ReadNormal"
+          ],
+          "time": "O(sum_{4 slots} H_joint*(G+E_g)) under current SharpGLTF parent search, plus fixed matrix/vector arithmetic.",
+          "auxiliarySpace": "O(max H_joint) external recursive world-matrix stack; O(1) local scratch.",
+          "assumptionsAndExternalCosts": "Both helpers read actual inverse-bind/world matrices from the reloaded graph. H is ancestor depth; VisualParent is a graph scan, not O(1). Current fixtures are bounded but the helper accepts arbitrary skin hierarchy."
+        },
+        {
+          "callables": [
+            "AssertBounded"
+          ],
+          "time": "O(R * feature.Length) worst-case row predicate/string comparisons.",
+          "auxiliarySpace": "O(1) own work plus assertion diagnostics.",
+          "assumptionsAndExternalCosts": "Assert.Single examines the report, then compares declared/observed bounds.",
+          "containedLambdas": {
+            "count": 1,
+            "identities": [
+              "AssertBounded: Assert.Single feature predicate"
+            ]
+          }
+        },
+        {
+          "callables": [
+            "Dispose"
+          ],
+          "time": "O(path.Length + owned directory entries + filesystem deletion work).",
+          "auxiliarySpace": "External filesystem traversal storage; O(path.Length) normalized path strings.",
+          "assumptionsAndExternalCosts": "Rejects an invalid temporary ownership boundary before recursive cleanup. The Guid/path field initializer has O(path.Length) work, no authored lambda; compiler-generated instance constructor is excluded."
+        }
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfGranny2StaticMetadataTests.cs",
+      "sourceCommit": "bd732c2b4eb607acccb6fea4c871501d7bb7fda1",
+      "sourceBlob": "63595bc968de8911328506b82504413177e45439",
+      "sourceSha256": "44caae59946d352c539ed7afc73f3da4848e4eb3abf4ad56aafb26e8d492685c",
+      "sourceBytes": 11114,
+      "reviews": [
+        {
+          "callables": [
+            "OriginalBitsAndDrawMappingsSurvive",
+            "AnySourceAnimationRefusesWithoutMutation",
+            "OwnershipCollisionAndCancellationRetainExistingGraph",
+            "JsonBudgetRefusesBeforePayloadPublication",
+            "MismatchedHelperRefusesBeforePayloadPublication"
+          ],
+          "time": "O(T_Draw + T_Apply + Q_fixture) per fixed fixture, including the near-4 MiB JSON boundary case.",
+          "auxiliarySpace": "O(S_Draw + B_fixture + Q_fixture).",
+          "assumptionsAndExternalCosts": "Five methods, six cases. Bit-exact binary readback and explicit mutation/cancellation boundaries are tested without full GLB encoding.",
+          "containedLambdas": {
+            "count": 6,
+            "identities": [
+              "AnySourceAnimationRefusesWithoutMutation: Assert.Throws",
+              "OwnershipCollisionAndCancellationRetainExistingGraph: Assert.Throws source ownership",
+              "OwnershipCollisionAndCancellationRetainExistingGraph: Assert.Throws carrier collision",
+              "OwnershipCollisionAndCancellationRetainExistingGraph: Assert.Throws cancellation",
+              "JsonBudgetRefusesBeforePayloadPublication: Assert.Throws",
+              "MismatchedHelperRefusesBeforePayloadPublication: Assert.Throws"
+            ]
+          }
+        },
+        {
+          "callables": [
+            "Source",
+            "Graph",
+            "ReadBits"
+          ],
+          "time": "O(1) fixed fixture construction or four-byte read.",
+          "auxiliarySpace": "O(1).",
+          "assumptionsAndExternalCosts": "Source owns two fixed primitives/nodes, optional fixed clip, exact signed-zero/nonunit fields and ordered raw slots. Graph owns a fixed tiny output mapping."
+        },
+        {
+          "callables": [
+            "Draw"
+          ],
+          "time": "O(T_layerPlan + T_drawSelection) in the supplied source domain.",
+          "auxiliarySpace": "O(S_layerPlan + S_drawSelection).",
+          "assumptionsAndExternalCosts": "Delegates existing structural/layer/draw planners; does not duplicate their implementation or claim constant work for arbitrary documents."
+        },
+        {
+          "callables": [
+            "Unchanged"
+          ],
+          "time": "O(number of buffer views and buffers inspected by assertions + Q_extras comparison).",
+          "auxiliarySpace": "O(1) own scratch plus assertion diagnostics.",
+          "assumptionsAndExternalCosts": "Current failure fixtures have no binary views; asserts retained extras identity and no publication."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/ScenePoseEvaluator.cs",
+      "sourceCommit": "d362278919ccd162fa471c9927eae2b58954fc44",
+      "sourceBlob": "8518f2f6abd81f59a91d57e7056281edf4e66de9",
+      "sourceSha256": "cfe3d53328bc35a162ed37905f736e6033fd6d5e420b4f0e0db7e7851aac5d66",
+      "sourceBytes": 39235,
+      "reviews": [
+        {
+          "callables": [
+            "ScenePoseEvaluator(ModelDocument, CancellationToken)",
+            "CreateSourceSpace(ModelDocument, CancellationToken)"
+          ],
+          "time": "O(T_sharedConstructor); O(1) forwarding work.",
+          "auxiliarySpace": "O(S_sharedConstructor); O(1) forwarding state.",
+          "assumptionsAndExternalCosts": "The ordinary constructor selects false; the explicit source-space factory selects true. Both retain the exact input document and delegate complete admission/preparation to the same private constructor. Explicit source-space admission now includes declared joint-local identity palettes as well as uninterpreted unit/basis metadata; the ordinary constructor retains its previous refusal."
+        },
+        {
+          "callables": [
+            "ScenePoseEvaluator(ModelDocument, bool, CancellationToken)"
+          ],
+          "time": "O(T_ValidatePose + N + E + clips + matrixTracks + sum(T_SceneMatrixCurveConstruction)).",
+          "auxiliarySpace": "O(S_validation + N + clips + matrixTracks + sum(S_SceneMatrixCurveConstruction)); temporary breadth-first queue O(N).",
+          "assumptionsAndExternalCosts": "Validation completes before document-dependent arrays/traversal publication. The existing parent/order queues are iterative, including unreachable components. The curve constructors retain their actual key/channel-dependent costs; no workspace or pose is sampled by this constructor. The source-space bool selects coordinate/bind admission without converting coordinates or cloning the document. Other evaluator methods are not re-reviewed."
+        },
+        {
+          "callables": [
+            "ComposeWorlds"
+          ],
+          "time": "O(N + skins + J_all), including fixed matrix composition/finite checks per node or joint.",
+          "auxiliarySpace": "O(1) own scratch; writes the already allocated unpublished world/palette bank of O(N + J_all).",
+          "assumptionsAndExternalCosts": "Traverses the complete precomputed forest once. Ordinary and native matrix helpers retain fixed operation schedules. Every declared JointLocalIdentity palette copies the exact stored joint world directly, including signed-zero bits, without an identity multiplication; validated empty/authored-identity binds remain unchanged. Other palettes keep existing inverse-bind multiplication and native flags dispatch. Cancellation/finite failures leave publication to the existing transactional caller."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneValidation.cs",
+      "sourceCommit": "d362278919ccd162fa471c9927eae2b58954fc44",
+      "sourceBlob": "4e21a8361638a2986b247814c243b631b936ed59",
+      "sourceSha256": "e70c60f0a54413d2a80f308c031027fb01fa32f121c8fc6807826647fb607aeb",
+      "sourceBytes": 33201,
+      "reviews": [
+        {
+          "callables": [
+            "ValidatePose(ModelDocument, CancellationToken)"
+          ],
+          "time": "O(T_internalValidatePose); O(1) forwarding work.",
+          "auxiliarySpace": "O(S_internalValidatePose).",
+          "assumptionsAndExternalCosts": "Retains the ordinary coordinate interpretation by forwarding false."
+        },
+        {
+          "callables": [
+            "ValidatePose(ModelDocument, bool, CancellationToken)"
+          ],
+          "time": "O(clips + T_ValidateCore).",
+          "auxiliarySpace": "O(S_ValidateCore), O(1) own property-presence state.",
+          "assumptionsAndExternalCosts": "Scans all clip property-presence declarations, then invokes complete pose-domain validation. Only explicit source-space evaluation passes both retainSourceCoordinates and allowJointLocalIdentity; ordinary ValidatePose forwards false."
+        },
+        {
+          "callables": [
+            "ValidateCore"
+          ],
+          "time": "O(M + P + N + morphDefaultElements + sum(actual metadata/camera/hierarchy/node/layer/material/primitive/pointDomain/skin/animation validation costs)).",
+          "auxiliarySpace": "O(M + maximum active delegated validation scratch), including the target-count array and existing graph/skin validation allocations.",
+          "assumptionsAndExternalCosts": "Separate booleans are forwarded to metadata interpretation and skin palette admission. Primitive validation still scans actual vertex/index/influence/attribute/morph domains; skin and animation validation remain complete delegated costs. Joint-local admission changes no generic influence rules, identity-bind validation or native arithmetic selection. This covers the changed orchestration body, not unchanged validator implementations."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneDocumentMetadataValidation.cs",
+      "sourceCommit": "cf32fca5374c038a89f4c8e458f8861398b6159b",
+      "sourceBlob": "e382a75e1e0906f5d8e18739893753414dfc241d",
+      "sourceSha256": "ce745e002a59bd209b96d05ae295da90d097c67061b91fc17489ac52e452261d",
+      "sourceBytes": 5353,
+      "reviews": [
+        {
+          "callables": [
+            "Validate"
+          ],
+          "time": "O(nativeStateRecords), plus O(1) unit/basis interpretation checks.",
+          "auxiliarySpace": "O(1), excluding exception diagnostics.",
+          "assumptionsAndExternalCosts": "Every native-state target still calls fixed-depth ValidateTarget using indexed immutable domains. The new bool skips only legacy unit/basis interpretation; reflection/presentation handling and target validation are unchanged. Existing IsLegacyBasis/ValidateTarget/RequireIndex bodies are not renewed by this file hash."
+        }
+      ]
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/ScenePoseSourceSpaceTests.cs",
+      "sourceCommit": "d362278919ccd162fa471c9927eae2b58954fc44",
+      "sourceBlob": "1ac10e283cf7fd1b47aad9fa59d39c99acc6a666",
+      "sourceSha256": "bec229c1f9bf15c463a9ef4c5e7246551347755342d407339a99c46288410812",
+      "sourceBytes": 13201,
+      "reviews": [
+        {
+          "callables": [
+            "SourceCoordinatesRequireExplicitAdmissionAndDoNotAlterNumericalPose",
+            "SourceSpaceRetainsAllOtherPoseValidation",
+            "SourceSpaceCancellationAndOwnershipAdmissionRemainExplicit"
+          ],
+          "time": "O(T_validation/preparation + T_workspace + T_EvaluateRest + copied pose lanes), as reached by each fixed fixture.",
+          "auxiliarySpace": "O(S_evaluators + S_workspaces + copied local/world/palette/position arrays).",
+          "assumptionsAndExternalCosts": "Three test methods execute five cases. The coordinate theory constructs both source-space and legacy-reference evaluators; the refusal method checks four independent malformed domains. These are fixed small fixtures but invoke real complete validation and pose publication, not O(1) stubs.",
+          "containedLambdas": {
+            "count": 7,
+            "identities": [
+              "SourceCoordinatesRequireExplicitAdmissionAndDoNotAlterNumericalPose: Assert.Throws ordinary evaluator",
+              "SourceCoordinatesRequireExplicitAdmissionAndDoNotAlterNumericalPose: Assert.Throws ordinary ValidatePose",
+              "SourceSpaceRetainsAllOtherPoseValidation: Assert.Throws inside four-domain loop",
+              "SourceSpaceCancellationAndOwnershipAdmissionRemainExplicit: Assert.Throws null",
+              "SourceSpaceCancellationAndOwnershipAdmissionRemainExplicit: Assert.Throws canceled factory",
+              "SourceSpaceCancellationAndOwnershipAdmissionRemainExplicit: Assert.Throws scene range",
+              "SourceSpaceCancellationAndOwnershipAdmissionRemainExplicit: Assert.Throws canceled workspace"
+            ]
+          }
+        },
+        {
+          "callables": [
+            "Fixture"
+          ],
+          "time": "O(1) fixed two-node/one-joint/three-vertex/four-slot-per-vertex fixture.",
+          "auxiliarySpace": "O(1) copied fixture arrays.",
+          "assumptionsAndExternalCosts": "Parameters select metadata or one fixed malformed domain; they do not alter collection cardinality. The one selector is enumerated only for the fixed absolute-morph fixture.",
+          "containedLambdas": {
+            "count": 1,
+            "identities": [
+              "Fixture: vertices.Select original position"
+            ]
+          }
+        },
+        {
+          "callables": [
+            "JointLocalIdentityUsesStoredJointWorld",
+            "JointLocalIdentityRetainsPaletteAndInfluenceValidation"
+          ],
+          "time": "O(T_validation/preparation + T_workspace + T_EvaluateRest + copied world/palette lanes), as reached by each fixed fixture.",
+          "auxiliarySpace": "O(S_evaluator + S_workspace + fixed matrix-bit arrays).",
+          "assumptionsAndExternalCosts": "Two added test methods execute five cases: four ordinary/native x empty/authored-identity variants plus one five-domain refusal loop. Checks exact matrix bits, signed zero, retained bind-array ownership and singular direct worlds without requiring an inverse.",
+          "containedLambdas": {
+            "count": 3,
+            "identities": [
+              "JointLocalIdentityUsesStoredJointWorld: Assert.Throws ordinary evaluator",
+              "JointLocalIdentityUsesStoredJointWorld: Assert.Throws ordinary ValidatePose",
+              "JointLocalIdentityRetainsPaletteAndInfluenceValidation: Assert.Throws inside five-domain loop"
+            ]
+          }
+        },
+        {
+          "callables": [
+            "JointLocalFixture",
+            "MatrixBits"
+          ],
+          "time": "O(1): fixed two-node/one-joint/three-vertex fixture or sixteen matrix lanes.",
+          "auxiliarySpace": "O(1) fixture ownership and sixteen-word result.",
+          "assumptionsAndExternalCosts": "The fixture switches between one ordinary influence and four raw slots per vertex, with fixed malformed domains. MatrixBits observes stored encodings without floating-point arithmetic."
+        }
+      ]
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneSkinValidation.cs",
+      "sourceCommit": "d362278919ccd162fa471c9927eae2b58954fc44",
+      "sourceBlob": "52b9b47f00b4cb1253394f204554e34134b0218d",
+      "sourceSha256": "170b6390f0d623630cb8342711dcd84b54095b77bee9cb47487aa7c84fb6ac94",
+      "sourceBytes": 10326,
+      "reviews": [
+        {
+          "callables": [
+            "Validate"
+          ],
+          "time": "Average O(N + E + skins + J_all + M + P + V_skinned + S_all + sceneRootReferences + sceneRootSkinIncidences).",
+          "auxiliarySpace": "O(N + M + skins + distinctRootSkinPairs + largestSceneRootSet + max(J_skin, I_vertex)).",
+          "assumptionsAndExternalCosts": "Builds the existing linear iterative SceneHierarchyIndex; validates each palette and primitive once, then all node bindings and every scene/root-bound-skin incidence. Reusing a root across scenes repeats its bound-skin checks and is counted. Dictionary/HashSet costs assume average O(1); palette/influence helpers retain their full scans. Only the legacy bind-mode refusal receives requireLegacyInterpretation && !allowJointLocalIdentity. Cardinality, finite identity binds, joint ancestry, raw zero-slot indices and generic weight rules remain validated. No other method in this containing file is added to coverage."
+        }
+      ]
+    }
+  ],
+  "supportingSourceIdentities": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGlbPlan.cs",
+      "sourceCommit": "bd732c2b4eb607acccb6fea4c871501d7bb7fda1",
+      "sourceBlob": "8c1537546080b08b407d31109fc9b10a63092960",
+      "sourceSha256": "d7be0c92f5b683846e02b3e3c1d36d440611f8b96c27fa1fd46948cca3cbad4b",
+      "sourceBytes": 4933,
+      "scope": "Only the Granny2StaticDestination auto-property was added; no authored body is included."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2Admission.cs",
+      "sourceCommit": "bd732c2b4eb607acccb6fea4c871501d7bb7fda1",
+      "sourceBlob": "23f250650df716c3748e2cd300ae6d8dff81e0ba",
+      "sourceSha256": "20749de33e17a601f751bd515996e19805d60fef0084af1a7a59475e2715e796",
+      "sourceBytes": 3536,
+      "scope": "Only limitation text/XML descriptions changed after 0218feb1; existing authored methods are not re-reviewed."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSkinLaneDisplacement.cs",
+      "sourceCommit": "536b417e076c5856de1f013c224968f3dcbe1839",
+      "sourceBlob": "9ef223eaecf344c42454839e4f445c6943589ebc",
+      "sourceSha256": "bd9276bebd8320b7741d470bc64179fd8c72c86414790ccb4f68fc1510bdce5e",
+      "sourceBytes": 43041,
+      "scope": "Only one XML cref was disambiguated at 536b417e. No executable body changed and no callable is newly reviewed."
+    }
+  ]
+}

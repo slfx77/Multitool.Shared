@@ -1,0 +1,190 @@
+{
+  "schema": "bmt-world-controls-overlay-gui-validation-v1",
+  "recordedUtc": "2026-10-23T16:45:27.835022+00:00",
+  "status": "SCOPED_ROOT_PLACEMENT_ACCEPTED_WHOLE_GUI_AND_CONSUMER_OPEN",
+  "sharedRuntimeCommit": "8647b296d90e1f022026b6c94dcc35140080f30f",
+  "applicationHeadAtCapture": "f529dbb2283a099713beb78320a2b033dddb606b",
+  "recordedSharedAtCapture": "4821b836a68d686455f34cc1e48e5a06d060213f",
+  "sourceProductEpoch": "Exact combined SDK R1 source/product freeze before later HMI/actor repairs. Application HEAD alone is not the compiled dirty source identity; the sealed execution plan and producer/PDB proof identify it.",
+  "route": "BMT Explore > Maps > original BoS PS2 BAR > Scene3D",
+  "source": "C:\\dev\\Multitool\\BethesdaMultitool\\Sample\\Builds\\Fallout - Brotherhood of Steel (2003-10-1, PS2 - Final)",
+  "entryId": "bos/level/data/c1/bar",
+  "ownerReviewItem": "sample-bmt-inspection",
+  "evidence": {
+    "actual": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-world-overlay-proposal-20261023\\gui-scoped-r1\\actual-r1\\result.json",
+      "sha256": "d1eb60f29186723d0a170fb37259a0036444f4f56c182fa24b87620cfad32fc0",
+      "bytes": 11478
+    },
+    "rootScopedReview": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-world-overlay-proposal-20261023\\gui-scoped-r1\\root-visual-review-r1.json",
+      "sha256": "dec670ecf0f551bfa5081102912ecaa2f65b1dda382e5a3599caf2feeba35dd2",
+      "bytes": 2278
+    },
+    "activationReturn": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-world-overlay-proposal-20261023\\gui-scoped-r1\\activation-r1\\result.json",
+      "sha256": "8c5ae0fa9dc507f268387222bcd98e91936a3191642aa6a6025da1dfffda288d",
+      "bytes": 253
+    },
+    "executionPlan": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-world-overlay-proposal-20261023\\gui-scoped-r1\\activation-r1\\plan.execution.json",
+      "sha256": "b965001b963ba3f95c11a109795039792baa5c742af5d9d03d69ef63a34dead2",
+      "bytes": 343852
+    },
+    "grant": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-world-overlay-proposal-20261023\\gui-scoped-r1\\activation-r1\\root-grant.json",
+      "sha256": "4af9472b459ee611b85ab714fd1f9a4dfb2112054e0396af6cbd82fb28691167",
+      "bytes": 1012
+    },
+    "scopedConsumerProof": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-world-overlay-proposal-20261023\\gui-scoped-r1\\bar-consumer-proof.json",
+      "sha256": "16c0f633ced0d740cd5588aec8be8a6420edaf24e8197af9b7c1518abdf98b4f",
+      "bytes": 22146
+    },
+    "windowsPayloadManifest": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-world-overlay-proposal-20261023\\gui-scoped-r1\\windows-payload-manifest.json",
+      "sha256": "3893471d023dde925c48eb0012252fb186053ff1235bb196935d9e9a56ce0c5c",
+      "bytes": 277950
+    },
+    "inputFreeze": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-world-overlay-proposal-20261023\\gui-scoped-r1\\freeze-receipt.json",
+      "sha256": "f9fbe25560d73e5e0e0899923baea385eadff697ff4f68f4ae4f76e81c45b2c8",
+      "bytes": 1698
+    },
+    "admission": {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-world-overlay-proposal-20261023\\gui-scoped-r1\\activation-r1\\admission.json",
+      "sha256": "211b31a0b6e22e9b2373a61fd3ba28177150da8f773d40391fb3d05aaf8fc9b8"
+    },
+    "sdkAtCapture": {
+      "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\hmi-publication-shared-20261023\\combined-actual-r1\\qualification.json",
+      "sha256": "6e7f585453c5af6c378573c4128849947faeb231807d565e6d5d2767f14114a3",
+      "bytes": 108329
+    },
+    "rootExactDiagnosticDisposition": {
+      "path": "C:\\dev\\Multitool\\BethesdaMultitool\\TestOutput\\hmi-publication-shared-20261023\\root-bar-gui-diagnostic-disposition-r1.json",
+      "sha256": "fc2ade609f94f4a6edb91ba57d708ddcb4fda08bf00a904b03e03bc26fdd2270",
+      "bytes": 15223
+    }
+  },
+  "observed": {
+    "ownedLaunches": 1,
+    "uiChecks": [
+      {
+        "name": "original-source-ready",
+        "source": "C:\\dev\\Multitool\\BethesdaMultitool\\Sample\\Builds\\Fallout - Brotherhood of Steel (2003-10-1, PS2 - Final)",
+        "status": "PASS"
+      },
+      {
+        "entryId": "bos/level/data/c1/bar",
+        "status": "PASS",
+        "automationLabel": "BAR (DATA/C1/BAR/BAR.DDF, long name from BAR.SDB (its name hash is the level record's key))",
+        "name": "bar-scene3d-visible-controls-help",
+        "help": "Drag to look; middle or right drag to pan. W/A/S/D move, Q/E move down/up; Shift speeds up, Ctrl slows down; wheel changes speed. Click a scene part to inspect it.",
+        "bounds": {
+          "y": 1107.0,
+          "x": 1065.0,
+          "width": 356.0,
+          "height": 19.0
+        },
+        "limit": "Actual viewport placement and rendered frame require PNG review."
+      },
+      {
+        "limit": "Scoped UIA absence; actual screenshot review remains authoritative for overall layout.",
+        "name": "known-separate-notes-controls-not-visible",
+        "automationIds": [
+          "WorldScene.Note",
+          "World.Notes",
+          "SceneDiagnostics.Panel",
+          "SceneDiagnostics.Details",
+          "SceneDiagnostics.Scroll",
+          "SceneDiagnostics.Message"
+        ],
+        "status": "PASS"
+      },
+      {
+        "limit": "Only this menu visibility interaction was observed; no general focus/theme/source-replacement claim.",
+        "name": "overlays-hide-and-restore-controls-help",
+        "status": "PASS"
+      },
+      {
+        "limit": "Scoped UIA absence; actual screenshot review remains authoritative for overall layout.",
+        "name": "known-separate-notes-controls-not-visible",
+        "automationIds": [
+          "WorldScene.Note",
+          "World.Notes",
+          "SceneDiagnostics.Panel",
+          "SceneDiagnostics.Details",
+          "SceneDiagnostics.Scroll",
+          "SceneDiagnostics.Message"
+        ],
+        "status": "PASS"
+      }
+    ],
+    "windowCaptures": [
+      {
+        "sha256": "817df037c89e6fee56ef403e8d9ed391b293877da8f65602da27a6aa7a4e27fe",
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-world-overlay-proposal-20261023\\gui-scoped-r1\\actual-r1\\01-bmt-bar-bottom-help.png",
+        "bytes": 338495,
+        "visualReview": "PENDING"
+      },
+      {
+        "sha256": "817df037c89e6fee56ef403e8d9ed391b293877da8f65602da27a6aa7a4e27fe",
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\bmt-world-overlay-proposal-20261023\\gui-scoped-r1\\actual-r1\\02-bmt-bar-help-restored.png",
+        "bytes": 338495,
+        "visualReview": "PENDING"
+      }
+    ],
+    "distinctPngHashes": 1,
+    "totalPngBytes": 676990,
+    "elapsedSeconds": 23.5740632,
+    "commandsExitedAndDrained": 10,
+    "ownedAppPid": 36712,
+    "normalAppCloseObserved": true,
+    "ownershipReleased": true,
+    "matchingHoldRemoved": true,
+    "rootThread": 19,
+    "forceTerminationUsed": false
+  },
+  "rootAdjudication": {
+    "reviewMethod": "Both actual PNGs viewed directly by root. Identical bytes corroborate restored same visible state, not two independent scene samples.",
+    "accepted": [
+      "Actual BoS PS2 BAR displayed in Maps Scene3D",
+      "Existing help overlay is at the bottom inside the viewport",
+      "No separate legacy Notes pane is visible",
+      "Bottom expand affordance is visible; collapsed help ellipsis is intentional",
+      "Existing Overlays controls-help hides and restores via observed UIA",
+      "Normal app, CLI/readers and same-thread slot/HOLD retirement"
+    ],
+    "scopedPlacementAccepted": true,
+    "wholeGuiAccepted": false,
+    "wholeConsumerQualified": false,
+    "hmiQualityAccepted": false,
+    "ownerFeedbackClosed": false
+  },
+  "rawRecordsPreserved": {
+    "guiVisualAcceptance": false,
+    "guiAccepted": false,
+    "captureVisualReview": "PENDING",
+    "sdkPassed": false,
+    "sdkConsumerQualified": false,
+    "sdkDiagnosticReviewPending": true,
+    "note": "Separate root scope adjudication does not rewrite raw actual flags or clear the eight known SDK quality findings."
+  },
+  "remaining": [
+    "expanded-help wrapping",
+    "theme and high contrast variants",
+    "focus and keyboard movement",
+    "picking",
+    "source replacement",
+    "whole scene visual fidelity",
+    "HMI quality",
+    "whole application and release"
+  ],
+  "limits": [
+    "Two byte-identical window PNGs show the restored same visible state; they are not two independent scene samples.",
+    "This accepts actual bottom-inside-viewport help placement, no separate legacy notes pane and observed Overlays hide/restore only.",
+    "The bottom expand affordance was visible; expanded-help wrapping was not exercised.",
+    "No frame-time, load-latency, allocation, throughput, renderer-fidelity, full-corpus, HMI quality or release claim.",
+    "Later source/product epochs require their own qualification; the immutable capture remains evidence for the named Shared8647 component/source-specific BAR run."
+  ]
+}

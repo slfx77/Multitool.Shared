@@ -1,0 +1,322 @@
+{
+  "status": "NMT shared property-tree integration committed; scoped portable/native build and test checks passed; GUI acceptance open.",
+  "implementationCommit": "f77048e669d977fd414d97cd18e93ebcca1656b4",
+  "handoffCommit": "13d2d5ec82c52246c5d056a1c2eeb350bb8da893",
+  "sharedCommit": "692e6ace083050b91669a2fe545e95e06aa1a151",
+  "source": {
+    "src/NeversoftMultitool/Core/Formats/Script/ScriptDocumentAdapter.cs": "1ec0c35508629a16db75d3df3b603883401b299c88a89f68c3abd011a7cf4618",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptDocumentAdapterTests.cs": "f042132174d3abbdf0cb36647c33141736a4e01c0a71cb3360564ca2fd169fb8",
+    "src/NeversoftMultitool/Resources/Explore.en-US.json": "23b495a3aeda0e74fd10f65188a646053fe250941ba992ce80705d0dc1da124b"
+  },
+  "change": "Actual parsed TRG command arguments and operation tuples use Shared child properties and the native stock TreeView. Existing summaries remain; hierarchy-budget refusal retains complete original flat summaries with one localized explanation.",
+  "evidenceRoot": "TestOutput/structured-property-tree-20261015/nmt-adoption",
+  "sourceManifest": {
+    "path": "qualification-v2/consumer-source.json",
+    "sha256": "50004ad89d3f54148e712f40d37140ddfda31d4c8d96e2dcc92a36601d65a24e"
+  },
+  "frozenInputs": 6670,
+  "postBuildReview": {
+    "path": "TestOutput/structured-property-tree-20261015/nmt-adoption/post-build-review-v2.json",
+    "sha256": "8827ea355c8cb07a63c5e6d4535136c94bce5049031ebe5a4a2c8c254c70215c",
+    "actionableFindings": 0,
+    "scopedWarningsOrErrors": 0
+  },
+  "builds": {
+    "portableApp": {
+      "warnings": 845,
+      "errors": 0,
+      "elapsed": "00:09:52.57"
+    },
+    "portableTests": {
+      "warnings": 617,
+      "errors": 0,
+      "elapsed": "00:14:22.88"
+    },
+    "windowsApp": {
+      "warnings": 502,
+      "errors": 0,
+      "elapsed": "00:13:41.66"
+    },
+    "analyzerProfile": "Full",
+    "configuration": "Release",
+    "compiler": "Isolated",
+    "restore": "Existing locked Full assets reused; exact relevant dependency inputs match."
+  },
+  "tests": {
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 3,
+    "scope": "NeversoftMultitool.Tests.Core.Formats.Script.ScriptDocumentAdapterTests",
+    "actualRunSeconds": 13.776,
+    "report": "qualification-v2/tests.json"
+  },
+  "checks": {
+    "finalGuard": "qualification-v2/final-guard.log",
+    "completion": "qualification-v2/completion.json",
+    "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "readmePreserved": true,
+    "actualProducerDeployment": {
+      "files": [
+        {
+          "role": "coreProducer",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "sha256": "64876e0525e47de3587b9279abab1364c199cbb89bfb5193b9d3e75603a557f6",
+          "bytes": 2938368,
+          "lastWriteTimeUtc": "2026-10-16T02:59:56.2386237Z"
+        },
+        {
+          "role": "coreProducer",
+          "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+          "sha256": "29364e161bbce1a1ed161d41bb2f5d20bdb9e0e369cec180286dc694ef2ce55c",
+          "bytes": 1195816,
+          "lastWriteTimeUtc": "2026-10-16T02:59:55.7926447Z"
+        },
+        {
+          "role": "portableCore",
+          "path": "src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "sha256": "64876e0525e47de3587b9279abab1364c199cbb89bfb5193b9d3e75603a557f6",
+          "bytes": 2938368,
+          "lastWriteTimeUtc": "2026-10-16T02:59:56.2386237Z"
+        },
+        {
+          "role": "portableCore",
+          "path": "src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+          "sha256": "29364e161bbce1a1ed161d41bb2f5d20bdb9e0e369cec180286dc694ef2ce55c",
+          "bytes": 1195816,
+          "lastWriteTimeUtc": "2026-10-16T02:59:55.7926447Z"
+        },
+        {
+          "role": "testCore",
+          "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+          "sha256": "64876e0525e47de3587b9279abab1364c199cbb89bfb5193b9d3e75603a557f6",
+          "bytes": 2938368,
+          "lastWriteTimeUtc": "2026-10-16T02:59:56.2386237Z"
+        },
+        {
+          "role": "testCore",
+          "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.pdb",
+          "sha256": "29364e161bbce1a1ed161d41bb2f5d20bdb9e0e369cec180286dc694ef2ce55c",
+          "bytes": 1195816,
+          "lastWriteTimeUtc": "2026-10-16T02:59:55.7926447Z"
+        },
+        {
+          "role": "windowsCore",
+          "path": "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll",
+          "sha256": "64876e0525e47de3587b9279abab1364c199cbb89bfb5193b9d3e75603a557f6",
+          "bytes": 2938368,
+          "lastWriteTimeUtc": "2026-10-16T02:59:56.2386237Z"
+        },
+        {
+          "role": "windowsCore",
+          "path": "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.pdb",
+          "sha256": "29364e161bbce1a1ed161d41bb2f5d20bdb9e0e369cec180286dc694ef2ce55c",
+          "bytes": 1195816,
+          "lastWriteTimeUtc": "2026-10-16T02:59:55.7926447Z"
+        },
+        {
+          "role": "nmtPortableProducer",
+          "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+          "sha256": "9d5544ddaf93acc7554409854772e073c9acb7079bab871bcdaaf01c4f818cc0",
+          "bytes": 32352256,
+          "lastWriteTimeUtc": "2026-10-16T03:09:16.9047806Z"
+        },
+        {
+          "role": "nmtPortableProducer",
+          "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.pdb",
+          "sha256": "24752b0c843a256273d51ddfed2f12b7066e91838ebec7497b08da3959558053",
+          "bytes": 6787304,
+          "lastWriteTimeUtc": "2026-10-16T03:08:52.5151391Z"
+        },
+        {
+          "role": "nmtTestDeployment",
+          "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.dll",
+          "sha256": "9d5544ddaf93acc7554409854772e073c9acb7079bab871bcdaaf01c4f818cc0",
+          "bytes": 32352256,
+          "lastWriteTimeUtc": "2026-10-16T03:09:16.9047806Z"
+        },
+        {
+          "role": "nmtTestDeployment",
+          "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.pdb",
+          "sha256": "24752b0c843a256273d51ddfed2f12b7066e91838ebec7497b08da3959558053",
+          "bytes": 6787304,
+          "lastWriteTimeUtc": "2026-10-16T03:08:52.5151391Z"
+        },
+        {
+          "role": "nmtWindowsProducer",
+          "path": "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+          "sha256": "abfe99d86aca41063957690d0ad680c29424bea3ad89a30f5f353f0cfd8aecb3",
+          "bytes": 33864704,
+          "lastWriteTimeUtc": "2026-10-16T03:37:45.6280565Z"
+        },
+        {
+          "role": "nmtWindowsProducer",
+          "path": "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.pdb",
+          "sha256": "18ebcb5e81111de1be7f39c7e3939bdb6f7832cf184e873a86b6bc5f919d9011",
+          "bytes": 7256280,
+          "lastWriteTimeUtc": "2026-10-16T03:37:42.7711786Z"
+        },
+        {
+          "role": "testsProducer",
+          "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+          "sha256": "0e6ec89424da5aa46fc89eeee3ba6d0b2939086d6c8433dc6635eab608dea81e",
+          "bytes": 12027904,
+          "lastWriteTimeUtc": "2026-10-16T03:23:45.4553662Z"
+        },
+        {
+          "role": "testsProducer",
+          "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.pdb",
+          "sha256": "eaeef5253abf8d2d407a8625921765c61956b47841fe403592964ece2db59707",
+          "bytes": 2572448,
+          "lastWriteTimeUtc": "2026-10-16T03:23:38.2492367Z"
+        }
+      ],
+      "coreProducerPortableTestWindowsPairsByteIdentical": true,
+      "nmtPortableProducerTestDeploymentPairsByteIdentical": true,
+      "runnerAssemblyHashMatchesCurrent": true,
+      "pdbSourceAndCatalog": [
+        {
+          "role": "Core",
+          "pair": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core",
+          "debugIdentity": [
+            {
+              "guid": "92e16d01-8bd0-43b7-9d8b-727276b58759",
+              "stamp": 4273211126,
+              "pdbGuid": "92e16d01-8bd0-43b7-9d8b-727276b58759",
+              "pdbStamp": 4273211126,
+              "match": true
+            }
+          ],
+          "sourceChecksums": [
+            {
+              "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Documents/DocumentProperty.cs",
+              "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+              "sha256": "862e72bb99a2096e77d3bb19ce217eb578d612c7ba88264e0392ece62ab0af06",
+              "matchesCurrent": true
+            },
+            {
+              "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Documents/DocumentPropertyTree.cs",
+              "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+              "sha256": "bfee6b3286c257d31182e8700d46f77fc4f77694fa8fb2c133ebc3907abcd233",
+              "matchesCurrent": true
+            },
+            {
+              "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Documents/DocumentPropertyTreeRow.cs",
+              "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+              "sha256": "9d27060adf274a2c0f67ecfa2bbeb932c72bfdf948d8c9bb91af4efaed0f95e4",
+              "matchesCurrent": true
+            },
+            {
+              "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Documents/DocumentSection.cs",
+              "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+              "sha256": "ccdaef94da6a06a17693430d2aa070aa104b43c23ec13e73805de5dc5d67d4e1",
+              "matchesCurrent": true
+            },
+            {
+              "path": "shared/Multitool.Shared/src/Slfx77.Multitool.Core/Documents/StructuredDocument.cs",
+              "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+              "sha256": "6d1856e3a69f78638a4a6722b209ee9ec679c2127c1a2592570a8084b759004c",
+              "matchesCurrent": true
+            }
+          ],
+          "catalogPayload": []
+        },
+        {
+          "role": "NmtPortable",
+          "pair": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool",
+          "debugIdentity": [
+            {
+              "guid": "cc7ce078-459e-49bd-8aab-2e95c41f7f9f",
+              "stamp": 3773465880,
+              "pdbGuid": "cc7ce078-459e-49bd-8aab-2e95c41f7f9f",
+              "pdbStamp": 3773465880,
+              "match": true
+            }
+          ],
+          "sourceChecksums": [
+            {
+              "path": "src/NeversoftMultitool/Core/Formats/Script/ScriptDocumentAdapter.cs",
+              "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+              "sha256": "1ec0c35508629a16db75d3df3b603883401b299c88a89f68c3abd011a7cf4618",
+              "matchesCurrent": true
+            }
+          ],
+          "catalogPayload": [
+            {
+              "name": "NeversoftMultitool.Explore.en-US.json",
+              "bytes": 46015,
+              "sha256": "23b495a3aeda0e74fd10f65188a646053fe250941ba992ce80705d0dc1da124b",
+              "matchesCurrentCatalog": true
+            }
+          ]
+        },
+        {
+          "role": "NmtWindows",
+          "pair": "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool",
+          "debugIdentity": [
+            {
+              "guid": "f22a5828-adf7-4e72-90ae-3d3dcaf9aaca",
+              "stamp": 3447773115,
+              "pdbGuid": "f22a5828-adf7-4e72-90ae-3d3dcaf9aaca",
+              "pdbStamp": 3447773115,
+              "match": true
+            }
+          ],
+          "sourceChecksums": [
+            {
+              "path": "src/NeversoftMultitool/Core/Formats/Script/ScriptDocumentAdapter.cs",
+              "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+              "sha256": "1ec0c35508629a16db75d3df3b603883401b299c88a89f68c3abd011a7cf4618",
+              "matchesCurrent": true
+            }
+          ],
+          "catalogPayload": [
+            {
+              "name": "NeversoftMultitool.Explore.en-US.json",
+              "bytes": 46015,
+              "sha256": "23b495a3aeda0e74fd10f65188a646053fe250941ba992ce80705d0dc1da124b",
+              "matchesCurrentCatalog": true
+            }
+          ]
+        },
+        {
+          "role": "Tests",
+          "pair": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests",
+          "debugIdentity": [
+            {
+              "guid": "ec6c5b56-4fc9-4a39-ad14-e832a2c936c9",
+              "stamp": 2909957406,
+              "pdbGuid": "ec6c5b56-4fc9-4a39-ad14-e832a2c936c9",
+              "pdbStamp": 2909957406,
+              "match": true
+            }
+          ],
+          "sourceChecksums": [
+            {
+              "path": "tests/NeversoftMultitool.Tests/Core/Formats/Script/ScriptDocumentAdapterTests.cs",
+              "algorithm": "8829d00f-11b8-4213-878b-770e8597ac16",
+              "sha256": "f042132174d3abbdf0cb36647c33141736a4e01c0a71cb3360564ca2fd169fb8",
+              "matchesCurrent": true
+            }
+          ],
+          "catalogPayload": []
+        }
+      ],
+      "method": "Read-only hashes and PE/portable-PDB metadata. Four producer DLL/PDB debug identities match. Core5, both adapter and test-source checksums match. Portable and Windows app assemblies embed the exact46015-byte frozen catalog.",
+      "limit": "Windows NMT is a separate target and is recorded separately. File identity was checked; no runtime module-load trace was captured."
+    },
+    "sourceCallables": 10,
+    "complexity": "docs/complexity/nmt-structured-property-tree-20261015.json",
+    "preflight": "Initial guard stopped before any build because one protected evidence path was relative. The successor normalizes that path only, reuses the frozen source and preserves the original failure; no application/helper fix or repeated build was needed."
+  },
+  "terminalLogStorage": {
+    "index": "qualification-v2/evidence-compression.json",
+    "originalBytes": 1479506,
+    "storedBytes": 62489
+  },
+  "limits": [
+    "Native disclosure, keyboard/UIA, focus/language/theme continuity and source replacement are untested in the actual consumer.",
+    "Scoped builds do not clear inherited diagnostic debt, uncommitted application changes or clean recursive/platform/publish/release gates.",
+    "All wider M1-M6/TB1-TB6, fidelity, quality and licensing obligations remain open."
+  ]
+}

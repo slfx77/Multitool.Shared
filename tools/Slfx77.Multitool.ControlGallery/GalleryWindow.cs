@@ -3,7 +3,9 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Windows.Graphics;
+using Slfx77.Multitool.Core.Caching;
 using Slfx77.Multitool.Core.Localization;
+using Slfx77.Multitool.WinUI.Dialogs;
 using Slfx77.Multitool.WinUI.Images;
 using Slfx77.Multitool.WinUI.Localization;
 using Slfx77.Multitool.WinUI.Playback;
@@ -15,6 +17,8 @@ namespace Slfx77.Multitool.ControlGallery;
 /// <summary>Composes the actual reusable shell, image, settings and playback controls in one development window.</summary>
 internal sealed class GalleryWindow : Window, IAsyncDisposable
 {
+    private const string DefaultWorkflowPath = @"C:\Synthetic samples\default.sf2";
+    private const string ChosenWorkflowPath = @"C:\Synthetic samples\chosen.sf2";
     private readonly DisplayLanguage _language = new(GalleryStrings.Create);
     private readonly ApplicationShell _shell = new();
     private readonly LocalizationController _localization;
@@ -25,12 +29,25 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     private readonly TextBlock _nativeSourceName = new();
     private readonly SourceToolbar _sourceToolbar = new() { Width = 360, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly TextBlock _toolbarCount = new();
-    private readonly StackPanel _toolbarPage;
+    private readonly ScrollViewer _toolbarPage;
+    private readonly WorkflowPathSelector _workflowPath = new();
+    private readonly TextBox _workflowPathEditor = new() { MinWidth = 0, Text = DefaultWorkflowPath };
+    private readonly Button _workflowPathApply = new()
+    {
+        MinWidth = 0, HorizontalAlignment = HorizontalAlignment.Stretch,
+        HorizontalContentAlignment = HorizontalAlignment.Stretch
+    };
+    private readonly TextBlock _workflowPathApplied = new()
+        { MinWidth = 0, TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true };
     private readonly LayoutPreview _layout;
     private readonly VideoPreview _video;
     private readonly ImageZoomPreview _imageZoom;
     private readonly ThumbnailGalleryPreview _thumbnails;
+    private readonly ActorBrowserPreview _actors;
+    private readonly ExploreGallery _explore;
+    private readonly GroupedThumbnailGalleryPreview _audioGroups;
     private readonly MediaRemountPreview _remount;
+    private readonly WaveformPreview _waveform;
     private readonly PaneWidthPreview _panes;
     private AppBarButton? _toolbarRefresh;
     private int _toolbarClicks;
@@ -39,7 +56,8 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     private readonly ImagePreviewControl _image = new() { MinHeight = 280, FilteringEnabled = false };
     private readonly TextBlock _sourceName = new();
     private readonly CheckBox _capabilities = new() { IsChecked = true };
-    private readonly ThemeLanguageSettings _settings;
+    private readonly SettingsView _settings;
+    private readonly ApplicationThumbnailCache _thumbnailCache = new("ControlGallery");
     private readonly ScrollViewer _media;
     private SyntheticPlaybackSession _source = new();
     private GeneratedWaveSource _nativeSource = new();
@@ -61,11 +79,9 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         Title = _shell.Title;
         _localization.Bind(_shell.StatusElement, TextBlock.TextProperty, "Gallery.Status");
         BuildTitleActions();
-        _settings = new ThemeLanguageSettings(_localization, "Slfx77.Multitool.ControlGallery", _shell);
         _media = BuildMedia();
         var workspace = new Grid();
         workspace.Children.Add(_media);
-        workspace.Children.Add(_settings);
         _toolbarPage = BuildSourceToolbar();
         _toolbarPage.Visibility = Visibility.Collapsed;
         workspace.Children.Add(_toolbarPage);
@@ -77,9 +93,17 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         workspace.Children.Add(_imageZoom.View);
         _thumbnails = new ThumbnailGalleryPreview(_localization);
         workspace.Children.Add(_thumbnails.View);
+        _actors = new ActorBrowserPreview(_localization);
+        _explore = new ExploreGallery(_shell, _localization, _actors, this);
+        _settings = _explore.CreateSettings(_thumbnailCache);
+        workspace.Children.Add(_explore.View);
+        _audioGroups = new GroupedThumbnailGalleryPreview(_localization);
+        workspace.Children.Add(_audioGroups.View);
         _remount = new MediaRemountPreview(_localization);
         _remount.View.Visibility = Visibility.Collapsed;
         workspace.Children.Add(_remount.View);
+        _waveform = new WaveformPreview(_localization);
+        workspace.Children.Add(_waveform.View);
         _panes = new PaneWidthPreview(_localization);
         workspace.Children.Add(_panes.View);
         _settings.Visibility = Visibility.Collapsed;
@@ -91,6 +115,10 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         var remountItem = new NavigationViewItem { Tag = "remount", Content = "Media remount" };
         AutomationProperties.SetAutomationId(remountItem, "Gallery.Remount");
         _shell.ExploreNavigationItem.MenuItems.Add(remountItem);
+        var waveformItem = new NavigationViewItem { Tag = "waveform", Icon = new SymbolIcon(Symbol.Audio) };
+        _localization.Bind(waveformItem, ContentControl.ContentProperty, "Gallery.Waveform");
+        AutomationProperties.SetAutomationId(waveformItem, "Gallery.Waveform");
+        _shell.ExploreNavigationItem.MenuItems.Add(waveformItem);
         var toolbarItem = new NavigationViewItem { Tag = "toolbar", Icon = new SymbolIcon(Symbol.OpenFile) };
         _localization.Bind(toolbarItem, ContentControl.ContentProperty, "Gallery.Toolbar");
         AutomationProperties.SetAutomationId(toolbarItem, "Gallery.SourceToolbar");
@@ -111,11 +139,19 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _localization.Bind(thumbnailsItem, ContentControl.ContentProperty, "Gallery.Thumbnails");
         AutomationProperties.SetAutomationId(thumbnailsItem, "Gallery.Thumbnails");
         _shell.ExploreNavigationItem.MenuItems.Add(thumbnailsItem);
+        var actorsItem = new NavigationViewItem { Tag = "actors", Icon = new SymbolIcon(Symbol.People) };
+        _localization.Bind(actorsItem, ContentControl.ContentProperty, "Data.Tab.Actors");
+        AutomationProperties.SetAutomationId(actorsItem, "Gallery.Actors");
+        _shell.ExploreNavigationItem.MenuItems.Add(actorsItem);
+        var audioGroupsItem = new NavigationViewItem { Tag = "audioGroups", Icon = new SymbolIcon(Symbol.Audio) };
+        _localization.Bind(audioGroupsItem, ContentControl.ContentProperty, "Gallery.AudioGroups");
+        AutomationProperties.SetAutomationId(audioGroupsItem, "Gallery.AudioGroups");
+        _shell.ExploreNavigationItem.MenuItems.Add(audioGroupsItem);
         var panesItem = new NavigationViewItem { Tag = "panes", Content = "Pane widths", Icon = new SymbolIcon(Symbol.AllApps) };
         AutomationProperties.SetAutomationId(panesItem, "Gallery.Panes");
         _shell.ExploreNavigationItem.MenuItems.Add(panesItem);
         _shell.Navigation.SelectionChanged += OnNavigationChanged;
-        _shell.Navigation.SelectedItem = mediaItem;
+        _shell.Navigation.SelectedItem = _explore.HasArtwork ? _explore.DataItem : mediaItem;
         _transport.SetLocalization(_localization);
         _transport.Session = _source;
         _nativePreview.SetLocalization(_localization);
@@ -208,8 +244,8 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     }
 
     /// <summary>Mounts the real shared source toolbar with synthetic data and observable command callbacks.</summary>
-    /// <returns>A separate retained destination that leaves the actual-media demonstration unchanged.</returns>
-    private StackPanel BuildSourceToolbar()
+    /// <returns>A scrollable retained destination that leaves the actual-media demonstration unchanged.</returns>
+    private ScrollViewer BuildSourceToolbar()
     {
         var panel = new StackPanel { Spacing = 12, Padding = new Thickness(24) };
         _sourceToolbar.SetLocalization(_localization, "Gallery.Toolbar.Empty");
@@ -228,7 +264,84 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         AutomationProperties.SetAutomationId(width, "Gallery.Toolbar.Width");
         width.Click += OnToolbarWidth;
         panel.Children.Add(width);
-        return panel;
+        panel.Children.Add(BuildEditableWorkflowPath());
+        var scroll = new ScrollViewer
+        {
+            Content = panel, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            HorizontalScrollMode = ScrollMode.Disabled, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            IsTabStop = false
+        };
+        AutomationProperties.SetAutomationId(scroll, "Gallery.Toolbar.Page");
+        _localization.Bind(scroll, AutomationProperties.NameProperty, "Gallery.Toolbar");
+        return scroll;
+    }
+
+    /// <summary>Composes the real shared selector with retained host-owned editing and explicit commit controls.</summary>
+    /// <returns>One initially collapsed native example; all paths are synthetic text and are never opened.</returns>
+    private Expander BuildEditableWorkflowPath()
+    {
+        var applyCaption = new TextBlock { MinWidth = 0, TextWrapping = TextWrapping.Wrap };
+        _workflowPathApply.Content = applyCaption;
+        _localization.Bind(applyCaption, TextBlock.TextProperty, "Gallery.Path.Apply");
+        _localization.Bind(_workflowPathApply, AutomationProperties.NameProperty, "Gallery.Path.Apply");
+        AutomationProperties.SetAutomationId(_workflowPathApply, "Gallery.Path.Apply");
+        _localization.Bind(_workflowPathEditor, TextBox.HeaderProperty, "Gallery.Path.Label");
+        _localization.Bind(_workflowPathEditor, AutomationProperties.NameProperty, "Gallery.Path.Label");
+        AutomationProperties.SetAutomationId(_workflowPathEditor, "Gallery.Path.Editor");
+        _workflowPath.EditorContent = _workflowPathEditor;
+        _workflowPath.WorkflowActionContent = _workflowPathApply;
+        _workflowPath.ShowLabel = false; // The retained TextBox supplies its own visible and accessible label.
+        _workflowPath.StatusAutomationId = "Gallery.PathReadOnlyStatus";
+        _workflowPath.BrowseAutomationId = "Gallery.PathPickSample";
+        _workflowPath.ResetAutomationId = "Gallery.PathRestoreDefault";
+        _workflowPath.CanBrowse = true;
+        _workflowPath.CanReset = true;
+        _workflowPath.Initialize(_localization, "Gallery.Path.Selector", "Gallery.Path.Label",
+            "Gallery.Path.Browse", "Gallery.Path.Default", "Gallery.Path.Description");
+        _workflowPath.BrowseRequested += OnWorkflowPathChoose;
+        _workflowPath.ResetRequested += OnWorkflowPathDefault;
+        _workflowPathApply.Click += OnWorkflowPathApply;
+        AutomationProperties.SetAutomationId(_workflowPathApplied, "Gallery.Path.Applied");
+        SetAppliedWorkflowPath(DefaultWorkflowPath);
+
+        var content = new StackPanel { MinWidth = 0, Spacing = 8 };
+        content.Children.Add(_workflowPath);
+        content.Children.Add(_workflowPathApplied);
+        var title = new TextBlock { MinWidth = 0, TextWrapping = TextWrapping.Wrap };
+        _localization.Bind(title, TextBlock.TextProperty, "Gallery.Path.Title");
+        var example = new Expander
+        {
+            Header = title, Content = content, IsExpanded = false,
+            HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch
+        };
+        AutomationProperties.SetAutomationId(example, "Gallery.Path.Example");
+        _localization.Bind(example, AutomationProperties.NameProperty, "Gallery.Path.Title");
+        return example;
+    }
+
+    /// <summary>Changes only the draft editor, demonstrating a browse result without applying or opening any path.</summary>
+    /// <param name="sender">The retained shared selector.</param><param name="args">The native Browse notification.</param>
+    private void OnWorkflowPathChoose(object sender, RoutedEventArgs args) => _workflowPathEditor.Text = ChosenWorkflowPath;
+
+    /// <summary>Commits exactly the current draft text without trimming, path normalization or source access.</summary>
+    /// <param name="sender">The host-owned Apply button.</param><param name="args">The native click notification.</param>
+    private void OnWorkflowPathApply(object sender, RoutedEventArgs args) => SetAppliedWorkflowPath(_workflowPathEditor.Text);
+
+    /// <summary>Explicitly restores both draft and committed sample defaults without changing any real workflow.</summary>
+    /// <param name="sender">The retained shared selector.</param><param name="args">The native Reset notification.</param>
+    private void OnWorkflowPathDefault(object sender, RoutedEventArgs args)
+    {
+        _workflowPathEditor.Text = DefaultWorkflowPath;
+        SetAppliedWorkflowPath(DefaultWorkflowPath);
+    }
+
+    /// <summary>Captures applied text for live display localization while leaving the raw draft and native controls intact.</summary>
+    /// <param name="path">The exact synthetic applied value, independently retained by the window's display bindings.</param>
+    private void SetAppliedWorkflowPath(string path)
+    {
+        _localization.Bind(_workflowPathApplied, TextBlock.TextProperty, "Gallery.Path.Applied", path);
+        _localization.Bind(_workflowPathApplied, AutomationProperties.NameProperty, "Gallery.Path.Applied", path);
+        _localization.Bind(_workflowPathApplied, ToolTipService.ToolTipProperty, "Gallery.Path.Applied", path);
     }
 
     /// <summary>Records a synthetic source-command invocation while preserving the toolbar's raw source path.</summary>
@@ -268,16 +381,40 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _shell.TitleActions = actions;
         var help = new Button
         {
-            Width = 32,
-            Height = 32,
-            Padding = new Thickness(0),
             Content = new FontIcon { Glyph = "\uE897", FontSize = 14 }
         };
         AutomationProperties.SetAutomationId(help, "Gallery.TrailingTitleAction");
         _localization.Bind(help, AutomationProperties.NameProperty, "Gallery.TrailingTitleAction");
         _localization.Bind(help, ToolTipService.ToolTipProperty, "Gallery.TrailingTitleAction");
-        help.Click += OnTitleAction;
-        _shell.TrailingTitleActions = help;
+        help.Click += (sender, args) =>
+        {
+            if (!TryShowShortcuts()) OnTitleAction(sender, args);
+        };
+        var shortcut = new Microsoft.UI.Xaml.Input.KeyboardAccelerator { Key = Windows.System.VirtualKey.F1 };
+        shortcut.Invoked += (_, args) => args.Handled = TryShowShortcuts();
+        _shell.KeyboardAccelerators.Add(shortcut);
+        _chrome.SetCaptionShortcut(help);
+    }
+
+    private DialogFrame? _shortcutReference;
+
+    private bool TryShowShortcuts()
+    {
+        if (_shortcutReference is not null) return true;
+        if (_explore.CreateShortcutReference() is not { } dialog) return false;
+        _shortcutReference = dialog;
+        ShowShortcutsAsync(dialog);
+        return true;
+    }
+
+    private async void ShowShortcutsAsync(DialogFrame dialog)
+    {
+        try { await dialog.ShowAsync(Content.XamlRoot); }
+        catch (System.Runtime.InteropServices.COMException ex) when (ex.HResult == unchecked((int)0x8000000E))
+        {
+            // WinUI permits only one ContentDialog on this thread at a time.
+        }
+        finally { _shortcutReference = null; }
     }
 
     /// <summary>Records a titlebar action without invoking window dragging or caption commands.</summary>
@@ -373,6 +510,8 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     {
         var settings = ReferenceEquals(args.SelectedItem, _shell.SettingsNavigationItem);
         _settings.Visibility = settings ? Visibility.Visible : Visibility.Collapsed;
+        // The cache section measures again each time Settings becomes the visible destination.
+        if (settings) _ = _settings.RefreshAsync();
         var toolbar = args.SelectedItem is NavigationViewItem { Tag: "toolbar" };
         _toolbarPage.Visibility = toolbar ? Visibility.Visible : Visibility.Collapsed;
         var layout = args.SelectedItem is NavigationViewItem { Tag: "layout" };
@@ -383,11 +522,16 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _imageZoom.View.Visibility = imageZoom ? Visibility.Visible : Visibility.Collapsed;
         var thumbnails = args.SelectedItem is NavigationViewItem { Tag: "thumbnails" };
         _thumbnails.View.Visibility = thumbnails ? Visibility.Visible : Visibility.Collapsed;
+        var exploring = _explore.Navigate(args.SelectedItem);
+        var audioGroups = args.SelectedItem is NavigationViewItem { Tag: "audioGroups" };
+        _audioGroups.View.Visibility = audioGroups ? Visibility.Visible : Visibility.Collapsed;
         var remount = args.SelectedItem is NavigationViewItem { Tag: "remount" };
         _remount.View.Visibility = remount ? Visibility.Visible : Visibility.Collapsed;
+        var waveform = args.SelectedItem is NavigationViewItem { Tag: "waveform" };
+        _waveform.View.Visibility = waveform ? Visibility.Visible : Visibility.Collapsed;
         var panes = args.SelectedItem is NavigationViewItem { Tag: "panes" };
         _panes.View.Visibility = panes ? Visibility.Visible : Visibility.Collapsed;
-        _media.Visibility = settings || toolbar || layout || video || imageZoom || thumbnails || remount || panes
+        _media.Visibility = toolbar || layout || video || imageZoom || thumbnails || exploring || audioGroups || remount || waveform || panes
             ? Visibility.Collapsed : Visibility.Visible;
     }
 
@@ -410,12 +554,17 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
     private async void OnClosed(object sender, WindowEventArgs args)
         => await DisposeAsync();
 
-    /// <summary>Drains the gallery's settings before releasing its window-owned display controller.</summary>
+    /// <summary>Drains browser preferences and settings before releasing the window-owned display controller.</summary>
     public ValueTask DisposeAsync() => new(_disposeTask ??= DisposeCoreAsync());
 
     /// <summary>Releases synthetic playback and shared native observers exactly once.</summary>
     private async Task DisposeCoreAsync()
     {
+        _shortcutReference?.Close();
+        _chrome.Dispose();
+        _workflowPath.BrowseRequested -= OnWorkflowPathChoose;
+        _workflowPath.ResetRequested -= OnWorkflowPathDefault;
+        _workflowPathApply.Click -= OnWorkflowPathApply;
         _activityProbe.Dispose();
         _shell.Loaded -= OnLoaded;
         _shell.Navigation.SelectionChanged -= OnNavigationChanged;
@@ -426,9 +575,12 @@ internal sealed class GalleryWindow : Window, IAsyncDisposable
         _nativeSource.Dispose();
         _nativePreview.Dispose();
         _video.Dispose();
-        _thumbnails.Dispose();
+        await _thumbnails.DisposeAsync();
+        await _explore.DisposeAsync();
+        await _actors.DisposeAsync();
+        await _audioGroups.DisposeAsync();
         _remount.Dispose();
-        _chrome.Dispose();
+        await _waveform.DisposeAsync();
         await _settings.DisposeAsync();
         _localization.Dispose();
     }

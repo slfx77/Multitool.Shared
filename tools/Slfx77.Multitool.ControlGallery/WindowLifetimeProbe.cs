@@ -16,14 +16,19 @@ internal sealed class WindowLifetimeProbe : Window, IAsyncDisposable
     private readonly WindowLifetime _lifetime;
     private int _releaseCount;
     private int _failureCount;
+    private int _retryCount;
+    private bool _allowNativeClose;
+    private bool _observedClosed;
 
     /// <summary>Creates an isolated real window whose owner cleanup can be inspected without application resources.</summary>
-    /// <param name="mode">One of sync, slow, reentrant, fault, reporter-fault, programmatic or direct.</param>
+    /// <param name="mode">A cleanup, retained-ownership or explicit cleanup-retry fixture mode.</param>
     /// <param name="receipt">A new local JSON-lines evidence file explicitly supplied by the native harness.</param>
     /// <exception cref="ArgumentException">The mode is unsupported or a receipt already exists.</exception>
     public WindowLifetimeProbe(string mode, string receipt)
     {
-        if (mode is not ("sync" or "slow" or "reentrant" or "fault" or "reporter-fault" or "programmatic" or "direct"))
+        if (mode is not ("sync" or "slow" or "reentrant" or "fault" or "reporter-fault" or "programmatic" or "direct"
+            or "retained" or "retained-fault" or "admission-fault"
+            or "cleanup-retry" or "deferred-retry" or "operation-fault-retired"))
             throw new ArgumentException("Unknown window lifetime probe mode.", nameof(mode));
         if (File.Exists(receipt)) throw new ArgumentException("The window lifetime receipt already exists.", nameof(receipt));
         _mode = mode;
@@ -35,7 +40,9 @@ internal sealed class WindowLifetimeProbe : Window, IAsyncDisposable
         _root = new ContentControl { Content = close };
         Content = _root;
         AppWindow.Resize(new SizeInt32(640, 400));
-        _lifetime = new WindowLifetime(this, _root, ReleaseOwnersAsync, ReportFailure);
+        _lifetime = new WindowLifetime(this, _root, ReleaseOwnersAsync, ReportFailure,
+            IsRetentionProbe || IsCleanupRetryProbe || _mode == "operation-fault-retired" ? CanCloseAfterShutdown : null,
+            IsCleanupRetryProbe || _mode == "operation-fault-retired" ? RetryCleanupAsync : null);
         _root.Loaded += OnLoaded;
         Closed += OnClosed;
     }
@@ -52,10 +59,46 @@ internal sealed class WindowLifetimeProbe : Window, IAsyncDisposable
     /// <summary>Exercises coordinated programmatic closure or the explicitly limited direct-close fallback.</summary>
     /// <param name="sender">The fixture's native close button.</param>
     /// <param name="args">The native activation.</param>
-    private void OnClose(object sender, RoutedEventArgs args)
+    private async void OnClose(object sender, RoutedEventArgs args)
     {
         if (_mode == "direct") Close();
-        else _ = _lifetime.CloseAsync();
+        else if (IsCleanupRetryProbe)
+        {
+            await _lifetime.CloseAsync();
+            Record("cleanup-retained", _lifetime.IsCloseDeferred && !_observedClosed && _releaseCount == 1 && _retryCount == 0);
+            var retry = _lifetime.CloseAsync();
+            Record("retry-joined", ReferenceEquals(retry, _lifetime.CloseAsync()));
+            await retry;
+            Record("cleanup-retry-failed", _lifetime.IsCloseDeferred && !_observedClosed && _releaseCount == 1 && _retryCount == 1);
+            await _lifetime.CloseAsync();
+        }
+        else if (IsRetentionProbe)
+        {
+            await _lifetime.CloseAsync();
+            Record("retained", _lifetime.IsCloseDeferred && !_observedClosed && _root.XamlRoot is not null &&
+                !_root.IsEnabled && _releaseCount == 1);
+            await _lifetime.CloseAsync();
+            Record("retained-again", _lifetime.IsCloseDeferred && !_observedClosed && _root.XamlRoot is not null &&
+                !_root.IsEnabled && _releaseCount == 1);
+            _allowNativeClose = true;
+            await _lifetime.CloseAsync();
+        }
+        else await _lifetime.CloseAsync();
+    }
+
+    /// <summary>Identifies modes that exercise explicit native ownership independently of general cleanup success.</summary>
+    private bool IsRetentionProbe => _mode is "retained" or "retained-fault" or "admission-fault";
+
+    /// <summary>Identifies cleanup retries following either a failed shutdown or an otherwise successful deferred shutdown.</summary>
+    private bool IsCleanupRetryProbe => _mode is "cleanup-retry" or "deferred-retry";
+
+    /// <summary>Simulates retained native prerequisites, including a check that fails before later confirmed retirement.</summary>
+    /// <returns>The explicitly controlled ownership decision for this fixture.</returns>
+    private bool CanCloseAfterShutdown()
+    {
+        if (_mode == "admission-fault" && !_allowNativeClose)
+            throw new InvalidOperationException("Expected close admission fixture failure.");
+        return _allowNativeClose;
     }
 
     /// <summary>Records ordered cleanup and optionally exercises reentrant requests and an observed cleanup failure.</summary>
@@ -75,7 +118,27 @@ internal sealed class WindowLifetimeProbe : Window, IAsyncDisposable
         }
         if (_mode is not ("sync" or "direct")) await Task.Delay(750);
         Record("released");
-        if (_mode is "fault" or "reporter-fault") throw new InvalidOperationException("Expected window lifetime fixture failure.");
+        if (_mode == "operation-fault-retired") _allowNativeClose = true;
+        if (_mode is "fault" or "reporter-fault" or "retained-fault" or "cleanup-retry" or "operation-fault-retired")
+            throw new InvalidOperationException("Expected window lifetime fixture failure.");
+    }
+
+    /// <summary>Retries retained cleanup independently of one-time teardown and preserves reentrant attempt joining.</summary>
+    /// <returns>A failed first retry followed by successful ownership release on the next explicit request.</returns>
+    /// <exception cref="InvalidOperationException">The first retry deliberately preserves unresolved ownership.</exception>
+    private async Task RetryCleanupAsync()
+    {
+        _retryCount++;
+        var firstReentry = _lifetime.DisposeAsync();
+        var reentered = firstReentry.AsTask();
+        var secondReentry = _lifetime.DisposeAsync();
+        var joined = secondReentry.AsTask();
+        Record("cleanup-retry-begin", _releaseCount == 1 && !reentered.IsCompleted &&
+            ReferenceEquals(reentered, joined));
+        await Task.Delay(100);
+        if (_retryCount == 1) throw new InvalidOperationException("Expected cleanup retry fixture failure.");
+        _allowNativeClose = true;
+        Record("cleanup-retry-released", _retryCount == 2 && _releaseCount == 1);
     }
 
     /// <summary>Records diagnostic callbacks and optionally exercises a failing application diagnostic sink.</summary>
@@ -84,7 +147,11 @@ internal sealed class WindowLifetimeProbe : Window, IAsyncDisposable
     private void ReportFailure(Exception exception)
     {
         _failureCount++;
-        Record("failure", exception is InvalidOperationException && exception.Message == "Expected window lifetime fixture failure.");
+        Record("failure", exception is InvalidOperationException &&
+            (exception.Message == "Expected window lifetime fixture failure." ||
+             IsCleanupRetryProbe && exception.Message == "Expected cleanup retry fixture failure." ||
+             (IsRetentionProbe || IsCleanupRetryProbe) && (exception.Message == "Expected close admission fixture failure." ||
+                exception.Message == "Window closure remains deferred while native resources require the mounted window.")));
         if (_mode == "reporter-fault") throw new InvalidOperationException("Expected diagnostic sink fixture failure.");
     }
 
@@ -94,6 +161,13 @@ internal sealed class WindowLifetimeProbe : Window, IAsyncDisposable
     private void OnClosed(object sender, WindowEventArgs args)
     {
         Closed -= OnClosed;
+        _observedClosed = true;
+        if (IsRetentionProbe)
+            Record("admitted-after-retirement", !_lifetime.IsCloseDeferred && _allowNativeClose && _releaseCount == 1);
+        if (IsCleanupRetryProbe)
+            Record("admitted-after-retry", !_lifetime.IsCloseDeferred && _allowNativeClose && _releaseCount == 1 && _retryCount == 2);
+        if (_mode == "operation-fault-retired")
+            Record("operation-failure-does-not-block-close", _releaseCount == 1 && _retryCount == 0 && _allowNativeClose);
         Record("closed");
     }
 
@@ -105,9 +179,10 @@ internal sealed class WindowLifetimeProbe : Window, IAsyncDisposable
         var entry = new
         {
             stage, mode = _mode, processId = Environment.ProcessId, utc = DateTimeOffset.UtcNow,
-            releaseCount = _releaseCount, failureCount = _failureCount,
+            releaseCount = _releaseCount, failureCount = _failureCount, retryCount = _retryCount,
             mounted = _root.XamlRoot is not null, enabled = _root.IsEnabled,
-            closing = _lifetime.IsClosing, uiThread = DispatcherQueue.HasThreadAccess, expected
+            closing = _lifetime.IsClosing, closeDeferred = _lifetime.IsCloseDeferred,
+            uiThread = DispatcherQueue.HasThreadAccess, expected
         };
         File.AppendAllText(_receipt, JsonSerializer.Serialize(entry) + Environment.NewLine);
     }

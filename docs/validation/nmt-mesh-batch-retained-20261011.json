@@ -1,0 +1,245 @@
+{
+  "component": "NMT common batch CLI retained model outputs",
+  "source": {
+    "repository": "NeversoftMultitool",
+    "branch": "migration/foundation-pin",
+    "commit": "a22c4568e73aea5b833e733b86a8cb514e517299",
+    "sharedPin": "37bf7f6b376cf96b230a7b570daa237fd82b68bc",
+    "sharedRuntimeChanged": false,
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/CLI/MeshExportCliOptions.cs",
+        "sha256": "39baf1c35af1e06901ab6b01d46655d843bc5d8c4cd57ec7c2533067c394db4e"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/MeshCommand.cs",
+        "sha256": "56405f801554e0147b82058ad712b5269aa98d48ce574f1daa1ea759b950c28d"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/DdmCommandTests.cs",
+        "sha256": "ac950818f71986c548113cd0b7fca46d3598c3c88e72117f856276b8d0d9b61d"
+      }
+    ],
+    "builtInputsMatchCommittedSourceWithGitLineEndings": true
+  },
+  "implementation": {
+    "reporting": "One existing reporter serves MeshCommand and the actual ExportFiles loop. The existing publication observer copies confirmed paths per input; errors are followed by escaped relative retained paths and later inputs continue. Cancellation reports active-input receipts then rethrows its original exception.",
+    "consumerCalls": [
+      "ColCommand",
+      "Ps2GeomCommand",
+      "Ps2SceneCommand ordinary route",
+      "PsxMeshCommand",
+      "RwBspCommand",
+      "RwDffCommand",
+      "XbxSceneCommand"
+    ],
+    "preserved": "Original planning, duplicate-stem mirroring and caller order, complete-input and triangle counts, error text, normal output/defaults/options/exit, source ownership, GUI paths and serialization. Specialized DDM, PSP archive and worldzone loops are separate outstanding adapters.",
+    "complexityImpact": "Per-input observer accumulation adds O(P) path references for P confirmed paths; formatting takes expected O(P + L) time and O(P + L) auxiliary space for total path text L, excluding console I/O. Receipts are scoped per input, not retained across the whole batch. Parsing/writing and output planning costs are unchanged; complete source-hashed callable reviews remain open."
+  },
+  "validation": {
+    "profile": "Release Full, locked no-restore. Windows App-only qualification uses18 unchanged previously qualified project references; not clean recursive/publish/Linux/GUI acceptance.",
+    "builds": [
+      {
+        "exitCode": 0,
+        "seconds": 358.58040039998014,
+        "warnings": 936,
+        "errors": 0,
+        "logSha256": "a6bda370061711755f289aeedea1cd9a294679d9bb380ae3c31ff80a4fe883f9",
+        "phase": "portable",
+        "introducedScopedFindings": 8,
+        "inheritedScopedOccurrences": 0
+      },
+      {
+        "exitCode": 0,
+        "seconds": 125.00873270002194,
+        "warnings": 620,
+        "errors": 0,
+        "logSha256": "deca63a0a9fc51dc8309e86f54b624c0555144856dc992720aed1c46114a87b1",
+        "phase": "tests-final",
+        "introducedScopedFindings": 0,
+        "inheritedScopedOccurrences": 0
+      },
+      {
+        "exitCode": 0,
+        "seconds": 130.82515390001936,
+        "warnings": 620,
+        "errors": 0,
+        "logSha256": "7cc9c66cf667ee40766c9651d6dd7be998edce174f088ebb8f83b5bc765083cc",
+        "phase": "tests-fixture",
+        "introducedScopedFindings": 0,
+        "inheritedScopedOccurrences": 0
+      },
+      {
+        "exitCode": 0,
+        "seconds": 206.47413619997678,
+        "warnings": 333,
+        "errors": 0,
+        "logSha256": "ddb86a1643653125614bf5bb7d6cabe29dd9151673b5587403a592f7987fc15d",
+        "phase": "windows-app",
+        "introducedScopedFindings": 0,
+        "inheritedScopedOccurrences": 0
+      }
+    ],
+    "tests": {
+      "total": 59,
+      "passed": 58,
+      "failed": 0,
+      "skipped": 1,
+      "classes": {
+        "NeversoftMultitool.Tests.CLI.Ps2GeomCommandEntryCancellationTests": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.CLI.DdmCommandTests": {
+          "total": 17,
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.CLI.MeshCommandGbaAnimationTests": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.CLI.XbxSceneCommandEntryCancellationTests": {
+          "total": 2,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.CLI.MeshExportCliOptionsTests": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.CLI.Ps2SceneCommandTests": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.CLI.ColCommandTests": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.CLI.MeshCommandTests": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        },
+        "NeversoftMultitool.Tests.Core.Formats.Mesh.Conversion.ModelExportServiceTests": {
+          "total": 19,
+          "passed": 18,
+          "failed": 0,
+          "skipped": 1
+        },
+        "NeversoftMultitool.Tests.CLI.RwBspCommandTests": {
+          "total": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      "newCases": [
+        {
+          "class": "NeversoftMultitool.Tests.CLI.DdmCommandTests",
+          "name": "NeversoftMultitool.Tests.CLI.DdmCommandTests.ExportFiles_MixedBatchPreservesNormalCountsAndConfirmedPartialOutputs(format: Both, verbose: False)",
+          "status": "passed"
+        },
+        {
+          "class": "NeversoftMultitool.Tests.CLI.DdmCommandTests",
+          "name": "NeversoftMultitool.Tests.CLI.DdmCommandTests.ExportFiles_MixedBatchPreservesNormalCountsAndConfirmedPartialOutputs(format: Both, verbose: True)",
+          "status": "passed"
+        },
+        {
+          "class": "NeversoftMultitool.Tests.CLI.DdmCommandTests",
+          "name": "NeversoftMultitool.Tests.CLI.DdmCommandTests.ExportFiles_MixedBatchPreservesNormalCountsAndConfirmedPartialOutputs(format: Glb, verbose: False)",
+          "status": "passed"
+        },
+        {
+          "class": "NeversoftMultitool.Tests.CLI.DdmCommandTests",
+          "name": "NeversoftMultitool.Tests.CLI.DdmCommandTests.ExportFiles_MixedBatchPreservesNormalCountsAndConfirmedPartialOutputs(format: Glb, verbose: True)",
+          "status": "passed"
+        },
+        {
+          "class": "NeversoftMultitool.Tests.CLI.DdmCommandTests",
+          "name": "NeversoftMultitool.Tests.CLI.DdmCommandTests.ExportFiles_LaterInputCancellationPreservesCompletedOutputAndOriginalToken",
+          "status": "passed"
+        },
+        {
+          "class": "NeversoftMultitool.Tests.CLI.DdmCommandTests",
+          "name": "NeversoftMultitool.Tests.CLI.DdmCommandTests.ExportFiles_DuplicateStemsRetainMirroredPathsAndCallerOrder(verbose: True)",
+          "status": "passed"
+        },
+        {
+          "class": "NeversoftMultitool.Tests.CLI.DdmCommandTests",
+          "name": "NeversoftMultitool.Tests.CLI.DdmCommandTests.ExportFiles_DuplicateStemsRetainMirroredPathsAndCallerOrder(verbose: False)",
+          "status": "passed"
+        },
+        {
+          "class": "NeversoftMultitool.Tests.CLI.DdmCommandTests",
+          "name": "NeversoftMultitool.Tests.CLI.DdmCommandTests.Execute_MalformedExplicitPsxFile_RemainsFailureWithoutArtifact",
+          "status": "passed"
+        }
+      ],
+      "runs": [
+        {
+          "file": "BatchCli.xml",
+          "total": 58,
+          "passed": 56,
+          "failed": 1,
+          "skipped": 1
+        },
+        {
+          "file": "DdmFixture.xml",
+          "total": 2,
+          "passed": 2
+        }
+      ],
+      "khronos": {
+        "validations": 19,
+        "errors": 0,
+        "warnings": 0,
+        "newBatchOutputs": 13,
+        "repairedPositiveLayoutOutput": 1
+      },
+      "unchangedPassedCasesNotRerun": 56,
+      "knownSkip": "Existing unconfigured Blender helper smoke",
+      "fixtureCorrection": "Original positive explicit PSX fixture wrote NOPE despite the current strict layout parser. Reused existing valid64-byte layout; original0/GLB assertions remain and a separate malformed-layout rejection case passes. No parser or worldzone regression change."
+    },
+    "repairs": [
+      "Eight S6966 findings: async fixture file I/O with the existing TestContext token.",
+      "Old positive explicit PSX fixture was malformed NOPE; reused the existing64-byte valid layout, kept original successful export assertions, added a separate malformed-input rejection case, and independently validated the repaired actual GLB. Production parser and original worldzone regression remain unchanged."
+    ],
+    "testReruns": "Initial affected run56pass/1failure/1oldskip. Only the repaired positive case and added negative case ran afterward, both passed; combined latest59cases/58pass/0fail/1skip. The56 unchanged passing cases and217-clip sweep were not repeated.",
+    "review": "Independent focused reviews found no remaining introduced defect; whitespace checks pass.",
+    "finalChangedFileFindings": 0
+  },
+  "preservation": {
+    "stagingPreserved": true,
+    "readmePreserved": true,
+    "recordedAndWorkingPinClean": true,
+    "peerSourceAndPinsUnchanged": true
+  },
+  "storage": {
+    "closedLogs": 6,
+    "originalBytes": 1997387,
+    "gzipBytes": 65547,
+    "losslessRoundTripVerified": true,
+    "routinePayloadCopies": false
+  },
+  "openAcceptance": [
+    "Configured Blender helper smoke remains skipped; active second-writer cancellation relies on the existing actual service checks, while the new batch case exercises cancellation between inputs.",
+    "Seven common consumer calls are source-confirmed and applicable CLI regression tests pass; this does not establish every format/corpus or native GUI parity.",
+    "Specialized DDM/PSP archive/worldzone retained-output adapters, native source replacement/playback/picking and richer rendering/export fidelity remain open.",
+    "All M1-M6/TB1-TB6, deferred AWE, coordinated Bethesda and OTV adoption, global diagnostics/graphs/callable coverage/licensing, clean builds/platforms/publishes and release readiness remain open."
+  ],
+  "next": "Apply the same existing observer/reporter to specialized DDM, PSP archive and worldzone routes, preserving each original policy. No new framework, public publication, peer edit, R6 freeze, GUI/GPU/WSL or routine backups/worktrees/clones."
+}

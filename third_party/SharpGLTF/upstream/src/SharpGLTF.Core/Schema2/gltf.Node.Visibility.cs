@@ -1,60 +1,25 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.Xml.Linq;
+﻿namespace SharpGLTF.Schema2;
 
-namespace SharpGLTF.Schema2
+partial class Node
 {
-    partial class _NodeVisibility
+    public bool TryGetVisibility(out bool isVisible)
     {
-        // https://github.com/KhronosGroup/glTF/issues/1314
-
-        #region lifecycle
-        internal _NodeVisibility(Node node)
+        var ext = GetExtension<_NodeVisibility>();
+        if (ext == null)
         {
-            _Owner = node;            
+            isVisible = true;
+            return false;
         }
 
-        #endregion
-
-        #region data (not serializable)
-
-        private readonly Node _Owner;
-
-        #endregion
-
-        #region properties
-
-        public bool IsVisible
-        {
-            get => this._visible ?? _visibleDefault;
-            set => this._visible = value == _visibleDefault ? null : value;
-        }
-
-        #endregion
+        isVisible = ext.IsVisible;
+        return true;
     }
 
-    partial class Node
+    public void SetVisibility(bool? isVisible)
     {
-        public bool TryGetVisibility(out bool isVisible)
-        {
-            var ext = this.GetExtension<_NodeVisibility>();
-            if (ext == null) { isVisible = true; return false; }
-            isVisible = ext.IsVisible;
-            return true;
-        }
-
-        public void SetVisibility(bool? isVisible)
-        {
-            if (isVisible == null)
-            {
-                this.RemoveExtensions<_NodeVisibility>();
-                return;
-            }
-            else
-            {
-                this.UseExtension<_NodeVisibility>().IsVisible = isVisible == true;
-            }                
-        }
+        if (isVisible == null)
+            RemoveExtensions<_NodeVisibility>();
+        else
+            UseExtension<_NodeVisibility>().IsVisible = isVisible == true;
     }
 }

@@ -1,0 +1,149 @@
+{
+  "schema": "component-validation-v1",
+  "dateUtc": "2026-10-05 12:25:28 UTC",
+  "component": "Blender supplied image fallback admission and native buffer validation",
+  "headBefore": "1dd3e7cbd5774c0ab5078824bea68ef7e985effa",
+  "peerCommit": "acf279c7a84c0ddcc3161d4bc3a305988e771b91",
+  "prospectiveTree": "fb27bbd1a6a3f8ad34cf808f4948423edbad640a",
+  "files": [
+    "src/Slfx77.Multitool.Media.Blender/BlendAdmission.cs",
+    "src/Slfx77.Multitool.Media.Blender/BlendImageFormatAdmission.cs",
+    "src/Slfx77.Multitool.Media.Blender/BlendReasonCodes.cs",
+    "src/Slfx77.Multitool.Media.Blender/Python/import_model.py",
+    "tests/Slfx77.Multitool.Media.Blender.Tests/BlendAdmissionTests.cs",
+    "tests/Slfx77.Multitool.Media.Blender.Tests/BlendImageFormatAdmissionTests.cs",
+    "tests/Slfx77.Multitool.Media.Blender.Tests/BlendImagePackagePixelFixturesTests.cs",
+    "tests/Slfx77.Multitool.Media.Blender.Tests/Python/test_image_alpha_mode.py",
+    "tests/Slfx77.Multitool.Media.Blender.Tests/Python/test_image_format_admission.py"
+  ],
+  "peerTreeDifferences": [
+    "INTER-SESSION.md"
+  ],
+  "sourceSnapshotSha256": "75de8e8e030a97c06ddc21bb34bcce62871b607db66fb185e9b1913a9299a680",
+  "sourceFilesVerified": 1877,
+  "checkpointSha256": "b17498feef50e6128ff1608ecc7eeb86ea52b7ce33a1b33b5ada23cf94540ccb",
+  "receiptHashesVerified": {
+    "image-build-full-3/build-result.json": {
+      "sha256": "c9c0db6de98df62554feb75cba316b43b3a8f76510e31723c562b488f38a015f"
+    },
+    "image-build-full-4/build-result.json": {
+      "sha256": "802a6db7216024b11b6ddfcd2c4b6b565c263ad5530b04735c7005a293a7abbf"
+    },
+    "image-python-1/result.json": {
+      "sha256": "e6e2e8350a4451df93f884ac6140a5aa4929ff6e4f702818f4c665bd4eca5bba"
+    },
+    "image-focused-2/receipt.json": {
+      "sha256": "7b8dd88df282fd211705c22d5ad46d1496ed6c8fb4ecc966b504b1ebf5a8726e"
+    },
+    "image-module-3/receipt.json": {
+      "sha256": "e33f4fdf446deb908ad45400ccd6cb9abf89ff628dc27a93ddda9e36e25bf485"
+    },
+    "image-producer-2/receipt.json": {
+      "sha256": "d423c927f382e9187efe88cb7eef78c07289a3f9621c2c056d463d11132183d4"
+    },
+    "image-producer-2/producer-execution.json": {
+      "sha256": "8c2b89272c672400b58d2cb1004cd3f106ddd17f4b4b9c575c6a4b9969a582a9"
+    },
+    "image-package-preflight-1/result.json": {
+      "sha256": "5725e8eceb29c2151553bc524cd2ce5c275df3405dab9a92f548829a107ba32e"
+    },
+    "image-package-inspection-1/result.json": {
+      "sha256": "576d1634da66b9bd09ee8233f8debbd47ae05e6ad6737e776d66a8b7fa15190c"
+    },
+    "image-package-native-1/result.json": {
+      "sha256": "367011fd27e5cab1af772464257e65e2be644e8a25671701f4269ac0412cb06a"
+    },
+    "image-package-native-1/data/receipt.json": {
+      "sha256": "cf75298e21b14fb56728ebe0d5d0fe5e524be24ba8f5a6d98ddf3cc59893d148"
+    },
+    "image-carrier-saved-1/receipt.json": {
+      "sha256": "b9b96e20daede8be39e76813253b5c991e27c01189f0dc188a98b73d31470689"
+    },
+    "image-carrier-saved-1/blender-executable.json": {
+      "sha256": "65b3efeccae154ebcb50a6767758ee58548ac47c70b06735947c4974a93f3923"
+    }
+  },
+  "tests": [
+    {
+      "name": "image-module-3",
+      "passed": 1537,
+      "excluded": 35,
+      "junitSha256": "425395a2efac0a7321c94f29db5f9db6310ed1b50ee6ba117e62eb7db6eb283f",
+      "producerConsumerCopiesVerified": 11,
+      "consumerFilesVerified": 23,
+      "duplicateDisplayNames": {
+        "Slfx77.Multitool.Media.Blender.Tests.MediaBlenderArchitectureTests.PythonKindDetectorRequiresLocalUnescapedTargetProvenance(snippet: \\\"target = row.get('target')\\\\nif target.get('kind') \\\"···, forbidden: True)": 6
+      }
+    },
+    {
+      "name": "image-producer-2",
+      "passed": 1,
+      "excluded": 0,
+      "junitSha256": "991a324a104b52010798b94b382c640cd215234ace00b5a8afce7d9fe585bec5",
+      "producerConsumerCopiesVerified": 11,
+      "consumerFilesVerified": 23,
+      "duplicateDisplayNames": {}
+    },
+    {
+      "name": "image-carrier-saved-1",
+      "passed": 1,
+      "excluded": 0,
+      "junitSha256": "a78ae75cb0f40cf653543ed6be91cf0652fe4c0565b2b917e04583911539203c",
+      "producerConsumerCopiesVerified": 11,
+      "consumerFilesVerified": 23,
+      "duplicateDisplayNames": {}
+    }
+  ],
+  "builds": {
+    "full3TotalWarnings": 220,
+    "full4TestOnlyWarnings": 112,
+    "errors": 0,
+    "runtimeWarningsAtFull3": 103,
+    "full3ToFull4SourceChange": "BlendImagePackagePixelFixturesTests.cs only"
+  },
+  "native": {
+    "launchesVerified": 34,
+    "inputHashesVerified": 1963,
+    "faultControlsDetected": 15,
+    "qualifiedFixtures": [
+      "dxgi10",
+      "legacy113"
+    ],
+    "unsupportedFixtures": [
+      "bc5snorm",
+      "rgba8snorm"
+    ],
+    "maximumPrivateBytes": 327204864,
+    "minimumAvailableBytes": 6786387968,
+    "staleFallbackExpectedError": 1,
+    "blenderVersion": "5.1.1"
+  },
+  "mergeCommit": "078c9fd1d3c252f1dcfe0458d9bb8bd6366c43be",
+  "dirtyPathsPreserved": {
+    "INTER-SESSION.md": "8cb5a6c69d181514d0b516319f92c24306b16c094143005f64899861d5883932",
+    "WORKING-STATE.md": "302bdf9ca06827af912284c4fd014e12906c092fbc888dee9f0fe8ec405a0896",
+    "docs/bethesda-session-handoff.md": "b8b1bbd948346bc12fedcf48495324e7b6d77e562be5044e1aa840c263fa5099",
+    "src/Slfx77.Multitool.WinUI.Direct3D12/LICENSE.BMT.txt": null,
+    "src/Slfx77.Multitool.WinUI.Direct3D12/packages.lock.json": "2371232aedfe698f181cd7e3abc36bde2e75e7d1a7249dd180719e848c68d3c2",
+    "src/Slfx77.Multitool.WinUI/packages.lock.json": "47602abe44492cf764e3633d9dac1848fe2e8f082fc3ad2638e2f22d7d5d4348",
+    "tools/Slfx77.Multitool.NativeRendering.Sample/packages.lock.json": "06e6fd422ad8c1951707e060e611e36bc86582a6574d662aebe8b3ec8202135c"
+  },
+  "indexEmpty": true,
+  "verification": {
+    "freshFoundationBuildOrBlenderRun": false,
+    "method": "Focused source review plus live hash checks of peer source, committed blobs, managed producer/consumer payloads, JUnit receipts, native inputs, saved files and native observation JSON. Merged tree equals the tested peer except INTER-SESSION.md.",
+    "receiptRoot": "C:/dev/Multitool/BethesdaMultitool/TestOutput/adopted-plan-20261005",
+    "registeredModuleCases": 1572,
+    "executedModuleCases": 1537,
+    "explicitExclusions": 35,
+    "countingNote": "JUnit includes 35 unexecuted explicit cases without skipped XML elements. Reconcile by the receipt exclusion names. Six executed theory entries share a truncated display name; count testcase entries rather than distinct display strings.",
+    "warningNote": "Full3 had 220 aggregate warnings: 103 runtime and 117 test warnings. The only subsequent source change repaired producer-test findings; Full4 test-only build has 112 warnings. Both builds have zero errors. This is not clean analyzer acceptance."
+  },
+  "consumerPinsMoved": false,
+  "limits": [
+    "Only the two synthetic supplied HALF fallback fixtures have verified saved-file pixel correspondence; not format-wide qualification.",
+    "SNORM fixtures remain unsupported; production fallback generation, other surfaces/layouts and retail/material sampling remain open.",
+    "Native buffer bounds apply after Blender loads the image and do not establish a general peak-decoder-allocation bound.",
+    "BMT/AWE consumer adoption, R1/R2/reusable preparation, complete T4/T5 and the six-milestone program remain open."
+  ]
+}

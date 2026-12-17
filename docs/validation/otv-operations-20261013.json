@@ -1,0 +1,84 @@
+{
+  "component": "OTV registered conversion and Shared job ownership",
+  "date": "2026-10-13",
+  "checkpoint": "2af4078ec2ece31bcef641acf65ae15f7c51e4c8",
+  "base": "a728edb277e6c8ba4f310568b10586c63c7af277",
+  "shared_pin": "bb4f49dd6c0ca9631eba6629595fa6deda9e51f4",
+  "implementation": "GUI and CLI invoke otv.convert. Whole batches retain the original converter, source/language grouping, combined text, per-item failure, overwrite, MIDI and CLI behavior. GUI owns cancellation and retained source lease through Shared OwnedSequentialJob. Checks/options captured before picker; stale progress rejected.",
+  "source_sha256": {
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.xaml.cs": "768606e3a6a051287e693d06b2420430d83c0b45f297935a4896d11afa083962",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.Conversion.cs": "5da879b99b81adaf5429a0e3f45f2a869b9f9a5df110ccb3866c08677ea2edfe",
+    "src/OregonTrailViewer/CLI/ViewerCli.cs": "490ed4f226ca6b4ad2b3cb3a41915dceb02cdf1761ffe8bff89338601aa50518",
+    "src/OregonTrailViewer/Core/Operations/BatchConversionRequest.cs": "014cd7152f016a22953222e48a6e5dd06806de5dd1abf44f5ed8cc8e57f2f000",
+    "src/OregonTrailViewer/Core/Operations/BatchConversionOperation.cs": "6bbebfea5d6e9acd67bf71a19ce2f362a178c639e96305eae80d80bff349afc2",
+    "src/OregonTrailViewer/Core/Operations/OregonOperations.cs": "51e78658341aaf5d1774ecb867bef3dac09bf82e5612f444e9f6b3034a3cd7e7",
+    "tests/OregonTrailViewer.Tests/Core/BatchConversionOperationTests.cs": "283c252f401fdbbbeb63c5f77e02beb026afdde70dfa96daebfd8302862eed31",
+    "tests/OregonTrailViewer.Tests/Core/BatchConversionTestProgress.cs": "51b8382561df073ddb7e594052d2825c5e5676cf1050e26649888af4a0e5c0d5",
+    "docs/foundation-operations-20261013.md": "5ff67b96faeb90b667e3e25b619165fef3deac682895550b428f774ddf95b9b8"
+  },
+  "payload_sha256": {
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": "94b2d7e25f505bb217255db84b8f38fd20cb2559f70f29bf9949f20ab92b49b8",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": "210db8c146155c653d2bc14c1f71f4922360cd117ba534896e63af820bba892e",
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": "d09855b1eac6db76a516b64155b23dd0aa505820416fe4cb01d283f4123e20fd"
+  },
+  "committed_source_matches_qualified_source": true,
+  "validation": {
+    "profile": "Release/Full, isolated, locked existing graph, normal project output; no GUI launch",
+    "portable": {
+      "warnings": 6,
+      "errors": 0,
+      "seconds": 8.11
+    },
+    "windows": {
+      "warnings": 21,
+      "errors": 0,
+      "seconds": 41.9
+    },
+    "focused": {
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "new_cases": 7,
+      "receipt": "TestOutput/otv-operations-20261013/focused-final.ctrf.json",
+      "sha256": "7890c18ac0182c2521abd75268d0725fd3e84c9924555b09bd7ff894358547ed"
+    },
+    "review": "Scoped post-build WinUI review complete; no introduced actionable findings. Existing diagnostic debt remains.",
+    "initial_failures": "Windows missing app-localization import (7 errors including cascading XAML); test-only xUnit2031; one CSV count expectation omitted two supplemental manifests. All have qualified successors; engine unchanged."
+  },
+  "logs": {
+    "windows.log": {
+      "path": "TestOutput/otv-operations-20261013/windows.log.gz",
+      "bytes": 118470,
+      "sha256": "9110d9dd306944314ca61717ecbc7c528b5cd9d2ba2a031a450b43133e16ec64",
+      "gzip_bytes": 10216,
+      "gzip_sha256": "44a8df3a5060da1f71420445c606a83c42336acba1b59e715efb1561e0d524ea"
+    },
+    "windows-final.log": {
+      "path": "TestOutput/otv-operations-20261013/windows-final.log.gz",
+      "bytes": 198048,
+      "sha256": "99c6217d094c73fb1ac5bf6e8d703d4af3d77b37c5864d0bcc09a54667f00527",
+      "gzip_bytes": 16695,
+      "gzip_sha256": "268804d1a43d7a47542d50535b9acd3ce3bda60a258ae22fd91fb64010683634"
+    },
+    "portable.log": {
+      "path": "TestOutput/otv-operations-20261013/portable.log.gz",
+      "bytes": 74099,
+      "sha256": "401c28fb3c63bdc609b000694433b114a35357f42f4d86719f5e20b992545622",
+      "gzip_bytes": 6139,
+      "gzip_sha256": "cf5230e89bb5c5b57ab197273eb27ada62bdc642a6c3d4effd98406b0ac3b2b2"
+    },
+    "portable-final.log": {
+      "path": "TestOutput/otv-operations-20261013/portable-final.log.gz",
+      "bytes": 43793,
+      "sha256": "3fe7c15af6cc6f88cdd75eb6d352367b60fa4e9103226276a5f4935b1b190b8c",
+      "gzip_bytes": 4771,
+      "gzip_sha256": "cf78b6b75e62df4b00ecb90cc5ff266614e7527db57ff909886ee112af8585c7"
+    }
+  },
+  "remaining": [
+    "Native picker/cancel/source replacement/close/localization acceptance.",
+    "Source leases preserve catalog lifetime; original file and bank paths still open lazily and are not immutable-byte snapshots.",
+    "Original resource/bank allocations, original-byte GUI extraction, broader quality/platform/release gates."
+  ],
+  "handoff": "OTWINRe/docs/foundation-operations-20261013.md"
+}

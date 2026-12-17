@@ -1,0 +1,162 @@
+{
+  "schema": "source-hashed-callable-review-v1",
+  "sourceCommit": "1526b47b9aa41b9b2eaaaf24513be4388f2e3e62",
+  "scope": "Changed NormalizeSource and complete new optional normalization helper/test callables, including authored lambdas. Existing unchanged methods and ignored diagnostic harnesses remain outside this review.",
+  "sourceHashDefinition": "Exact committed Git blob SHA256; any change to the containing source invalidates listed reviews.",
+  "callableCount": 17,
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyRotationImages.cs",
+      "callable": "NormalizeSource",
+      "sourceSha256": "30ce21c88fc1670272b55cee1b3861c3fde99e432484302da13540e828173738",
+      "time": "O(1) for four components and fixed-size interval operations",
+      "auxiliarySpace": "O(1), at most two four-component arrays in optional normalization",
+      "assumptionsAndExternalCosts": "Four finite stored Float32 inputs; exact binary64 products, three positive sums, sqrt and division under the maintained nearest-rounding profile; managed allocation/GC and exception cost external. Existing finite checks complete before optional intersection. No source or destination playback changes.",
+      "reviewStatus": "source-reviewed; 61 focused cases pass, zero skips and no new analyzer findings; full-clip and consumer adoption remain open"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfSourceNormalizationImages.cs",
+      "callable": "TryEnclose",
+      "sourceSha256": "31814bb0114a950e1148ddb661fef5a0675d995957c853911d9d73c07b650fad",
+      "time": "O(1) for four components and fixed-size interval operations",
+      "auxiliarySpace": "O(1), at most two four-component arrays in optional normalization",
+      "assumptionsAndExternalCosts": "Four finite stored Float32 inputs; exact binary64 products, three positive sums, sqrt and division under the maintained nearest-rounding profile; managed allocation/GC and exception cost external. Existing finite checks complete before optional intersection. No source or destination playback changes.",
+      "reviewStatus": "source-reviewed; 61 focused cases pass, zero skips and no new analyzer findings; full-clip and consumer adoption remain open"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfSourceNormalizationImages.cs",
+      "callable": "StoredEndpoint",
+      "sourceSha256": "31814bb0114a950e1148ddb661fef5a0675d995957c853911d9d73c07b650fad",
+      "time": "O(1) for four components and fixed-size interval operations",
+      "auxiliarySpace": "O(1), at most two four-component arrays in optional normalization",
+      "assumptionsAndExternalCosts": "Four finite stored Float32 inputs; exact binary64 products, three positive sums, sqrt and division under the maintained nearest-rounding profile; managed allocation/GC and exception cost external. Existing finite checks complete before optional intersection. No source or destination playback changes.",
+      "reviewStatus": "source-reviewed; 61 focused cases pass, zero skips and no new analyzer findings; full-clip and consumer adoption remain open"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfSourceNormalizationImages.cs",
+      "callable": "OtherSquares",
+      "sourceSha256": "31814bb0114a950e1148ddb661fef5a0675d995957c853911d9d73c07b650fad",
+      "time": "O(1) for four components and fixed-size interval operations",
+      "auxiliarySpace": "O(1), at most two four-component arrays in optional normalization",
+      "assumptionsAndExternalCosts": "Four finite stored Float32 inputs; exact binary64 products, three positive sums, sqrt and division under the maintained nearest-rounding profile; managed allocation/GC and exception cost external. Existing finite checks complete before optional intersection. No source or destination playback changes.",
+      "reviewStatus": "source-reviewed; 61 focused cases pass, zero skips and no new analyzer findings; full-clip and consumer adoption remain open"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfSourceNormalizationImages.cs",
+      "callable": "Quotient",
+      "sourceSha256": "31814bb0114a950e1148ddb661fef5a0675d995957c853911d9d73c07b650fad",
+      "time": "O(1) for four components and fixed-size interval operations",
+      "auxiliarySpace": "O(1), at most two four-component arrays in optional normalization",
+      "assumptionsAndExternalCosts": "Four finite stored Float32 inputs; exact binary64 products, three positive sums, sqrt and division under the maintained nearest-rounding profile; managed allocation/GC and exception cost external. Existing finite checks complete before optional intersection. No source or destination playback changes.",
+      "reviewStatus": "source-reviewed; 61 focused cases pass, zero skips and no new analyzer findings; full-clip and consumer adoption remain open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfSourceNormalizationImageTests.cs",
+      "callable": "BroadSignedBoxesRetainCornersAndInteriorValues",
+      "sourceSha256": "6f5cf1be9bacb1fe9d0d0ac10a90ce86a114a8ad32de449836e2d36d39b2a349",
+      "time": "O(S * L), L=4, S bounded by 625 sampled quaternions; Advance is O(abs(count)) with abs(count)<=2",
+      "auxiliarySpace": "O(L) live helper arrays per sample; assertion framework and GC costs external",
+      "assumptionsAndExternalCosts": "Fixed tests enumerate corners, interior and all adjacent stored inputs, not a corpus fidelity proof. Width predicate is O(1) per lane; projections and Check are O(L); unsupported case list is fixed. Actual Float32 casts and binary64 arithmetic form an independent execution oracle.",
+      "reviewStatus": "source-reviewed; 61 focused cases pass, zero skips and no new analyzer findings; full-clip and consumer adoption remain open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfSourceNormalizationImageTests.cs",
+      "callable": "AxesAndExtremeStoredInputsRemainEnclosed",
+      "sourceSha256": "6f5cf1be9bacb1fe9d0d0ac10a90ce86a114a8ad32de449836e2d36d39b2a349",
+      "time": "O(S * L), L=4, S bounded by 625 sampled quaternions; Advance is O(abs(count)) with abs(count)<=2",
+      "auxiliarySpace": "O(L) live helper arrays per sample; assertion framework and GC costs external",
+      "assumptionsAndExternalCosts": "Fixed tests enumerate corners, interior and all adjacent stored inputs, not a corpus fidelity proof. Width predicate is O(1) per lane; projections and Check are O(L); unsupported case list is fixed. Actual Float32 casts and binary64 arithmetic form an independent execution oracle.",
+      "reviewStatus": "source-reviewed; 61 focused cases pass, zero skips and no new analyzer findings; full-clip and consumer adoption remain open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfSourceNormalizationImageTests.cs",
+      "callable": "AdjacentStoredInputsRetainEveryNormalizationResult",
+      "sourceSha256": "6f5cf1be9bacb1fe9d0d0ac10a90ce86a114a8ad32de449836e2d36d39b2a349",
+      "time": "O(S * L), L=4, S bounded by 625 sampled quaternions; Advance is O(abs(count)) with abs(count)<=2",
+      "auxiliarySpace": "O(L) live helper arrays per sample; assertion framework and GC costs external",
+      "assumptionsAndExternalCosts": "Fixed tests enumerate corners, interior and all adjacent stored inputs, not a corpus fidelity proof. Width predicate is O(1) per lane; projections and Check are O(L); unsupported case list is fixed. Actual Float32 casts and binary64 arithmetic form an independent execution oracle.",
+      "reviewStatus": "source-reviewed; 61 focused cases pass, zero skips and no new analyzer findings; full-clip and consumer adoption remain open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfSourceNormalizationImageTests.cs",
+      "callable": "UnsupportedBoxesKeepOptionalEvidenceUnavailable",
+      "sourceSha256": "6f5cf1be9bacb1fe9d0d0ac10a90ce86a114a8ad32de449836e2d36d39b2a349",
+      "time": "O(S * L), L=4, S bounded by 625 sampled quaternions; Advance is O(abs(count)) with abs(count)<=2",
+      "auxiliarySpace": "O(L) live helper arrays per sample; assertion framework and GC costs external",
+      "assumptionsAndExternalCosts": "Fixed tests enumerate corners, interior and all adjacent stored inputs, not a corpus fidelity proof. Width predicate is O(1) per lane; projections and Check are O(L); unsupported case list is fixed. Actual Float32 casts and binary64 arithmetic form an independent execution oracle.",
+      "reviewStatus": "source-reviewed; 61 focused cases pass, zero skips and no new analyzer findings; full-clip and consumer adoption remain open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfSourceNormalizationImageTests.cs",
+      "callable": "OrdinaryWeightedSamplingRetainsBothRuntimePolicies",
+      "sourceSha256": "6f5cf1be9bacb1fe9d0d0ac10a90ce86a114a8ad32de449836e2d36d39b2a349",
+      "time": "O(S * L), L=4, S bounded by 625 sampled quaternions; Advance is O(abs(count)) with abs(count)<=2",
+      "auxiliarySpace": "O(L) live helper arrays per sample; assertion framework and GC costs external",
+      "assumptionsAndExternalCosts": "Fixed tests enumerate corners, interior and all adjacent stored inputs, not a corpus fidelity proof. Width predicate is O(1) per lane; projections and Check are O(L); unsupported case list is fixed. Actual Float32 casts and binary64 arithmetic form an independent execution oracle.",
+      "reviewStatus": "source-reviewed; 61 focused cases pass, zero skips and no new analyzer findings; full-clip and consumer adoption remain open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfSourceNormalizationImageTests.cs",
+      "callable": "Check",
+      "sourceSha256": "6f5cf1be9bacb1fe9d0d0ac10a90ce86a114a8ad32de449836e2d36d39b2a349",
+      "time": "O(S * L), L=4, S bounded by 625 sampled quaternions; Advance is O(abs(count)) with abs(count)<=2",
+      "auxiliarySpace": "O(L) live helper arrays per sample; assertion framework and GC costs external",
+      "assumptionsAndExternalCosts": "Fixed tests enumerate corners, interior and all adjacent stored inputs, not a corpus fidelity proof. Width predicate is O(1) per lane; projections and Check are O(L); unsupported case list is fixed. Actual Float32 casts and binary64 arithmetic form an independent execution oracle.",
+      "reviewStatus": "source-reviewed; 61 focused cases pass, zero skips and no new analyzer findings; full-clip and consumer adoption remain open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfSourceNormalizationImageTests.cs",
+      "callable": "IndependentBox",
+      "sourceSha256": "6f5cf1be9bacb1fe9d0d0ac10a90ce86a114a8ad32de449836e2d36d39b2a349",
+      "time": "O(S * L), L=4, S bounded by 625 sampled quaternions; Advance is O(abs(count)) with abs(count)<=2",
+      "auxiliarySpace": "O(L) live helper arrays per sample; assertion framework and GC costs external",
+      "assumptionsAndExternalCosts": "Fixed tests enumerate corners, interior and all adjacent stored inputs, not a corpus fidelity proof. Width predicate is O(1) per lane; projections and Check are O(L); unsupported case list is fixed. Actual Float32 casts and binary64 arithmetic form an independent execution oracle.",
+      "reviewStatus": "source-reviewed; 61 focused cases pass, zero skips and no new analyzer findings; full-clip and consumer adoption remain open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfSourceNormalizationImageTests.cs",
+      "callable": "Advance",
+      "sourceSha256": "6f5cf1be9bacb1fe9d0d0ac10a90ce86a114a8ad32de449836e2d36d39b2a349",
+      "time": "O(S * L), L=4, S bounded by 625 sampled quaternions; Advance is O(abs(count)) with abs(count)<=2",
+      "auxiliarySpace": "O(L) live helper arrays per sample; assertion framework and GC costs external",
+      "assumptionsAndExternalCosts": "Fixed tests enumerate corners, interior and all adjacent stored inputs, not a corpus fidelity proof. Width predicate is O(1) per lane; projections and Check are O(L); unsupported case list is fixed. Actual Float32 casts and binary64 arithmetic form an independent execution oracle.",
+      "reviewStatus": "source-reviewed; 61 focused cases pass, zero skips and no new analyzer findings; full-clip and consumer adoption remain open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfSourceNormalizationImageTests.cs",
+      "callable": "BroadSignedBoxesRetainCornersAndInteriorValues width predicate",
+      "sourceSha256": "6f5cf1be9bacb1fe9d0d0ac10a90ce86a114a8ad32de449836e2d36d39b2a349",
+      "time": "O(S * L), L=4, S bounded by 625 sampled quaternions; Advance is O(abs(count)) with abs(count)<=2",
+      "auxiliarySpace": "O(L) live helper arrays per sample; assertion framework and GC costs external",
+      "assumptionsAndExternalCosts": "Fixed tests enumerate corners, interior and all adjacent stored inputs, not a corpus fidelity proof. Width predicate is O(1) per lane; projections and Check are O(L); unsupported case list is fixed. Actual Float32 casts and binary64 arithmetic form an independent execution oracle.",
+      "reviewStatus": "source-reviewed; 61 focused cases pass, zero skips and no new analyzer findings; full-clip and consumer adoption remain open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfSourceNormalizationImageTests.cs",
+      "callable": "AxesAndExtremeStoredInputsRemainEnclosed component projection",
+      "sourceSha256": "6f5cf1be9bacb1fe9d0d0ac10a90ce86a114a8ad32de449836e2d36d39b2a349",
+      "time": "O(S * L), L=4, S bounded by 625 sampled quaternions; Advance is O(abs(count)) with abs(count)<=2",
+      "auxiliarySpace": "O(L) live helper arrays per sample; assertion framework and GC costs external",
+      "assumptionsAndExternalCosts": "Fixed tests enumerate corners, interior and all adjacent stored inputs, not a corpus fidelity proof. Width predicate is O(1) per lane; projections and Check are O(L); unsupported case list is fixed. Actual Float32 casts and binary64 arithmetic form an independent execution oracle.",
+      "reviewStatus": "source-reviewed; 61 focused cases pass, zero skips and no new analyzer findings; full-clip and consumer adoption remain open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfSourceNormalizationImageTests.cs",
+      "callable": "AdjacentStoredInputsRetainEveryNormalizationResult interval projection",
+      "sourceSha256": "6f5cf1be9bacb1fe9d0d0ac10a90ce86a114a8ad32de449836e2d36d39b2a349",
+      "time": "O(S * L), L=4, S bounded by 625 sampled quaternions; Advance is O(abs(count)) with abs(count)<=2",
+      "auxiliarySpace": "O(L) live helper arrays per sample; assertion framework and GC costs external",
+      "assumptionsAndExternalCosts": "Fixed tests enumerate corners, interior and all adjacent stored inputs, not a corpus fidelity proof. Width predicate is O(1) per lane; projections and Check are O(L); unsupported case list is fixed. Actual Float32 casts and binary64 arithmetic form an independent execution oracle.",
+      "reviewStatus": "source-reviewed; 61 focused cases pass, zero skips and no new analyzer findings; full-clip and consumer adoption remain open"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfSourceNormalizationImageTests.cs",
+      "callable": "IndependentBox stored-result projection",
+      "sourceSha256": "6f5cf1be9bacb1fe9d0d0ac10a90ce86a114a8ad32de449836e2d36d39b2a349",
+      "time": "O(S * L), L=4, S bounded by 625 sampled quaternions; Advance is O(abs(count)) with abs(count)<=2",
+      "auxiliarySpace": "O(L) live helper arrays per sample; assertion framework and GC costs external",
+      "assumptionsAndExternalCosts": "Fixed tests enumerate corners, interior and all adjacent stored inputs, not a corpus fidelity proof. Width predicate is O(1) per lane; projections and Check are O(L); unsupported case list is fixed. Actual Float32 casts and binary64 arithmetic form an independent execution oracle.",
+      "reviewStatus": "source-reviewed; 61 focused cases pass, zero skips and no new analyzer findings; full-clip and consumer adoption remain open"
+    }
+  ]
+}

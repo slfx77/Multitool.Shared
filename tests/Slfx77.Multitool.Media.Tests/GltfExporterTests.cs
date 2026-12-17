@@ -41,11 +41,11 @@ public sealed class GltfExporterTests
     {
         var document = CreateDocument();
         using var retained = new MemoryStream();
-        GltfExporter.Write(document, retained, leaveOpen: true, TestContext.Current.CancellationToken);
+        GltfExporter.Write(document, retained, true, TestContext.Current.CancellationToken);
         Assert.True(retained.CanWrite);
         Assert.NotEmpty(retained.ToArray());
         var transferred = new MemoryStream();
-        GltfExporter.Write(document, transferred, leaveOpen: false, TestContext.Current.CancellationToken);
+        GltfExporter.Write(document, transferred, false, TestContext.Current.CancellationToken);
         Assert.False(transferred.CanWrite);
     }
 
@@ -90,15 +90,62 @@ public sealed class GltfExporterTests
         }
     }
 
+    /// <summary>Encoded GLB data uses the same replacement protection and atomic cleanup without changing payload bytes.</summary>
+    [Fact]
+    public void EncodedPublicationIsExactAndRequiresReplacementPermission()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "multitool-gltf-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var encoded = GltfExporter.Encode(CreateDocument(), TestContext.Current.CancellationToken);
+            var output = GltfExporter.SaveEncoded(encoded, directory, "model",
+                cancellationToken: TestContext.Current.CancellationToken);
+            Assert.Equal(encoded, File.ReadAllBytes(output));
+            byte[] original = [1, 2, 3];
+            File.WriteAllBytes(output, original);
+            Assert.Throws<IOException>(() => GltfExporter.SaveEncoded(encoded, directory, "model",
+                cancellationToken: TestContext.Current.CancellationToken));
+            Assert.Equal(original, File.ReadAllBytes(output));
+            using var cancellation = new CancellationTokenSource();
+            cancellation.Cancel();
+            Assert.Throws<OperationCanceledException>(() =>
+                GltfExporter.SaveEncoded(encoded, directory, "model", true, cancellation.Token));
+            Assert.Equal(original, File.ReadAllBytes(output));
+            GltfExporter.SaveEncoded(encoded, directory, "model", true, TestContext.Current.CancellationToken);
+            Assert.Equal(encoded, File.ReadAllBytes(output));
+            Assert.Single(Directory.GetFiles(directory));
+        }
+        finally
+        {
+            RemoveOwnedFixture(directory);
+        }
+    }
+
+    /// <summary>Encoded bytes cannot bypass the document exporter's portable output-name rules.</summary>
+    [Theory]
+    [InlineData("../escape")]
+    [InlineData("nested\\escape")]
+    [InlineData("NUL")]
+    [InlineData("invalid:name")]
+    public void EncodedPublicationRejectsNonportableOutputNames(string stem)
+    {
+        var encoded = GltfExporter.Encode(CreateDocument(), TestContext.Current.CancellationToken);
+        Assert.Throws<ArgumentException>(() => GltfExporter.SaveEncoded(encoded, Path.GetTempPath(), stem,
+            cancellationToken: TestContext.Current.CancellationToken));
+    }
+
     /// <summary>Deletes only the verified, unique fixture directory under this test suite's owned root.</summary>
     private static void RemoveOwnedFixture(string directory)
     {
         var ownedRoot = Path.GetFullPath(Path.Combine(Path.GetTempPath(), "multitool-gltf-tests")) +
                         Path.DirectorySeparatorChar;
         if (!Path.GetFullPath(directory).StartsWith(ownedRoot, StringComparison.OrdinalIgnoreCase))
+        {
             throw new InvalidOperationException("Fixture escaped its owned temporary root.");
+        }
 
-        Directory.Delete(directory, recursive: true);
+        Directory.Delete(directory, true);
     }
 
     /// <summary>Rejects output names that could escape the chosen directory or change meaning across platforms.</summary>
@@ -117,24 +164,52 @@ public sealed class GltfExporterTests
     private static GltfDocument CreateDocument()
     {
         using var payload = new MemoryStream();
-        using (var writer = new BinaryWriter(payload, Encoding.UTF8, leaveOpen: true))
+        using (var writer = new BinaryWriter(payload, Encoding.UTF8, true))
         {
-            foreach (var value in new float[] { 0, 0, 0, 1, 0, 0, 0, 1, 0 }) writer.Write(value);
-            foreach (var value in new float[] { 0, 0, 1, 0, 0, 1, 0, 0, 1 }) writer.Write(value);
-            for (var index = 0; index < 12; index++) writer.Write((ushort)0);
+            foreach (var value in new float[] { 0, 0, 0, 1, 0, 0, 0, 1, 0 })
+            {
+                writer.Write(value);
+            }
+
+            foreach (var value in new float[] { 0, 0, 1, 0, 0, 1, 0, 0, 1 })
+            {
+                writer.Write(value);
+            }
+
+            for (var index = 0; index < 12; index++)
+            {
+                writer.Write((ushort)0);
+            }
+
             for (var index = 0; index < 3; index++)
+            {
                 foreach (var value in new float[] { 1, 0, 0, 0 })
+                {
                     writer.Write(value);
+                }
+            }
 
             writer.Write((ushort)0);
             writer.Write((ushort)1);
             writer.Write((ushort)2);
             writer.Write((ushort)0);
-            foreach (var value in new float[] { 0, 0, 1, 0, 0, 1, 0, 0, 1 }) writer.Write(value);
-            for (var index = 0; index < 16; index++) writer.Write(index % 5 == 0 ? 1f : 0f);
+            foreach (var value in new float[] { 0, 0, 1, 0, 0, 1, 0, 0, 1 })
+            {
+                writer.Write(value);
+            }
+
+            for (var index = 0; index < 16; index++)
+            {
+                writer.Write(index % 5 == 0 ? 1f : 0f);
+            }
+
             writer.Write(0f);
             writer.Write(1f);
-            foreach (var value in new float[] { 1, 0, 0, 2, 0, 0 }) writer.Write(value);
+            foreach (var value in new float[] { 1, 0, 0, 2, 0, 0 })
+            {
+                writer.Write(value);
+            }
+
             writer.Write(0f);
             writer.Write(1f);
         }
@@ -176,7 +251,7 @@ public sealed class GltfExporterTests
         var json = Encoding.UTF8.GetBytes(fixtureJson);
         var jsonLength = (json.Length + 3) & ~3;
         using var binary = new MemoryStream();
-        using (var writer = new BinaryWriter(binary, Encoding.UTF8, leaveOpen: true))
+        using (var writer = new BinaryWriter(binary, Encoding.UTF8, true))
         {
             writer.Write(0x46546C67);
             writer.Write(2);
@@ -184,7 +259,11 @@ public sealed class GltfExporterTests
             writer.Write(jsonLength);
             writer.Write(0x4E4F534A);
             writer.Write(json);
-            for (var index = json.Length; index < jsonLength; index++) writer.Write((byte)' ');
+            for (var index = json.Length; index < jsonLength; index++)
+            {
+                writer.Write((byte)' ');
+            }
+
             writer.Write((int)payload.Length);
             writer.Write(0x004E4942);
             writer.Write(payload.ToArray());

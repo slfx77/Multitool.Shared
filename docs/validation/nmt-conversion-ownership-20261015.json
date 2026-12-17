@@ -1,0 +1,151 @@
+{
+  "nmtCommit": "b3edc74b5653f7a326335ed82c580e9aab9c236a",
+  "nmtBase": "661496ed0f1e95b280497aca96767a327484dec7",
+  "sharedPin": "c9cb01fbfce07f76646051e73f056a7b21be946b",
+  "source": {
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionController.cs": "f9204f76c8cdfa7301584582735b133a898b4566afd1e8f56fe9e6d5d519030b",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionBatch.cs": "44306773209f489aa771102145404fb22f60f3fc758943a2abe39ef73234e58e",
+    "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionOperation.cs": "3bfd868e8feb8918d6b2153a9cb334f0d10bce31c3d1bbddc803fdd5918566ef",
+    "src/NeversoftMultitool/App/Tabs/VideoConverterTabConversionController.cs": "e14fc0b217fffaf930a73a57f4dddedee62a371da174a2119f40878208588f93",
+    "src/NeversoftMultitool/App/Tabs/VideoConverterTabConversionOperation.cs": "783f54e8ff3352eb72026d1e57fc59c5651e7cbd863fc2513fb5db187480f5df",
+    "src/NeversoftMultitool/Core/Formats/Video/VideoConversionOperation.cs": "2fc3cce257a3d2e0b03ed453430255215fe14bbc2c04bc8cbe2744e05d50934c",
+    "src/NeversoftMultitool/App/Tabs/VideoConverterTabConversionInput.cs": "6073a1b00e50a0eaf97c0e8b8214ab9f5764768a813256906ff4b59153da68a6",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Audio/N64AudioGuiSourceContractTests.cs": "03216fc09722bc5732f09ed0faf3a1f64c90b13a1d88ba56522cfbb7293abfb9",
+    "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs": "88cf7e11c12a96fa85acf8ff22e8d3b6d80db623c3a7d2c1e89db5d1e44cd562",
+    "src/NeversoftMultitool/Core/Formats/Rle/BitmapConversionRequest.cs": "575a171c672414f3d5451327881fd4946536166f4d92b4cf6edc5a36fd6caf2f",
+    "src/NeversoftMultitool/Core/Formats/Rle/BitmapConversionOperation.cs": "2d9e1d35e6530dc742c0670cec49f4e8b7582f26cff007e1589c81e35c129719",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Rle/BitmapConversionOperationTests.cs": "a9c4775bb9292a4934cfe99bafb3337e1eafe8b709db95642b23e4a39952b45f"
+  },
+  "locks": {
+    "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+    "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+    "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+    "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+  },
+  "qualification": {
+    "successor-portable": {
+      "exitCode": 0,
+      "startedUtc": "2026-10-15T06:03:58.6541560+00:00",
+      "finishedUtc": "2026-10-15T06:08:27.8445453+00:00",
+      "name": "successor-portable",
+      "warnings": 1455,
+      "errors": 0,
+      "changedFileFindings": 0
+    },
+    "windows-qualified": {
+      "startedUtc": "2026-10-15T06:17:02.4620280+00:00",
+      "exitCode": 0,
+      "finishedUtc": "2026-10-15T06:20:12.5033210+00:00",
+      "name": "windows-qualified",
+      "warnings": 308,
+      "errors": 0,
+      "changedFileFindings": 0
+    }
+  },
+  "tests": {
+    "tests": 224,
+    "passed": 224,
+    "failed": 0,
+    "pending": 0,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1792044518019,
+    "stop": 1792044522786
+  },
+  "newConsumerBehaviorCases": 2,
+  "sharedQualification": {
+    "runtimeCommit": "c9cb01fbfce07f76646051e73f056a7b21be946b",
+    "source": {
+      "src/Slfx77.Multitool.Core/Workflows/RetainedWorkflowOperation.cs": "86b6eba579478cb50a6d253ba0313d6d75cf3d515c79c622e183dc1916dae9b1",
+      "src/Slfx77.Multitool.Core/Workflows/DeferredInputFailureProjection.cs": "07ff6e6e9ce2c746b96f23b8f608d08b7a8e47c5c247b0906293684d6dde23d4",
+      "tests/Slfx77.Multitool.Core.Tests/RetainedWorkflowAggregateOwnershipTests.cs": "61deb870aaefb3fdc487f872be5cde21fb0c5879e1246a36ea61c65736f859d1",
+      "docs/retained-workflow-operation.md": "fddb4c0b70218f52c62cea91547da4875dc7a293d11fc3d77556d1024b56d3fe"
+    },
+    "locks": {
+      "src/Slfx77.Multitool.Core/packages.lock.json": "dc0112232d7683d04d69bfcabb890a1a020c473a7476ed6aa2e553bb05720f9e",
+      "src/Slfx77.Multitool.Media/packages.lock.json": "725d91da97e6b3ff65c09aa657351f60bbef3af69661838f5386a3f890627177",
+      "tests/Slfx77.Multitool.Core.Tests/packages.lock.json": "eaac4c9f2c117a74baa2f5da5248035043ba61477849713cd330cc122540da58"
+    },
+    "qualification": {
+      "core-final": {
+        "warnings": 187,
+        "errors": 0,
+        "changedFileFindings": 0
+      },
+      "tests-final-build": {
+        "warnings": 331,
+        "errors": 0,
+        "changedFileFindings": 0
+      }
+    },
+    "tests": {
+      "tests": 62,
+      "passed": 62,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792044173699,
+      "stop": 1792044174066
+    },
+    "newBehaviorCases": 4,
+    "scope": "Additive batch projector; existing immediate projectors unchanged. Reuses qualified locked assets and unchanged Media output. No consumer/GUI/clean-recursive acceptance."
+  },
+  "coreBuiltAndDeployedSha256": "dff9610f46b16b5622adeb71653b4fe6beaeb558e529781675b56d819fe35e24",
+  "winuiReview": {
+    "skill": "winui-code-review",
+    "afterWindowsBuild": true,
+    "issues": [],
+    "scope": [
+      "Exact task/status publication precedes reentrant callbacks and retained input acquisition.",
+      "Original marked failures are captured before GUI row/cancellation normalization; one complete-graph projection preserves raw-resource identity.",
+      "Presenter, source retirement and retry paths settle independently with original failures retained.",
+      "Video and bitmap sources deliberately remain through terminal reconciliation; successful outputs survive later cleanup failures.",
+      "Bitmap previous idle cleanup precedes new admission; source navigation does not cancel independent exports.",
+      "Existing dispatcher guards, live localization, row accounting, registered operations, cancellation/output policies and native playback ownership remain.",
+      "No new XAML, bindings, styling, controls, synchronous UI waits or game-decoding behavior."
+    ],
+    "limits": [
+      "Code review and portable behavioral evidence; no actual GUI/native lifecycle fault injection or new playback acceptance."
+    ]
+  },
+  "inheritedIndexSha256Unchanged": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "rootReadmeExcluded": true,
+  "initialCandidate": {
+    "sharedPin": "3497e4fce2bf5a577414f42ae48d8e4e87c4c691",
+    "portableWarnings": 1456,
+    "portableErrors": 0,
+    "testsPassed": 169,
+    "windows": "Deliberately stopped after review found aggregate projection ownership duplication; not final adoption."
+  },
+  "correctedCandidateWindowsPredecessors": [
+    {
+      "warnings": 221,
+      "errors": 390,
+      "cause": "Two missing DecodedImage type references after overly broad using removal; remaining XAML errors were resolved by restoring the original Core.Media import."
+    },
+    {
+      "warnings": 312,
+      "errors": 0,
+      "newFindings": "Four IDE0011 brace findings; corrected Windows-only style successor passes308/0."
+    }
+  ],
+  "reuse": [
+    "Final Windows retries use hashed dependency outputs completed by the exact-pin full locked Windows graph and its validated restore assets.",
+    "Portable224checks remain valid: successors only restore an original Windows-only import and add braces in two Windows-only adapter files.",
+    "Shared62case cohort reuses qualified unchanged Media payload and validated locked assets."
+  ],
+  "limits": [
+    "Named source hashes do not freeze every inherited dirty file in the working compilation closure; not clean recursive consumer acceptance.",
+    "No decoder, image geometry, animation, codec, CLI option/default/exit/JSON or output convention change claimed.",
+    "Native GUI/playback/source-replacement fault injection, platform publishes, broad diagnostic remediation, quality/licensing and complete milestone acceptance remain open.",
+    "ImageSharp3.1.12 pin and existing advisory/feed/compiler warnings remain."
+  ],
+  "next": [
+    "Unapplied Texture export ownership draft; parallel scheduling/accounting remains application-side.",
+    "Script export draft remains unqualified: previous-owner transfer would retain new sources longer than original policy. A narrow existing-owner API extension is required before adoption."
+  ],
+  "evidencePacket": "TestOutput/nmt-tracked-workflows-20261015"
+}

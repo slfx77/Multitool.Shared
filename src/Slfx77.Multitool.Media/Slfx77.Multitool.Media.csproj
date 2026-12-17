@@ -2,16 +2,34 @@
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Description>Portable normalized media processing for Multitool applications.</Description>
-    <PackageLicenseExpression>0BSD AND MIT</PackageLicenseExpression>
+    <PackageLicenseExpression>0BSD AND MIT AND BSD-3-Clause</PackageLicenseExpression>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="BCnEncoder.Net" />
+    <PackageReference Include="CommunityToolkit.HighPerformance" />
+    <PackageReference Include="Magick.NET-Q16-AnyCPU" GeneratePathProperty="true" />
     <ProjectReference Include="../Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
+    <ProjectReference Include="../Slfx77.Multitool.Media.Processing/Slfx77.Multitool.Media.Processing.csproj" />
     <ProjectReference Include="../../third_party/SharpGLTF/SharpGLTF.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <None Update="**/LICENSE.*;**/NOTICE.md" Pack="true" PackagePath="notices/Media/%(RecursiveDir)%(Filename)%(Extension)"
+    <InternalsVisibleTo Include="Slfx77.Multitool.Media.Tests" />
+    <EmbeddedResource Include="../../tools/vendor/gltf-validator/gltf-validator.json" LogicalName="Slfx77.Multitool.Media.Validation.gltf-validator.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../LICENSE" Link="LICENSE.0BSD.txt" Pack="true"
+          PackagePath="notices/Media/LICENSE.0BSD.txt"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Slfx77.Multitool.Media/LICENSE.0BSD.txt" />
+    <None Update="**/LICENSE.*;**/NOTICE.md;**/NOTICE.*.md;**/*.NOTICE.md" Pack="true" PackagePath="notices/Media/%(RecursiveDir)%(Filename)%(Extension)"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
           TargetPath="notices/Slfx77.Multitool.Media/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(PkgMagick_NET-Q16-AnyCPU)' != ''">
+    <None Include="$(PkgMagick_NET-Q16-AnyCPU)/Notice.txt" Link="notices/Magick.NET/Notice.txt"
+          Pack="true" PackagePath="notices/Magick.NET/Notice.txt"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          TargetPath="notices/Magick.NET/Notice.txt" ExcludeFromSingleFile="true" />
   </ItemGroup>
   <Target Name="RequireExplicitPatchedCorePackageDelivery" BeforeTargets="GenerateNuspec">
     <Error Text="This Media build uses source-patched SharpGLTF.Core. NuGet packaging is disabled until patched dependency delivery is explicitly implemented; consume Media through its project reference." />

@@ -1,0 +1,600 @@
+{
+  "scope": "Only nine changed/new production and21newtest/fixture callables plus22chargedcallbacks; not repository review coverage.",
+  "consumerCommit": "58ac4a3ac27e27302e1421ff529f0ae81f03bb79",
+  "sharedPin": "a25fe2d7b376c5acd10383848690e9cbe118a9a8",
+  "source": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs": "7636e54a72ac63b0ac41feb13eaa1337fb3b40e0a376506dd26796b07003a7b1",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/PkrArchiveFileSystem.cs": "038cd1f7cb0c19d72e359d50999aaf047ed92cb3ba7968506f1af7486b73caec",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputFixture.cs": "6e54a4b3994d23b1cb8edb2dd25545506c8477e429f187fa32ea2081aa97aba7",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputStream.cs": "0e5fd896d2c4d9c49ddce67eecf74115e2b6de3bc7c18fd66859b1fd340d7ad6"
+  },
+  "production": {
+    "scope": "Only changed/new production callables; not repository review completion. Tests recorded separately.",
+    "variables": {
+      "N": "Complete child encoded bytes",
+      "E": "Catalog entries",
+      "S": "Stored member bytes",
+      "D": "Decoded member bytes",
+      "L": "Identity/name length",
+      "G": "Known retirement marker graph"
+    },
+    "hashBoundary": "UTF-8 normalized LF, declaration indentation through closing brace, excluding XML/trailing newline.",
+    "callables": [
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/ArchiveFs/PkrArchiveFileSystem.cs",
+        "declaration": "PkrArchiveFileSystem",
+        "startLine": 24,
+        "endLine": 31,
+        "sourceSha256": "038cd1f7cb0c19d72e359d50999aaf047ed92cb3ba7968506f1af7486b73caec",
+        "callableLfSha256": "ec1a76bd9b3a65dfba7be0f24753ac4a49cc1c2299b6a21b8dbb5d2ac739cce8",
+        "time": "O(L)",
+        "auxiliarySpace": "O(L)",
+        "assumptionsAndExternalCosts": "Display identity construction; base lazy-index setup is constant.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/ArchiveFs/PkrArchiveFileSystem.cs",
+        "declaration": "OpenNested",
+        "startLine": 44,
+        "endLine": 74,
+        "sourceSha256": "038cd1f7cb0c19d72e359d50999aaf047ed92cb3ba7968506f1af7486b73caec",
+        "callableLfSha256": "ab806a381a451d34a86138de9c5b76c113216a28acc78ef4fdf17fbc7e107beb",
+        "time": "O(N + catalog bytes)",
+        "auxiliarySpace": "O(E + names + fixed copy buffer); O(N) temporary disk",
+        "assumptionsAndExternalCosts": "Complete source admission before parser/publication; external cursor reads/close, parser and storage.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/ArchiveFs/PkrArchiveFileSystem.cs",
+        "declaration": "TakeNestedInput",
+        "startLine": 79,
+        "endLine": 91,
+        "sourceSha256": "038cd1f7cb0c19d72e359d50999aaf047ed92cb3ba7968506f1af7486b73caec",
+        "callableLfSha256": "c426979f21807d3504c1adf529acedac92075b5d5496e1b17be939f83b662bff",
+        "time": "O(1) success; O(G) failure projection",
+        "auxiliarySpace": "O(1) success; O(G) failure graph",
+        "assumptionsAndExternalCosts": "Existing failed-admission cleanup/ordered owner; no new framework.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/ArchiveFs/PkrArchiveFileSystem.cs",
+        "declaration": "InitializeNestedInput",
+        "startLine": 96,
+        "endLine": 107,
+        "sourceSha256": "038cd1f7cb0c19d72e359d50999aaf047ed92cb3ba7968506f1af7486b73caec",
+        "callableLfSha256": "a39f030c07c9ee909b86fa78327d55af67c00810b430dc9abec9767dc1d8e33e",
+        "time": "O(1) local + O(N) complete capture",
+        "auxiliarySpace": "Fixed copy memory; O(N) temporary disk",
+        "assumptionsAndExternalCosts": "Nondefault context/scheduler uses existing owned preparation on default scheduler; callback charged here.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/ArchiveFs/PkrArchiveFileSystem.cs",
+        "declaration": "ReadEntry",
+        "startLine": 114,
+        "endLine": 125,
+        "sourceSha256": "038cd1f7cb0c19d72e359d50999aaf047ed92cb3ba7968506f1af7486b73caec",
+        "callableLfSha256": "fb6f346ee79aa0b7f10d81dd8de0ed36f404444a8ed187caf51a7c6be2af4c35",
+        "time": "O(S + D)",
+        "auxiliarySpace": "O(S + D); raw O(S)",
+        "assumptionsAndExternalCosts": "Existing array decoder/zlib behavior; serialized borrowed range and requested arrays.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/ArchiveFs/PkrArchiveFileSystem.cs",
+        "declaration": "OpenRead",
+        "startLine": 136,
+        "endLine": 149,
+        "sourceSha256": "038cd1f7cb0c19d72e359d50999aaf047ed92cb3ba7968506f1af7486b73caec",
+        "callableLfSha256": "92645ff3bff06111714139280d6d4500e9e11c99bf80b32a2de0996eb656ece9",
+        "time": "O(S + D)",
+        "auxiliarySpace": "Fixed codec/copy memory; O(D), or raw O(S), temporary disk",
+        "assumptionsAndExternalCosts": "Existing complete independent member snapshot with codec/storage costs.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/ArchiveFs/PkrArchiveFileSystem.cs",
+        "declaration": "ValidateStoredRange",
+        "startLine": 156,
+        "endLine": 172,
+        "sourceSha256": "038cd1f7cb0c19d72e359d50999aaf047ed92cb3ba7968506f1af7486b73caec",
+        "callableLfSha256": "ba2ad15a3c28c5178d0c7f596202dd60cda422ce691da86340fcc284c06b1e65",
+        "time": "O(1) success; O(L) diagnostic formatting",
+        "auxiliarySpace": "O(1) success; O(L) diagnostic formatting",
+        "assumptionsAndExternalCosts": "Original checked conversions/range limits; source extent lookup external.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/ArchiveFs/PkrArchiveFileSystem.cs",
+        "declaration": "Dispose",
+        "startLine": 176,
+        "endLine": 187,
+        "sourceSha256": "038cd1f7cb0c19d72e359d50999aaf047ed92cb3ba7968506f1af7486b73caec",
+        "callableLfSha256": "bad04eb0b9a824962ccb7267f30a653a13fdddee95273a4fe06491f0617a660f",
+        "time": "O(1) local + external ordered cleanup",
+        "auxiliarySpace": "O(1) local",
+        "assumptionsAndExternalCosts": "Caller drains reads before disposal; same owner retains retry/temp deletion.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystemBase.cs",
+        "declaration": "TryOpenNested(ArchiveEntry,CancellationToken)",
+        "startLine": 68,
+        "endLine": 170,
+        "sourceSha256": "7636e54a72ac63b0ac41feb13eaa1337fb3b40e0a376506dd26796b07003a7b1",
+        "callableLfSha256": "317a9014e81065d780792afd87180bea9c763e329846540d42bb40163ae788f0",
+        "time": "New PKR branch O(1) + OpenNested; unchanged legacy branches include source/parser work",
+        "auxiliarySpace": "O(1) delegation plus called backend; unchanged fallback may allocate complete input and companion arrays",
+        "assumptionsAndExternalCosts": "Other format behavior untouched; exact occurrence and caller-held source lifetime.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      }
+    ],
+    "callbacks": [
+      {
+        "file": "src/NeversoftMultitool/Core/Formats/ArchiveFs/PkrArchiveFileSystem.cs",
+        "line": 105,
+        "expression": "() => preparation.Initialize(cancellationToken)",
+        "lfExpressionSha256": "c025dd0e631de7505f60d5b1408ea93af20ea36c3b10584aec913eccaa092af8",
+        "chargedTo": "InitializeNestedInput"
+      }
+    ]
+  },
+  "tests": {
+    "scope": "New maintained test/fixture callables only, not repository coverage. Automatic accessors have no authored bodies.",
+    "variables": {
+      "P": "Encoded test package bytes",
+      "N": "Members",
+      "D": "Decoded fixture bytes",
+      "K": "Requested span length",
+      "R": "Cancellation callbacks",
+      "Z": "Platform zlib work"
+    },
+    "callables": [
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "declaration": "public void ExactOccurrenceCapturesCompletePackageAndPreservesDuplicateMembers()",
+        "startLine": 19,
+        "endLine": 65,
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfDeclarationThroughBodySha256": "015f7d457313e80480f2cccdd1160de8474f5e066eb5d09974ebfe6e20ac7f2a",
+        "time": "O(P+D+N+Z) fixture/operation/comparison work + external cleanup and cancellation O(R)",
+        "auxiliarySpace": "O(P+D+N) test arrays/catalogs + O(P+D) snapshot disk; constant-sized gate assertions after fixture setup",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "declaration": "public void ActualParentBackendsPreserveNestedBytesAfterRetirement(bool physical)",
+        "startLine": 72,
+        "endLine": 92,
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfDeclarationThroughBodySha256": "e2ad8b1bf7822be9a70c459764caf2e20810601623dbeb5f7ca0482e69d4f458",
+        "time": "O(P+D+N+Z) fixture/operation/comparison work + external cleanup and cancellation O(R)",
+        "auxiliarySpace": "O(P+D+N) test arrays/catalogs + O(P+D) snapshot disk; constant-sized gate assertions after fixture setup",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "declaration": "public void ActualParentBackendsKeepDeclaredIntegerSizeGate(bool physical)",
+        "startLine": 99,
+        "endLine": 114,
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfDeclarationThroughBodySha256": "3fafd5d7b3295570d2c8845448e613221b0fde9236043c2919de4ad23cc5fb98",
+        "time": "O(P+D+N+Z) fixture/operation/comparison work + external cleanup and cancellation O(R)",
+        "auxiliarySpace": "O(P+D+N) test arrays/catalogs + O(P+D) snapshot disk; constant-sized gate assertions after fixture setup",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "declaration": "public void RejectedCatalogRetiresCompleteOriginalInput(string kind)",
+        "startLine": 122,
+        "endLine": 135,
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfDeclarationThroughBodySha256": "c88ca2f46ba4bfec3913dd9ffa9c85ef261af6b1eb62d64da469b3ad1a8e7377",
+        "time": "O(P+D+N+Z) fixture/operation/comparison work + external cleanup and cancellation O(R)",
+        "auxiliarySpace": "O(P+D+N) test arrays/catalogs + O(P+D) snapshot disk; constant-sized gate assertions after fixture setup",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "declaration": "public void PreCanceledAdmissionNeverOpensOriginalCursor()",
+        "startLine": 139,
+        "endLine": 151,
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfDeclarationThroughBodySha256": "639238aff1f38fa452fb4ba8f98e4f4261c1491f7ef4d07d8c542f2db90e0fd6",
+        "time": "O(P+D+N+Z) fixture/operation/comparison work + external cleanup and cancellation O(R)",
+        "auxiliarySpace": "O(P+D+N) test arrays/catalogs + O(P+D) snapshot disk; constant-sized gate assertions after fixture setup",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "declaration": "public async Task CanceledCaptureRetiresOrRetainsOriginalCursor(bool failClose)",
+        "startLine": 159,
+        "endLine": 194,
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfDeclarationThroughBodySha256": "3c085ac0f99a8b1f4ff71a43e5b4ffe061f86ce05dfc50be96b565cff2d841ae",
+        "time": "O(P+D+N+Z) fixture/operation/comparison work + external cleanup and cancellation O(R)",
+        "auxiliarySpace": "O(P+D+N) test arrays/catalogs + O(P+D) snapshot disk; constant-sized gate assertions after fixture setup",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "declaration": "public void CancellationAtOriginalRetirementPreventsChildPublication()",
+        "startLine": 198,
+        "endLine": 213,
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfDeclarationThroughBodySha256": "97e4acc291c33a52f7e61ffadbb3808cb9a54eba9991c1e7317524d6a6ae55d6",
+        "time": "O(P+D+N+Z) fixture/operation/comparison work + external cleanup and cancellation O(R)",
+        "auxiliarySpace": "O(P+D+N) test arrays/catalogs + O(P+D) snapshot disk; constant-sized gate assertions after fixture setup",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "declaration": "public async Task CapturedMemberCursorsOutliveAdmissionAndArchiveOwners(bool compressed)",
+        "startLine": 221,
+        "endLine": 258,
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfDeclarationThroughBodySha256": "897b940847fe0ecd3e4cb12476bc7a7c1de738c45b1657cfee0e24d948288cb3",
+        "time": "O(P+D+N+Z) fixture/operation/comparison work + external cleanup and cancellation O(R)",
+        "auxiliarySpace": "O(P+D+N) test arrays/catalogs + O(P+D) snapshot disk; constant-sized gate assertions after fixture setup",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "declaration": "public async Task SourceReadFailurePreservesLegacyResultAndRetryIdentity(bool failClose)",
+        "startLine": 266,
+        "endLine": 305,
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfDeclarationThroughBodySha256": "514cdbd5db4c726aa2de6ca653254669c2cc9fdc271e44896ae111666a233c51",
+        "time": "O(P+D+N+Z) fixture/operation/comparison work + external cleanup and cancellation O(R)",
+        "auxiliarySpace": "O(P+D+N) test arrays/catalogs + O(P+D) snapshot disk; constant-sized gate assertions after fixture setup",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "declaration": "public async Task CompletedCaptureRetainsFailedOriginalCloseUntilExplicitRetry()",
+        "startLine": 310,
+        "endLine": 332,
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfDeclarationThroughBodySha256": "930e45645b32455a9d42bf2d406939fbdf13a567e2a484d474a1bb5599209a26",
+        "time": "O(P+D+N+Z) fixture/operation/comparison work + external cleanup and cancellation O(R)",
+        "auxiliarySpace": "O(P+D+N) test arrays/catalogs + O(P+D) snapshot disk; constant-sized gate assertions after fixture setup",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "declaration": "private static byte[] RejectedPackage(string kind)",
+        "startLine": 337,
+        "endLine": 354,
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfDeclarationThroughBodySha256": "4ebe7d80f021404c11750c0111a772307391fb6b9cdd970fa950909ab023cf84",
+        "time": "O(P+Z)",
+        "auxiliarySpace": "O(P+codec state)",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "declaration": "private static async Task RetireFailureAsync(Exception failure)",
+        "startLine": 359,
+        "endLine": 363,
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfDeclarationThroughBodySha256": "3289979052d44ba78fe68cd73bdb68679a3a84caf919121407cdef536d5897ac",
+        "time": "O(owner stages) + external retirement",
+        "auxiliarySpace": "O(1) local",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputFixture.cs",
+        "declaration": "internal static ArchiveEntry Entry(long size)",
+        "startLine": 15,
+        "endLine": 16,
+        "sourceSha256": "6e54a4b3994d23b1cb8edb2dd25545506c8477e429f187fa32ea2081aa97aba7",
+        "lfDeclarationThroughBodySha256": "300a34baaf0fc260771e0a74791cc5dcca368913ab53700d6b11b61407a281bc",
+        "time": "O(1)",
+        "auxiliarySpace": "O(1)",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputFixture.cs",
+        "declaration": "internal static byte[] Package(params (string Name, byte[] Payload, bool Compressed)[] files)",
+        "startLine": 23,
+        "endLine": 58,
+        "sourceSha256": "6e54a4b3994d23b1cb8edb2dd25545506c8477e429f187fa32ea2081aa97aba7",
+        "lfDeclarationThroughBodySha256": "1703278eadebee288ee8700eb7e11b410b8029d375df130c653735f1a57e35b5",
+        "time": "O(P+N+Z)",
+        "auxiliarySpace": "O(P+N+codec state)",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputFixture.cs",
+        "declaration": "internal static byte[] Payload(int length)",
+        "startLine": 63,
+        "endLine": 71,
+        "sourceSha256": "6e54a4b3994d23b1cb8edb2dd25545506c8477e429f187fa32ea2081aa97aba7",
+        "lfDeclarationThroughBodySha256": "fdb175eb59adc3e5e94d6928c27cfab645cc02cf0634627c7a7dc288c2985bec",
+        "time": "O(D)",
+        "auxiliarySpace": "O(D)",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputFixture.cs",
+        "declaration": "private static byte[] Compress(byte[] payload)",
+        "startLine": 76,
+        "endLine": 86,
+        "sourceSha256": "6e54a4b3994d23b1cb8edb2dd25545506c8477e429f187fa32ea2081aa97aba7",
+        "lfDeclarationThroughBodySha256": "a2ee4a51afb88e2a972ad0b48fdea4120f978915788d3946ba28b1f486b75900",
+        "time": "O(D+Z)",
+        "auxiliarySpace": "O(encoded payload+codec state)",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputFixture.cs",
+        "declaration": "private static void WriteName(BinaryWriter writer, string name)",
+        "startLine": 91,
+        "endLine": 97,
+        "sourceSha256": "6e54a4b3994d23b1cb8edb2dd25545506c8477e429f187fa32ea2081aa97aba7",
+        "lfDeclarationThroughBodySha256": "00e5308a84241971c8c83c224ece0cbb903cc99e10c38fd0a51c1efe7dd05dd4",
+        "time": "O(1), fixed 32-byte field",
+        "auxiliarySpace": "O(1), fixed 32-byte field",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputStream.cs",
+        "declaration": "public override int Read(Span<byte> buffer)",
+        "startLine": 43,
+        "endLine": 62,
+        "sourceSha256": "0e5fd896d2c4d9c49ddce67eecf74115e2b6de3bc7c18fd66859b1fd340d7ad6",
+        "lfDeclarationThroughBodySha256": "ee9c4317c85be83ebc62caa1bb0b14ba1815dbe5cafd55d32c221cef7143ce35",
+        "time": "O(min(K,4093)) + external callback",
+        "auxiliarySpace": "O(1) beyond fixed 4093-byte instance scratch",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputStream.cs",
+        "declaration": "public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));",
+        "startLine": 69,
+        "endLine": 69,
+        "sourceSha256": "0e5fd896d2c4d9c49ddce67eecf74115e2b6de3bc7c18fd66859b1fd340d7ad6",
+        "lfDeclarationThroughBodySha256": "dedb83aa43ab45a27b7fb089f0126f21948f0783c4eff763e3a911eda91fecb6",
+        "time": "O(min(K,4093)) + external callback",
+        "auxiliarySpace": "O(1) beyond fixed 4093-byte instance scratch",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputStream.cs",
+        "declaration": "protected override void Dispose(bool disposing)",
+        "startLine": 73,
+        "endLine": 91,
+        "sourceSha256": "0e5fd896d2c4d9c49ddce67eecf74115e2b6de3bc7c18fd66859b1fd340d7ad6",
+        "lfDeclarationThroughBodySha256": "ed143909bfca1088eda2987c5646dfe048361d1b81fd19b22d28f459edd7aaa5",
+        "time": "O(1) + external close/callback",
+        "auxiliarySpace": "O(1) beyond fixed 4093-byte instance scratch",
+        "assumptionsAndExternalCosts": "Fixture sizes explicit, process RSS not bounded by this test. Filesystem/zlib/Shared owner and cancellation callback costs external; test callbacks must terminate.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputStream.cs",
+        "declaration": "internal sealed class NestedPkrCapturedInputStream(byte[] bytes) : MemoryStream(bytes, writable: false)",
+        "startLine": 7,
+        "endLine": 7,
+        "sourceSha256": "0e5fd896d2c4d9c49ddce67eecf74115e2b6de3bc7c18fd66859b1fd340d7ad6",
+        "lfDeclarationThroughBodySha256": "d89391f2b7dbc7c6cffe781aba691a790bd16c01bee629d66fd9041723050477",
+        "time": "O(1), borrowed byte array",
+        "auxiliarySpace": "Fixed 4093-byte scratch and fixed exception metadata",
+        "assumptionsAndExternalCosts": "Borrowed array retained, MemoryStream constructor does not copy; field initializers charged here.",
+        "reviewStatus": "Source-hashed reviewed; affected qualification passes; native/repository acceptance open."
+      }
+    ],
+    "callbacks": [
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 29,
+        "sourceLine": "using var parent = new StreamingParent([first, selected], entry =>",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "5eb3815506eeeaa0531b46c2fc1fb541aa16aab4fe6616472d0c2b2bc7b1dea6",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 50,
+        "sourceLine": "Assert.Equal(legacy.Entries.Select(entry => (entry.FullName, entry.Offset, entry.Size, entry.CompressedSize, entry.IsCompressed)),",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "2b22172a06f2ec82cea271ee4d85313f1f2b33a92d7f6a19ddc70a30f695d05c",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 51,
+        "sourceLine": "child.Entries.Select(entry => (entry.FullName, entry.Offset, entry.Size, entry.CompressedSize, entry.IsCompressed)));",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "136bca62b60f5ddf136e63eea649cff22a08d5a68b407eb595e20a85ca2e716a",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 82,
+        "sourceLine": "() => package, null, null);",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "50f751530b74f74497d52ea4c25a1b0c403474ad34138ff729c98a9b3e8e6df2",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 110,
+        "sourceLine": "() => package, null, null);",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "50f751530b74f74497d52ea4c25a1b0c403474ad34138ff729c98a9b3e8e6df2",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 112,
+        "sourceLine": "Assert.Throws<InvalidDataException>(() => parent.ReadEntry(entry));",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "5e58437810f923a6c931989997f52528203c2a072070e09e431ccc409ee16fe1",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 127,
+        "sourceLine": "using var parent = new StreamingParent([entry], _ => input);",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "df9327cc2e4de21e0d0bc5cabff40ee892dc011d589772100a5ae02905995359",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 144,
+        "sourceLine": "using var parent = new StreamingParent([entry], _ => throw new InvalidOperationException(\"Unexpected original open.\"));",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "775a17569a7429e9e4531672f3cf63102d8728d9b9f5f61ad095d88e2e89db67",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 146,
+        "sourceLine": "var failure = Assert.Throws<OperationCanceledException>(() => parent.TryOpenNested(entry, cancellation.Token));",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "36b6fb8b2130cc5709585f2eda54bfb2dbf97a971bdbdb8c38eeb00f5dec878b",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 169,
+        "sourceLine": "using var parent = new StreamingParent([entry], _ => input);",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "df9327cc2e4de21e0d0bc5cabff40ee892dc011d589772100a5ae02905995359",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 171,
+        "sourceLine": "var failure = Assert.Throws<OperationCanceledException>(() => parent.TryOpenNested(entry, cancellation.Token));",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "36b6fb8b2130cc5709585f2eda54bfb2dbf97a971bdbdb8c38eeb00f5dec878b",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 204,
+        "sourceLine": "using var parent = new StreamingParent([entry], _ => input);",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "df9327cc2e4de21e0d0bc5cabff40ee892dc011d589772100a5ae02905995359",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 206,
+        "sourceLine": "var failure = Assert.Throws<OperationCanceledException>(() => parent.TryOpenNested(entry, cancellation.Token));",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "36b6fb8b2130cc5709585f2eda54bfb2dbf97a971bdbdb8c38eeb00f5dec878b",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 228,
+        "sourceLine": "using var parent = new StreamingParent([entry], _ => input);",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "df9327cc2e4de21e0d0bc5cabff40ee892dc011d589772100a5ae02905995359",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 252,
+        "sourceLine": "var failure = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "024ba01d52ebd8cb30d9b464f49a8fc9f589a4f679d68a9d0a58ac27dcbce08b",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 277,
+        "sourceLine": "using var parent = new StreamingParent([entry], _ => input);",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "df9327cc2e4de21e0d0bc5cabff40ee892dc011d589772100a5ae02905995359",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 282,
+        "sourceLine": "Assert.Same(original, Assert.Throws<IOException>(() => parent.TryOpenNested(entry, TestContext.Current.CancellationToken)));",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "0153e0d53391f1ba5136d81ea60374793dffb719238ff0e74da62bb8255d99d0",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 315,
+        "sourceLine": "using var parent = new StreamingParent([entry], _ => input);",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "df9327cc2e4de21e0d0bc5cabff40ee892dc011d589772100a5ae02905995359",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputTests.cs",
+        "line": 316,
+        "sourceLine": "var failure = Assert.Throws<IOException>(() => parent.TryOpenNested(entry, TestContext.Current.CancellationToken));",
+        "sourceSha256": "ab71bcb0dad573ae95f5c96a249c8c7453593d28094f15f1f08578e55a3d8c8e",
+        "lfLineSha256": "658f3fc0dc69adfac2d495938d61d1cda5a46b033420257b2f3c0b42b7c83c19",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputFixture.cs",
+        "line": 25,
+        "sourceLine": "var stored = files.Select(file => file.Compressed ? Compress(file.Payload) : file.Payload).ToArray();",
+        "sourceSha256": "6e54a4b3994d23b1cb8edb2dd25545506c8477e429f187fa32ea2081aa97aba7",
+        "lfLineSha256": "6ae3075bc8b9de03dc1e15a8d14879c85629ed96ecc097e448f1ae00a987f46b",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      },
+      {
+        "file": "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NestedPkrCapturedInputFixture.cs",
+        "line": 29,
+        "sourceLine": "writer.Write(checked((uint)(8 + stored.Sum(bytes => bytes.Length))));",
+        "sourceSha256": "6e54a4b3994d23b1cb8edb2dd25545506c8477e429f187fa32ea2081aa97aba7",
+        "lfLineSha256": "e2ff9bdde37c543e3a3884621accad9fbd581f806ac017170c0763214e3cd51c",
+        "time": "O(1) local projection/factory/throw plus called decode/read/cancel operation; cancel dispatch O(R)",
+        "auxiliarySpace": "O(1) local; called operation costs charged to enclosing callable"
+      }
+    ]
+  },
+  "qualification": "82/82including17new, no skips; Full portable311/tests617/Windows288 warnings, zero errors/scoped findings"
+}

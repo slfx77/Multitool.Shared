@@ -1,0 +1,1103 @@
+{
+  "schema": "poster-cleanup-diagnostics-source-review/v1",
+  "created_utc": "2026-09-14T03:30:05.359629+00:00",
+  "base_commit": "d5072749a83f68d4b31947305f657153a77075ca",
+  "scope": "One shared poster orchestration method, one Core test literal-array allocation and existing Media cleanup tests/fixture. Four C# files; no codecs, hashes, cache recipes, archive adapters, sources or leases changed.",
+  "hash_identity_note": "sha256 measures working bytes. sha256_lf and callable_sha256_lf normalize CRLF to LF. git_filtered_blob_sha1 uses read-only git hash-object -- path without -w. Changed source invalidates its previous whole-file review, so this follow-up preserves unchanged callable correspondence and supersedes only the affected source hashes.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/CachedVideoPoster.cs",
+      "bytes": 16253,
+      "sha256": "5d29f5ac503c4a655a32413ae8e4d52d36b94de898fea62c1465de9a3753a48d",
+      "sha256_lf": "5d29f5ac503c4a655a32413ae8e4d52d36b94de898fea62c1465de9a3753a48d",
+      "git_filtered_blob_sha1": "53812184ef13cc281f1f2e13be1faaae7af16f5a",
+      "baseline_sha256_lf": "8f4788af855252ada1a47f13b98d3f5cfcca16edb2525ce9560b9c9392988ba7",
+      "syntax_errors": []
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/AssetReferenceTests.cs",
+      "bytes": 6016,
+      "sha256": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "sha256_lf": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "git_filtered_blob_sha1": "7bb27e1ba6a593d414ee762486a6195b6f0416b8",
+      "baseline_sha256_lf": "a8b23d4a1b7acbf9a9e6b2b7bd2386a2161d6490aaac91cebfd6fc82c3e8b5d4",
+      "syntax_errors": []
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "bytes": 19238,
+      "sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "git_filtered_blob_sha1": "b296a63b4af5528ce90811e565f27b504e89367a",
+      "baseline_sha256_lf": "5a16c5eaad7d201d791dad09a9d3ee04254667ea27fe5b52f6965575ba7b60aa",
+      "syntax_errors": []
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "bytes": 6658,
+      "sha256": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "sha256_lf": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "git_filtered_blob_sha1": "e1075498b4bc3ace108c10f9234fbbdf6c7d952f",
+      "baseline_sha256_lf": "3d33ba539c3384dff872ece3c61fe60916d5c675cac19081af373b4747124952",
+      "syntax_errors": []
+    }
+  ],
+  "changed_callables_reviewed": 16,
+  "callables": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/CachedVideoPoster.cs",
+      "name": "ReadCoreAsync",
+      "kind": "method_declaration",
+      "line": 82,
+      "source_sha256": "5d29f5ac503c4a655a32413ae8e4d52d36b94de898fea62c1465de9a3753a48d",
+      "source_sha256_lf": "5d29f5ac503c4a655a32413ae8e4d52d36b94de898fea62c1465de9a3753a48d",
+      "callable_sha256_lf": "ffb46df363af55bdbc44938bab4f0e43c7254c872abfe2941833e79655e6b6c6",
+      "time": "O(P) argument validation plus inherited source/hash/cache/decode/cleanup costs; O(S) exception-stack work on failure",
+      "auxiliary_space": "O(P + S) local validation/failure state plus inherited stream/snapshot/decoder state",
+      "assumptions_and_external_costs": "P is relevant identity/name length; S is runtime exception stack state. The control-flow repair captures the original ExceptionDispatchInfo and attempts all existing cleanup once before rethrowing. No traversal, buffer cap, payload copy, decoder, cache operation or ownership boundary changes. A primary failure wins over later cleanup errors/cancellation; without a primary, cleanup errors retain identity or become the inner error of an OCE with the exact canceled request token. Exception.Data and runtime stack formatting costs remain external.",
+      "xml_documentation": "Adjacent member XML describes the current behavior; no XML is placed on a local-function statement.",
+      "review_status": "Scoped source review complete; this changed revision has not been compiled or executed."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/AssetReferenceTests.cs",
+      "name": "OccurrenceJsonRoundTripsExactTokenWithRequiredConstructorPolicy",
+      "kind": "method_declaration",
+      "line": 30,
+      "source_sha256": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "source_sha256_lf": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "callable_sha256_lf": "b62fdee091c45ea0278ce279f5f70872a60e93939593e39175806f2c1d2baaee",
+      "time": "O(J) JSON/parsing/assertion work plus framework costs",
+      "auxiliary_space": "O(J) JSON state; O(1) shared expected-name array",
+      "assumptions_and_external_costs": "J is the fixed small serialized test value. Only the three literal expected property names move to a static readonly field. They remain independent ordered literals and are never derived from production members. The array is allocated once by generated type initialization; serialized fields, assertions and cases remain identical.",
+      "xml_documentation": "Adjacent member XML describes the current behavior; no XML is placed on a local-function statement.",
+      "review_status": "Scoped source review complete; this changed revision has not been compiled or executed."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "PrimaryDecoderFailureSurvivesCleanupFailure",
+      "kind": "method_declaration",
+      "line": 182,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "acd88f187f1e0497e1d45948cac2d46aec37edc8f1fa03202fea7e1b5f9d8833",
+      "time": "O(B + Q + P + S) fixture/oracle work plus inherited poster/cache/filesystem and assertion costs",
+      "auxiliary_space": "O(B + Q + P + S) fixture and exception state plus inherited bounded snapshot processing",
+      "assumptions_and_external_costs": "Each added case uses two source bytes (B=2), one 1x1 RGBA image where decoding succeeds (Q=4), a private temporary snapshot and existing fixture ownership. Two boolean theories plus one fact give five cases. Disposal cancellation is linked to TestContext cancellation and raised only by the stream's first-disposal hook. Exact primary/cleanup objects, original stack frame, request token, source ownership and exact temporary-file/directory retirement are asserted. No execution is claimed here.",
+      "xml_documentation": "Adjacent member XML describes the current behavior; no XML is placed on a local-function statement.",
+      "review_status": "Scoped source review complete; this changed revision has not been compiled or executed."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "PrimaryDecoderFailureSurvivesCleanupFailure",
+      "kind": "lambda_expression",
+      "line": 199,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "7a1658754333739ae7b2bfeafde2c17ebf8c5b51d6f9aaf0f50d8ecbf56ed74e",
+      "time": "O(1) callback work plus invoked production/assertion/exception costs",
+      "auxiliary_space": "O(1) retained closure state plus invoked operation state",
+      "assumptions_and_external_costs": "Callbacks capture the actual protected stream, assert pre-disposal cancellation state, emit one existing one-pixel fixture image, throw the original decoder error or await the real poster call. They do not replace source cleanup or implement an alternative poster pipeline.",
+      "xml_documentation": "Assertion/decoder callback covered by its enclosing test's XML and reviewed body.",
+      "review_status": "Scoped source review complete; this changed revision has not been compiled or executed."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "PrimaryDecoderFailureSurvivesCleanupFailure",
+      "kind": "lambda_expression",
+      "line": 200,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "ef3dacd8b1fe739de238b11fec9f33405bc470c33fae3c4f8e73517fabd2351c",
+      "time": "O(1) callback work plus invoked production/assertion/exception costs",
+      "auxiliary_space": "O(1) retained closure state plus invoked operation state",
+      "assumptions_and_external_costs": "Callbacks capture the actual protected stream, assert pre-disposal cancellation state, emit one existing one-pixel fixture image, throw the original decoder error or await the real poster call. They do not replace source cleanup or implement an alternative poster pipeline.",
+      "xml_documentation": "Assertion/decoder callback covered by its enclosing test's XML and reviewed body.",
+      "review_status": "Scoped source review complete; this changed revision has not been compiled or executed."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "PrimaryDecoderFailureSurvivesCleanupFailure",
+      "kind": "lambda_expression",
+      "line": 201,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "543ab6c8504ae989a055a057b11990283e968ff734bec9b8280fb1658523d6d3",
+      "time": "O(1) callback work plus invoked production/assertion/exception costs",
+      "auxiliary_space": "O(1) retained closure state plus invoked operation state",
+      "assumptions_and_external_costs": "Callbacks capture the actual protected stream, assert pre-disposal cancellation state, emit one existing one-pixel fixture image, throw the original decoder error or await the real poster call. They do not replace source cleanup or implement an alternative poster pipeline.",
+      "xml_documentation": "Assertion/decoder callback covered by its enclosing test's XML and reviewed body.",
+      "review_status": "Scoped source review complete; this changed revision has not been compiled or executed."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "SuccessfulDecodePropagatesCleanupFailure",
+      "kind": "method_declaration",
+      "line": 216,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "7a3dc4780f263b6604edd93f0c30e641bbec63b02e1fff9f869639d28f6d1ab4",
+      "time": "O(B + Q + P + S) fixture/oracle work plus inherited poster/cache/filesystem and assertion costs",
+      "auxiliary_space": "O(B + Q + P + S) fixture and exception state plus inherited bounded snapshot processing",
+      "assumptions_and_external_costs": "Each added case uses two source bytes (B=2), one 1x1 RGBA image where decoding succeeds (Q=4), a private temporary snapshot and existing fixture ownership. Two boolean theories plus one fact give five cases. Disposal cancellation is linked to TestContext cancellation and raised only by the stream's first-disposal hook. Exact primary/cleanup objects, original stack frame, request token, source ownership and exact temporary-file/directory retirement are asserted. No execution is claimed here.",
+      "xml_documentation": "Adjacent member XML describes the current behavior; no XML is placed on a local-function statement.",
+      "review_status": "Scoped source review complete; this changed revision has not been compiled or executed."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "SuccessfulDecodePropagatesCleanupFailure",
+      "kind": "lambda_expression",
+      "line": 226,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "d6480ba3165ea91fb007e7be49a04d82fe33a5755f9a3ec47eb51176c484b504",
+      "time": "O(1) callback work plus invoked production/assertion/exception costs",
+      "auxiliary_space": "O(1) retained closure state plus invoked operation state",
+      "assumptions_and_external_costs": "Callbacks capture the actual protected stream, assert pre-disposal cancellation state, emit one existing one-pixel fixture image, throw the original decoder error or await the real poster call. They do not replace source cleanup or implement an alternative poster pipeline.",
+      "xml_documentation": "Assertion/decoder callback covered by its enclosing test's XML and reviewed body.",
+      "review_status": "Scoped source review complete; this changed revision has not been compiled or executed."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "SuccessfulDecodePropagatesCleanupFailure",
+      "kind": "lambda_expression",
+      "line": 227,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "ef3dacd8b1fe739de238b11fec9f33405bc470c33fae3c4f8e73517fabd2351c",
+      "time": "O(1) callback work plus invoked production/assertion/exception costs",
+      "auxiliary_space": "O(1) retained closure state plus invoked operation state",
+      "assumptions_and_external_costs": "Callbacks capture the actual protected stream, assert pre-disposal cancellation state, emit one existing one-pixel fixture image, throw the original decoder error or await the real poster call. They do not replace source cleanup or implement an alternative poster pipeline.",
+      "xml_documentation": "Assertion/decoder callback covered by its enclosing test's XML and reviewed body.",
+      "review_status": "Scoped source review complete; this changed revision has not been compiled or executed."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "SuccessfulDecodePropagatesCleanupFailure",
+      "kind": "lambda_expression",
+      "line": 228,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "4151870e5eed5ed47438e05577fc7ecdc112c1dd1f14c92c21e10eb95514522c",
+      "time": "O(1) callback work plus invoked production/assertion/exception costs",
+      "auxiliary_space": "O(1) retained closure state plus invoked operation state",
+      "assumptions_and_external_costs": "Callbacks capture the actual protected stream, assert pre-disposal cancellation state, emit one existing one-pixel fixture image, throw the original decoder error or await the real poster call. They do not replace source cleanup or implement an alternative poster pipeline.",
+      "xml_documentation": "Assertion/decoder callback covered by its enclosing test's XML and reviewed body.",
+      "review_status": "Scoped source review complete; this changed revision has not been compiled or executed."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "DisposalCancellationRetainsRequestToken",
+      "kind": "method_declaration",
+      "line": 246,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "29bde972871238637ef98f6dde4c8ac28fdabaf14eb88291f46120bc858ae074",
+      "time": "O(B + Q + P + S) fixture/oracle work plus inherited poster/cache/filesystem and assertion costs",
+      "auxiliary_space": "O(B + Q + P + S) fixture and exception state plus inherited bounded snapshot processing",
+      "assumptions_and_external_costs": "Each added case uses two source bytes (B=2), one 1x1 RGBA image where decoding succeeds (Q=4), a private temporary snapshot and existing fixture ownership. Two boolean theories plus one fact give five cases. Disposal cancellation is linked to TestContext cancellation and raised only by the stream's first-disposal hook. Exact primary/cleanup objects, original stack frame, request token, source ownership and exact temporary-file/directory retirement are asserted. No execution is claimed here.",
+      "xml_documentation": "Adjacent member XML describes the current behavior; no XML is placed on a local-function statement.",
+      "review_status": "Scoped source review complete; this changed revision has not been compiled or executed."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "DisposalCancellationRetainsRequestToken",
+      "kind": "lambda_expression",
+      "line": 263,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "7a5013202214cb97222c765078248492ee90b019a0a92e134ea4749774e6e959",
+      "time": "O(1) callback work plus invoked production/assertion/exception costs",
+      "auxiliary_space": "O(1) retained closure state plus invoked operation state",
+      "assumptions_and_external_costs": "Callbacks capture the actual protected stream, assert pre-disposal cancellation state, emit one existing one-pixel fixture image, throw the original decoder error or await the real poster call. They do not replace source cleanup or implement an alternative poster pipeline.",
+      "xml_documentation": "Assertion/decoder callback covered by its enclosing test's XML and reviewed body.",
+      "review_status": "Scoped source review complete; this changed revision has not been compiled or executed."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "DisposalCancellationRetainsRequestToken",
+      "kind": "lambda_expression",
+      "line": 264,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "ef3dacd8b1fe739de238b11fec9f33405bc470c33fae3c4f8e73517fabd2351c",
+      "time": "O(1) callback work plus invoked production/assertion/exception costs",
+      "auxiliary_space": "O(1) retained closure state plus invoked operation state",
+      "assumptions_and_external_costs": "Callbacks capture the actual protected stream, assert pre-disposal cancellation state, emit one existing one-pixel fixture image, throw the original decoder error or await the real poster call. They do not replace source cleanup or implement an alternative poster pipeline.",
+      "xml_documentation": "Assertion/decoder callback covered by its enclosing test's XML and reviewed body.",
+      "review_status": "Scoped source review complete; this changed revision has not been compiled or executed."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "DisposalCancellationRetainsRequestToken",
+      "kind": "lambda_expression",
+      "line": 265,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "07d3779e02719f77d149c216738c60e78d0e13f15750d47cf230afd85d9cea0a",
+      "time": "O(1) callback work plus invoked production/assertion/exception costs",
+      "auxiliary_space": "O(1) retained closure state plus invoked operation state",
+      "assumptions_and_external_costs": "Callbacks capture the actual protected stream, assert pre-disposal cancellation state, emit one existing one-pixel fixture image, throw the original decoder error or await the real poster call. They do not replace source cleanup or implement an alternative poster pipeline.",
+      "xml_documentation": "Assertion/decoder callback covered by its enclosing test's XML and reviewed body.",
+      "review_status": "Scoped source review complete; this changed revision has not been compiled or executed."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "FailDecoder",
+      "kind": "method_declaration",
+      "line": 347,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "fff876595c438c47584e198d10f00fd3efe85a549e6b0448d51919f6f33ede04",
+      "time": "O(S) exception throw/stack costs",
+      "auxiliary_space": "O(S) runtime exception stack state",
+      "assumptions_and_external_costs": "Throws the supplied exception from a named NoInlining frame, independently checking that production cleanup does not replace its identity or erase its throwing frame. No decoder or file I/O is performed by this oracle helper.",
+      "xml_documentation": "Adjacent member XML describes the current behavior; no XML is placed on a local-function statement.",
+      "review_status": "Scoped source review complete; this changed revision has not been compiled or executed."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "name": "Dispose",
+      "kind": "method_declaration",
+      "line": 113,
+      "source_sha256": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "source_sha256_lf": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "callable_sha256_lf": "7b3b1065309d4b8dd63101ecb03bd2e83678f11367ce83862d61f6351a9c2114",
+      "time": "O(1) local plus optional callback and base-disposal/exception costs",
+      "auxiliary_space": "O(1) local plus externally supplied callback/exception state",
+      "assumptions_and_external_costs": "First disposal marks the stream closed, invokes the optional callback once, then throws the existing configured failure. With no callback the baseline behavior is unchanged, including repeated disposal. The added auto-property only retains a test-owned Action; no new stream or framework is introduced.",
+      "xml_documentation": "Adjacent member XML describes the current behavior; no XML is placed on a local-function statement.",
+      "review_status": "Scoped source review complete; this changed revision has not been compiled or executed."
+    }
+  ],
+  "unchanged_callables": 58,
+  "preserved_callables": [
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/CachedVideoPoster.cs",
+      "name": "ReadAsync",
+      "kind": "method_declaration",
+      "line": 34,
+      "source_sha256": "5d29f5ac503c4a655a32413ae8e4d52d36b94de898fea62c1465de9a3753a48d",
+      "source_sha256_lf": "5d29f5ac503c4a655a32413ae8e4d52d36b94de898fea62c1465de9a3753a48d",
+      "callable_sha256_lf": "63414c49475454f59bd32898c5415f26efe14b6c643b6a35deabe9af2cd1c87f",
+      "baseline_line": 34,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/CachedVideoPoster.cs",
+      "name": "ReadAsync",
+      "kind": "method_declaration",
+      "line": 65,
+      "source_sha256": "5d29f5ac503c4a655a32413ae8e4d52d36b94de898fea62c1465de9a3753a48d",
+      "source_sha256_lf": "5d29f5ac503c4a655a32413ae8e4d52d36b94de898fea62c1465de9a3753a48d",
+      "callable_sha256_lf": "6dd3c9bf80935afe1308372a082f959cd003eaaba7f96147197263239a154725",
+      "baseline_line": 65,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/CachedVideoPoster.cs",
+      "name": "ReadProtectedAsync",
+      "kind": "method_declaration",
+      "line": 139,
+      "source_sha256": "5d29f5ac503c4a655a32413ae8e4d52d36b94de898fea62c1465de9a3753a48d",
+      "source_sha256_lf": "5d29f5ac503c4a655a32413ae8e4d52d36b94de898fea62c1465de9a3753a48d",
+      "callable_sha256_lf": "a42c578b87c5c1e8200d847538bc1a2f3ab19059da838929f51a1fe7a16a544c",
+      "baseline_line": 140,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/CachedVideoPoster.cs",
+      "name": "CreateSnapshot",
+      "kind": "method_declaration",
+      "line": 171,
+      "source_sha256": "5d29f5ac503c4a655a32413ae8e4d52d36b94de898fea62c1465de9a3753a48d",
+      "source_sha256_lf": "5d29f5ac503c4a655a32413ae8e4d52d36b94de898fea62c1465de9a3753a48d",
+      "callable_sha256_lf": "49679009139e61a533e82444435b84ca5e9102aa9a332d2b0db44d12ba0e6a8f",
+      "baseline_line": 172,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Video/CachedVideoPoster.cs",
+      "name": "DisposeInputsAsync",
+      "kind": "method_declaration",
+      "line": 206,
+      "source_sha256": "5d29f5ac503c4a655a32413ae8e4d52d36b94de898fea62c1465de9a3753a48d",
+      "source_sha256_lf": "5d29f5ac503c4a655a32413ae8e4d52d36b94de898fea62c1465de9a3753a48d",
+      "callable_sha256_lf": "12194ec8046424713af1ca0fa80903af6f5281eadeb73312f8bf9755134642e3",
+      "baseline_line": 207,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/AssetReferenceTests.cs",
+      "name": "LegacyJsonAndDiagnosticShapeRemainCompatible",
+      "kind": "method_declaration",
+      "line": 14,
+      "source_sha256": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "source_sha256_lf": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "callable_sha256_lf": "1edd4eedb13a769f14669d5aa5ced01d0afabbb6867e03a53351a76960a58b96",
+      "baseline_line": 12,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/AssetReferenceTests.cs",
+      "name": "OccurrenceJsonRoundTripsExactTokenWithRequiredConstructorPolicy",
+      "kind": "lambda_expression",
+      "line": 39,
+      "source_sha256": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "source_sha256_lf": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "callable_sha256_lf": "f137b4122f612d367efcdbad31ad856a8e37ee1ad43da53a8016438265c475bb",
+      "baseline_line": 37,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/AssetReferenceTests.cs",
+      "name": "BlankOccurrenceTokensAreRejected",
+      "kind": "method_declaration",
+      "line": 50,
+      "source_sha256": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "source_sha256_lf": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "callable_sha256_lf": "5fc7ed6bb5e1f13a4ca0c03ef6b8eb218c5e4e302f17d3bb64e65e101955205c",
+      "baseline_line": 48,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/AssetReferenceTests.cs",
+      "name": "BlankOccurrenceTokensAreRejected",
+      "kind": "lambda_expression",
+      "line": 55,
+      "source_sha256": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "source_sha256_lf": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "callable_sha256_lf": "3e3b73b98c4acd2694ca680ec97e3592e7ca07c623ae95b70221654720493081",
+      "baseline_line": 53,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/AssetReferenceTests.cs",
+      "name": "RecordEqualityIncludesOccurrenceWithoutChangingOriginalFields",
+      "kind": "method_declaration",
+      "line": 58,
+      "source_sha256": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "source_sha256_lf": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "callable_sha256_lf": "1a1a444a9e07ad313a9138b891c81ba6938eb792ab20b34cf740ff22d2f13750",
+      "baseline_line": 56,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/AssetReferenceTests.cs",
+      "name": "SourceAwareComparerRetainsExactSourceAndOccurrence",
+      "kind": "method_declaration",
+      "line": 78,
+      "source_sha256": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "source_sha256_lf": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "callable_sha256_lf": "8ccb5caf029233657491203189365cb7b87fd63c0a109c8690bb7eb07f9e48e0",
+      "baseline_line": 76,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/AssetReferenceTests.cs",
+      "name": "SourceAwareComparerRetainsExactSourceAndOccurrence",
+      "kind": "lambda_expression",
+      "line": 101,
+      "source_sha256": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "source_sha256_lf": "f6bfbe777f39f73999ee4643fadbe4b66ea22c136449ae696aca06851a7d0b8f",
+      "callable_sha256_lf": "2be958688e59e226a02b0a025807d4af399e2d295e19e7628e170f69d449caad",
+      "baseline_line": 99,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "ArbitrarySourceMutationCannotChangeProtectedDecode",
+      "kind": "method_declaration",
+      "line": 16,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "4e33f75bc06c77e0cbd72d573f235a47438ee314f1f0f007bd9373b0fe1ad636",
+      "baseline_line": 15,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "ArbitrarySourceMutationCannotChangeProtectedDecode",
+      "kind": "lambda_expression",
+      "line": 28,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "99c3d9c5349b924bb8ead9f15b103494a929b20acc994472cc93c8fbedfc8160",
+      "baseline_line": 27,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "ArbitrarySourceMutationCannotChangeProtectedDecode",
+      "kind": "lambda_expression",
+      "line": 38,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "d701ba8fc6fcb50dcc8692e2a1c6a50fe5639cf51055fcc667e541b3ead7fbca",
+      "baseline_line": 37,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "ArbitrarySourceMutationCannotChangeProtectedDecode",
+      "kind": "lambda_expression",
+      "line": 49,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "f5fbdd37ab5d729442e74e5a7a666bc6a2b37436ba382b69a0b6b9778d8ad882",
+      "baseline_line": 48,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "ArbitrarySourceMutationCannotChangeProtectedDecode",
+      "kind": "lambda_expression",
+      "line": 68,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "000693f14dc5de6edcf39415b8fb7b2808addd1f580c75d780dc8ba5f703fac4",
+      "baseline_line": 67,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "ArbitrarySourceCacheHitStillValidatesProtectedInput",
+      "kind": "method_declaration",
+      "line": 72,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "be680d87b79d4c696a60f406ce547ed8214fda5da3e982476ac8c95e9aaea9e2",
+      "baseline_line": 71,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "ArbitrarySourceCacheHitStillValidatesProtectedInput",
+      "kind": "lambda_expression",
+      "line": 77,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "b3989d365a936a3249ecf45d17035a162dab23a526ea57a35760b2ae99f3b021",
+      "baseline_line": 76,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "ArbitrarySourceCacheHitStillValidatesProtectedInput",
+      "kind": "lambda_expression",
+      "line": 85,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "682b2f7d2abac3183a02772ede5f07ec6ba003c98f1babc65af3417d01d6b2e1",
+      "baseline_line": 84,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "ArbitrarySourceCacheHitStillValidatesProtectedInput",
+      "kind": "lambda_expression",
+      "line": 92,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "375019f6660f5e89f12ac51d0b8ba6916a4618307264215871565cc5c98c9c1d",
+      "baseline_line": 91,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "ArbitrarySourceCacheHitStillValidatesProtectedInput",
+      "kind": "lambda_expression",
+      "line": 106,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "4cbffcdd019e33226ffbe3db73d2d4125301280601951443cd8e9a3157154a5c",
+      "baseline_line": 105,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "SourceReplacementCancelsPublicationButRetainsActiveOwners",
+      "kind": "method_declaration",
+      "line": 112,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "7375719cb049f24f081eda391ead8a3c4bf353a920b8af3961d47b9fcc194bef",
+      "baseline_line": 111,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "SourceReplacementCancelsPublicationButRetainsActiveOwners",
+      "kind": "lambda_expression",
+      "line": 124,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "abc9cf57249969932a4945f7298f22e2a4d71f7b41fe14bd1da99eef6e7741b7",
+      "baseline_line": 123,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "SourceReplacementCancelsPublicationButRetainsActiveOwners",
+      "kind": "lambda_expression",
+      "line": 124,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "4ed6f8cf802483b0d4610470483de40f82a31e0b9bb44023697b36e4a9edd95c",
+      "baseline_line": 123,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "CopyCancellationPreservesTokenDespiteCleanupFailure",
+      "kind": "method_declaration",
+      "line": 159,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "8f7d351193eb2f1a5eb5613295b1d5c3fdc8aa0d1a22e339d4a111e937aba759",
+      "baseline_line": 158,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "CopyCancellationPreservesTokenDespiteCleanupFailure",
+      "kind": "lambda_expression",
+      "line": 170,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "cb5a1769be09bca58916fb24bdd50bf32bb465b49e01235f4e96a03109af9b43",
+      "baseline_line": 169,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "CopyCancellationPreservesTokenDespiteCleanupFailure",
+      "kind": "lambda_expression",
+      "line": 171,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "809f9d50cb60a7c5afe00f7eaaeeac6f37b3e3585377aba9ab7bd48932a8bb12",
+      "baseline_line": 170,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "CopyCancellationPreservesTokenDespiteCleanupFailure",
+      "kind": "lambda_expression",
+      "line": 172,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "689616ab163784155682e9f5b253104a3e325b955b60c8295b94b290eef0b090",
+      "baseline_line": 171,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "ValidatorCancellationRemovesSnapshot",
+      "kind": "method_declaration",
+      "line": 286,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "9496eb53f6d4f0346503f31ee9386ff35c46bbc75077d136622c8ea04dc0fe2a",
+      "baseline_line": 180,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "ValidatorCancellationRemovesSnapshot",
+      "kind": "lambda_expression",
+      "line": 294,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "126a8330757402fd631d24b2e74b39e05bbfaf955cbc567cb36eeaf8f81cdcd4",
+      "baseline_line": 188,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "ValidatorCancellationRemovesSnapshot",
+      "kind": "lambda_expression",
+      "line": 295,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "051a85c1bbc736b5f1f0103af7a2bf1229124e2940bcb07fd1bcce7c29e2ba67",
+      "baseline_line": 189,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "ValidatorCancellationRemovesSnapshot",
+      "kind": "lambda_expression",
+      "line": 299,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "b78691f8dafd4c35e06275e0893f558982f80b39a1f3c61a4410638d5a04118d",
+      "baseline_line": 193,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "KnownOversizeSourceReleasesOpenedStream",
+      "kind": "method_declaration",
+      "line": 309,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "91afa952bfe1fd5882003cdedd3aaca72274c90d3f9df52bb65d0799e6b8495a",
+      "baseline_line": 203,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "KnownOversizeSourceReleasesOpenedStream",
+      "kind": "lambda_expression",
+      "line": 315,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "6dd4248aa5dccd679e411701bccd77072aba7ed39fae34ef627b671929070266",
+      "baseline_line": 209,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "KnownOversizeSourceReleasesOpenedStream",
+      "kind": "lambda_expression",
+      "line": 316,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "d725f49e77dd1a2a977832e1a7c19336b2d365748699e2016ada45450c9041a4",
+      "baseline_line": 210,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "KnownOversizeSourceReleasesOpenedStream",
+      "kind": "lambda_expression",
+      "line": 317,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "971424d749ae4e0b3672b36dfdf398f418fb2c0dfbe357f1b5270166f2f4dd68",
+      "baseline_line": 211,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "DecoderFailureRetiresProtectedSnapshot",
+      "kind": "method_declaration",
+      "line": 325,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "9112859e4a409659a16b616ea9208b6aafd1d185a3b4810764835830ae812591",
+      "baseline_line": 219,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "DecoderFailureRetiresProtectedSnapshot",
+      "kind": "lambda_expression",
+      "line": 333,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "0274710cc834dbcfe95e6490e7937cf813da3218cb26095a45c826d0bfa76fb0",
+      "baseline_line": 227,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "DecoderFailureRetiresProtectedSnapshot",
+      "kind": "lambda_expression",
+      "line": 334,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "114243b939cdaefb1ed56104dd9501d7ded83ac417dac93292a5f91b52566e7a",
+      "baseline_line": 228,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "DecoderFailureRetiresProtectedSnapshot",
+      "kind": "lambda_expression",
+      "line": 335,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "3f944a799b6b9e383dabe75b0584bb9ea3211b1c01e0d84eb13a6eef5c50e184",
+      "baseline_line": 229,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "Source",
+      "kind": "method_declaration",
+      "line": 352,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "de4a01493efe7849a8fc0fea6e94e6488f9cb2566390e945a8145229f2862022",
+      "baseline_line": 239,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "Source",
+      "kind": "lambda_expression",
+      "line": 353,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "72c5bfee4f55d99a9f0f73c74277ea0f46a48547f2e73a67fa19d3a73db5b94d",
+      "baseline_line": 240,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/CachedVideoPosterSourceTests.cs",
+      "name": "Read",
+      "kind": "method_declaration",
+      "line": 359,
+      "source_sha256": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "source_sha256_lf": "3e15e2c3486f6bc5d101ace7ede0d0aefb89a94a3361adb3b91b765bc0d50306",
+      "callable_sha256_lf": "175b768070077278ae9d47a1deb76aae4abeda262569f853ec40c6e4d2a0e101",
+      "baseline_line": 246,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "name": "VideoPosterHashTestStream",
+      "kind": "constructor_declaration",
+      "line": 16,
+      "source_sha256": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "source_sha256_lf": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "callable_sha256_lf": "6589990509a3bd0d3ad3802e00b6c0a663fcacbcc50d9bcd2d605b92911ad095",
+      "baseline_line": 16,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "name": "CanRead",
+      "kind": "property_declaration",
+      "line": 42,
+      "source_sha256": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "source_sha256_lf": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "callable_sha256_lf": "c5ed7dfae37531aff84b60d2ab74a3c21a2aa26da13448f446302fb96409e1a0",
+      "baseline_line": 40,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "name": "CanSeek",
+      "kind": "property_declaration",
+      "line": 44,
+      "source_sha256": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "source_sha256_lf": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "callable_sha256_lf": "d32f80fccc2ef8744c8dc1264cf41963555538a2c26d30942fe788bdb920cc5e",
+      "baseline_line": 42,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "name": "CanWrite",
+      "kind": "property_declaration",
+      "line": 46,
+      "source_sha256": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "source_sha256_lf": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "callable_sha256_lf": "a8bcf65782be461a76ddbe1c38d538ab84fcbb651039d7245a493aef3e9795e5",
+      "baseline_line": 44,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "name": "Length",
+      "kind": "property_declaration",
+      "line": 48,
+      "source_sha256": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "source_sha256_lf": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "callable_sha256_lf": "05f5b8605d7dcb5482fe425cbee5fb21e15637fcb8e10260857ce532561a15ec",
+      "baseline_line": 46,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "name": "Position",
+      "kind": "accessor_declaration",
+      "line": 52,
+      "source_sha256": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "source_sha256_lf": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "callable_sha256_lf": "91e6cf6d784445a2423d3fa6a83a96b6d59992821721e5a7f0708f5f28d8801f",
+      "baseline_line": 50,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "name": "Position",
+      "kind": "accessor_declaration",
+      "line": 53,
+      "source_sha256": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "source_sha256_lf": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "callable_sha256_lf": "6bb5bc660ee00754634fda79491276ec62de25956e127e4bbedc88b5c7e285f0",
+      "baseline_line": 51,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "name": "Read",
+      "kind": "method_declaration",
+      "line": 63,
+      "source_sha256": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "source_sha256_lf": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "callable_sha256_lf": "03e84ccab208361273a0c88a2b7861b7d6b8034391640add5fb841aab1251964",
+      "baseline_line": 61,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "name": "Read",
+      "kind": "method_declaration",
+      "line": 79,
+      "source_sha256": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "source_sha256_lf": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "callable_sha256_lf": "ee8dcd37486dfd78ee0192e5e0d9ef0c729087518122056b7992e770449c1b95",
+      "baseline_line": 77,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "name": "ReadAsync",
+      "kind": "method_declaration",
+      "line": 84,
+      "source_sha256": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "source_sha256_lf": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "callable_sha256_lf": "5362648634b4197a53f73ff6c0f73b49261faed639968acd3dacee6ac20dd056",
+      "baseline_line": 82,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "name": "Seek",
+      "kind": "method_declaration",
+      "line": 93,
+      "source_sha256": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "source_sha256_lf": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "callable_sha256_lf": "d1542611a237f810fc8977575674c988a43a3aa07ba0f23a09eb3441c1ea9d97",
+      "baseline_line": 91,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "name": "Flush",
+      "kind": "method_declaration",
+      "line": 104,
+      "source_sha256": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "source_sha256_lf": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "callable_sha256_lf": "42878aac5023292ecfbf1070cd7670c2d4a9916868af6d70d77ad24e5d069a1e",
+      "baseline_line": 102,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "name": "SetLength",
+      "kind": "method_declaration",
+      "line": 106,
+      "source_sha256": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "source_sha256_lf": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "callable_sha256_lf": "7f143d7d8cd17e0aafd55b45f4f49abd8f002bf3f6d734f4c76ef976dafd6943",
+      "baseline_line": 104,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "name": "Write",
+      "kind": "method_declaration",
+      "line": 109,
+      "source_sha256": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "source_sha256_lf": "165748770af69e23a40f638179e64c90467b7fe66999285a85c062f8616aba01",
+      "callable_sha256_lf": "3a39033c6617bef6b08f91fc9b0fc20ed72751fd9caf41357cae8f8183998c35",
+      "baseline_line": 107,
+      "review_status": "Exact LF-normalized declaration preserved from baseline; prior review remains historical evidence."
+    }
+  ],
+  "automatic_accessors": [
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "line": 26,
+      "status": "Generated automatic accessor; no authored accessor body."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "line": 26,
+      "status": "Generated automatic accessor; no authored accessor body."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "line": 28,
+      "status": "Generated automatic accessor; no authored accessor body."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "line": 28,
+      "status": "Generated automatic accessor; no authored accessor body."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "line": 30,
+      "status": "Generated automatic accessor; no authored accessor body."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "line": 30,
+      "status": "Generated automatic accessor; no authored accessor body."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "line": 32,
+      "status": "Generated automatic accessor; no authored accessor body."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "line": 32,
+      "status": "Generated automatic accessor; no authored accessor body."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "line": 34,
+      "status": "Generated automatic accessor; no authored accessor body."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "line": 34,
+      "status": "Generated automatic accessor; no authored accessor body."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "line": 36,
+      "status": "Generated automatic accessor; no authored accessor body."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "line": 36,
+      "status": "Generated automatic accessor; no authored accessor body."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "line": 38,
+      "status": "Generated automatic accessor; no authored accessor body."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "line": 38,
+      "status": "Generated automatic accessor; no authored accessor body."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "line": 40,
+      "status": "Generated automatic accessor; no authored accessor body."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/VideoPosterHashTestStream.cs",
+      "line": 40,
+      "status": "Generated automatic accessor; no authored accessor body."
+    }
+  ],
+  "generated_initialization": "ExpectedOccurrencePropertyNames has one generated type initializer allocating the same three fixed strings/array once. No new authored constructor or independent static initialization algorithm is added.",
+  "historical_reviews": [
+    {
+      "path": "docs/complexity/archive-poster-source-v1.json",
+      "sha256": "168f6be4db024fb7510472475bde62380cefe7ba287955a92dc9f4537159da2e",
+      "status": "Exact baseline receipt retained."
+    },
+    {
+      "path": "docs/complexity/asset-occurrence-identity-v1.json",
+      "sha256": "18c4cc8a87403774bbe2978e4cda0620ba778e643ec774406f070992be4ead07",
+      "status": "Exact baseline receipt retained."
+    }
+  ],
+  "baseline_execution_report": {
+    "attribution": "Completed d507 exact-source runs preceded this repair. This source-only helper verifies existing receipt hashes and does not execute or reinterpret those runs.",
+    "receipts": {
+      "summary_path": "C:\\dev\\Multitool\\Multitool.Shared\\docs\\validation\\archive-posters-portable-20260914.json",
+      "summary_sha256": "56e420aaf546cdb4519849c7aaf42c4e5f732fced2f5767e21989d478617e05b",
+      "runs": [
+        {
+          "name": "SharedTestsV7",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-streaming-v1\\SharedTestsV7\\exit.json",
+          "sha256": "189e3fc7bbd8474bbef1877d93ebda89b64eab9c3ad089d25d2da2b876f96133",
+          "shared_commit": "d5072749a83f68d4b31947305f657153a77075ca",
+          "consumer_commit": "f4e4b83021d17b1fc6f5c6a579ad84734df30ee9",
+          "source_validation_after": true,
+          "passed": 102,
+          "failed": 0,
+          "skipped": 2
+        },
+        {
+          "name": "SharedMediaTestsV7",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-streaming-v1\\SharedMediaTestsV7\\exit.json",
+          "sha256": "d9506db7d27c5670d0e447c6ff570b4cdac7c58e5049de59c4a0c64b3600c248",
+          "shared_commit": "d5072749a83f68d4b31947305f657153a77075ca",
+          "consumer_commit": "f4e4b83021d17b1fc6f5c6a579ad84734df30ee9",
+          "source_validation_after": true,
+          "passed": 38,
+          "failed": 0,
+          "skipped": 1
+        },
+        {
+          "name": "NmtBuildV7",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-streaming-v1\\NmtBuildV7\\exit.json",
+          "sha256": "575bd4dc4a15a64e3b75cdbbc5df0d18e825a179b5c25621533560859572f31b",
+          "shared_commit": "d5072749a83f68d4b31947305f657153a77075ca",
+          "consumer_commit": "f4e4b83021d17b1fc6f5c6a579ad84734df30ee9",
+          "source_validation_after": true,
+          "errors": 0,
+          "warnings": 749
+        },
+        {
+          "name": "NmtTestsV7",
+          "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\archive-streaming-v1\\NmtTestsV7\\exit.json",
+          "sha256": "99dd672bb9d73cf7f15aa5d46989ef2f4c5da4d0ba77811a380031407cfa4668",
+          "shared_commit": "d5072749a83f68d4b31947305f657153a77075ca",
+          "consumer_commit": "f4e4b83021d17b1fc6f5c6a579ad84734df30ee9",
+          "source_validation_after": true,
+          "passed": 616,
+          "failed": 0,
+          "skipped": 57
+        }
+      ],
+      "scope": "Windows portable net10.0 Release focused tests and NMT application/test build; no GUI build or publish.",
+      "counts_attribution": "Counts read from the implementation owner's compact summary; referenced original exit receipts were rehashed and source/exit fields independently checked. Logs and payload inventories remain at their existing locations."
+    },
+    "shared_core": {
+      "passed": 102,
+      "failed": 0,
+      "skipped": 2
+    },
+    "shared_media_focused": {
+      "passed": 38,
+      "failed": 0,
+      "skipped": 1
+    },
+    "nmt_build": {
+      "errors": 0,
+      "warnings": 749
+    },
+    "nmt_focused": {
+      "passed": 616,
+      "failed": 0,
+      "skipped": 57
+    },
+    "findings": [
+      "CA2219 twice in CachedVideoPoster.ReadCoreAsync: throw from finally.",
+      "CA1861 in AssetReferenceTests: repeated literal expected property-name array."
+    ]
+  },
+  "semantic_review": {
+    "primary_failure": "Captured before cleanup and rethrown through ExceptionDispatchInfo afterward; preserves object, stack and original cancellation token. Late cancellation cannot replace an earlier ordinary failure.",
+    "secondary_cleanup_failure": "Attached under the unchanged CachedVideoPoster.CleanupFailure key when a primary exists; otherwise propagated unchanged or wrapped with the canceled request token and original cleanup exception as InnerException.",
+    "success": "All input cleanup still finishes before final cancellation check and pixel publication. Decode/cache behavior and the existing attempt-all cleanup helper are unchanged.",
+    "new_tests": "Five cases independently check primary failure/stack plus cleanup with and without late cancellation, cleanup-only failure after successful decode, and cancellation first raised by disposal with and without a cleanup failure."
+  },
+  "validation": {
+    "sdk_invoked": false,
+    "tests_executed": 0,
+    "new_test_cases": 5,
+    "source_checks": "Four complete syntax trees have no missing/error nodes; scoped git diff --check passes; 58 declarations remain byte-identical after LF normalization.",
+    "limits": [
+      "Analyzer clearance and the five new cases require a fresh SDK run on the resulting checkpoint.",
+      "Baseline test results do not validate this unbuilt revision.",
+      "No private corpus, new platform, GUI, publish, benchmark or external decoder acceptance is claimed."
+    ]
+  },
+  "generator_sha256": "a30f0017b9abb5e9149600efb8cf7be3a0700849da3a2dfb44abe3e779eedd0a"
+}

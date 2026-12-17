@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-17T05:39:10.304553+00:00",
+  "status": "Shared component qualified and committed; consumer adoption remains open",
+  "sourceBaselineCommit": "2f92041cb0d9ca6d29eb987daade48218d269210",
+  "sourceCommit": "b2d44340453c82c9471b30855f0be1617a8b79dc",
+  "implementation": "Shared RegionalMapRasterTileSource gains declared tile-level, alpha and empty-region behavior while retaining its existing constructor and ownership path. No feature flags, alternate source owner or application framework are introduced.",
+  "compiledSourceCandidates": {
+    "src/Slfx77.Multitool.Core/Maps/RegionalMapRasterTileSource.cs": "a2a0e2e05b8c8aede2b6880eea1baca2d900c82e2e3c6e16ee785f5d31f11c98",
+    "tests/Slfx77.Multitool.Core.Tests/Maps/RegionalMapRasterTileSourceTests.cs": "27034cf23a28e78a2afd2f8e785abb1d6210414b8783be48b5c29ae7609afce3"
+  },
+  "builds": {
+    "policy": "Affected Core/Core.Tests only; Release/Full/Isolated/MaxNodes=1/locked --no-restore; default maintained admission. Existing diagnostic debt remains separate from new findings.",
+    "core": {
+      "exitCode": 0,
+      "warnings": 187,
+      "errors": 0,
+      "introducedScopedFindings": 0,
+      "evidence": "core-diagnostics.json"
+    },
+    "coreTests": {
+      "exitCode": 0,
+      "warnings": 331,
+      "errors": 0,
+      "introducedScopedFindings": 0,
+      "evidence": "core-tests-diagnostics.json"
+    },
+    "introducedFindings": 0
+  },
+  "tests": {
+    "expectedCases": 17,
+    "existingCases": 7,
+    "newCases": 10,
+    "exactMethodFilters": 15,
+    "facts": 14,
+    "theoryRows": 3,
+    "passed": 17,
+    "failed": 0,
+    "skipped": 0,
+    "coverage": "Existing packing/ownership/drainage plus declared-level placement/density/edge, explicit alpha and empty-region source/rental/cancellation behavior.",
+    "evidence": "test-filters.json; region-tests.json; qualification.json",
+    "durationMilliseconds": 705
+  },
+  "sourceBinding": {
+    "pdbBindings": 2,
+    "deploymentPairs": 4,
+    "evidence": "source-correspondence.json; reused Media DLL/PDB match the earlier qualified producers; Core and Core.Tests rebuilt for this component"
+  },
+  "preservation": {
+    "inheritedStatusRecords": 6,
+    "protectedPaths": 29,
+    "coordinationMutablePaths": [
+      "INTER-SESSION.md"
+    ],
+    "originalStagingSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "verifiedAfterQualification": true,
+    "evidence": "baseline.json and guard-complete.json; six inherited status entries retained, 29 protected paths and original staging guarded; mailbox contents allowed to change"
+  },
+  "consumerIntegration": {
+    "applicationPinsMoved": false,
+    "applicationAdoptionQualified": false,
+    "scope": "This Shared-only component does not move consumer pins. BMT adoption remains separate."
+  },
+  "openGaps": [
+    "Actual BMT adoption and source/coordinate adapter integration.",
+    "Native map presentation and GUI interaction; no GUI has been launched for this component.",
+    "Platform publishes and complete application/release acceptance."
+  ],
+  "logRetention": {
+    "status": "completed",
+    "evidence": "log-retention.json",
+    "logs": 5,
+    "rawBytes": 416726,
+    "gzipBytes": 27338,
+    "bytesSaved": 389388,
+    "allOriginalReceiptHashesAndFullReadbacksMatched": true
+  },
+  "historicalAttempt": {
+    "evidence": "attempt1/{source.json,core-build-execution.json,core-diagnostics.json,qualification.json}",
+    "coreBuildExitCode": 0,
+    "coreWarnings": 188,
+    "coreErrors": 0,
+    "introducedFinding": "S1854: redundant terminal-catch rental = null assignment; qualifier refused before Core.Tests build or any test execution.",
+    "repair": "Removed only the terminal-catch assignment; the false-result ownership-transfer assignment before await remains.",
+    "testBuildOrExecutionOccurred": false,
+    "acceptedFinalQualification": false,
+    "testCasesExecuted": 0,
+    "originalCoreLogSha256": "6268b845764ee30a7bf9939d1e82b5b99a5f2c83bf619d7be6c7b77f7a504669"
+  },
+  "committedSourceProof": {
+    "evidence": "commit.json",
+    "twoPathsOnly": true,
+    "compiledAndCommittedNormalizedBytesMatch": true
+  },
+  "finishedUtc": "2026-10-17T05:36:55.777104+00:00"
+}

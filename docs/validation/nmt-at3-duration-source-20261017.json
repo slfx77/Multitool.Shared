@@ -1,0 +1,223 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-10-18T02:43:28.082387+00:00",
+  "scope": "AT3 deferred duration uses existing source ownership and RIFF stream metadata rather than a complete encoded array.",
+  "application": {
+    "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+    "sourceCommit": "880b35d2a56eee38cebf89674cb6a7c84838cb42",
+    "beforeHead": "cf32e679415011dd82bb9dcdd52599d0c854ef59",
+    "sharedPin": "9dc5490df1f82923ed7563bda6a2322c495c5a4c",
+    "sourceHashes": {
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": "45ec68247a5d67d65cfebd422db1fb69619c444323995f64f53096a013d7fb77",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "6e63511afb8164d100e24a807b3bec97487cc4a743e907f54966b4c1a4de0743",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/At3SourceConversionTests.cs": "61c49b14c086ca907ad290efa1e43e744db427ed8a3a6a56e9f195a5c7f24bd8",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioDurationProbeTests.cs": "5dd2479ee28738b068b0a26f08217ae9ad9336caff643cab339269d370986cf2"
+    },
+    "committedTextBinding": {
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": {
+        "workingSha256": "45ec68247a5d67d65cfebd422db1fb69619c444323995f64f53096a013d7fb77",
+        "gitBlobSha256": "e74a6eab43f9e194e04a3d0873b61f1afd1709f176ecf58b21ec8bcf72322571",
+        "gitTextNormalizationOnly": true
+      },
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": {
+        "workingSha256": "6e63511afb8164d100e24a807b3bec97487cc4a743e907f54966b4c1a4de0743",
+        "gitBlobSha256": "26dfd62df513fd5d3594aecdc6ef0df06ddac07a56e83e79128bd4603a0f043c",
+        "gitTextNormalizationOnly": true
+      },
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/At3SourceConversionTests.cs": {
+        "workingSha256": "61c49b14c086ca907ad290efa1e43e744db427ed8a3a6a56e9f195a5c7f24bd8",
+        "gitBlobSha256": "df0f8c4f8ea19c242cfa7118d32977bf9cb4c78b8c6c3375797608cef80584d8",
+        "gitTextNormalizationOnly": true
+      },
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioDurationProbeTests.cs": {
+        "workingSha256": "5dd2479ee28738b068b0a26f08217ae9ad9336caff643cab339269d370986cf2",
+        "gitBlobSha256": "fa3e2ee777329d90faa4604bc566b6d86582d0e94b51fde2736e2a559b65763d",
+        "gitTextNormalizationOnly": true
+      }
+    }
+  },
+  "behavior": {
+    "preserved": "Fact sample count / sample rate; ordinary parser nulls, original source errors/cancellation and retryable retirement; borrowed source. Physical AT3 conversion, byte API, codecs and CLI remain unchanged.",
+    "memory": "Seekable inputs use bounded chunk prefixes. Forward-only inputs retain O(n) temporary disk/I/O and bounded preparation memory through the existing snapshot.",
+    "metadataReads": "Authored seekable fixtures observe164/172bytes versus1652/9860remaining encoded bytes; not a real-corpus peak-memory benchmark."
+  },
+  "buildPolicy": {
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "isolated": true,
+    "maxNodes": 1,
+    "normalProjectReferences": true,
+    "lockedAssets": true
+  },
+  "builds": {
+    "initialPortable": {
+      "execution": "build-portable-tests-execution.json",
+      "warnings": 935,
+      "errors": 0,
+      "changedFileDiagnostics": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\Core\\Formats\\Audio\\At3SourceConversionTests.cs(300,34): warning S3358: Extract this nested ternary operation into an independent statement. [C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\NeversoftMultitool.Tests.csproj]"
+      ],
+      "logSha256": "40f950381c9d02a5df793ef9fc169bc5075a215c5460486f16bf1ab0cc5683b3",
+      "exitCode": 0,
+      "startedUtc": "2026-10-18T02:24:55.387947+00:00",
+      "finishedUtc": "2026-10-18T02:30:03.979246+00:00"
+    },
+    "finalPortableTests": {
+      "execution": "build-portable-tests-r2-execution.json",
+      "warnings": 625,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "logSha256": "85bd95ee37f2b397b3d430fe0f28ae763dc5ad7dd6ac012dd8cbe66920d96246",
+      "exitCode": 0,
+      "startedUtc": "2026-10-18T02:35:53.532488+00:00",
+      "finishedUtc": "2026-10-18T02:38:11.542415+00:00"
+    },
+    "windows": {
+      "execution": "build-windows-execution.json",
+      "warnings": 293,
+      "errors": 0,
+      "changedFileDiagnostics": [],
+      "logSha256": "23bfd9a4bf0a4a5b564cb87fb78310bc32c644995f0e46f4b16c2062c2297d96",
+      "exitCode": 0,
+      "startedUtc": "2026-10-18T02:30:25.770955+00:00",
+      "finishedUtc": "2026-10-18T02:34:41.636735+00:00"
+    }
+  },
+  "tests": {
+    "expected": 39,
+    "passed": 39,
+    "newCases": 18,
+    "skipped": 0,
+    "failed": 0,
+    "actual": {
+      "expectedTests": 39,
+      "exitCode": 0,
+      "leaseReleased": true,
+      "finishedUtc": "2026-10-18T02:38:48.8116647+00:00",
+      "timedOut": false,
+      "summary": {
+        "tests": 39,
+        "passed": 39,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1792291127807,
+        "stop": 1792291128351
+      },
+      "class": [
+        "NeversoftMultitool.Tests.Core.Formats.Audio.At3SourceConversionTests",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.AudioDurationProbeTests"
+      ],
+      "processAbsent": true,
+      "startedUtc": "2026-10-18T02:38:45.1719789+00:00"
+    },
+    "scope": "Existing At3SourceConversionTests and AudioDurationProbeTests; positioned/forward/late chunks, original access failures, malformed inputs, cancellation and retirement.",
+    "earlierRun": "Initial39passes retained at prior test hash; final equivalent local style repair rebuilt/retested independently."
+  },
+  "sourceCorrespondence": {
+    "bindings": {
+      "windows": {
+        "sources": {
+          "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs",
+            "sha256": "45ec68247a5d67d65cfebd422db1fb69619c444323995f64f53096a013d7fb77"
+          },
+          "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+            "sha256": "6e63511afb8164d100e24a807b3bec97487cc4a743e907f54966b4c1a4de0743"
+          }
+        },
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "pdbGuid": "fd2114be-2019-4748-ad76-70ca0e967966",
+        "pdbSha256": "16a75d3f79c54746e54d74173067e3188e1ef5082e2e9824097b991c09bc6355",
+        "assemblySha256": "b3a0870ce79d7b23483526c45c2770d4981a433e871b772df34e3387b0cee1c0",
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.pdb"
+      },
+      "portable": {
+        "sources": {
+          "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs",
+            "sha256": "45ec68247a5d67d65cfebd422db1fb69619c444323995f64f53096a013d7fb77"
+          }
+        },
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "pdbGuid": "1b79cbd7-e362-4ebf-aa58-2bbaaee8e2d0",
+        "pdbSha256": "a56c46d0eb3c1bab3ac1d8d03a8d9affb7e719a7313021a3e8f7f4ab0b40813c",
+        "assemblySha256": "670434852cd6a0b32a52d5f3a854aae3dee600169d8dfc11e27b16c061ea56ed",
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.pdb"
+      },
+      "testDeployed": {
+        "sources": {
+          "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs",
+            "sha256": "45ec68247a5d67d65cfebd422db1fb69619c444323995f64f53096a013d7fb77"
+          }
+        },
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.dll",
+        "pdbGuid": "1b79cbd7-e362-4ebf-aa58-2bbaaee8e2d0",
+        "pdbSha256": "a56c46d0eb3c1bab3ac1d8d03a8d9affb7e719a7313021a3e8f7f4ab0b40813c",
+        "assemblySha256": "670434852cd6a0b32a52d5f3a854aae3dee600169d8dfc11e27b16c061ea56ed",
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.pdb"
+      },
+      "tests": {
+        "sources": {
+          "tests/NeversoftMultitool.Tests/Core/Formats/Audio/At3SourceConversionTests.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Audio/At3SourceConversionTests.cs",
+            "sha256": "61c49b14c086ca907ad290efa1e43e744db427ed8a3a6a56e9f195a5c7f24bd8"
+          },
+          "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioDurationProbeTests.cs": {
+            "pdbDocument": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioDurationProbeTests.cs",
+            "sha256": "5dd2479ee28738b068b0a26f08217ae9ad9336caff643cab339269d370986cf2"
+          }
+        },
+        "assembly": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "pdbGuid": "c65fcb41-0756-4ee6-b6a8-19f0058cb5ff",
+        "pdbSha256": "1fdbd3ef2f5af6fea316be9354a0f8f953a6efc0d0c360c8b18a28235791ae04",
+        "assemblySha256": "723e46434d6052b93f689f2f179799373b9986ed0fffc5028603ee65591e3309",
+        "pdb": "C:/dev/Multitool/NeversoftMultitool/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.pdb"
+      }
+    },
+    "head": "cf32e679415011dd82bb9dcdd52599d0c854ef59",
+    "testDeploymentMatched": true,
+    "sourceBindingCount": 6,
+    "shared": "9dc5490df1f82923ed7563bda6a2322c495c5a4c"
+  },
+  "sourceReviews": {
+    "initial": {
+      "path": "review.json",
+      "sha256": "cbe388337a9fd1d27f4927a2f41c5d5e81967a6e9df869ca007c0e1e91a529d4"
+    },
+    "styleRefresh": {
+      "path": "review-r2.json",
+      "sha256": "109c39d1cdaad73a9b388a0ec675cc592879df5ac386c9fe3263fdaaeff39802"
+    },
+    "scope": "Independent source-only reviews; later execution is recorded separately above."
+  },
+  "complexity": {
+    "path": "docs/complexity/nmt-at3-duration-source-20261017.json",
+    "sha256": "be8800c98d9b754224eece86f386982def276f491fc8193c42de60f17c517e1c",
+    "reviewedCallables": 22,
+    "currentRangeHashesMatched": true
+  },
+  "preservation": {
+    "originalStatusRecordsRetained": 312,
+    "originalStagedDiffSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "protectedHashesMatched": 26,
+    "testedSourceBytesRetainedAfterCommit": true
+  },
+  "evidence": {
+    "path": "docs/validation/evidence/nmt-at3-duration-source-20261017.zip",
+    "sha256": "bbf4a777aa9509f5dae44261c685426cc98a4d0826adabedf4711fb9fa81da8c",
+    "files": 40,
+    "bytes": 105072,
+    "fullReadback": true,
+    "containsConsumerPayloadCopies": false
+  },
+  "openAcceptance": [
+    "Actual deferred UI publication, native playback/listening and source replacement.",
+    "Real archives/corpus, platforms, publishes and complete migration/release acceptance.",
+    "Physical AT3 conversion remains buffered; byte/custom legacy fallbacks remain supported."
+  ]
+}

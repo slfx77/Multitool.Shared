@@ -1,0 +1,196 @@
+{
+  "date": "2026-10-10",
+  "component": "Window-owned operation progress",
+  "sharedRuntimeCommit": "66eb51c8322fadbf02f29b9514609f792c4f1e6e",
+  "sharedTestsCommit": "75fb08d90160cc1d1a524772d1a077334e7b2b7f",
+  "sourceCommit": "2d7da1b381d8a7144eacae864920c7347eeafdb6",
+  "exactSharedPin": "a5e160b0d37de1b057377a74cfa9862bf5341eb2",
+  "implementation": "Committed Shared controller, scope, snapshot, services and renderer",
+  "consumerIntegration": "Eight NMT workflows compiled against seven identical canonical runtime blobs",
+  "acceptance": "Focused portable behavior passes; actual native interaction remains open",
+  "windowsReleaseFull": {
+    "receipt": "TestOutput/nmt-window-progress-20261010/NmtWindowsFull.json",
+    "exitCode": 0,
+    "seconds": 341.7993322,
+    "warnings": 978,
+    "errors": 0,
+    "inputsUnchanged": true
+  },
+  "sharedWinUIFull": {
+    "receipt": "TestOutput/nmt-window-progress-20261010/SharedWinUIFullFinal.json",
+    "exitCode": 0,
+    "seconds": 60.2519708,
+    "warnings": 104,
+    "errors": 0,
+    "inputsUnchanged": true
+  },
+  "sharedTestsFullFinal": {
+    "receipt": "TestOutput/nmt-window-progress-20261010/SharedTestsFullEncoding.json",
+    "exitCode": 0,
+    "seconds": 42.3760135,
+    "warnings": 326,
+    "errors": 0,
+    "inputsUnchanged": true
+  },
+  "focusedTests": {
+    "passed": 10,
+    "failed": 0,
+    "receipt": "TestOutput/nmt-window-progress-20261010/FocusedTestsEncoding.json",
+    "testPayloadSHA256": "b139936256a9c1c97a3ab050a47d63f97b4eed53febf8d86a975251dff51b059"
+  },
+  "fixedInputs": [
+    {
+      "path": "src/NeversoftMultitool/App/MainWindow.xaml.cs",
+      "compiledSHA256": "c0c691b85580dd7a98dc475b70a78e52594f307b646486d2a5fed09f40f88baf",
+      "committedBlobSHA256": "11df5d95a555a427bf9c2a2c0f8994610aed03055a584e45eb32d25fdc3f0a73"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabConversionController.cs",
+      "compiledSHA256": "1a5cf07bfe3e3be394f166a43874f546787fc5dd4ea5e9cc21846134aa75809f",
+      "committedBlobSHA256": "f1a77b9d72cb60cbbf03bf605f524c6334769c68ae4139f81a4d42fd16dd7f37"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/VideoConverterTabConversionController.cs",
+      "compiledSHA256": "ff856666e87fe126b373fbf0d49af1ae0db1c7c26bcb1ed3155a9573bd8722e6",
+      "committedBlobSHA256": "e0fece11695906c477212c9687e5689b740f4cbfe96876b8e03e8dbd99ce920b"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabOperationCoordinator.cs",
+      "compiledSHA256": "5bf83e44db5482a4a32ec48d4d91c7179b1c8082e6f97992199e22c9762b4058",
+      "committedBlobSHA256": "4990db4d49b9074e04b4aa5bb3be7813dc7a302c840473625c97942f5ac66660"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/ArchiveExtractorTab.xaml.cs",
+      "compiledSHA256": "c285de37de26540edc038e5dd26014d8a6a79f050bb68037446b187a650fc3a5",
+      "committedBlobSHA256": "c05122c23adcce1dc5e7e31d72111550a86164ff1eb38ea87bcdf5b6353c7d51"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/UnpackTab.xaml.cs",
+      "compiledSHA256": "110f9b32d17c8dc6228216998ab80fe5fc6df8db9b2af160ed6ce30022beed83",
+      "committedBlobSHA256": "585b843e88a4ff4f9e91e942f232854e54a1ddb53e0ba03baa51af339cbb1edb"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+      "compiledSHA256": "65560fe88cb9035dd930cdfe4adae6cb61ef3508f99d34838a470e6e3d3cc0c7",
+      "committedBlobSHA256": "7d60406c38c71da16c933eba784796b868acdb6781182eae165613b1fe05db74"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/BitmapConverterTab.xaml.cs",
+      "compiledSHA256": "ebe39f35058536e14abc4e17429b160bed847f5d39d290738a0186018dc118af",
+      "committedBlobSHA256": "58208e6d93f8d04aa76f6ebeb192ea7a65facf9b10660547f6646bf45e8b53b6"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTabExporter.cs",
+      "compiledSHA256": "1ddb78c8988e1b0f2fe33646461047582ac9bec6fd2d51a10a198ff991a93ce6",
+      "committedBlobSHA256": "c0c2f451845d6aa28f19e8cf4f40d9e919aa996b0dbdcaa5a6553907e96b5a1f"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/ScriptDecompilerTab.xaml.cs",
+      "compiledSHA256": "35e4c99265afd6389b09e757776256176056c5c3c6ad785dcb525ae0d0770bd9",
+      "committedBlobSHA256": "9c008919b789d2ff81e5ea4de167c792982cc5e4d948f015d45c29d044d385c6"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Helpers/GlobalProgress.cs",
+      "deleted": true
+    }
+  ],
+  "compiledPayloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "sha256": "7ca5eff6d7e0bac29ce12acbac7c43b76b4d3e1b13eed9d38f8f5451db86b8ea"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Core.dll",
+      "sha256": "cf2ea1773a28c3d67f09889d690226559eb1df107ef7d69d100a471226cf94f2"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.dll",
+      "sha256": "dbe3d91b614441372dc95c281e522b860b629bc2cb8a86b79f19d6f7e2a7d1ce"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.Media.Processing.dll",
+      "sha256": "55d88979fd484aabed581dbdd606a74e6f1e8274b4846c91a38e40560a0fcd10"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.dll",
+      "sha256": "b76c47356968d193109ae3cf4cc110245f30c4df429b0a8a1b3931726adc9bd8"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll",
+      "sha256": "c256b1f3416e5a4e008c676c56f67896cb80f674de3b8d1558be054d1637871c"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "sha256": "434de0473170a31e5664bcc8e7ee76f5a5223c4d2103126d49cb41128e12fb15"
+    }
+  ],
+  "canonicalRuntimePaths": [
+    "src/Slfx77.Multitool.Core/Workflows/WindowProgressSnapshot.cs",
+    "src/Slfx77.Multitool.Core/Workflows/WindowProgressScope.cs",
+    "src/Slfx77.Multitool.Core/Workflows/WindowProgressController.cs",
+    "src/Slfx77.Multitool.WinUI/Workflows/IWindowWorkflowServices.cs",
+    "src/Slfx77.Multitool.WinUI/Workflows/WindowWorkflowServices.cs",
+    "src/Slfx77.Multitool.WinUI/Workflows/ScopedWindowWorkflowServices.cs",
+    "src/Slfx77.Multitool.WinUI/Workflows/WindowProgressRenderer.cs"
+  ],
+  "canonicalRuntimeBlobsIdentical": true,
+  "scopedWarnings": {
+    "nmtSignatures": [],
+    "sharedInheritedSignatures": [
+      {
+        "rule": "S3236",
+        "message": "Explicit caller-information argument in WindowWorkflowServices; two locations, one inherited signature."
+      }
+    ],
+    "introducedSignatures": []
+  },
+  "exception": {
+    "rule": "S3877",
+    "method": "WindowProgressController.Dispose",
+    "reason": "Explicit display retirement reports retained callback failures; swallowing them would conceal failed native cleanup."
+  },
+  "preserved": [
+    "Latest active scope, restoration of previous scope, changing totals, intra-file fractions, indeterminate state, live labels and thousandth precision.",
+    "Existing job, cancellation, source, CLI and output owners; scopes are display-only.",
+    "Retirement invalidates queued/reentrant writes and detaches scopes before asynchronous owner drainage.",
+    "Unconfigured services decline explicitly; retired configured services return inert scopes for already admitted jobs.",
+    "Original callback failures remain observable at retirement; failed final clearing can retry.",
+    "Inherited staging and README hashes remain unchanged."
+  ],
+  "initialAndIntermediateGates": [
+    {
+      "receipt": "TestOutput/nmt-window-progress-20261010/SharedTestsFull.json",
+      "warnings": 439,
+      "errors": 1,
+      "repair": "Compile-link already committed NativeMediaFinalDeclineContext; document narrow disposal exception."
+    },
+    {
+      "receipt": "TestOutput/nmt-window-progress-20261010/SharedTestsFullFinal.json",
+      "warnings": 515,
+      "errors": 0,
+      "scope": "Dependencies plus tests",
+      "repair": "CA1859 test-local type narrowed; borrowed IProgress contract still exercised."
+    },
+    {
+      "receipt": "TestOutput/nmt-window-progress-20261010/SharedTestsFullSuccessor.json",
+      "warnings": 326,
+      "errors": 0
+    },
+    {
+      "receipt": "TestOutput/nmt-window-progress-20261010/FocusedTestsSuccessor.json",
+      "passed": 9,
+      "failed": 1,
+      "repair": "Root ANSI read corrupted a test caption. Restored original UTF-8; final ten pass."
+    }
+  ],
+  "review": "Narrow lifetime/compatibility review found no introduced blocker.",
+  "open": [
+    "Actual native multiple-window progress, pane reentry, dispatch failures and shutdown interaction.",
+    "Inherited analyzer/dependency debt; complete M1-M6/TB1-TB6, deferred AWE, fidelity, platform publishes and release readiness."
+  ],
+  "notRun": [
+    "GUI interaction/capture",
+    "WSL/platform checks",
+    "Unchanged broad portable suites"
+  ]
+}

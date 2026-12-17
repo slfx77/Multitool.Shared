@@ -1,0 +1,348 @@
+{
+  "schema": "callable-review-v1",
+  "date": "2026-10-06",
+  "scope": "Reuse completed normal-map arithmetic within the existing palette/influence cache. Complete source/written vector checks, source identity, numerical bounds and uncached fallback remain unchanged.",
+  "status": "prototype-withdrawn-after-real-consumer-comparison",
+  "hashDefinition": "Exact full-file SHA256 binds every callable group. Later source changes invalidate the affected review.",
+  "storagePremise": "MaximumRetainedBytes=4096 covers one public owner, one rounded-map owner, one or two ideal-map owners and at most three private nine-lane Scalar arrays. The 27 scalar lanes contain 1512 bytes of numeric fields; remaining reservation covers array/object headers, references and fixed metadata on the supported runtime. Shared immutable destination/output owners and the shared runtime-profile string are borrowed, not duplicated, and excluded. Their lifetime/storage must already be covered by the cache's palette/output ownership. Temporary construction scratch and separately owned per-vector result arrays are excluded from retained storage. Two preparations require 8192 additional reserved bytes; this does not authorize increasing an enclosing cache limit.",
+  "reviews": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportArithmetic.cs",
+      "sourceSha256": "cb9f3164c4fe3b6a70bb6f65571f09cbf91b75dec98ae414c3c66fccaa44e535",
+      "callables": [
+        "PrepareStoredNormalMap(SceneAffineMatrixEnvelope, IReadOnlyList<double>, double)",
+        "PrepareIdealNormal(SceneAffineMatrixEnvelope)"
+      ],
+      "inputSizeVariables": "Fixed nine-lane linear map, sixteen validated affine errors, nine cofactors and eight condition-rounding iterations.",
+      "time": "O(1), independent of vertices, influences, hierarchy depth, time-window width and number of uses.",
+      "auxiliarySpace": "O(1) fixed arrays. Each completed map owner retains one private nine-lane Scalar array and fixed scalars; temporary map/scaling/determinant arrays are not retained.",
+      "assumptionsAndExternalCosts": "Preserves the original scaling, cofactor, determinant, condition and norm operation order. Runtime and ideal cofactors remain distinct; ideal reflection correction is deferred until after each vector product. No mutable error collection is retained. Map-only refusal publishes no owner. Scalar interval operations and their existing finite/overflow guards remain unchanged; source correspondence is caller-owned.",
+      "status": "source-reviewed-component-tests-pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportArithmetic.cs",
+      "sourceSha256": "cb9f3164c4fe3b6a70bb6f65571f09cbf91b75dec98ae414c3c66fccaa44e535",
+      "callables": [
+        "EvaluateStoredNormal(SceneStoredNormalMapPreparation, ReadOnlySpan<Bound>)",
+        "CompareStoredNormalRange(ReadOnlySpan<Bound>, SceneStoredNormalPreparation, ReadOnlySpan<Bound>)",
+        "IdealNormal(SceneStoredNormalIdealPreparation, Scalar[])",
+        "Forward(ReadOnlySpan<Scalar>, Scalar[], double, double)"
+      ],
+      "inputSizeVariables": "Exactly three source/written components and nine prepared cofactor lanes; optional ideal output conversion adds one fixed three-vector product.",
+      "time": "O(1) per use. Forward's body is unchanged; only its map parameter becomes read-only span-compatible.",
+      "auxiliarySpace": "O(1) fresh three-lane vectors and existing fixed dot-product scratch. No vector result enters the preparation or another call's state.",
+      "assumptionsAndExternalCosts": "Every use repeats the original input-overflow check, vector transport, norm floor, normalization error, source-length proof and ideal angle comparison. Cached NormalFloorFactor is exactly the original determinant-floor/scaled-norm quotient; multiplying it by the current input floor preserves numeric order and result. Original unprepared arithmetic remains unchanged as an independent oracle. Cofactors are exposed only as borrowed read-only spans.",
+      "status": "source-reviewed-component-tests-pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneDirectionTransportCertificate.cs",
+      "sourceSha256": "8c0fc565786b76749d7d6a9320b4ab5a3a5054f9d49ab191d8b915dfc9228488",
+      "callables": [
+        "PrepareStoredNormalRange(SceneAffineMatrixEnvelope, IReadOnlyList<double>, SceneHierarchyOutputTransform?, double, CancellationToken)",
+        "EncloseStoredNormalRange(IReadOnlyList<SceneClockInterval>, SceneStoredNormalPreparation, IReadOnlyList<SceneClockInterval>, CancellationToken)"
+      ],
+      "inputSizeVariables": "One immutable destination map, sixteen errors, optional immutable output context and two three-component stored-normal boxes.",
+      "time": "O(1) preparation and O(1) per-vector evaluation; there are no callbacks, source samples, hierarchy traversals or unbounded loops.",
+      "auxiliarySpace": "Preparation retains at most 4096 owned bytes under the stated exclusion. Each use owns two validated three-interval copies plus fixed arithmetic scratch and the independently published source-range result.",
+      "assumptionsAndExternalCosts": "Preparation validates the same error/condition declarations and publishes only after runtime, optional source-output and destination-ideal map stages complete. It establishes no vector domain. Each use validates complete stored ranges and observes cancellation before work, between stages and before publication. No failed or canceled vector result is cached. Callers must retain exact map/output/phase correspondence and must not mutate errors during preparation; later mutation cannot affect the result. Existing unprepared overloads remain available for fallback and validation-order preservation.",
+      "status": "source-reviewed-component-tests-pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneStoredNormalPreparation.cs",
+      "sourceSha256": "da43fac7a8fa92347c66fa0b97a1cfa937f31ceb341e8e97b242ef74ed47d84d",
+      "callables": [
+        "SceneStoredNormalPreparation constructor",
+        "DestinationReference.get",
+        "Output.get",
+        "MinimumReciprocalCondition.get",
+        "RuntimeProfile.get",
+        "Runtime.get",
+        "DestinationIdeal.get",
+        "SourceIdeal.get"
+      ],
+      "inputSizeVariables": "Three completed typed map owners at most, two immutable borrowed context owners and fixed metadata.",
+      "time": "O(1) construction and access; no cloning, deferred evaluation or mutable cache.",
+      "auxiliarySpace": "O(1); the complete owned preparation graph fits MaximumRetainedBytes=4096 under storagePremise. RuntimeProfile captures the existing shared constant string in the constructor.",
+      "assumptionsAndExternalCosts": "Internal construction receives only completed private map payloads. Public getters expose immutable reference/output context and profile metadata, never scalar arrays. Source and destination normal data are absent. Borrowed context ownership must already be charged by the consumer retaining this preparation.",
+      "status": "source-reviewed-component-tests-pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneStoredNormalMapPreparation.cs",
+      "sourceSha256": "6cdc6f9320173eb373f16e7d24cbc4d96dd06225f91fe48d96f703dc30c84944",
+      "callables": [
+        "SceneStoredNormalMapPreparation constructor",
+        "Cofactors.get",
+        "NormalFloorFactor.get",
+        "Condition.get",
+        "Sign.get"
+      ],
+      "inputSizeVariables": "Nine privately transferred rounded cofactor nodes, two scalar bounds and one invariant sign.",
+      "time": "O(1) construction and access.",
+      "auxiliarySpace": "O(1), owning one nine-lane array without a second copy; this is included in the public 4096-byte reservation.",
+      "assumptionsAndExternalCosts": "The internal arithmetic factory transfers a fresh completed array which is never subsequently mutated. Access exposes only a read-only span; all retained scalar fields are immutable and input-independent.",
+      "status": "source-reviewed-component-tests-pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneStoredNormalIdealPreparation.cs",
+      "sourceSha256": "5b11edad2e592ac1e1aaf2588dcbe88ef197356450f69d1285eea6257734ec99",
+      "callables": [
+        "SceneStoredNormalIdealPreparation constructor",
+        "Cofactors.get",
+        "Reflected.get"
+      ],
+      "inputSizeVariables": "Nine privately transferred ideal cofactor nodes and one completed determinant-sign decision.",
+      "time": "O(1) construction and access.",
+      "auxiliarySpace": "O(1), owning one nine-lane array without a second copy; one or two such owners fit within the public reservation.",
+      "assumptionsAndExternalCosts": "The factory admits the complete ideal determinant domain before transferring its fresh array. Cofactors are distinct from runtime-rounded values and exposed only as a read-only span. Reflection remains a post-product operation during each comparison.",
+      "status": "source-reviewed-component-tests-pass"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredNormalPreparationTests.cs",
+      "sourceSha256": "0a6d0740c90874c3338409620c9f3589e183c8f9ebc52723f76e76c90f8a544f",
+      "callables": [
+        "RepeatedUsesPreserveCompleteEvidenceBits",
+        "CallerMutationCannotRewritePreparedOrPublishedEvidence",
+        "VectorRefusalsMatchTheUnpreparedCertificate",
+        "MapAndConditionRefusalsMatchTheUnpreparedCertificate",
+        "CancellationPreventsCreationAndUsePublication",
+        "Assertion/exception lambdas in these five test methods"
+      ],
+      "inputSizeVariables": "24 fixed cases: six map/output parity cases with three box pairs each, one mutation case, ten vector refusal cases, six map/condition refusal cases and one cancellation case.",
+      "time": "O(1) per bounded case, including a fixed number of prepared and independent unprepared evaluations. Cancellation test awaits the standard token-source cancellation API.",
+      "auxiliarySpace": "O(1), fixed sixteen-lane errors/maps, three-component boxes, preparations and independently owned comparison results.",
+      "assumptionsAndExternalCosts": "The unchanged public overload is the oracle. All result fields are compared by exact double bits, including signed-zero source endpoints, condition and determinant sign. Covers distinct normals per owner, shear/reflection/interval uncertainty, output conversion, caller mutation, shape/nonfinite/nonzero/Float32-overflow refusal, condition failure and canceled publication. xUnit and original arithmetic are external; no duplicated certificate recurrence or timing claim.",
+      "status": "source-reviewed-component-tests-pass"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneStoredNormalPreparationTests.cs",
+      "sourceSha256": "0a6d0740c90874c3338409620c9f3589e183c8f9ebc52723f76e76c90f8a544f",
+      "callables": [
+        "Map",
+        "EqualEvidence",
+        "EqualBits"
+      ],
+      "inputSizeVariables": "One selected fixed map fixture or two complete three-component result records.",
+      "time": "O(1): Map constructs sixteen intervals; EqualEvidence compares fixed metadata and three component pairs; EqualBits compares two Int64 representations.",
+      "auxiliarySpace": "O(1) fixture map arrays; equality helpers retain no additional payload.",
+      "assumptionsAndExternalCosts": "Helpers construct test inputs and compare public result fields only; no production bound computation is reproduced. Exact bits, rather than a tolerance, define parity.",
+      "status": "source-reviewed-component-tests-pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfSkinInfluenceCache.cs",
+      "callables": [
+        "GetOrPrepare",
+        "GetOrPrepareNormal"
+      ],
+      "inputSizeVariables": "I ordered influence slots, C colliding signatures, E retained entries; E<=1024 and declared retained storage<=8MiB.",
+      "time": "Existing influence lookup O(I*C) plus Core O(I) preparation on misses. Owner-index lookup expected O(1), worst O(E); normal map preparation is O(1).",
+      "auxiliarySpace": "Existing O(E*I) influence signature/evidence and O(E) indexes under the same8MiB cap. Each optional normal owner charges4096 bytes; at most two per retained entry. O(1) temporary normal arithmetic.",
+      "assumptionsAndExternalCosts": "Sequential cache, immutable palette/output owners already retained by the enclosing phase; borrowed owner graph not copied. Every influence word, including signed zero and ordered duplicate/zero slots, retains original identity. Successful map-only work is reusable; actual vector comparisons remain external per-use work.",
+      "sourceSha256": "39e79772ad425c0040d8085984119aa10c8b37e14bac3957dbb63e92e46e6323",
+      "status": "source-reviewed-component-tests-pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfSkinInfluenceEntry.cs",
+      "callables": [
+        "NormalPreparation",
+        "CanRetainNormal",
+        "RetainNormal"
+      ],
+      "inputSizeVariables": "Fixed two arithmetic paths and one optional output owner.",
+      "time": "O(1) reference checks and publication.",
+      "auxiliarySpace": "O(1) references per entry; successful owners charged by enclosing cache.",
+      "assumptionsAndExternalCosts": "Only the sequential cache calls publication after successful preparation and capacity admission. No equality by displayed name or floating-point values.",
+      "sourceSha256": "dad3067e17ad7ee5053724f1f43f695d68c7d6b651a9cd0122185d476efb70c8",
+      "status": "source-reviewed-component-tests-pass"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs",
+      "callables": [
+        "VisitPrimitive",
+        "EncloseStoredNormal",
+        "EncloseNormalPath"
+      ],
+      "inputSizeVariables": "V visited vertices and I retained ordered influences per vertex; original scene/palette traversal unchanged.",
+      "time": "Original geometry traversal remains O(V*I), excluding separately charged hierarchy/source evaluation. Each normal path is O(1) with a fixed three-component normal and three-by-three map; retained hits omit map preparation. Refused optional preparation may retry the unchanged uncached path once.",
+      "auxiliarySpace": "Original phase-owned influence cache remains at8MiB. Fixed per-vertex certificate scratch/results; no cross-phase or per-vertex normal retention.",
+      "assumptionsAndExternalCosts": "Use the exact influence owner already selected for this vertex. Runtime-first/original-fallback policy and selection of complete evidence rows remain. Generated normal morphs, finite checks, raw source arithmetic, resource accounting and cancellation retain their existing implementations.",
+      "sourceSha256": "4b0264ac79b4aa92c495239c1b7c8c09996185b5dc50ff2d3a1a00c1de2b03c7",
+      "status": "source-reviewed-component-tests-pass"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGltfSkinInfluenceCacheTests.cs",
+      "callables": [
+        "FullCacheKeepsInitialEntriesAndPreparesUncachedMisses",
+        "NormalPreparationReusesMapsWithoutRetainingNormalInputs",
+        "NormalPreparationRequiresOwnedInfluencesAndExactOutputContext",
+        "NormalPreparationCancellationPrecedesCacheHits",
+        "SingularNormalPreparationFailureDoesNotPublishEvidence",
+        "NormalPreparationsRespectExactByteCapAndLeaveUncachedFallbackAvailable",
+        "AssertNormalEquivalent",
+        "AssertDoubleBits",
+        "new assertion delegates"
+      ],
+      "inputSizeVariables": "Bounded fixed test vectors; cap cases fill E<=1024 entries with I<=MaximumInfluences.",
+      "time": "Fixed-vector cases O(1), cap cases O(E*I) expected hash behavior, worst O(E^2*I) if all signatures collide.",
+      "auxiliarySpace": "O(E*I) subject caches and small owner arrays under declared cap; each individual certificate is fixed-size.",
+      "assumptionsAndExternalCosts": "Independent uncached certificate supplies every public result field and binary64 bit comparison; no self-reported speedup oracle. Exact-cap arithmetic includes both4096 charges and failed preparation attempts. Existing uncached behavior is not weakened.",
+      "sourceSha256": "8ba62d9e66141a2107a80e924713109599e6b74dc37eaa0916e3c79f378621ff",
+      "status": "source-reviewed-component-tests-pass"
+    }
+  ],
+  "runtimeCommit": "ff359fdecbe570f4b14e5023996a2ec30cabbce5",
+  "validation": {
+    "analyzerProfile": "Full",
+    "builds": [
+      {
+        "warnings": 766,
+        "note": "Initial Core build; six new layout/constant-property diagnostics subsequently corrected.",
+        "seconds": 106.07,
+        "log": "TestOutput/native-motion-images-20261005/normal-preparation-core-build1.log",
+        "errors": 0
+      },
+      {
+        "warnings": 658,
+        "note": "Core corrections included; one new unnecessary null-forgiving operator diagnostic subsequently corrected.",
+        "seconds": 96.17,
+        "log": "TestOutput/native-motion-images-20261005/normal-preparation-media-build1.log",
+        "errors": 0
+      },
+      {
+        "warnings": 202,
+        "note": "Final incremental Media build, no introduced diagnostic in changed files.",
+        "seconds": 21.18,
+        "log": "TestOutput/native-motion-images-20261005/normal-preparation-media-build2.log",
+        "errors": 0
+      },
+      {
+        "warnings": 314,
+        "note": "Final Core test build, no introduced diagnostic in changed files. Aggregate counts are build-specific, not a warning reduction claim.",
+        "seconds": 38.41,
+        "log": "TestOutput/native-motion-images-20261005/normal-preparation-core-build2.log",
+        "errors": 0
+      }
+    ],
+    "core": {
+      "consoleSeconds": 2.224,
+      "failed": 0,
+      "run": "TestOutput/native-motion-images-20261005/normal-preparation-core-tests2/run.json",
+      "results": "TestOutput/native-motion-images-20261005/normal-preparation-core-tests2/tests.xml",
+      "passed": 85,
+      "newCases": 24,
+      "skipped": 0
+    },
+    "media": {
+      "consoleSeconds": 5.901,
+      "newCacheCases": 9,
+      "failed": 0,
+      "run": "TestOutput/native-motion-images-20261005/normal-preparation-media-tests2/run.json",
+      "results": "TestOutput/native-motion-images-20261005/normal-preparation-media-tests2/tests.xml",
+      "passed": 58,
+      "skipped": 0
+    },
+    "excludedAttempt": {
+      "reason": "Runner rejected an interior wildcard before executing any tests. Corrected to explicit class names; no product failure or passing test claim.",
+      "path": "TestOutput/native-motion-images-20261005/normal-preparation-media-tests1"
+    },
+    "sourceBinding": "Tests ran against these final source hashes before the runtime commit; run.json records base HEAD plus actual assembly hashes. Final Core and Media runs include the analyzer corrections.",
+    "consumer": {
+      "sharedPin": "ff359fdecbe570f4b14e5023996a2ec30cabbce5",
+      "application": "844c1b431c69dbd9dae6a64b862cba9b2c62a777",
+      "status": "prototype-withdrawn-no-measured-retail-gain",
+      "acceptedPin": "703e34e6089a500eb846f3cd637383177f502b30",
+      "scope": "Bounded normal-map cache prototype; verified numerical behavior, but no material gain demonstrated by the real conversion. Removed from active Shared runtime rather than adopted by AWE.",
+      "build": {
+        "errors": 0,
+        "newProductionDiagnostics": 0,
+        "elapsed": "00:02:53.38",
+        "profile": "Full",
+        "warnings": 563
+      },
+      "retail": {
+        "outcome": "cooperative-cancellation",
+        "elapsedSeconds": 121.4332172,
+        "peakWorkingSetBytes": 122937344,
+        "publicationSucceeded": false,
+        "fidelityVerified": false,
+        "watchdogKilled": false,
+        "cancellationRequested": true,
+        "exitCode": 1,
+        "attempts": 472,
+        "sourceWork": 914320,
+        "sourceWorkByStage": {
+          "partition": 31772,
+          "refinement": 79375,
+          "locals": 0,
+          "geometry": 664086,
+          "source": 81501,
+          "destination": 0,
+          "palette": 0,
+          "other": 57586
+        },
+        "visitedVertices": 504133,
+        "geometryMilliseconds": 105129.1726,
+        "requestedKeys": 121,
+        "refinementPasses": 1,
+        "window": [
+          0.022409976,
+          0.022409976
+        ],
+        "node": 42,
+        "vertex": 647,
+        "stage": "geometry",
+        "lastRefusal": null
+      },
+      "comparison": "Previous fa2557f6:515269 vertices/106391.4015ms geometry; this prototype:504133/105129.1726ms. Both canceled at120s without output. Different work cutoffs and system load preclude an exact speed/regression claim; these measurements do not justify added cache complexity.",
+      "withdrawalCommit": "9c472dcbc452ebc7f881b7d163633a1418fc617b",
+      "payload": [
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\AweMultitool.dll",
+          "bytes": 2235392,
+          "sha256": "88eef4a931a17f5177ae470bee39dfb5334815854b796492399b7b527bc127ef"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Core.dll",
+          "bytes": 2397184,
+          "sha256": "5a2c0915f6992da7064529bef94c07cd4501dfb4b86d2ab8d2db6e5f073ecd4b"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.dll",
+          "bytes": 1455104,
+          "sha256": "a52b743fb6423e81b9c43b5486fa0240a1e38fdec5b7752c489c28227e16cb54"
+        },
+        {
+          "path": "C:\\dev\\Multitool\\AweMultitool\\tests\\AweMultitool.Tests\\bin\\Release\\net10.0\\Slfx77.Multitool.Media.Processing.dll",
+          "bytes": 100352,
+          "sha256": "dff17f20c7573697164baa420ae1b1db19f72bb62948250450dab59f7c6619a8"
+        }
+      ],
+      "evidence": [
+        {
+          "sha256": "17973bee9ba94d9daaea55cf1d07dc3187cd47c22b63cbdec59ee630aaba9f43",
+          "path": "TestOutput/native-normal-adoption-20261005/build25.log"
+        },
+        {
+          "sha256": "b892f45492509d01f8aa5f10585cc7b01b3991bde3c08d70208b096ea46307fe",
+          "path": "TestOutput/native-export-integration-20261005/retail-native-ff359fde/progress.json"
+        },
+        {
+          "sha256": "5eb2e0feaa56a37679fd76cb3df44960cc8e2a43e71050fc9f88ba0b981240bc",
+          "path": "TestOutput/native-export-integration-20261005/retail-native-ff359fde/process.json"
+        }
+      ],
+      "next": "Bound optional refinement-discovery callback work independently of failed request count. Keep mandatory complete adaptive clip certification and all fixed fidelity/resource/time limits."
+    }
+  },
+  "design": {
+    "identity": "Exact retained SceneSkinPositionInfluences owner, separate completed-runtime versus original-reference/error path, and exact immutable output-transform owner. A nonretained/foreign owner or different context remains uncached.",
+    "retention": "Existing 8MiB cache cap and 1024-entry cap remain. EntryBaseBytes8448 accounts for the extra owner index; each successful optional preparation charges4096 bytes. At most two preparations per entry; failures/cancellation publish nothing. Hits remain usable at capacity.",
+    "numerical": "Same map/scaling/cofactor/determinant/condition arithmetic order. Each vertex still supplies and validates its complete source and written normal, overflow, source length, direction and output conversion. No normal-result caching, tolerances, clocks, work limits or source sampling changes.",
+    "fallback": "Map-only NotSupportedException falls through the existing uncached API, retaining its original vector validation/error order. Cancellation and marked resource failures propagate.",
+    "fileSize": "No new serialized data, key or texture content. This change targets conversion CPU/allocation cost; earlier image and timestamp sharing independently target file size."
+  },
+  "withdrawal": {
+    "commit": "9c472dcbc452ebc7f881b7d163633a1418fc617b",
+    "reason": "Previous fa2557f6:515269 vertices/106391.4015ms geometry; this prototype:504133/105129.1726ms. Both canceled at120s without output. Different work cutoffs and system load preclude an exact speed/regression claim; these measurements do not justify added cache complexity.",
+    "activeRuntime": "Prototype runtime/tests removed. Review hashes and passing tests apply historically to ff359fde, not current source. Original uncached implementation restored unchanged."
+  }
+}

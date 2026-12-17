@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "observedUtc": "2026-10-22T23:40:42.021632+00:00",
+  "scope": "Primary-publisher source follow-up for four legacy-URL declarations from the preserved October20 capture. Not a new lock, ownership or publish inventory.",
+  "baseline": {
+    "path": "TestOutput/dependency-license-declarations-20261020/declaration-review.json",
+    "sha256": "acbe1ef872929259f9d9ecd72402baf3eafdea68e103fee2d8d96ba438b2bdd4",
+    "exactCachedNuspecsRevalidated": 4
+  },
+  "networkAccessed": true,
+  "sdkBuildTestsNativeOrGuiExecuted": false,
+  "dependencyPinsRuntimeSourcesOrNoticesChanged": false,
+  "downloadLimitBytesPerResponse": 524288,
+  "artifacts": [
+    {
+      "path": "TestOutput/dependency-license-source-followup-20261022/finalize.py",
+      "bytes": 7772,
+      "sha256": "93cb146e94585c8a3f6b082e945c64d40034ffd275fddd99911d2574ce8186a3"
+    },
+    {
+      "path": "TestOutput/dependency-license-source-followup-20261022/pfim-0.11.2-tag.json",
+      "bytes": 343,
+      "sha256": "18ecb2a68f46ea95102ad107c7597f8bf789339c991b4ed25715ce80debd6ff3"
+    },
+    {
+      "path": "TestOutput/dependency-license-source-followup-20261022/pfim-0.11.2-tag.json.receipt.json",
+      "bytes": 494,
+      "sha256": "2601570ef9caef1d00eec4a44cc7cf0cbd5a81f9cb68aa47b03dff201f2389aa"
+    },
+    {
+      "path": "TestOutput/dependency-license-source-followup-20261022/pfim-7b9be96-LICENSE.txt",
+      "bytes": 1035,
+      "sha256": "94b416c0baad2a9fe5b1bad423b22373b5ba9a18bcd9a70d5ee64f6bef124afd"
+    },
+    {
+      "path": "TestOutput/dependency-license-source-followup-20261022/pfim-7b9be96-LICENSE.txt.receipt.json",
+      "bytes": 518,
+      "sha256": "9ba3cdfe80ce08b2f037b5866001267b904a71a1552e6a0685cdf21a05be81a9"
+    },
+    {
+      "path": "TestOutput/dependency-license-source-followup-20261022/pfim-7b9be96-project.csproj",
+      "bytes": 1518,
+      "sha256": "36d5a447437ac6555ad9b8989ae15703ce3afded3b1e21283533a6e712d4fdec"
+    },
+    {
+      "path": "TestOutput/dependency-license-source-followup-20261022/pfim-7b9be96-project.csproj.receipt.json",
+      "bytes": 539,
+      "sha256": "ab325f46bca47e85e12462fa2f4f23f005ddc56f53717baf44017acea80964f4"
+    },
+    {
+      "path": "TestOutput/dependency-license-source-followup-20261022/win2d-57e06e2-tree.json.receipt.json",
+      "bytes": 223,
+      "sha256": "d558effe92f83ee31dbc99424d11d8cca7d6f1a7bed4e39ac7034aadef96093d"
+    },
+    {
+      "path": "TestOutput/dependency-license-source-followup-20261022/win2d-current-root.json",
+      "bytes": 16635,
+      "sha256": "c0d9bf98cb6ddb0e13fb701b58f64f58a29093f8b7b637d42e6c3fecdd0c5180"
+    },
+    {
+      "path": "TestOutput/dependency-license-source-followup-20261022/win2d-current-root.json.receipt.json",
+      "bytes": 420,
+      "sha256": "3cfaedd229d9250ea53b619f499b5851e2c467b3055921d26fc593a4bf759422"
+    },
+    {
+      "path": "TestOutput/dependency-license-source-followup-20261022/win2d-license-url.receipt.json",
+      "bytes": 415,
+      "sha256": "e64708b9c0466ecc789728b35442b15f5667908b3b4d539f97b29c35e5e3775f"
+    },
+    {
+      "path": "TestOutput/dependency-license-source-followup-20261022/win2d-releases.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "TestOutput/dependency-license-source-followup-20261022/win2d-releases.json.receipt.json",
+      "bytes": 432,
+      "sha256": "9a13d9383c78230b9b06e20493c7431ccb9bbb31990515769a0eb76ad28cd939"
+    },
+    {
+      "path": "TestOutput/dependency-license-source-followup-20261022/win2d-tags.json",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "path": "TestOutput/dependency-license-source-followup-20261022/win2d-tags.json.receipt.json",
+      "bytes": 424,
+      "sha256": "7388cb989d43b0b72bb4659f7b3dcbdfc96f7cf1c88fbc71bc584aea2d0030ba"
+    },
+    {
+      "path": "TestOutput/dependency-license-source-followup-20261022/windows-sdk-license.rtf",
+      "bytes": 246945,
+      "sha256": "dd07eb178e00c6bba4148457fc00ff77cd4887eb521d504186fe59c9ec8bbe62"
+    },
+    {
+      "path": "TestOutput/dependency-license-source-followup-20261022/windows-sdk-license.rtf.receipt.json",
+      "bytes": 488,
+      "sha256": "5b5dcee6a2d9351be3e1e50b40d9396577b156760997f3a198ba058d8629b039"
+    }
+  ],
+  "requests": [
+    {
+      "requestedUrl": "https://api.github.com/repos/nickbabcock/Pfim/git/refs/tags/v0.11.2",
+      "observedUtc": "2026-10-22T23:35:52.079749+00:00",
+      "finalUrl": "https://api.github.com/repos/nickbabcock/Pfim/git/refs/tags/v0.11.2",
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "bytes": 343,
+      "sha256": "18ecb2a68f46ea95102ad107c7597f8bf789339c991b4ed25715ce80debd6ff3",
+      "file": "TestOutput/dependency-license-source-followup-20261022/pfim-0.11.2-tag.json"
+    },
+    {
+      "requestedUrl": "https://raw.githubusercontent.com/nickbabcock/Pfim/7b9be96bfdd1191b7916cd63ab0004d9958fa4eb/LICENSE.txt",
+      "observedUtc": "2026-10-22T23:36:41.581135+00:00",
+      "finalUrl": "https://raw.githubusercontent.com/nickbabcock/Pfim/7b9be96bfdd1191b7916cd63ab0004d9958fa4eb/LICENSE.txt",
+      "status": 200,
+      "bytes": 1035,
+      "sha256": "94b416c0baad2a9fe5b1bad423b22373b5ba9a18bcd9a70d5ee64f6bef124afd",
+      "file": "TestOutput/dependency-license-source-followup-20261022/pfim-7b9be96-LICENSE.txt"
+    },
+    {
+      "requestedUrl": "https://raw.githubusercontent.com/nickbabcock/Pfim/7b9be96bfdd1191b7916cd63ab0004d9958fa4eb/src/Pfim/Pfim.csproj",
+      "observedUtc": "2026-10-22T23:36:41.582183+00:00",
+      "finalUrl": "https://raw.githubusercontent.com/nickbabcock/Pfim/7b9be96bfdd1191b7916cd63ab0004d9958fa4eb/src/Pfim/Pfim.csproj",
+      "status": 200,
+      "bytes": 1518,
+      "sha256": "36d5a447437ac6555ad9b8989ae15703ce3afded3b1e21283533a6e712d4fdec",
+      "file": "TestOutput/dependency-license-source-followup-20261022/pfim-7b9be96-project.csproj"
+    },
+    {
+      "requestedUrl": "https://api.github.com/repos/microsoft/Win2D/git/trees/57e06e2c24703526f500035129251d063881a44d",
+      "observedUtc": "2026-10-22T23:35:52.078746+00:00",
+      "failure": "<HTTPError 404: 'Not Found'>"
+    },
+    {
+      "requestedUrl": "https://api.github.com/repos/microsoft/Win2D/contents/",
+      "observedUtc": "2026-10-22T23:36:41.583159+00:00",
+      "finalUrl": "https://api.github.com/repos/microsoft/Win2D/contents/",
+      "status": 200,
+      "bytes": 16635,
+      "sha256": "c0d9bf98cb6ddb0e13fb701b58f64f58a29093f8b7b637d42e6c3fecdd0c5180",
+      "file": "TestOutput/dependency-license-source-followup-20261022/win2d-current-root.json"
+    },
+    {
+      "requestedUrl": "https://www.microsoft.com/web/webpi/eula/eula_win2d_10012014.htm",
+      "observedUtc": "2026-10-22T23:40:39.822477+00:00",
+      "finalUrl": "https://learn.microsoft.com/en-us/windows/web/",
+      "status": 200,
+      "bytes": 71041,
+      "sha256": "2dc336ff95b5567d530b75a0686a3d0500746c5dd8a7df0191af75b9312d6525",
+      "title": "Web development on Windows | Microsoft Learn",
+      "bodyRetained": false
+    },
+    {
+      "requestedUrl": "https://api.github.com/repos/microsoft/Win2D/releases?per_page=5",
+      "observedUtc": "2026-10-22T23:38:03.545320+00:00",
+      "finalUrl": "https://api.github.com/repos/microsoft/Win2D/releases?per_page=5",
+      "status": 200,
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "file": "TestOutput/dependency-license-source-followup-20261022/win2d-releases.json"
+    },
+    {
+      "requestedUrl": "https://api.github.com/repos/microsoft/Win2D/tags?per_page=100",
+      "observedUtc": "2026-10-22T23:38:04.081642+00:00",
+      "finalUrl": "https://api.github.com/repos/microsoft/Win2D/tags?per_page=100",
+      "status": 200,
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "file": "TestOutput/dependency-license-source-followup-20261022/win2d-tags.json"
+    },
+    {
+      "requestedUrl": "https://aka.ms/WinSDKLicenseURL",
+      "observedUtc": "2026-10-22T23:35:52.080382+00:00",
+      "finalUrl": "https://download.microsoft.com/download/0/F/F/0FF2B061-47DD-4F55-89B6-FD1D8C44F14D/sdk_license.rtf",
+      "status": 200,
+      "contentType": "application/octet-stream",
+      "bytes": 246945,
+      "sha256": "dd07eb178e00c6bba4148457fc00ff77cd4887eb521d504186fe59c9ec8bbe62",
+      "file": "TestOutput/dependency-license-source-followup-20261022/windows-sdk-license.rtf"
+    }
+  ],
+  "results": [
+    {
+      "package": "Microsoft.Graphics.Win2D",
+      "version": "1.4.0",
+      "consumerRoots": [
+        "AweMultitool",
+        "BethesdaMultitool",
+        "Multitool.Shared",
+        "NeversoftMultitool",
+        "OTWINRe"
+      ],
+      "nuspec": {
+        "path": "C:\\Users\\mmc99\\.nuget\\packages\\microsoft.graphics.win2d\\1.4.0\\microsoft.graphics.win2d.nuspec",
+        "bytes": 1073,
+        "sha256": "cfe013f8ecd73f4e426b8f5f020d8ce2107f450a31e5faff3a0a08768ded07ca"
+      },
+      "status": "exact_binary_package_terms_unresolved",
+      "identifier": null,
+      "packageBuildCommit": "57e06e2c24703526f500035129251d063881a44d",
+      "evidence": "The declared EULA URL redirects to unrelated Microsoft web-development documentation. The public GitHub exact-commit tree lookup returned404; bounded release/tag endpoints returned empty lists. Current branch source terms are not substituted for this binary package.",
+      "remaining": [
+        "Recover authoritative terms applicable to Microsoft.Graphics.Win2D1.4.0 or obtain publisher clarification.",
+        "No source-MIT assumption, notice replacement or package pin change follows from failed linkage."
+      ]
+    },
+    {
+      "package": "Microsoft.Windows.SDK.BuildTools",
+      "version": "10.0.26100.4654",
+      "consumerRoots": [
+        "BethesdaMultitool",
+        "Multitool.Shared",
+        "OTWINRe"
+      ],
+      "nuspec": {
+        "path": "C:\\Users\\mmc99\\.nuget\\packages\\microsoft.windows.sdk.buildtools\\10.0.26100.4654\\microsoft.windows.sdk.buildtools.nuspec",
+        "bytes": 914,
+        "sha256": "aac383f40ed26caedb6b748ae1470722380039baec34923bb37006517cada5a7"
+      },
+      "status": "current_declared_url_terms_captured",
+      "identifier": "LicenseRef-Microsoft-Windows-10-SDK-EULA-2018",
+      "eulaId": "WIN10SDK.RTM.AUG_2018_en-US",
+      "licenseUrl": "https://aka.ms/WinSDKLicenseURL",
+      "finalUrl": "https://download.microsoft.com/download/0/F/F/0FF2B061-47DD-4F55-89B6-FD1D8C44F14D/sdk_license.rtf",
+      "licenseSha256": "dd07eb178e00c6bba4148457fc00ff77cd4887eb521d504186fe59c9ec8bbe62",
+      "evidence": "The exact cached nuspec declares this URL. Its current publisher redirect supplied the retained RTF with the Windows10SDK title and stated EULAID. This identifies the previously recorded EULA family; byte equivalence to the other package text is not claimed.",
+      "remaining": [
+        "Mutable URL: timestamped current-reference evidence does not prove the historical publication-date terms.",
+        "The exact raw RTF is authoritative. Diagnostic markup removal inspected only title, EULAID and list pointers; no complete parsed-text equivalence is claimed.",
+        "REDIST/Utilities lists, applicable payloads, incorporated notices and actual publish eligibility remain open. No universal SDK redistribution permission is inferred."
+      ]
+    },
+    {
+      "package": "Microsoft.Windows.SDK.BuildTools",
+      "version": "10.0.28000.2705",
+      "consumerRoots": [
+        "AweMultitool",
+        "NeversoftMultitool"
+      ],
+      "nuspec": {
+        "path": "C:\\Users\\mmc99\\.nuget\\packages\\microsoft.windows.sdk.buildtools\\10.0.28000.2705\\microsoft.windows.sdk.buildtools.nuspec",
+        "bytes": 914,
+        "sha256": "7a20847822c1bb0f66003b2343d6302fbef7f5b3f05797b76157bf3f613e61b2"
+      },
+      "status": "current_declared_url_terms_captured",
+      "identifier": "LicenseRef-Microsoft-Windows-10-SDK-EULA-2018",
+      "eulaId": "WIN10SDK.RTM.AUG_2018_en-US",
+      "licenseUrl": "https://aka.ms/WinSDKLicenseURL",
+      "finalUrl": "https://download.microsoft.com/download/0/F/F/0FF2B061-47DD-4F55-89B6-FD1D8C44F14D/sdk_license.rtf",
+      "licenseSha256": "dd07eb178e00c6bba4148457fc00ff77cd4887eb521d504186fe59c9ec8bbe62",
+      "evidence": "The exact cached nuspec declares this URL. Its current publisher redirect supplied the retained RTF with the Windows10SDK title and stated EULAID. This identifies the previously recorded EULA family; byte equivalence to the other package text is not claimed.",
+      "remaining": [
+        "Mutable URL: timestamped current-reference evidence does not prove the historical publication-date terms.",
+        "The exact raw RTF is authoritative. Diagnostic markup removal inspected only title, EULAID and list pointers; no complete parsed-text equivalence is claimed.",
+        "REDIST/Utilities lists, applicable payloads, incorporated notices and actual publish eligibility remain open. No universal SDK redistribution permission is inferred."
+      ]
+    },
+    {
+      "package": "Pfim",
+      "version": "0.11.2",
+      "consumerRoots": [
+        "NeversoftMultitool"
+      ],
+      "nuspec": {
+        "path": "C:\\Users\\mmc99\\.nuget\\packages\\pfim\\0.11.2\\pfim.nuspec",
+        "bytes": 907,
+        "sha256": "af0a68ca3aa5bc036167e0187666c0c9689606cdafe9a9ae98fcf9f16193710f"
+      },
+      "status": "release_source_license_identified",
+      "identifier": "MIT",
+      "upstreamCommit": "7b9be96bfdd1191b7916cd63ab0004d9958fa4eb",
+      "upstreamTag": "v0.11.2",
+      "licenseUrl": "https://raw.githubusercontent.com/nickbabcock/Pfim/7b9be96bfdd1191b7916cd63ab0004d9958fa4eb/LICENSE.txt",
+      "licenseSha256": "94b416c0baad2a9fe5b1bad423b22373b5ba9a18bcd9a70d5ee64f6bef124afd",
+      "releaseProjectVersion": "0.11.2",
+      "releaseProjectSha256": "36d5a447437ac6555ad9b8989ae15703ce3afded3b1e21283533a6e712d4fdec",
+      "copyrightMetadata": "Nick Babcock",
+      "evidence": "Publisher tag resolves to this immutable commit. Its project version0.11.2, repository and legacy license URL match the exact cached nuspec. This release source carries the MIT text.",
+      "remaining": [
+        "No reproducible-build comparison of the packaged DLL to release source was performed.",
+        "The exact upstream license has no separate copyright line. Preserve that text plus publisher copyright metadata; do not invent an upstream line.",
+        "Applicable notices still require inclusion and verification in final NMT publish artifacts. No actual redistribution is cleared here."
+      ]
+    }
+  ],
+  "summary": {
+    "legacyDeclarationVersions": 4,
+    "releaseSourceLicenseIdentified": 1,
+    "currentPublisherTermsCapturedVersions": 2,
+    "exactBinaryPackageTermsUnresolved": 1,
+    "applicationDistributionClearedVersions": 0
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "status": "focused-checks-passed-consumer-throughput-open",
+  "baseCommit": "98a22fd5029e0ca192effe88f3bc27bf0bfed21e",
+  "change": "Contract weighted generated morph interpolation around a+t*(b-a), retaining actual rounded t and all independently charged binary32/DAZ/FTZ/fused-operation deviations. Original finite admission and additive alternative are unchanged.",
+  "source": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneMorphArithmeticCertificate.cs",
+      "sha256": "fe9a3a6d864f193baa7621ede7caf0ca7143f7759fe5476e0ddc1e7d103a4d01"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneMorphLinearWeightCorrelationTests.cs",
+      "sha256": "2ec6aceeacb7eb66f4fca130139f540b77ae284793c3234e91a0ea5c895f88e3"
+    }
+  ],
+  "review": {
+    "path": "docs/complexity/morph-linear-weight-correlation.json",
+    "sha256": "f539412fa35adbfe62c39ece8fcb10be042f15441e870975cd0eb33dca7b06be"
+  },
+  "build": {
+    "analyzerProfile": "Full",
+    "framework": "net10.0",
+    "warnings": 758,
+    "errors": 0,
+    "elapsed": "00:03:01.52",
+    "changedFileDiagnostics": [],
+    "evidence": {
+      "path": "TestOutput/native-direction-bounds-20261005/morph-core1.log",
+      "sha256": "948d63a5b4c4ade57ade2104f17da5a7dc87749c37bd8dd4bdc4df9d528c62d4"
+    }
+  },
+  "tests": {
+    "passed": 20,
+    "failed": 0,
+    "skipped": 0,
+    "newCases": 12,
+    "runnerSeconds": 8.012,
+    "classes": [
+      "Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphArithmeticCertificateTests",
+      "Slfx77.Multitool.Core.Tests.Models.Export.SceneMorphLinearWeightCorrelationTests"
+    ],
+    "evidence": {
+      "path": "TestOutput/native-direction-bounds-20261005/morph-core-tests1/tests.xml",
+      "sha256": "8981fb15bd4ce4e90ad112fdb37d791be58bd19c4667f0fd680aafa2d291dd46"
+    }
+  },
+  "payload": {
+    "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+    "sha256": "08687f944a3e10aefe422201bfa9e1276b0108e6f8a7bea0ffe9937439906d8f"
+  },
+  "limitations": [
+    "Consumer animation throughput remains unverified at this source. Prior AWE98 quadratic diagnostic still cancels at45s; static9 checks pass.",
+    "No changed source, normal tolerance, clip coverage, GUI or rendered-output acceptance."
+  ]
+}

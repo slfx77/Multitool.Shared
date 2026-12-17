@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "recordedUtc": "2026-10-16T23:09:07.997371+00:00",
+  "component": "NMT shared owning media preparation admission",
+  "programScope": "Full M1-M6, original requirements and TB1-TB6 remain active; scoped Windows adapter implementation/integration.",
+  "sourceCommit": "d127011e3ea16c8a5c5bbd998fe8ba6189b20cf5",
+  "sharedPin": "9ab174108958c8d8df2e62892100dc0f110777af",
+  "packet": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-media-owned-admission-20261016",
+  "implementation": [
+    "Audio preview and video background metadata delegate rejected original input cleanup to existing Shared owning retained admission, removing duplicate local rejection cleanup.",
+    "Video preview uses the same owning admission while preserving caller cleanup for the fallible pre-admission cancellation/playback/obsolete-return path.",
+    "Later shutdown attempts freshly drain late rejected inputs. Existing native playback retirement precedes explicit retry; current generation/pending-owner checks prevent stale publication and false cleanup success. Independent staged/native-failure collections remain.",
+    "No codec, decoder, player, clock, autoplay, format interpretation, CLI convention, pin, dependency or Shared runtime change."
+  ],
+  "build": {
+    "finishedUtc": "2026-10-16T23:06:04.3739138+00:00",
+    "startedUtc": "2026-10-16T23:01:53.1898539+00:00",
+    "exitCode": 0,
+    "warnings": 290,
+    "errors": 0,
+    "newActionableTouchedFindings": 0,
+    "existingTouchedFindings": 6,
+    "runnerExitCode": 1,
+    "runnerOutcome": "Build completed0; strict touched-file vetting stopped for review. All six findings exactly match prior full Windows diagnostics on unchanged source lines, code, column and message; review recorded without changing suppression policy or repeating the passing build.",
+    "baselineComparison": "TestOutput\\nmt-media-owned-admission-20261016\\diagnostic-baseline-comparison.json"
+  },
+  "portableTests": {
+    "newRuns": 0,
+    "reason": "Only Windows adapter sources changed. Existing portable/test/Shared code and32built payloads are hash-frozen and unchanged. Earlier48ownership/source/capture-plan checks remain historical evidence for their exact source, not a new test count.",
+    "priorReceipt": "docs/validation/nmt-preview-owned-cleanup-20261016.json"
+  },
+  "sourcePdbBindings": 3,
+  "unchangedPayloads": 32,
+  "review": "TestOutput\\nmt-media-owned-admission-20261016\\scoped-review.json",
+  "preservation": {
+    "originalStatusEntries": 310,
+    "statusMatchesOriginal": true,
+    "indexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+    "protectedReadmeLockPaths": 26,
+    "foundationChangedOtherConsumerPeerProductionOrPins": false
+  },
+  "storage": {
+    "log": "windows-build.log.gz",
+    "originalBytes": 215007,
+    "compressedBytes": 8260,
+    "originalSha256": "590c3e0c0cf74671382cd6a495397c6ccb390f3c94a4710bbf0b2ff854c44e54",
+    "compressedSha256": "18d51ad1184c511b0e59286f855a4c1618109ef31bf074793721a78abc37460f",
+    "losslessVerified": true,
+    "routineBackupClonePayloadCopyOrWsl": false
+  },
+  "openAcceptance": [
+    "Actual native media source replacement/late rejection/pause/stop/close/explicit cleanup retry, audible playback and GUI interaction.",
+    "Six unchanged touched-file diagnostic findings and all broader actionable quality debt remain; source-hashed standalone callable review/graphs/licensing still incomplete.",
+    "Complete inherited application checkpoint, full suite/clean recursive restores and Windows/Linux/macOS publish readiness.",
+    "All other M1-M6/TB1-TB6, domain/fidelity/other consumer adoption and release gates."
+  ],
+  "handoffCommit": "e81b2503c9eb4f5f28dbd7396d8655f037a613f1"
+}

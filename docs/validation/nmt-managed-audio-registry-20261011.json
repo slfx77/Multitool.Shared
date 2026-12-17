@@ -1,0 +1,944 @@
+{
+  "component": "Managed audio registrations and actual GUI/CLI dispatch",
+  "date": "2026-10-11",
+  "requirements": [
+    "M3 executable capability registry and shared processing",
+    "M2 actual consumer builds",
+    "M6 scoped changed-callable review"
+  ],
+  "source": {
+    "commit": "89dc6a3efebd5638b08b651451f63cd998789d3e",
+    "buildBaseCommit": "e9c74281beb6e8f83646c7980fbe70b114742851",
+    "sharedPin": "d9f9aec5b95a963504adb1a23f8ea981fdb08e57",
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperations.cs",
+        "sha256": "f99b6c3ac31b5cbf48e2cf84b18710befdb038ca2d501baea58ec4980831773d"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioFormatConversionOperation.cs",
+        "sha256": "eee15a5e71cc7eea6cf5414b4c3cd42ab8e828d412a21af5a6da9e4b3cfa6336"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/ApplicationOperations.cs",
+        "sha256": "416caf55266b02b3655be61967dff8d88f1938c7b4a73b0e43180bb004193161"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/AudioCommand.cs",
+        "sha256": "a62d0123069fd9c4d56b409f13f365628a666ffae9126f4c469c5b07b0e995e0"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+        "sha256": "16613932f32e1344e6630cf9cce868e209c00fbff87f096a1d6abaef3f2f6379"
+      },
+      {
+        "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+        "sha256": "ac9af3d48e6fec9859a30062c8a414a4b1c3800b0a64b1cc6c3e43efc216a9d2"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioConversionOperationTests.cs",
+        "sha256": "4fb5fa73fbc25f1e5a0900def40bc908a1fccd3b336a1ab9dee3996f8df96a02"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/CapabilitiesCommandTests.cs",
+        "sha256": "59217eea2831c979a874b479dd31412248597da9395089f07a78d1a3bf295ba0"
+      }
+    ],
+    "locks": [
+      {
+        "path": "src/NeversoftMultitool/packages.lock.json",
+        "sha256": "09af5773a40f3173114ccaaef756132bbaf5368c8b8269ddae0cf5b240725fa0"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/packages.lock.json",
+        "sha256": "109848538cca160e4c6b43366404120f31c00c22b2263820f065ce9e6a193ebc"
+      },
+      {
+        "path": "tools/research/gbc/windows-level-route-oracle/packages.lock.json",
+        "sha256": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a"
+      },
+      {
+        "path": "tools/validation/video-browser-retirement-probe/packages.lock.json",
+        "sha256": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+      }
+    ],
+    "consumerArtifacts": [
+      {
+        "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "bytes": 33573376,
+        "sha256": "c9d15b858a2020a66f631f308539e7762cee7aef16f340d0519448a2f211658e"
+      },
+      {
+        "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "bytes": 32145408,
+        "sha256": "f4509dd20606fe5a26834f02535b244781cc613a538f84e25849815b0320832a"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+        "bytes": 10710528,
+        "sha256": "f12d23765091dee7bf9a1056da9a3a0abc7e48b25bb48bea3e8d85750ec00e84"
+      }
+    ],
+    "binding": "Frozen compiled application/test inputs match committed blobs and exact unchanged clean Shared pin. No clean-checkout, publish or native-interaction claim."
+  },
+  "implementation": "Seventeen managed audio families and companion-dependent SEQ are registered with one admission-adapter type and the unchanged AudioConversionOperation. Matching worker/CLI calls execute the same registration helper with only one item registry; unregistered conditional formats retain original dispatch. Common GUI/CLI inner calls preserve existing source, rates, payload, bank/cue, output and retirement owners. WAV is container copy, not arbitrary codec decoding; synthesis notices and PSS codec limits remain.",
+  "compatibility": "Capability schema and all original video/script fields remain invariant;18 audio registrations are additive with21 total. SEQ declares vab-companion; WAV copy is explicit. Audio command names/options/defaults/counts/exit conventions, effective rates, prepared payload precedence, original results/tokens/source/companion identity and CLI retirement/GUI worker ownership remain. Universal codec/revision/current-machine support is not claimed.",
+  "builds": {
+    "portable": {
+      "exitCode": 0,
+      "seconds": 262.6756452000118,
+      "warnings": 927,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "539a96294b7c6c32d39de8b92411a6cb8818f9f901087b2a2d8db41e5709f165"
+    },
+    "windows": {
+      "exitCode": 0,
+      "seconds": 219.66279069997836,
+      "warnings": 332,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "fcbc440da9e83cb58bf61ff1b68c49f49107f3b3063705b8a9a1ca9530662a47"
+    }
+  },
+  "testRun": {
+    "receipt": {
+      "exitCode": 0,
+      "seconds": 8.567072200006805,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true,
+      "locksUnchanged": true,
+      "preservation": {
+        "sharedHead": true,
+        "nmtHead": true,
+        "sharedIndex": true,
+        "nmtIndex": true,
+        "sharedReadme": true,
+        "nmtReadme": true,
+        "peerSuffix": true,
+        "pin": true,
+        "cleanSubmodule": true
+      },
+      "logSha256": "ddc657ff6f831035b66c30180d7a1c0c2027f8de3f93b2eb2065aeb3ac283249"
+    },
+    "summary": {
+      "tests": 94,
+      "passed": 94,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791764226649,
+      "stop": 1791764229803
+    },
+    "newCases": 7,
+    "scope": "Audio operation, WAV passthrough, ADX source, audio CLI compatibility/retirement, conversion retirement, script and capability classes"
+  },
+  "cliSmoke": {
+    "cases": [
+      {
+        "platform": "portable",
+        "artifact": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+        "artifactSha256": "f4509dd20606fe5a26834f02535b244781cc613a538f84e25849815b0320832a",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 3280,
+            "stdoutSha256": "9f7293349d9be61a675eba1d48a4387c432642b719d6afc304fe9790bc061337",
+            "stderrBytes": 0,
+            "report": {
+              "schemaVersion": 1,
+              "operations": [
+                {
+                  "id": "audio.convert.adx",
+                  "displayNameKey": "Audio.Convert.ADX",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.dsp",
+                  "displayNameKey": "Audio.Convert.DSP",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.hwas",
+                  "displayNameKey": "Audio.Convert.HWAS",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.kat",
+                  "displayNameKey": "Audio.Convert.KAT",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.kvag",
+                  "displayNameKey": "Audio.Convert.KVAG",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.ota",
+                  "displayNameKey": "Audio.Convert.OTA",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.pcm",
+                  "displayNameKey": "Audio.Convert.PCM",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.pss",
+                  "displayNameKey": "Audio.Convert.PSS",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.seq",
+                  "displayNameKey": "Audio.Convert.SEQ",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "vab-companion"
+                  ]
+                },
+                {
+                  "id": "audio.convert.smaf",
+                  "displayNameKey": "Audio.Convert.SMAF",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.snd",
+                  "displayNameKey": "Audio.Convert.SND",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.strm",
+                  "displayNameKey": "Audio.Convert.STRM",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.swav",
+                  "displayNameKey": "Audio.Convert.SWAV",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.vab",
+                  "displayNameKey": "Audio.Convert.VAB",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.vag",
+                  "displayNameKey": "Audio.Convert.VAG",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.xa",
+                  "displayNameKey": "Audio.Convert.XA",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.zodiac-sfx",
+                  "displayNameKey": "Audio.Convert.ZodiacSfx",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.copy.wav",
+                  "displayNameKey": "Audio.Copy.WAV",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "script.export",
+                  "displayNameKey": "Script.Export",
+                  "mediaKinds": [
+                    "script"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "script.export.batch",
+                  "displayNameKey": "Script.ExportBatch",
+                  "mediaKinds": [
+                    "script"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "video.convert.batch",
+                  "displayNameKey": "Video.Convert",
+                  "mediaKinds": [
+                    "video"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "ffmpeg"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          }
+        ]
+      },
+      {
+        "platform": "windows",
+        "artifact": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+        "artifactSha256": "c9d15b858a2020a66f631f308539e7762cee7aef16f340d0519448a2f211658e",
+        "cases": [
+          {
+            "arguments": [
+              "--no-gui",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 12484,
+            "stdoutSha256": "6540cf69c0ab89fa395c644b11097b34548297379bf84eab83f623265dfad0a0",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 3280,
+            "stdoutSha256": "9f7293349d9be61a675eba1d48a4387c432642b719d6afc304fe9790bc061337",
+            "stderrBytes": 0,
+            "report": {
+              "schemaVersion": 1,
+              "operations": [
+                {
+                  "id": "audio.convert.adx",
+                  "displayNameKey": "Audio.Convert.ADX",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.dsp",
+                  "displayNameKey": "Audio.Convert.DSP",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.hwas",
+                  "displayNameKey": "Audio.Convert.HWAS",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.kat",
+                  "displayNameKey": "Audio.Convert.KAT",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.kvag",
+                  "displayNameKey": "Audio.Convert.KVAG",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.ota",
+                  "displayNameKey": "Audio.Convert.OTA",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.pcm",
+                  "displayNameKey": "Audio.Convert.PCM",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.pss",
+                  "displayNameKey": "Audio.Convert.PSS",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.seq",
+                  "displayNameKey": "Audio.Convert.SEQ",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "vab-companion"
+                  ]
+                },
+                {
+                  "id": "audio.convert.smaf",
+                  "displayNameKey": "Audio.Convert.SMAF",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.snd",
+                  "displayNameKey": "Audio.Convert.SND",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.strm",
+                  "displayNameKey": "Audio.Convert.STRM",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.swav",
+                  "displayNameKey": "Audio.Convert.SWAV",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.vab",
+                  "displayNameKey": "Audio.Convert.VAB",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.vag",
+                  "displayNameKey": "Audio.Convert.VAG",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.xa",
+                  "displayNameKey": "Audio.Convert.XA",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.convert.zodiac-sfx",
+                  "displayNameKey": "Audio.Convert.ZodiacSfx",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "audio.copy.wav",
+                  "displayNameKey": "Audio.Copy.WAV",
+                  "mediaKinds": [
+                    "audio"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "script.export",
+                  "displayNameKey": "Script.Export",
+                  "mediaKinds": [
+                    "script"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "script.export.batch",
+                  "displayNameKey": "Script.ExportBatch",
+                  "mediaKinds": [
+                    "script"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": []
+                },
+                {
+                  "id": "video.convert.batch",
+                  "displayNameKey": "Video.Convert",
+                  "mediaKinds": [
+                    "video"
+                  ],
+                  "platforms": [
+                    "windows",
+                    "linux",
+                    "macos"
+                  ],
+                  "requiredDependencies": [
+                    "ffmpeg"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "arguments": [
+              "--no-gui",
+              "capabilities",
+              "--help"
+            ],
+            "exitCode": 0,
+            "stdoutBytes": 275,
+            "stdoutSha256": "3cd68b8b02f6ed09c322a624682a26a400eff95c5af15bf3577643b960fa6a56",
+            "stderrBytes": 0,
+            "unchangedHelp": true
+          }
+        ]
+      }
+    ],
+    "desktopInteraction": false,
+    "publication": false
+  },
+  "review": {
+    "skill": "winui-code-review",
+    "reviewedAfterBuild": "windows.json",
+    "issues": [],
+    "inputs": [
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperations.cs",
+        "sha256": "f99b6c3ac31b5cbf48e2cf84b18710befdb038ca2d501baea58ec4980831773d"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioFormatConversionOperation.cs",
+        "sha256": "eee15a5e71cc7eea6cf5414b4c3cd42ab8e828d412a21af5a6da9e4b3cfa6336"
+      },
+      {
+        "path": "src/NeversoftMultitool/Core/ApplicationOperations.cs",
+        "sha256": "416caf55266b02b3655be61967dff8d88f1938c7b4a73b0e43180bb004193161"
+      },
+      {
+        "path": "src/NeversoftMultitool/CLI/AudioCommand.cs",
+        "sha256": "a62d0123069fd9c4d56b409f13f365628a666ffae9126f4c469c5b07b0e995e0"
+      },
+      {
+        "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+        "sha256": "16613932f32e1344e6630cf9cce868e209c00fbff87f096a1d6abaef3f2f6379"
+      },
+      {
+        "path": "src/NeversoftMultitool/Resources/Explore.en-US.json",
+        "sha256": "ac9af3d48e6fec9859a30062c8a414a4b1c3800b0a64b1cc6c3e43efc216a9d2"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/AudioConversionOperationTests.cs",
+        "sha256": "4fb5fa73fbc25f1e5a0900def40bc908a1fccd3b336a1ab9dee3996f8df96a02"
+      },
+      {
+        "path": "tests/NeversoftMultitool.Tests/CLI/CapabilitiesCommandTests.cs",
+        "sha256": "59217eea2831c979a874b479dd31412248597da9395089f07a78d1a3bf295ba0"
+      }
+    ],
+    "notes": [
+      "The GUI change is one inner dispatcher call in the existing worker/preview source-lease scope; Task.Run, bank/cue/default handling and failed-retirement ownership remain. CLI keeps ExecuteWithInputRetirement around identical resolved requests.",
+      "No XAML, source/job/navigation/settings/playback owner, theme, binding, accessibility or view recreation changes. Per-item dispatch creates only a single matching registry; no mutable service singleton or codec probe is added.",
+      "Managed registrations preserve existing synthesis notices, PSS codec admission and whole-payload/mid-decode cancellation limitations. WAV copy does not claim arbitrary WAV codec decoding. Native export/replacement interaction remains open."
+    ],
+    "callableReviews": [
+      {
+        "members": "AudioConversionOperations private format initializer, Register, Execute and RegisterFormat",
+        "bounds": "Private metadata initialization O(K) time/state for K=18 fixed declarations. Register adds O(K) handlers/descriptors with O(K log(M+K)) sorted insertion for M existing registrations, expected O(K) dictionary work and O(K) added state. Execute scans O(KL) for format text length L, then constructs only O(1) registry state and invokes unchanged decoding. Existing codec/source/publication costs and buffers remain external, including conditional fallback.",
+        "assumptions": "Expected dictionary costs; static tuple strings are immutable. No source enumeration, process or codec discovery during registration."
+      },
+      {
+        "members": "AudioFormatConversionOperation constructor and ExecuteAsync",
+        "bounds": "Constructor validation/comparison O(L), fixed retained references. Admission comparison O(L); rejecting error text may allocate O(L). Accepted calls return the unchanged handler task with no result/source copy or new lifetime owner.",
+        "assumptions": "L is request/declared format text length; existing decoder and allocator costs separate."
+      },
+      {
+        "members": "ApplicationOperations.Create; CLI/GUI ConvertResolved and changed retirement callback",
+        "bounds": "Fixed21-operation composition uses existing registration costs. Changed per-item dispatch is O(KL) plus original decoding, with constant added metadata state independent of audio payload size. Original CLI rates, source construction, callback retry and GUI captured-input/worker state remain.",
+        "assumptions": "No UI-thread synchronous wait is introduced; original conversion/retirement/filesystem/dispatcher costs remain."
+      },
+      {
+        "members": "Five new test methods, seven cases and new assertion/admission callbacks; additive capability checks",
+        "bounds": "Bounded fixtures, O(B) exact byte/rate checks for fixture/output bytes B, constant requests/callback state. Metadata assertions O(K) over21 descriptors. Existing source/process/test-runner costs separate.",
+        "assumptions": "Original tests/helpers unchanged; this is scoped source-hashed review, not full M6 clearance."
+      }
+    ],
+    "status": "Scoped review passed; global diagnostics, native GUI acceptance and full M6 coverage remain open."
+  },
+  "preservation": {
+    "nmtIndex": true,
+    "sharedIndex": true,
+    "nmtReadme": true,
+    "sharedReadme": true,
+    "peerSuffix": true,
+    "cleanRecordedPin": true,
+    "locks": true
+  },
+  "storage": {
+    "closedLogs": [
+      {
+        "path": "TestOutput/nmt-managed-audio-registry-20261011/focused.log.gz",
+        "originalBytes": 1616,
+        "gzipBytes": 677,
+        "uncompressedSha256": "ddc657ff6f831035b66c30180d7a1c0c2027f8de3f93b2eb2065aeb3ac283249"
+      },
+      {
+        "path": "TestOutput/nmt-managed-audio-registry-20261011/focused.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-managed-audio-registry-20261011/portable.log.gz",
+        "originalBytes": 742066,
+        "gzipBytes": 25027,
+        "uncompressedSha256": "539a96294b7c6c32d39de8b92411a6cb8818f9f901087b2a2d8db41e5709f165"
+      },
+      {
+        "path": "TestOutput/nmt-managed-audio-registry-20261011/portable.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "TestOutput/nmt-managed-audio-registry-20261011/windows.log.gz",
+        "originalBytes": 241016,
+        "gzipBytes": 8803,
+        "uncompressedSha256": "fcbc440da9e83cb58bf61ff1b68c49f49107f3b3063705b8a9a1ca9530662a47"
+      },
+      {
+        "path": "TestOutput/nmt-managed-audio-registry-20261011/windows.stderr.log.gz",
+        "originalBytes": 0,
+        "gzipBytes": 20,
+        "uncompressedSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "originalBytes": 984698,
+    "gzipBytes": 34567,
+    "payloadCopies": 0
+  },
+  "acceptance": {
+    "implementation": "Actual executable registrations and entry points committed",
+    "consumerIntegration": "Portable tests, Windows application compile, actual CLI payload smokes",
+    "open": [
+      "Native audio export/source replacement/cancellation presentation interaction.",
+      "Conditional audio and other operation registration; full codec/revision/platform admission. Existing whole-payload and uneven mid-decode cancellation limits remain.",
+      "Global diagnostics, licensing, native/fidelity/platform publishes and full M1-M6/TB1-TB6."
+    ]
+  }
+}

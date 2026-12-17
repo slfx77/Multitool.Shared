@@ -1,0 +1,107 @@
+{
+  "date": "2026-10-12",
+  "scope": "NMT bounded Xbox PCM source metadata and actual GUI worker adoption",
+  "implementation": {
+    "commit": "be3d762f7a121cacc1bb2fac9e9678db12bf1dc1",
+    "sharedPin": "6d6c50c64ef90b755adb9a7113a289b530d869f9",
+    "inputsSha256": {
+      "src/NeversoftMultitool/Core/BinaryIO/RiffWaveReader.cs": "af3b7396d5a0bd0e5ee2e8bb319ee32711bf1465b7dc2fef3d8e9f288c4b4100",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioSourceInput.cs": "e187a24178b69ec16e76d232cc499408b0a43064baa5149b28cafb936de8f0a2",
+      "src/NeversoftMultitool/Core/Formats/Audio/XboxPcmDecoder.cs": "34c06bcb324c73a38c38c1c62565afa15ec0b178a6e467ccaaa0b6834582880c",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": "925c1b74c3025836676d094f8229e3f275f4966349c5a7eb1377ed4318f55449",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "5b097c478d92383cd155f37f3496a8940aecdb2fc94c3358c5dbd0db412787aa",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XboxPcmSourceProbeTests.cs": "638d03b360b4e5111b0ee976a7f524855b815844e7861945191c54a1fd8cc1ba"
+    },
+    "gitBlobs": {
+      "src/NeversoftMultitool/Core/BinaryIO/RiffWaveReader.cs": "bbc49632b493843e1aca2c95c12c8b7c20bf6915",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioSourceInput.cs": "d335256cbbe8302f96d56b1004680ae5606f8a14",
+      "src/NeversoftMultitool/Core/Formats/Audio/XboxPcmDecoder.cs": "4b1807171d0ad6377c3cd0f3d21a184ccdc02707",
+      "src/NeversoftMultitool/Core/Formats/Audio/AudioDurationProbe.cs": "1448e8ce3cc28129cf1127f43bf1cfb6c956e74a",
+      "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs": "2ea0b881dcd6924304b59ac902b4f1f79a035a37",
+      "tests/NeversoftMultitool.Tests/Core/Formats/Audio/XboxPcmSourceProbeTests.cs": "0f54ea1892ac69be83c6f83fdec0288d5da6dbc9"
+    },
+    "behavior": [
+      "Seekable sources read headers only; forward-only sources verify the first data extent through bounded reads",
+      "Reuse RIFF interpretation, actual extent, existing duration and source ownership without payload arrays or snapshots",
+      "Reuse one ordered retirement implementation; retain original source failures and cancellation",
+      "Existing GUI metadata worker delegates PCM duration while retaining its source lease and publication guards"
+    ]
+  },
+  "builds": {
+    "portable-app": {
+      "exitCode": 0,
+      "seconds": 189.26689299999998,
+      "warnings": 311,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "portable-tests": {
+      "exitCode": 0,
+      "seconds": 132.63063500000135,
+      "warnings": 613,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "tests": {
+      "exitCode": 0,
+      "seconds": 10.189638099996955,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "windows": {
+      "exitCode": 0,
+      "seconds": 220.59587830000237,
+      "warnings": 311,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    }
+  },
+  "references": "Unchanged exact Shared pin; application/test Full builds use BuildProjectReferences=false after previous source-bound reference qualification",
+  "tests": {
+    "tests": 158,
+    "passed": 149,
+    "failed": 0,
+    "pending": 9,
+    "skipped": 0,
+    "other": 0,
+    "suites": 1,
+    "start": 1791815808142,
+    "stop": 1791815809967
+  },
+  "newCases": 15,
+  "cli": {
+    "compatibilityCases": 6,
+    "descriptors": 63,
+    "unchangedHelpAndDescriptors": true
+  },
+  "payloadSha256": {
+    "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": "c6dd1cb7794cbdedd8d504697b7544f8edb998eba1c6c06dc44989809d917155",
+    "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": "22df103c64f7295ef1c364a7bd5630c79a7fe982ad83d69d6418435a4c1825d5"
+  },
+  "preservation": {
+    "indexes": true,
+    "readmes": true,
+    "peer": true,
+    "locks": true,
+    "pin": true,
+    "submoduleClean": true
+  },
+  "review": "Scoped WinUI/runtime review has no actionable changed-behavior finding; source hashes match Windows build. No GUI interaction.",
+  "closedLogs": {
+    "rawBytes": 971403,
+    "gzipBytes": 33400,
+    "manifest": "TestOutput/nmt-pcm-metadata-20261012/closed-log-manifest.json",
+    "sha256": "4b8ecf44540084bf85c9cabb9ab982d1efc84776ebb0d1f77c0e30de4a904362"
+  },
+  "open": [
+    "Nine explicit corpus tests unrun",
+    "Native PCM metadata/audition/export and real-corpus acceptance",
+    "Legacy explicit byte/path APIs, eager source backends and other encoded formats may still buffer",
+    "All M1-M6/TB1-TB6 broader fidelity, quality/licensing/platform/publish acceptance remains open"
+  ]
+}

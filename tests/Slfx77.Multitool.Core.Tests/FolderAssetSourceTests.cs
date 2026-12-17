@@ -19,7 +19,7 @@ public sealed class FolderAssetSourceTests : IDisposable
     /// <summary>Removes only this test's isolated temporary directory after streams have closed.</summary>
     public void Dispose()
     {
-        Directory.Delete(_root, recursive: true);
+        Directory.Delete(_root, true);
     }
 
     /// <summary>Verifies recursive source-relative enumeration retains duplicate basenames.</summary>
@@ -33,7 +33,10 @@ public sealed class FolderAssetSourceTests : IDisposable
         await using var source = new FolderAssetSource(Path.Combine(_root, "source"));
         var entries = new List<AssetEntry>();
         await foreach (var entry in source.EnumerateAsync(cancellationToken: TestContext.Current.CancellationToken))
+        {
             entries.Add(entry);
+        }
+
         Assert.Equal(2, entries.Count);
         Assert.Contains(entries, entry => entry.Reference.Path == "same.txt" && entry.Length == 3);
         Assert.Contains(entries, entry => entry.Reference.Path == "nested/same.txt" && entry.Length == 6);
@@ -64,6 +67,22 @@ public sealed class FolderAssetSourceTests : IDisposable
         await Assert.ThrowsAsync<ArgumentException>(async () =>
             await source.OpenReadAsync(new AssetReference(other.Id, "same.txt"),
                 TestContext.Current.CancellationToken));
+    }
+
+    /// <summary>A supplied occurrence token is rejected even when the unqualified loose-file path exists.</summary>
+    [Fact]
+    public async Task RejectsOccurrenceReferencesWithoutOpeningTheMatchingLoosePath()
+    {
+        await File.WriteAllTextAsync(Path.Combine(_root, "source", "same.txt"), "actual loose bytes",
+            TestContext.Current.CancellationToken);
+        await using var source = new FolderAssetSource(Path.Combine(_root, "source"));
+        await Assert.ThrowsAsync<NotSupportedException>(async () =>
+            await source.OpenReadAsync(new AssetReference(source.Id, "same.txt", "entry:1"),
+                TestContext.Current.CancellationToken));
+        await using var input = await source.OpenReadAsync(new AssetReference(source.Id, "same.txt"),
+            TestContext.Current.CancellationToken);
+        using var reader = new StreamReader(input);
+        Assert.Equal("actual loose bytes", await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
     }
 
     /// <summary>Verifies cancellation is observed even when a folder contains no files.</summary>
@@ -101,7 +120,10 @@ public sealed class FolderAssetSourceTests : IDisposable
             TestContext.Current.CancellationToken);
         await using var source = new FolderAssetSource(Path.Combine(_root, "source"));
         await foreach (var entry in source.EnumerateAsync(cancellationToken: TestContext.Current.CancellationToken))
+        {
             Assert.DoesNotContain("linked", entry.Reference.Path, StringComparison.Ordinal);
+        }
+
         await Assert.ThrowsAsync<IOException>(async () =>
             await source.OpenReadAsync(new AssetReference(source.Id, "linked/outside.txt"),
                 TestContext.Current.CancellationToken));

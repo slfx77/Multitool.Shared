@@ -48,6 +48,7 @@ internal sealed class SceneViewProbePreparation
     /// <param name="holder">Mounted secondary slot; the main source remains untouched throughout.</param>
     internal async Task RunAsync(Border holder)
     {
+        await new SceneViewProbeStagedPreparation(_probe).RunAsync(holder);
         var view = _probe.NewView(holder);
         var factoryMarker = new InvalidOperationException("Expected public factory failure after local input release.");
         var factory = NewSource("factory-local", malformed: false, factoryFailure: factoryMarker);
@@ -210,7 +211,7 @@ internal sealed class SceneViewProbePreparation
     /// <param name="view">Actual public control.</param>
     /// <returns>The production ownership coordinator.</returns>
     private static NativeSceneController Controller(NativeSceneView view) =>
-        SceneBufferProbeReadback.Field<NativeSceneController>(view, "_controller");
+        view.CameraController;
 
     /// <summary>Snapshots native registration counts around preparation that must never reach native adoption.</summary>
     /// <returns>Device identity, active leases and all historically registered actual scene sessions.</returns>

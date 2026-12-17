@@ -1,0 +1,113 @@
+{
+  "component": "NDS captured-handle browsing",
+  "sourceCommit": "a1c67e031186f45396d58ff363fc0ce6b96de462",
+  "previousCommit": "3e33de811122b3e60cf7b188961b6cd9b55ceaf8",
+  "sharedPin": "d16f3e877dac595ae1ad47bdb86cb174aa04b916",
+  "sourceHashes": {
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/ArchiveFileSystem.cs": "e1c38e700215662246b69330628128f56efc5e4232c7bc461452414601f44cbc",
+    "src/NeversoftMultitool/Core/Formats/ArchiveFs/FileArchiveFileSystem.cs": "f99019a1d3a2edbda8ecf8f60d758dd675ccdaab43b470c5d4ca4b2c7c757e5d",
+    "tests/NeversoftMultitool.Tests/Core/Formats/ArchiveFs/NdsCapturedFileSourceTests.cs": "4c55c7b89e0ebeaf76c7951442859bd608c7bdb5aa4773cb4b1b433f9a8ae601",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Nds/NdsStreamingInputTests.cs": "d79a08890b58630de8038342ece71848d6a90221344ba41bac265fd4977197e6"
+  },
+  "gates": {
+    "test-build": {
+      "exitCode": 0,
+      "seconds": 384.9449586999981,
+      "warnings": 1456,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "focused": {
+      "exitCode": 0,
+      "seconds": 9.600256100005936,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "real-nds": {
+      "exitCode": 0,
+      "seconds": 7.290457299997797,
+      "warnings": null,
+      "errors": null,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    },
+    "windows": {
+      "exitCode": 0,
+      "seconds": 257.62603320000926,
+      "warnings": 308,
+      "errors": 0,
+      "scopedDiagnostics": [],
+      "inputsUnchanged": true
+    }
+  },
+  "tests": {
+    "focused": {
+      "tests": 43,
+      "passed": 40,
+      "failed": 0,
+      "pending": 3,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791847861209,
+      "stop": 1791847862497
+    },
+    "real-nds": {
+      "tests": 3,
+      "passed": 3,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791847903939,
+      "stop": 1791847905402
+    }
+  },
+  "newCases": 8,
+  "uniquePassedCases": 43,
+  "portableSuccessor": "test-build rebuilt the corrected portable application and references with Full analyzers",
+  "initialPortable": {
+    "exitCode": 0,
+    "warnings": 312,
+    "finding": "S4136; fixed by keeping TryOpen overloads adjacent"
+  },
+  "payloads": {
+    "test-build": {
+      "tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll": "29a5f7370d2e44f175e88c0769bd87185a4a7b2379092b333813b8b6e667f541",
+      "src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "1e21613312417aef7c36beeab596126450274d409a4deb9f4b9308ac8f61f58d"
+    },
+    "focused": {
+      "tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll": "29a5f7370d2e44f175e88c0769bd87185a4a7b2379092b333813b8b6e667f541",
+      "src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "1e21613312417aef7c36beeab596126450274d409a4deb9f4b9308ac8f61f58d"
+    },
+    "real-nds": {
+      "tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll": "29a5f7370d2e44f175e88c0769bd87185a4a7b2379092b333813b8b6e667f541",
+      "src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "1e21613312417aef7c36beeab596126450274d409a4deb9f4b9308ac8f61f58d"
+    },
+    "windows": {
+      "tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll": "29a5f7370d2e44f175e88c0769bd87185a4a7b2379092b333813b8b6e667f541",
+      "src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll": "1e21613312417aef7c36beeab596126450274d409a4deb9f4b9308ac8f61f58d",
+      "src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll": "9868ccf0865db16bbed9ccc1fc018e2961b7832af48474198ccf528fd959bfc0",
+      "src\\NeversoftMultitool\\bin\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll": "4dc0e9771fa133980ffd4d19ac8483ad1501c64706d4811febfdcfd6031fe295"
+    }
+  },
+  "preservation": {
+    "indexes": true,
+    "readmes": true,
+    "locks": true,
+    "peer": true,
+    "pin": true,
+    "recordedPin": true,
+    "submoduleClean": true
+  },
+  "review": "Scoped source/ownership and test review passed; existing assertions unchanged except helper visibility",
+  "limits": [
+    "Local checkout gates, not clean-recursive release qualification",
+    "Native replacement interaction remains queued",
+    "Global diagnostics and full program acceptance remain open"
+  ]
+}

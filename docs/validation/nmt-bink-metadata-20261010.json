@@ -1,0 +1,367 @@
+{
+  "state": "scoped-source-and-dirty-consumer-validation",
+  "sharedPin": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+  "combinedBaseline": "6cb602731ac5a4d9e006a0254c02cec084f778b5",
+  "selectedGates": {
+    "testBuild": "testonly-build-attempt2",
+    "tests": "portable-tests-attempt2",
+    "windows": "windows-build-attempt1"
+  },
+  "builds": [
+    {
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\portable-build-attempt1.json",
+        "bytes": 28591,
+        "sha256": "c28492bf6f3c68de7ae5475572e0e2916b69d3becb2f817693e19f7713c87d6c"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\portable-build-attempt1.log",
+        "bytes": 750658,
+        "sha256": "ca64b5c4c82eedd6e5f3d5df58310309ba237fae09c864bb088a848cd662e42a"
+      },
+      "mode": "portable",
+      "exitCode": 0,
+      "seconds": 245.7017548,
+      "warnings": 940,
+      "errors": 0,
+      "frozenInputCount": 113,
+      "finalFreezeMatches": false,
+      "fixtureHelperFindings": {
+        "uniqueFindings": 11,
+        "byDiagnostic": {
+          "warning S2971": 1,
+          "warning S8969": 10
+        },
+        "findingsSha256": "66e99439a251300fa0dd8461243d7e44b5c2c763b37b01b1613f0ca3512d0015",
+        "policy": "Observed exact-path findings; this count does not distinguish inherited from introduced debt."
+      },
+      "metadataFindings": {
+        "uniqueFindings": 0,
+        "byDiagnostic": {},
+        "findingsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "policy": "Observed exact-path findings; this count does not distinguish inherited from introduced debt."
+      },
+      "role": "historical combined Full portable; unchanged runtime/dependencies qualify portable producer only"
+    },
+    {
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\testonly-build-attempt1.json",
+        "bytes": 28645,
+        "sha256": "aa2db77bd40c207c6cf8acd1ea3f33349151c4b71990d01521cb7d0d912520db"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\testonly-build-attempt1.log",
+        "bytes": 506348,
+        "sha256": "811a8d39bce92b56ab265d0d8755fd9d5514ffbb33a3a0f1dc5fa5369fe42e5e"
+      },
+      "mode": "testonly",
+      "exitCode": 0,
+      "seconds": 101.026215,
+      "warnings": 630,
+      "errors": 0,
+      "frozenInputCount": 113,
+      "finalFreezeMatches": false,
+      "fixtureHelperFindings": {
+        "uniqueFindings": 10,
+        "byDiagnostic": {
+          "warning S8969": 10
+        },
+        "findingsSha256": "cd59b14708b17416d0fdcd88f2bbf3eabde6a52fd30cdc0e75071381b4c07b8b",
+        "policy": "Observed exact-path findings; this count does not distinguish inherited from introduced debt."
+      },
+      "metadataFindings": {
+        "uniqueFindings": 0,
+        "byDiagnostic": {},
+        "findingsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "policy": "Observed exact-path findings; this count does not distinguish inherited from introduced debt."
+      },
+      "role": "intermediate test-only successor after S2971; predates ten S8969 helper repairs"
+    },
+    {
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\testonly-build-attempt2.json",
+        "bytes": 28646,
+        "sha256": "a5a450f3c01dda5ab8191e4f1d56b5d5ba9c040a3151650bff496da27fbf1981"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\testonly-build-attempt2.log",
+        "bytes": 499649,
+        "sha256": "05b9d124efe4485005d8b213738287b4f6829476a8dd085e6eedf37dd56c91bf"
+      },
+      "mode": "testonly",
+      "exitCode": 0,
+      "seconds": 104.2218398,
+      "warnings": 620,
+      "errors": 0,
+      "frozenInputCount": 113,
+      "finalFreezeMatches": true,
+      "fixtureHelperFindings": {
+        "uniqueFindings": 0,
+        "byDiagnostic": {},
+        "findingsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "policy": "Observed exact-path findings; this count does not distinguish inherited from introduced debt."
+      },
+      "metadataFindings": {
+        "uniqueFindings": 0,
+        "byDiagnostic": {},
+        "findingsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "policy": "Observed exact-path findings; this count does not distinguish inherited from introduced debt."
+      },
+      "role": "final combined helper/metadata test-source build"
+    },
+    {
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\windows-build-attempt1.json",
+        "bytes": 12391,
+        "sha256": "519886f734756f1e1b47e864d35c2e3fe9d2f79623626049378bd18a9d5e9aae"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\windows-build-attempt1.log",
+        "bytes": 248185,
+        "sha256": "69f2333090edbcfe3db177af6142ae98e5e207e59a049b00618601b11a35ab17"
+      },
+      "mode": "windows",
+      "exitCode": 0,
+      "seconds": 250.6827461,
+      "warnings": 338,
+      "errors": 0,
+      "frozenInputCount": 47,
+      "finalFreezeMatches": true,
+      "fixtureHelperFindings": {
+        "uniqueFindings": 0,
+        "byDiagnostic": {},
+        "findingsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "policy": "Observed exact-path findings; this count does not distinguish inherited from introduced debt."
+      },
+      "metadataFindings": {
+        "uniqueFindings": 0,
+        "byDiagnostic": {},
+        "findingsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "policy": "Observed exact-path findings; this count does not distinguish inherited from introduced debt."
+      },
+      "role": "final metadata/GUI Windows producer"
+    }
+  ],
+  "testAttempts": [
+    {
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\portable-tests-attempt1.json",
+        "bytes": 969,
+        "sha256": "07b78f2f7aa1816ef61e20d9b271967191cb642d309c1240f0499829936c938c"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\portable-tests-attempt1.log",
+        "bytes": 1118,
+        "sha256": "4c6357cecd839fd9a5c5a8af5e26232e194c6e55bb8acd5bcd4f77e346f75c1a"
+      },
+      "total": 81,
+      "succeeded": 76,
+      "failed": 0,
+      "skipped": 5,
+      "explicitNotRun": 5,
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Helpers.CorpusBuildAliasesTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Helpers.MobileCorpusTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.BinkAudioCarrierStreamTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.Thps4PcDeeAudioTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.Thps4PcSmoAudioTests"
+      ],
+      "selected": false,
+      "testPayload": {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+        "sha256": "8c12b33cbbae5f34e4c2623a55b20270b6a8ee87617b6e56afbc79a1ef572272",
+        "role": "Historical receipt hash; the live assembly may have been replaced."
+      },
+      "scope": "Combined dirty-consumer five-class run, not isolated checkpoint runs.",
+      "casePartition": {
+        "fixtureHelpers": 23,
+        "metadata": 53,
+        "newMetadata": 38,
+        "originalDeeSmo": 15
+      },
+      "partitionEvidence": "Known cases in the exact selected classes plus actual all-pass summary; no separate per-class invocation is claimed."
+    },
+    {
+      "receipt": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\portable-tests-attempt2.json",
+        "bytes": 970,
+        "sha256": "7dd65307ab1965f43be3fe18f64be173fcff34c2c819d3a19dfe9d2e24b8062c"
+      },
+      "log": {
+        "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\portable-tests-attempt2.log",
+        "bytes": 1118,
+        "sha256": "dcfe01bdf96efe1ce87aed1b97d232cca5af5e0ece65b383409b1b178b9ee76e"
+      },
+      "total": 81,
+      "succeeded": 76,
+      "failed": 0,
+      "skipped": 5,
+      "explicitNotRun": 5,
+      "command": [
+        "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.exe",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Helpers.CorpusBuildAliasesTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Helpers.MobileCorpusTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.BinkAudioCarrierStreamTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.Thps4PcDeeAudioTests",
+        "--filter-class",
+        "NeversoftMultitool.Tests.Core.Formats.Audio.Thps4PcSmoAudioTests"
+      ],
+      "selected": true,
+      "testPayload": {
+        "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.Tests.dll",
+        "bytes": 9863680,
+        "sha256": "5e49ba879217d86c9923dea70ddf34f076c0e5b29e7ee13c888c221f44698d4f"
+      },
+      "scope": "Combined dirty-consumer five-class run, not isolated checkpoint runs.",
+      "casePartition": {
+        "fixtureHelpers": 23,
+        "metadata": 53,
+        "newMetadata": 38,
+        "originalDeeSmo": 15
+      },
+      "partitionEvidence": "Known cases in the exact selected classes plus actual all-pass summary; no separate per-class invocation is claimed."
+    }
+  ],
+  "portablePayload": {
+    "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+    "bytes": 32029696,
+    "sha256": "0516e26bfd1e6498e03347f1204cb374c5ee928037142bf53a0cf38b6caa2166"
+  },
+  "portableTestAssembly": {
+    "path": "C:\\dev\\Multitool\\NeversoftMultitool\\tests\\NeversoftMultitool.Tests\\bin\\Release\\net10.0\\NeversoftMultitool.dll",
+    "bytes": 32029696,
+    "sha256": "0516e26bfd1e6498e03347f1204cb374c5ee928037142bf53a0cf38b6caa2166"
+  },
+  "windowsPayloads": [
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\NeversoftMultitool.dll",
+      "bytes": 33331200,
+      "sha256": "7a716bf5e3e8f902ed5d4a729df3203b54092cd3b7d31450c92d509305c1694f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\win-x64\\Slfx77.Multitool.WinUI.dll",
+      "bytes": 1058304,
+      "sha256": "b35a49343205cfd5e396f8c5adad9a7e5acc5b5859d2dc65f137ddd908c44a02"
+    }
+  ],
+  "sharedWinUiChildOutput": {
+    "path": "C:\\dev\\Multitool\\NeversoftMultitool\\shared\\Multitool.Shared\\src\\Slfx77.Multitool.WinUI\\bin\\x64\\Release\\net10.0-windows10.0.19041.0\\Slfx77.Multitool.WinUI.dll",
+    "bytes": 1058304,
+    "sha256": "b35a49343205cfd5e396f8c5adad9a7e5acc5b5859d2dc65f137ddd908c44a02"
+  },
+  "sharedWinUiByteIdentical": true,
+  "lockedInputs": 29,
+  "frozenEvidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\portable-frozen.json",
+      "bytes": 26682,
+      "sha256": "93aac1a74c3606167933063d7c87d2cc8087e90c12bae91141ab972273ede130"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\windows-frozen.json",
+      "bytes": 11077,
+      "sha256": "c08b6816a030d014e72b90056f87e2ef08b9acebc44342e1dcabfad9f57a4a61"
+    }
+  ],
+  "evidence": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\applied.json",
+      "bytes": 6330,
+      "sha256": "433e853200e98190dd3f472fbe16f4b6d53c870bd6598174730c1bebc261219b"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-source-streams-20261009\\helper-repair-candidate\\applied.json",
+      "bytes": 7836,
+      "sha256": "dde9c7c3dbc4454bdeb86b58a7f0d3ad1c1187218a0c28d6d05b33fcf016a725"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-source-streams-20261009\\helper-repair-candidate\\candidate-manifest.json",
+      "bytes": 33600,
+      "sha256": "621d3931a90d5c535f004017c8a3b27b42b3ff053ef0e378eb93e4624c000ec9"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\authored-adjustments.json",
+      "bytes": 10079,
+      "sha256": "3eacae3257b7c2c6c92e994e8c623cd13976a594d525157131b2c93cda546b37"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\nmt-bink-probe-20261010\\checkpoints.json",
+      "bytes": 96628,
+      "sha256": "dafa44bb70c90b4f295d5b369f24844b87d06f228a14de1b514a77af3f3432cf"
+    }
+  ],
+  "limitations": [
+    "Builds and focused tests ran together on the preserved dirty consumer, not isolated checkpoint checkouts.",
+    "Initial portable warning totals do not qualify final helper-source diagnostics. Selected successor findings are counted by exact checkpoint paths.",
+    "Five CorpusFacts were explicitly unrun (reported skipped); no new corpus, decoder, GUI, Linux/macOS, performance or release acceptance is claimed.",
+    "Four staged deletions, root README and unrelated source/peer changes remain outside both checkpoints. Full M1-M6/TB1-TB6 remains open."
+  ],
+  "runtimeCommit": "2fef7ca2b5ebe6c5ab127f630538f94b73e29707",
+  "parentCommit": "9c19da4627bf70bfa90909974db7996e98597ed4",
+  "checkpointPathCount": 7,
+  "changedPathCount": 7,
+  "committedSourceCorrespondence": [
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/BinkAudioCarrier.cs",
+      "workingSha256": "8bde2addab367de815d768be416b05c7104b83416fb133d82942203b85481a05",
+      "gitBlobSha256": "ea4fbab50354b1c849b792176ef5b2ef8278569a1091d3e17cab156b4b6631f1",
+      "normalizedMatch": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/Thps4PcDeeAudio.cs",
+      "workingSha256": "77b7737b7a2ad25140c1d94155b99bcb30681b9ca1a4e4e1b71ff23a590cc452",
+      "gitBlobSha256": "4f41f71a13d9db4147aa197a36b0c8c3cd67692959240d83938c079ae138e2cb",
+      "normalizedMatch": true
+    },
+    {
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/Thps4PcSmoAudio.cs",
+      "workingSha256": "751a5f33fcd611085c13c15f30410e4209e2b62dbd0a29477dacdfc71e94e014",
+      "gitBlobSha256": "5233e30ca56b666898d2d79507c57272649550602a274573e0d7838e55665347",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/BinkAudioCarrierStreamTests.cs",
+      "workingSha256": "0cc0f8765c1ce733d6ca32716551afef7a6de4890e3a9f22ba3f7e7bb61fec04",
+      "gitBlobSha256": "0cc0f8765c1ce733d6ca32716551afef7a6de4890e3a9f22ba3f7e7bb61fec04",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/BinkProbeTestData.cs",
+      "workingSha256": "536cdbe8122c92d6de833bfca52193b0bdf9fe2e65c12f9117d3b79e1b875635",
+      "gitBlobSha256": "536cdbe8122c92d6de833bfca52193b0bdf9fe2e65c12f9117d3b79e1b875635",
+      "normalizedMatch": true
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/BinkProbeTestStream.cs",
+      "workingSha256": "b88884f9b9f80937092facf46d19ae49d6865a56317947a01398dbcde5f1f98c",
+      "gitBlobSha256": "b88884f9b9f80937092facf46d19ae49d6865a56317947a01398dbcde5f1f98c",
+      "normalizedMatch": true
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTab.xaml.cs",
+      "workingSha256": "d59d50ab99beef797b8652ca9c3be9c7008cc81e85fc058bcdef135a9b8e9809",
+      "gitBlobSha256": "74cfe18f9a41ac80116cb6530e80508718198ceac54763de93595f616bdad7d3",
+      "normalizedMatch": true
+    }
+  ],
+  "scope": "NMT bounded DEE/SMO Bink metadata + Audio GUI source adaptation",
+  "focusedScopePasses": 53,
+  "newMetadataPasses": 38,
+  "originalDeeSmoPasses": 15,
+  "implementation": "Existing strict BIKi span rules and decoding stay intact. Stream metadata reads fixed headers/bounded index chunks and validates final-byte existence. Internal source adapters retain caller assets/leases; GUI metadata uses the stream/source route.",
+  "metadataLimitations": [
+    "Packet interiors are deliberately skipped; metadata admission is not decoding/integrity/codec-fidelity acceptance.",
+    "Seekable metadata work is O(index words), bounded scratch; payload checks read one final byte. Forward sources use existing bounded snapshots with O(payload) disk/time.",
+    "Existing practical Array.MaxLength admission remains; no new 3D, player, codec, conversion, output-schema, or Shared runtime capability is introduced."
+  ]
+}

@@ -1,0 +1,706 @@
+{
+  "schemaVersion": 1,
+  "title": "Owned process capture and SFD probe adoption: scoped callable complexity review",
+  "status": "Committed source-bound scoped review; focused qualification passed; native and global gates open",
+  "scope": "Complete scoped Shared capture/helper/owning-wrapper and NMT SFD adapter/producer/argv/test reviews, combined with eight new Shared capture behavior cases. Unchanged fixture helpers and unrelated repository callables remain excluded.",
+  "schemaBasis": [
+    "docs/complexity/nmt-table-extraction-v1.json",
+    "docs/complexity/shared-common-processing-20261015.json"
+  ],
+  "provenance": {
+    "frozenDrafts": [
+      {
+        "path": "TestOutput/nmt-process-pre-20261015/complexity-capture-draft.json",
+        "sha256": "be8ab0c716340fa060e53a182900966a962e227b9eed1cc74f9544186c5b4a36"
+      },
+      {
+        "path": "TestOutput/nmt-process-pre-20261015/complexity-capture-tests-draft.json",
+        "sha256": "4256051d287a06c437d9c2df0f90f7ce55482bb2431848af42759adeb1afff60"
+      }
+    ],
+    "preservation": "Original draft metadata is retained in reviewContexts. Callable records preserve every hash, span, cost, callback and review-status field; only reviewContext and globally resolved source identifiers are added. Variables remain scoped to each original review context, avoiding conflicting B/L/P meanings."
+  },
+  "qualification": {
+    "basis": "Root verified final source commits, exact pin, frozen inputs, terminal builds/tests and deployed assembly correspondence.",
+    "nmtAffectedCohort": {
+      "passed": 143,
+      "failed": 0,
+      "receipt": "../validation/nmt-probe-pre-adoption-20261015.json"
+    },
+    "sharedAffectedCohort": {
+      "passed": 33,
+      "failed": 0,
+      "receipt": "../validation/shared-owned-process-capture-20261015.json"
+    },
+    "consumerCommit": "c3d2fe9591b347d0e75af4b24f9cff2aa9b32853",
+    "finalConsumerPin": "e525b355b2671b92986e5509534fdc9013ed5ab8",
+    "finalOutputReferences": "../validation/nmt-probe-pre-adoption-20261015.json",
+    "limitations": [
+      "Scoped hashes and focused results do not establish repository-wide review, native GUI, clean recursive/platform or release readiness. Historical review contexts retain their original base/pin observations."
+    ],
+    "consumerHandoffCommit": "9a2cf9ef699ac9a7cc40ad479833e515b697c93c"
+  },
+  "sourceBoundReview": {
+    "boundBy": "Exact physical source hashes plus LF-normalized declaration/body/callable hashes preserved from frozen drafts.",
+    "coverage": "Only 24 listed callables in four source files. This is not repository-wide complexity or release acceptance.",
+    "changePolicy": "Changed source/body invalidates affected review; line-only changes require verified hash remapping.",
+    "finalReferencesStatus": "Pending root-supplied committed consumer/pin/output/receipt references."
+  },
+  "sources": [
+    {
+      "repository": "Multitool.Shared",
+      "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessRunner.cs",
+      "sourceSHA256": "34d76b884ee8fbc7206aea3ccac848da12613eef0683e0c62f6160aba529a91f",
+      "lfNormalizedSourceSha256": "34d76b884ee8fbc7206aea3ccac848da12613eef0683e0c62f6160aba529a91f",
+      "length": 27828,
+      "frozenManifest": "shared-tests-source.json",
+      "id": 0
+    },
+    {
+      "repository": "NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Video/SfdConverter.cs",
+      "sourceSHA256": "09ddd98e2c218c19214f22f34a2c7df85e90598bf0b8b6cba6c91d7c2be3c0ba",
+      "lfNormalizedSourceSha256": "884cbd845bfaba9982e6b6475d8c9cb4d40c5e544a7193eecdb30e8d59f6896c",
+      "length": 47620,
+      "frozenManifest": "consumer-source.json",
+      "id": 1
+    },
+    {
+      "repository": "NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/SfdConverterProbeTests.cs",
+      "sourceSHA256": "a2d3ef9098bcd3a0c3cff5f2727a82860607228bc7497f485b5c4300b0e4db8d",
+      "lfNormalizedSourceSha256": "87316464214e7c4a4d107e020019733ab4568cf2083dd056b54dff4c2cc1961f",
+      "length": 15174,
+      "frozenManifest": "consumer-source.json",
+      "id": 2
+    },
+    {
+      "repository": "Multitool.Shared",
+      "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessOwnedCaptureTests.cs",
+      "sourceSHA256": "b7d8bc454722157e35cd06154269df2da29ae9e4ef69b80835a5e47d5a070cce",
+      "lfNormalizedSourceSha256": "b7d8bc454722157e35cd06154269df2da29ae9e4ef69b80835a5e47d5a070cce",
+      "length": 12661,
+      "id": 3
+    }
+  ],
+  "reviewContexts": {
+    "runtimeAndSfdAdapter": {
+      "schemaVersion": 1,
+      "title": "Shared complete process capture and NMT Sfd probe adoption: scoped callable complexity draft",
+      "status": "draft/source-hashed review; source unchanged and reviewer execution unrun",
+      "scope": "All changed method bodies in the scoped Shared runner and NMT probe adoption: requested capture/helper/adapter/producer/argv/test bodies plus five delegation-only reattestations. Eight new Shared behavioral cases are owned/reviewed separately by their author; unrelated legacy conversion/helpers remain outside this record.",
+      "basis": {
+        "sharedCommit": "e525b355b2671b92986e5509534fdc9013ed5ab8",
+        "nmtBaseCommit": "47681b23080b263794f1f366571cfd3e7106a1d5",
+        "recordedSharedPin": "a25fe2d7b376c5acd10383848690e9cbe118a9a8",
+        "workingSharedPin": "e525b355b2671b92986e5509534fdc9013ed5ab8",
+        "sourceManifests": [
+          "consumer-source.json",
+          "shared-tests-source.json"
+        ],
+        "qualification": "Root owns actual process tests and combined consumer builds; no new execution or GUI acceptance by this review."
+      },
+      "hashDefinition": "Physical SHA256 covers file bytes. LF source/callable hashes normalize CRLF/CR to LF and UTF8. Declaration indentation through closing brace excludes trailing newline; declaration/body split before outer body brace. Nested callbacks are charged to enclosing callable and included in all-body hash; any body change invalidates its review.",
+      "variables": {
+        "A": "Number of literal argv entries.",
+        "C": "Total literal argument characters marshaled by runtime/OS.",
+        "B": "Actual complete stdout bytes, B<=L on success.",
+        "L": "Inclusive admitted capture byte cap, at most64MiB.",
+        "D": "Existing bounded retained diagnostic characters (up to existing1MiB budget plus framing).",
+        "I": "Borrowed original stdin byte count.",
+        "I_written": "Actual bytes accepted before EOF/error/cancellation.",
+        "W": "Windows script characters.",
+        "U": "Unix script characters.",
+        "P": "Variable original-input, fixture, repository, executable and readiness path characters.",
+        "T_start": "Executable launch and job assignment.",
+        "T_process": "External child execution and coordinated OS pipe IO.",
+        "T_producer": "Existing caller-provided borrowed stdin producer, including its own memory and external costs.",
+        "T_retirement": "Existing reader/producer/process/job/input drainage, arbitrary callbacks and explicit retry costs.",
+        "T_JSON": "Unchanged metadata parsing, O(B) for the captured response under fixed property lookups.",
+        "T_probe": "RunProbeAsync complete child/capture/JSON/retirement costs.",
+        "T_fixture": "Unchanged fixture creation, readiness/PID lookup and cleanup external filesystem/process work.",
+        "T_assert": "Existing assertions and actual process exit observation, bounded to fixed expected child counts.",
+        "T_lookup": "Existing cached executable/path discovery; filesystem/search-path costs external.",
+        "T_PSS": "Existing optional PSS metadata scan/decode/private-stage and ordered cleanup costs.",
+        "T_PSMF": "Existing optional PSMF recognition/metadata inspection and its backend allocations/IO.",
+        "T_limits": "Existing optional process memory admission, deadline and recurring observation costs."
+      },
+      "assumptions": [
+        "Existing Shared maximum capture policy and source-last retryable process owner are reused; no new process framework or whole-run timer.",
+        "Time bounds describe own managed work, not a hard subprocess/callback/OS/cancellation wall-time guarantee.",
+        "Internal infinite probe override now has an explicit maximum supported post-trigger pipe grace of uint.MaxValue-1 milliseconds (about49.71days); public probes retain10-second whole-run deadline.",
+        "Three new NMT test cases are two method bodies: one Fact and one two-case Theory. Six older process cases retain scripts/assertions.",
+        "Current physical source hashes were checked against supplied frozen manifests before writing this review.",
+        "Five additional changed delegating method bodies are source-hash reattestations: two public Probe overloads and three existing Shared owning runner entries; their prior algorithms and external backend costs are preserved."
+      ],
+      "sources": [
+        {
+          "repository": "Multitool.Shared",
+          "path": "src/Slfx77.Multitool.Media.Processing/Processes/MediaProcessRunner.cs",
+          "sourceSHA256": "34d76b884ee8fbc7206aea3ccac848da12613eef0683e0c62f6160aba529a91f",
+          "lfNormalizedSourceSha256": "34d76b884ee8fbc7206aea3ccac848da12613eef0683e0c62f6160aba529a91f",
+          "length": 27828,
+          "frozenManifest": "shared-tests-source.json"
+        },
+        {
+          "repository": "NeversoftMultitool",
+          "path": "src/NeversoftMultitool/Core/Formats/Video/SfdConverter.cs",
+          "sourceSHA256": "09ddd98e2c218c19214f22f34a2c7df85e90598bf0b8b6cba6c91d7c2be3c0ba",
+          "lfNormalizedSourceSha256": "884cbd845bfaba9982e6b6475d8c9cb4d40c5e544a7193eecdb30e8d59f6896c",
+          "length": 47620,
+          "frozenManifest": "consumer-source.json"
+        },
+        {
+          "repository": "NeversoftMultitool",
+          "path": "tests/NeversoftMultitool.Tests/Core/Formats/Video/SfdConverterProbeTests.cs",
+          "sourceSHA256": "a2d3ef9098bcd3a0c3cff5f2727a82860607228bc7497f485b5c4300b0e4db8d",
+          "lfNormalizedSourceSha256": "87316464214e7c4a4d107e020019733ab4568cf2083dd056b54dff4c2cc1961f",
+          "length": 15174,
+          "frozenManifest": "consumer-source.json"
+        }
+      ],
+      "callableCount": 15,
+      "productionCallableCount": 10,
+      "testAndFixtureCallableCount": 5,
+      "authoredNestedAnonymousFunctionCount": 4,
+      "testCaseCountAuthored": 3
+    },
+    "sharedCaptureTests": {
+      "schemaVersion": 1,
+      "title": "Owned binary process capture: new test callable complexity draft",
+      "status": "scoped source record; no source edits or execution",
+      "scope": "Only nine authored methods in new MediaProcessOwnedCaptureTests.cs: seven test methods/eight cases and WithInput/Watchdog. All nested callbacks charged to enclosing method. Existing process fixture/counted lease bodies unchanged and excluded.",
+      "schemaBasis": [
+        "docs/complexity/nmt-table-extraction-v1.json",
+        "TestOutput/nmt-process-pre-20261015/complexity-pre-draft.json"
+      ],
+      "source": {
+        "repository": "Multitool.Shared",
+        "path": "tests/Slfx77.Multitool.Media.Tests/Processes/MediaProcessOwnedCaptureTests.cs",
+        "sourceSHA256": "b7d8bc454722157e35cd06154269df2da29ae9e4ef69b80835a5e47d5a070cce",
+        "lfNormalizedSourceSha256": "b7d8bc454722157e35cd06154269df2da29ae9e4ef69b80835a5e47d5a070cce",
+        "length": 12661
+      },
+      "hashDefinition": "Physical hashes cover file bytes. LF hashes normalize CRLF/CR to LF and encode UTF8. Callable spans include exact declaration indentation through closing brace without trailing newline; declaration/body split before outer body brace. Callback bodies are included in enclosing callable hash and are not separately double-counted. Changed body invalidates review.",
+      "variables": {
+        "I": "Produced stdin byte count.",
+        "O": "Actual child stdout byte count.",
+        "R": "Actual child stderr characters emitted.",
+        "M": "Inclusive capture byte limit.",
+        "B": "MaximumRetainedErrorCharacters,1MiB, independent from binary output limit.",
+        "P": "Exact fixture-owned process count, at most2 in these cases.",
+        "T_external": "OS process startup/job assignment/exit, shell/utility behavior, pipe backpressure, runtime scheduling/timers/cancellation callbacks, diagnostic decoding, retained cleanup/retry and test filesystem/assertion work."
+      },
+      "assumptions": [
+        "Trusted fixture scripts run only the platform shell and ordinary utilities through existing hidden ProcessStartInfo/ArgumentList construction. Missing shell uses existing explicit fixture skip.",
+        "All active process cases receive a45s caller watchdog. Such cancellation and fixed waits bound test observation, not arbitrary OS/native/callback cleanup latency.",
+        "Local auxiliary bounds distinguish test-owned arrays from external runner MemoryStream/final capture copies, retained diagnostics, OS pipes/processes and file cache. No whole-process memory bound claimed.",
+        "The source-only reviewer did not run tests/builds. Actual pass results, exact built payload and platform qualification remain parent receipts.",
+        "Existing MediaProcessFixture and MediaProcessOwnedRunnerTestLease are reused without edits; no additional process/ownership framework or GUI interaction."
+      ],
+      "callableCount": 9,
+      "testMethodCount": 7,
+      "authoredTestCaseCount": 8,
+      "helperMethodCount": 2,
+      "authoredNestedAnonymousFunctionCount": 10,
+      "excluded": [
+        "Existing unchanged MediaProcessFixture and MediaProcessOwnedRunnerTestLease callable bodies.",
+        "Compiler-generated implicit constructor, async state machine, delegate closure and auto-generated runtime members.",
+        "Production RunOwnedCaptureAsync/CompleteOwnedAsync ownership/capture complexity, covered by separate runtime draft."
+      ],
+      "limitations": [
+        "Not repository-wide complexity coverage or GUI/codec/corpus/release acceptance.",
+        "Process cancellation and ownership assertions do not prove every platform descendant-discovery scenario; fixture only asserts its exact retained live tree."
+      ]
+    }
+  },
+  "callables": [
+    {
+      "source": 0,
+      "name": "RunOwnedCaptureAsync",
+      "kind": "method_declaration",
+      "line": 117,
+      "endLine": 135,
+      "lfNormalizedDeclarationSha256": "5f695dcba8d46776ca3a4fc9e055ba160c927d5d14038879db55be98ba78e85e",
+      "lfNormalizedBodySha256": "cead516f75ca35ab5693d6be91fb25a4da9189ccba81791fe86c1b2b5f52a93b",
+      "lfNormalizedCallableSha256": "5de4b25e8df1d0af2ead83db31649f5988a3f98cc06fd6182edc711b9e46201c",
+      "time": "O(B)+T_start+T_producer+T_process+T_retirement; at most L+1 stdout bytes are admitted before overflow.",
+      "auxiliarySpace": "O(L+D) own capture/diagnostics plus O(1) coordination; returned independently owned B-byte array is included in peak storage.",
+      "assumptionsAndExternalCosts": "Uses existing ProcessStandardOutput and StreamingMediaProcess. MemoryStream capacity is capped at L; capture has fixed <=64 KiB read scratch plus a final B-byte copy. Producer storage, OS pipes, processes/jobs, native allocations, arbitrary callbacks, scheduler waiting and failed-cleanup retries are external. No whole-run deadline is introduced.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 128,
+          "cost": "Included in enclosing callable hashes/time/space; original task/pipe callback costs remain identified as external below."
+        }
+      ],
+      "xmlDocumentation": "Summary, parameter, result, exception and lifecycle remarks present.",
+      "reviewStatus": "scoped-source-reviewed; no execution by reviewer; root qualification is separate",
+      "reviewContext": "runtimeAndSfdAdapter"
+    },
+    {
+      "source": 0,
+      "name": "CompleteOwnedAsync",
+      "kind": "method_declaration",
+      "line": 173,
+      "endLine": 205,
+      "lfNormalizedDeclarationSha256": "633adec49ff5b0c3220166699f301ff57a2e15695d1f73aaaff574821c913874",
+      "lfNormalizedBodySha256": "3f2c1febcaf63f72bd62099516946b027ed507633758ba9ad2c458b49a2df7cd",
+      "lfNormalizedCallableSha256": "84005353a2a89c7711ab9b8acb8d35d6cdec3886d64c8838aba8d3e2093a0889",
+      "time": "O(1)+T_selected_completion+T_retirement; expected O(1) standard Exception.Data marker updates.",
+      "auxiliarySpace": "O(1) intrinsic exception/result/delegate references; selected completion and retained owner resources external.",
+      "assumptionsAndExternalCosts": "Default null callback preserves existing CompleteConversionAsync behavior/nonzero result policy. Capture callback requires streaming zero exit. Original primary exception is preserved if cleanup also fails; exactly the existing owner is marked. Arbitrary cleanup time/failure and Exception.Data implementations remain external.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Existing summary/parameters updated for optional completion callback; result and ordering remarks retained.",
+      "reviewStatus": "scoped-source-reviewed; no execution by reviewer; root qualification is separate",
+      "reviewContext": "runtimeAndSfdAdapter"
+    },
+    {
+      "source": 1,
+      "name": "RunProbe",
+      "kind": "method_declaration",
+      "line": 161,
+      "endLine": 171,
+      "lfNormalizedDeclarationSha256": "6f8b843e3be378a5a43bf617c192bd03bc47a77ac487d377834f0a505649fe53",
+      "lfNormalizedBodySha256": "2b8df9436bb495108598ed6a212d3f344b2e8232225961a69ee2a58d62b1f17e",
+      "lfNormalizedCallableSha256": "174b8ceea135311a8bbabe8677ffe09cd0b81fd53844678ad96d440a5d32ebcc",
+      "time": "O(1)+T_probe.",
+      "auxiliarySpace": "O(1) intrinsic wrapper state; all async probe buffers/resources charged to RunProbeAsync.",
+      "assumptionsAndExternalCosts": "This existing synchronous boundary waits for the complete asynchronous probe; blocking wall time is not constant and includes process/deadline/cleanup costs. Does not add a new Task.Run or copy borrowed input bytes.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Useful XML summary and every parameter/result/lifecycle remarks present.",
+      "reviewStatus": "scoped-source-reviewed; no execution by reviewer; root qualification is separate",
+      "reviewContext": "runtimeAndSfdAdapter"
+    },
+    {
+      "source": 1,
+      "name": "RunProbeAsync",
+      "kind": "method_declaration",
+      "line": 185,
+      "endLine": 228,
+      "lfNormalizedDeclarationSha256": "de7a1bfb8f0528a38b99785b3b82d8652bda6df21b6f2e527d08b6872e10591e",
+      "lfNormalizedBodySha256": "470ce03f4fc2a12022db603482426dc8c28352a95430fc3645f3b9790901cca7",
+      "lfNormalizedCallableSha256": "a8bf194b1dfe4661d552e97ac1f3c0fb21ab628b3a5bf7560d1a469fad3dbd9f",
+      "time": "O(A+B)+T_start+T_producer+T_process+T_JSON+T_retirement; marshaling O(C) argument characters is external.",
+      "auxiliarySpace": "O(A+L+B+D) managed state and complete byte/string/JSON copies; borrowed I-byte stdin is not copied by this adapter.",
+      "assumptionsAndExternalCosts": "A literal argv references are appended; BOM-aware StreamReader decodes complete captured bytes and unchanged ParseProbeJson performs existing metadata interpretation. L=64 MiB is an explicit new capture bound, not historical unlimited admission. Positive timeout remains whole-run linked deadline; the internal infinite override uses maximum supported grace (uint.MaxValue-1 ms, about49.71days) after input/process/output completion triggers rather than claiming unlimited former behavior. Marked retirement propagates; ordinary process/JSON/timeout/cancel failures retain null policy. Native/process/producer/parser/callback costs and cancellation latency remain external.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 210,
+          "cost": "Included in enclosing callable hashes/time/space; original task/pipe callback costs remain identified as external below."
+        }
+      ],
+      "xmlDocumentation": "Useful XML summary/parameters/result/remarks present; inline comment identifies infinite-override compatibility limit.",
+      "reviewStatus": "scoped-source-reviewed; no execution by reviewer; root qualification is separate",
+      "reviewContext": "runtimeAndSfdAdapter"
+    },
+    {
+      "source": 1,
+      "name": "WriteProbeInputAsync",
+      "kind": "method_declaration",
+      "line": 236,
+      "endLine": 247,
+      "lfNormalizedDeclarationSha256": "d56e72a0394dddda262ff4f288977b1f33d0bea366f6bcc6ab0810ca464da62f",
+      "lfNormalizedBodySha256": "e657b809c4434da3f0a5a1c621378382f7503838d926fe1a89c11ecc22632543",
+      "lfNormalizedCallableSha256": "10b5db508ca3bec838f1976947cbf3eb6e77a2aed05815d85d37ab830f6607dd",
+      "time": "O(I_written), with 0<=I_written<=I, plus stream flush/IO/cancellation cost.",
+      "auxiliarySpace": "O(1) intrinsic managed state; borrowed I-byte input and pipe buffers external.",
+      "assumptionsAndExternalCosts": "Writes the borrowed original bytes without copying them; awaits through the existing Shared producer boundary. A child-closed pipe IOException is explicitly tolerated as before; other failures propagate. Shared alone closes/owns stdin after producer completion.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Useful XML summary/parameters/result/ownership remarks present.",
+      "reviewStatus": "scoped-source-reviewed; no execution by reviewer; root qualification is separate",
+      "reviewContext": "runtimeAndSfdAdapter"
+    },
+    {
+      "source": 2,
+      "name": "Command",
+      "kind": "method_declaration",
+      "line": 207,
+      "endLine": 212,
+      "lfNormalizedDeclarationSha256": "2c36f9cc32ac72e3471014c49e18cf7ab2603c2345df6595957052fc9759d019",
+      "lfNormalizedBodySha256": "d983b04b75ceecc7207abf28cac6db734d3477135c3f5399a1555fcc4387837b",
+      "lfNormalizedCallableSha256": "8113d2c6cf2adb10b89a5d1ca912c00ebd78325db4cbfb3407903c87cdb6079d",
+      "time": "O(W+U+P).",
+      "auxiliarySpace": "O(W+U+P) generated script/argv text.",
+      "assumptionsAndExternalCosts": "Builds both platform readiness-script forms before selecting actual argv. Escaping/path operations use fixed replacement passes; shell/process execution happens only in later caller. Existing scripts/assertions unchanged.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Existing fixture method; return-signature-only adjustment, no added XML documentation claim.",
+      "reviewStatus": "scoped-source-reviewed; no execution by reviewer; root qualification is separate",
+      "reviewContext": "runtimeAndSfdAdapter"
+    },
+    {
+      "source": 2,
+      "name": "StalledTreeCommand",
+      "kind": "method_declaration",
+      "line": 214,
+      "endLine": 229,
+      "lfNormalizedDeclarationSha256": "010d209fccf461a6bc623d958033983bfe5d3a9f8729187a774f2accc7ec7de0",
+      "lfNormalizedBodySha256": "42c1f98eff010abb079e450b39e4b2e49e88894a6258e1720f184c003f976c91",
+      "lfNormalizedCallableSha256": "9998a5606ca41c9a8d3577e788d9df15467407ea6be9563eb63dc26eabef175d",
+      "time": "O(P) variable path/escaping text; child shell program size otherwise fixed.",
+      "auxiliarySpace": "O(P) generated argv/script text.",
+      "assumptionsAndExternalCosts": "Only constructs the existing stalled-parent/child command and readiness paths; actual child delay, shell execution and process cleanup belong to callers/fixture. Existing scripts/assertions unchanged.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Existing fixture method; return-signature-only adjustment, no added XML documentation claim.",
+      "reviewStatus": "scoped-source-reviewed; no execution by reviewer; root qualification is separate",
+      "reviewContext": "runtimeAndSfdAdapter"
+    },
+    {
+      "source": 2,
+      "name": "EncodeCommand",
+      "kind": "method_declaration",
+      "line": 250,
+      "endLine": 256,
+      "lfNormalizedDeclarationSha256": "eb021fc84d43aeb52307b6705e6b9d7e87b6856433d863402b3aaeadaf8cc17b",
+      "lfNormalizedBodySha256": "bdae54bd1166068795939c659fdb4d5307ccb694d5b1e4a9867707bed237fcd7",
+      "lfNormalizedCallableSha256": "21bfc01a1817d2c089bd1de4bc7b2fbed82ffcbaad8eb8f37635913ae3af4a7d",
+      "time": "Windows O(W); Unix O(1) intrinsic selection/reference construction.",
+      "auxiliarySpace": "Windows O(W) UTF16/base64 text; Unix O(1) two-entry argv array borrowing the script string.",
+      "assumptionsAndExternalCosts": "Fixed argv count. Windows creates the same encoded PowerShell program; Unix passes original complete program as one -c argument. No quoted-string reparsing or shell execution in this helper.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Useful XML summary/parameters/result present.",
+      "reviewStatus": "scoped-source-reviewed; no execution by reviewer; root qualification is separate",
+      "reviewContext": "runtimeAndSfdAdapter"
+    },
+    {
+      "source": 2,
+      "name": "RunProbe_QuietAnalysisAfterInputEofKeepsItsDeadline",
+      "kind": "method_declaration",
+      "line": 116,
+      "endLine": 133,
+      "lfNormalizedDeclarationSha256": "6445316a5844c65110cc609b5c99fa85feed09bab6ad12818b2a6457bdc0619d",
+      "lfNormalizedBodySha256": "f125ed7f3fc2a64d2261c3bc6b27b15232a7a7e983e42d4f1d6584c1f859c45d",
+      "lfNormalizedCallableSha256": "76c7ea3dbcb44eae572e831f651f9d0e20ed1f90fdd96886aaaf84a0e559298a",
+      "time": "O(P)+T_fixture+T_probe+T_assert; script and3-byte payload are fixed.",
+      "auxiliarySpace": "O(P) fixture/script text plus fixed small test data; production capture/process resources charged to T_probe.",
+      "assumptionsAndExternalCosts": "One actual shell child consumes stdin, waits3seconds and emits fixed valid JSON; explicit30-second probe deadline/40-second outer wait separates cold shell startup from the2-second regression. Calls are not a general wall-time guarantee. Task.Run callback charged here. The test covers a delayed successful response after stdin EOF, not every timeout value.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 124,
+          "cost": "Included in enclosing callable hashes/time/space; original task/pipe callback costs remain identified as external below."
+        }
+      ],
+      "xmlDocumentation": "XML summary present; Fact has no method parameters.",
+      "reviewStatus": "scoped-source-reviewed; no execution by reviewer; root qualification is separate",
+      "authoredTestCases": 1,
+      "reviewContext": "runtimeAndSfdAdapter"
+    },
+    {
+      "source": 2,
+      "name": "RunProbe_OrdinaryOutputFailureStillReturnsNull",
+      "kind": "method_declaration",
+      "line": 140,
+      "endLine": 155,
+      "lfNormalizedDeclarationSha256": "0fc51b75c427381c7ea25485f003840a434b0acce8ad74686096b38e184ad2c3",
+      "lfNormalizedBodySha256": "93a8ff4fc85baa748f1dbcfc8dc459382038e4d75a75eb300cb06932c928df9c",
+      "lfNormalizedCallableSha256": "d3873d4ec1d6661ad5bf325d535500d6309671b4e1990076335c44e7d70170d4",
+      "time": "O(P)+T_fixture+T_probe+T_assert per fixed theory case.",
+      "auxiliarySpace": "O(P) fixture/argv text plus fixed small JSON/invalid text and empty input; production capture/process storage external.",
+      "assumptionsAndExternalCosts": "Two actual-process cases: malformed JSON with exit0 and valid JSON with exit7. Fixed test programs,30-second probe deadline/40-second outer wait. Task.Run callback charged here; both retain original null-result policy.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 148,
+          "cost": "Included in enclosing callable hashes/time/space; original task/pipe callback costs remain identified as external below."
+        }
+      ],
+      "xmlDocumentation": "XML summary and theory parameter documentation present.",
+      "reviewStatus": "scoped-source-reviewed; no execution by reviewer; root qualification is separate",
+      "authoredTestCases": 2,
+      "reviewContext": "runtimeAndSfdAdapter"
+    },
+    {
+      "source": 1,
+      "name": "Probe",
+      "signature": "Probe(string inputPath, CancellationToken cancellationToken)",
+      "kind": "method_declaration",
+      "line": 93,
+      "endLine": 122,
+      "lfNormalizedDeclarationSha256": "7c1bea628dcfdfeb0c1b57c3aab84a102b8f8cf746a3d056c7260b20a38f5a60",
+      "lfNormalizedBodySha256": "efa823f233865b2757741b02ea8016e55bd4ab2ccca680729ef6cdb0feae9f52",
+      "lfNormalizedCallableSha256": "7ec67b4a40f966e47c497a1ea6f0a578202de7b01db30be7b3328a155b69d5e3",
+      "time": "O(P)+T_lookup+T_PSS+T_PSMF+T_probe.",
+      "auxiliarySpace": "O(1) new intrinsic state and fixed argv reference count; existing path/metadata/private-stage and probe resources external.",
+      "assumptionsAndExternalCosts": "Only the final command representation changed to literal argument tokens. Original initial-cancel policy, cached executable discovery, PSS/PSMF inspection, unmarked cancellation handling and metadata selection remain intact. Path/extension work is O(P); backend scan/decode/tempfile/retirement and synchronous whole-probe waits retain existing costs.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Existing useful XML summary, parameter, result, cancellation and lifecycle documentation retained.",
+      "reviewStatus": "scoped-source-reviewed; delegation-only changes reattested; no execution by reviewer; root qualification is separate",
+      "reviewContext": "runtimeAndSfdAdapter"
+    },
+    {
+      "source": 1,
+      "name": "Probe",
+      "signature": "Probe(byte[] data, CancellationToken cancellationToken)",
+      "kind": "method_declaration",
+      "line": 129,
+      "endLine": 147,
+      "lfNormalizedDeclarationSha256": "b4e70ab7f86fd981290bca739a804160d13f2d88c0819684f76dc705cfc68a26",
+      "lfNormalizedBodySha256": "310e4ab71c18f2fb0fa1dcad3c20de1cda07f8beb356b848dcb528e4e55ef667",
+      "lfNormalizedCallableSha256": "a2ef878576dfdafdf0f8c2c996f6b6f4f75dc786d0688cbce708864d93a0651a",
+      "time": "O(1)+T_lookup+T_PSMF+T_probe.",
+      "auxiliarySpace": "O(1) new intrinsic state; original I-byte encoded array is borrowed unchanged; existing metadata/probe resources external.",
+      "assumptionsAndExternalCosts": "Only the final command representation changed to shared fixed StdinProbeArguments. Does not copy data or add new game interpretation. Original optional PSMF probe and fallback/null behavior retain backend time/memory/IO costs; the streamed producer/probe costs are recorded separately.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Existing XML summary retained; no claim that missing legacy parameter/result tags were added.",
+      "reviewStatus": "scoped-source-reviewed; delegation-only changes reattested; no execution by reviewer; root qualification is separate",
+      "reviewContext": "runtimeAndSfdAdapter"
+    },
+    {
+      "source": 0,
+      "name": "RunOwnedAsync",
+      "signature": "RunOwnedAsync(ProcessStartInfo startInfo,",
+      "kind": "method_declaration",
+      "line": 42,
+      "endLine": 51,
+      "lfNormalizedDeclarationSha256": "107e61060f32eea43b81f9973a638759a5520ad5d36ac86d3b091a2da8183c5c",
+      "lfNormalizedBodySha256": "213e16be8d6b0e2068ac24a203ae962c5281f4316f9100e31ae195743d86f1e6",
+      "lfNormalizedCallableSha256": "b180e809aa2b30565c487620112e6af61b64abc639272be5f39f7f92450a6194",
+      "time": "O(1)+T_start+T_process+T_retirement.",
+      "auxiliarySpace": "O(1) intrinsic policy/task state plus existing O(D) retained diagnostics; transferred input/process resources external.",
+      "assumptionsAndExternalCosts": "Only named cancellationToken forwarding changed. Existing no-stdout conversion profile, nonzero exit results, no added whole-run deadline, source-last owner/marker policy and job/pipe/callback cleanup costs remain unchanged.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Existing full useful XML contract retained.",
+      "reviewStatus": "scoped-source-reviewed; delegation-only changes reattested; no execution by reviewer; root qualification is separate",
+      "reviewContext": "runtimeAndSfdAdapter"
+    },
+    {
+      "source": 0,
+      "name": "RunOwnedWithInputAsync",
+      "signature": "RunOwnedWithInputAsync(ProcessStartInfo startInfo,",
+      "kind": "method_declaration",
+      "line": 80,
+      "endLine": 91,
+      "lfNormalizedDeclarationSha256": "5a392cca6f9811e330192358a010a56e19deee3d79aa3a5d8697b41277d04bbf",
+      "lfNormalizedBodySha256": "f9b1acecd61e7ce93fe73a9d6adc85eda6e5183d11ed72e583338076d20bfc53",
+      "lfNormalizedCallableSha256": "6aa204b83d67b4659108426b1a96e9938f6f492a835e714075624c358caa4ee6",
+      "time": "O(1)+T_start+T_producer+T_process+T_retirement.",
+      "auxiliarySpace": "O(1) intrinsic coordination plus existing bounded O(D) per diagnostic stream; producer/input/process allocations external.",
+      "assumptionsAndExternalCosts": "Only named cancellationToken forwarding changed. Existing input producer, borrowed pipe closure, bounded stdout/stderr diagnostic text, nonzero result handling, no encode deadline and owning retirement behavior remain unchanged. Producer and arbitrary callback/OS work retain external costs.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Existing full useful XML contract retained.",
+      "reviewStatus": "scoped-source-reviewed; delegation-only changes reattested; no execution by reviewer; root qualification is separate",
+      "reviewContext": "runtimeAndSfdAdapter"
+    },
+    {
+      "source": 0,
+      "name": "RunOwnedDiagnosticsAsync",
+      "signature": "RunOwnedDiagnosticsAsync(ProcessStartInfo startInfo,",
+      "kind": "method_declaration",
+      "line": 153,
+      "endLine": 165,
+      "lfNormalizedDeclarationSha256": "8f5befc042153a51223037487761fd87b24afc761ae078951eb1a76bbc5aefa5",
+      "lfNormalizedBodySha256": "599ee50a4d4cca9f9a4a385011a9ccb28e21647ce53a04effbcda50242882d97",
+      "lfNormalizedCallableSha256": "70df51745f77530c8997c747f2e1eb69668be82e7cfc56246338ae6e39f689b5",
+      "time": "O(1)+T_start+T_limits+T_process+T_retirement.",
+      "auxiliarySpace": "O(1) intrinsic policy/task state plus existing bounded O(D) per diagnostic stream; input/process/memory-observer resources external.",
+      "assumptionsAndExternalCosts": "Only named cancellationToken forwarding changed. Existing optional execution limits/admission/deadline/memory observation, no-stdin diagnostic profile, nonzero exit results and source-last retirement stay unchanged. T_limits includes configured admission and recurring memory observations; those are not constant-total process costs.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "xmlDocumentation": "Existing full useful XML contract retained.",
+      "reviewStatus": "scoped-source-reviewed; delegation-only changes reattested; no execution by reviewer; root qualification is separate",
+      "reviewContext": "runtimeAndSfdAdapter"
+    },
+    {
+      "name": "FullBinaryRoundTripRemainsCompleteWhileDiagnosticsAreTruncated",
+      "kind": "method_declaration",
+      "line": 16,
+      "endLine": 60,
+      "lfNormalizedDeclarationSha256": "6ec54ef973721d9de7ab80ca266be6196f1cdd0697f09c195692d35fdc3f34f4",
+      "lfNormalizedBodySha256": "8c0740521315a7c8d8284a5daedb4951cd7c308ac5e96f137fce694fd6b0db69",
+      "lfNormalizedCallableSha256": "1cce063815f6491dd5df2170a0e02c45d8ef295a1bb4bc4b79b3032f0ce842b3",
+      "time": "O(I+O+R) byte generation/pipe transfer/comparison plus process, scheduler and release costs.",
+      "auxiliarySpace": "Test arrays O(I+O), producer block is a borrowed slice; external capture O(M+B) storage/copies, bounded retained stderr and OS pipe/process costs.",
+      "assumptionsAndExternalCosts": "I=2B+37 and R=2B+15; output must equal all binary input. Independent diagnostic budget is checked via truncation marker and retained suffix. One producer, fixed64KiB writes, one input release after producer completion.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 35,
+          "cost": "Included in enclosing callable time, auxiliary storage and body hash; producer/lease/assertion/cancellation/continuation external costs remain explicitly named."
+        },
+        {
+          "line": 38,
+          "cost": "Included in enclosing callable time, auxiliary storage and body hash; producer/lease/assertion/cancellation/continuation external costs remain explicitly named."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; no test/build execution by reviewer; parent qualification separate",
+      "reviewContext": "sharedCaptureTests",
+      "source": 3
+    },
+    {
+      "name": "ExactCaptureCapIsInclusiveAndOverflowRetiresInput",
+      "kind": "method_declaration",
+      "line": 67,
+      "endLine": 96,
+      "lfNormalizedDeclarationSha256": "8190d3d806620779f47eeeaf7d3bf969badb65f7b0eb0ccd2699b8d07139c95d",
+      "lfNormalizedBodySha256": "b681631abb958fe7cd246949f969f7dbbe2e78ca4b0c2b0fd3075bac0bbcf08c",
+      "lfNormalizedCallableSha256": "ad8b8847c4b20864045245082c753344273457c1f770bd5b3330ea74f19c62f0",
+      "time": "O(min(O,M+1))+child generation/pipe/process/retirement costs; success comparison O(M).",
+      "auxiliarySpace": "Local success assertion array/copy O(M); overflow local O(1). External capture O(M+B) plus bounded stdout buffer/diagnostics/OS state.",
+      "assumptionsAndExternalCosts": "Two cases: child emits M or M+1 with M=65536. Overflow returns no result. Both release transferred input exactly once.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 83,
+          "cost": "Included in enclosing callable time, auxiliary storage and body hash; producer/lease/assertion/cancellation/continuation external costs remain explicitly named."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; no test/build execution by reviewer; parent qualification separate",
+      "reviewContext": "sharedCaptureTests",
+      "source": 3
+    },
+    {
+      "name": "NonzeroExitRejectsBinaryOutputAfterReleasingInput",
+      "kind": "method_declaration",
+      "line": 100,
+      "endLine": 118,
+      "lfNormalizedDeclarationSha256": "66c983ccf8cca99ccbf94476875882806ef8f66b49df82c4a9653b340da07fdf",
+      "lfNormalizedBodySha256": "47d578b6e4bbabe0a9fd19831695bb63a4c6c3236a95ee809cab13f6335ab565",
+      "lfNormalizedCallableSha256": "64eecac0c0c1064b4513cc36f173d9216dc5d138f1f9d0c39f95f6044915a41c",
+      "time": "O(O+R)+process/I/O/retirement costs.",
+      "auxiliarySpace": "O(1) local byte signature and exception assertions, plus external capture/diagnostics/process state.",
+      "assumptionsAndExternalCosts": "Fixed six-byte valid binary payload and exit17. Error retains diagnostic context/text and input releases before caller observes refusal.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 110,
+          "cost": "Included in enclosing callable time, auxiliary storage and body hash; producer/lease/assertion/cancellation/continuation external costs remain explicitly named."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; no test/build execution by reviewer; parent qualification separate",
+      "reviewContext": "sharedCaptureTests",
+      "source": 3
+    },
+    {
+      "name": "ExplicitlyToleratedEarlyInputClosureStillReturnsCompleteOutput",
+      "kind": "method_declaration",
+      "line": 122,
+      "endLine": 160,
+      "lfNormalizedDeclarationSha256": "5b416d279be4d310eef23f103106ae9b9174266199528eb8c56d7950b0e8e624",
+      "lfNormalizedBodySha256": "8efdc01b2d018600bd20d61461c480a4e46d53e4d64258d7a77f98e7bf583f1a",
+      "lfNormalizedCallableSha256": "f981173aa295b63222a92068072905ec65cb519479a42c383e3644a7ea46a2f6",
+      "time": "At most256 writes of65536bytes, plus child startup/exit, broken-pipe observation and complete output/retirement costs.",
+      "auxiliarySpace": "O(65536+O) local producer buffer/assertion bytes plus external capture/diagnostics/process state.",
+      "assumptionsAndExternalCosts": "Child never consumes input and emits fixed six-byte result. Producer explicitly catches only IOException; at least one must occur. No timing sleep, native handle helper or extra process framework is introduced.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 132,
+          "cost": "Included in enclosing callable time, auxiliary storage and body hash; producer/lease/assertion/cancellation/continuation external costs remain explicitly named."
+        },
+        {
+          "line": 135,
+          "cost": "Included in enclosing callable time, auxiliary storage and body hash; producer/lease/assertion/cancellation/continuation external costs remain explicitly named."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; no test/build execution by reviewer; parent qualification separate",
+      "reviewContext": "sharedCaptureTests",
+      "source": 3
+    },
+    {
+      "name": "FailedInputReleaseRetainsExactFailureAndRetryableOwner",
+      "kind": "method_declaration",
+      "line": 164,
+      "endLine": 201,
+      "lfNormalizedDeclarationSha256": "e3326414b531444b472693f6d0afb7405dc99b66b22d556d6212deb716090dbe",
+      "lfNormalizedBodySha256": "070a8662117ccb6ebe6967506306ca3b1246834d575175558b58ee1cd903608f",
+      "lfNormalizedCallableSha256": "287c7bd467673124961f849f375d467df48b3a559087490a3c162093d6c9542e",
+      "time": "O(1) test setup/assertions plus process, failure projection and three explicit/no-op retirement observations.",
+      "auxiliarySpace": "O(1) test state plus existing retained process/resource graph and empty capture/diagnostic state.",
+      "assumptionsAndExternalCosts": "Empty zero-exit output is admitted. First release fails with exact original IOException, marked StreamingMediaProcess retained; one successful explicit retry releases input, later retries do not repeat it. Finally releases test-owned failure gate.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 170,
+          "cost": "Included in enclosing callable time, auxiliary storage and body hash; producer/lease/assertion/cancellation/continuation external costs remain explicitly named."
+        },
+        {
+          "line": 178,
+          "cost": "Included in enclosing callable time, auxiliary storage and body hash; producer/lease/assertion/cancellation/continuation external costs remain explicitly named."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; no test/build execution by reviewer; parent qualification separate",
+      "reviewContext": "sharedCaptureTests",
+      "source": 3
+    },
+    {
+      "name": "PreCancellationLeavesInputCallerOwned",
+      "kind": "method_declaration",
+      "line": 205,
+      "endLine": 222,
+      "lfNormalizedDeclarationSha256": "5a25f203b706a80bd88e1777f5feffcbbbd62fbc9a62985b79e8381736f027ea",
+      "lfNormalizedBodySha256": "2f4e7e5a1c30b6955b641c64f7059f2f74b7d4ccaa88dc26b0c4b7d55ff2e6a5",
+      "lfNormalizedCallableSha256": "19dfaf2ab1b9d396f4d74a2cccb2b409a7b25e0bb572ae6b6c3a70131369044d",
+      "time": "O(1) test setup/cancellation/argument and token checks plus explicit caller release.",
+      "auxiliarySpace": "O(1) token, lease, launch descriptor and exception state; no launched process/capture.",
+      "assumptionsAndExternalCosts": "Pre-cancel must precede launch/ownership transfer. Fixture has no ready signal and counted lease zero attempts before explicit caller disposal.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 212,
+          "cost": "Included in enclosing callable time, auxiliary storage and body hash; producer/lease/assertion/cancellation/continuation external costs remain explicitly named."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; no test/build execution by reviewer; parent qualification separate",
+      "reviewContext": "sharedCaptureTests",
+      "source": 3
+    },
+    {
+      "name": "CancellationRetiresTheLiveTreeBeforeReleasingInput",
+      "kind": "method_declaration",
+      "line": 226,
+      "endLine": 261,
+      "lfNormalizedDeclarationSha256": "1a83b6eb65ec48a994c8b34872eec440f4226be128aac3c13d85c7853ce10b1e",
+      "lfNormalizedBodySha256": "39beba1dfe70041953cdb97c96f70fa13084a753d22d3fcfc79f5ded616527ad",
+      "lfNormalizedCallableSha256": "42a94af08419b96b77a433ffbac3ef23a4c3d2088f7d5bcd54f42481b1d07790",
+      "time": "Process startup/readiness+cancel/drain/tree retirement plus O(P) fixture process checks; no payload scan.",
+      "auxiliarySpace": "O(P) exact process handles/fixture signals plus pending capture task/owner and fixed cancellation state.",
+      "assumptionsAndExternalCosts": "P=2 fixture-owned processes. Original cancellation token retained; input callback verifies tree exited. Readiness has existing25s bound, failure observation8s, finally cancels and observes again with8s bound, retries retained cleanup if marked. Underlying OS/cleanup latency remains external.",
+      "nestedAnonymousFunctionsChargedHere": [
+        {
+          "line": 239,
+          "cost": "Included in enclosing callable time, auxiliary storage and body hash; producer/lease/assertion/cancellation/continuation external costs remain explicitly named."
+        }
+      ],
+      "reviewStatus": "scoped-source-reviewed; no test/build execution by reviewer; parent qualification separate",
+      "reviewContext": "sharedCaptureTests",
+      "source": 3
+    },
+    {
+      "name": "WithInput",
+      "kind": "method_declaration",
+      "line": 266,
+      "endLine": 270,
+      "lfNormalizedDeclarationSha256": "333fd625104730776c36dad1b8d21bfdd01e25c9d69af5437b279cacba6e20dd",
+      "lfNormalizedBodySha256": "7f3908ccd78d5d3b343e8042b9f60151ba7c530493bb3e1b50442cddb579fc42",
+      "lfNormalizedCallableSha256": "b5590df08be16bed943aed3cad5fa6337c21cb56b1a58c392ae7248d86592442",
+      "time": "O(1).",
+      "auxiliarySpace": "O(1), mutates borrowed launch configuration in place.",
+      "assumptionsAndExternalCosts": "No launch or ownership transfer. Enables stdin exactly for calls supplied a producer.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "scoped-source-reviewed; no test/build execution by reviewer; parent qualification separate",
+      "reviewContext": "sharedCaptureTests",
+      "source": 3
+    },
+    {
+      "name": "Watchdog",
+      "kind": "method_declaration",
+      "line": 274,
+      "endLine": 279,
+      "lfNormalizedDeclarationSha256": "f5c5a9fd86b855fddd40234c305f84ecb52e14bc97949f64bf84f663593c3781",
+      "lfNormalizedBodySha256": "72c415bb4724de66f9a7cee24bff4c8549ce23e39fe6b7e4544ca9d9a34007e8",
+      "lfNormalizedCallableSha256": "41c7c2869cf9be597d6738e01d86d881df3786cb8609b36de2e62c893a560aaa",
+      "time": "O(1) linked token/timer setup plus cancellation-registration infrastructure.",
+      "auxiliarySpace": "O(1) explicit token source/timer; registration callbacks and associated runtime resources external.",
+      "assumptionsAndExternalCosts": "45s caller watchdog is independent of production completion grace and linked to test-runner cancellation. Caller disposes the source.",
+      "nestedAnonymousFunctionsChargedHere": [],
+      "reviewStatus": "scoped-source-reviewed; no test/build execution by reviewer; parent qualification separate",
+      "reviewContext": "sharedCaptureTests",
+      "source": 3
+    }
+  ],
+  "callableCount": 24,
+  "productionCallableCount": 10,
+  "testAndFixtureCallableCount": 14,
+  "authoredNestedAnonymousFunctionCount": 14,
+  "authoredNewCases": {
+    "nmtSfdProbe": 3,
+    "sharedOwnedCapture": 8,
+    "total": 11
+  },
+  "limitations": [
+    "Only listed source-bound callable reviews are covered; imported/unchanged dependency and fixture methods retain prior provenance.",
+    "No source edits/builds/tests/native/GUI/network activity was performed to prepare this document.",
+    "External process, OS pipe, subprocess, callback, scheduler, native allocation, cleanup retry and I/O costs remain as stated in original contexts; bounded local managed storage is not a global process memory or wall-time bound."
+  ]
+}

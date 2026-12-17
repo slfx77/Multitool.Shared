@@ -1,0 +1,190 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "status": "shared-component-passed-consumer-animation-regression-discovered",
+  "baseCommit": "6d9ae074f5fc12b51ee5e43184fbf4fca52c0bbb",
+  "change": "Retain native source and actual written motion over identical output seconds; compare endpoint position residuals plus second-derivative remainder and independent runtime losses. Reuse native hierarchy/skin dispatch and emitted interpolation; preserve original complete range admission and fixed conversion limits.",
+  "source": [
+    {
+      "sha256": "fbc32158f7d96c82a9bd1bbd998fc2c1e7b34ee0333f91320c688f2e90cb19e8",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2CurveTaylor.cs"
+    },
+    {
+      "sha256": "e3448f08620d7f13062264c3532c74153052e5cac8d599c1db72255ea71774c6",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2MotionComparison.cs"
+    },
+    {
+      "sha256": "7c52fefc660af955ba70d24506036494b898442375227b11d23d8ab07a70006d",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinMotion.cs"
+    },
+    {
+      "sha256": "78cdc4e13f5bd0e4ace247237a0e53368c32186425075152d02e2d3481f78a2d",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinPosition.cs"
+    },
+    {
+      "sha256": "d4f038c5b52f5e00f76f706e76b5e200ae235dd753db4c4fb44cf33cce517805",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SkinTaylor.cs"
+    },
+    {
+      "sha256": "9bf4a202b0affc32d4030c2d19a3d4223fcb52a668e63463b250ed36042fe400",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SrtTaylor.cs"
+    },
+    {
+      "sha256": "710b36aa92f453670df1e4d72ad70bdc373b907d0c58e31f63cbcf2a91a295e4",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyDestinationNode.cs"
+    },
+    {
+      "sha256": "06ea3fe8921d09db7f7fee657d579a34dd0ca0de272f8fff7f50b6735c15babd",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneSourcePoseTaylor.cs"
+    },
+    {
+      "sha256": "1b017d03fd734f6a9107d51af8a864ec2aaf15aa616896b4af43990243708fa3",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsLocalMotion.cs"
+    },
+    {
+      "sha256": "418b852bcc7a8ec0db9a664141434addf5aca6f393a4e4cf9fa69e4e8e1d83d3",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsLocalTaylor.cs"
+    },
+    {
+      "sha256": "b9f95e8b2c4a6f325c40874f17a915438648dfff57970fc0f893a41b23818b84",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsRotationBounds.cs"
+    },
+    {
+      "sha256": "ed7f0f50f706abe2d755ea65397437147bf20a24b989fdd6e94d2bcb1a11852b",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneTrsVectorBounds.cs"
+    },
+    {
+      "sha256": "d04607dcea6bd8f8dfcee625d40016d3c026126252cb48b705e91665267cc855",
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticEvidence.cs"
+    },
+    {
+      "sha256": "ad1399383064068f5b95f59b5e9eb57642115d7ce29688fc4dd58fa72a75f8bf",
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfGranny2StaticMeasurement.cs"
+    },
+    {
+      "sha256": "193dba3f2212bd8fbe8248c912a08a6a88b5bde478d23034afe103078213661b",
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsLocals.cs"
+    },
+    {
+      "sha256": "a00eaa35574a79f4cac44f2e1ae77bb3769e75579db2aa188d6817bfee8d2449",
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfHierarchyTrsRotation.cs"
+    },
+    {
+      "sha256": "9add34945c0903bcbfbe8e766c713bc2f212c6b6a7dd540549d1d7ecdf73f21a",
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfWrittenHierarchyBounds.cs"
+    },
+    {
+      "sha256": "a21efaf43f0496971862e39026d91d61cc14523dd2f6a10f86775d5989dd5f6b",
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfWrittenLocalBounds.cs"
+    },
+    {
+      "sha256": "96656f4ee6968c873db3405a929b2076ee9296e74202dcbbb4a003e93d8eafa3",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2MotionComparisonTests.cs"
+    },
+    {
+      "sha256": "2d8bfc380a5407faf64ad7c12fbcf7741121589204b7107af4f235a4f44cc71e",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2SkinMotionTests.cs"
+    },
+    {
+      "sha256": "99e1951d7146bcf9c8b6a662e9821ec74edbdbb0e84406937bbaed57b820e4c8",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2SkinTaylorTests.cs"
+    },
+    {
+      "sha256": "2f6920f959edbd77b826403d7f90d9f7bba432189364aff0aca3fd77b5093d57",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneSourcePoseTaylorTests.cs"
+    },
+    {
+      "sha256": "b6d48a215ead18c7513ccaed17481a63c18ad0fb207fc74f2bae0a3a1b860249",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneTrsLocalMotionTests.cs"
+    }
+  ],
+  "builds": [
+    {
+      "note": "Initial implementation, before analyzer/accounting corrections;130 focused checks passed.",
+      "warnings": 769,
+      "errors": 0,
+      "elapsed": "00:01:41.24",
+      "log": "build1.log"
+    },
+    {
+      "warnings": 713,
+      "changedFileDiagnostics": [],
+      "note": "Final Core, Media and Core.Tests recompiled; other graph projects reused, so aggregate warning counts are not remediation trends.",
+      "elapsed": "00:01:21.02",
+      "profile": "Full",
+      "log": "build2.log",
+      "errors": 0,
+      "framework": "net10.0"
+    }
+  ],
+  "tests": {
+    "passed": 130,
+    "newCases": 49,
+    "failed": 0,
+    "runnerSeconds": 3.731,
+    "skipped": 0
+  },
+  "evidence": [
+    {
+      "path": "TestOutput/native-motion-comparison-20261005/build1.log",
+      "sha256": "756b1ee8712dc06fc6c1c55fdd75b2b384ea1045cb3873435072a28320fdcb8e"
+    },
+    {
+      "path": "TestOutput/native-motion-comparison-20261005/core-tests1/tests.xml",
+      "sha256": "27c3e502d6bbf707dd31c866de11f4d3de04d9a31e9bb1bf0c0c8040e5f53819"
+    },
+    {
+      "path": "TestOutput/native-motion-comparison-20261005/build2.log",
+      "sha256": "3c4b59a7a36531fad3729cb87a08ddcb0ff27edb7c7b225e78a52dcde21bd91c"
+    },
+    {
+      "path": "TestOutput/native-motion-comparison-20261005/core-tests2/tests.xml",
+      "sha256": "59fed3a50bc3944e8c148bbdd03a397fb1b9523b075fc19af4a53a52c4a3504b"
+    }
+  ],
+  "payload": [
+    {
+      "path": "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "sha256": "f77be962e2e99836aa702a80379f8644c8bc0728e3bbed3e4f79b9bc4eec2171"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+      "sha256": "b17456f98f9f810c9e9aad5a8538b81cba45387725397f653a618c1e6abae5ec"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+      "sha256": "f77be962e2e99836aa702a80379f8644c8bc0728e3bbed3e4f79b9bc4eec2171"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Media.dll",
+      "sha256": "b17456f98f9f810c9e9aad5a8538b81cba45387725397f653a618c1e6abae5ec"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+      "sha256": "7129a7543732d6f66a4caae644e6d978533a15013fcf7099cba1a10cd33a9704"
+    }
+  ],
+  "limitations": [
+    "Optional motion initially requires unclocked native channels, no ordinary driven source locals, stable source selectors/rotation branches and stable written LINEAR/STEP branches. Other paths retain existing full range proof.",
+    "AWE currently pins prior b5b4099a; actual consumer sparse/quadratic conversion remains to be checked.",
+    "No new GUI/rendered, private-corpus, platform, full-program or release acceptance."
+  ],
+  "resourceReview": "Original full source/geometry admission runs first. Source plus destination retained/working buffers and current palette are bounded together; persistent preparation charges include destination inverse-bind products. Cancellation and caller/resource failures propagate.",
+  "consumerValidation": {
+    "sparse": "120-second regression aborted; 45-second diagnostic advanced to .769 of 2 seconds without complete output",
+    "application": "AweMultitool",
+    "sharedCommit": "37affd94a1f4c2c533fb7865b13dff5a52f70c41",
+    "receipt": "C:/dev/Multitool/AweMultitool/docs/validation/native-normal-adoption-20261005.json",
+    "followUp": "Make motion preparation conditional on completed raw position rejection and reuse same-owner motion images for normal bounds. Keep failed evidence and original budgets/assertions.",
+    "committedApplicationPinChanged": false,
+    "parentHead": "d0cab45",
+    "build": {
+      "warnings": 563,
+      "framework": "net10.0",
+      "errors": 0,
+      "profile": "Full",
+      "elapsed": "4:16.73"
+    },
+    "quadratic": "failed aggregate source-work allowance at 106.136 seconds; previous b5 candidate passed at 96.338 seconds"
+  }
+}

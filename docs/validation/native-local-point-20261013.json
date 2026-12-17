@@ -1,0 +1,143 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-13",
+  "baseCommit": "fedf12eb33776a8507ae7467e5949fb57652c25c",
+  "status": "focused-qualified-build-and-66-cases-pass",
+  "scope": "Optionally intersect the completed native local defect with complete written-minus-correlated-native point images. Reuse SceneGranny2SsePointImages.TryContract; preserve the original coefficient proof, source ownership, rounding charges and publication boundaries.",
+  "sources": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneHierarchyPointComparison.cs",
+      "sha256": "231E71EEA428B433525E6621F906CA7B6A0A2537BBB61CDC177835DF1E25FDFA",
+      "role": "Modified optional local-defect refinement, including the documented exact-homogeneous-one analyzer exception."
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2LocalDefectComparisonTests.cs",
+      "sha256": "2E4129C2AAA99859FDF0CE5B9447B2A666BB82A4AE1DB8263D69ADFD1ED764EC",
+      "role": "Two added PC24/PC53 cases; integer-bit center check preserves exact mismatch semantics."
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2SsePointImages.cs",
+      "sha256": "26E8D4093982C3D6EFCA1FDD7FB4C346E110483EE4175EF40DBD4A8D6D91A094",
+      "role": "Unchanged correlated native point helper."
+    }
+  ],
+  "predecessor": {
+    "runtimeCommit": "0dbe34e61e8b37662cb4805b146b36a5270af9b3",
+    "productionSourceBlob": "9dccf28d2db2109ed41bf34530f5b92372545880",
+    "runtimeEvidence": {
+      "path": "TestOutput/native-local-point-20261013/predecessor-runtime.json",
+      "sha256": "D2186D9C892EB7B49D5712D2D0BF601A79B85FAD9E4AEE5482D502A27758F645"
+    },
+    "coreDllSha256": "112953A1851011E79024814D8C64E584DD28B4C63AFDE307C48B4204455E6427",
+    "testBuild": {
+      "path": "TestOutput/native-local-point-20261013/predecessor-test-build.log",
+      "sha256": "4BFCD66FC2CA1059694C69026A65917D1979777ABF6D44E8BDC572797EEA7197",
+      "warnings": 327,
+      "errors": 0,
+      "elapsedSeconds": 44.44,
+      "scope": "Full Release net10.0 test-only compilation with BuildProjectReferences=false against unchanged predecessor Core; command retained in log."
+    },
+    "ctrf": {
+      "path": "TestOutput/native-local-point-20261013/predecessor-tests.json",
+      "sha256": "4E8CC8250706315541EC476D3BB126C9C572BFA53765BE5920564CD03D074965"
+    },
+    "log": {
+      "path": "TestOutput/native-local-point-20261013/predecessor-tests.log",
+      "sha256": "EC02019C5FAAC203DDA34CF7E3D1C81EBC749008AEFDA0753F46C9EBA86E8E11"
+    },
+    "case": "SceneGranny2LocalDefectComparisonTests.NativeQuaternionPointImageImprovesCompleteHierarchyBound",
+    "total": 2,
+    "passed": 0,
+    "failed": 2,
+    "skipped": 0,
+    "observedFailure": "Both Pc24 and Pc53 fail axis 0: complete bound 2.562999897093302E-06 is not below the independently derived coefficient-only floor 2.384185791015625E-06.",
+    "fixture": "Small independent quaternion-W interval, exact point (1,1,1), real written translation mismatch 2^-20 and deliberately widened valid world enclosure. The source samples enumerate all 33 Float32 W values and retain the exact center mismatch check."
+  },
+  "initialCandidateBuild": {
+    "path": "TestOutput/native-local-point-20261013/candidate-build.log",
+    "sha256": "471AD3694CA721A4FB981CE644849C4DA3666EF7E34A48DB420EA7C16EC754E2",
+    "profile": "Full Release net10.0, serial isolated compiler, existing restore assets; command retained in log",
+    "warnings": 762,
+    "errors": 0,
+    "elapsedSeconds": 86.42,
+    "introducedFindings": "Three S1244 findings: two exact homogeneous-one comparisons and the test's exact center comparison. Source was subsequently corrected with a narrow documented structural exception and an integer-bit center check; this build does not validate those final edits."
+  },
+  "finalValidation": {
+    "status": "focused-qualified",
+    "build": {
+      "path": "TestOutput/native-local-point-20261013/final-build.log",
+      "sha256": "C300CA6A3B8F9890A2491320158D77BDFBEB637A94DF5561D9086AC52BAB83F1",
+      "command": "dotnet build C:\\dev\\Multitool\\Multitool.Shared\\tests\\Slfx77.Multitool.Core.Tests\\Slfx77.Multitool.Core.Tests.csproj -m:1 -nodeReuse:false -c Release -p:TargetFramework=net10.0 --no-restore -p:AnalyzerProfile=Full -p:SkipAnalyzers=false -p:UseSharedCompilation=false",
+      "warnings": 514,
+      "errors": 0,
+      "elapsedSeconds": 58.31,
+      "diagnosticReview": "Complete captured log contains no changed-production-file or changed-test-file diagnostic; all three introduced S1244 findings are resolved. Remaining warnings are existing debt, not global analyzer clearance."
+    },
+    "tests": {
+      "path": "TestOutput/native-local-point-20261013/final-tests.json",
+      "sha256": "2234E65B519728887A1D3DD9461B3120CAB1246FA9F0C54D16C6372C96A23B2F",
+      "logPath": "TestOutput/native-local-point-20261013/final-tests.log",
+      "logSha256": "F0AB587A5E07B548D2093E9F22DDD830EA56997E52126274A559D97361D10A7F",
+      "command": "dotnet tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll --filter-class '*SceneGranny2LocalDefectComparisonTests' --filter-class '*SceneGranny2SsePointImagesTests' --filter-class '*SceneGranny2NormalizedPointImageTests' --filter-class '*SceneGranny2PointImageTests' --filter-class '*SceneHierarchyPointComparisonTests' --filter-class '*SceneHierarchyPointCutTests' --max-threads 1 --minimum-expected-tests 13 --report-ctrf --report-ctrf-filename final-tests.json --results-directory TestOutput/native-local-point-20261013",
+      "workingDirectory": "C:/dev/Multitool/Multitool.Shared",
+      "exitCode": 0,
+      "total": 66,
+      "passed": 66,
+      "failed": 0,
+      "skipped": 0,
+      "runnerDurationSeconds": 3.847,
+      "classCounts": {
+        "SceneGranny2LocalDefectComparisonTests": 13,
+        "SceneGranny2SsePointImagesTests": 10,
+        "SceneGranny2NormalizedPointImageTests": 10,
+        "SceneGranny2PointImageTests": 12,
+        "SceneHierarchyPointComparisonTests": 12,
+        "SceneHierarchyPointCutTests": 9
+      },
+      "qualification": "Both predecessor-failing precision cases now pass with unchanged coefficient-only floor and exact center mismatch; neighboring source ownership, point boxes, cancellation, fallback, rounding and hierarchy cuts remain covered."
+    },
+    "admission": "Existing coordinator defaults, no lowered limits. Tests held Enter-MultitoolBuildSlot with TimeoutSeconds 120 and released in finally; one test worker. Final build admitted with 3.11 GiB physical available against 1 GiB minimum and 17.19 GiB commit headroom against 4 GiB minimum.",
+    "payloads": [
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll",
+        "sha256": "5F15E69C4EAF8FD7743E4F02D795F3469B5689083D3B8131C712A110165B904D",
+        "lastWriteTimeUtc": "2026-10-13T16:41:07.3700539Z"
+      },
+      {
+        "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll",
+        "sha256": "CFF766C7566CF312BC3E07622A08E6D73D4501C1EECBFDE678B7D3CE3FB6F56E",
+        "lastWriteTimeUtc": "2026-10-13T16:40:33.7131659Z"
+      }
+    ],
+    "payloadVersion": "Both report 0.1.0-preview.20260910.1+fedf12eb33776a8507ae7467e5949fb57652c25c; the uncommitted candidate is additionally bound by the frozen source hashes above."
+  },
+  "review": {
+    "result": "No actionable finding in scoped source review; this is not numerical or corpus acceptance.",
+    "soundness": "The frame is the same immutable pose owner admitted by TryPrepareLocal. Independent written/native interval differences remain supersets without assuming time correlation. All spatial lanes intersect privately; unavailable, nonfinite or disjoint candidates preserve the original defect and homogeneous zero.",
+    "roundingAndLifetime": "Stored-basis uncertainty remains inside the native image; both existing world-operation losses remain charged. Fixed scratch and constant work stay within each already-prepaid ancestor visit; no retained owner, point store or cache is introduced. Cancellation reaches the helper and final publication.",
+    "unchangedLimits": "No threshold, tolerance, refinement/key/work/storage/depth allowance, source sample, native arithmetic or export admission rule is relaxed. Existing tests and assertions remain."
+  },
+  "limits": [
+    "Final build and 66 bounded tests qualify this component only. The reduced Reporter stored-quaternion edge showed zero improvement; fresh owner-bound normalized-frame/window verification remains open.",
+    "Reduced synthetic complete-point proof only; no complete Reporter model, actor/portrait/rendered fidelity, end-to-end real export or performance claim.",
+    "No consumer adoption/pin, GUI/native interaction, full suite, platform/release acceptance or closure of broader fidelity and analyzer debt. Peer source and desktop ownership remain unchanged."
+  ],
+  "reporterLocalDiagnostic": {
+    "path": "TestOutput/native-local-point-20261013/local-edge.json",
+    "sha256": "a1a69a34c9a07cb2a4222f051f69636e9e84265f6de5ed3a2b971dcd083dab44",
+    "passed": true,
+    "node": 33,
+    "windowBits": [
+      "00000000",
+      "345A740F"
+    ],
+    "originalLocalBitsMatched": true,
+    "result": "The stored-quaternion branch reproduced all original local interval bits, but reduced no axis. Missing retained raw-normalization evidence cannot be inferred; this is not the full production frame or window.",
+    "magnitudeReductions": [
+      0,
+      0,
+      0
+    ],
+    "scope": "One historical local edge using current Core helper, without source/parent owners, normalized tags, world rounding or a full conversion. No Reporter acceptance or speed claim."
+  }
+}

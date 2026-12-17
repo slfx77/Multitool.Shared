@@ -1,8 +1,14 @@
 param(
     [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9_-]+$')][string]$Label,
-    [Parameter(Mandatory)][ValidateSet('prepare', 'consumer', 'otv', 'awt', 'nmt', 'bmt', 'bmt-publish', 'shared', 'workflow', 'awt-dialogue', 'awt-archive', 'neutral-scenes', 'neutral-consumer')][string]$Phase
+    [Parameter(Mandatory)][ValidateSet('prepare', 'consumer', 'otv', 'awt', 'nmt', 'bmt', 'bmt-publish', 'shared', 'workflow', 'awt-dialogue', 'awt-archive', 'neutral-scenes', 'neutral-consumer')][string]$Phase,
+    [ValidateNotNullOrEmpty()][string]$Distribution,
+    [ValidateNotNullOrEmpty()][string]$User
 )
 $ErrorActionPreference = 'Stop'
+# An omitted distribution uses the owner's configured WSL default.
+$distributionArguments = @()
+if ($Distribution) { $distributionArguments = @('-d', $Distribution) }
+if ($User) { $distributionArguments += @('-u', $User) }
 $sourceScript = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot 'linux-acceptance.sh')).Path
 $scriptHash = (Get-FileHash -LiteralPath $sourceScript -Algorithm SHA256).Hash.ToLowerInvariant()
 # Bash can read further script bytes after a long command finishes. Keep the exact
@@ -14,25 +20,22 @@ if ((Get-FileHash -LiteralPath $scriptPath -Algorithm SHA256).Hash.ToLowerInvari
     throw 'Validation script changed while its immutable copy was prepared.'
 }
 Write-Host "Validation script SHA-256: $scriptHash"
-$linuxScript = & wsl -d Ubuntu -- wslpath -a -u $scriptPath.Replace('\', '/')
+$linuxScript = & wsl @distributionArguments -- wslpath -a -u $scriptPath.Replace('\', '/')
 if ($LASTEXITCODE -ne 0) { throw 'Could not resolve the validation script path in WSL.' }
 $linuxScript = $linuxScript.Trim()
 if ($Phase -eq 'prepare') {
-    & wsl -d Ubuntu -- bash $linuxScript $Label $Phase
+    & wsl @distributionArguments -- bash $linuxScript $Label $Phase
     exit $LASTEXITCODE
 }
-$validationMutex = [Threading.Mutex]::new($false, 'Global\DotnetSharedCompilerBuild')
-$validationHeld = $false
+Import-Module (Join-Path $PSScriptRoot '../scripts/Multitool.Build.psm1') -Force
+$validationRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).ProviderPath
+$validationLease = $null
 try {
-    Write-Host "Waiting for machine-wide build lock for Linux $Phase validation..."
-    try { $validationHeld = $validationMutex.WaitOne([TimeSpan]::FromMinutes(90)) }
-    catch [Threading.AbandonedMutexException] { $validationHeld = $true }
-    if (-not $validationHeld) { throw 'Timed out waiting for build lock.' }
-    & wsl -d Ubuntu -- bash $linuxScript $Label $Phase
+    $validationLease = Enter-MultitoolBuildSlot -RepoRoot $validationRoot
+    & wsl @distributionArguments -- bash $linuxScript $Label $Phase
     $validationResult = $LASTEXITCODE
 }
 finally {
-    if ($validationHeld) { $validationMutex.ReleaseMutex() }
-    $validationMutex.Dispose()
+    if ($null -ne $validationLease) { Exit-MultitoolBuildSlot $validationLease }
 }
 exit $validationResult

@@ -73,7 +73,11 @@ public sealed class WaveExporterTests
         /// <param name="cancellationToken">Ignored so the test can verify cancellation at the exporter boundary.</param>
         public ValueTask<int> ReadAsync(Memory<float> buffer, CancellationToken cancellationToken = default)
         {
-            if (_read) return ValueTask.FromResult(0);
+            if (_read)
+            {
+                return ValueTask.FromResult(0);
+            }
+
             _read = true;
             samples.CopyTo(buffer);
             return ValueTask.FromResult(samples.Length);

@@ -18,6 +18,7 @@ internal sealed class SceneViewProbeWindow : Window, IAsyncDisposable
     private readonly SwapChainPanel _copy = new() { Width = 64, Height = 64 };
     private readonly TextBlock _state = new() { TextWrapping = TextWrapping.Wrap, MaxHeight = 250 };
     private readonly WindowLifetime _lifetime;
+    private readonly bool _runAndClose;
     private Task? _run;
     private bool _finished;
     private bool _closing;
@@ -26,8 +27,11 @@ internal sealed class SceneViewProbeWindow : Window, IAsyncDisposable
     /// <summary>Publishes all owners before running source factories or allocating native resources.</summary>
     /// <param name="tracePath">Fresh evidence path beside immutable capture outputs.</param>
     /// <param name="mode">Explicit presentation, ownership, callbacks or preparation process mode.</param>
-    internal SceneViewProbeWindow(string tracePath, string mode)
+    /// <param name="runAndClose">Runs once after mount and closes only after verified native retirement; false retains manual commands.</param>
+    internal SceneViewProbeWindow(string tracePath, string mode, bool runAndClose = false)
     {
+        _runAndClose = runAndClose;
+        if (runAndClose) Environment.ExitCode = 1;
         _trace = new NativeViewportProbeTrace(tracePath);
         _probe = new SceneViewProbe(_trace, Path.GetDirectoryName(Path.GetFullPath(tracePath))!, mode);
         var commands = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
@@ -52,7 +56,7 @@ internal sealed class SceneViewProbeWindow : Window, IAsyncDisposable
         Content = _root;
         Title = "Native scene view probe: " + mode;
         AppWindow.Resize(new SizeInt32(1250, 760));
-        _lifetime = new WindowLifetime(this, _root, ReleaseOwnersAsync, ReportFailure);
+        _lifetime = new WindowLifetime(this, _root, ReleaseOwnersAsync, ReportFailure, () => _probe.IsDisposed);
         _root.Loaded += OnLoaded;
         Closed += OnClosed;
     }
@@ -138,6 +142,29 @@ internal sealed class SceneViewProbeWindow : Window, IAsyncDisposable
     {
         _root.Loaded -= OnLoaded;
         ReadState();
+        if (_runAndClose) _ = RunAndCloseAsync();
+    }
+
+    /// <summary>Runs the mounted suite from the explicit diagnostic command without using external UI automation.</summary>
+    /// <returns>Completion after the existing close owner has drained resources or explicitly deferred closure.</returns>
+    private async Task RunAndCloseAsync()
+    {
+        try
+        {
+            Run();
+            await (_run ?? throw new InvalidOperationException("The automatic probe did not publish its run."));
+        }
+        catch (Exception failure)
+        {
+            _failures++;
+            _trace.Write("automatic-run-failure", new JsonObject { ["exception"] = failure.ToString() });
+        }
+        try { await _lifetime.CloseAsync(); }
+        catch (Exception failure)
+        {
+            _failures++;
+            _trace.Write("automatic-close-failure", new JsonObject { ["exception"] = failure.ToString() });
+        }
     }
 
     /// <summary>Drains source/native owners and the observed run before final window closure.</summary>
@@ -159,6 +186,8 @@ internal sealed class SceneViewProbeWindow : Window, IAsyncDisposable
         Closed -= OnClosed;
         _trace.Write("closed", new JsonObject { ["failures"] = _failures, ["traceFailures"] = _trace.FailureCount });
         _trace.Dispose();
+        if (_runAndClose)
+            Environment.ExitCode = _finished && _probe.IsDisposed && _failures == 0 && _trace.FailureCount == 0 ? 0 : 1;
     }
 
     /// <summary>Awaits the same mounted cleanup when the application explicitly retires the window.</summary>

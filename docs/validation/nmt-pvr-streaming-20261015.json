@@ -1,0 +1,188 @@
+{
+  "date": "2026-10-15",
+  "status": "Committed bounded selected-mip/portable-export input checkpoint; selected-parent discovery successor separate",
+  "states": {
+    "implementation": "PVR source reads borrow original seekable remaining ranges or bounded forward-only snapshots; existing decoder/output algorithms remain. Failed cleanup precedes exact source retirement through existing Shared owners.",
+    "consumerIntegration": "Actual primary NMT968a057a, eight source/test paths; exact Shared7edfc41c unchanged. GUI selected-mip path and portable export/batch callers integrated; parent child discovery remains separate.",
+    "acceptance": "71/71affectedcases including15new pass, no skips. Full changed-app/tests portable and final Windows builds pass. Native interaction, private corpus, clean recursive/platform/publish and program gates remain open."
+  },
+  "consumerCommit": "968a057ab499ea7ec6bf4293e0b676d8d774af00",
+  "consumerBase": "2fdf03c175f81f4cc6d17ee3d949f7398c6a1485",
+  "sharedPin": "7edfc41c33b9e375cb78991fe5b44e146783720c",
+  "source": {
+    "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs": "1b1b5976cf212eabd672262365c9b8510ab5a5d829db55183b428d854b85efa1",
+    "src/NeversoftMultitool/App/Tabs/TextureTabTextureOperations.cs": "109d9ae3d3524f9071112a21011dfd51fb20a585d4105f0c8f87f4543b21357d",
+    "src/NeversoftMultitool/Core/Formats/Texture/Pvr/PvrFileDecoder.cs": "603c54dcb9d9396e4c57b55c76520459b25f98557f9c231e301d30e6bf6ad30b",
+    "src/NeversoftMultitool/Core/Formats/Texture/Pvr/PvrPreviewInput.cs": "0559773ca913e8f9bdbd043f7a0463827583ac5520259297993e5e23b415ff10",
+    "src/NeversoftMultitool/Core/Formats/Texture/TextureBatchExtractionOperation.cs": "656c74327b745f3e83a7261fbeff084d4a0cc14f9b1625c1c61d5cf4192176a7",
+    "src/NeversoftMultitool/Core/Formats/Texture/TextureExtractionOperation.cs": "bb703596e1086b5043b639d6a6fe28274101269655d6aad2374fae907116522c",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Texture/Pvr/PvrStreamingTestData.cs": "67d6007285e68c2464d4fa3b14b6758a93c59ead344b40f75037778e91903e29",
+    "tests/NeversoftMultitool.Tests/Core/Formats/Texture/Pvr/PvrStreamingTests.cs": "7f4c2a8a5563a72adbee22a657ccd0965d6938d92f30c333cb1922d2877246b3"
+  },
+  "locks": {
+    "src/NeversoftMultitool/packages.lock.json": "c74e6844c8a65e89f05e00ac55c414e0bdf73c934c0479b89e45dc81e895807f",
+    "tests/NeversoftMultitool.Tests/packages.lock.json": "9cbb25a008a7b32d8a5a1f7a355585e6100eeb3b72a2ab176a9be0a2d86f30f1",
+    "tools/research/gbc/windows-level-route-oracle/packages.lock.json": "2241481b7e74dcdcd600303146b730ecc12cbd8e49aa55755ef95ee499fe229a",
+    "tools/validation/video-browser-retirement-probe/packages.lock.json": "3252a3faf46a6e2d9b86bd543119b26177afaeac3f80b674c9c470e4b6bd4a7d"
+  },
+  "inheritedIndexSha256": "c523fba7798c1ed37018f0483ef729ca6712a0f9daa051f9b3d2435709fb5bf4",
+  "rootReadmeExcluded": true,
+  "qualification": {
+    "phases": {
+      "portable-app": {
+        "finishedUtc": "2026-10-15T13:36:59.0801517+00:00",
+        "startedUtc": "2026-10-15T13:34:02.4497725+00:00",
+        "exitCode": 0,
+        "name": "portable-app",
+        "emittedWarnings": 312,
+        "errors": 0,
+        "scopedFindings": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Texture\\Pvr\\PvrFileDecoder.cs(49,50): warning S4136: All 'DecodePreviewImages' method overloads should be adjacent. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0]"
+        ]
+      },
+      "portable-tests": {
+        "finishedUtc": "2026-10-15T13:39:13.3357298+00:00",
+        "startedUtc": "2026-10-15T13:37:00.9230672+00:00",
+        "exitCode": 0,
+        "name": "portable-tests",
+        "emittedWarnings": 617,
+        "errors": 0,
+        "scopedFindings": []
+      },
+      "windows": {
+        "finishedUtc": "2026-10-15T13:43:51.8468760+00:00",
+        "startedUtc": "2026-10-15T13:39:29.1712839+00:00",
+        "exitCode": 0,
+        "name": "windows",
+        "emittedWarnings": 290,
+        "errors": 0,
+        "scopedFindings": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Texture\\Pvr\\PvrFileDecoder.cs(49,50): warning S4136: All 'DecodePreviewImages' method overloads should be adjacent. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\TextureTab.xaml.cs(1431,24): warning CA1068: Method 'NeversoftMultitool.TextureTab.LoadTexturePreviewAsync(NeversoftMultitool.Core.Formats.Archives.ExploreSourceLifetime, NeversoftMultitool.PsxFileEntry, NeversoftMultitool.PsxTextureEntry?, NeversoftMultitool.IListEntry, long, System.Threading.CancellationToken, System.Action<System.Exception>)' should take CancellationToken as the last parameter (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1068) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+        ]
+      },
+      "windows-text-successor": {
+        "exitCode": 0,
+        "finishedUtc": "2026-10-15T13:52:17.9568366+00:00",
+        "startedUtc": "2026-10-15T13:47:55.6530943+00:00",
+        "name": "windows-text-successor",
+        "emittedWarnings": 290,
+        "errors": 0,
+        "scopedFindings": [
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\Core\\Formats\\Texture\\Pvr\\PvrFileDecoder.cs(49,50): warning S4136: All 'DecodePreviewImages' method overloads should be adjacent. [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]",
+          "C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\App\\Tabs\\TextureTab.xaml.cs(1431,24): warning CA1068: Method 'NeversoftMultitool.TextureTab.LoadTexturePreviewAsync(NeversoftMultitool.Core.Formats.Archives.ExploreSourceLifetime, NeversoftMultitool.PsxFileEntry, NeversoftMultitool.PsxTextureEntry?, NeversoftMultitool.IListEntry, long, System.Threading.CancellationToken, System.Action<System.Exception>)' should take CancellationToken as the last parameter (https://learn.microsoft.com/dotnet/fundamentals/code-analysis/quality-rules/ca1068) [C:\\dev\\Multitool\\NeversoftMultitool\\src\\NeversoftMultitool\\NeversoftMultitool.csproj::TargetFramework=net10.0-windows10.0.19041.0]"
+        ]
+      },
+      "windows-analyzer-successor": {
+        "exitCode": 0,
+        "name": "windows-analyzer-successor",
+        "startedUtc": "2026-10-15T13:59:16.9850614+00:00",
+        "finishedUtc": "2026-10-15T14:03:39.4073783+00:00",
+        "emittedWarnings": 288,
+        "errors": 0,
+        "scopedFindings": []
+      }
+    },
+    "tests": {
+      "tests": 71,
+      "passed": 71,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792071563039,
+      "stop": 1792071564733
+    },
+    "groups": {
+      "TextureExtractionOperationTests": 24,
+      "TextureBatchExtractionOperationTests": 7,
+      "PvrRgb565ColorExpansionTests": 1,
+      "PvrPreviewMipTests": 11,
+      "PvrStreamingTests": 15,
+      "PvrTextureDecoderBoundsTests": 5,
+      "PvrMipChainTests": 3,
+      "PvrFileDecoderTests": 3,
+      "PvrTextureDecoderVqTests": 2
+    },
+    "newCases": 15,
+    "sourcePreserved": true,
+    "indexPreserved": true,
+    "worldzoneUnchanged": true,
+    "diagnosticCorrection": "Prior zero-scoped conclusion withdrawn. Correct filename-based parsing records original S4136 and CA1068, both resolved in final Windows successor. Portable tests reused unchanged."
+  },
+  "payload": {
+    "sourceManifest": "source-analyzer-successor.json",
+    "portableSourceManifest": "source-applied.json",
+    "reuse": "Portable processing/test behavior unchanged by UTF-8 restoration, method movement and Windows-only parameter/call ordering. Final Windows compiled current source. Exact-pin references and previous locked restore assets reused; not a clean recursive build.",
+    "hashes": {
+      "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll": "37c540e5b3c3419757aaef15dabcc9ee247ddc66b54be41454992db4756d0fae",
+      "src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Core.dll": "d3e5ed2c028e6a7821a0dc7fe96c443bc5b125fa0d5f18d031441f3ebc975a0c",
+      "src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Media.dll": "581fc22ceab251d98c60af6293f8591d8aec87c5ceac7f1afa1e7e330da33317",
+      "src/NeversoftMultitool/bin/Release/net10.0/Slfx77.Multitool.Media.Processing.dll": "18e818632724984cdb145f24d8b4e2ceeb6f89a50acb2fd3e94f309fe83a5ab8",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll": "61a586af281b828e5dda4eab1a8884cdbb1cb02c1e558a5b15f5e3b44872655b",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Core.dll": "d3e5ed2c028e6a7821a0dc7fe96c443bc5b125fa0d5f18d031441f3ebc975a0c",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.dll": "581fc22ceab251d98c60af6293f8591d8aec87c5ceac7f1afa1e7e330da33317",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.Media.Processing.dll": "18e818632724984cdb145f24d8b4e2ceeb6f89a50acb2fd3e94f309fe83a5ab8",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll": "813d78579c8208dd90f8ebd4e0a05f59ef27e9f5ebcbff58c1ed59ee68dd9b5e",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.dll": "cb59fa06bc573717b239d002312a02c262ced430d478ada0bc05b1453dc85af1",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.Direct3D12.Shaders.dll": "153b7ac5bc2332b8013b13c2cc04c4dc13506360ec62b55f38c1f1999117378c",
+      "src/NeversoftMultitool/bin/Release/net10.0/SharpGLTF.Core.dll": "1a11066888107bdaf09398ad0c8565417c430dc4fe295b8d41b9eb90050dde68",
+      "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/SharpGLTF.Core.dll": "1a11066888107bdaf09398ad0c8565417c430dc4fe295b8d41b9eb90050dde68"
+    },
+    "matchingNoticeCopies": [
+      {
+        "output": "src/NeversoftMultitool/bin/Release/net10.0/notices/Slfx77.Multitool.Media/Images/Ps2GsUploadMapping.NOTICE.md",
+        "sha256": "288fc38a06a604bc523f2d58fcec93370e30351fe7ee55d883a8242660252e4b"
+      },
+      {
+        "output": "src/NeversoftMultitool/bin/Release/net10.0/notices/Slfx77.Multitool.Media/Images/NOTICE.Ps2Gs16Addressing.md",
+        "sha256": "a7cb54b1586659c209abc82ca1516b182a836e448d07a8ac63dd3a08f79707a9"
+      },
+      {
+        "output": "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/notices/Slfx77.Multitool.Media/Images/Ps2GsUploadMapping.NOTICE.md",
+        "sha256": "288fc38a06a604bc523f2d58fcec93370e30351fe7ee55d883a8242660252e4b"
+      },
+      {
+        "output": "src/NeversoftMultitool/bin/Release/net10.0-windows10.0.19041.0/win-x64/notices/Slfx77.Multitool.Media/Images/NOTICE.Ps2Gs16Addressing.md",
+        "sha256": "a7cb54b1586659c209abc82ca1516b182a836e448d07a8ac63dd3a08f79707a9"
+      }
+    ]
+  },
+  "changes": [
+    "No complete encoded array required by source-based mip preview, single export or batch export. Existing archive occurrence/int-size admission retained; forward-only capture uses existing snapshot and Array.MaxLength boundary.",
+    "Existing LatestOnlyJob remains preview scheduler; PvrPreviewInput freezes original failures and retires cursor/snapshot prerequisites before its exact original source lease, including rejected admission.",
+    "Retained batch workflow captures original marked failures before progress/status or parallel cancellation normalization. Successful outputs and original pixel/name/count/direct-overwrite rules remain.",
+    "Cancellation is rechecked after successful cleanup; original processing/read/close failures retain precedence. Decoded arrays own their memory independently of encoded input."
+  ],
+  "intentionalBoundaries": [
+    "Unused encoded tails need not be eagerly read. Oversized seekable inputs now reject descriptively instead of first allocating a complete array.",
+    "Decode/read/close errors may leave fewer empty output directories because input cleanup precedes PNG admission. Normal unavailable/null results retain their prior directory/count policy."
+  ],
+  "review": {
+    "encoding": "Four prior GBC labels and seven comments restored from raw base UTF8; prior P2 closed.",
+    "analyzers": "Correct filename-based parser found original S4136/CA1068. Member placement and UI parameter/call order resolved both; final Windows scoped findings empty. Original logs retained, earlier zero-scoped conclusion withdrawn.",
+    "reuse": "Portable processing behavior/tests unchanged by final text/member/UI order edits.71passes reused without redundant portable/test builds. Previous locked assets/eight exact-pin references reused; no fresh clean recursive restore claim."
+  },
+  "complexity": "docs/complexity/nmt-pvr-streaming-20261015.json",
+  "evidencePacket": "TestOutput/nmt-pvr-streaming-draft-20261015",
+  "testReceipt": {
+    "path": "TestOutput/nmt-pvr-streaming-draft-20261015/tests.json",
+    "sha256": "2fd30434860964d6f47089c3cade0aaaee7b9ccc624311c5b9e6f405bdfd90b9"
+  },
+  "limits": [
+    "Parent discovery, general listing/count and thumbnail eager reads are not closed by this checkpoint. Source backends may buffer internally; decoded words/RGBA levels remain allocated.",
+    "Synchronous pixel loops observe cancellation at established boundaries, not instantly. No GUI/source replacement/failed-native-cleanup/corpus/rendering fidelity or full program completion claim.",
+    "Inherited dirty compilation closure is not wholly source-frozen; named source/locks/index/pin/payload bound this checkpoint. Existing diagnostic/advisory/licensing debt remains."
+  ],
+  "next": "Selected-parent successor6ba23e58 is committed; next common component is Bitmap scan ownership. Native/general listing/thumbnail/backend buffering and broader program gates remain open.",
+  "successorCheckpoint": {
+    "commit": "6ba23e585fe72bc81094bfb0fc39604b82e1ecf8",
+    "changedPaths": [
+      "src/NeversoftMultitool/App/Tabs/TextureTab.xaml.cs",
+      "src/NeversoftMultitool/App/Tabs/TextureTabTextureOperations.cs"
+    ],
+    "receipt": "docs/validation/nmt-pvr-selected-discovery-20261015.json",
+    "review": "Seven current changed Windows declarations are recorded in the successor complexity receipt; this document retains historical968a057a source hashes."
+  }
+}

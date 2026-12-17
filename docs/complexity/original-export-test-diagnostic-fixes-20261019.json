@@ -1,0 +1,220 @@
+{
+  "schema": "callable-review-v1",
+  "repository": "Multitool.Shared",
+  "date": "2026-10-19",
+  "scope": "One existing test source only:11async fixture-file calls and2captured-context drain awaits. Runtime, helper fixtures, prior M6 ledgers and all26methods/33literalcases remain unchanged.",
+  "status": "QUALIFIED TEST-ONLY SUCCESSOR at0cafc751: FullCore756warnings/0errors; unchanged33cases pass; zero owned-file diagnostics. Consumer/native/release acceptance remains separate.",
+  "baselineHead": "a262a8f25b16d6076afedb0e1f54c80e06fcf7d2",
+  "source": {
+    "path": "tests/Slfx77.Multitool.Core.Tests/OriginalAssetExportOperationTests.cs",
+    "beforeSourceSha256": "5719d268474add28829a875a81c37c5ba4179ab9ffb96bdd1909f7f4ed48920b",
+    "sourceSha256": "f875d6b7c5bf3e1fba4b1672119c4e400ba9c4193bae7325418bf2b81ecd2f0c",
+    "byteLength": 36509,
+    "lineEnding": "LF"
+  },
+  "actualDiagnosticReference": {
+    "path": "TestOutput/shared-original-input-qualification-20261019/core-build.log",
+    "sha256": "7ddfd85ac02854c92c8b683ea7fe085e52af19cda710e8bc41ee6adce0ef9f36",
+    "uniqueFindings": 13,
+    "S6966": 11,
+    "xUnit1030": 2,
+    "note": "Historical actual build diagnostics motivate this source correction; no current clean-build claim follows."
+  },
+  "inputDefinitions": {
+    "F": "Unchanged bounded authored fixture-file bytes or UTF-16 characters read/written in each affected test; no corpus input is added.",
+    "G": "Existing source-close/lease/cancellation gates and test deadline semantics, unchanged.",
+    "E_io": "External filesystem, async scheduling, cancellation and fixture source/cleanup costs; no latency bound is asserted."
+  },
+  "methodology": "Exact zero-based raw UTF-8 declaration/body ranges and SHA-256 without EOL normalization. Inverting only the11file-call substitutions, equivalent explicit[77]byte-array syntax and2ConfigureAwait flags reconstructs all8original method bodies exactly. The18other test bodies match HEAD byte-for-byte.",
+  "callableCount": 8,
+  "rawRangeCount": 16,
+  "callables": [
+    {
+      "callable": "PlannedUnicodeWhitespaceFilenameIsPreserved",
+      "declaration": {
+        "offset": 3297,
+        "length": 712,
+        "sha256": "6544fa9c5d3b440b109a93e69c5ffaf72253fec5786122dc278b69d46da9189a",
+        "lineStart": 62,
+        "lineEnd": 72
+      },
+      "body": {
+        "offset": 3369,
+        "length": 640,
+        "sha256": "17ae1dc8a6357f83f06a06e4e268fd3c6cf28877da4406a5bb9dd22248f9a9a5",
+        "lineStart": 63,
+        "lineEnd": 72
+      },
+      "beforeGitBodySha256": "8440656e89ddca0fefb59888eeae2efc27aa7c61f240dc30e4accae048ddd803",
+      "time": "O(F) fixture I/O plus unchanged runtime/retirement/assertion work; filesystem and source scheduling latency remain external.",
+      "auxiliarySpace": "O(F) for the same read results/string decoding/hash input as before, plus asynchronous task state; no new fixture/payload arrays beyond equivalent explicit byte-array syntax.",
+      "contract": "The same original fixture file/path/content and assertion sequence remain. Awaited fixture I/O uses TestContext.Current.CancellationToken; the two nonthrowing drain awaits retain captured context while continuing to suppress task exceptions."
+    },
+    {
+      "callable": "SourceReadFailureKeepsPriorOutputsAndRetiresStream",
+      "declaration": {
+        "offset": 7100,
+        "length": 981,
+        "sha256": "ef0ad107ddf718b441449e9e44ddf0bc11ff316373a31a5f997c5017a829ac5e",
+        "lineStart": 130,
+        "lineEnd": 144
+      },
+      "body": {
+        "offset": 7179,
+        "length": 902,
+        "sha256": "1787ed79ea07488a2f793db59605f58beb51bd679bea89bff7c68133446a0031",
+        "lineStart": 131,
+        "lineEnd": 144
+      },
+      "beforeGitBodySha256": "beeaec93e0cd794a20fd416787310304228b2e73891b0f0217560160481d0fc1",
+      "time": "O(F) fixture I/O plus unchanged runtime/retirement/assertion work; filesystem and source scheduling latency remain external.",
+      "auxiliarySpace": "O(F) for the same read results/string decoding/hash input as before, plus asynchronous task state; no new fixture/payload arrays beyond equivalent explicit byte-array syntax.",
+      "contract": "The same original fixture file/path/content and assertion sequence remain. Awaited fixture I/O uses TestContext.Current.CancellationToken; the two nonthrowing drain awaits retain captured context while continuing to suppress task exceptions."
+    },
+    {
+      "callable": "CompletedFirstOperationSurvivesSecondOperationFailure",
+      "declaration": {
+        "offset": 8219,
+        "length": 1337,
+        "sha256": "2a103c587215e6f49c7c36027b6207fd7b483fa679d01716c5c88305927bfc64",
+        "lineStart": 148,
+        "lineEnd": 168
+      },
+      "body": {
+        "offset": 8301,
+        "length": 1255,
+        "sha256": "ca9e347aa57fcb58e3446aa44a1fb4bd8e89ca4721517ee7ad1e6beda7cd6c19",
+        "lineStart": 149,
+        "lineEnd": 168
+      },
+      "beforeGitBodySha256": "ad8c36e4da0da789998b1aa587665dc4c0b0e329130093d242e989cfc175ad95",
+      "time": "O(F) fixture I/O plus unchanged runtime/retirement/assertion work; filesystem and source scheduling latency remain external.",
+      "auxiliarySpace": "O(F) for the same read results/string decoding/hash input as before, plus asynchronous task state; no new fixture/payload arrays beyond equivalent explicit byte-array syntax.",
+      "contract": "The same original fixture file/path/content and assertion sequence remain. Awaited fixture I/O uses TestContext.Current.CancellationToken; the two nonthrowing drain awaits retain captured context while continuing to suppress task exceptions."
+    },
+    {
+      "callable": "ExistingOutputAliasIsNeverOverwritten",
+      "declaration": {
+        "offset": 10462,
+        "length": 878,
+        "sha256": "9b3e0bd5e639598625c986cff3342d27049a1f2957b047e79b5bd210d6fd2139",
+        "lineStart": 187,
+        "lineEnd": 200
+      },
+      "body": {
+        "offset": 10528,
+        "length": 812,
+        "sha256": "19341d9c0e7e5429d22fb3facbdb1080fa340e64e6339758d2cff25ff7b4c516",
+        "lineStart": 188,
+        "lineEnd": 200
+      },
+      "beforeGitBodySha256": "ca0d10c725d77ea50edbe2bdc1f7765685e04ffdf27151e2ab64e8f32d34667a",
+      "time": "O(F) fixture I/O plus unchanged runtime/retirement/assertion work; filesystem and source scheduling latency remain external.",
+      "auxiliarySpace": "O(F) for the same read results/string decoding/hash input as before, plus asynchronous task state; no new fixture/payload arrays beyond equivalent explicit byte-array syntax.",
+      "contract": "The same original fixture file/path/content and assertion sequence remain. Awaited fixture I/O uses TestContext.Current.CancellationToken; the two nonthrowing drain awaits retain captured context while continuing to suppress task exceptions."
+    },
+    {
+      "callable": "ExistingOutputAtCommitIsPreserved",
+      "declaration": {
+        "offset": 12285,
+        "length": 897,
+        "sha256": "b4aca95c5d60b001367409deb9fdf2a6758ca1ac96bfcbb9e4e9c5c6d18fdcdc",
+        "lineStart": 218,
+        "lineEnd": 233
+      },
+      "body": {
+        "offset": 12347,
+        "length": 835,
+        "sha256": "90a218930f3402327145d9f8a2974613d49ab6f7b64b2fbf69d6ba8262c7132e",
+        "lineStart": 219,
+        "lineEnd": 233
+      },
+      "beforeGitBodySha256": "24b1d994178afccf136933d1a4d879db53cd639025518e1d4f685bf128a3ba6d",
+      "time": "O(F) fixture I/O plus unchanged runtime/retirement/assertion work; filesystem and source scheduling latency remain external.",
+      "auxiliarySpace": "O(F) for the same read results/string decoding/hash input as before, plus asynchronous task state; no new fixture/payload arrays beyond equivalent explicit byte-array syntax.",
+      "contract": "The same original fixture file/path/content and assertion sequence remain. Awaited fixture I/O uses TestContext.Current.CancellationToken; the two nonthrowing drain awaits retain captured context while continuing to suppress task exceptions."
+    },
+    {
+      "callable": "CapturedLeaseSurvivesSourceReplacementUntilExportFinishes",
+      "declaration": {
+        "offset": 14224,
+        "length": 2154,
+        "sha256": "3a34c4aea19c8b30b8ca5cc805453e31a7120440536955fae892123d976fe7df",
+        "lineStart": 252,
+        "lineEnd": 289
+      },
+      "body": {
+        "offset": 14310,
+        "length": 2068,
+        "sha256": "22a85b17ff77fe356407523133032cc8f552fe7ec6caa27cca97d9b8945c1fae",
+        "lineStart": 253,
+        "lineEnd": 289
+      },
+      "beforeGitBodySha256": "7ab804072f4bfbed6d9a074c23ef6ab20c7bd893b744c301960837c15cd80343",
+      "time": "O(F) fixture I/O plus unchanged runtime/retirement/assertion work; filesystem and source scheduling latency remain external.",
+      "auxiliarySpace": "O(F) for the same read results/string decoding/hash input as before, plus asynchronous task state; no new fixture/payload arrays beyond equivalent explicit byte-array syntax.",
+      "contract": "The same original fixture file/path/content and assertion sequence remain. Awaited fixture I/O uses TestContext.Current.CancellationToken; the two nonthrowing drain awaits retain captured context while continuing to suppress task exceptions."
+    },
+    {
+      "callable": "InputClosesBeforeOriginalOutputBecomesVisible",
+      "declaration": {
+        "offset": 19815,
+        "length": 2084,
+        "sha256": "91edd21fa6d731e8c3cf3cea93d30d055ac47f2d29e54b96336e83265dca3cd8",
+        "lineStart": 355,
+        "lineEnd": 397
+      },
+      "body": {
+        "offset": 19889,
+        "length": 2010,
+        "sha256": "461eafe68451a88a0911b19ac80497ade805ea03f6a3aca1a1b3976003ca025a",
+        "lineStart": 356,
+        "lineEnd": 397
+      },
+      "beforeGitBodySha256": "ffba22bc4154b3099fb9ec16a5522ec3255b7eb6cec38f1fcbd35624fbf1a7b1",
+      "time": "O(F) fixture I/O plus unchanged runtime/retirement/assertion work; filesystem and source scheduling latency remain external.",
+      "auxiliarySpace": "O(F) for the same read results/string decoding/hash input as before, plus asynchronous task state; no new fixture/payload arrays beyond equivalent explicit byte-array syntax.",
+      "contract": "The same original fixture file/path/content and assertion sequence remain. Awaited fixture I/O uses TestContext.Current.CancellationToken; the two nonthrowing drain awaits retain captured context while continuing to suppress task exceptions."
+    },
+    {
+      "callable": "CanceledCopyWithFailedCloseRetainsTokenAndPreviousOutput",
+      "declaration": {
+        "offset": 26852,
+        "length": 2266,
+        "sha256": "d3221d20f8adcc10e906891fad51f9a7ee8ccd5b5561c5f26193eae3aaa17fbb",
+        "lineStart": 500,
+        "lineEnd": 544
+      },
+      "body": {
+        "offset": 26937,
+        "length": 2181,
+        "sha256": "641526656cf91d20ba9a5780a574987e54e8d73916f6f12e9a9e45211cfab44d",
+        "lineStart": 501,
+        "lineEnd": 544
+      },
+      "beforeGitBodySha256": "a7cfdd1e7946bd966878efb087ade502bfa498e621fc5d7dd94218c297c91b7c",
+      "time": "O(F) fixture I/O plus unchanged runtime/retirement/assertion work; filesystem and source scheduling latency remain external.",
+      "auxiliarySpace": "O(F) for the same read results/string decoding/hash input as before, plus asynchronous task state; no new fixture/payload arrays beyond equivalent explicit byte-array syntax.",
+      "contract": "The same original fixture file/path/content and assertion sequence remain. Awaited fixture I/O uses TestContext.Current.CancellationToken; the two nonthrowing drain awaits retain captured context while continuing to suppress task exceptions."
+    }
+  ],
+  "preservation": {
+    "testMethods": 26,
+    "literalCases": 33,
+    "addedCases": 0,
+    "unchangedMethodBodies": 18,
+    "changedMethodBodies": 8,
+    "ioCallChanges": 11,
+    "capturedContextAwaitChanges": 2,
+    "assertions": "All predicates, asserted values, public API paths, fixtures and case attributes preserved.",
+    "fixtureToken": "Async File calls use the test runner token, not an intentionally canceled operation/fixture token.",
+    "drainPolicy": "SuppressThrowing remains; ContinueOnCapturedContext restores xUnit captured-context scheduling without replacing task failures, gates or retirement order.",
+    "runtime": "No runtime, decoder, native, GUI, owner, payload, pin or public API change."
+  },
+  "priorReview": "docs/complexity/original-export-input-publication-20261019.json remains historical and untouched.",
+  "acceptanceOpen": [
+    "Focused Core build and all33 existing cases at corrected source.",
+    "Actual source/PE/PDB correspondence and any applicable consumer/native/platform/release acceptance remain separate."
+  ],
+  "qualification": "docs/validation/original-export-test-diagnostic-fixes-20261019.json"
+}

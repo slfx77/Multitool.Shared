@@ -1,0 +1,559 @@
+{
+  "schema": "callable-review-v1",
+  "recordedUtc": "2026-10-23T13:26:52.093567+00:00",
+  "scope": "Canonical callable/cost checkpoint: authored/display anisotropy, dump/export intent, default-native admission/HLSL and renderer-v9 thumbnail identity deltas only. Reuses existing scoped source reviews; no whole-renderer/repository re-audit or application completion claim.",
+  "hashDefinition": "Exact complete32source-file hashes copied from the root-granted activation-r3 managed plan. No source hash is inferred from a hunk or old PDB. Any later byte change invalidates the entry for that file. This review reuses frozen inventories and execution bindings; it does not replace them with a new broad source scan.",
+  "status": "SCOPED_CALLABLE_REVIEW_ADOPTED_CURRENT_R3_COMPONENT_GATE_PASSED",
+  "sourceFiles": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Inspection/Dump/ModelDumpJsonContext.cs",
+      "sourceSha256": "9260a8ebaf359f4c69b80bb4b87efde8c92aa42877d914811b97b34a68b1c532"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Inspection/Dump/ModelDumpSamplerJsonConverter.cs",
+      "sourceSha256": "d182a70ed4bec6e9af87304ec9a14318b01e75106ef4f02c79d65a2cc11f88f5"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAdmission.cs",
+      "sourceSha256": "48056cb2f4edcf4518a9d3d462dbc48b55f853a6298457fa07b13e0e23d4adda"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfSamplerFidelity.cs",
+      "sourceSha256": "bbd23954d08fe70009247dbdeedfc695d0ad443b14481acb219fe27bc4e2f8cf"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/SceneGltfBuilder.cs",
+      "sourceSha256": "605fb6d70a3fa466533cfcc51554527f9ab2714e4ee3a967ef84453fac7a86da"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendAdmission.cs",
+      "sourceSha256": "ca40fcbe188c352f83f17ebab610528c9363d1ed8cfcff393a7b5fece072301b"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendReasonCodes.cs",
+      "sourceSha256": "51ec956b03a1a6936ac4ce9f02addf440de38ebc9d8e73ded2af0dc930bea9dc"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageAnisotropyManifest.cs",
+      "sourceSha256": "fea08bede3d93b93b71d252cae47c02a9e4a635008002adb6f0662f437847392"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageSamplerManifest.cs",
+      "sourceSha256": "0c20bdc926e271ed412d2d718b4b7157d151ae9bcd9f217b578788131a6667a1"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageManifestBuilder.cs",
+      "sourceSha256": "63d254cd733ae922d1a068be1a91987ab81c1ff7fffa85114b95903a7a4d2267"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/ModelDumpSamplerTests.cs",
+      "sourceSha256": "5d2a71ee063cbd72769a7981a1557b95f19b1d4cf30ebae61368949c19e6f38b"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbSamplerAnisotropyTests.cs",
+      "sourceSha256": "4f0f00a1d6e0d1b5552b80a382b764e53e42b21d270be1b542db357b44f03b53"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendSamplerAnisotropyTests.cs",
+      "sourceSha256": "726551d8cf03f7644714cecb1a4c283c35aeca696ab2e41bd265f87afbdacbb2"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneSampler.cs",
+      "sourceSha256": "12d561e1f826875cc3583ea083610dda5ba54c0ee6e3af3fdfb4fd22d1c22f71"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneTextureAnisotropy.cs",
+      "sourceSha256": "476ba8966d61bc0fd2eb3ced357f326208c9ed9c3178e56b8b478b643c55d203"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneValidation.cs",
+      "sourceSha256": "56156a080f82e11c0eab4adc56091ec43ef19ecb3f7d14d0f1b39c73a569d54e"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Worlds/WorldSceneTextureFiltering.cs",
+      "sourceSha256": "01eef9620be9570ea2bce91834550dd829c1ef5782c1688c2e0f2c6b72b90308"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDisplayFiltering.cs",
+      "sourceSha256": "ace91bd9cfdf83ca2c1103b8435af5c308d2e79ee46d5e13005ead38cdd1159a"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDisplayFilteringReport.cs",
+      "sourceSha256": "c2262cbdea19d1dc88a97af1d3d8bd652c69f41ea9c522334ddc75c8ba6aa000"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs",
+      "sourceSha256": "7444dffb0cf75b585a0c0470a500096a9e26d3ab8f084100ece60ba49bce30b6"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+      "sourceSha256": "f001bd607761760ecd3898b8894b42631626da90a809673a03baefbb9b7d50ea"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "sourceSha256": "dab74772acfac26a9007805d34e4d9595043226e7902810fdb4b3cf682e46baf"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneShaderConstants.cs",
+      "sourceSha256": "4e181ef0ceb130b9042e0124003eb5248008d82379f12451d3af05e5e4d8e88c"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexturePixels.cs",
+      "sourceSha256": "4cb21997960660d0189aec3145e174ccad639f7651ff4f993c530f0268078845"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "sourceSha256": "4dfda52fff305ec5ef2cdc5559c12d967e29d63a8755abb50956268d41426e0e"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/Scene.hlsl",
+      "sourceSha256": "fa5a44324d0d5472da9b0d2ecd0b66e6c1fcb1e586c34a13ce7fa125c2cc086a"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneSamplerTests.cs",
+      "sourceSha256": "0eba1ac44e1ebc54ae8f1655458752dfbe2ecd5781016ea08a3998bb75e47c63"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneShaderConstantsTests.cs",
+      "sourceSha256": "6f4ce8e99c1b0a6e2e308aea935f59c1055b6f5652a6f968dc48caa87c6d2fc1"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplaySamplerTests.cs",
+      "sourceSha256": "c1822a927cbb970373580c549571655289ffc1698b5fd2f4356c14e0c4ddc442"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneSampling.cs",
+      "sourceSha256": "2f6dcb8d1159e685677b314a71b041dc5fc68b292d239ffe4c4b2c632fe58bcd"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneThumbnailIdentity.cs",
+      "sourceSha256": "21e28c4f645e8ce1eaa98c72d626cdb1b1133ef4ebbee73b77362e6113fb1065"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneThumbnailIdentityTests.cs",
+      "sourceSha256": "45b867126ade4e687f4f35a9f9db5069cac2d48234842b4531f7a29081aad815"
+    }
+  ],
+  "inputsAndExternalCosts": {
+    "symbols": "S=source samplers; A=declared anisotropy samplers<=S; K=referenced sampler identities including default; I=prepared image count; M=selected material count; R=11fixed texture roles; L=ordered animation layers; B=complete serialized cache-key bytes<=64KiB; T=focused cases; F<=3typed-format queries. I_admitted is admitted optional image chains.",
+    "managed": "Fixed sampler/cap/enum values are word-size. Dictionary operations are expected amortizedO(1), not adversarial worst-case guarantees. Existing sorted selected-domain discovery, image decoding, mip generation and geometry algorithms are not reclassified by this delta.",
+    "serialization": "H_json/S_json cover existing generated serializer/writer allocation, bounded output, encoding and diagnostics. New declaration fields/rows are fixed-size per sampler; loss reporting does not implement image appearance.",
+    "native": "H_driver/S_driver cover actual format queries, descriptor/runtime/driver calls and existing graphics ownership. H_compiler/S_compiler cover strict FXC shader compilation. H_gpu/S_gpu and H_capture/H_trace cover GPU scheduling/fences/readback/PNG/trace work. These external operations have no inner finite elapsed-time guarantee in a complexity formula; maintained outer ownership/deadline controls are separate.",
+    "retainedWorstCase": "Four RGBA component Gather instructions per affected executed role can total44with11active roles. Do not equate that with44physical texel transactions or a wall-time bound. Compiler register pressure, occupancy, bandwidth, representative material/world frame time and all-role performance were not measured. Canonical pre-alpha fetch order remains; no early-discard optimization/faster-renderer claim.",
+    "actualQualificationCost": {
+      "actual-r1": {
+        "qualifiedPhaseSeconds": {
+          "Build": 576.672,
+          "Bind": 11.467,
+          "Tests": 24.935
+        },
+        "freshCases": 142,
+        "freshMethods": 42,
+        "mergedRetainedCases": null,
+        "mergedRetainedMethods": null
+      },
+      "actual-r2": {
+        "qualifiedPhaseSeconds": {
+          "Build": 296.731,
+          "Bind": 5.53,
+          "Tests": 15.34
+        },
+        "freshCases": 137,
+        "freshMethods": 36,
+        "mergedRetainedCases": 192,
+        "mergedRetainedMethods": 56
+      },
+      "actual-r3": {
+        "qualifiedPhaseSeconds": {
+          "Build": 134.954,
+          "Bind": 2.643
+        },
+        "freshCases": 0,
+        "freshMethods": 0,
+        "mergedRetainedCases": 192,
+        "mergedRetainedMethods": 56
+      }
+    },
+    "costCaveat": "Recorded phase seconds are actual bounded qualification workload cost, not production frame performance or an ETA. Retained192cases/56methods are not192freshR3executions. Native supervisor elapsed33.038seconds includes external initialization/compilation/readbacks/cleanup; it is not a frame benchmark."
+  },
+  "constraints": [
+    "SceneSampler four constructor arguments and default Declared/Recommended1 remain unchanged. Positive authored cap is portable intent; unknown authored cap and effective native16 stay separate.",
+    "Only matching Automatic/LinearMipmapLinear authored anisotropy is valid. Native caps>16 refuse; unsupported authored point/custom/typed-format behavior refuses explicitly; display-only unsupported point override falls backN1 with report counts.",
+    "All existing custom draw routes are detected by actual route presence. Custom linear hardware anisotropy can use ordinary samplers; custom point anisotropy above1 remains unsupported. DrawContext facts do not certify application HLSL.",
+    "Actual typed SRVs require ShaderGather for allRGBAcomponent selectors. Existing float32 declared/component-level0 precision behavior is retained independently; no byte/float conversion or extra resource payload is introduced.",
+    "Existing owner is registered before fallible texture initialization; partial resources and failed releases remain retained. Report collections are detached snapshots. No new scheduler/framework/queue/root parameter or implicit source acquisition.",
+    "Default shared shader strict compilation and bounded independent point/minification oracle passed36checks/0fails. This qualifies the stated synthetic component scope, not all11roles/data paths/world performance/GUI/platform/release.",
+    "Thumbnailv9 separates true rendering recipe including threshold/policy/filteredmip budgets, while other successful admission-only budget variations retain identity. Historicalv8bytes remain an independent frozen oracle.",
+    "Ordinary JSON/package sampler shape is preserved. GLB reports Degraded/unbounded sampling appearance; Blender projection retains Metadata only. No export appearance/round-trip bound or consumer NIF acceptance is invented.",
+    "R1raw1818warning occurrences and21changed-hunk warning occurrences remain preserved history. R2repaired scoped diagnostics and R3current changed-hunk findings are zero; repository diagnostic debt remains open.",
+    "R2failed strict shader evidence is retained. R3single initialized result fixed FXC conservative-return analysis without new texture calls, skipped work or weakened compiler flags."
+  ],
+  "files": [
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneSampler.cs",
+      "sourceSha256": "12d561e1f826875cc3583ea083610dda5ba54c0ee6e3af3fdfb4fd22d1c22f71",
+      "callable": "Anisotropy, UsesMipmaps and generated value equality/hash",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Four positional constructor arguments remain unchanged. Nullable carrier preserves absent versus requested-unspecified versus positive cap. UsesMipmaps adds one nullable check; generated value identity includes the carrier. No image access or source/display mutation.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneTextureAnisotropy.cs",
+      "sourceSha256": "476ba8966d61bc0fd2eb3ced357f326208c9ed9c3178e56b8b478b643c55d203",
+      "callable": "SceneTextureAnisotropy(int? Maximum)",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Fixed readonly record value; null means authored request with unknown source maximum, not an authored value16. Validation is performed at existing document/native boundaries.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/SceneValidation.cs",
+      "sourceSha256": "56156a080f82e11c0eab4adc56091ec43ef19ecb3f7d14d0f1b39c73a569d54e",
+      "callable": "ValidateMaterials: sampler-validation delta",
+      "time": "O(S) added checks within existing sampler loop",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Positive nullable cap and matching Automatic/LinearMipmapLinear minification checks are constant per sampler. Independent magnification validation and cancellation remain. No claim about unchanged material/image validation cost.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Worlds/WorldSceneTextureFiltering.cs",
+      "sourceSha256": "01eef9620be9570ea2bce91834550dd829c1ef5782c1688c2e0f2c6b72b90308",
+      "callable": "PointSample and IsPointSampled: anisotropy clearing",
+      "time": "O(S)",
+      "auxiliarySpace": "O(S) if copied; O(1) if already point sampled",
+      "assumptionsAndExternalCosts": "Existing scan and optional sampler-array rewrite now clear Anisotropy. Other document collections remain borrowed; no image/geometry payload copy. Before/after cancellation boundaries are unchanged.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Inspection/Dump/ModelDumpJsonContext.cs",
+      "sourceSha256": "9260a8ebaf359f4c69b80bb4b87efde8c92aa42877d914811b97b34a68b1c532",
+      "callable": "Generated converter/enum-root registration",
+      "time": "No new input traversal beyond serialization",
+      "auxiliarySpace": "Generated serializer metadata; no per-sampler payload retained by registration",
+      "assumptionsAndExternalCosts": "Uses the existing generated JSON context, without reflection fallback. The write-only converter preserves ordinary historical field order/absence and delegates enum formatting to existing context/session policy.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Core/Models/Inspection/Dump/ModelDumpSamplerJsonConverter.cs",
+      "sourceSha256": "d182a70ed4bec6e9af87304ec9a14318b01e75106ef4f02c79d65a2cc11f88f5",
+      "callable": "Write and deliberately unsupported Read",
+      "time": "O(1) per sampler + H_json",
+      "auxiliarySpace": "O(1) local state + S_json output",
+      "assumptionsAndExternalCosts": "Writes the five original ordinary members, adding only one fixed-size anisotropy object when present. Null/positive maximum is explicit. Existing session checks preserve output/cancellation bounds. Reader always refuses; no new round-trip parser is implied.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfAdmission.cs",
+      "sourceSha256": "48056cb2f4edcf4518a9d3d462dbc48b55f853a6298457fa07b13e0e23d4adda",
+      "callable": "Rows: sampler-fidelity enumeration integration",
+      "time": "O(S) added work",
+      "auxiliarySpace": "O(A) retained report rows at existing materialization boundary",
+      "assumptionsAndExternalCosts": "Calls the new lazy fidelity iterator once; the rest of model admission is unchanged. Existing exports remain admitted and receive explicit Degraded rows rather than an invented sampling extension.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/ModelGltfSamplerFidelity.cs",
+      "sourceSha256": "bbd23954d08fe70009247dbdeedfc695d0ad443b14481acb219fe27bc4e2f8cf",
+      "callable": "Rows",
+      "time": "O(S)",
+      "auxiliarySpace": "O(1) iterator state; O(A) yielded rows if retained",
+      "assumptionsAndExternalCosts": "One cancellation check per source sampler and one bounded diagnostic per declaration. Nullable maximum uses invariant formatting; each row states unbounded appearance loss. No sampler-selection compaction, image decoding or appearance comparison is performed.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media/Models/SceneGltfBuilder.cs",
+      "sourceSha256": "605fb6d70a3fa466533cfcc51554527f9ab2714e4ee3a967ef84453fac7a86da",
+      "callable": "CreateSamplers and AddSamplerAnisotropy: extras delta",
+      "time": "O(S) sampler pass; expected O(1) extras insertion per declaration",
+      "auxiliarySpace": "O(S + A) output graph; O(1) local state",
+      "assumptionsAndExternalCosts": "Standard wrap/min/mag fields are unchanged. Typed JsonValue nodes retain maximum and explicit unqualified/unbounded projection metadata. Reserved-name/nonobject collisions refuse; ordinary samplers add no member. JSON hashing/allocation internals remain external H_json/S_json.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendAdmission.cs",
+      "sourceSha256": "ca40fcbe188c352f83f17ebab610528c9363d1ed8cfcff393a7b5fece072301b",
+      "callable": "AddSamplerRows: optional anisotropy row",
+      "time": "O(S) existing pass",
+      "auxiliarySpace": "O(A) additional fidelity rows",
+      "assumptionsAndExternalCosts": "Adds one Metadata row per declaration; existing filter classification/loss is retained. Image-node projection does not implement anisotropy. Formatting is bounded and invariant; no Blender process or render is invoked here.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/BlendReasonCodes.cs",
+      "sourceSha256": "51ec956b03a1a6936ac4ce9f02addf440de38ebc9d8e73ded2af0dc930bea9dc",
+      "callable": "SamplerAnisotropyMetadata constant",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "One fixed reason identifier; no branch, traversal or dependency change.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageAnisotropyManifest.cs",
+      "sourceSha256": "fea08bede3d93b93b71d252cae47c02a9e4a635008002adb6f0662f437847392",
+      "callable": "BlenderPackageAnisotropyManifest value carrier",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) per declared sampler",
+      "assumptionsAndExternalCosts": "Retains nullable maximum and explicit projection/qualification facts; this metadata is not a new Blender sampling implementation.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageSamplerManifest.cs",
+      "sourceSha256": "0c20bdc926e271ed412d2d718b4b7157d151ae9bcd9f217b578788131a6667a1",
+      "callable": "Optional Anisotropy init member",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1) per declaration",
+      "assumptionsAndExternalCosts": "Absent ordinary carrier stays omitted through the existing null-ignore rule. Existing sampler constructor arguments remain unchanged; no rendered/round-trip guarantee follows.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.Media.Blender/Package/BlenderPackageManifestBuilder.cs",
+      "sourceSha256": "63d254cd733ae922d1a068be1a91987ab81c1ff7fffa85114b95903a7a4d2267",
+      "callable": "Build: sampler manifest projection delta",
+      "time": "O(S) existing sampler loop",
+      "auxiliarySpace": "O(A) new fixed-size carrier objects",
+      "assumptionsAndExternalCosts": "Maps source nullable intent exactly into optional metadata, with existing cancellation per sampler. No image/geometry expansion or package-version rewrite is added by this hunk; existing source snapshot uses the preserved dump shape.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDisplayFiltering.cs",
+      "sourceSha256": "ace91bd9cfdf83ca2c1103b8435af5c308d2e79ee46d5e13005ead38cdd1159a",
+      "callable": "FilteredDistance and exposed supported cap",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Explicit implemented range1..16; Generic Declared remains0 and Recommended remains1. This exposes a policy, not automatic16 or consumer opt-in. Invalid policy values refuse before native work.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneDisplaySampler.cs",
+      "sourceSha256": "f001bd607761760ecd3898b8894b42631626da90a809673a03baefbb9b7d50ea",
+      "callable": "Create; ResolveMaximumAnisotropy; RequiresPointMagnification; AdmitPointMagnification; CreateFiltered; component-description comparison",
+      "time": "O(1) per sampler/description",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Separates portable authored nullable cap from effective display maximum. Positive authored values above native16 and contradictory source filters refuse rather than clamp. Independent point mag above1 needs admitted shared helper/format; unsupported authored requests refuse even under requested displayN1. Display-only point requests fall back toN1 explicitly. Existing component level-zero view and precision policy remain independent; complete descriptions govern descriptor sharing.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDisplayFilteringReport.cs",
+      "sourceSha256": "c2262cbdea19d1dc88a97af1d3d8bd652c69f41ea9c522334ddc75c8ba6aa000",
+      "callable": "RequestedAuthoredAnisotropy; EffectiveMaximumAnisotropy; fallback counts",
+      "time": "O(1) getters; O(K) publication copies at caller",
+      "auxiliarySpace": "O(K) retained immutable report snapshots",
+      "assumptionsAndExternalCosts": "Requested dictionary retains nullable authored cap; effective dictionary records native resolution separately. Counts explicitly distinguish point-format and custom-route fallback. Collection copies are made at publication; no view into a disposed texture owner escapes.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTextureResources.cs",
+      "sourceSha256": "4dfda52fff305ec5ef2cdc5559c12d967e29d63a8755abb50956268d41426e0e",
+      "callable": "InitializeSamplerPolicies; SupportsGather; material role masks; admitted lookups/report publication",
+      "time": "O(K + I + M*R) added bounded passes + F*H_driver; expected O(1) lookups",
+      "auxiliarySpace": "O(K + M) retained policy/mask/report entries",
+      "assumptionsAndExternalCosts": "F<=3 actual typed SRV capability queries when point handling needs them: sRGB8, UNORM8 and float32 only if prepared. All RGBA selectors require ShaderGather. Every custom draw route disables shared-helper qualification. Existing selected-material loop sets all11role mask bits and keeps view admission/descriptor counts; no added root table, queue or payload copy. Existing CreateSampler/CreateShaderResourceView/heap work remains H_driver/S_driver. Texture graph owner retains partial initialization and native release failures.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneTexturePixels.cs",
+      "sourceSha256": "4cb21997960660d0189aec3145e174ccad639f7651ff4f993c530f0268078845",
+      "callable": "PublishTextureAdmission: effective/source anisotropy report delta",
+      "time": "O(I_admitted) inherited counting; O(1) extra field publication",
+      "auxiliarySpace": "O(1) local state plus caller-owned O(K) immutable snapshots",
+      "assumptionsAndExternalCosts": "Publishes the already copied dictionaries and fallback counts via the existing record/Volatile.Write. Does not generate new mips, widen float precision fallback or alter color/data chain budgets. Existing decode/mip algorithms are outside this delta review.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneRenderer.cs",
+      "sourceSha256": "dab74772acfac26a9007805d34e4d9595043226e7902810fdb4b3cf682e46baf",
+      "callable": "InitializeTextures and Draw: custom-route gate/mask plumbing",
+      "time": "O(1) changed orchestration per initialization/draw + inherited native work",
+      "auxiliarySpace": "O(1) local/constant state",
+      "assumptionsAndExternalCosts": "Registers texture owner before fallible Initialize. Actual route presence, including custom routes without component reads, controls conservative point admission. Default shader receives one mask from already prepared material domain; custom recorder API remains borrowed. No new resource lifecycle/queue, blocking wait or root parameter.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneDrawContext.cs",
+      "sourceSha256": "7444dffb0cf75b585a0c0470a500096a9e26d3ab8f084100ece60ba49bce30b6",
+      "callable": "GetTextureMaximumAnisotropy",
+      "time": "Expected O(1)",
+      "auxiliarySpace": "O(1)",
+      "assumptionsAndExternalCosts": "Verifies active borrowed frame and exact existing binding, then returns admitted native maximum. This exposes facts only; it does not establish that application HLSL honors the shared point helper. Resources remain owned by the existing scene graph.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/SceneShaderConstants.cs",
+      "sourceSha256": "4e181ef0ceb130b9042e0124003eb5248008d82379f12451d3af05e5e4d8e88c",
+      "callable": "SceneShaderConstants constructor: pointMagnificationMask",
+      "time": "O(1)",
+      "auxiliarySpace": "O(1), unchanged240-byte/60-DWORD payload",
+      "assumptionsAndExternalCosts": "Reuses uint padding lane at byte204. Four existing descriptor tables plus60root DWORDs remain within64. Managed layout tests/strict native deployment are independent evidence; no extra parameter or root word is introduced.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/Shaders/Scene.hlsl",
+      "sourceSha256": "fa5a44324d0d5472da9b0d2ecd0b66e6c1fcb1e586c34a13ce7fa125c2cc086a",
+      "callable": "SampleTextureRole and eleven standard role call sites; R3 single-result merge",
+      "time": "O(1) shader ALU per role + external texture operations; see retained worst case",
+      "auxiliarySpace": "O(1) source locals per invocation; compiler registers/occupancy unmeasured",
+      "assumptionsAndExternalCosts": "Draw-uniform zero mask uses original Sample. Affected role derives footprint from original transformed UVs before varying alpha rejection, then uses four component Gather operations at selected texel+.75 with fixed.w for point magnification or SampleGrad for minification. R3 initializes one result and returns once, without extra samples or relaxed shader flags. Canonical pre-alpha fetch order is preserved. Up to44Gather/fetch instructions across11affectedRGBAroles; this is not a measured hardware transaction/time bound. Typed sRGB/data paths are admitted separately; no universal extreme-UV or custom-shader point parity.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/NativeSceneThumbnailIdentity.cs",
+      "sourceSha256": "21e28c4f645e8ce1eaa98c72d626cdb1b1133ef4ebbee73b77362e6113fb1065",
+      "callable": "Create and WriteVector: renderer-v9 recipe identity delta",
+      "time": "O(L + B) serialization/hash, B<=64KiB",
+      "auxiliarySpace": "O(B), bounded by existing identity ceiling",
+      "assumptionsAndExternalCosts": "Hashes exact normal-conditioning threshold and requested display maximum always. Only distance-filtered captures hash retained-pixel and GPU-texture budgets that may select different successful mip content. Admission-only budgets remain excluded and Declared budget-only equality remains. Revision invalidates persistedv8; no source/cache/device/callback opens. Existing cancellation and oversize refusal are retained.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/ModelDumpSamplerTests.cs",
+      "sourceSha256": "5d2a71ee063cbd72769a7981a1557b95f19b1d4cf30ebae61368949c19e6f38b",
+      "callable": "Focused changed/retained methods from referenced cohort inventories",
+      "time": "O(T) case scheduling plus each bounded fixture/helper cost",
+      "auxiliarySpace": "Fixture/output/framework storage, not production resident cost",
+      "assumptionsAndExternalCosts": "ordinary byte-compatible dump plus nullable/positive authored-intent cases. Assertions do not substitute for native pixels. Complete fixture/serialization/capture framework costs remain external; only existing exact selections were executed by root.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Tests/Models/ModelGlbSamplerAnisotropyTests.cs",
+      "sourceSha256": "4f0f00a1d6e0d1b5552b80a382b764e53e42b21d270be1b542db357b44f03b53",
+      "callable": "Focused changed/retained methods from referenced cohort inventories",
+      "time": "O(T) case scheduling plus each bounded fixture/helper cost",
+      "auxiliarySpace": "Fixture/output/framework storage, not production resident cost",
+      "assumptionsAndExternalCosts": "registered fidelity rows and raw GLB extras with unchanged ordinary fields. Assertions do not substitute for native pixels. Complete fixture/serialization/capture framework costs remain external; only existing exact selections were executed by root.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Media.Blender.Tests/BlendSamplerAnisotropyTests.cs",
+      "sourceSha256": "726551d8cf03f7644714cecb1a4c283c35aeca696ab2e41bd265f87afbdacbb2",
+      "callable": "Focused changed/retained methods from referenced cohort inventories",
+      "time": "O(T) case scheduling plus each bounded fixture/helper cost",
+      "auxiliarySpace": "Fixture/output/framework storage, not production resident cost",
+      "assumptionsAndExternalCosts": "optional package metadata, exact ordinary omission and retained filter-loss evidence. Assertions do not substitute for native pixels. Complete fixture/serialization/capture framework costs remain external; only existing exact selections were executed by root.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.Core.Tests/SceneSamplerTests.cs",
+      "sourceSha256": "0eba1ac44e1ebc54ae8f1655458752dfbe2ecd5781016ea08a3998bb75e47c63",
+      "callable": "Focused changed/retained methods from referenced cohort inventories",
+      "time": "O(T) case scheduling plus each bounded fixture/helper cost",
+      "auxiliarySpace": "Fixture/output/framework storage, not production resident cost",
+      "assumptionsAndExternalCosts": "positive portable caps, contradictory minification refusal, independent filters and point clearing. Assertions do not substitute for native pixels. Complete fixture/serialization/capture framework costs remain external; only existing exact selections were executed by root.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/SceneShaderConstantsTests.cs",
+      "sourceSha256": "6f4ce8e99c1b0a6e2e308aea935f59c1055b6f5652a6f968dc48caa87c6d2fc1",
+      "callable": "Focused changed/retained methods from referenced cohort inventories",
+      "time": "O(T) case scheduling plus each bounded fixture/helper cost",
+      "auxiliarySpace": "Fixture/output/framework storage, not production resident cost",
+      "assumptionsAndExternalCosts": "unchanged ABI/layout and reused point-mask lane. Assertions do not substitute for native pixels. Complete fixture/serialization/capture framework costs remain external; only existing exact selections were executed by root.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/Scenes/SceneDisplaySamplerTests.cs",
+      "sourceSha256": "c1822a927cbb970373580c549571655289ffc1698b5fd2f4356c14e0c4ddc442",
+      "callable": "Focused changed/retained methods from referenced cohort inventories",
+      "time": "O(T) case scheduling plus each bounded fixture/helper cost",
+      "auxiliarySpace": "Fixture/output/framework storage, not production resident cost",
+      "assumptionsAndExternalCosts": "descriptor/view policy, authored/display separation and refusal/fallback cases. Assertions do not substitute for native pixels. Complete fixture/serialization/capture framework costs remain external; only existing exact selections were executed by root.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "tests/Slfx77.Multitool.WinUI.Direct3D12.Tests/NativeSceneThumbnailIdentityTests.cs",
+      "sourceSha256": "45b867126ade4e687f4f35a9f9db5069cac2d48234842b4531f7a29081aad815",
+      "callable": "Focused changed/retained methods from referenced cohort inventories",
+      "time": "O(T) case scheduling plus each bounded fixture/helper cost",
+      "auxiliarySpace": "Fixture/output/framework storage, not production resident cost",
+      "assumptionsAndExternalCosts": "50cases/14methods including frozen independent233-byte historicalv8vector; recipe versus admission-only differences. Assertions do not substitute for native pixels. Complete fixture/serialization/capture framework costs remain external; only existing exact selections were executed by root.",
+      "status": "reviewed scoped delta"
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/Worlds/WorldViewerProbeSceneSampling.cs",
+      "sourceSha256": "2f6dcb8d1159e685677b314a71b041dc5fc68b292d239ffe4c4b2c632fe58bcd",
+      "callable": "CheckAnisotropyAsync: standalone default-shader component itinerary",
+      "time": "Fixed71 source-itinerary captures,36comparisons + H_capture/H_trace",
+      "auxiliarySpace": "Bounded tiny scene/readback buffers; exactlytwo64pxPNGs retained",
+      "assumptionsAndExternalCosts": "Actual receipt records36passes/0failures and the intentional world-cost skip. Seventy-one is source-itinerary count, not an independent runtime counter. Compares N=16 shared point path with independent ordinary hardwareN=1 point route, plus hardware minification controls. Capture disposal is awaited before trace disposal/task terminal. Fixed runner deadlines bound the owned worker, not individual GPU/driver/compiler duration.",
+      "status": "reviewed scoped delta"
+    }
+  ],
+  "qualification": {
+    "managedCurrent": "11bound producer/deployed pairs:3freshR3,8retainedR1/R2;192retained case executions/56methods; no R3test rerun for HLSL-only repair.",
+    "nativeCurrent": "Actual strict PSMain shader compilation and independent point/minification native component gate36passes0fails;two64pxPNGs988bytes each with identical SHA256. All owners/readers/processes/lease/HOLD returned normally. Source-itinerary71readbacks is not an independently observed counter.",
+    "rawDiagnosticDebt": "R1Full graphs1818warning occurrences preserved; current selected changed-hunk diagnostics repaired. No repository-wide zero-warning or injected-analyzer claim."
+  },
+  "references": [
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\sampler-anisotropy-20261023\\activation-r3\\plan.execution.json",
+      "bytes": 863624,
+      "sha256": "7854f7d6699445ab0f0a929228b48da84ee61df7b1826cab4b8c51c765841dbd"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\sampler-anisotropy-20261023\\native-core\\source-inventory.json",
+      "bytes": 9420,
+      "sha256": "7fea94e3d5c55223e4479bbd3937aaa5ea6bce3e4bab0906f5f268f648aae73d"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\sampler-anisotropy-20261023\\export-bmt\\source-inventory.json",
+      "bytes": 5235,
+      "sha256": "7ef0f02c86f915e1ad206bf7c4ddda8017eaa97e1aed39a5f671283ddfb4c81f"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\sampler-anisotropy-20261023\\review-r1\\backend-quality-review.json",
+      "bytes": 13888,
+      "sha256": "0a5b0d327c8b31a60a9e6ea983c0e4a5743b4de265681b21aa4dc37f718f6129"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\sampler-anisotropy-20261023\\review-r2\\backend-quality-review.json",
+      "bytes": 9977,
+      "sha256": "6a3cb54a1d23067c15685cba97d2a14aa49d0963e146e81d1b61a5c2955c5a11"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\sampler-anisotropy-20261023\\review-r2\\source-inventory.json",
+      "bytes": 4074,
+      "sha256": "9ec2959548124c1e9047f0c4c7cff25c91c1f983bcd2642c9ae26f9fa1764b7a"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\sampler-anisotropy-20261023\\review-r3\\source-inventory.json",
+      "bytes": 1378,
+      "sha256": "1f673c67251f072893c756fd01a510eac3040f2e424e85d78e5240e574b877f8"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\sampler-anisotropy-20261023\\review-r3\\r3-supplemental-qualification-proposal.json",
+      "bytes": 19042,
+      "sha256": "c06be5d6d72085474877395817313a8d8c6f97b2fb3f2c1bb7533a689a03d859"
+    },
+    {
+      "path": "C:\\dev\\Multitool\\Multitool.Shared\\TestOutput\\sampler-anisotropy-20261023\\review-r3\\native-r3-qualified-component-review.json",
+      "bytes": 10744,
+      "sha256": "6cb23d2b420b195f8cc33ad7b7c95a3cf54977102c6d8c7201863fe752b80465"
+    }
+  ],
+  "remainingOpen": [
+    "Actual parity across all eleven roles, color/data and typed views, and application consumers beyond the bounded default-shader gate.",
+    "Representative world/frame cost, bandwidth, register and occupancy measurements. The retained worst case of 44 Gather instructions remains unmeasured.",
+    "Custom shader point anisotropy above one and extreme finite UV domain parity.",
+    "Independent GLB/Blender exported appearance and round-trip fidelity; authored NIF consumer qualification.",
+    "Application GUI, platform and release acceptance, plus existing repository-wide quality, licensing and dependency debt."
+  ],
+  "reviewerActions": {
+    "readOnlyScopedSourceChecks": true,
+    "newTestsOrCohorts": false,
+    "sdkNativeGuiExecuted": false,
+    "trackedFilesEdited": false,
+    "indexOrPinsChanged": false,
+    "oldEvidenceChanged": false,
+    "payloadCopied": false,
+    "onlyNewIgnoredProposalWritten": true
+  },
+  "concreteSourceBlockersFromReferencedReviews": [],
+  "reviewConclusion": "The scoped implementation is reviewable for a root-owned canonical checkpoint, with the listed unsupported cases and unmeasured costs explicit. This proposal does not close broader D1, consumer or M6 acceptance.",
+  "rootAdoption": {
+    "utc": "2026-10-23T13:29:09.467576+00:00",
+    "proposalSha256": "bfef75d43fbf8353ca2f4746ab10fe45c392a8cd1242615610f1c60e88f8a86f",
+    "qualification": "docs/validation/authored-anisotropy-20261023.json",
+    "acceptedOnlyStatedDelta": true,
+    "wholeRepositoryM6Complete": false
+  }
+}

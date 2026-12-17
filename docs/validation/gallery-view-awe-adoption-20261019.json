@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-10-19",
+  "status": "actual-consumer-failed-scroll-retention",
+  "accepted": false,
+  "conclusion": "The adopted candidate does not repair actual AWE outfit-replacement scroll retention. Twelve passing synthetic assertions do not establish consumer parity.",
+  "application": {
+    "head": "3c1c27fe9ca4167a5af01f67d7517818122884e9",
+    "recordedAndWorkingSharedPin": "83e745869fdad8fd1d5e8aff8cbd789fae3c0882",
+    "canonicalSourceCommit": "c885a520fc99f62f18aa0e9276863d8c51c59d0a",
+    "compatibilityBase": "39bc854295871bcf9bbd7e31048501c982bd583b",
+    "compatibilitySourceBlobCount": 5,
+    "canonicalSourceBlobs": {
+      "src/Slfx77.Multitool.WinUI/Browsing/ThumbnailGallery.xaml.cs": "7e0849bdd07060d8b3b557c98575ad5ac1cc3461",
+      "tools/Slfx77.Multitool.ControlGallery/GalleryContextProbeWindow.cs": "79b20eb0f0e5a5851eadf89ed97bec01acb45400",
+      "docs/complexity/gallery-projection-view-preservation-20261019.json": "b486f01e9d2c1c7eeb0d12d39a6d442bdfb3baf0",
+      "docs/gallery-projection-view-preservation-20261019.md": "4e06564db77ad5105949f5fe911be5006bd2f1e7",
+      "docs/validation/gallery-projection-view-preservation-20261019.json": "77b34cc15694d2612c4bac63ad77bf807f67e81d"
+    },
+    "sourceQualification": "Deliberate exact five-blob compatibility adoption from canonical Shared; no new Shared source authored in the consumer submodule."
+  },
+  "build": {
+    "status": "passed",
+    "framework": "net10.0-windows10.0.26100.0",
+    "configuration": "Release",
+    "analyzerProfile": "Full",
+    "isolatedCompiler": true,
+    "maxNodes": 1,
+    "lockedMode": true,
+    "noRestore": true,
+    "warnings": 788,
+    "errors": 0,
+    "sdkElapsedSeconds": 250.11,
+    "newTestsExecuted": 0,
+    "guardedSources": 47,
+    "guardedLocks": 24,
+    "diagnosticDebtRemains": true
+  },
+  "sourceCorrespondence": {
+    "sourceDocumentCount": 13,
+    "families": [
+      "application",
+      "Media",
+      "Core",
+      "WinUI"
+    ],
+    "pairs": [
+      {
+        "name": "windows",
+        "sourceDocumentCount": 9,
+        "assemblyFilename": "AweMultitool.dll",
+        "assemblySha256": "4329337d39d86522362885a4da06ba4a4a3816b0a41d76d15cac996af51099fb",
+        "pdbSha256": "8edf5b650ddcf0626e2cecbd49908b5c938ae945a7f68158c595ff59d4d24973",
+        "pdbGuid": "4a039a06-e6f3-4e00-9fee-2457e192d22f"
+      },
+      {
+        "name": "mediaWindows",
+        "sourceDocumentCount": 1,
+        "assemblyFilename": "Slfx77.Multitool.Media.dll",
+        "assemblySha256": "dd648d5177f363a61ccd674fb475c11df7f350959474eb4083386f58e7d7ca8f",
+        "pdbSha256": "c0433c700ae06f545750d6d2e6e836ee92482c9db515d5af1c9435d4fc47d6a2",
+        "pdbGuid": "b02fd12b-3d7f-4d57-98c1-7fae649d6832"
+      },
+      {
+        "name": "coreWindows",
+        "sourceDocumentCount": 2,
+        "assemblyFilename": "Slfx77.Multitool.Core.dll",
+        "assemblySha256": "16fa90a7abd1032369b6cf854f0ac5ad24fa6346cfe67a3808f1837b0586bf1e",
+        "pdbSha256": "5e04b027d3688e7ca287aa44930195a5d185cc9fc7caa299ea1054f95c510803",
+        "pdbGuid": "1890101b-20f0-4b35-a975-665e7dc3339c"
+      },
+      {
+        "name": "winuiWindows",
+        "sourceDocumentCount": 1,
+        "assemblyFilename": "Slfx77.Multitool.WinUI.dll",
+        "assemblySha256": "67614b6771450548a023e9348f67f232b5a8bc61866f649733110dd59f96ce88",
+        "pdbSha256": "db9e4c3843719682bce24e1f650255b236f3a6430e4ce364ae43096d10743f9f",
+        "pdbGuid": "adf0d874-5c6f-424d-9cc8-cbf69b8e8b5e"
+      }
+    ],
+    "completeDocumentBindingsArtifact": "sourceCorrespondence"
+  },
+  "gui": {
+    "status": "EXECUTED_REVIEW_REQUIRED",
+    "accepted": false,
+    "plannedChecks": 11,
+    "passedChecks": 1,
+    "failedChecks": 1,
+    "unreachedChecks": 9,
+    "checks": [
+      {
+        "name": "01-real-list-selection-and-nonzero-scroll",
+        "status": "PASS"
+      },
+      {
+        "status": "FAIL",
+        "name": "02-outfit-replacement-retains-list-scroll",
+        "detail": "outfit-replacement-list-scroll changed native vertical scroll position or viewport."
+      },
+      {
+        "status": "PENDING",
+        "name": "03-export-checks-independent-of-preview",
+        "detail": "Not reached before the batch stopped; no passing claim."
+      },
+      {
+        "status": "PENDING",
+        "name": "04-active-thumbnail-gallery-retains-selection-outfit-and-check",
+        "detail": "Not reached before the batch stopped; no passing claim."
+      },
+      {
+        "status": "PENDING",
+        "name": "05-list-return-retains-scroll-and-checks",
+        "detail": "Not reached before the batch stopped; no passing claim."
+      },
+      {
+        "status": "PENDING",
+        "name": "06-thumbnail-return-retains-own-scroll",
+        "detail": "Not reached before the batch stopped; no passing claim."
+      },
+      {
+        "status": "PENDING",
+        "name": "07-list-return-remains-independent",
+        "detail": "Not reached before the batch stopped; no passing claim."
+      },
+      {
+        "status": "PENDING",
+        "name": "08-second-row-preserves-export-checks",
+        "detail": "Not reached before the batch stopped; no passing claim."
+      },
+      {
+        "status": "PENDING",
+        "name": "09-return-to-base-retains-outfit",
+        "detail": "Not reached before the batch stopped; no passing claim."
+      },
+      {
+        "status": "PENDING",
+        "name": "10-outfit-reset-retains-list-scroll-and-checks",
+        "detail": "Not reached before the batch stopped; no passing claim."
+      },
+      {
+        "status": "PENDING",
+        "name": "11-original-checks-restored",
+        "detail": "Not reached before the batch stopped; no passing claim."
+      }
+    ],
+    "failure": "outfit-replacement-list-scroll changed native vertical scroll position or viewport.",
+    "scroll": {
+      "mode": "List",
+      "galleryId": "ModelList",
+      "beforeVerticalPercent": 100.0,
+      "afterVerticalPercent": 91.94630872483222,
+      "beforeVerticalViewSize": 80.92189500640205,
+      "afterVerticalViewSize": 80.92189500640205,
+      "sameSelectedSourceMetadata": true,
+      "selectedModel": "SB_Model",
+      "selectedOffscreenBefore": false,
+      "selectedOffscreenAfter": false,
+      "compensatingScroll": false,
+      "tolerancePercentagePoints": 0.1
+    },
+    "visualObservation": {
+      "reviewer": "Foundation root session",
+      "actualScreenshotReviewed": true,
+      "outfit4Visible": true,
+      "scope": "Bind/rest-pose native preview only; no idle/portrait, animation, engine-shading or saved-export proof."
+    },
+    "cleanupFailures": [
+      "Require exactly one app-owned control: Models.Outfit.Selection (0)."
+    ],
+    "elapsedSeconds": 7.8651846,
+    "appPid": 69136,
+    "startUtcTicks": 639280352715512115
+  },
+  "launchLifecycle": {
+    "status": "closed",
+    "startedUtc": "2026-10-19T19:34:28.6911476+00:00",
+    "finishedUtc": "2026-10-19T19:36:03.1946801+00:00",
+    "appPid": 69136,
+    "startUtcTicks": 639280352715512115,
+    "exitCode": 0,
+    "processAbsent": true,
+    "coordinatorAcquired": true,
+    "leaseReleased": true,
+    "forcedTermination": false,
+    "launchLifecycleAccepted": true,
+    "failure": null,
+    "cleanupFailures": []
+  },
+  "launchLifecycleScope": "Normal app exit and released coordinator lease only; distinct from GUI checks, renderer/source-resource retirement and full application acceptance.",
+  "historicalEvidence": {
+    "priorActualConsumer": {
+      "head": "7dbcec497c96e5e695a70e1efcd8080dde6c9ba7",
+      "sharedPin": "39bc854295871bcf9bbd7e31048501c982bd583b",
+      "passedChecks": 1,
+      "failedChecks": 1,
+      "unreachedChecks": 9,
+      "sameScrollFailure": true,
+      "evidence": "docs/validation/browser-filter-awe-adoption-20261019.json",
+      "originalsPreserved": true
+    },
+    "syntheticGallery": {
+      "newAssertionsPassed": 12,
+      "fullChecks": 71,
+      "passedChecks": 70,
+      "failedChecks": 1,
+      "accepted": false,
+      "failedCheck": "disposed-gallery-returns-keyboard-table-copy",
+      "evidence": "docs/validation/gallery-projection-view-preservation-20261019.json",
+      "isActualConsumerParity": false
+    },
+    "olderShared34AndAwe61": "Retain recorded historical source/payload scope; not rerun or relabeled as current consumer proof."
+  },
+  "preparationReceiptLimit": "Immutable compatibility/applicationPinCommitted=false and source-correspondence/adoption-manifest pending-GUI text describe preparation time. The actual committed app identity and executed failed batch above are the current disposition; original receipts were not rewritten.",
+  "remainingGaps": [
+    "Actual AWE residual outfit-replacement scroll movement remains unfixed.",
+    "Nine following GUI checks, including export-check independence and active-gallery mode continuity, were not reached.",
+    "Batch restoration could not find Models.Outfit.Selection; no successful restoration claim.",
+    "Synthetic disposal-context failure and physical/recycling-witness coverage remain open separately.",
+    "No full application, portrait/idle, animation, engine/rendering fidelity, GLB/Blender export, cross-platform publish, repository-wide diagnostics/licensing or release acceptance."
+  ],
+  "nextAction": "Trace the actual consumer scroll/layout transition and repair its cause before rerunning the affected eleven-check batch; keep earlier failures and synthetic limits visible.",
+  "artifacts": {
+    "compatibility": {
+      "path": "TestOutput/gallery-projection-view-20261019/compatibility.json",
+      "sha256": "dc1c0f547e8877ba2a469fa7a3fdbe53d5a6db466d98af17af8d49c2862ad989"
+    },
+    "freeze": {
+      "path": "TestOutput/gallery-projection-view-20261019/awe-adoption/qualification-freeze.json",
+      "sha256": "ea3daeec6498dadc46d36bc5048ecf5954fbb7ebf0dc927f118bd1e29e199db5"
+    },
+    "windowsBuild": {
+      "path": "TestOutput/gallery-projection-view-20261019/awe-adoption/windows-build.log.json",
+      "sha256": "56b9135b8eb4f3880d556dd7a1a9b5f6c777d934bc79b3df2a64ed4193b51547"
+    },
+    "windowsBuildLog": {
+      "path": "TestOutput/gallery-projection-view-20261019/awe-adoption/windows-build.log",
+      "sha256": "7e2148face76a43872bf79012b535627006d15ee00a480bab96a3865d9efff21"
+    },
+    "sourceCorrespondence": {
+      "path": "TestOutput/gallery-projection-view-20261019/awe-adoption/source-correspondence.json",
+      "sha256": "6a2f408535207f1f53cab06a7fdc49c3f218149bb515657800dc245bcfb5a0a4"
+    },
+    "adoptionManifest": {
+      "path": "TestOutput/gallery-projection-view-20261019/awe-adoption/adoption-manifest.json",
+      "sha256": "d97d8d6ba4d662f316dc9f5f12abf581ef4a0321f2d403205f1ec417729443ec"
+    },
+    "actualGui": {
+      "path": "TestOutput/gallery-projection-view-20261019/awe-adoption/actual-01/result.json",
+      "sha256": "641e0ec3031436aaae6e246b4621d399119c3b202c6076f78e79d08d0c2fb4b1"
+    },
+    "screenshot": {
+      "path": "TestOutput/gallery-projection-view-20261019/awe-adoption/actual-01/failure-before-restoration.png",
+      "sha256": "13be84085d615a521d99a481dac5007ab55f2ef75f8f006fd0f46ee2f070f775"
+    },
+    "launchLifecycle": {
+      "path": "TestOutput/gallery-projection-view-20261019/awe-adoption/launch-01/launch-state.json",
+      "sha256": "e23e3e9ab0e8c893893a4013d13b28c1fe49612a39790c6c2085181cfd645678"
+    }
+  }
+}

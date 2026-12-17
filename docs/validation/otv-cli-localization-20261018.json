@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-18",
+  "application": "OregonTrailViewer",
+  "sourceCommit": "835c2ae22bbd2bd5c353941a4b9583e622e1df9a",
+  "previousSourceCommit": "aade7ed014704013384a130275ae6bc1d3513771",
+  "sharedPin": "5fe04772fa18a6a6456fd4b0d5e114654bf9fdef",
+  "status": {
+    "implementation": "committed",
+    "consumerIntegration": "Full portable/tests/Windows builds and43affected cases passed;11sourcebindings/3embeddedcatalogchecks",
+    "nativeAcceptance": "open; no new native interaction",
+    "releaseReadiness": "open"
+  },
+  "changes": [
+    "Centralizes15human help/cancellation/argument/selection diagnostics in the existing AppStrings catalog, using existing IStringCatalog and LocalizedMessage.",
+    "Preserves public and legacy source-factory entries; explicit catalog overload keeps cancellation last.",
+    "Default English output, parser/exit0/1/2/130, source ownership, serialized fields/results/capability descriptions and machine tables remain invariant.",
+    "Explicit pseudo checks retain source IDs and option spellings while expanding human display text."
+  ],
+  "validation": {
+    "builds": {
+      "portable-tests": {
+        "warnings": 6,
+        "errors": 0,
+        "diagnosticIds": [
+          "NU1902",
+          "NU1903",
+          "xUnit1051"
+        ],
+        "changedSourceFindings": 0,
+        "logSha256": "aac46715d08b87c0b99feb48553b733560817d3b9bc1b2354915f53ae92c1fd0"
+      },
+      "windows": {
+        "warnings": 21,
+        "errors": 0,
+        "diagnosticIds": [
+          "NU1902",
+          "NU1903",
+          "WIN2D0001"
+        ],
+        "changedSourceFindings": 0,
+        "logSha256": "c0d3d3148d9795f636a70c3a7b00515e4f8c5e206cea0e05374c21b0a155af1a"
+      }
+    },
+    "affectedTests": {
+      "tests": 43,
+      "passed": 43,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1792345379292,
+      "stop": 1792345380851
+    },
+    "newCases": 21,
+    "sourceBindingCount": 11,
+    "embeddedCatalogChecks": 3,
+    "testDeploymentMatched": true,
+    "all25LocksUnchanged": true,
+    "complexityScopes": 34
+  },
+  "sourceFiles": {
+    "src/OregonTrailViewer/CLI/ViewerCli.cs": "60ec620cb87006edbbab8cc04fdbb32bbc70b15f76d45fcd204783054b216179",
+    "src/OregonTrailViewer/Resources/en-US.json": "e4cbee8919e1e7e28e82ca6dc9b97f10c1c51351c1b26077805002632c9e0ce6",
+    "tests/OregonTrailViewer.Tests/Core/PortableCliLocalizationTests.cs": "39b585d30bbcbe8fb1a4c7bd70412589f507ca335a1a11b66641d50c44aabe86"
+  },
+  "evidence": {
+    "qualificationResultSha256": "bb1bc060c013a4621402e8109e0be27bda8cb1f7cbeca1db99b93cfa0a1d5b6e",
+    "sourceCorrespondenceSha256": "4736158b281fa2bb7470b7e06a6bd544a894fe98d9ba77ef1464dec09b62e801",
+    "closureSha256": "bdcfd82a1753ee767c35ec6c0c89696a7683c1aa5e5fae59eeec6209e2323ccc",
+    "applicationCheckpointSha256": "803a4a8a97145473c22099d1d43b40088ca437ef0b92cf7e68138810a99c84a9",
+    "complexityReview": {
+      "path": "docs/complexity/otv-cli-localization-20261018.json",
+      "sha256": "60d82d656157ffd1a40b6d809da91e9531f4780a67e6ff44f763087c5b820612"
+    },
+    "privateDirectory": "TestOutput/otv-cli-localization-20261018/continuation-r2"
+  },
+  "preservation": {
+    "sixInheritedStatusPathsAndEmptyIndexUnchanged": true,
+    "exactCleanSharedPinRetained": true,
+    "all25LocksUnchanged": true,
+    "noBackupClonePayloadCopyWslPublicPushOrPublication": true,
+    "noDesktopInputOccurred": true,
+    "originalPortableBuild": "exit0/8warnings/0errors; newCA1068/S3218 corrected before tests; original artifacts preserved",
+    "originalExecutionSha256": "70f0687cc1f6c4938f8a3f1946893af3465087c6a615d53def5673892aa9f181",
+    "patchLineEndings": "Gitapply CRLF changes were restored only after matching exact reviewed LF postimages; catalog CRLF retained.",
+    "coordination": "Corrected execution prepared directly after follow-up messages were found queued to an idle helper. No memory/timeout override; actual explicit BMT release31db419b preceded this chain."
+  },
+  "remaining": [
+    "GUI/live culture, real corpus, published Linux/macOS/Windows and release acceptance remain open.",
+    "Legacy serialized result messages/capability descriptions/preferences machine values remain invariant; this increment localizes human help/argument/selection/cancellation diagnostics.",
+    "Broader authored-callable/XML documentation/quality/license coverage remains open.",
+    "Native connection still unavailable after fresh kernel reconnect; UI permission remains valid.",
+    "Known preexisting Parse/Value XML documentation and untouched-callable coverage gaps remain."
+  ]
+}

@@ -13,6 +13,7 @@ namespace Slfx77.Multitool.DevTools;
 /// <param name="FrameworkIdentifier">Evaluated framework family used for bounded compatibility checks.</param>
 /// <param name="FrameworkVersion">Evaluated framework version; comparison never infers a lower version.</param>
 /// <param name="PlatformIdentifier">Optional target platform; empty identifies a portable framework.</param>
+/// <param name="PlatformVersion">Evaluated target-platform API version; missing values are never inferred from the TFM.</param>
 /// <param name="DisableTransitiveProjectReferences">Whether only direct source references may enter this compilation.</param>
 /// <param name="AssetsFile">Evaluated path of an existing assets file; inventory never creates it.</param>
 internal sealed record EvaluatedProject(
@@ -28,6 +29,7 @@ internal sealed record EvaluatedProject(
     string FrameworkIdentifier,
     string FrameworkVersion,
     string PlatformIdentifier,
+    string PlatformVersion,
     bool DisableTransitiveProjectReferences,
     string AssetsFile)
 {

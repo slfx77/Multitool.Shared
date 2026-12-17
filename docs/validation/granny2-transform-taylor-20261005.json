@@ -1,0 +1,73 @@
+{
+  "schema": "component-validation-v1",
+  "date": "2026-10-05",
+  "status": "primitive-checks-passed-source-pose-integration-pending",
+  "baseCommit": "b5b4099a099d96a5bc18477467480cd4e2f73924",
+  "change": "Carry a caller-established parameter through the exact native local, world and inverse-bind matrix graphs. Keep explicit PC24/PC53 operation errors, partial Float32 spills, native flag dispatch, SSE store order and complete affine lanes.",
+  "source": [
+    {
+      "sha256": "5faaff4a2b48ee9f7b1d14c6efc5a1bfa51985b7523672adf50217294a92e0cf",
+      "path": "src/Slfx77.Multitool.Core/Models/Export/SceneGranny2TransformTaylor.cs"
+    },
+    {
+      "sha256": "1d634ca4e9fa1140694a25c81349f8b9f5c8d3dcda303e3ae26c8ba406d6ac01",
+      "path": "tests/Slfx77.Multitool.Core.Tests/Models/Export/SceneGranny2TransformTaylorTests.cs"
+    }
+  ],
+  "build": {
+    "framework": "net10.0",
+    "analyzerProfile": "Full",
+    "changedFileDiagnostics": [],
+    "errors": 0,
+    "elapsed": "00:03:03.79",
+    "warnings": 758
+  },
+  "tests": {
+    "runnerSeconds": 5.503,
+    "skipped": 0,
+    "failed": 0,
+    "classes": [
+      "SceneGranny2TransformTaylorTests",
+      "SceneGranny2TransformMathTests",
+      "SceneGranny2TransformBoundsTests",
+      "SceneGranny2SkinMatrixTests"
+    ],
+    "passed": 113,
+    "newCases": 23
+  },
+  "review": {
+    "sha256": "cbbd3eae64f0c308eb72b54448facdd471ffb9e084973f7a20a49e888c73109e",
+    "path": "docs/complexity/granny2-transform-taylor.json"
+  },
+  "evidence": [
+    {
+      "sha256": "a7b1394d77ee2a5836e8da9c845aeb297746b2d17ccae3e901c7b8032dd9a5df",
+      "path": "TestOutput/native-source-taylor-20261005/transform-build1.log"
+    },
+    {
+      "sha256": "62952a05ac4161957723feb9c36a0b277bfea895ad4530922d2a9269aa8548fa",
+      "path": "TestOutput/native-source-taylor-20261005/transform-tests1/tests.xml"
+    }
+  ],
+  "payload": [
+    {
+      "sha256": "a75ad1845d3c735264d3ac0610f6a76c97b8728933c3c04d3ab65cab77609e0b",
+      "path": "src/Slfx77.Multitool.Core/bin/Release/net10.0/Slfx77.Multitool.Core.dll"
+    },
+    {
+      "sha256": "a75ad1845d3c735264d3ac0610f6a76c97b8728933c3c04d3ab65cab77609e0b",
+      "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.dll"
+    },
+    {
+      "sha256": "905436d8155c0b5889f7378111773476cde67a3d9788eaa11869e40ca656bfa7",
+      "path": "tests/Slfx77.Multitool.Core.Tests/bin/Release/net10.0/Slfx77.Multitool.Core.Tests.dll"
+    }
+  ],
+  "nextIntegration": "Attach to the exact completed SceneSourcePoseBounds.EncloseCore owner, whose stored-Float32 producer premises establish complete native domain. Preserve source clock correspondence, original node/skin identities and dispatch. Carry point derivatives through all four original skin slots before comparing source and written endpoint residuals plus curvature and execution loss.",
+  "limitations": [
+    "Internal primitive layer only: no current consumer or export path invokes these new methods yet.",
+    "Arbitrary TransformBounds ranges prove successful-value images only; they cannot provide required native producer-domain premises.",
+    "AWE d0cab45 pins prior b5b4099a: Full563/0 and quadratic saved-file replay passes96.338s; sparse45s remains incomplete.",
+    "No GUI, visual, game-corpus, platform-matrix or release-completion claim."
+  ]
+}

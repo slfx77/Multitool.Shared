@@ -17,6 +17,7 @@ internal sealed class SceneBufferProbe : IDisposable
     private readonly NativeViewportProbeTrace _trace;
     private readonly string _output;
     private readonly Direct3D12Graphics _graphics;
+    private readonly Direct3D12Trace _nativeTrace;
     private readonly RetiredResourceDisposal _cleanup = new();
     private Direct3D12Surface? _left;
     private Direct3D12Surface? _right;
@@ -34,7 +35,8 @@ internal sealed class SceneBufferProbe : IDisposable
     {
         _trace = trace;
         _output = output;
-        _graphics = new Direct3D12Graphics(new Direct3D12Trace(OnNativeTrace));
+        _nativeTrace = new Direct3D12Trace(OnNativeTrace);
+        _graphics = new Direct3D12Graphics(_nativeTrace);
         _cleanup.Add(_graphics, "native graphics", 3);
     }
 
@@ -72,24 +74,24 @@ internal sealed class SceneBufferProbe : IDisposable
         Require(Unallocated(canceled), "pre-canceled initialization owns no native scene resources");
         var graph = OwnGraph(device, pose);
 
-        Submit(_left);
-        GuardUpdate("dispose graph", 1, () => graph.Initialize(budget, default));
+        GuardUpdate("dispose graph", Submit(_left), () => graph.Initialize(budget, default),
+            requiresFullRetirement: true);
         Require(graph.AllocationBytes == budget, "adapter-aligned exact budget accepted");
-        Submit(_left);
-        GuardUpdate("initialize graph", 2, () => graph.BeginPose(1, default));
+        GuardUpdate("initialize graph", Submit(_left), () => graph.BeginPose(1, default),
+            requiresFullRetirement: false);
         Expect<InvalidOperationException>(() => Stage(graph, pose, 1, 0));
         Expect<ArgumentException>(() => graph.StageInstance(0, [], []));
         Expect<InvalidOperationException>(graph.CommitPose);
         Require(!graph.HasPose, "wrong order length and incomplete commit cannot publish A");
-        Submit(_left);
-        GuardUpdate("begin sibling frame", 3, () => Stage(graph, pose, 0, 0));
+        GuardUpdate("begin sibling frame", Submit(_left), () => Stage(graph, pose, 0, 0),
+            requiresFullRetirement: false);
         for (var instance = 1; instance < pose.Instances.Count; instance++) Stage(graph, pose, instance, 0);
         graph.CommitPose();
         Require(graph.HasPose && graph.PoseVersion == 1, "complete A publication");
         VerifyIdentity(graph, pose);
         ReadBank(graph, pose, 0, 0, "A", published: true);
         ReadIndices(graph, pose);
-        Require(graph.GetVertexView(4).SizeInBytes == 65537 * 48 &&
+        Require(graph.GetVertexView(4).SizeInBytes == 65537 * SceneGpuVertex.Stride &&
             graph.GetIndexView(4).Format == Format.R32_UInt, "65536 index and full high vertex domain retained");
 
         var addressesA = Enumerable.Range(0, pose.Instances.Count)
@@ -143,32 +145,52 @@ internal sealed class SceneBufferProbe : IDisposable
         return graph;
     }
 
-    /// <summary>Independently sums actual native allocation descriptions using exact source identities.</summary>
+    /// <summary>
+    ///     Independently packs the fixture as the graph documents its packing (each bank's placements in instance order, the
+    ///     distinct index ranges in first-use order, every range on a 256-byte boundary, the fixture fitting one page of
+    ///     each) and sums the actual native allocation descriptions of its three pages: two vertex banks and one index page.
+    /// </summary>
     /// <param name="device">Hardware device supplying alignment requirements.</param>
     /// <param name="pose">Five-placement fixture domain.</param>
     /// <returns>The complete two-bank committed byte budget.</returns>
     private static ulong ExpectedBudget(Direct3D12Device device, ScenePoseWorkspace pose)
     {
-        ulong result = 0;
+        long vertexEnd = 0;
+        long indexEnd = 0;
         var unique = new HashSet<(int, int)>();
         foreach (var identity in pose.Instances)
         {
             var primitive = pose.Document.Meshes[identity.MeshIndex].Primitives[identity.PrimitiveIndex];
-            result = checked(result + 2 * device.Device.GetResourceAllocationInfo(0,
-                Vortice.Direct3D12.ResourceDescription.Buffer(checked((ulong)primitive.Vertices.Count * 48))).SizeInBytes);
+            vertexEnd = AlignRange(vertexEnd) + (long)primitive.Vertices.Count * SceneGpuVertex.Stride;
             if (unique.Add((identity.MeshIndex, identity.PrimitiveIndex)))
-                result = checked(result + device.Device.GetResourceAllocationInfo(0,
-                    Vortice.Direct3D12.ResourceDescription.Buffer(checked((ulong)primitive.Indices.Count * 4))).SizeInBytes);
+                indexEnd = AlignRange(indexEnd) + primitive.Indices.Count * 4L;
         }
-        return result;
+
+        if (vertexEnd > SceneUploadPacking.PageBytes || indexEnd > SceneUploadPacking.PageBytes)
+            throw new InvalidOperationException("The buffer fixture no longer fits one packed page.");
+        return checked(2 * PageAllocation(device, vertexEnd) + PageAllocation(device, indexEnd));
     }
+
+    /// <summary>The next 256-byte boundary at or after an offset, where a packed range starts.</summary>
+    /// <param name="offset">The end of the previous range, or zero.</param>
+    /// <returns>The aligned offset.</returns>
+    private static long AlignRange(long offset) => (offset + 255) / 256 * 256;
+
+    /// <summary>The adapter's committed size for one upload page of a length.</summary>
+    /// <param name="device">Hardware device supplying alignment requirements.</param>
+    /// <param name="length">The page length.</param>
+    /// <returns>The allocation bytes.</returns>
+    private static ulong PageAllocation(Direct3D12Device device, long length) =>
+        device.Device.GetResourceAllocationInfo(0, Vortice.Direct3D12.ResourceDescription.Buffer(checked((ulong)length)))
+            .SizeInBytes;
 
     /// <summary>Inspects frozen owner fields to corroborate preflight rejection before any native buffer construction.</summary>
     /// <param name="graph">Rejected graph retained for ordinary disposal.</param>
-    /// <returns>True only when arrays, index dictionary and resource owner are all empty.</returns>
+    /// <returns>True only when the page arrays, the index dictionary and the resource owner are all empty.</returns>
     private static bool Unallocated(SceneGeometryBuffers graph) =>
-        SceneBufferProbeReadback.Field<SceneUploadBuffer[][]>(graph, "_vertices").Length == 0 &&
-        SceneBufferProbeReadback.Field<Dictionary<(int, int), SceneUploadBuffer>>(graph, "_indices").Count == 0 &&
+        SceneBufferProbeReadback.Field<SceneUploadBuffer[][]>(graph, "_vertexPages").Length == 0 &&
+        SceneBufferProbeReadback.Field<SceneUploadBuffer[]>(graph, "_indexPages").Length == 0 &&
+        SceneBufferProbeReadback.Field<Dictionary<(int Mesh, int Primitive), SceneUploadPacking.PackedRange>>(graph, "_indices").Count == 0 &&
         !SceneBufferProbeReadback.Field<RetiredResourceDisposal>(graph, "_resources").HasPending;
 
     /// <summary>Stages one complete explicit fixture input without using native buffer memory as an oracle.</summary>
@@ -182,20 +204,35 @@ internal sealed class SceneBufferProbe : IDisposable
         graph.StageInstance(instance, positions, SceneBufferProbeFixtures.Normals(positions.Length));
     }
 
-    /// <summary>Requires a real fresh submitted fence and no trace callback during native update admission.</summary>
+    /// <summary>Checks callback-free admission against the submitted frame and the exact storage's retirement policy.</summary>
     /// <param name="attempt">Reentrant operation the armed sink would attempt, rejected before touching ownership.</param>
-    /// <param name="target">First three actual fence targets, avoiding the trace throttling blind spot.</param>
+    /// <param name="submittedFence">The actual frame fence already signaled by the preceding Submit call.</param>
     /// <param name="update">Real production allocation or staging operation.</param>
-    private void GuardUpdate(string attempt, ulong target, Action update)
+    /// <param name="requiresFullRetirement">True for untracked index writes; false for the never-read private vertex bank.</param>
+    private void GuardUpdate(string attempt, ulong submittedFence, Action update, bool requiresFullRetirement)
     {
         var device = _graphics.Device!;
-        if (device.LastSignaledFence != target - 1) throw new InvalidOperationException("Expected early unthrottled fence target.");
+        if (submittedFence == 0 || device.LastSubmittedFence != submittedFence ||
+            device.LastSignaledFence != submittedFence)
+            throw new InvalidOperationException("Expected the preceding frame's already-signaled submission fence.");
+        var wasVerbose = _nativeTrace.Verbose;
+        // Exercise callback suppression even after retirement-only signals exceed the ordinary trace throttle.
+        _nativeTrace.Verbose = true;
         _armedOperation = attempt;
         try { update(); }
-        finally { _armedOperation = null; }
-        Require(_sinkAttempts == 0 && device.LastSignaledFence == target &&
-            device.LastCompletedFence >= target && device.LastCompletedFence != ulong.MaxValue,
-            "callback-free update fence " + target);
+        finally
+        {
+            _armedOperation = null;
+            _nativeTrace.Verbose = wasVerbose;
+        }
+        // Index chunks use the full-drain fallback. The private vertex bank has lastUse=0,
+        // so its BeginPose/StageInstance must not add a signal for unrelated clear frames.
+        var fenceMatches = requiresFullRetirement
+            ? device.LastSignaledFence > submittedFence && device.LastCompletedFence >= device.LastSignaledFence
+            : device.LastSignaledFence == submittedFence;
+        Require(_sinkAttempts == 0 && device.LastSubmittedFence == submittedFence && fenceMatches &&
+            device.LastCompletedFence != ulong.MaxValue && device.CompletedFenceValue != ulong.MaxValue,
+            "callback-free update fence " + submittedFence);
     }
 
     /// <summary>Counts and rejects an unexpected reentry request before any graph disposal, initialization or sibling recording.</summary>
@@ -212,77 +249,111 @@ internal sealed class SceneBufferProbe : IDisposable
         _trace.Write(name, details);
     }
 
-    /// <summary>Proves all ten vertex allocations are distinct while only repeated exact primitive indices share indices.</summary>
+    /// <summary>
+    ///     Proves all ten vertex ranges have distinct addresses, every range in a bank's page starts on a 256-byte boundary,
+    ///     overlaps no other and ends inside the page, and only repeated exact primitive indices share index ranges.
+    /// </summary>
     /// <param name="graph">Published A graph.</param>
     /// <param name="pose">Exact five-instance source domain.</param>
     private void VerifyIdentity(SceneGeometryBuffers graph, ScenePoseWorkspace pose)
     {
-        var banks = SceneBufferProbeReadback.Field<SceneUploadBuffer[][]>(graph, "_vertices");
-        Require(banks.Length == 2 && banks.All(bank => bank.Length == pose.Instances.Count) &&
-            banks.SelectMany(static bank => bank).Select(static buffer => buffer.GpuAddress).Distinct().Count() == 10,
-            "two distinct vertex banks for every repeated placement");
+        var storage = Enumerable.Range(0, 2).SelectMany(bank => Enumerable.Range(0, pose.Instances.Count)
+            .Select(instance => (Bank: bank, Storage: graph.GetVertexStorage(bank, instance)))).ToArray();
+        var addresses = storage.Select(static item => item.Storage.Page.GpuAddress + (ulong)item.Storage.Range.Offset)
+            .ToArray();
+        Require(addresses.Distinct().Count() == 10, "two distinct vertex banks for every repeated placement");
+        Require(storage.GroupBy(static item => (item.Bank, item.Storage.Range.Page)).All(static page =>
+                Packed(page.First().Storage.Page, page.Select(static item => item.Storage.Range))),
+            "packed vertex ranges are 256-byte aligned, disjoint and inside their page");
+        var indexStorage = Enumerable.Range(0, pose.Instances.Count).Select(graph.GetIndexStorage).ToArray();
+        Require(indexStorage.GroupBy(static item => item.Range.Page).All(static page =>
+                Packed(page.First().Page, page.Select(static item => item.Range).Distinct())),
+            "packed index ranges are 256-byte aligned, disjoint and inside their page");
         var indexViews = Enumerable.Range(0, pose.Instances.Count).Select(graph.GetIndexView).ToArray();
         Require(indexViews[0].BufferLocation == indexViews[2].BufferLocation &&
             indexViews[1].BufferLocation == indexViews[3].BufferLocation &&
             indexViews.Select(static view => view.BufferLocation).Distinct().Count() == 3 &&
             indexViews.All(static view => view.Format == Format.R32_UInt),
-            "only exact mesh primitive indices share immutable index resources");
+            "only exact mesh primitive indices share immutable index ranges");
         _trace.Write("resource-identities", new JsonObject
         {
-            ["vertexAddresses"] = new JsonArray(banks.SelectMany(static bank => bank)
-                .Select(static buffer => (JsonNode?)JsonValue.Create(buffer.GpuAddress)).ToArray()),
+            ["vertexAddresses"] = new JsonArray(addresses.Select(static address => (JsonNode?)JsonValue.Create(address)).ToArray()),
             ["indexAddresses"] = new JsonArray(indexViews.Select(static view => (JsonNode?)JsonValue.Create(view.BufferLocation)).ToArray()),
             ["allocationBytes"] = graph.AllocationBytes
         });
     }
 
-    /// <summary>Copies and compares every vertex byte in the chosen private or published bank.</summary>
+    /// <summary>Whether a page's ranges each start on a 256-byte boundary, overlap no other and end inside the page.</summary>
+    /// <param name="page">The page the ranges share.</param>
+    /// <param name="ranges">Every distinct range placed in the page.</param>
+    /// <returns>True when the ranges are packed as documented.</returns>
+    private static bool Packed(SceneUploadBuffer page, IEnumerable<SceneUploadPacking.PackedRange> ranges)
+    {
+        var end = 0;
+        foreach (var range in ranges.OrderBy(static range => range.Offset))
+        {
+            if (range.Offset % 256 != 0 || range.Offset < end || range.Length > page.ByteLength - range.Offset) return false;
+            end = range.Offset + range.Length;
+        }
+
+        return true;
+    }
+
+    /// <summary>Copies and compares every vertex byte of every placement's range in the chosen private or published bank.</summary>
     /// <param name="graph">Retained graph.</param>
     /// <param name="pose">Exact fixture source.</param>
     /// <param name="bank">Documented frozen private bank index.</param>
     /// <param name="delta">Independent expected fixture displacement.</param>
     /// <param name="label">Unique evidence label.</param>
-    /// <param name="published">Whether the production view must point to this exact resource.</param>
+    /// <param name="published">Whether the production view must point to this exact range.</param>
     private void ReadBank(SceneGeometryBuffers graph, ScenePoseWorkspace pose, int bank, float delta, string label, bool published)
     {
-        var buffers = SceneBufferProbeReadback.Field<SceneUploadBuffer[][]>(graph, "_vertices")[bank];
-        for (var instance = 0; instance < buffers.Length; instance++)
+        for (var instance = 0; instance < pose.Instances.Count; instance++)
         {
+            var (page, range) = graph.GetVertexStorage(bank, instance);
             if (published)
             {
                 var view = graph.GetVertexView(instance);
-                if (view.BufferLocation != buffers[instance].GpuAddress || view.StrideInBytes != 48 || view.SizeInBytes != buffers[instance].ByteLength)
-                    throw new InvalidOperationException("Published view does not name the expected complete bank.");
+                if (view.BufferLocation != page.GpuAddress + (ulong)range.Offset || view.StrideInBytes != SceneGpuVertex.Stride ||
+                    view.SizeInBytes != range.Length)
+                    throw new InvalidOperationException("Published view does not name the expected complete bank range.");
             }
-            Compare(buffers[instance], SceneBufferProbeFixtures.ExpectedVertices(pose, instance, delta), label + "-" + instance);
+            Compare(page, range.Offset, SceneBufferProbeFixtures.ExpectedVertices(pose, instance, delta), label + "-" + instance);
         }
         Require(true, "actual GPU bytes " + label + " all five placements");
     }
 
-    /// <summary>Reads every unique source index resource, including a 258-index chunk boundary and uint32 index 65536.</summary>
+    /// <summary>Reads every unique source index range, including a 258-index chunk boundary and uint32 index 65536.</summary>
     /// <param name="graph">Initialized graph with immutable indices.</param>
     /// <param name="pose">Exact indexed source document.</param>
     private void ReadIndices(SceneGeometryBuffers graph, ScenePoseWorkspace pose)
     {
-        var indices = SceneBufferProbeReadback.Field<Dictionary<(int Mesh, int Primitive), SceneUploadBuffer>>(graph, "_indices");
-        foreach (var entry in indices)
-            Compare(entry.Value, SceneBufferProbeFixtures.ExpectedIndices(pose.Document.Meshes[entry.Key.Mesh].Primitives[entry.Key.Primitive]),
-                "indices-" + entry.Key.Mesh + "-" + entry.Key.Primitive);
-        Require(true, "actual GPU uint32 bytes preserve full original triangle order");
+        var read = new HashSet<(int Mesh, int Primitive)>();
+        for (var instance = 0; instance < pose.Instances.Count; instance++)
+        {
+            var identity = pose.Instances[instance];
+            if (!read.Add((identity.MeshIndex, identity.PrimitiveIndex))) continue;
+            var (page, range) = graph.GetIndexStorage(instance);
+            Compare(page, range.Offset,
+                SceneBufferProbeFixtures.ExpectedIndices(pose.Document.Meshes[identity.MeshIndex].Primitives[identity.PrimitiveIndex]),
+                "indices-" + identity.MeshIndex + "-" + identity.PrimitiveIndex);
+        }
+        Require(read.Count == 3, "actual GPU uint32 bytes preserve full original triangle order");
     }
 
-    /// <summary>Owns a readback before allocation, submits an actual native copy and preserves exact compared byte artifacts.</summary>
-    /// <param name="source">Borrowed scene upload owner.</param>
-    /// <param name="expected">Independent CPU byte oracle.</param>
+    /// <summary>Owns a readback before allocation, submits an actual native copy of one range and preserves exact compared byte artifacts.</summary>
+    /// <param name="source">Borrowed scene upload page.</param>
+    /// <param name="offset">The range's byte offset in the page.</param>
+    /// <param name="expected">Independent CPU byte oracle; its length is the range's.</param>
     /// <param name="label">Unique file-safe evidence label.</param>
-    private void Compare(SceneUploadBuffer source, byte[] expected, string label)
+    private void Compare(SceneUploadBuffer source, int offset, byte[] expected, string label)
     {
         var device = _graphics.Device!;
         var readback = new SceneBufferProbeReadback(device, expected.Length);
         _cleanup.Add(readback, "GPU readback " + label);
         readback.Initialize();
         var commands = device.BeginFrame(_left!);
-        readback.Record(commands, SceneBufferProbeReadback.Resource(source));
+        readback.Record(commands, SceneBufferProbeReadback.Resource(source), offset);
         var (_, target) = _left!.CurrentTarget();
         commands.ClearRenderTargetView(target, new Color4(0.08f, 0.2f, 0.55f, 1));
         device.Present(_left);
@@ -295,7 +366,7 @@ internal sealed class SceneBufferProbe : IDisposable
         WriteNew(label + ".expected.bin", expected);
         _trace.Write("gpu-readback", new JsonObject
         {
-            ["label"] = label, ["bytes"] = actual.Length, ["sourceAddress"] = source.GpuAddress,
+            ["label"] = label, ["bytes"] = actual.Length, ["sourceAddress"] = source.GpuAddress + (ulong)offset,
             ["actualSha256"] = Convert.ToHexStringLower(SHA256.HashData(actual)),
             ["expectedSha256"] = Convert.ToHexStringLower(SHA256.HashData(expected)),
             ["target"] = device.LastSignaledFence, ["completed"] = device.LastCompletedFence,
@@ -337,16 +408,23 @@ internal sealed class SceneBufferProbe : IDisposable
         Require(graph.PoseVersion == 3, "empty scene restages without inventing geometry");
     }
 
-    /// <summary>Submits one real clear and Present, leaving actual queue work for the next update admission.</summary>
+    /// <summary>Submits one real clear and Present and captures its immediate frame fence.</summary>
     /// <param name="surface">Exact owned panel surface.</param>
-    private void Submit(Direct3D12Surface surface)
+    /// <returns>The successfully signaled command-submission fence, not a retirement-only signal.</returns>
+    private ulong Submit(Direct3D12Surface surface)
     {
-        var commands = _graphics.Device!.BeginFrame(surface);
+        var device = _graphics.Device!;
+        var before = device.LastSignaledFence;
+        var commands = device.BeginFrame(surface);
         var (_, target) = surface.CurrentTarget();
         commands.ClearRenderTargetView(target, ReferenceEquals(surface, _left)
             ? new Color4(0.08f, 0.2f, 0.55f, 1) : new Color4(0.5f, 0.12f, 0.08f, 1));
-        _graphics.Device.Present(surface);
+        device.Present(surface);
         _frames++;
+        var submitted = device.LastSubmittedFence;
+        if (submitted <= before || submitted != device.LastSignaledFence)
+            throw new InvalidOperationException("The clear frame has no fresh immediate submission fence.");
+        return submitted;
     }
 
     /// <summary>Requires the exact expected exception type without treating successful execution as rejection.</summary>

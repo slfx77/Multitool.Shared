@@ -1,0 +1,5648 @@
+{
+ "tables": [
+  {
+   "label": "Actors",
+   "columns": [
+    "Name",
+    "Level",
+    "Health",
+    "Class"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "Rolf Reed",
+      "5",
+      "0",
+      "Winter Courier"
+     ],
+     "title": "Rolf Reed",
+     "subtitle": "Actor · RolfReed · Level 5",
+     "fields": [
+      [
+       "Strength",
+       "4"
+      ],
+      [
+       "Perception",
+       "4"
+      ],
+      [
+       "Endurance",
+       "8"
+      ],
+      [
+       "Charisma",
+       "7"
+      ],
+      [
+       "Intelligence",
+       "8"
+      ],
+      [
+       "Agility",
+       "6"
+      ],
+      [
+       "Luck",
+       "2"
+      ],
+      [
+       "Class",
+       "Winter Courier"
+      ],
+      [
+       "Race",
+       "Highlander"
+      ],
+      [
+       "Health",
+       "0"
+      ],
+      [
+       "Sex",
+       "Male"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ],
+      [
+       "Form ID",
+       "00C00100"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Sanna Corwin",
+      "6",
+      "0",
+      "Winter Courier"
+     ],
+     "title": "Sanna Corwin",
+     "subtitle": "Actor · SannaCorwin · Level 6",
+     "fields": [
+      [
+       "Strength",
+       "2"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "5"
+      ],
+      [
+       "Charisma",
+       "2"
+      ],
+      [
+       "Intelligence",
+       "7"
+      ],
+      [
+       "Agility",
+       "3"
+      ],
+      [
+       "Luck",
+       "9"
+      ],
+      [
+       "Class",
+       "Winter Courier"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "0"
+      ],
+      [
+       "Sex",
+       "Female"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ],
+      [
+       "Form ID",
+       "00C0010E"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Quiet Pilot",
+      "4",
+      "523",
+      "HollowGlazier"
+     ],
+     "title": "Quiet Pilot",
+     "subtitle": "Actor · QuietPilot · Level 4",
+     "fields": [
+      [
+       "Strength",
+       "3"
+      ],
+      [
+       "Perception",
+       "2"
+      ],
+      [
+       "Endurance",
+       "4"
+      ],
+      [
+       "Charisma",
+       "8"
+      ],
+      [
+       "Intelligence",
+       "10"
+      ],
+      [
+       "Agility",
+       "3"
+      ],
+      [
+       "Luck",
+       "9"
+      ],
+      [
+       "Class",
+       "HollowGlazier"
+      ],
+      [
+       "Race",
+       "Inlander"
+      ],
+      [
+       "Health",
+       "523"
+      ],
+      [
+       "Sex",
+       "Male"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ],
+      [
+       "Form ID",
+       "00C0011C"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "5",
+      "24",
+      "Painted Guard 2"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level 5",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "Painted Guard 2"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "24"
+      ],
+      [
+       "Sex",
+       "Female"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Emil Drake",
+      "1",
+      "54",
+      "Broken Courier 2"
+     ],
+     "title": "Emil Drake",
+     "subtitle": "Actor · EmilDrake · Level 1",
+     "fields": [
+      [
+       "Strength",
+       "4"
+      ],
+      [
+       "Perception",
+       "1"
+      ],
+      [
+       "Endurance",
+       "2"
+      ],
+      [
+       "Charisma",
+       "7"
+      ],
+      [
+       "Intelligence",
+       "7"
+      ],
+      [
+       "Agility",
+       "7"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "Broken Courier 2"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "54"
+      ],
+      [
+       "Sex",
+       "Male"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ],
+      [
+       "Form ID",
+       "00C00138"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "1",
+      "74",
+      "PaintedDiver"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level 1",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "PaintedDiver"
+      ],
+      [
+       "Race",
+       "Coaster"
+      ],
+      [
+       "Health",
+       "74"
+      ],
+      [
+       "Sex",
+       "Male"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Anton Ostler",
+      "1",
+      "78",
+      "Broken Courier 2"
+     ],
+     "title": "Anton Ostler",
+     "subtitle": "Actor · AntonOstler · Level 1",
+     "fields": [
+      [
+       "Strength",
+       "3"
+      ],
+      [
+       "Perception",
+       "3"
+      ],
+      [
+       "Endurance",
+       "6"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "6"
+      ],
+      [
+       "Luck",
+       "2"
+      ],
+      [
+       "Class",
+       "Broken Courier 2"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "78"
+      ],
+      [
+       "Sex",
+       "Male"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ],
+      [
+       "Form ID",
+       "00C00154"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wilma Marsh",
+      "4",
+      "63",
+      "InnerMate2"
+     ],
+     "title": "Wilma Marsh",
+     "subtitle": "Actor · WilmaMarsh · Level 4",
+     "fields": [
+      [
+       "Strength",
+       "4"
+      ],
+      [
+       "Perception",
+       "8"
+      ],
+      [
+       "Endurance",
+       "4"
+      ],
+      [
+       "Charisma",
+       "10"
+      ],
+      [
+       "Intelligence",
+       "4"
+      ],
+      [
+       "Agility",
+       "5"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "InnerMate2"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "63"
+      ],
+      [
+       "Sex",
+       "Female"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ],
+      [
+       "Form ID",
+       "00C00162"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "8",
+      "43",
+      "DriftingClerk01"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level 8",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "DriftingClerk01"
+      ],
+      [
+       "Race",
+       "Highlander"
+      ],
+      [
+       "Health",
+       "43"
+      ],
+      [
+       "Sex",
+       "Female"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Nora Bexley",
+      "22",
+      "33",
+      "Winter Courier"
+     ],
+     "title": "Nora Bexley",
+     "subtitle": "Actor · NoraBexley · Level 22",
+     "fields": [
+      [
+       "Strength",
+       "5"
+      ],
+      [
+       "Perception",
+       "4"
+      ],
+      [
+       "Endurance",
+       "6"
+      ],
+      [
+       "Charisma",
+       "2"
+      ],
+      [
+       "Intelligence",
+       "3"
+      ],
+      [
+       "Agility",
+       "1"
+      ],
+      [
+       "Luck",
+       "6"
+      ],
+      [
+       "Class",
+       "Winter Courier"
+      ],
+      [
+       "Race",
+       "Highlander"
+      ],
+      [
+       "Health",
+       "33"
+      ],
+      [
+       "Sex",
+       "Female"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ],
+      [
+       "Form ID",
+       "00C0017E"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Florian Hobb",
+      "1",
+      "0",
+      "Broken Courier 2"
+     ],
+     "title": "Florian Hobb",
+     "subtitle": "Actor · FlorianHobb · Level 1",
+     "fields": [
+      [
+       "Strength",
+       "2"
+      ],
+      [
+       "Perception",
+       "3"
+      ],
+      [
+       "Endurance",
+       "7"
+      ],
+      [
+       "Charisma",
+       "1"
+      ],
+      [
+       "Intelligence",
+       "5"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "6"
+      ],
+      [
+       "Class",
+       "Broken Courier 2"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "0"
+      ],
+      [
+       "Sex",
+       "Male"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ],
+      [
+       "Form ID",
+       "00C0018C"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "8",
+      "74",
+      "WoodenBoatman202"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level 8",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "WoodenBoatman202"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "74"
+      ],
+      [
+       "Sex",
+       "Female"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "62",
+      "74",
+      "Broken Courier 2"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level 62",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "Broken Courier 2"
+      ],
+      [
+       "Race",
+       "Highlander Old"
+      ],
+      [
+       "Health",
+       "74"
+      ],
+      [
+       "Sex",
+       "Male"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "8",
+      "51",
+      "Hollow Glazier 2"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level 8",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "Hollow Glazier 2"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "51"
+      ],
+      [
+       "Sex",
+       "Male"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "7",
+      "74",
+      "Birch Cook"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level 7",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "Birch Cook"
+      ],
+      [
+       "Race",
+       "Highlander"
+      ],
+      [
+       "Health",
+       "74"
+      ],
+      [
+       "Sex",
+       "Male"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wilma Fenn",
+      "5",
+      "18",
+      "DriftingClerk01"
+     ],
+     "title": "Wilma Fenn",
+     "subtitle": "Actor · WilmaFenn · Level 5",
+     "fields": [
+      [
+       "Strength",
+       "1"
+      ],
+      [
+       "Perception",
+       "8"
+      ],
+      [
+       "Endurance",
+       "10"
+      ],
+      [
+       "Charisma",
+       "7"
+      ],
+      [
+       "Intelligence",
+       "8"
+      ],
+      [
+       "Agility",
+       "2"
+      ],
+      [
+       "Luck",
+       "8"
+      ],
+      [
+       "Class",
+       "DriftingClerk01"
+      ],
+      [
+       "Race",
+       "Islander Old"
+      ],
+      [
+       "Health",
+       "18"
+      ],
+      [
+       "Sex",
+       "Male"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ],
+      [
+       "Form ID",
+       "00C001D2"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "1",
+      "24",
+      "HeavySignaller"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level 1",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "HeavySignaller"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "24"
+      ],
+      [
+       "Sex",
+       "Female"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "1",
+      "74",
+      "HarborKeeper2"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level 1",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "HarborKeeper2"
+      ],
+      [
+       "Race",
+       "Coaster Old"
+      ],
+      [
+       "Health",
+       "74"
+      ],
+      [
+       "Sex",
+       "Female"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "24",
+      "42",
+      "Broken Courier 2"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level 24",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "Broken Courier 2"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "42"
+      ],
+      [
+       "Sex",
+       "Male"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "×4.04 player",
+      "24",
+      "Hollow Carpenter"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level ×4.04 player",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "Hollow Carpenter"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "24"
+      ],
+      [
+       "Sex",
+       "Female"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "8",
+      "24",
+      "HeavySignaller"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level 8",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "HeavySignaller"
+      ],
+      [
+       "Race",
+       "Inlander"
+      ],
+      [
+       "Health",
+       "24"
+      ],
+      [
+       "Sex",
+       "Female"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "×9.16 player",
+      "765",
+      "Rusted Porter 2"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level ×9.16 player",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "Rusted Porter 2"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "765"
+      ],
+      [
+       "Sex",
+       "Male"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "51",
+      "74",
+      "Painted Guard"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level 51",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "Painted Guard"
+      ],
+      [
+       "Race",
+       "Highlander Old"
+      ],
+      [
+       "Health",
+       "74"
+      ],
+      [
+       "Sex",
+       "Male"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "1",
+      "74",
+      "Long Guard"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level 1",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "Long Guard"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "74"
+      ],
+      [
+       "Sex",
+       "Female"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "8",
+      "100",
+      "DriftingClerk01"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level 8",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "DriftingClerk01"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "100"
+      ],
+      [
+       "Sex",
+       "Male"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Harbor Keeper",
+      "7",
+      "11",
+      "Cinder Carpenter 2"
+     ],
+     "title": "Harbor Keeper",
+     "subtitle": "Actor · HarborKeeper · Level 7",
+     "fields": [
+      [
+       "Strength",
+       "5"
+      ],
+      [
+       "Perception",
+       "2"
+      ],
+      [
+       "Endurance",
+       "1"
+      ],
+      [
+       "Charisma",
+       "10"
+      ],
+      [
+       "Intelligence",
+       "9"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "7"
+      ],
+      [
+       "Class",
+       "Cinder Carpenter 2"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "11"
+      ],
+      [
+       "Sex",
+       "Female"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ],
+      [
+       "Form ID",
+       "00C0025E"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Rusted Mate",
+      "1",
+      "77",
+      "Broken Courier 2"
+     ],
+     "title": "Rusted Mate",
+     "subtitle": "Actor · RustedMate · Level 1",
+     "fields": [
+      [
+       "Strength",
+       "7"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "6"
+      ],
+      [
+       "Charisma",
+       "9"
+      ],
+      [
+       "Intelligence",
+       "7"
+      ],
+      [
+       "Agility",
+       "6"
+      ],
+      [
+       "Luck",
+       "3"
+      ],
+      [
+       "Class",
+       "Broken Courier 2"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "77"
+      ],
+      [
+       "Sex",
+       "Female"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ],
+      [
+       "Form ID",
+       "00C0026C"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "7",
+      "74",
+      "Broken Courier 2"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level 7",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "Broken Courier 2"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "74"
+      ],
+      [
+       "Sex",
+       "Male"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "7",
+      "74",
+      "Broken Courier 2"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level 7",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "Broken Courier 2"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "74"
+      ],
+      [
+       "Sex",
+       "Male"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Signaller",
+      "7",
+      "74",
+      "Broken Courier 2"
+     ],
+     "title": "Lower Signaller",
+     "subtitle": "Actor ·  · Level 7",
+     "fields": [
+      [
+       "Strength",
+       "8"
+      ],
+      [
+       "Perception",
+       "5"
+      ],
+      [
+       "Endurance",
+       "9"
+      ],
+      [
+       "Charisma",
+       "4"
+      ],
+      [
+       "Intelligence",
+       "1"
+      ],
+      [
+       "Agility",
+       "8"
+      ],
+      [
+       "Luck",
+       "1"
+      ],
+      [
+       "Class",
+       "Broken Courier 2"
+      ],
+      [
+       "Race",
+       "Islander"
+      ],
+      [
+       "Health",
+       "74"
+      ],
+      [
+       "Sex",
+       "Male"
+      ],
+      [
+       "Essential",
+       "No"
+      ],
+      [
+       "Stats",
+       "Calculated from the class"
+      ],
+      [
+       "Use count",
+       "1 placed reference"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Terminals",
+   "columns": [
+    "Name",
+    "Welcome text",
+    "Items",
+    "Difficulty"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "Tidal Orchard Terminal",
+      "The tide was moved to the far side of the bay. The tide comes in before noon, if you ask me.",
+      "4",
+      "Average"
+     ],
+     "title": "Tidal Orchard Terminal",
+     "subtitle": "Terminal · 4 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "The tide was moved to the far side of the bay. The tide comes in before noon, if you ask me."
+      ],
+      [
+       "Hacking",
+       "Average"
+      ],
+      [
+       "1",
+       "Birch bracket list"
+      ],
+      [
+       "2",
+       "Northern mallet list"
+      ],
+      [
+       "3",
+       "Light whistle log"
+      ],
+      [
+       "4",
+       "Wooden barrel notes"
+      ],
+      [
+       "Form ID",
+       "00C00BFE"
+      ],
+      [
+       "Editor ID",
+       "TidalOrchardTerminal"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00C05"
+      ],
+      [
+       "Flags byte",
+       "0x00 · not named yet"
+      ],
+      [
+       "Server type",
+       "5 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Copper Station Terminal",
+      "Storm warning in effect.",
+      "8",
+      "Very Easy"
+     ],
+     "title": "Copper Station Terminal",
+     "subtitle": "Terminal · 8 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "Storm warning in effect."
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "1",
+       "Quiet pulley list"
+      ],
+      [
+       "2",
+       "Winter tiller notes"
+      ],
+      [
+       "3",
+       "Winter tiller notes"
+      ],
+      [
+       "4",
+       "Amber boat list"
+      ],
+      [
+       "5",
+       "Heavy shutter check"
+      ],
+      [
+       "6",
+       "Winter hook log"
+      ],
+      [
+       "7",
+       "Broken valve notes"
+      ],
+      [
+       "8",
+       "Broken sextant check"
+      ],
+      [
+       "Form ID",
+       "00C00C0C"
+      ],
+      [
+       "Editor ID",
+       "CopperStationTerminal"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00C13"
+      ],
+      [
+       "Flags byte",
+       "0x06 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Outer Cove Terminal",
+      "Ferry times are posted below.",
+      "2",
+      "Hard"
+     ],
+     "title": "Outer Cove Terminal",
+     "subtitle": "Terminal · 2 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "Ferry times are posted below."
+      ],
+      [
+       "Hacking",
+       "Hard"
+      ],
+      [
+       "1",
+       "Northern oar check"
+      ],
+      [
+       "2",
+       "Long ledger log"
+      ],
+      [
+       "Form ID",
+       "00C00C1A"
+      ],
+      [
+       "Editor ID",
+       "OuterCoveTerminal"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00C21"
+      ],
+      [
+       "Flags byte",
+       "0x00 · not named yet"
+      ],
+      [
+       "Server type",
+       "0 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lantern Cut Terminal",
+      "Ferry times are posted below.",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Lantern Cut Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "Ferry times are posted below."
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00C28"
+      ],
+      [
+       "Editor ID",
+       "LanternCutTerminal"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00C2F"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "8 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lantern Cut Terminal",
+      "Good morning, keeper!",
+      "9",
+      "Very Easy"
+     ],
+     "title": "Lantern Cut Terminal",
+     "subtitle": "Terminal · 9 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "Good morning, keeper!"
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "1",
+       "Harbor oar order"
+      ],
+      [
+       "2",
+       "Harbor oar order"
+      ],
+      [
+       "3",
+       "Harbor oar order"
+      ],
+      [
+       "4",
+       "Harbor oar order"
+      ],
+      [
+       "5",
+       "Harbor oar order"
+      ],
+      [
+       "6",
+       "Harbor oar order"
+      ],
+      [
+       "7",
+       "Harbor oar order"
+      ],
+      [
+       "8",
+       "Tidal pulley list"
+      ],
+      [
+       "9",
+       "Polished bracket log"
+      ],
+      [
+       "Form ID",
+       "00C00C36"
+      ],
+      [
+       "Editor ID",
+       "LanternCutTerminal01"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00C3D"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Weir Terminal",
+      "A spare key needs a new coat of paint. The weather station will be ready by the end of the week.",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Lower Weir Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "A spare key needs a new coat of paint. The weather station will be ready by the end of the week."
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00C44"
+      ],
+      [
+       "Editor ID",
+       "LowerWeirTerminal"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00C4B"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "8 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Lower Weir Terminal",
+      "The north signal waits for nobody, and nobody minds. Every crate stays closed until the wind drops, so bring a lantern.",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Lower Weir Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "The north signal waits for nobody, and nobody minds. Every crate stays closed until the wind drops, so bring a lantern."
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00C52"
+      ],
+      [
+       "Editor ID",
+       "LowerWeirTerminal01"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00C59"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "8 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Winter Orchard Terminal",
+      "Welcome to the harbor office.",
+      "1",
+      "Very Easy"
+     ],
+     "title": "Winter Orchard Terminal",
+     "subtitle": "Terminal · 1 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "Welcome to the harbor office."
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "1",
+       "Drifting kettle order"
+      ],
+      [
+       "Form ID",
+       "00C00C60"
+      ],
+      [
+       "Editor ID",
+       "WinterOrchardTerminal"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00C67"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "4 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Long Crossing Terminal",
+      "My brother goes out with the first train. The long pier only runs when the fog clears, at least this year.",
+      "2",
+      "Average"
+     ],
+     "title": "Long Crossing Terminal",
+     "subtitle": "Terminal · 2 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "My brother goes out with the first train. The long pier only runs when the fog clears, at least this year."
+      ],
+      [
+       "Hacking",
+       "Average"
+      ],
+      [
+       "1",
+       "Inner rope order"
+      ],
+      [
+       "2",
+       "Inner rope order"
+      ],
+      [
+       "Form ID",
+       "00C00C6E"
+      ],
+      [
+       "Editor ID",
+       "LongCrossingTerminal"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00C75"
+      ],
+      [
+       "Flags byte",
+       "0x00 · not named yet"
+      ],
+      [
+       "Server type",
+       "0 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Long Crossing Terminal",
+      "Do you know this handwriting?",
+      "2",
+      "Average"
+     ],
+     "title": "Long Crossing Terminal",
+     "subtitle": "Terminal · 2 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "Do you know this handwriting?"
+      ],
+      [
+       "Hacking",
+       "Average"
+      ],
+      [
+       "1",
+       "Inner rope order"
+      ],
+      [
+       "2",
+       "Inner rope order"
+      ],
+      [
+       "Form ID",
+       "00C00C7C"
+      ],
+      [
+       "Editor ID",
+       "LongCrossingTerminal01"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00C83"
+      ],
+      [
+       "Flags byte",
+       "0x00 · not named yet"
+      ],
+      [
+       "Server type",
+       "0 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Heavy Weir Terminal",
+      "The night crew goes out with the first train, as far as I know.",
+      "1",
+      "Average"
+     ],
+     "title": "Heavy Weir Terminal",
+     "subtitle": "Terminal · 1 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "The night crew goes out with the first train, as far as I know."
+      ],
+      [
+       "Hacking",
+       "Average"
+      ],
+      [
+       "1",
+       "Hollow valve notes"
+      ],
+      [
+       "Form ID",
+       "00C00C8A"
+      ],
+      [
+       "Editor ID",
+       "HeavyWeirTerminal"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00C91"
+      ],
+      [
+       "Flags byte",
+       "0x00 · not named yet"
+      ],
+      [
+       "Server type",
+       "5 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Rusted Station Terminal",
+      "Notice board",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Rusted Station Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "Notice board"
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00C98"
+      ],
+      [
+       "Editor ID",
+       "RustedStationTerminal"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00C9F"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "3 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wooden Reach Terminal",
+      "A spare key is heavier than it looks. A spare key keeps better time than my watch.",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Wooden Reach Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "A spare key is heavier than it looks. A spare key keeps better time than my watch."
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00CA6"
+      ],
+      [
+       "Editor ID",
+       "WoodenReachTerminal"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00CAD"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "4 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wooden Reach Terminal",
+      "The last boat should be checked twice. A spare key only runs when the fog clears.",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Wooden Reach Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "The last boat should be checked twice. A spare key only runs when the fog clears."
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00CB4"
+      ],
+      [
+       "Editor ID",
+       "WoodenReachTerminal01"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00CBB"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "4 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wooden Reach Terminal",
+      "The north signal keeps better time than my watch, unless the bell rings.",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Wooden Reach Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "The north signal keeps better time than my watch, unless the bell rings."
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00CC2"
+      ],
+      [
+       "Editor ID",
+       "WoodenReachTerminal02"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00CC9"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "4 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wooden Reach Terminal",
+      "That bridge stays closed until the wind drops. The last boat comes in before noon.",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Wooden Reach Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "That bridge stays closed until the wind drops. The last boat comes in before noon."
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00CD0"
+      ],
+      [
+       "Editor ID",
+       "WoodenReachTerminal03"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00CD7"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "4 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wooden Reach Terminal",
+      "The keeper keeps better time than my watch, but do not count on it.",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Wooden Reach Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "The keeper keeps better time than my watch, but do not count on it."
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00CDE"
+      ],
+      [
+       "Editor ID",
+       "WoodenReachTerminal04"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00CE5"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "4 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wooden Reach Terminal",
+      "Enter your ticket number:",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Wooden Reach Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "Enter your ticket number:"
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00CEC"
+      ],
+      [
+       "Editor ID",
+       "WoodenReachTerminal05"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00CF3"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "4 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wooden Reach Terminal",
+      "North Shore Railway · Staff only",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Wooden Reach Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "North Shore Railway · Staff only"
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00CFA"
+      ],
+      [
+       "Editor ID",
+       "WoodenReachTerminal06"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00D01"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "4 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wooden Reach Terminal",
+      "The last boat should be checked twice. A spare key only runs when the fog clears.",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Wooden Reach Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "The last boat should be checked twice. A spare key only runs when the fog clears."
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00D08"
+      ],
+      [
+       "Editor ID",
+       "WoodenReachTerminal07"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00D0F"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "4 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wooden Reach Terminal",
+      "That bridge stays closed until the wind drops. The last boat comes in before noon.",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Wooden Reach Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "That bridge stays closed until the wind drops. The last boat comes in before noon."
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00D16"
+      ],
+      [
+       "Editor ID",
+       "WoodenReachTerminal08"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00D1D"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "4 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wooden Reach Terminal",
+      "North Shore Railway · Staff only",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Wooden Reach Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "North Shore Railway · Staff only"
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00D24"
+      ],
+      [
+       "Editor ID",
+       "WoodenReachTerminal09"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00D2B"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "4 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wooden Reach Terminal",
+      "The keeper keeps better time than my watch, but do not count on it.",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Wooden Reach Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "The keeper keeps better time than my watch, but do not count on it."
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00D32"
+      ],
+      [
+       "Editor ID",
+       "WoodenReachTerminal10"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00D39"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "4 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wooden Reach Terminal",
+      "A spare key is heavier than it looks. A spare key keeps better time than my watch.",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Wooden Reach Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "A spare key is heavier than it looks. A spare key keeps better time than my watch."
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00D40"
+      ],
+      [
+       "Editor ID",
+       "WoodenReachTerminal11"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00D47"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "4 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wooden Reach Terminal",
+      "Enter your ticket number:",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Wooden Reach Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "Enter your ticket number:"
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00D4E"
+      ],
+      [
+       "Editor ID",
+       "WoodenReachTerminal12"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00D55"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "4 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wooden Reach Terminal",
+      "The north signal keeps better time than my watch, unless the bell rings.",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Wooden Reach Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "The north signal keeps better time than my watch, unless the bell rings."
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00D5C"
+      ],
+      [
+       "Editor ID",
+       "WoodenReachTerminal13"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00D63"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "4 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wooden Reach Terminal",
+      "The lower gate still smells of tar. My brother stays closed until the wind drops.",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Wooden Reach Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "The lower gate still smells of tar. My brother stays closed until the wind drops."
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00D6A"
+      ],
+      [
+       "Editor ID",
+       "WoodenReachTerminal14"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00D71"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "8 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Wooden Reach Terminal",
+      "The lower gate still smells of tar. My brother stays closed until the wind drops.",
+      "0",
+      "Very Easy"
+     ],
+     "title": "Wooden Reach Terminal",
+     "subtitle": "Terminal · 0 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "The lower gate still smells of tar. My brother stays closed until the wind drops."
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "Form ID",
+       "00C00D78"
+      ],
+      [
+       "Editor ID",
+       "WoodenReachTerminal15"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00D7F"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "8 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Rusted Pier Terminal",
+      "Notice board",
+      "1",
+      "Hard"
+     ],
+     "title": "Rusted Pier Terminal",
+     "subtitle": "Terminal · 1 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "Notice board"
+      ],
+      [
+       "Hacking",
+       "Hard"
+      ],
+      [
+       "1",
+       "Amber gauge order"
+      ],
+      [
+       "Form ID",
+       "00C00D86"
+      ],
+      [
+       "Editor ID",
+       "RustedPierTerminal"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00D8D"
+      ],
+      [
+       "Flags byte",
+       "0x00 · not named yet"
+      ],
+      [
+       "Server type",
+       "0 · not named yet"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "Outer Dunes Terminal",
+      "Notice board",
+      "2",
+      "Very Easy"
+     ],
+     "title": "Outer Dunes Terminal",
+     "subtitle": "Terminal · 2 menu items",
+     "fields": [
+      [
+       "Welcome text",
+       "Notice board"
+      ],
+      [
+       "Hacking",
+       "Very Easy"
+      ],
+      [
+       "1",
+       "Outer coil notes"
+      ],
+      [
+       "2",
+       "Folding chisel list"
+      ],
+      [
+       "Form ID",
+       "00C00D94"
+      ],
+      [
+       "Editor ID",
+       "OuterDunesTerminal"
+      ],
+      [
+       "Record",
+       "TERM at 0x00C00D9B"
+      ],
+      [
+       "Flags byte",
+       "0x02 · not named yet"
+      ],
+      [
+       "Server type",
+       "4 · not named yet"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "label": "Globals",
+   "columns": [
+    "Editor ID",
+    "Type",
+    "Value",
+    "Form ID"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "BirchMirrorCrossing",
+      "Short",
+      "100",
+      "00C01176"
+     ],
+     "title": "BirchMirrorCrossing",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "100"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C01176"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C0117D"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "BrokenBarrelCrossing",
+      "Short",
+      "0",
+      "00C01184"
+     ],
+     "title": "BrokenBarrelCrossing",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "0"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C01184"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C0118B"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "NarrowAnchorHollow",
+      "Short",
+      "9",
+      "00C01192"
+     ],
+     "title": "NarrowAnchorHollow",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "9"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C01192"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C01199"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "LongChartBasin",
+      "Short",
+      "3",
+      "00C011A0"
+     ],
+     "title": "LongChartBasin",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "3"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C011A0"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C011A7"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "NarrowMalletCut",
+      "Short",
+      "0",
+      "00C011AE"
+     ],
+     "title": "NarrowMalletCut",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "0"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C011AE"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C011B5"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "AmberOarCut",
+      "Short",
+      "100",
+      "00C011BC"
+     ],
+     "title": "AmberOarCut",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "100"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C011BC"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C011C3"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "InnerBracketCauseway",
+      "Short",
+      "100",
+      "00C011CA"
+     ],
+     "title": "InnerBracketCauseway",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "100"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C011CA"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C011D1"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "UpperWinchPier",
+      "Short",
+      "0",
+      "00C011D8"
+     ],
+     "title": "UpperWinchPier",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "0"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C011D8"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C011DF"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "NorthernMirrorCauseway",
+      "Short",
+      "100",
+      "00C011E6"
+     ],
+     "title": "NorthernMirrorCauseway",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "100"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C011E6"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C011ED"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "SilverTillerPoint",
+      "Short",
+      "100",
+      "00C011F4"
+     ],
+     "title": "SilverTillerPoint",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "100"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C011F4"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C011FB"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "InnerShutterCauseway",
+      "Short",
+      "0",
+      "00C01202"
+     ],
+     "title": "InnerShutterCauseway",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "0"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C01202"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C01209"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "NarrowPulleyBasin",
+      "Short",
+      "100",
+      "00C01210"
+     ],
+     "title": "NarrowPulleyBasin",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "100"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C01210"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C01217"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "HeavyHookBay",
+      "Short",
+      "100",
+      "00C0121E"
+     ],
+     "title": "HeavyHookBay",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "100"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C0121E"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C01225"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "LongLedgerCut",
+      "Short",
+      "0",
+      "00C0122C"
+     ],
+     "title": "LongLedgerCut",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "0"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C0122C"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C01233"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "HollowCrateHead",
+      "Short",
+      "100",
+      "00C0123A"
+     ],
+     "title": "HollowCrateHead",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "100"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C0123A"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C01241"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "PolishedChiselCauseway",
+      "Short",
+      "100",
+      "00C01248"
+     ],
+     "title": "PolishedChiselCauseway",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "100"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C01248"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C0124F"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "WinterBellHollow",
+      "Short",
+      "19",
+      "00C01256"
+     ],
+     "title": "WinterBellHollow",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "19"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C01256"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C0125D"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "HeavyBuoyJunction",
+      "Short",
+      "0",
+      "00C01264"
+     ],
+     "title": "HeavyBuoyJunction",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "0"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C01264"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C0126B"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "RustedGaugeLanding",
+      "Short",
+      "28",
+      "00C01272"
+     ],
+     "title": "RustedGaugeLanding",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "28"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C01272"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C01279"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "UpperBeaconLanding",
+      "Short",
+      "0",
+      "00C01280"
+     ],
+     "title": "UpperBeaconLanding",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "0"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C01280"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C01287"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "UpperLedgerCrossing",
+      "Short",
+      "4",
+      "00C0128E"
+     ],
+     "title": "UpperLedgerCrossing",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "4"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C0128E"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C01295"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "RustedWedgeDunes",
+      "Short",
+      "50",
+      "00C0129C"
+     ],
+     "title": "RustedWedgeDunes",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "50"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C0129C"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C012A3"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "LanternWinchPier",
+      "Short",
+      "0",
+      "00C012AA"
+     ],
+     "title": "LanternWinchPier",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "0"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C012AA"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C012B1"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "GraniteHookDunes",
+      "Float",
+      "455",
+      "00C012B8"
+     ],
+     "title": "GraniteHookDunes",
+     "subtitle": "Global · Float",
+     "fields": [
+      [
+       "Value",
+       "455"
+      ],
+      [
+       "Type",
+       "Float"
+      ],
+      [
+       "Form ID",
+       "00C012B8"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C012BF"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "TidalLedgerLanding",
+      "Short",
+      "484",
+      "00C012C6"
+     ],
+     "title": "TidalLedgerLanding",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "484"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C012C6"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C012CD"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "OuterLampBasin",
+      "Short",
+      "58",
+      "00C012D4"
+     ],
+     "title": "OuterLampBasin",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "58"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C012D4"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C012DB"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "OuterSatchelStation",
+      "Short",
+      "80",
+      "00C012E2"
+     ],
+     "title": "OuterSatchelStation",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "80"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C012E2"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C012E9"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "CinderChartQuarry",
+      "Short",
+      "0",
+      "00C012F0"
+     ],
+     "title": "CinderChartQuarry",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "0"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C012F0"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C012F7"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "PaintedBracketDunes",
+      "Float",
+      "8.75",
+      "00C012FE"
+     ],
+     "title": "PaintedBracketDunes",
+     "subtitle": "Global · Float",
+     "fields": [
+      [
+       "Value",
+       "8.75"
+      ],
+      [
+       "Type",
+       "Float"
+      ],
+      [
+       "Form ID",
+       "00C012FE"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C01305"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    },
+    {
+     "cells": [
+      "FoldingAnchorBasin",
+      "Short",
+      "0",
+      "00C0130C"
+     ],
+     "title": "FoldingAnchorBasin",
+     "subtitle": "Global · Short",
+     "fields": [
+      [
+       "Value",
+       "0"
+      ],
+      [
+       "Type",
+       "Short"
+      ],
+      [
+       "Form ID",
+       "00C0130C"
+      ],
+      [
+       "Record",
+       "GLOB at 0x00C01313"
+      ],
+      [
+       "Stored as",
+       "float, FLTV"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "terminals": [
+  {
+   "title": "Drifting Landing Terminal",
+   "subtitle": "DriftingLandingTerminal",
+   "pages": [
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nI should go.\n\n> Northern pulley list\n> Northern chisel check\n> Inner sextant order\n> Tidal ledger notes",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe weather station leaves from the second landing, if you ask\nme. The north signal keeps better time than my watch, just\nlike last winter.\n\nA spare key only runs when the fog clears. The last boat comes\nin before noon. Every crate was moved to the far side of the\nbay, so plan for it. My brother should be checked twice. The\nrepair list has been quiet since Tuesday. The morning train\ngoes out with the first train. My brother stays closed until\nthe wind drops. The morning train was moved to the far side of\nthe bay. The tide should be checked twice. Our ferry keeps\nbetter time than my watch. The night crew leaves from the\nsecond landing.\n\nOur ferry still smells of tar. The chart on the wall goes out\nwith the first train.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nMy brother stays closed until the wind drops, as far as I\nknow.\n\nEvery crate goes out with the first train, and that suits me.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe weather station will be ready by the end of the week. The\nweather station goes out with the first train. The old lamp\nkeeps better time than my watch.\n\nA spare key keeps better time than my watch. The lower gate\nkeeps better time than my watch. My brother goes out with the\nfirst train. The weather station belongs in the storeroom. The\nmorning train was moved to the far side of the bay. The chart\non the wall was moved to the far side of the bay.\n\nThat bridge leaves from the second landing. My brother was\nmoved to the far side of the bay, and that suits me.\n\nThe lower gate needs a new coat of paint. That bridge belongs\nin the storeroom.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nA spare key is heavier than it looks. My brother should be\nchecked twice. That bridge stays closed until the wind drops.\nThe morning train will be ready by the end of the week, so\nplan for it. The weather station should be checked twice.\n\nI know the way.\n\nNot today.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe morning train comes in before noon. The harbor office has\nbeen quiet since Tuesday, unless the bell rings.\n\nThe chart on the wall was moved to the far side of the bay. A\nspare key needs a new coat of paint, at least this year. The\nmorning train leaves from the second landing.\n\nThe old lamp is heavier than it looks. Every crate should be\nchecked twice. The harbor office waits for nobody, unless the\nbell rings. That bridge belongs in the storeroom, as far as I\nknow. The night crew leaves from the second landing.\n\nThe morning train belongs in the storeroom, and that suits me.\nThe repair list is heavier than it looks.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe lower gate waits for nobody. The lower gate only runs when\nthe fog clears. My brother leaves from the second landing.\n\nThe night crew should be checked twice. The chart on the wall\ncomes in before noon, if you ask me. The harbor office is\nheavier than it looks, just like last winter.\n\nThe night crew stays closed until the wind drops. That bridge\ncomes in before noon. My brother comes in before noon. A spare\nkey keeps better time than my watch.\n\nThe chart is wrong.\n\nThat bridge stays closed until the wind drops.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\n\nOur ferry needs a new coat of paint, and nobody minds."
+   ],
+   "fields": [
+    [
+     "1",
+     "Northern pulley list → “Every crate was moved to the far side of the bay, as far as I know.”"
+    ],
+    [
+     "2",
+     "Northern chisel check → Inner boat report"
+    ],
+    [
+     "3",
+     "Inner sextant order → Drifting sextant report"
+    ],
+    [
+     "4",
+     "Tidal ledger notes → Long barrel report"
+    ],
+    [
+     "Hacking",
+     "Very Easy"
+    ],
+    [
+     "Record",
+     "TERM 00C01026 at 0x00C0102D"
+    ],
+    [
+     "Editor ID",
+     "DriftingLandingTerminal"
+    ],
+    [
+     "Colour",
+     "33, 231, 121"
+    ],
+    [
+     "Font",
+     "Monospace"
+    ],
+    [
+     "Header",
+     "Two system lines"
+    ],
+    [
+     "Flags byte",
+     "0x02"
+    ],
+    [
+     "Conditional",
+     "none"
+    ]
+   ]
+  },
+  {
+   "title": "Terminal",
+   "subtitle": "SilverMalletBay",
+   "pages": [
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nI should go.\n\n> Northern pulley list\n> Outer anchor report",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe repair list is written down in the green ledger, just like\nlast winter. A spare key still smells of tar. The night crew\nwas moved to the far side of the bay.\n\nThe keeper is written down in the green ledger. A spare key\nneeds a new coat of paint. My brother belongs in the\nstoreroom.\n\nThe harbor office is written down in the green ledger. The\nlast boat was moved to the far side of the bay, so plan for\nit. The chart on the wall belongs in the storeroom, so bring a\nlantern. The long pier waits for nobody, at least this year.\nThe keeper is heavier than it looks. The old lamp needs a new\ncoat of paint. The weather station comes in before noon, so\nplan for it.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\n\nThe lower gate keeps better time than my watch. The night crew\nwill be ready by the end of the week.\n\nThat bridge should be checked twice, if you ask me. Every\ncrate goes out with the first train.\n"
+   ],
+   "fields": [
+    [
+     "1",
+     "Northern pulley list → “Every crate was moved to the far side of the bay, as far as I know.”"
+    ],
+    [
+     "2",
+     "Outer anchor report → Northern rope check"
+    ],
+    [
+     "Hacking",
+     "Very Easy"
+    ],
+    [
+     "Record",
+     "TERM 00C016EE at 0x00C016F5"
+    ],
+    [
+     "Editor ID",
+     "SilverMalletBay"
+    ],
+    [
+     "Colour",
+     "33, 231, 121"
+    ],
+    [
+     "Font",
+     "Monospace"
+    ],
+    [
+     "Header",
+     "Two system lines"
+    ],
+    [
+     "Flags byte",
+     "0x02"
+    ],
+    [
+     "Conditional",
+     "none"
+    ]
+   ]
+  },
+  {
+   "title": "Terminal",
+   "subtitle": "CinderBuoyCrossing",
+   "pages": [
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\n\n\n> Birch bracket order"
+   ],
+   "fields": [
+    [
+     "1",
+     "Birch bracket order → plays a recording"
+    ],
+    [
+     "Hacking",
+     "Very Easy"
+    ],
+    [
+     "Record",
+     "TERM 00C016FC at 0x00C01703"
+    ],
+    [
+     "Editor ID",
+     "CinderBuoyCrossing"
+    ],
+    [
+     "Colour",
+     "33, 231, 121"
+    ],
+    [
+     "Font",
+     "Monospace"
+    ],
+    [
+     "Header",
+     "Two system lines"
+    ],
+    [
+     "Flags byte",
+     "0x02"
+    ],
+    [
+     "Conditional",
+     "none"
+    ]
+   ]
+  },
+  {
+   "title": "Birch Causeway Terminal 2",
+   "subtitle": "HollowHookHollow01",
+   "pages": [
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\n\n\n> Silver rope order\n> Narrow chart check\n> Lantern oar log"
+   ],
+   "fields": [
+    [
+     "1",
+     "Silver rope order → “I should go.”"
+    ],
+    [
+     "2",
+     "Narrow chart check → plays a recording"
+    ],
+    [
+     "3",
+     "Lantern oar log → plays a recording"
+    ],
+    [
+     "Hacking",
+     "Very Easy"
+    ],
+    [
+     "Record",
+     "TERM 00C0170A at 0x00C01711"
+    ],
+    [
+     "Editor ID",
+     "HollowHookHollow01"
+    ],
+    [
+     "Colour",
+     "33, 231, 121"
+    ],
+    [
+     "Font",
+     "Monospace"
+    ],
+    [
+     "Header",
+     "Two system lines"
+    ],
+    [
+     "Flags byte",
+     "0x02"
+    ],
+    [
+     "Conditional",
+     "3 menu lines, dimmed: the game shows them when their conditions pass"
+    ]
+   ]
+  },
+  {
+   "title": "Winter Orchard Terminal",
+   "subtitle": "WinterOrchardTerminal",
+   "pages": [
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nI can wait.\n\n> Drifting kettle order",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe chart on the wall should be checked twice. Our ferry keeps\nbetter time than my watch, but do not count on it.\n\nEvery crate leaves from the second landing. The harbor office\nonly runs when the fog clears, but do not count on it. The\nchart on the wall was moved to the far side of the bay. The\ntide comes in before noon, if you ask me. The last boat goes\nout with the first train, if you ask me. The old lamp is\nwritten down in the green ledger, but do not count on it. The\nlast boat belongs in the storeroom.\n\nThe keeper needs a new coat of paint. The old lamp only runs\nwhen the fog clears. My brother comes in before noon. My\nbrother comes in before noon. The chart on the wall stays\nclosed until the wind drops, so bring a lantern.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe long pier needs a new coat of paint, unless the bell\nrings. The north signal is heavier than it looks. The harbor\noffice keeps better time than my watch. The keeper waits for\nnobody. The morning train stays closed until the wind drops,\nif you ask me. The repair list needs a new coat of paint. The\nchart on the wall leaves from the second landing, and that\nsuits me. The chart on the wall leaves from the second\nlanding. The weather station stays closed until the wind\ndrops, so bring a lantern. Every crate comes in before noon,\nand that suits me.\n\nThe morning train belongs in the storeroom. The north signal\nis written down in the green ledger. The long pier is heavier\nthan it looks. My brother comes in before noon.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe tide goes out with the first train, if you ask me. The\nharbor office is written down in the green ledger. Our ferry\nwaits for nobody. The long pier is heavier than it looks. The\nlower gate is written down in the green ledger. The long pier\nneeds a new coat of paint, and nobody minds. The night crew\nwas moved to the far side of the bay. My brother leaves from\nthe second landing. That bridge should be checked twice. The\ntide comes in before noon, as far as I know. The lower gate\nneeds a new coat of paint. The lower gate is heavier than it\nlooks, but do not count on it. The old lamp has been quiet\nsince Tuesday, just like last winter. Every crate was moved to\nthe far side of the bay. The old lamp has been quiet since\nTuesday.\n",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe harbor office still smells of tar. Our ferry only runs\nwhen the fog clears. The repair list still smells of tar,\nunless the bell rings. The repair list still smells of tar. A\nspare key is written down in the green ledger. Every crate\nbelongs in the storeroom. The night crew goes out with the\nfirst train. The weather station should be checked twice."
+   ],
+   "fields": [
+    [
+     "1",
+     "Drifting kettle order → Wooden mirror report"
+    ],
+    [
+     "Hacking",
+     "Very Easy"
+    ],
+    [
+     "Record",
+     "TERM 00C00C60 at 0x00C00C67"
+    ],
+    [
+     "Editor ID",
+     "WinterOrchardTerminal"
+    ],
+    [
+     "Colour",
+     "33, 231, 121"
+    ],
+    [
+     "Font",
+     "Monospace"
+    ],
+    [
+     "Header",
+     "Two system lines"
+    ],
+    [
+     "Flags byte",
+     "0x02"
+    ],
+    [
+     "Conditional",
+     "none"
+    ]
+   ]
+  },
+  {
+   "title": "Inner Station Terminal",
+   "subtitle": "InnerStationTerminal01",
+   "pages": [
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nI would rather walk.\n\n> Amber buoy order\n> Broken hook log\n> Light coil list",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe lower gate has been quiet since Tuesday. The long pier\nneeds a new coat of paint. The keeper has been quiet since\nTuesday. The chart on the wall will be ready by the end of the\nweek. The repair list has been quiet since Tuesday. The\nweather station stays closed until the wind drops.\n\nI know the way."
+   ],
+   "fields": [
+    [
+     "1",
+     "Amber buoy order → Granite net list"
+    ],
+    [
+     "2",
+     "Broken hook log → “Not today.”"
+    ],
+    [
+     "3",
+     "Light coil list → “I will help with the lamp.”"
+    ],
+    [
+     "Hacking",
+     "Requires Key"
+    ],
+    [
+     "Record",
+     "TERM 00C010EA at 0x00C010F1"
+    ],
+    [
+     "Editor ID",
+     "InnerStationTerminal01"
+    ],
+    [
+     "Colour",
+     "33, 231, 121"
+    ],
+    [
+     "Font",
+     "Monospace"
+    ],
+    [
+     "Header",
+     "Two system lines"
+    ],
+    [
+     "Flags byte",
+     "0x00"
+    ],
+    [
+     "Conditional",
+     "2 menu lines, dimmed: the game shows them when their conditions pass"
+    ]
+   ]
+  },
+  {
+   "title": "Harbor Cove Terminal 2",
+   "subtitle": "QuietChartCove",
+   "pages": [
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nLet me carry that.\n\n> Broken mallet notes\n> Heavy compass list\n> Polished whistle check\n> Amber buoy order",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe long pier still smells of tar. The old lamp is heavier\nthan it looks, and nobody minds.\n\nThe weather station will be ready by the end of the week. The\nkeeper only runs when the fog clears. Every crate comes in\nbefore noon, so plan for it. The old lamp has been quiet since\nTuesday. The weather station goes out with the first train.\nThe weather station stays closed until the wind drops, so plan\nfor it. The weather station was moved to the far side of the\nbay. The last boat stays closed until the wind drops, as far\nas I know.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nA spare key keeps better time than my watch. The lower gate\nkeeps better time than my watch, unless the bell rings. The\nnight crew comes in before noon. Every crate will be ready by\nthe end of the week. The harbor office still smells of tar,\nbut do not count on it. The harbor office only runs when the\nfog clears. The harbor office keeps better time than my watch,\nat least this year. A spare key is written down in the green\nledger, at least this year. Every crate belongs in the\nstoreroom, if you ask me. The night crew goes out with the\nfirst train.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nEvery crate stays closed until the wind drops. That bridge\ncomes in before noon. That bridge stays closed until the wind\ndrops. Our ferry keeps better time than my watch. The weather\nstation should be checked twice. The chart on the wall comes\nin before noon. The repair list only runs when the fog clears,\nand nobody minds. The lower gate keeps better time than my\nwatch. The weather station leaves from the second landing.\nEvery crate goes out with the first train. Our ferry is\nheavier than it looks. Our ferry needs a new coat of paint.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThat is all.\n\nThe lower gate waits for nobody. The keeper still smells of\ntar, unless the bell rings. The north signal only runs when\nthe fog clears, but do not count on it. The keeper waits for\nnobody. The weather station comes in before noon, if you ask\nme. The morning train goes out with the first train. The\nkeeper is heavier than it looks. Every crate stays closed\nuntil the wind drops. My brother leaves from the second\nlanding.\n\nI can wait.\n\nI should go.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe morning train goes out with the first train. The lower\ngate keeps better time than my watch.\n\n\nThe harbor office is heavier than it looks. The north signal\nneeds a new coat of paint. Our ferry keeps better time than my\nwatch, just like last winter. A spare key waits for nobody.\nEvery crate leaves from the second landing, if you ask me. The\nkeeper is heavier than it looks. The long pier is heavier than\nit looks, just like last winter. The morning train was moved\nto the far side of the bay, as far as I know. The chart on the\nwall stays closed until the wind drops. The night crew was\nmoved to the far side of the bay, so bring a lantern.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\n\nThe keeper has been quiet since Tuesday, unless the bell\nrings. My brother should be checked twice. The lower gate is\nheavier than it looks. That bridge was moved to the far side\nof the bay. The repair list is written down in the green\nledger. A spare key is written down in the green ledger, at\nleast this year. The chart on the wall leaves from the second\nlanding. The long pier is written down in the green ledger.\nThe repair list still smells of tar. The night crew comes in\nbefore noon. The night crew will be ready by the end of the\nweek, and that suits me. The keeper still smells of tar, at\nleast this year.\n",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe tide belongs in the storeroom. That bridge will be ready\nby the end of the week, so bring a lantern. Our ferry only\nruns when the fog clears. The harbor office is heavier than it\nlooks. The long pier keeps better time than my watch, and\nnobody minds.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe boat is ready.\n\nMy brother will be ready by the end of the week, so plan for\nit. The long pier is heavier than it looks. The weather\nstation goes out with the first train. That bridge was moved\nto the far side of the bay. The night crew was moved to the\nfar side of the bay, and that suits me. The lower gate still\nsmells of tar. A spare key needs a new coat of paint. The\nlower gate keeps better time than my watch. The night crew\ngoes out with the first train.\n\nMy brother belongs in the storeroom. The weather station stays\nclosed until the wind drops.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe lower gate has been quiet since Tuesday. The long pier\nneeds a new coat of paint. The keeper has been quiet since\nTuesday. The chart on the wall will be ready by the end of the\nweek. The repair list has been quiet since Tuesday. The\nweather station stays closed until the wind drops.\n\nI know the way."
+   ],
+   "fields": [
+    [
+     "1",
+     "Broken mallet notes → Amber lamp order"
+    ],
+    [
+     "2",
+     "Heavy compass list → Drifting satchel notes"
+    ],
+    [
+     "3",
+     "Polished whistle check → Harbor whistle notes"
+    ],
+    [
+     "4",
+     "Amber buoy order → Granite net list"
+    ],
+    [
+     "Hacking",
+     "Very Easy"
+    ],
+    [
+     "Record",
+     "TERM 00C01718 at 0x00C0171F"
+    ],
+    [
+     "Editor ID",
+     "QuietChartCove"
+    ],
+    [
+     "Colour",
+     "33, 231, 121"
+    ],
+    [
+     "Font",
+     "Monospace"
+    ],
+    [
+     "Header",
+     "Two system lines"
+    ],
+    [
+     "Flags byte",
+     "0x02"
+    ],
+    [
+     "Conditional",
+     "none"
+    ]
+   ]
+  },
+  {
+   "title": "Granite Bay Terminal 2",
+   "subtitle": "GraniteBayTerminal2",
+   "pages": [
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nWe should hurry.\n\n> Inner winch notes\n> Heavy compass list\n> Polished whistle check\n> Amber buoy order",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThat is all.\n\nThe lower gate waits for nobody. The keeper still smells of\ntar, unless the bell rings. The north signal only runs when\nthe fog clears, but do not count on it. The keeper waits for\nnobody. The weather station comes in before noon, if you ask\nme. The morning train goes out with the first train. The\nkeeper is heavier than it looks. Every crate stays closed\nuntil the wind drops. My brother leaves from the second\nlanding.\n\nI can wait.\n\nI should go.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe morning train goes out with the first train. The lower\ngate keeps better time than my watch.\n\n\nThe harbor office is heavier than it looks. The north signal\nneeds a new coat of paint. Our ferry keeps better time than my\nwatch, just like last winter. A spare key waits for nobody.\nEvery crate leaves from the second landing, if you ask me. The\nkeeper is heavier than it looks. The long pier is heavier than\nit looks, just like last winter. The morning train was moved\nto the far side of the bay, as far as I know. The chart on the\nwall stays closed until the wind drops. The night crew was\nmoved to the far side of the bay, so bring a lantern.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\n\nThe keeper has been quiet since Tuesday, unless the bell\nrings. My brother should be checked twice. The lower gate is\nheavier than it looks. That bridge was moved to the far side\nof the bay. The repair list is written down in the green\nledger. A spare key is written down in the green ledger, at\nleast this year. The chart on the wall leaves from the second\nlanding. The long pier is written down in the green ledger.\nThe repair list still smells of tar. The night crew comes in\nbefore noon. The night crew will be ready by the end of the\nweek, and that suits me. The keeper still smells of tar, at\nleast this year.\n",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe tide belongs in the storeroom. That bridge will be ready\nby the end of the week, so bring a lantern. Our ferry only\nruns when the fog clears. The harbor office is heavier than it\nlooks. The long pier keeps better time than my watch, and\nnobody minds.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe boat is ready.\n\nMy brother will be ready by the end of the week, so plan for\nit. The long pier is heavier than it looks. The weather\nstation goes out with the first train. That bridge was moved\nto the far side of the bay. The night crew was moved to the\nfar side of the bay, and that suits me. The lower gate still\nsmells of tar. A spare key needs a new coat of paint. The\nlower gate keeps better time than my watch. The night crew\ngoes out with the first train.\n\nMy brother belongs in the storeroom. The weather station stays\nclosed until the wind drops.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe lower gate has been quiet since Tuesday. The long pier\nneeds a new coat of paint. The keeper has been quiet since\nTuesday. The chart on the wall will be ready by the end of the\nweek. The repair list has been quiet since Tuesday. The\nweather station stays closed until the wind drops.\n\nI know the way."
+   ],
+   "fields": [
+    [
+     "1",
+     "Inner winch notes → plays a recording"
+    ],
+    [
+     "2",
+     "Heavy compass list → Drifting satchel notes"
+    ],
+    [
+     "3",
+     "Polished whistle check → Harbor whistle notes"
+    ],
+    [
+     "4",
+     "Amber buoy order → Granite net list"
+    ],
+    [
+     "Hacking",
+     "Very Easy"
+    ],
+    [
+     "Record",
+     "TERM 00C01130 at 0x00C01137"
+    ],
+    [
+     "Editor ID",
+     "GraniteBayTerminal2"
+    ],
+    [
+     "Colour",
+     "33, 231, 121"
+    ],
+    [
+     "Font",
+     "Monospace"
+    ],
+    [
+     "Header",
+     "Two system lines"
+    ],
+    [
+     "Flags byte",
+     "0x00"
+    ],
+    [
+     "Conditional",
+     "none"
+    ]
+   ]
+  },
+  {
+   "title": "Lower Mill Terminal 2",
+   "subtitle": "LowerMillTerminal2",
+   "pages": [
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nI can wait.\n\n> Heavy compass list\n> Polished whistle check\n> Amber buoy order",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThat is all.\n\nThe lower gate waits for nobody. The keeper still smells of\ntar, unless the bell rings. The north signal only runs when\nthe fog clears, but do not count on it. The keeper waits for\nnobody. The weather station comes in before noon, if you ask\nme. The morning train goes out with the first train. The\nkeeper is heavier than it looks. Every crate stays closed\nuntil the wind drops. My brother leaves from the second\nlanding.\n\nI can wait.\n\nI should go.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe morning train goes out with the first train. The lower\ngate keeps better time than my watch.\n\n\nThe harbor office is heavier than it looks. The north signal\nneeds a new coat of paint. Our ferry keeps better time than my\nwatch, just like last winter. A spare key waits for nobody.\nEvery crate leaves from the second landing, if you ask me. The\nkeeper is heavier than it looks. The long pier is heavier than\nit looks, just like last winter. The morning train was moved\nto the far side of the bay, as far as I know. The chart on the\nwall stays closed until the wind drops. The night crew was\nmoved to the far side of the bay, so bring a lantern.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\n\nThe keeper has been quiet since Tuesday, unless the bell\nrings. My brother should be checked twice. The lower gate is\nheavier than it looks. That bridge was moved to the far side\nof the bay. The repair list is written down in the green\nledger. A spare key is written down in the green ledger, at\nleast this year. The chart on the wall leaves from the second\nlanding. The long pier is written down in the green ledger.\nThe repair list still smells of tar. The night crew comes in\nbefore noon. The night crew will be ready by the end of the\nweek, and that suits me. The keeper still smells of tar, at\nleast this year.\n",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe tide belongs in the storeroom. That bridge will be ready\nby the end of the week, so bring a lantern. Our ferry only\nruns when the fog clears. The harbor office is heavier than it\nlooks. The long pier keeps better time than my watch, and\nnobody minds.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe boat is ready.\n\nMy brother will be ready by the end of the week, so plan for\nit. The long pier is heavier than it looks. The weather\nstation goes out with the first train. That bridge was moved\nto the far side of the bay. The night crew was moved to the\nfar side of the bay, and that suits me. The lower gate still\nsmells of tar. A spare key needs a new coat of paint. The\nlower gate keeps better time than my watch. The night crew\ngoes out with the first train.\n\nMy brother belongs in the storeroom. The weather station stays\nclosed until the wind drops.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe lower gate has been quiet since Tuesday. The long pier\nneeds a new coat of paint. The keeper has been quiet since\nTuesday. The chart on the wall will be ready by the end of the\nweek. The repair list has been quiet since Tuesday. The\nweather station stays closed until the wind drops.\n\nI know the way."
+   ],
+   "fields": [
+    [
+     "1",
+     "Heavy compass list → Drifting satchel notes"
+    ],
+    [
+     "2",
+     "Polished whistle check → Harbor whistle notes"
+    ],
+    [
+     "3",
+     "Amber buoy order → Granite net list"
+    ],
+    [
+     "Hacking",
+     "Very Easy"
+    ],
+    [
+     "Record",
+     "TERM 00C01168 at 0x00C0116F"
+    ],
+    [
+     "Editor ID",
+     "LowerMillTerminal2"
+    ],
+    [
+     "Colour",
+     "33, 231, 121"
+    ],
+    [
+     "Font",
+     "Monospace"
+    ],
+    [
+     "Header",
+     "Two system lines"
+    ],
+    [
+     "Flags byte",
+     "0x02"
+    ],
+    [
+     "Conditional",
+     "none"
+    ]
+   ]
+  },
+  {
+   "title": "Terminal",
+   "subtitle": "HarborMirrorCrossing",
+   "pages": [
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe night crew should be checked twice. My brother should be\nchecked twice, so plan for it.\n\n\n> Hollow valve notes"
+   ],
+   "fields": [
+    [
+     "1",
+     "Hollow valve notes → “I would rather walk.”"
+    ],
+    [
+     "Hacking",
+     "Very Easy"
+    ],
+    [
+     "Record",
+     "TERM 00C01726 at 0x00C0172D"
+    ],
+    [
+     "Editor ID",
+     "HarborMirrorCrossing"
+    ],
+    [
+     "Colour",
+     "33, 231, 121"
+    ],
+    [
+     "Font",
+     "Monospace"
+    ],
+    [
+     "Header",
+     "Two system lines"
+    ],
+    [
+     "Flags byte",
+     "0x00"
+    ],
+    [
+     "Conditional",
+     "none"
+    ]
+   ]
+  },
+  {
+   "title": "Lower Weir Terminal 2",
+   "subtitle": "HollowSatchelReach01",
+   "pages": [
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThat bridge belongs in the storeroom, so bring a lantern. The\nchart on the wall comes in before noon.\n\n> Hollow compass notes\n> Heavy pulley notes\n> Lower pulley check\n> Stormy crate notes\n> Harbor shutter order\n> Harbor shutter order\n> Harbor shutter order\n> Harbor shutter order\n> Harbor shutter order",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe keeper is written down in the green ledger. Our ferry\nstill smells of tar. The last boat comes in before noon, as\nfar as I know. The keeper is written down in the green ledger.\nThe long pier keeps better time than my watch, and nobody\nminds.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe long pier waits for nobody. The weather station goes out\nwith the first train. The long pier waits for nobody. Our\nferry needs a new coat of paint. The chart on the wall goes\nout with the first train, and that suits me.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe harbor office still smells of tar. The night crew was\nmoved to the far side of the bay. The last boat should be\nchecked twice. The tide leaves from the second landing, and\nthat suits me.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe last boat belongs in the storeroom, if you ask me. The\nnight crew belongs in the storeroom. The last boat leaves from\nthe second landing. Our ferry only runs when the fog clears,\nunless the bell rings.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe morning train goes out with the first train. The harbor\noffice only runs when the fog clears. The last boat goes out\nwith the first train. That bridge comes in before noon, and\nthat suits me."
+   ],
+   "fields": [
+    [
+     "1",
+     "Hollow compass notes → “The harbor office is written down in the green ledger, but do not count on it.”"
+    ],
+    [
+     "2",
+     "Heavy pulley notes → “Let me carry that.”"
+    ],
+    [
+     "3",
+     "Lower pulley check → “I would rather walk.”"
+    ],
+    [
+     "4",
+     "Stormy crate notes → “Tell me more.”"
+    ],
+    [
+     "5",
+     "Harbor shutter order → Amber net report"
+    ],
+    [
+     "6",
+     "Harbor shutter order → Amber net report"
+    ],
+    [
+     "7",
+     "Harbor shutter order → Amber net report"
+    ],
+    [
+     "8",
+     "Harbor shutter order → Amber net report"
+    ],
+    [
+     "9",
+     "Harbor shutter order → Amber net report"
+    ],
+    [
+     "Hacking",
+     "Very Easy"
+    ],
+    [
+     "Record",
+     "TERM 00C01734 at 0x00C0173B"
+    ],
+    [
+     "Editor ID",
+     "HollowSatchelReach01"
+    ],
+    [
+     "Colour",
+     "33, 231, 121"
+    ],
+    [
+     "Font",
+     "Monospace"
+    ]
+   ]
+  },
+  {
+   "title": "Upper Junction Terminal 2",
+   "subtitle": "LongSatchelPier",
+   "pages": [
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe night crew should be checked twice. My brother should be\nchecked twice, so plan for it.\n\n\n> Long valve log\n> Outer winch log",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nEvery crate leaves from the second landing.\n\nMy brother stays closed until the wind drops. The long pier\nstill smells of tar.\n\nI can wait.\n\nMy brother comes in before noon. The weather station goes out\nwith the first train. The tide stays closed until the wind\ndrops, if you ask me.\n\nThat is all.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThe keeper is written down in the green ledger.\n\nThe weather station leaves from the second landing, so plan\nfor it. That bridge comes in before noon.\n\nKeep the change.\n\nThe old lamp keeps better time than my watch. A spare key\nstill smells of tar. The old lamp keeps better time than my\nwatch. That bridge leaves from the second landing, as far as I\nknow. The chart on the wall was moved to the far side of the\nbay. Our ferry keeps better time than my watch.\n\nThe chart on the wall was moved to the far side of the bay.",
+    "NORTH SHORE SHARED TERMINAL SYSTEM\nCOPYRIGHT 1994-1996 NORTH SHORE RAILWAY\n-Server 3-\n\nThat is all.\n\nI should go."
+   ],
+   "fields": [
+    [
+     "1",
+     "Long valve log → Inner gauge report"
+    ],
+    [
+     "2",
+     "Outer winch log → Amber net report"
+    ],
+    [
+     "Hacking",
+     "Very Easy"
+    ],
+    [
+     "Record",
+     "TERM 00C01742 at 0x00C01749"
+    ],
+    [
+     "Editor ID",
+     "LongSatchelPier"
+    ],
+    [
+     "Colour",
+     "33, 231, 121"
+    ],
+    [
+     "Font",
+     "Monospace"
+    ],
+    [
+     "Header",
+     "Two system lines"
+    ],
+    [
+     "Flags byte",
+     "0x02"
+    ],
+    [
+     "Conditional",
+     "none"
+    ]
+   ]
+  }
+ ],
+ "topics": {
+  "greet": {
+   "title": "GREETING",
+   "id": "0x00C01750",
+   "variants": [
+    {
+     "info": "0x00C01757",
+     "lines": [
+      "The old lamp is written down in the green ledger. The north signal waits for nobody, just like last winter."
+     ],
+     "conditions": [
+      [
+       "ok",
+       "Harbor talk is running"
+      ]
+     ],
+     "choices": [
+      "topic2",
+      "topic3",
+      "topic4",
+      "topic5",
+      "topic6",
+      "topic7",
+      "topic8",
+      "topic9",
+      "topic10",
+      "bye"
+     ],
+     "flags": "Say Once",
+     "emotion": "Happy (5), 50",
+     "note": null,
+     "end": false
+    }
+   ]
+  },
+  "topic2": {
+   "title": "That is all.",
+   "id": "0x00C0175E",
+   "variants": [
+    {
+     "info": "0x00C01765",
+     "lines": [
+      "I found your compass."
+     ],
+     "conditions": [
+      [
+       "ok",
+       "Harbor talk is running"
+      ],
+      [
+       "gtg",
+       "Stage 10 of The Night Ferry is done"
+      ]
+     ],
+     "choices": [
+      "topic11",
+      "topic12",
+      "topic13"
+     ],
+     "flags": "Say Once",
+     "emotion": null,
+     "note": null,
+     "end": false
+    }
+   ]
+  },
+  "topic3": {
+   "title": "Can you show me the way to the pier?",
+   "id": "0x00C0176C",
+   "variants": [
+    {
+     "info": "0x00C01773",
+     "lines": [
+      "A spare key has been quiet since Tuesday, just like last winter. The last boat goes out with the first train."
+     ],
+     "conditions": [
+      [
+       "ok",
+       "Harbor talk is running"
+      ],
+      [
+       "gtg",
+       "Objective 20 of The Night Ferry is shown"
+      ],
+      [
+       "ok",
+       "Objective 20 of The Night Ferry is not completed"
+      ]
+     ],
+     "choices": null,
+     "flags": null,
+     "emotion": null,
+     "note": null,
+     "end": false
+    }
+   ]
+  },
+  "topic4": {
+   "title": "Why is the bell ringing?",
+   "id": "0x00C0177A",
+   "variants": [
+    {
+     "info": "0x00C01781",
+     "lines": [
+      "The long pier keeps better time than my watch. The lower gate is written down in the green ledger, and nobody minds."
+     ],
+     "conditions": [
+      [
+       "ok",
+       "Harbor talk is running"
+      ],
+      [
+       "gtg",
+       "Objective 30 of The Night Ferry is shown"
+      ],
+      [
+       "ok",
+       "Objective 30 of The Night Ferry is not completed"
+      ]
+     ],
+     "choices": null,
+     "flags": null,
+     "emotion": "Anger (1), 5",
+     "note": "A spare key still smells of tar. Our ferry has been quiet since Tuesday, at least this year.",
+     "end": false
+    }
+   ]
+  },
+  "topic5": {
+   "title": "What happened to the old bridge?",
+   "id": "0x00C01788",
+   "variants": [
+    {
+     "info": "0x00C0178F",
+     "lines": [
+      "The north signal is written down in the green ledger. The last boat comes in before noon, so plan for it. The chart on the wall will be ready by the end of the week."
+     ],
+     "conditions": [
+      [
+       "ok",
+       "Harbor talk is running"
+      ],
+      [
+       "gtg",
+       "Objective 40 of The Night Ferry is shown"
+      ],
+      [
+       "ok",
+       "Objective 40 of The Night Ferry is not completed"
+      ]
+     ],
+     "choices": null,
+     "flags": null,
+     "emotion": null,
+     "note": null,
+     "end": false
+    }
+   ]
+  },
+  "topic6": {
+   "title": "I would rather walk.",
+   "id": "0x00C01796",
+   "variants": [
+    {
+     "info": "0x00C0179D",
+     "lines": [
+      "The chart on the wall goes out with the first train. The last boat belongs in the storeroom. My brother goes out with the first train.",
+      "The chart on the wall belongs in the storeroom."
+     ],
+     "conditions": [
+      [
+       "ok",
+       "Harbor talk is running"
+      ]
+     ],
+     "choices": null,
+     "flags": "Goodbye, Say Once",
+     "emotion": null,
+     "note": null,
+     "end": true
+    }
+   ]
+  },
+  "topic7": {
+   "title": "Are you waiting for someone?",
+   "id": "0x00C017A4",
+   "variants": [
+    {
+     "info": "0x00C017AB",
+     "lines": [
+      "Our ferry needs a new coat of paint. A spare key has been quiet since Tuesday. The tide stays closed until the wind drops. The keeper is written down in the green ledger, unless the bell rings.",
+      "The morning train comes in before noon, so plan for it. The repair list only runs when the fog clears. The north signal needs a new coat of paint, and nobody minds.",
+      "The north signal has been quiet since Tuesday. The repair list has been quiet since Tuesday. The repair list only runs when the fog clears."
+     ],
+     "conditions": [
+      [
+       "ok",
+       "Harbor talk is running"
+      ]
+     ],
+     "choices": null,
+     "flags": "Say Once",
+     "emotion": null,
+     "note": null,
+     "end": false
+    }
+   ]
+  },
+  "topic8": {
+   "title": "Is there any work at the harbor?",
+   "id": "0x00C017B2",
+   "variants": [
+    {
+     "info": "0x00C017B9",
+     "lines": [
+      "The last boat will be ready by the end of the week. My brother will be ready by the end of the week.",
+      "The last boat should be checked twice. The harbor office only runs when the fog clears. The tide stays closed until the wind drops.",
+      "Our ferry still smells of tar, but do not count on it."
+     ],
+     "conditions": [
+      [
+       "ok",
+       "Harbor talk is running"
+      ]
+     ],
+     "choices": [
+      "topic14",
+      "topic15",
+      "topic16"
+     ],
+     "flags": "Say Once",
+     "emotion": null,
+     "note": null,
+     "end": false
+    }
+   ]
+  },
+  "topic9": {
+   "title": "Can you mend a rope?",
+   "id": "0x00C017C0",
+   "variants": [
+    {
+     "info": "0x00C017C7",
+     "lines": [
+      "That bridge comes in before noon. The tide comes in before noon, and that suits me.",
+      "The night crew was moved to the far side of the bay, if you ask me. The night crew leaves from the second landing."
+     ],
+     "conditions": [
+      [
+       "ok",
+       "Harbor talk is running"
+      ]
+     ],
+     "choices": null,
+     "flags": null,
+     "emotion": null,
+     "note": null,
+     "end": false
+    }
+   ]
+  },
+  "topic10": {
+   "title": "I will help with the lamp.",
+   "id": "0x00C017CE",
+   "variants": [
+    {
+     "info": "0x00C017D5",
+     "lines": [
+      "Can you show me the way to the pier?"
+     ],
+     "conditions": [
+      [
+       "ok",
+       "Harbor talk is running"
+      ]
+     ],
+     "choices": [
+      "topic17",
+      "topic18",
+      "topic19"
+     ],
+     "flags": null,
+     "emotion": null,
+     "note": null,
+     "end": false
+    }
+   ]
+  },
+  "topic17": {
+   "title": "How deep is the water?",
+   "id": "0x00C017DC",
+   "variants": [
+    {
+     "info": "0x00C017E3",
+     "lines": [
+      "The chart on the wall should be checked twice, as far as I know. The keeper only runs when the fog clears. The weather station belongs in the storeroom, if you ask me.",
+      "The lower gate still smells of tar. The night crew goes out with the first train. The weather station leaves from the second landing.",
+      "The weather station leaves from the second landing. That bridge goes out with the first train. The harbor office waits for nobody."
+     ],
+     "conditions": [
+      [
+       "ok",
+       "Harbor talk is running"
+      ]
+     ],
+     "choices": [
+      "topic20",
+      "topic18",
+      "topic19"
+     ],
+     "flags": null,
+     "emotion": null,
+     "note": null,
+     "end": false
+    }
+   ]
+  },
+  "topic18": {
+   "title": "Could you open the lower gate?",
+   "id": "0x00C017EA",
+   "variants": [
+    {
+     "info": "0x00C017F1",
+     "lines": [
+      "That bridge was moved to the far side of the bay, so bring a lantern. My brother will be ready by the end of the week. The chart on the wall belongs in the storeroom, as far as I know.",
+      "The lower gate keeps better time than my watch, but do not count on it. The lower gate still smells of tar. The weather station leaves from the second landing, so plan for it.",
+      "A spare key keeps better time than my watch. The last boat stays closed until the wind drops. My brother leaves from the second landing."
+     ],
+     "conditions": [
+      [
+       "ok",
+       "Harbor talk is running"
+      ]
+     ],
+     "choices": [
+      "topic17",
+      "topic20",
+      "topic19"
+     ],
+     "flags": null,
+     "emotion": null,
+     "note": null,
+     "end": false
+    }
+   ]
+  },
+  "topic19": {
+   "title": "I should go.",
+   "id": "0x00C017F8",
+   "variants": [
+    {
+     "info": "0x00C017FF",
+     "lines": [
+      "The long pier keeps better time than my watch."
+     ],
+     "conditions": [
+      [
+       "ok",
+       "Harbor talk is running"
+      ]
+     ],
+     "choices": null,
+     "flags": null,
+     "emotion": null,
+     "note": null,
+     "end": false
+    }
+   ]
+  },
+  "topic11": {
+   "title": "Keep the change.",
+   "id": "0x00C01806",
+   "variants": [
+    {
+     "info": "0x00C0180D",
+     "lines": [
+      "The lower gate still smells of tar. The north signal keeps better time than my watch. Every crate comes in before noon.",
+      "The lower gate is written down in the green ledger, and nobody minds. A spare key only runs when the fog clears.",
+      "The last boat belongs in the storeroom. The old lamp has been quiet since Tuesday, but do not count on it.",
+      "The chart on the wall was moved to the far side of the bay, so plan for it. The tide comes in before noon. The chart on the wall goes out with the first train.",
+      "The old lamp keeps better time than my watch. My brother stays closed until the wind drops. The keeper needs a new coat of paint."
+     ],
+     "conditions": [
+      [
+       "?",
+       "The north lamp is lit"
+      ]
+     ],
+     "choices": null,
+     "flags": null,
+     "emotion": null,
+     "note": null,
+     "end": false
+    },
+    {
+     "info": "0x00C01814",
+     "lines": [
+      "The keeper needs a new coat of paint. Every crate was moved to the far side of the bay.",
+      "The lower gate is written down in the green ledger, and nobody minds. A spare key only runs when the fog clears.",
+      "The last boat belongs in the storeroom. The old lamp has been quiet since Tuesday, but do not count on it.",
+      "The chart on the wall was moved to the far side of the bay, so plan for it. The tide comes in before noon. The chart on the wall goes out with the first train.",
+      "The old lamp keeps better time than my watch. My brother stays closed until the wind drops. The keeper needs a new coat of paint."
+     ],
+     "conditions": [],
+     "choices": null,
+     "flags": null,
+     "emotion": null,
+     "note": null,
+     "end": false
+    }
+   ]
+  },
+  "topic12": {
+   "title": "May I borrow a lantern?",
+   "id": "0x00C0181B",
+   "variants": [
+    {
+     "info": "0x00C01822",
+     "lines": [
+      "My brother was moved to the far side of the bay, so bring a lantern. The harbor office only runs when the fog clears."
+     ],
+     "conditions": [
+      [
+       "ok",
+       "Harbor talk is running"
+      ]
+     ],
+     "choices": null,
+     "flags": null,
+     "emotion": null,
+     "note": null,
+     "end": false
+    }
+   ]
+  },
+  "topic13": {
+   "title": "We should hurry.",
+   "id": "0x00C01829",
+   "variants": [
+    {
+     "info": "0x00C01830",
+     "lines": [
+      "My brother will be ready by the end of the week, so bring a lantern. The morning train goes out with the first train, so bring a lantern."
+     ],
+     "conditions": [
+      [
+       "ok",
+       "Harbor talk is running"
+      ]
+     ],
+     "choices": null,
+     "flags": null,
+     "emotion": null,
+     "note": null,
+     "end": false
+    }
+   ]
+  },
+  "bye": {
+   "title": "Goodbye.",
+   "id": "0x00C01837",
+   "variants": [
+    {
+     "info": "0x00C0183E",
+     "lines": [
+      "I know the way."
+     ],
+     "conditions": [
+      [
+       "ok",
+       "The Night Ferry is not completed"
+      ],
+      [
+       "?",
+       "Variable bLampHelp of The Night Ferry is 1"
+      ]
+     ],
+     "choices": null,
+     "flags": "Goodbye",
+     "emotion": null,
+     "note": null,
+     "end": true
+    },
+    {
+     "info": "0x00C01845",
+     "lines": [
+      "I found your compass."
+     ],
+     "conditions": [],
+     "choices": null,
+     "flags": "Goodbye",
+     "emotion": null,
+     "note": null,
+     "end": true
+    }
+   ]
+  },
+  "topic14": {
+   "title": "Do you have a spare chart?",
+   "id": null,
+   "variants": []
+  },
+  "topic15": {
+   "title": "How far is it to the lighthouse?",
+   "id": null,
+   "variants": []
+  },
+  "topic16": {
+   "title": "I can wait.",
+   "id": null,
+   "variants": []
+  },
+  "topic20": {
+   "title": "Who painted the boats?",
+   "id": null,
+   "variants": []
+  }
+ },
+ "findings": [
+  [
+   "narrowcharthead_00c0184c_1.ogg",
+   "paintedchartpier",
+   "00C0184C",
+   "86 KB"
+  ],
+  [
+   "rustedshutterreach_00c01853_1.ogg",
+   "paintedchartpier",
+   "00C01853",
+   "75 KB"
+  ],
+  [
+   "narrowcompasscove01_00c0185a_1.ogg",
+   "paintedchartpier",
+   "00C0185A",
+   "53 KB"
+  ],
+  [
+   "narrowcompasscove01_00c0185a_2.ogg",
+   "paintedchartpier",
+   "00C0185A",
+   "19 KB"
+  ],
+  [
+   "narrowcompasscove01_00c0185a_3.ogg",
+   "paintedchartpier",
+   "00C0185A",
+   "63 KB"
+  ],
+  [
+   "woodensatchelcove_00c01861_1.ogg",
+   "paintedchartpier",
+   "00C01861",
+   "92 KB"
+  ],
+  [
+   "coppermalletmill_00c01868_1.ogg",
+   "paintedchartpier",
+   "00C01868",
+   "83 KB"
+  ],
+  [
+   "birchkettleridge01_00c0186f_1.ogg",
+   "paintedchartpier",
+   "00C0186F",
+   "20 KB"
+  ],
+  [
+   "woodenshutterweir_00c01876_1.ogg",
+   "northernlampcove",
+   "00C01876",
+   "65 KB"
+  ],
+  [
+   "woodensatchelcove_00c0187d_1.ogg",
+   "quietbracketlanding",
+   "00C0187D",
+   "81 KB"
+  ],
+  [
+   "woodensatchelcove_00c01884_1.ogg",
+   "quietbracketlanding",
+   "00C01884",
+   "92 KB"
+  ],
+  [
+   "woodensatchelcove_00c0188b_1.ogg",
+   "quietbracketlanding",
+   "00C0188B",
+   "39 KB"
+  ],
+  [
+   "granitetillerorchard_00c01892_1.ogg",
+   "quietbrackethead",
+   "00C01892",
+   "40 KB"
+  ],
+  [
+   "granitetillerorchard_00c01899_1.ogg",
+   "quietbrackethead",
+   "00C01899",
+   "53 KB"
+  ],
+  [
+   "granitetillerorchard_00c018a0_1.ogg",
+   "quietbrackethead",
+   "00C018A0",
+   "11 KB"
+  ],
+  [
+   "granitetillerorchard_00c018a7_1.ogg",
+   "quietbrackethead",
+   "00C018A7",
+   "17 KB"
+  ],
+  [
+   "woodensatchelcove_00c018ae_1.ogg",
+   "polishedpulleyweir01",
+   "00C018AE",
+   "32 KB"
+  ]
+ ]
+}

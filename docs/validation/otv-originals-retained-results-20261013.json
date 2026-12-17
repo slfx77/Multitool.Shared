@@ -1,0 +1,176 @@
+{
+  "component": "OTV checked original extraction and retained interrupted conversion results",
+  "date": "2026-10-13",
+  "base": "6d91638246f521b61feb9bc1ddd2dcbed565c069",
+  "checkpoint": "8ff0462b53479b3833624a95a4c461bd1e6645cc",
+  "shared_pin": "15601f485f127168fd977e191800b4b88430a880",
+  "source_sha256": {
+    "src/OregonTrailViewer/App/Controls/CatalogTableView.xaml": "e7be69aa73b2947596f84b7651d3a48219b44e5125c804a65d9d7f0cd791ff57",
+    "src/OregonTrailViewer/App/Controls/CatalogTableView.xaml.cs": "5d7cc99b605ef44394c0ca737f1170ff49d8008e4b3ad4566d19ec26f13e67c5",
+    "src/OregonTrailViewer/App/MainWindow.Data.cs": "8ae96c5e692a95a2d9f9b67172e91848d76a07f84269a3f65f086188159dd04a",
+    "src/OregonTrailViewer/App/MainWindow.Extraction.cs": "2dd44a05188bd91c62edf855f9b41780e9109078f405bec6fbbc990ea49aa48b",
+    "src/OregonTrailViewer/App/MainWindow.xaml.cs": "ab9d943948a16e7c49832b474b69cfa3e0745ed4364713db28a55595b294a970",
+    "src/OregonTrailViewer/Core/Operations/AssetExtractionOperation.cs": "5d1b3f63d417cd0bedb442e40325ce6d4dbcd835ced37af8b3c13cb3ba99d0e6",
+    "src/OregonTrailViewer/Resources/en-US.json": "99a3af8c236b94af6108a270f4937919066b4fd9653f751a77f19cbac0b20da0",
+    "src/OregonTrailViewer/Core/Browsing/CatalogCheckSelection.cs": "cb3a4f4385975356174a443d9bd2ff2389b8c02e6635b2df53e22b42fe40fa28",
+    "tests/OregonTrailViewer.Tests/Core/AssetExtractionBatchTests.cs": "27ccb18cbf53871805e254e2e6be3c8b3d7d50e426e8f6374d44a8345978df38",
+    "tests/OregonTrailViewer.Tests/Core/CatalogCheckSelectionTests.cs": "3348b76fff947ac0b415521be7c9797cb95b7d46b2b51167287b7e1bebd83469",
+    "src/OregonTrailViewer/App/Pages/BatchConverterPage.Conversion.cs": "8d79e0ad312c39a2ade4ed78709c14ee3856813d6d3c8c3b32d60b6e5254483a",
+    "src/OregonTrailViewer/Core/Converters/BatchConverter.cs": "2fb294eafd4beec10ec078a7a78e107bb633cd042eb1d8b2447b8e1f6a816bfd",
+    "src/OregonTrailViewer/Core/Operations/BatchConversionOperation.cs": "cd5a7a097776b19940dfe33cb7f570c85888fe65953af339f7a0dacb05bcc3b4",
+    "src/OregonTrailViewer/Core/Operations/BatchConversionRequest.cs": "3644784b700405d9db282ba43fbb339f794dfdbe261bcbaa756b28bc41bdd9c5",
+    "tests/OregonTrailViewer.Tests/Core/BatchConversionRetainedResultsTests.cs": "85560cbfe78ee5e28dcb2e43e6c028a896698f433f4868274c7ebb1b68ebd44e"
+  },
+  "payload_sha256": {
+    "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": "bf0a54da9649742029fd8e1819b979cc941ab7d2ce91e1fba34b9633d978be46",
+    "src/OregonTrailViewer/bin/Release/net10.0-windows10.0.19041.0/win-x64/OregonTrailViewer.dll": "3e76666efa5f04cb063f3522352670992eef342e1de247455bd29d33c03747ce",
+    "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": "7eb550309b70b99d9608a28b00284ad0b78db2bb5cd2f86b798cc058d6434f7f"
+  },
+  "committed_source_matches_qualified_source": true,
+  "implementation": [
+    "Data uses pinned Shared AssetCheckSelection over original catalog entries; row and visible-header checks preserve hidden membership independently of preview and conversion checks.",
+    "Focused or checked extraction captures membership/options before its picker; registered otv.extract runs through Shared RecoverableOperation and ExportJobPresenter with retained source ownership, original paths and individual failures.",
+    "The existing grouped converter synchronously reports immutable final outcome chunks after installation or ordinary failure. GUI presents returned full results or confirmed partial results after drain before canceled/faulted status; public APIs, CLI schema/exit behavior and grouping remain unchanged."
+  ],
+  "validation": {
+    "profile": "Release/Full isolated maintained coordinator, existing locked graph --no-restore",
+    "extraction_portable": {
+      "warnings": 6,
+      "errors": 0,
+      "seconds": 13.31
+    },
+    "conversion_portable": {
+      "warnings": 6,
+      "errors": 0,
+      "seconds": 21.68
+    },
+    "windows": {
+      "warnings": 21,
+      "errors": 0,
+      "seconds": 72.07
+    },
+    "extraction_tests": {
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791900635395,
+      "stop": 1791900636839
+    },
+    "conversion_tests": {
+      "tests": 20,
+      "passed": 20,
+      "failed": 0,
+      "pending": 0,
+      "skipped": 0,
+      "other": 0,
+      "suites": 1,
+      "start": 1791901093781,
+      "stop": 1791901095600
+    },
+    "unique_test_cases": 37,
+    "new_cases": 17,
+    "introduced_actionable_findings_remaining": 0,
+    "diagnostic_successors": [
+      "Initial test CA2201 repaired before extraction successor.",
+      "Internal converter CancellationToken moved last to resolve CA1068; public signatures unchanged.",
+      "Missing Automation.Peers import caused initial CS0103 and cascading XAML resolution errors; passing successor includes correct namespace.",
+      "Two nested conditional findings fixed; generated XAML instance event connections justify two method-scoped S2325 exceptions."
+    ],
+    "narrow_exceptions": [
+      {
+        "id": "S2325",
+        "file": "src/OregonTrailViewer/App/Controls/CatalogTableView.xaml.cs",
+        "methods": [
+          "OnRowCheckBoxPointer",
+          "OnRowCheckBoxTapped"
+        ],
+        "reason": "Generated CatalogTableView.g.cs connects PointerPressed/PointerReleased/Tapped through this; instance handlers required."
+      }
+    ],
+    "review": "Scoped post-build WinUI review passes: original-source/check identity, virtualization, constant-time visible aggregates per changed item plus realized rows, bindings/accessibility/localization, independent preview, capture-before-picker, retained job owners and terminal result/error handling.",
+    "native": "Not run. Bethesda retains desktop/cycle13/shutdown ownership.",
+    "extraction_portable_qualification": {
+      "base": "6d91638246f521b61feb9bc1ddd2dcbed565c069",
+      "source_sha256": {
+        "src/OregonTrailViewer/Core/Browsing/CatalogCheckSelection.cs": "cb3a4f4385975356174a443d9bd2ff2389b8c02e6635b2df53e22b42fe40fa28",
+        "src/OregonTrailViewer/Core/Operations/AssetExtractionOperation.cs": "5d1b3f63d417cd0bedb442e40325ce6d4dbcd835ced37af8b3c13cb3ba99d0e6",
+        "tests/OregonTrailViewer.Tests/Core/CatalogCheckSelectionTests.cs": "3348b76fff947ac0b415521be7c9797cb95b7d46b2b51167287b7e1bebd83469",
+        "tests/OregonTrailViewer.Tests/Core/AssetExtractionBatchTests.cs": "27ccb18cbf53871805e254e2e6be3c8b3d7d50e426e8f6374d44a8345978df38"
+      },
+      "payload_sha256": {
+        "src/OregonTrailViewer/bin/Release/net10.0/OregonTrailViewer.dll": "b221b16afb6c97ce1ecc1ababa5bcca70ae3776e00d08d3864403d06efba8f53",
+        "tests/OregonTrailViewer.Tests/bin/Release/net10.0/OregonTrailViewer.Tests.dll": "4fe6d314e72eadbfa8c87c7e70f589b16e768f80411c08e0e22eb111822cb927"
+      },
+      "tests": {
+        "tests": 21,
+        "passed": 21,
+        "failed": 0,
+        "pending": 0,
+        "skipped": 0,
+        "other": 0,
+        "suites": 1,
+        "start": 1791900635395,
+        "stop": 1791900636839
+      },
+      "note": "Portable extraction build/test precedes following conversion-observer change and final Windows UI build."
+    },
+    "test_logs": [
+      "TestOutput/otv-checked-extraction-20261013/focused.ctrf.json",
+      "TestOutput/otv-retained-conversion-20261013/focused.ctrf.json"
+    ]
+  },
+  "limits": [
+    "Native checkbox keyboard/pointer behavior, recycling, layout/DPI, live language, partial results and source-replacement/close interaction remain unverified.",
+    "Captured membership and leases preserve original identity and lifetime; loose payloads are opened lazily, not frozen byte snapshots before the picker.",
+    "Conversion staging cleanup retains original behavior and may replace an execution exception if cleanup also fails.",
+    "Hierarchy-aware Assets table adoption remains implementation work; broader bank/decoder allocations, fidelity, quality/licensing/platform/publish gates remain open."
+  ],
+  "logs": [
+    {
+      "path": "TestOutput/otv-checked-extraction-20261013/portable.log.gz",
+      "original_bytes": 74947,
+      "compressed_bytes": 6517,
+      "original_sha256": "357cfda4c1e0304ddce6c7cc03094735477e75255f1d38590ad645ab7cc02184"
+    },
+    {
+      "path": "TestOutput/otv-checked-extraction-20261013/portable-final.log.gz",
+      "original_bytes": 44146,
+      "compressed_bytes": 4879,
+      "original_sha256": "3b8ce816a24d5300e24d1010a9643fdc958a17e008692d5d559ebff78c4642e5"
+    },
+    {
+      "path": "TestOutput/otv-retained-conversion-20261013/portable.log.gz",
+      "original_bytes": 75706,
+      "compressed_bytes": 7043,
+      "original_sha256": "fca3971786430a33a7b8a6e7621c078808d00466f45b1f35ce97a4c086cf739f"
+    },
+    {
+      "path": "TestOutput/otv-retained-conversion-20261013/portable-final.log.gz",
+      "original_bytes": 73779,
+      "compressed_bytes": 6112,
+      "original_sha256": "46ed4993f04f3c24cf69e6e07abf552cbe895d60969e2258006fbdd66c357d87"
+    },
+    {
+      "path": "TestOutput/otv-retained-conversion-20261013/windows.log.gz",
+      "original_bytes": 122128,
+      "compressed_bytes": 10552,
+      "original_sha256": "3075f695289e4fde342c78e29ca44b92b968a08db35a3d291b75ee218e5d27d5"
+    },
+    {
+      "path": "TestOutput/otv-retained-conversion-20261013/windows-final.log.gz",
+      "original_bytes": 210843,
+      "compressed_bytes": 17744,
+      "original_sha256": "7179e53085968d342916c3bd7ed729e6ab2c3d205206b4af435fe1db985ab827"
+    },
+    {
+      "path": "TestOutput/otv-retained-conversion-20261013/windows-qualified.log.gz",
+      "original_bytes": 206978,
+      "compressed_bytes": 17115,
+      "original_sha256": "e9a262eca85977d7042d5acecabb029651a1c551e67e04147ffbdd5496a48d1d"
+    }
+  ]
+}

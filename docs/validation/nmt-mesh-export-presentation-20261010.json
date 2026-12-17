@@ -1,0 +1,137 @@
+{
+  "sourceCommit": "b4460da4baf48e6f0aac1dab737e89c25db246c8",
+  "sourceParent": "ab7839364cc8fbb545e9dd9ac148b487f7ff1d21",
+  "sharedPin": "94bf7f9d091a5a65a73afc840687fab842404a27",
+  "sources": [
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabOperationCoordinator.cs",
+      "sha256": "43005ed4cdc374259d1d9d8b255cf8ea83326999c1e92452200091bc95dada30",
+      "committedSha256": "f1bea39769788cbd6ae21ef81242f4dbeb6a0632ee3bbbf8365c6f2a9f0edde9"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTabBatchRunner.cs",
+      "sha256": "09c69292b1d022d827bc45d8390a5e938606f233597476196ffb1a64b6894e2c",
+      "committedSha256": "c630f71aa69142a41744bc0a4662908af327e280a13d3873ea849daa98aaf587"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml.cs",
+      "sha256": "9b7f47fd4ed7c4a6553ca207e39916b0cba13857c1fd271bba8e81c5f8dafc96",
+      "committedSha256": "1993920304a72c7fc50e0d8c0e009441ed9d5324220d4239610ca8272da61bc9"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml.cs",
+      "sha256": "26b0197ffe8ed4270abb4c185dcd1e5ac401355a80c24dd61cf5b48ab7522c5b",
+      "committedSha256": "61cab7ac6dd0ae4846072acc3b3ca3be56338caa70d0af81669db5dee1ed146f"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/MeshConverterTab.xaml",
+      "sha256": "b8bcbcf4112b68ba387bf0019756a3f01613465076c7039b8e30196813194a03",
+      "committedSha256": "70b26d3b27316703f8875224703709c83ddec87e07c1741cc2458feb7aadc205"
+    },
+    {
+      "path": "src/NeversoftMultitool/App/Tabs/LevelsTab.xaml",
+      "sha256": "3846b25004fc66e53e2388573c046725fe80dee69276bf41478d0cb33f66fb99",
+      "committedSha256": "789c45a56449a33c0e57bae340d653e40d802e81f6f75b32b8ef5d1a7cbae6db"
+    }
+  ],
+  "frozenCount": 88,
+  "build": {
+    "mode": "windows",
+    "attempt": 2,
+    "startUtc": "2026-10-10T17:58:46.9470060Z",
+    "endUtc": "2026-10-10T18:04:30.2244306Z",
+    "seconds": 343.2777595,
+    "warnings": 338,
+    "errors": 0,
+    "frozenInputsUnchanged": true,
+    "project": "src/NeversoftMultitool/NeversoftMultitool.csproj",
+    "arguments": [
+      "-NoProfile",
+      "-File",
+      "C:\\dev\\Multitool\\NeversoftMultitool\\tools\\scripts\\build.ps1",
+      "-Project",
+      "src/NeversoftMultitool/NeversoftMultitool.csproj",
+      "-Configuration",
+      "Release",
+      "-AnalyzerProfile",
+      "Full",
+      "-MaxNodes",
+      "1",
+      "-ShutdownAfter",
+      "-Framework",
+      "net10.0-windows10.0.19041.0",
+      "-Property",
+      "Platform=x64",
+      "-BuildArgs",
+      "--no-restore"
+    ]
+  },
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "sha256": "5408a05d876af1e8b3fbdd722f87ff69345310c05ba2ca4a40137029e7e95c8f",
+      "bytes": 33371648
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+      "sha256": "39df20ddc53ade80f8cfafb6cd0a08ca51db6422117c59926daa3a9bcee99e44",
+      "bytes": 1061888
+    }
+  ],
+  "diagnostics": {
+    "introduced": 0,
+    "inherited": []
+  },
+  "preserved": {
+    "inheritedIndex": true,
+    "rootReadme": true,
+    "exactCleanSubmodule": true,
+    "cliAndOutputPolicies": true
+  },
+  "reuse": "Pinned NativeExportJobStatus: one native controls/localization/coalescer implementation. Original OperationCoordinator and MeshExportWorkflow retain execution, cancellation, input leases, results and drain.",
+  "units": "Confirmed input occurrences, including duplicate names; successful converter returns are written occurrences, not counts of child files. Interrupted and unstarted slots remain unconfirmed.",
+  "review": [
+    "Prior source-only independent review verified constructor admission, counts/cancel/reentry and completion ownership; found pinned Dispose first-failure detachment caveat. Adapter now attempts Clear, Dispose and original owner independently.",
+    "Scoped winui-code-review: stock ProgressBar/TextBlock, existing CaptionTextBlockStyle, wrapping, 4px spacing, stable pane automation IDs and polite live region; existing window localization retained. No new ViewModel, binding framework, custom template or processing implementation.",
+    "Native control interaction, injected failures and actual shutdown not exercised. Existing global elapsed/first-error/percentage text is preserved and broader localization/diagnostic debt remains."
+  ],
+  "bounds": [
+    "Additional recorded-result reduction O(n) time and O(1) scratch over original occurrence results.",
+    "Shared progress delivery retains one pending summary and one dispatch flag; no per-progress queue added.",
+    "Retained presentation errors use O(f) storage for f observed failures, separate from original input/job ownership."
+  ],
+  "remaining": [
+    "Native checked single/multiple/partial-failure/cancel/reentry/source replacement acceptance",
+    "Language/resize/keyboard/terminal caption and following render/animated-export checks",
+    "Shutdown/injected control failures and lease retirement",
+    "No new portable, real-game, GPU, Linux/macOS or release qualification",
+    "M1-M6/TB1-TB6, platform, repository diagnostics, licensing and release readiness"
+  ],
+  "logRetention": [
+    {
+      "path": "windows-build-attempt1.log",
+      "sha256": "f256e812272bd7f614d2a215ea16aba5c99f470e92009028262405ea9b931641",
+      "bytes": 250874,
+      "gzipBytes": 10076
+    },
+    {
+      "path": "windows-build-attempt1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 54
+    },
+    {
+      "path": "windows-build-attempt2.log",
+      "sha256": "f5015ffe283d64ad525faed320aea23b3a278c003ca929b492f2446770f797b5",
+      "bytes": 248185,
+      "gzipBytes": 9457
+    },
+    {
+      "path": "windows-build-attempt2.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "gzipBytes": 54
+    }
+  ],
+  "applicationHandoffCommit": "722292770d3508c1324709b6d744c7459e173aa0"
+}

@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <UserControl
     x:Class="Slfx77.Multitool.WinUI.Browsing.SourceToolbar"
     x:Name="ToolbarRoot"
@@ -10,27 +11,44 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <Grid ColumnSpacing="8">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*" />
-                <ColumnDefinition Width="*" MaxWidth="240" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" MaxWidth="240" />
             </Grid.ColumnDefinitions>
-            <Grid ColumnSpacing="8" VerticalAlignment="Center">
+            <TextBlock x:Name="SourceLabel" VerticalAlignment="Center" Margin="0,0,0,2"
+                       AutomationProperties.AutomationId="Explore.SourceLabel" />
+            <TextBox x:Name="SourcePathText" Grid.Column="1" IsReadOnly="True" MinWidth="0"
+                     Style="{StaticResource MultitoolIoTextBoxStyle}" Margin="0"
+                     VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                     AutomationProperties.LabeledBy="{Binding ElementName=SourceLabel}"
+                     AutomationProperties.AutomationId="Explore.SourcePath" />
+            <CommandBar x:Name="SourceCommands" Grid.Column="2" IsDynamicOverflowEnabled="True"
+                        DefaultLabelPosition="Collapsed" ClosedDisplayMode="Compact"
+                        HorizontalAlignment="Right" HorizontalContentAlignment="Stretch"
+                        AutomationProperties.AutomationId="Explore.SourceCommands" />
+            <!-- Sharing the path column accounts for translated labels, text scaling and RTL. -->
+            <TextBlock x:Name="DetectedLabel" Grid.Row="1" Visibility="Collapsed"
+                       VerticalAlignment="Center" AutomationProperties.AutomationId="Explore.DetectedLabel" />
+            <Grid x:Name="Detection" Grid.Row="1" Grid.Column="1" Visibility="Collapsed"
+                  HorizontalAlignment="Left">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <TextBlock x:Name="SourceLabel" VerticalAlignment="Center"
-                           AutomationProperties.AutomationId="Explore.SourceLabel" />
-                <TextBox x:Name="SourcePathText" Grid.Column="1" IsReadOnly="True" MinWidth="0"
-                         Style="{StaticResource MultitoolIoTextBoxStyle}" Margin="0"
-                         VerticalAlignment="Center" HorizontalAlignment="Stretch"
-                         AutomationProperties.LabeledBy="{Binding ElementName=SourceLabel}"
-                         AutomationProperties.AutomationId="Explore.SourcePath" />
+                <TextBlock x:Name="DetectedGame" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Border x:Name="PlatformBadge" Grid.Column="1" VerticalAlignment="Center"
+                        Background="{ThemeResource ControlFillColorSecondaryBrush}"
+                        BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1"
+                        CornerRadius="10" Padding="7,1" Margin="8,0,0,0" Visibility="Collapsed">
+                    <TextBlock x:Name="DetectedPlatform" Style="{StaticResource CaptionTextBlockStyle}"
+                               FontWeight="SemiBold" />
+                </Border>
             </Grid>
-        <CommandBar x:Name="SourceCommands" Grid.Column="1" IsDynamicOverflowEnabled="True"
-                    DefaultLabelPosition="Collapsed" ClosedDisplayMode="Compact"
-                    HorizontalContentAlignment="Stretch"
-                    AutomationProperties.AutomationId="Explore.SourceCommands" />
         </Grid>
         <ContentPresenter Grid.Row="1" Content="{Binding ContextContent, ElementName=ToolbarRoot}"
                           HorizontalContentAlignment="Stretch" />

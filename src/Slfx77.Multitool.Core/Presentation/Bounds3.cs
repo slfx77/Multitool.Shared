@@ -14,7 +14,10 @@ public sealed class Bounds3
         CameraMath.RequireFinite(minimum, nameof(minimum));
         CameraMath.RequireFinite(maximum, nameof(maximum));
         if (minimum.X > maximum.X || minimum.Y > maximum.Y || minimum.Z > maximum.Z)
+        {
             throw new ArgumentOutOfRangeException(nameof(maximum));
+        }
+
         Minimum = minimum;
         Maximum = maximum;
         Center = new Vector3((float)(((double)minimum.X + maximum.X) / 2),
@@ -28,10 +31,13 @@ public sealed class Bounds3
 
     /// <summary>Gets the inclusive lower coordinates.</summary>
     public Vector3 Minimum { get; }
+
     /// <summary>Gets the inclusive upper coordinates.</summary>
     public Vector3 Maximum { get; }
+
     /// <summary>Gets the midpoint rounded once to document Float32 coordinates.</summary>
     public Vector3 Center { get; }
+
     /// <summary>Gets the sphere radius around Center, including endpoint rounding, in document units.</summary>
     public double Radius { get; }
 }

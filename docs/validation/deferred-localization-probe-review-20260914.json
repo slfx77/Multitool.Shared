@@ -1,0 +1,611 @@
+{
+  "schemaVersion": 1,
+  "recordedDate": "2026-09-14",
+  "observedBaseline": "02ef90079c259f7d82b842757795b906e1ade311",
+  "scope": "New development-only native deferred-localization probe (all 24 named callables and its native callback), plus App.OnLaunched containing the new opt-in branch. No other App methods or production localization callables are accepted by this record.",
+  "sourceState": "Reviewed working source at the listed physical and LF hashes; later commits must retain those exact spans or invalidate this review.",
+  "hashDefinition": "SHA-256 of physical UTF-8 file bytes and exact tree-sitter declaration byte spans; LF hashes normalize CRLF. Declaration spans exclude leading XML comments, which are covered by whole-file hashes.",
+  "invalidationPolicy": "Any changed reviewed file/callable hash requires source correspondence to be checked and affected reviews refreshed before acceptance. This record is not a native execution receipt.",
+  "accounting": {
+    "sourceFiles": 2,
+    "probeNamedCallables": 24,
+    "probeAnonymousNativeCallbacks": 1,
+    "appMethods": 1,
+    "totalReviewedExecutableBodies": 26,
+    "localFunctions": 0,
+    "explicitAccessors": 0,
+    "fieldInitializers": "Fixed catalog/control/owner/collection field initializers are bound by the whole-file hash and included in constructor allocation assumptions; they are not counted as separately authored methods.",
+    "generatedCode": "Compiler-generated async state machines, closures, implicit field initialization machinery and WinUI-generated members are not separately authored callables."
+  },
+  "syntaxScope": {
+    "parser": "Installed Python tree_sitter with tree_sitter_c_sharp; source parsing only, no compiler or SDK process.",
+    "probeRootHasError": true,
+    "limitation": "The installed grammar flags the two empty collection field initializers at probe lines 39 and 40. None of the 26 selected callable nodes has an error flag; all named declarations and the single lambda were separately enumerated. This is not compilation evidence.",
+    "reviewedCallableNodesWithErrors": 0
+  },
+  "validation": {
+    "sourceReview": "complete for the explicitly enumerated executable bodies",
+    "xmlDocumentation": "Each named authored probe callable has useful XML comments; callback purpose/lifetime is documented by its enclosing method and scoped review.",
+    "testIntent": "Ten cases exercise actual native property/event behavior, with literal expected strings independent of the production catalog lookup implementation. Initial Loaded and final real Closed are part of acceptance.",
+    "nativeRuntime": "Not executed by this review. Root owns exact-source build, compiler/analyzer results, process timeout, report validation and consuming-application GUI checks.",
+    "limits": [
+      "No GPU, media, game fixtures, application preferences, payload copies or additional windows are created by the probe.",
+      "The five-second Loaded wait does not bound a hung synchronous native callback; callers need an external process timeout.",
+      "Source review does not establish localization adoption in any consumer, leak-freedom under all callbacks, native theme/layout behavior, or build/publish readiness."
+    ]
+  },
+  "files": [
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "physicalSha256": "baeaf6dd7e76da68fec3a10a3f1171d0fe8b72c1709913e9b6887eb7ff10e511",
+      "lfSha256": "83a26e8949cc65a045b663f52f0ea3584837f21a6a6722b66ae1433ec4d3b675",
+      "bytes": 22080,
+      "parserRootHasError": true,
+      "scope": "All 24 named probe callables and its one native callback."
+    },
+    {
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "physicalSha256": "4811ab3bd854bd3a6c6a9cb448b7b923cb40925f199f99042fa47e6932a73df4",
+      "lfSha256": "bc6b2673c7b887cf3d22a0594b6b4162be51e0048f0769de66be2ee8518da4cb",
+      "bytes": 6700,
+      "parserRootHasError": false,
+      "scope": "OnLaunched only; other App members are outside this scoped review."
+    }
+  ],
+  "callables": [
+    {
+      "id": "DeferredLocalizationProbeWindow.DeferredLocalizationProbeWindow",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "DeferredLocalizationProbeWindow",
+      "kind": "constructor_declaration",
+      "line": 53,
+      "endLine": 75,
+      "physicalDeclarationSha256": "f13ad0e8b9206ae1546183620fe1e1a159560787ec66dfc4f7cdbed4df74775f",
+      "lfDeclarationSha256": "6fdb4ece302cee7c96fd2335e1b7318f0470c7ff86a10301fadeef91633b3b88",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "P: report-path characters",
+        "N: fixed native fixture graph",
+        "C: framework activation/event work"
+      ],
+      "time": "O(P) managed path normalization plus constant fixture construction; filesystem, catalog/controller construction and native C are external.",
+      "auxiliarySpace": "O(P) path storage plus fixed managed owner/control references and external native N.",
+      "externalCosts": "Creates a new report file exclusively, registers actual Loaded/Closed events, and mounts an initially unowned target below its future owner. Native constructors and file creation have no finite wall-clock bound.",
+      "assumptionsAndOracle": "Owns two controllers and one WindowLifetime; no settings, game data or existing report is changed. Static fixture tables contain two cultures and four keys each.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.CreateLanguage",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "CreateLanguage",
+      "kind": "method_declaration",
+      "line": 79,
+      "endLine": 79,
+      "physicalDeclarationSha256": "8e3e0f3ff2017803a1c8361818cc70ce2d0f928c9f09254943c5ef28fd166ab2",
+      "lfDeclarationSha256": "8e3e0f3ff2017803a1c8361818cc70ce2d0f928c9f09254943c5ef28fd166ab2",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "C: catalog and culture creation"
+      ],
+      "time": "O(1) local construction/delegation plus C.",
+      "auxiliarySpace": "O(1) managed language state plus external culture/catalog allocations.",
+      "externalCosts": "DisplayLanguage construction captures explicit en-US and invokes the fixed fixture catalog factory.",
+      "assumptionsAndOracle": "Each invocation returns a distinct owner; the fixture uses no process culture mutation or persisted setting.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.CreateCatalog",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "CreateCatalog",
+      "kind": "method_declaration",
+      "line": 85,
+      "endLine": 85,
+      "physicalDeclarationSha256": "b15a2d5daff024e02710effbd56d39f15250d351e7f6fa12b831f3a3cd7346fc",
+      "lfDeclarationSha256": "b15a2d5daff024e02710effbd56d39f15250d351e7f6fa12b831f3a3cd7346fc",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "K: fixed fixture key/culture counts"
+      ],
+      "time": "Expected O(1) constructor/lookup work with K fixed; no resource enumeration or copy.",
+      "auxiliarySpace": "O(1), borrowing the existing static dictionary graph.",
+      "externalCosts": "StringCatalog constructor validation and culture reference retention.",
+      "assumptionsAndOracle": "Catalog dictionaries remain private and are never mutated after initialization.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.OnAncestorLoaded",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "OnAncestorLoaded",
+      "kind": "method_declaration",
+      "line": 90,
+      "endLine": 94,
+      "physicalDeclarationSha256": "bec42cea748f514094ba6a51914ccd04a297762b9c8b68cb18b5b0f473cb6cf5",
+      "lfDeclarationSha256": "ccbea527ae0ae230f0356428960ff07e0a1f011da2ba993e906c794ec7916821",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "C: native event/task continuation scheduling"
+      ],
+      "time": "O(1) local unsubscribe and completion; C external.",
+      "auxiliarySpace": "O(1) retained completion state.",
+      "externalCosts": "Real WinUI Loaded dispatch and asynchronous continuation scheduling.",
+      "assumptionsAndOracle": "Registered after the deferred binding handler; one-shot observation does not implement localization itself.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.OnLoaded",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "OnLoaded",
+      "kind": "method_declaration",
+      "line": 99,
+      "endLine": 106,
+      "physicalDeclarationSha256": "893933c76e426df46642c29fb4c592443849bddbe67e65e4050b45f70a15772e",
+      "lfDeclarationSha256": "93c5c1981b3543671f7113a3a537a550374fa17ad8c4aa4aeb88cb36f8d86496",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "T: RunAsync execution",
+        "C: coordinated native closure"
+      ],
+      "time": "O(1) local event orchestration plus T and C; no finite wall-clock bound for a defective native callback.",
+      "auxiliarySpace": "O(1) async state plus RunAsync/report/control storage.",
+      "externalCosts": "Real root Loaded, the ten-case run, and WindowLifetime.CloseAsync.",
+      "assumptionsAndOracle": "Runs once on the UI synchronization context, publishes its task before coordinated cleanup awaits it, and does not await its own shutdown from the run.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.RunAsync",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "RunAsync",
+      "kind": "method_declaration",
+      "line": 110,
+      "endLine": 133,
+      "physicalDeclarationSha256": "d9118594767a77dfac68baf586cb5bdb1d644cbb2f772a4750fe439f04dd4c61",
+      "lfDeclarationSha256": "cf72605c9180748de5845577845ad061bf4bb81c674f7dc0e9dc60043f2865e8",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "Q: ten fixed cases",
+        "B: retained live bindings",
+        "R: report bytes",
+        "C: native events/property callbacks"
+      ],
+      "time": "O(Q) local dispatch plus case work, initial Loaded wait, and O(R) reporting. Five-second initial wait bounds that await only; arbitrary synchronous native work remains unbounded.",
+      "auxiliarySpace": "O(Q + R) case/report storage plus fixed fixture controls and async state; framework allocations external.",
+      "externalCosts": "Loaded scheduling, native dependency-property operations, synchronous language refresh, and JSON/file output.",
+      "assumptionsAndOracle": "Ten scenarios are attempted after genuine Loaded adoption. Failure is recorded, never treated as acceptance; an external process timeout is required for a hang.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.RunCase",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "RunCase",
+      "kind": "method_declaration",
+      "line": 138,
+      "endLine": 154,
+      "physicalDeclarationSha256": "750c6e575f2604ae00e13baee8d192d7127a7c0c1d9739810f1f60378eb67f5d",
+      "lfDeclarationSha256": "8bf0522dbc9cd12892b8746a350c6f443a007210ba82b72b9f7d6080cf8a1e38",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "B: live owner bindings",
+        "F: failure text bytes",
+        "C: actual native callback work"
+      ],
+      "time": "O(1) local case boundary plus the supplied check and language refresh O(B) bindings/string-render costs; failure formatting O(F).",
+      "auxiliarySpace": "O(1) case metadata plus O(F) optional failure text; external check allocations are separate.",
+      "externalCosts": "Both DisplayLanguage.SetLanguage calls and one actual assertion action; exception formatting and console reporting on failure.",
+      "assumptionsAndOracle": "Called at most ten times. Explicit en-US reset precedes each case; disposal is deliberately the final case.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.CheckAncestorLoaded",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "CheckAncestorLoaded",
+      "kind": "method_declaration",
+      "line": 157,
+      "endLine": 165,
+      "physicalDeclarationSha256": "cb4a1b1d6f9912ccc1db412b158ec2e3208792b9474f44b653d81b15a6bd5bd2",
+      "lfDeclarationSha256": "7e6cddc158c81d8a21f8e5aaca51299d431760cf815a9126ee862cb7db9cb454",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "B: live bindings retained by the two fixture owners",
+        "L: rendered literal/format text characters",
+        "C: native dependency-property/event costs"
+      ],
+      "time": "O(1) local fixture/branch/assertion work; language changes visit O(B) live bindings and render O(L) text per binding, plus native C. This fixed fixture uses a bounded number of controls/properties.",
+      "auxiliarySpace": "O(1) local native target references/fixture arrays and closures; O(B + B*L) retained binding/render state across the bounded suite, with native allocations accounted externally.",
+      "externalCosts": "Constructs actual WinUI targets and invokes public display APIs, native dependency properties, and synchronous language events. No private pending registry or mock renderer supplies the oracle.",
+      "assumptionsAndOracle": "Declaration leaves the original unowned text untouched, then the real Loaded event resolves the ancestor owner; the same mounted control changes Alpha to Un.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.CheckDetachedMenu",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "CheckDetachedMenu",
+      "kind": "method_declaration",
+      "line": 168,
+      "endLine": 185,
+      "physicalDeclarationSha256": "7fc9a6a5a918fc0fe7a00d7abbcf7a75728e116c2330bf10e2bcd6c5e1df3bdd",
+      "lfDeclarationSha256": "88c020334181758dc69360521d1f01ba709295a8a9c6dddc8c4117239581355f",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "B: live bindings retained by the two fixture owners",
+        "L: rendered literal/format text characters",
+        "C: native dependency-property/event costs"
+      ],
+      "time": "O(1) local fixture/branch/assertion work; language changes visit O(B) live bindings and render O(L) text per binding, plus native C. This fixed fixture uses a bounded number of controls/properties.",
+      "auxiliarySpace": "O(1) local native target references/fixture arrays and closures; O(B + B*L) retained binding/render state across the bounded suite, with native allocations accounted externally.",
+      "externalCosts": "Constructs actual WinUI targets and invokes public display APIs, native dependency properties, and synchronous language events. No private pending registry or mock renderer supplies the oracle.",
+      "assumptionsAndOracle": "Two MenuFlyoutItems resolve and refresh through explicit owners while neither is ever loaded or opened.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.CheckCopiedArguments",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "CheckCopiedArguments",
+      "kind": "method_declaration",
+      "line": 188,
+      "endLine": 198,
+      "physicalDeclarationSha256": "93e75c52d5baac0584afc6630f0b59dbdf1707262850b1f0ed3cf37183c82887",
+      "lfDeclarationSha256": "8ee6a420d5ee2e98aff8c8cb1ff69dd0b1e52dd6a585f39ed2801284950ae61b",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "B: live bindings retained by the two fixture owners",
+        "L: rendered literal/format text characters",
+        "C: native dependency-property/event costs"
+      ],
+      "time": "O(1) local fixture/branch/assertion work; language changes visit O(B) live bindings and render O(L) text per binding, plus native C. This fixed fixture uses a bounded number of controls/properties.",
+      "auxiliarySpace": "O(1) local native target references/fixture arrays and closures; O(B + B*L) retained binding/render state across the bounded suite, with native allocations accounted externally.",
+      "externalCosts": "Constructs actual WinUI targets and invokes public display APIs, native dependency properties, and synchronous language events. No private pending registry or mock renderer supplies the oracle.",
+      "assumptionsAndOracle": "Mutating the supplied argument array after declaration cannot replace captured text at adoption or subsequent language change.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.CheckRepeatedDeclaration",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "CheckRepeatedDeclaration",
+      "kind": "method_declaration",
+      "line": 201,
+      "endLine": 210,
+      "physicalDeclarationSha256": "07c2e995e82506eca442d494da0b6b063bd8fc9e74dfeff4c15f25d2230ab623",
+      "lfDeclarationSha256": "7febf361118f0ac357381a526751a78068baeb2ccbfe453bff27a5446a104018",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "B: live bindings retained by the two fixture owners",
+        "L: rendered literal/format text characters",
+        "C: native dependency-property/event costs"
+      ],
+      "time": "O(1) local fixture/branch/assertion work; language changes visit O(B) live bindings and render O(L) text per binding, plus native C. This fixed fixture uses a bounded number of controls/properties.",
+      "auxiliarySpace": "O(1) local native target references/fixture arrays and closures; O(B + B*L) retained binding/render state across the bounded suite, with native allocations accounted externally.",
+      "externalCosts": "Constructs actual WinUI targets and invokes public display APIs, native dependency properties, and synchronous language events. No private pending registry or mock renderer supplies the oracle.",
+      "assumptionsAndOracle": "The second pre-owner declaration wins both initially and after language change.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.CheckEqualRaw",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "CheckEqualRaw",
+      "kind": "method_declaration",
+      "line": 213,
+      "endLine": 222,
+      "physicalDeclarationSha256": "7560263c3bbbe7e94313dca83e2d39dc75b37f4297d6f20d24ff3d5696e82f73",
+      "lfDeclarationSha256": "b9ae3d73356cd2c0cbf74f8f39dfb08c96ce87f6495508981568dfc284570da7",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "B: live bindings retained by the two fixture owners",
+        "L: rendered literal/format text characters",
+        "C: native dependency-property/event costs"
+      ],
+      "time": "O(1) local fixture/branch/assertion work; language changes visit O(B) live bindings and render O(L) text per binding, plus native C. This fixed fixture uses a bounded number of controls/properties.",
+      "auxiliarySpace": "O(1) local native target references/fixture arrays and closures; O(B + B*L) retained binding/render state across the bounded suite, with native allocations accounted externally.",
+      "externalCosts": "Constructs actual WinUI targets and invokes public display APIs, native dependency properties, and synchronous language events. No private pending registry or mock renderer supplies the oracle.",
+      "assumptionsAndOracle": "Explicit equal-value SetRaw retires a pending resource even without a native changed-value callback.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.CheckChangedRaw",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "CheckChangedRaw",
+      "kind": "method_declaration",
+      "line": 225,
+      "endLine": 234,
+      "physicalDeclarationSha256": "7c5bcff38750767518215bd58e15c90eb133b1eb52be94a331ce2b082f99c25e",
+      "lfDeclarationSha256": "3ddef5bc4301398fd3aac2c57c718af485d0fae5b7d5d02de2bc22dfce21f78a",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "B: live bindings retained by the two fixture owners",
+        "L: rendered literal/format text characters",
+        "C: native dependency-property/event costs"
+      ],
+      "time": "O(1) local fixture/branch/assertion work; language changes visit O(B) live bindings and render O(L) text per binding, plus native C. This fixed fixture uses a bounded number of controls/properties.",
+      "auxiliarySpace": "O(1) local native target references/fixture arrays and closures; O(B + B*L) retained binding/render state across the bounded suite, with native allocations accounted externally.",
+      "externalCosts": "Constructs actual WinUI targets and invokes public display APIs, native dependency properties, and synchronous language events. No private pending registry or mock renderer supplies the oracle.",
+      "assumptionsAndOracle": "A direct changed Text assignment retires pending display ownership before an owner is installed.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.CheckDirectControllerOverrides",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "CheckDirectControllerOverrides",
+      "kind": "method_declaration",
+      "line": 237,
+      "endLine": 253,
+      "physicalDeclarationSha256": "a4954c1af32564e9b8366e84cc5046f079348f33d0c6feed14bacbb30c0c4614",
+      "lfDeclarationSha256": "4a42a151948bc9ce5418ee234472e056817c65bf527d67716a6068a1793eeaa7",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "B: live bindings retained by the two fixture owners",
+        "L: rendered literal/format text characters",
+        "C: native dependency-property/event costs"
+      ],
+      "time": "O(1) local fixture/branch/assertion work; language changes visit O(B) live bindings and render O(L) text per binding, plus native C. This fixed fixture uses a bounded number of controls/properties.",
+      "auxiliarySpace": "O(1) local native target references/fixture arrays and closures; O(B + B*L) retained binding/render state across the bounded suite, with native allocations accounted externally.",
+      "externalCosts": "Constructs actual WinUI targets and invokes public display APIs, native dependency properties, and synchronous language events. No private pending registry or mock renderer supplies the oracle.",
+      "assumptionsAndOracle": "Direct controller Bind overrides one queued property and drains the other; direct equal SetRaw retires a separate queued declaration.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.CheckReentrantProperties",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "CheckReentrantProperties",
+      "kind": "method_declaration",
+      "line": 256,
+      "endLine": 261,
+      "physicalDeclarationSha256": "b30406988938a5459e4c73320a2da5e217821f8e1a66822f9988ab9aa0d9156a",
+      "lfDeclarationSha256": "6080969ae2d34a40fd8f0812d4ca818671a4196df7737f9131f9d36add19e129",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "B: live bindings retained by the two fixture owners",
+        "L: rendered literal/format text characters",
+        "C: native dependency-property/event costs"
+      ],
+      "time": "O(1) local fixture/branch/assertion work; language changes visit O(B) live bindings and render O(L) text per binding, plus native C. This fixed fixture uses a bounded number of controls/properties.",
+      "auxiliarySpace": "O(1) local native target references/fixture arrays and closures; O(B + B*L) retained binding/render state across the bounded suite, with native allocations accounted externally.",
+      "externalCosts": "Constructs actual WinUI targets and invokes public display APIs, native dependency properties, and synchronous language events. No private pending registry or mock renderer supplies the oracle.",
+      "assumptionsAndOracle": "Both cancellation and resource replacement of a later queued property are exercised through actual dependency-property callback reentry.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.CheckReentrantProperty",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "CheckReentrantProperty",
+      "kind": "method_declaration",
+      "line": 265,
+      "endLine": 292,
+      "physicalDeclarationSha256": "14f8536aa6fa730987eaf2d7521dbb03ddb94a85c015a32c5f5edad8ffc5a729",
+      "lfDeclarationSha256": "5624ef56978b3408066d1099ee479d25d69cbb710ae64f862b8e03db9c25ba17",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "B: live bindings retained by the two fixture owners",
+        "L: rendered literal/format text characters",
+        "C: native dependency-property/event costs"
+      ],
+      "time": "O(1) local fixture/branch/assertion work; language changes visit O(B) live bindings and render O(L) text per binding, plus native C. This fixed fixture uses a bounded number of controls/properties.",
+      "auxiliarySpace": "O(1) local native target references/fixture arrays and closures; O(B + B*L) retained binding/render state across the bounded suite, with native allocations accounted externally.",
+      "externalCosts": "Constructs actual WinUI targets and invokes public display APIs, native dependency properties, and synchronous language events. No private pending registry or mock renderer supplies the oracle.",
+      "assumptionsAndOracle": "A Text callback fires once during owner adoption and replaces/cancels pending AutomationProperties.Name; the obsolete name must never overwrite the result, including on language change.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.CheckReentrantProperty.nativePropertyCallback",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "CheckReentrantProperty.nativePropertyCallback",
+      "kind": "lambda_expression",
+      "line": 271,
+      "endLine": 277,
+      "physicalDeclarationSha256": "0e76cc75ee15ea9e6be1b6e237b763a03fba8f3700f498b07e0b340ed8668583",
+      "lfDeclarationSha256": "4665bdef057ab65193fb21a4d9c8447cac705866371236aadc8c8cffafa15a3f",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "B: pending/active native bindings",
+        "C: nested native property callbacks"
+      ],
+      "time": "O(1) local branch/counter work plus one shared Bind or SetRaw and its C; only a fixed two-property target is used.",
+      "auxiliarySpace": "O(1) closure and formatter state plus external binding/native storage.",
+      "externalCosts": "Runs from an actual RegisterPropertyChangedCallback notification during Text adoption, then changes AutomationProperties.Name through the public API.",
+      "assumptionsAndOracle": "The callback only reacts to Alpha; its token is unregistered in the enclosing finally before later language changes. No mock pending queue is consulted.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.CheckIndependentControllers",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "CheckIndependentControllers",
+      "kind": "method_declaration",
+      "line": 295,
+      "endLine": 311,
+      "physicalDeclarationSha256": "57356bd15b889574186073fe32cf6bc534e96e09e3e0be24d69f1936011ee5c3",
+      "lfDeclarationSha256": "3a82faf8f8c7a13d806113df1941a6f6aed4158a48f9d88554aaeda94022e69d",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "B: live bindings retained by the two fixture owners",
+        "L: rendered literal/format text characters",
+        "C: native dependency-property/event costs"
+      ],
+      "time": "O(1) local fixture/branch/assertion work; language changes visit O(B) live bindings and render O(L) text per binding, plus native C. This fixed fixture uses a bounded number of controls/properties.",
+      "auxiliarySpace": "O(1) local native target references/fixture arrays and closures; O(B + B*L) retained binding/render state across the bounded suite, with native allocations accounted externally.",
+      "externalCosts": "Constructs actual WinUI targets and invokes public display APIs, native dependency properties, and synchronous language events. No private pending registry or mock renderer supplies the oracle.",
+      "assumptionsAndOracle": "Two retained native targets track separate existing owners and languages without recreation or cross-owner refresh.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.CheckDisposedController",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "CheckDisposedController",
+      "kind": "method_declaration",
+      "line": 314,
+      "endLine": 329,
+      "physicalDeclarationSha256": "013a3371f2309c5661166fee7af1c3b1b3ec6997975c997209e688265ed11c3b",
+      "lfDeclarationSha256": "d6a2f539ad95d216665759d99d1e0d6fb28d1533c469ed3906958d46ecdb9ede",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "B: live bindings retained by the two fixture owners",
+        "L: rendered literal/format text characters",
+        "C: native dependency-property/event costs"
+      ],
+      "time": "O(1) local fixture/branch/assertion work; language changes visit O(B) live bindings and render O(L) text per binding, plus native C. This fixed fixture uses a bounded number of controls/properties.",
+      "auxiliarySpace": "O(1) local native target references/fixture arrays and closures; O(B + B*L) retained binding/render state across the bounded suite, with native allocations accounted externally.",
+      "externalCosts": "Constructs actual WinUI targets and invokes public display APIs, native dependency properties, and synchronous language events. No private pending registry or mock renderer supplies the oracle.",
+      "assumptionsAndOracle": "A retained native target stops responding after its controller is disposed; direct raw edits remain intact and the second controller continues refreshing.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.Require",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "Require",
+      "kind": "method_declaration",
+      "line": 335,
+      "endLine": 339,
+      "physicalDeclarationSha256": "9a2b190cb84517a91f33f495dd7c90a3699d8ef11557ba889ae3a6163fb08c6c",
+      "lfDeclarationSha256": "358ade281c85080c1e5aabd1dee2c84de0143c3cd3a3aec23ff4f6f6e1ef88f6",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "F: assertion-message/exception representation"
+      ],
+      "time": "O(1) on success; exception construction/stack capture and F formatting are external failure costs.",
+      "auxiliarySpace": "O(1) on success; O(F) exception representation on failure.",
+      "externalCosts": "InvalidOperationException allocation and stack capture only on a failed native observation.",
+      "assumptionsAndOracle": "Each assertion increments its counter before failure; checks use literal independent expected strings and native values.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.ReleaseOwnersAsync",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "ReleaseOwnersAsync",
+      "kind": "method_declaration",
+      "line": 343,
+      "endLine": 354,
+      "physicalDeclarationSha256": "a1b9a33b125175b6320365653639cc31beead9e46105952da072ea22371336a0",
+      "lfDeclarationSha256": "9054004bd31507fee9ec87edd8c36aae8ef210effd2f3b8a389fb48e86d45b70",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "T: retained run task",
+        "B: surviving owned bindings",
+        "C: native detach cost"
+      ],
+      "time": "O(1) local shutdown control plus awaiting T and disposing O(B) binding observers; C external.",
+      "auxiliarySpace": "O(1) async cleanup state; disposal does not copy the retained graph.",
+      "externalCosts": "Task cancellation/completion, both LocalizationController.Dispose calls, native event/DP observer detachment and optional failure reporting.",
+      "assumptionsAndOracle": "WindowLifetime calls this cleanup once. Canceling pending initial Loaded wakes the run; the run does not await this cleanup. Incomplete runs fail explicitly. Controllers are independently owned; the first may already be disposed by its case.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.OnClosed",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "OnClosed",
+      "kind": "method_declaration",
+      "line": 359,
+      "endLine": 364,
+      "physicalDeclarationSha256": "c934fc6e100ddee771ede08f98ee6017d74cc506f79a9c5028a3aa3b0a5d5346",
+      "lfDeclarationSha256": "e848cb4fde22c1028e79db1fb2162e6175b5f4a6141eb97aeedc32ddebc00df3",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "R: report bytes",
+        "C: native final-close event"
+      ],
+      "time": "O(1) state/unsubscribe work plus O(R) report serialization/write and C.",
+      "auxiliarySpace": "O(R) report serialization plus constant close state.",
+      "externalCosts": "Actual Window.Closed notification and final WriteReport.",
+      "assumptionsAndOracle": "Native Closed, not a requested close, is required by final passed; this method is one-shot.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.ReportFailure",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "ReportFailure",
+      "kind": "method_declaration",
+      "line": 368,
+      "endLine": 373,
+      "physicalDeclarationSha256": "5ec0d1e95197cf320e2b9b4c3eb1914affc4f5164a7063316d80f0a90f39118c",
+      "lfDeclarationSha256": "cc340a4064ebfbe0db57e6f27a56fbd902f74e70fe5f8532ee18490177179cb2",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "F: exception/stack text bytes",
+        "E: recorded errors, capped at 16"
+      ],
+      "time": "O(F) exception formatting/output; E insertion is amortized O(1) and capped.",
+      "auxiliarySpace": "O(F) retained text per recorded failure up to 16; console/runtime buffers external.",
+      "externalCosts": "Exception.ToString, Environment.ExitCode assignment, and Console.Error.WriteLine.",
+      "assumptionsAndOracle": "Failure count is capped; exception text size is not truncated, so total report bytes depend on F. Runtime failures are not suppressed into success.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.WriteReport",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "WriteReport",
+      "kind": "method_declaration",
+      "line": 376,
+      "endLine": 395,
+      "physicalDeclarationSha256": "5020d82351695038f6f4426945cfd7b3b419c261b9175138f4e0f1bd5731ec45",
+      "lfDeclarationSha256": "093b881a5ec8791b1f549c52a87e5ed337459b1158147b189fb8124e2bff3e92",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "R: serialized report bytes",
+        "Q: ten case records",
+        "E: at most 16 recorded errors"
+      ],
+      "time": "O(R) JSON serialization and file-write work; property reads and record assembly are constant relative to Q/E caps.",
+      "auxiliarySpace": "O(R) serialized string/output buffers plus fixed anonymous metadata.",
+      "externalCosts": "Native DispatcherQueue thread property, assembly identity access, serializer, and filesystem overwrite of the file reserved by this instance.",
+      "assumptionsAndOracle": "Writes only the fresh report reserved at construction. Successful final evidence requires completion, release, actual closure, ten cases and zero errors; any write failure marks process failure.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "DeferredLocalizationProbeWindow.DisposeAsync",
+      "path": "tools/Slfx77.Multitool.ControlGallery/DeferredLocalizationProbeWindow.cs",
+      "name": "DisposeAsync",
+      "kind": "method_declaration",
+      "line": 399,
+      "endLine": 399,
+      "physicalDeclarationSha256": "d7a8a5982a35e074ea52767d2d6092b17fd4f86deaa1019a097595fbf991d8dd",
+      "lfDeclarationSha256": "d7a8a5982a35e074ea52767d2d6092b17fd4f86deaa1019a097595fbf991d8dd",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "T: retained WindowLifetime shutdown"
+      ],
+      "time": "O(1) delegation plus T; end-to-end cleanup governed by ReleaseOwnersAsync.",
+      "auxiliarySpace": "O(1) ValueTask wrapper; no additional ownership graph.",
+      "externalCosts": "Shared WindowLifetime.DisposeAsync on the owning UI thread.",
+      "assumptionsAndOracle": "Reuses the existing shutdown owner and does not independently close or dispose controls.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    },
+    {
+      "id": "App.OnLaunched",
+      "path": "tools/Slfx77.Multitool.ControlGallery/App.xaml.cs",
+      "name": "OnLaunched",
+      "kind": "method_declaration",
+      "line": 73,
+      "endLine": 114,
+      "physicalDeclarationSha256": "aae0bdb38350bf2a4b94e20adef92d55872387f9c02ef14f1c516d1c807f12cf",
+      "lfDeclarationSha256": "6da599a00c45967d419362b6c65ae078edc5b7ef7c32ee1715cef35d897cc1fe",
+      "parserNodeHasError": false,
+      "inputVariables": [
+        "A: command-line argument count/characters",
+        "R: selected route constructor work",
+        "C: native activation"
+      ],
+      "time": "O(A) argument acquisition/copy plus a fixed route chain and R/C. This probe adds one exact flag/arity branch; other route costs remain external.",
+      "auxiliarySpace": "O(A) argument representation plus the selected route/window allocation; no second window is created by this branch.",
+      "externalCosts": "Environment.GetCommandLineArgs, selected existing/probe constructor, Window.Activate, and exceptional console output.",
+      "assumptionsAndOracle": "Only the exact three-argument --deferred-localization-probe route selects the new window. Other launcher methods/routes are not newly accepted by this review.",
+      "reviewStatus": "source-reviewed; native execution and compiler/analyzer acceptance pending"
+    }
+  ],
+  "reviewHistory": [
+    {
+      "observedCommittedSource": "0a89aa961615f637bbe6f387e78e330c69187d6b",
+      "previousReviewSha256": "cd15aba338dbdbea77e58367c07ba3ea9c01c2be65868b6f84057feff7a5cd00",
+      "previousProbePhysicalSha256": "7f2c831c2d90ff0ffb3cedc289fa99cde1dfd2effd1110923320972d64c9a5a5",
+      "previousCreateCatalogDeclarationSha256": "e48b9ee4295a4c5d0e375a32c0c76d497f439dccda5976690f717becea3183fe",
+      "reason": "The exact committed-source Release build reported CA1859 on CreateCatalog. Its declared return type is narrowed from IStringCatalog to StringCatalog, preserving the same constructed instance and method-group compatibility with the catalog factory. Only this declaration and its containing file hashes changed.",
+      "priorRuntimeEvidenceReportedByRoot": {
+        "build": "Release passed, 31 warnings and zero errors before this correction",
+        "nativeCasesPassed": 10,
+        "nativeAssertionsPassed": 43,
+        "processId": 54456,
+        "exitCode": 0,
+        "closed": true,
+        "released": true,
+        "sourceCorrespondence": "Six PDB checks and 604 payload files reported verified by root. Original receipts remain preserved.",
+        "scope": "Historical evidence for the committed pre-correction source only; this source-only review did not execute or independently validate that run."
+      },
+      "correctedSourceAcceptance": "Exact corrected-source rebuild, analyzer check and native rerun pending; root owns execution."
+    }
+  ]
+}

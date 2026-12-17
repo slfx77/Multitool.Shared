@@ -1,0 +1,20 @@
+<!-- SPDX-License-Identifier: 0BSD -->
+<!-- Standalone task: no SDK imports, dependency restore, project build or publication. -->
+<Project>
+  <UsingTask TaskName="NuGet.Build.Tasks.Pack.PackTask" AssemblyFile="$(MSBuildToolsPath)\NuGet.Build.Tasks.Pack.dll" />
+  <Target Name="PackNuspec">
+    <Error Condition="'$(NuspecFile)' == '' or !Exists('$(NuspecFile)')" Text="An existing prepared nuspec is required." />
+    <Error Condition="'$(NuspecBasePath)' == '' or '$(PackageOutputPath)' == ''" Text="Explicit local input and output paths are required." />
+    <Error Condition="'$(RestoreOutputPath)' == '' or !Exists('$(RestoreOutputPath)\project.assets.json')" Text="The existing source projection assets directory is required; this task does not restore it." />
+    <PackTask PackItem="$(MSBuildProjectFullPath)"
+              NuspecFile="$(NuspecFile)"
+              NuspecBasePath="$(NuspecBasePath)"
+              PackageOutputPath="$(PackageOutputPath)"
+              NuspecOutputPath="$(PackageOutputPath)"
+              RestoreOutputPath="$(RestoreOutputPath)"
+              ContinuePackingAfterGeneratingNuspec="true"
+              SymbolPackageFormat="symbols.nupkg"
+              IncludeBuildOutput="false"
+              NoPackageAnalysis="false" />
+  </Target>
+</Project>

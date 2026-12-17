@@ -1,0 +1,155 @@
+{
+  "sourceCommit": "31f9bdfea2da5f895c46574837774e52b8dcdfb5",
+  "sharedPin": "56ebdd274187933712b13ca517c7c60cf22cd96c",
+  "sources": [
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/StrictFfmpegAudioConverter.cs",
+      "sha256": "16e0f05809591dd03b89ebec71d6e3ba7d93d9c7a3bebc669bc1083d52edc53f",
+      "committedLfSha256": "16e0f05809591dd03b89ebec71d6e3ba7d93d9c7a3bebc669bc1083d52edc53f"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/Thps4PcDeeAudio.cs",
+      "sha256": "aae3b0b5aabff0221e9777ad5aef58d2f09db69d57db2adeefa87c1ace0e11f5",
+      "committedLfSha256": "aae3b0b5aabff0221e9777ad5aef58d2f09db69d57db2adeefa87c1ace0e11f5"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/Thps4PcSmoAudio.cs",
+      "sha256": "23e1db8863261840f1fce65edf13e0095692fcaf6d9d3678be1ea805458feb96",
+      "committedLfSha256": "23e1db8863261840f1fce65edf13e0095692fcaf6d9d3678be1ea805458feb96"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/Core/Formats/Audio/AudioConversionOperation.cs",
+      "sha256": "10a98d9751e85bcb2f20a479bbc8d51a06cb718f21585e2ed674a7ccbcb8571b",
+      "committedLfSha256": "10a98d9751e85bcb2f20a479bbc8d51a06cb718f21585e2ed674a7ccbcb8571b"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "src/NeversoftMultitool/App/Tabs/AudioConverterTabOperations.cs",
+      "sha256": "361867314eb411dcafc95e4c2ebf98d7821879d5ee5d01edfa4df624a6fd8cfb",
+      "committedLfSha256": "361867314eb411dcafc95e4c2ebf98d7821879d5ee5d01edfa4df624a6fd8cfb"
+    },
+    {
+      "root": "C:\\dev\\Multitool\\NeversoftMultitool",
+      "path": "tests/NeversoftMultitool.Tests/Core/Formats/Audio/BinkSourceConversionTests.cs",
+      "sha256": "335d43a04a3e05d044f24ba99d7623c68a81fa3781d07b5d04ac0ef45b8a7430",
+      "committedLfSha256": "059e72462630909b249bca7177b081726872359e92cb9bc96859530eae3413b5"
+    }
+  ],
+  "payloads": [
+    {
+      "path": "src/NeversoftMultitool/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 32035328,
+      "sha256": "01bfe8ca2c96700156e6193da5449396e8c7a84b2803a76c3a444e6688530b9b"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.dll",
+      "bytes": 32035328,
+      "sha256": "01bfe8ca2c96700156e6193da5449396e8c7a84b2803a76c3a444e6688530b9b"
+    },
+    {
+      "path": "tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll",
+      "bytes": 9895936,
+      "sha256": "5a7f77045412d98c1b549ec6856ca038579f09d6235c8a937acb91a9811b4f2f"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/NeversoftMultitool.dll",
+      "bytes": 33336832,
+      "sha256": "8d88afcc4b86ad8e9833252db240426ff10505abe54616edb1beafbe5d704c9f"
+    },
+    {
+      "path": "src/NeversoftMultitool/bin/x64/Release/net10.0-windows10.0.19041.0/win-x64/Slfx77.Multitool.WinUI.dll",
+      "bytes": 1058304,
+      "sha256": "b35a49343205cfd5e396f8c5adad9a7e5acc5b5859d2dc65f137ddd908c44a02"
+    },
+    {
+      "path": "shared/Multitool.Shared/src/Slfx77.Multitool.WinUI/bin/x64/Release/net10.0-windows10.0.19041.0/Slfx77.Multitool.WinUI.dll",
+      "bytes": 1058304,
+      "sha256": "b35a49343205cfd5e396f8c5adad9a7e5acc5b5859d2dc65f137ddd908c44a02"
+    }
+  ],
+  "gates": {
+    "portable-build-attempt1": {
+      "exitCode": 0,
+      "seconds": 274.3985764,
+      "changedFrozenInputs": [],
+      "warnings": 937
+    },
+    "windows-build-attempt1": {
+      "exitCode": 0,
+      "seconds": 378.5656975,
+      "changedFrozenInputs": [],
+      "warnings": 338
+    },
+    "testonly-build-attempt2": {
+      "exitCode": 0,
+      "seconds": 143.1222286,
+      "changedFrozenInputs": [],
+      "warnings": 620
+    },
+    "portable-tests-attempt2": {
+      "exitCode": 0,
+      "seconds": 5.8400454,
+      "changedFrozenInputs": [],
+      "warnings": null
+    }
+  },
+  "focusedTests": {
+    "passed": 46,
+    "failed": 0,
+    "explicitNotRun": 5
+  },
+  "commentRepair": {
+    "baselineSha256": "4586d2fea49799b6064ef5f8d4c54ccd0a8e85d76b43aea371f12f53fe278582",
+    "candidateSha256": "335d43a04a3e05d044f24ba99d7623c68a81fa3781d07b5d04ac0ef45b8a7430",
+    "changedComments": 8,
+    "reason": "CS1587: C# does not attach XML documentation to local functions; preserve explanations as ordinary comments without changing test behavior.",
+    "executableCodeUnchanged": true
+  },
+  "sniffSmoke": {
+    "scope": "Two real inputs, first 0.25 seconds only; pathname versus unnamed stream content sniff, not full decode, protected-stage lifecycle or GUI acceptance.",
+    "rows": [
+      {
+        "source": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 4 (2003-7-18, PC - Final)\\THPS4 CD1\\Win\\program files\\Aspyr\\Tony Hawks Pro Skater 4\\Game\\data\\streams\\SndF\\Sndffe254f2.dee",
+        "sourceBytes": 42800,
+        "sourceSha256": "a3160dcc18b14e181b0a1a7204f92a2b3ae199410d0a6f6b82edce5cc48a7ec2",
+        "directExitCode": 0,
+        "unnamedExitCode": 0,
+        "directStderr": "",
+        "unnamedStderr": "",
+        "waveBytes": 22128,
+        "waveSha256": "22d46d568d4fab63e40d3c7991b8db57b3e63081a2213ec5fa397ed01b8a00c8",
+        "unnamedWaveSha256": "22d46d568d4fab63e40d3c7991b8db57b3e63081a2213ec5fa397ed01b8a00c8",
+        "equal": true,
+        "seconds": 0.4291832000017166
+      },
+      {
+        "source": "C:\\dev\\Multitool\\NeversoftMultitool\\Sample\\Builds\\Tony Hawk's Pro Skater 4 (2003-7-18, PC - Final)\\THPS4 CD1\\Win\\program files\\Aspyr\\Tony Hawks Pro Skater 4\\Game\\data\\Music\\zeke.smo",
+        "sourceBytes": 2573844,
+        "sourceSha256": "6c17787acf68729c64342f2dbd5c3bc98a2e8a0f87fadc79683d9d0875523d78",
+        "directExitCode": 0,
+        "unnamedExitCode": 0,
+        "directStderr": "",
+        "unnamedStderr": "",
+        "waveBytes": 48078,
+        "waveSha256": "9d2e6ab67f37916dea25110aa267dbf32bf064dee9064c0242a8cb81ba503578",
+        "unnamedWaveSha256": "9d2e6ab67f37916dea25110aa267dbf32bf064dee9064c0242a8cb81ba503578",
+        "equal": true,
+        "seconds": 0.35533719998784363
+      }
+    ]
+  },
+  "limits": [
+    "Only unprepared archived DEE/SMO export and audition; original byte/path APIs and prepared-payload precedence remain.",
+    "Array.MaxLength practical encoded cap; original OpenRead implementation can still buffer.",
+    "One bounded protected process input and transactional WAV; metadata runs after staging, so staging errors may precede malformed rejection.",
+    "Generic protected-source alias diagnostic; independent cleanup failure after publication is traced without revoking success.",
+    "Two real files have equal 0.25-second filename/unnamed-stream PCM; full decode and protected input.bin real-decoder lifecycle remain unqualified.",
+    "No GUI, clean recursive build, publish, platform, broad fidelity, performance, licensing or complete program acceptance."
+  ],
+  "inheritedIndexPreserved": true,
+  "readmePreserved": true
+}

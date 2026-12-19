@@ -1,10 +1,12 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Slfx77.Multitool.Core.Documents;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.WinUI.Localization;
+using Slfx77.Multitool.WinUI.Workspaces;
 using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Presentation;
@@ -17,13 +19,13 @@ namespace Slfx77.Multitool.WinUI.Presentation;
 [GeneratedWinRTExposedType]
 public sealed partial class LayerSelectionControl : UserControl, IDisposable
 {
-    private readonly StackPanel _actions = new() { Orientation = Orientation.Horizontal, Spacing = 8 };
+    private readonly StackPanel _actions = new() { Orientation = Orientation.Horizontal, Spacing = WorkspaceMetrics.Gap };
     private readonly Button _all = new();
     private readonly TextBlock _empty = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Button _none = new();
-    private readonly Dictionary<string, CheckBox> _rows = new(StringComparer.Ordinal);
-    private readonly StackPanel _rowsPanel = new() { Spacing = 4 };
-    private readonly TextBlock _summary = new() { TextWrapping = TextWrapping.Wrap };
+    private readonly Dictionary<string, ToggleButton> _rows = new(StringComparer.Ordinal);
+    private readonly StackPanel _rowsPanel = new() { Spacing = WorkspaceMetrics.Gap };
+    private readonly TextBlock _summary = new() { TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis };
     private string _automationId = "Layers";
     private bool _disposed;
     private DocumentText? _emptyMessage;
@@ -37,11 +39,19 @@ public sealed partial class LayerSelectionControl : UserControl, IDisposable
     /// <summary>Creates the retained checklist; its host supplies scrolling and inline or flyout placement.</summary>
     public LayerSelectionControl()
     {
-        var panel = new StackPanel { Spacing = 8, Padding = new Thickness(4) };
+        var panel = new StackPanel { Spacing = WorkspaceMetrics.Gap };
         _actions.Children.Add(_all);
         _actions.Children.Add(_none);
-        panel.Children.Add(_summary);
-        panel.Children.Add(_actions);
+        // One line: the commands at its start, how many layers are on at its end.
+        var line = new Grid { ColumnSpacing = 8 };
+        line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        line.ColumnDefinitions.Add(new ColumnDefinition());
+        Grid.SetColumn(_summary, 1);
+        (_summary.TextAlignment, _summary.VerticalAlignment) = (TextAlignment.Right, VerticalAlignment.Center);
+        _summary.Style = (Style)Application.Current.Resources["ExploreMetadataStyle"];
+        line.Children.Add(_actions);
+        line.Children.Add(_summary);
+        panel.Children.Add(line);
         panel.Children.Add(_empty);
         panel.Children.Add(_rowsPanel);
         Content = panel;
@@ -219,10 +229,9 @@ public sealed partial class LayerSelectionControl : UserControl, IDisposable
                 var option = _selection.Options[index];
                 if (!_rows.TryGetValue(option.Id, out var row))
                 {
-                    var labels = new StackPanel();
-                    labels.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap });
-                    labels.Children.Add(new TextBlock { TextWrapping = TextWrapping.Wrap, FontSize = 12 });
-                    row = new CheckBox { Content = labels, HorizontalAlignment = HorizontalAlignment.Stretch };
+                    // A long filter button; what the layer is stays in its hover text.
+                    row = FilterButton.CreateToggle(new TextBlock { TextWrapping = TextWrapping.Wrap },
+                        (Windows.UI.Color)Application.Current.Resources["SystemAccentColor"]);
                     AutomationProperties.SetAutomationId(row,
                         (LayerAutomationIdPrefix ?? _automationId + ".Layer.") + option.Id);
                     row.Checked += RowChanged;
@@ -252,7 +261,7 @@ public sealed partial class LayerSelectionControl : UserControl, IDisposable
     private void RowChanged(object sender, RoutedEventArgs args)
     {
         if (_disposed || _updating || _selection is null || _selection.IsUpdating || !IsEnabled ||
-            sender is not CheckBox { Tag: LayerSelectionOption option } row ||
+            sender is not ToggleButton { Tag: LayerSelectionOption option } row ||
             !_rows.TryGetValue(option.Id, out var current) || !ReferenceEquals(current, row))
         {
             return;
@@ -314,20 +323,16 @@ public sealed partial class LayerSelectionControl : UserControl, IDisposable
         foreach (var row in _rows.Values)
         {
             var option = (LayerSelectionOption)row.Tag;
-            var labels = (StackPanel)row.Content;
-            var name = (TextBlock)labels.Children[0];
-            var description = (TextBlock)labels.Children[1];
+            var name = LabelOf(row);
             // Resolve only display expressions; source identity and selection remain in the portable owner.
             Func<IStringCatalog, string> label = catalog => option.Label.Resolve(_useSharedLabels ? Shared() : catalog);
             Func<IStringCatalog, string> detail = catalog =>
                 option.Description?.Resolve(_useSharedLabels ? Shared() : catalog) ?? "";
             Bind(name, TextBlock.TextProperty, label);
-            Bind(description, TextBlock.TextProperty, detail);
             Bind(row, AutomationProperties.NameProperty, label);
             Bind(row, AutomationProperties.HelpTextProperty, detail);
             Bind(row, ToolTipService.ToolTipProperty,
                 catalog => option.Description is null ? label(catalog) : label(catalog) + "\n" + detail(catalog));
-            description.Visibility = option.Description is null ? Visibility.Collapsed : Visibility.Visible;
         }
     }
 
@@ -357,8 +362,9 @@ public sealed partial class LayerSelectionControl : UserControl, IDisposable
         var count = _selection?.Options.Count ?? 0;
         _summary.Visibility = _showSummary && count != 0 ? Visibility.Visible : Visibility.Collapsed;
         _actions.Visibility = _showBulkActions ? Visibility.Visible : Visibility.Collapsed;
-        _all.IsEnabled = count != 0;
-        _none.IsEnabled = count != 0;
+        var selected = _selection?.SelectedCount ?? 0;
+        _all.IsEnabled = count != 0 && selected < count;
+        _none.IsEnabled = selected > 0;
         _empty.Visibility = count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -368,21 +374,20 @@ public sealed partial class LayerSelectionControl : UserControl, IDisposable
         _localization?.SetRaw(target, property, target.GetValue(property));
     }
 
-    /// <summary>Detaches all label and accessibility formatters for one removed native row.</summary>
-    private void UnbindRow(CheckBox row)
-    {
-        foreach (TextBlock label in ((StackPanel)row.Content).Children)
-        {
-            Unbind(label, TextBlock.TextProperty);
-        }
+    // The row's name is the first part of the filter button's content.
+    private static TextBlock LabelOf(ToggleButton row) => (TextBlock)((Grid)row.Content).Children[0];
 
+    /// <summary>Detaches all label and accessibility formatters for one removed native row.</summary>
+    private void UnbindRow(ToggleButton row)
+    {
+        Unbind(LabelOf(row), TextBlock.TextProperty);
         Unbind(row, AutomationProperties.NameProperty);
         Unbind(row, AutomationProperties.HelpTextProperty);
         Unbind(row, ToolTipService.ToolTipProperty);
     }
 
     /// <summary>Detaches a retired row's gestures and display formatters.</summary>
-    private void RetireRow(CheckBox row)
+    private void RetireRow(ToggleButton row)
     {
         row.Checked -= RowChanged;
         row.Unchecked -= RowChanged;

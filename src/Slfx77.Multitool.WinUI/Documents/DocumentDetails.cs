@@ -42,7 +42,10 @@ public sealed partial class DocumentDetails : UserControl
     }
 
     /// <summary>The language of the document's text.</summary>
-    public CodeLanguage TextLanguage { get; init; }
+    public CodeLanguage TextLanguage { get; set; }
+
+    /// <summary>Whether the title and caption head the panel; off where the page already names what is shown.</summary>
+    public bool ShowsHeading { get; set; } = true;
 
     /// <summary>Raised with the place a link leads to.</summary>
     public event EventHandler<InspectionTarget>? LinkInvoked;
@@ -78,15 +81,18 @@ public sealed partial class DocumentDetails : UserControl
             return;
         }
         var resources = Application.Current.Resources;
-        var title = Text(document.Title, "BodyStrongTextBlockStyle");
-        (title.FontSize, title.LineHeight) = (16, 24);
-        AutomationProperties.SetHeadingLevel(title, AutomationHeadingLevel.Level2);
-        var head = new StackPanel { Spacing = 2, Padding = new Thickness(WorkspaceMetrics.Inset), Children = { title } };
-        if (document.Caption is { } caption)
+        if (ShowsHeading)
         {
-            head.Children.Add(Text(caption, "ExploreMetadataStyle"));
+            var title = Text(document.Title, "BodyStrongTextBlockStyle");
+            (title.FontSize, title.LineHeight) = (16, 24);
+            AutomationProperties.SetHeadingLevel(title, AutomationHeadingLevel.Level2);
+            var head = new StackPanel { Spacing = 2, Padding = new Thickness(WorkspaceMetrics.Inset), Children = { title } };
+            if (document.Caption is { } caption)
+            {
+                head.Children.Add(Text(caption, "ExploreMetadataStyle"));
+            }
+            _page.Children.Add(head);
         }
-        _page.Children.Add(head);
         Add("StructuredDetails.Links", Links(document.Links));
         Add("StructuredDetails.Incoming", Links(document.Incoming));
         Add("StructuredDetails.Properties", Rows([.. document.Facts, .. document.Properties]));

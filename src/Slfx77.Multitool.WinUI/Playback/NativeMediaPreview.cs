@@ -76,7 +76,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     private IStringCatalog _strings = SharedStrings.Create();
     private double _volume = 1;
     private bool _waveformSeekSuppressed;
-    private readonly PanelTransport? _panel;
+    private PanelTransport? _panel;
 
     /// <summary>
     ///     Configures stock inline controls without copying their template, commands, clock or accessibility
@@ -159,7 +159,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     public bool FitsPanel
     {
         get => _panel is not null;
-        init
+        set
         {
             if (!value || _panel is not null)
             {
@@ -177,7 +177,7 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     public bool ShowsVolume
     {
         get;
-        init
+        set
         {
             field = value;
             ArrangePanel();

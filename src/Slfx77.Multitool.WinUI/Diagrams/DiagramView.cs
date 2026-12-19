@@ -77,7 +77,7 @@ public sealed partial class DiagramView : UserControl
     public bool ShowsOriginalColors { get; set; }
 
     /// <summary>The smallest scale a diagram opens at; a smaller diagram opens as wide as the view, at most at its own size.</summary>
-    public double OpeningZoom { get; init; } = .6;
+    public double OpeningZoom { get; set; } = .6;
 
     /// <summary>The scale; 1 is the diagram's own size.</summary>
     public double Zoom => _scroll.ZoomFactor;

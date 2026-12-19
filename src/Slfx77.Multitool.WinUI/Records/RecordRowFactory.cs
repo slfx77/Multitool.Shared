@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: 0BSD
 
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Code;
+using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Records;
 using Slfx77.Multitool.WinUI.Code;
 using Slfx77.Multitool.WinUI.Layout;
@@ -91,12 +93,15 @@ internal sealed class RecordRowFactory
     /// <param name="folded">The titles of folded sections, kept from one record to the next.</param>
     internal void AddSection(Grid grid, RecordSection section, ISet<string> folded)
     {
-        // The rows' grid has the same columns over the same width, so names and values line up across sections.
-        var rows = CreateRowGrid();
-        AddSectionHeading(grid, section, rows, folded);
-        Place(grid, rows, AddRow(grid), 0, 3);
+        // The rows' grid has the same columns over the same width, so names and values line up across sections. A
+        // section without a title draws its rows alone; a long one is drawn a page at a time under a filter.
         var bands = new RecordSectionBands();
-        AddRows(rows, section.Fields, 0, bands.Rows, bands);
+        var rows = BuildList(section.Fields, 0, bands.Rows, bands);
+        if (section.Title.Length > 0)
+        {
+            AddSectionHeading(grid, section, rows, folded);
+        }
+        Place(grid, rows, AddRow(grid), 0, 3);
         bands.Apply(_bandBrush);
     }
 
@@ -156,12 +161,12 @@ internal sealed class RecordRowFactory
     /// <param name="section">The section whose heading is drawn.</param>
     /// <param name="rows">The grid of the section's rows.</param>
     /// <param name="folded">The titles of folded sections.</param>
-    private void AddSectionHeading(Grid grid, RecordSection section, Grid rows, ISet<string> folded)
+    private void AddSectionHeading(Grid grid, RecordSection section, FrameworkElement rows, ISet<string> folded)
     {
         var row = AddRow(grid);
         var space = new Thickness(0, row == 0 ? 0 : 6, 0, 0);
         Place(grid, new Border { Background = _headerBrush, IsHitTestVisible = false, Margin = space }, row, 0, 3);
-        bool open = !folded.Contains(section.Title);
+        bool open = RecordSectionFold.IsOpen(folded, section.Title, section.IsFoldedByDefault);
         rows.Visibility = open ? Visibility.Visible : Visibility.Collapsed;
         var expansion = new RecordRowExpansion(open);
         var glyph = CreateChevron(expansion.Glyph, 0);
@@ -169,18 +174,15 @@ internal sealed class RecordRowFactory
         glyph.Margin = new Thickness(4, space.Top, 0, 0);
         var expander = new RecordRowExpander(expansion, section.Title, (expanded, _) =>
         {
-            if (expanded)
-            {
-                folded.Remove(section.Title);
-            }
-            else
-            {
-                folded.Add(section.Title);
-            }
+            RecordSectionFold.Set(folded, section.Title, section.IsFoldedByDefault, expanded);
             rows.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
             glyph.Glyph = expansion.Glyph;
         })
         { Margin = space };
+        if (section.Count is { } total)
+        {
+            BindCountName(expander, section.Title, total);
+        }
         Place(grid, expander, row, 0, 3);
         Place(grid, glyph, row, 0, 1);
 
@@ -238,12 +240,13 @@ internal sealed class RecordRowFactory
     /// <param name="depth">0 for a section's own rows, 1 and up for child rows.</param>
     /// <param name="siblings">The banding rows of this list.</param>
     /// <param name="bands">The section's bands.</param>
+    /// <param name="start">The first field drawn: 0, or the first of the next page.</param>
     private void AddRows(Grid grid, IReadOnlyList<RecordField> fields, int depth, List<RecordBandNode> siblings,
-        RecordSectionBands bands)
+        RecordSectionBands bands, int start = 0)
     {
-        // A section's own rows are all drawn. Only the rows under an expandable row are capped.
-        var drawn = depth == 0 ? fields.Count : RecordChildCap.Rendered(fields.Count);
-        for (var index = 0; index < drawn; index++)
+        // Every list is drawn a page at a time, a section's own rows as the rows under an expandable row.
+        var drawn = start + RecordChildCap.NextPage(fields.Count, start);
+        for (var index = start; index < drawn; index++)
         {
             var field = fields[index];
             if (field.Cells is not null)
@@ -258,7 +261,11 @@ internal sealed class RecordRowFactory
                 continue;
             }
 
-            if (field.Children.Count > 0)
+            if (field is { IsHeading: true, Children.Count: 0 })
+            {
+                AddHeadingRow(grid, field, depth, siblings, bands);
+            }
+            else if (field.Children.Count > 0)
             {
                 AddExpandableRow(grid, field, depth, siblings, bands);
             }
@@ -270,7 +277,7 @@ internal sealed class RecordRowFactory
 
         if (drawn < fields.Count)
         {
-            AddMoreRow(grid, fields.Count, siblings, bands);
+            AddMoreRow(grid, fields, drawn, depth, siblings, bands);
         }
     }
 
@@ -389,6 +396,13 @@ internal sealed class RecordRowFactory
             Place(grid, summary, headerRow, column, span);
         }
 
+        if (field.Count is { } count)
+        {
+            // The count stands at the row's right edge, as a section heading's does, and names the row with its title.
+            Place(grid, CreateCount(count), headerRow, 2, 1);
+            BindCountName(expander, field.Name, count);
+        }
+
         Place(grid, container, AddRow(grid), 0, 3);
         if (field.IsExpandedByDefault)
         {
@@ -416,11 +430,65 @@ internal sealed class RecordRowFactory
     /// <param name="siblings">The banding rows under the expandable row.</param>
     /// <param name="bands">The section's bands.</param>
     /// <returns>The child rows' grid.</returns>
-    private Grid BuildChildren(RecordField field, int depth, List<RecordBandNode> siblings, RecordSectionBands bands)
+    private FrameworkElement BuildChildren(RecordField field, int depth, List<RecordBandNode> siblings, RecordSectionBands bands) =>
+        BuildList(field.Children, depth, siblings, bands);
+
+    /// <summary>Builds a list of rows in a grid of their own, under a filter when the list is long.</summary>
+    /// <param name="fields">The rows in display order.</param>
+    /// <param name="depth">0 for a section's own rows, 1 and up for child rows.</param>
+    /// <param name="siblings">The banding rows of the list.</param>
+    /// <param name="bands">The section's bands.</param>
+    /// <returns>The rows' grid, or the filter and the grid.</returns>
+    private FrameworkElement BuildList(IReadOnlyList<RecordField> fields, int depth, List<RecordBandNode> siblings, RecordSectionBands bands)
     {
         var grid = CreateRowGrid();
-        AddRows(grid, field.Children, depth, siblings, bands);
-        return grid;
+        AddRows(grid, fields, depth, siblings, bands);
+        if (fields.Count < RecordChildCap.FilterFrom)
+        {
+            return grid;
+        }
+
+        // A long list gets a filter; a pause in typing draws the matching rows again from their first page.
+        var holder = new Border { Child = grid };
+        var box = new TextBox
+        {
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Width = 280,
+            Margin = new Thickness(GutterWidth + NameInset + (ChildIndent * depth), RowInset, 8, RowInset)
+        };
+        var hint = _localization.SharedFormat(RecordChildCap.FilterKey, fields.Count);
+        _localization.Bind(box, TextBox.PlaceholderTextProperty, hint);
+        _localization.Bind(box, AutomationProperties.NameProperty, hint);
+        var pause = DispatcherQueue.GetForCurrentThread().CreateTimer();
+        pause.Interval = TimeSpan.FromMilliseconds(250);
+        pause.IsRepeating = false;
+        pause.Tick += (_, _) =>
+        {
+            bands.Remove(siblings);
+            siblings.Clear();
+            var rows = CreateRowGrid();
+            var matching = RecordFieldFilter.Matching(fields, box.Text);
+            if (matching.Count == 0)
+            {
+                AddNoMatchRow(rows, siblings, bands);
+            }
+            else
+            {
+                AddRows(rows, matching, depth, siblings, bands);
+            }
+
+            holder.Child = rows;
+            bands.Apply(_bandBrush);
+        };
+        box.TextChanged += (_, _) =>
+        {
+            pause.Stop();
+            pause.Start();
+        };
+        var panel = new StackPanel();
+        panel.Children.Add(box);
+        panel.Children.Add(holder);
+        return panel;
     }
 
     /// <summary>
@@ -555,7 +623,7 @@ internal sealed class RecordRowFactory
             bands.Add(node, band);
             for (var column = 0; column < field.Cells!.Count; column++)
             {
-                var cell = column == 0 && field.LinkTarget is { } target ? (FrameworkElement)CreateLink(field, field.Cells[0], target, 0) : CreateCell(field.Cells[column]);
+                var cell = field.CellLink(column) is { } target ? (FrameworkElement)CreateLink(field, field.Cells[column], target, 0) : CreateCell(field.Cells[column]);
                 if (cell is HyperlinkButton { Content: TextBlock text })
                 {
                     (text.TextWrapping, text.TextTrimming) = (TextWrapping.NoWrap, TextTrimming.CharacterEllipsis);
@@ -578,14 +646,64 @@ internal sealed class RecordRowFactory
         }
     }
 
-    /// <summary>Draws the final row of a capped child list: how many rows exist beyond the ones drawn.</summary>
-    /// <param name="grid">The child rows' grid.</param>
-    /// <param name="total">The number of children the expandable row has.</param>
+    /// <summary>Draws the final row of a capped list: how many rows exist beyond the ones drawn, and a link to the next page.</summary>
+    /// <param name="grid">The list's grid.</param>
+    /// <param name="fields">The whole list.</param>
+    /// <param name="shown">How many of its rows are drawn.</param>
+    /// <param name="depth">0 for a section's own rows, 1 and up for child rows.</param>
     /// <param name="siblings">The banding rows of this list.</param>
     /// <param name="bands">The section's bands.</param>
-    private void AddMoreRow(Grid grid, int total, List<RecordBandNode> siblings, RecordSectionBands bands)
+    private void AddMoreRow(Grid grid, IReadOnlyList<RecordField> fields, int shown, int depth, List<RecordBandNode> siblings,
+        RecordSectionBands bands)
     {
         // A row the reader sees: it takes a band and its place in the section's alternation.
+        var row = AddRow(grid);
+        var node = new RecordBandNode();
+        var band = new Border();
+        Place(grid, band, row, 0, 3);
+        siblings.Add(node);
+        bands.Add(node, band);
+        var text = new TextBlock
+        {
+            Style = _captionStyle,
+            Foreground = _secondaryBrush,
+            FontStyle = FontStyle.Italic,
+            VerticalAlignment = VerticalAlignment.Center,
+            TextWrapping = TextWrapping.Wrap
+        };
+        // Shared's catalog in the display language: its culture formats the numbers, and the text follows a change.
+        _localization.Bind(text, TextBlock.TextProperty, catalog => RecordChildCap.Describe(
+            SharedStrings.Create(catalog.Culture, _localization.Language.IsPseudoLocalized), fields.Count, shown));
+        var more = new HyperlinkButton { Padding = new Thickness(0), MinWidth = 0, MinHeight = 0, VerticalAlignment = VerticalAlignment.Center };
+        _localization.Bind(more, ContentControl.ContentProperty,
+            _localization.SharedFormat(RecordChildCap.ShowMoreKey, RecordChildCap.NextPage(fields.Count, shown)));
+        var line = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 12,
+            Padding = new Thickness(NameInset, RowInset, 8, RowInset)
+        };
+        line.Children.Add(text);
+        line.Children.Add(more);
+        Place(grid, line, row, 1, 2);
+        more.Click += (_, _) =>
+        {
+            // The next page takes this row's place; the row definition it leaves holds nothing and takes no height.
+            grid.Children.Remove(band);
+            grid.Children.Remove(line);
+            siblings.Remove(node);
+            bands.Remove([node]);
+            AddRows(grid, fields, depth, siblings, bands, shown);
+            bands.Apply(_bandBrush);
+        };
+    }
+
+    /// <summary>Draws the row that stands for a filter matching nothing.</summary>
+    /// <param name="grid">The list's grid.</param>
+    /// <param name="siblings">The banding rows of this list.</param>
+    /// <param name="bands">The section's bands.</param>
+    private void AddNoMatchRow(Grid grid, List<RecordBandNode> siblings, RecordSectionBands bands)
+    {
         var row = AddRow(grid);
         AddBand(grid, row, new RecordBandNode(), siblings, bands);
         var text = new TextBlock
@@ -596,10 +714,53 @@ internal sealed class RecordRowFactory
             Padding = new Thickness(NameInset, RowInset, 8, RowInset),
             TextWrapping = TextWrapping.Wrap
         };
-        // The catalog's culture formats the numbers, and the text follows a change of display language.
-        _localization.Bind(text, TextBlock.TextProperty, catalog => RecordChildCap.Describe(catalog, total));
+        _localization.BindShared(text, TextBlock.TextProperty, RecordChildCap.NoMatchKey);
         Place(grid, text, row, 1, 2);
     }
+
+    /// <summary>Draws a heading line inside a list: its name in strong text, a level 4 heading, and its count at the right.</summary>
+    private void AddHeadingRow(Grid grid, RecordField field, int depth, List<RecordBandNode> siblings, RecordSectionBands bands)
+    {
+        var row = AddRow(grid);
+        AddBand(grid, row, new RecordBandNode(), siblings, bands);
+        var title = new TextBlock
+        {
+            Text = field.Name,
+            Style = _bodyStrongStyle,
+            FontSize = TextSize,
+            LineHeight = TextLine,
+            TextWrapping = TextWrapping.Wrap,
+            IsTextSelectionEnabled = true,
+            Padding = new Thickness(NameInset + (ChildIndent * depth), RowInset, 12, RowInset)
+        };
+        AutomationProperties.SetHeadingLevel(title, AutomationHeadingLevel.Level4);
+        Place(grid, title, row, 1, field.Count is null ? 2 : 1);
+        if (field.Count is { } count)
+        {
+            Place(grid, CreateCount(count), row, 2, 1);
+        }
+    }
+
+    /// <summary>Creates a count at the right edge of its column, in the display language's digits.</summary>
+    private TextBlock CreateCount(int count)
+    {
+        var text = new TextBlock
+        {
+            Style = _captionStyle,
+            Foreground = _secondaryBrush,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(8, 0, 8, 0),
+            IsHitTestVisible = false
+        };
+        _localization.Bind(text, TextBlock.TextProperty, catalog => count.ToString("N0", catalog.Culture));
+        return text;
+    }
+
+    /// <summary>Names a folding row by its title and how many items it holds, in the display language.</summary>
+    private void BindCountName(DependencyObject expander, string name, int count) =>
+        _localization.Bind(expander, AutomationProperties.NameProperty,
+            _localization.SharedFormat(count == 1 ? "Records.CountNameOne" : "Records.CountName", name, count));
 
     /// <summary>Creates a field's name in secondary body text.</summary>
     /// <param name="name">The field's name.</param>

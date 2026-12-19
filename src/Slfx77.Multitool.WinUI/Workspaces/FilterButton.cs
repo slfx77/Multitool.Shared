@@ -23,14 +23,29 @@ public sealed partial class FilterButton : UserControl
     /// <param name="on">Whether the category starts visible.</param>
     public FilterButton(string label, Color color, bool on = true)
     {
-        var check = new FontIcon { Glyph = "\uE73E", FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+        _button = CreateToggle(_label, color);
+        _button.Checked += (_, _) => Toggled?.Invoke(this, EventArgs.Empty);
+        _button.Unchecked += (_, _) => Toggled?.Invoke(this, EventArgs.Empty);
+        _button.IsChecked = on;
+        Label = label;
+        HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        Content = _button;
+    }
+
+    /// <summary>Creates the toggle every filter row is: neutral while off, tinted with a check mark at its end while on.</summary>
+    /// <param name="label">The text that shows the name; the row keeps it as its first part.</param>
+    /// <param name="color">The tint while on.</param>
+    /// <returns>The toggle, off.</returns>
+    internal static ToggleButton CreateToggle(TextBlock label, Color color)
+    {
+        var check = new FontIcon { Glyph = "\uE73E", FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
         var row = new Grid { ColumnSpacing = 8 };
         row.ColumnDefinitions.Add(new ColumnDefinition());
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         Grid.SetColumn(check, 1);
-        row.Children.Add(_label);
+        row.Children.Add(label);
         row.Children.Add(check);
-        _button = new ToggleButton
+        var button = new ToggleButton
         {
             Content = row,
             MinHeight = WorkspaceMetrics.ControlHeight,
@@ -41,19 +56,15 @@ public sealed partial class FilterButton : UserControl
         var border = new SolidColorBrush(color);
         foreach (var (state, alpha) in new[] { ("Checked", Tint), ("CheckedPointerOver", HoverTint), ("CheckedPressed", Tint) })
         {
-            _button.Resources["ToggleButtonBackground" + state] =
+            button.Resources["ToggleButtonBackground" + state] =
                 new SolidColorBrush(Color.FromArgb(alpha, color.R, color.G, color.B));
-            _button.Resources["ToggleButtonBorderBrush" + state] = border;
-            _button.Resources["ToggleButtonForeground" + state] = ThemeBrush.Create(_button, "TextFillColorPrimaryBrush");
+            button.Resources["ToggleButtonBorderBrush" + state] = border;
+            button.Resources["ToggleButtonForeground" + state] = ThemeBrush.Create(button, "TextFillColorPrimaryBrush");
         }
-        void Mark() => check.Visibility = _button.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
-        _button.Checked += (_, _) => { Mark(); Toggled?.Invoke(this, EventArgs.Empty); };
-        _button.Unchecked += (_, _) => { Mark(); Toggled?.Invoke(this, EventArgs.Empty); };
-        _button.IsChecked = on;
-        Mark();
-        Label = label;
-        HorizontalContentAlignment = HorizontalAlignment.Stretch;
-        Content = _button;
+        void Mark() => check.Visibility = button.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        button.Checked += (_, _) => Mark();
+        button.Unchecked += (_, _) => Mark();
+        return button;
     }
 
     /// <summary>The visible and accessible name.</summary>

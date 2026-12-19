@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Documents;
@@ -111,10 +112,10 @@ internal sealed class LayerSelectionProbeWindow : Window, IAsyncDisposable
     /// <returns>Completion of actual dispatcher, focus and flyout work.</returns>
     private async Task RunAsync()
     {
-        var first = Find<CheckBox>(_inline, "Layer.primary");
-        var second = Find<CheckBox>(_inline, "Layer.Primary");
-        var flyFirst = Find<CheckBox>(_flyoutControl, "Layer.primary");
-        var flySecond = Find<CheckBox>(_flyoutControl, "Layer.Primary");
+        var first = Find<ToggleButton>(_inline, "Layer.primary");
+        var second = Find<ToggleButton>(_inline, "Layer.Primary");
+        var flyFirst = Find<ToggleButton>(_flyoutControl, "Layer.primary");
+        var flySecond = Find<ToggleButton>(_flyoutControl, "Layer.Primary");
         var summary = Find<TextBlock>(_inline, "Summary");
         Check("duplicate-labels-distinct-ordinal-identities", !ReferenceEquals(first, second) &&
             AutomationProperties.GetName(first) == "Duplicate layer" && AutomationProperties.GetName(second) == "Duplicate layer" &&
@@ -142,17 +143,17 @@ internal sealed class LayerSelectionProbeWindow : Window, IAsyncDisposable
         _selection.ReplaceOptions([
             new("primary", DocumentText.Raw("Updated layer"), false, DocumentText.Resource("Gallery.AudioGroups.GroupSummary", 7)),
             new("Primary", DocumentText.Raw("Duplicate layer"), false, DocumentText.Raw("Second source"))], retainSelection: true);
-        Check("programmatic-replacement-retains-rows-focus-and-decisions", ReferenceEquals(first, Find<CheckBox>(_inline, "Layer.primary")) &&
-            ReferenceEquals(flyFirst, Find<CheckBox>(_flyoutControl, "Layer.primary")) &&
+        Check("programmatic-replacement-retains-rows-focus-and-decisions", ReferenceEquals(first, Find<ToggleButton>(_inline, "Layer.primary")) &&
+            ReferenceEquals(flyFirst, Find<ToggleButton>(_flyoutControl, "Layer.primary")) &&
             ReferenceEquals(FocusManager.GetFocusedElement(_root.XamlRoot), first) && _selection.SelectedCount == 2 &&
             _modelChanges == 5 && _inlineActions == 3 && _flyoutActions == 0);
         Check("metadata-updates-visible-accessible-and-tooltip", AutomationProperties.GetName(first) == "Updated layer" &&
             AutomationProperties.GetHelpText(first).Contains("7 generated audio entries", StringComparison.Ordinal) &&
             ((string)ToolTipService.GetToolTip(first)).Contains("7 generated audio entries", StringComparison.Ordinal) &&
-            ((TextBlock)((StackPanel)first.Content).Children[1]).Text == AutomationProperties.GetHelpText(first));
+            ((TextBlock)((Grid)first.Content).Children[0]).Text == "Updated layer");
         _language.SetLanguage("en-US");
         _inline.Initialize(_selection, _localization, "Probe.Inline");
-        Check("language-and-reinitialize-retain-focus-state", ReferenceEquals(first, Find<CheckBox>(_inline, "Layer.primary")) &&
+        Check("language-and-reinitialize-retain-focus-state", ReferenceEquals(first, Find<ToggleButton>(_inline, "Layer.primary")) &&
             ReferenceEquals(FocusManager.GetFocusedElement(_root.XamlRoot), first) && _selection.SelectedCount == 2 &&
             AutomationProperties.GetHelpText(first) == "7 generated audio entries" && _modelChanges == 5 && _inlineActions == 3);
         _inline.ShowSummary = false;
@@ -164,12 +165,12 @@ internal sealed class LayerSelectionProbeWindow : Window, IAsyncDisposable
         _inline.ShowBulkActions = true;
         _language.SetLanguage(DisplayLanguage.PseudoLanguage);
         Check("closed-flyout-metadata-localizes-without-recreation", !_flyoutOpen && !_flyoutControl.IsLoaded &&
-            ReferenceEquals(flyFirst, Find<CheckBox>(_flyoutControl, "Layer.primary")) &&
+            ReferenceEquals(flyFirst, Find<ToggleButton>(_flyoutControl, "Layer.primary")) &&
             AutomationProperties.GetHelpText(flyFirst).StartsWith('[') && _modelChanges == 5);
         _flyout.ShowAt(_anchor);
         await WaitAsync(() => _flyoutOpen && _flyoutControl.IsLoaded, "First actual flyout opening");
         Check("actual-flyout-mounts-retained-rows", ReferenceEquals(_flyout.Content, _flyoutControl) &&
-            ReferenceEquals(flyFirst, Find<CheckBox>(_flyoutControl, "Layer.primary")) && flyFirst.IsChecked == true);
+            ReferenceEquals(flyFirst, Find<ToggleButton>(_flyoutControl, "Layer.primary")) && flyFirst.IsChecked == true);
         Toggle(flySecond);
         Check("flyout-row-commands-only-its-user-event", _flyoutActions == 1 && _inlineActions == 3 && _modelChanges == 6 &&
             !_selection.IsSelected("Primary") && second.IsChecked == false && !_userObservedUpdate);
@@ -179,12 +180,12 @@ internal sealed class LayerSelectionProbeWindow : Window, IAsyncDisposable
         _flyout.Hide();
         await WaitAsync(() => !_flyoutOpen, "First actual flyout closure");
         _language.SetLanguage("en-US");
-        Check("closed-flyout-language-preserves-decisions", ReferenceEquals(flyFirst, Find<CheckBox>(_flyoutControl, "Layer.primary")) &&
+        Check("closed-flyout-language-preserves-decisions", ReferenceEquals(flyFirst, Find<ToggleButton>(_flyoutControl, "Layer.primary")) &&
             AutomationProperties.GetHelpText(flyFirst) == "7 generated audio entries" && _selection.SelectedCount == 0 && _modelChanges == 7);
         _flyout.ShowAt(_anchor);
         await WaitAsync(() => _flyoutOpen && _flyoutControl.IsLoaded, "Retained flyout reopening");
         Check("flyout-reopens-same-content-and-selection", ReferenceEquals(_flyout.Content, _flyoutControl) &&
-            ReferenceEquals(flyFirst, Find<CheckBox>(_flyoutControl, "Layer.primary")) && flyFirst.IsChecked == false && _flyoutActions == 2);
+            ReferenceEquals(flyFirst, Find<ToggleButton>(_flyoutControl, "Layer.primary")) && flyFirst.IsChecked == false && _flyoutActions == 2);
         _flyout.Hide();
         await WaitAsync(() => !_flyoutOpen, "Second actual flyout closure");
         _selection.ReplaceOptions([new("replacement", DocumentText.Raw("Replacement"))]);
@@ -192,19 +193,19 @@ internal sealed class LayerSelectionProbeWindow : Window, IAsyncDisposable
         Toggle(flyFirst);
         Check("removed-native-rows-ignore-toggle", _selection.SelectedIds.SetEquals(["replacement"]) &&
             _modelChanges == 8 && _inlineActions == 3 && _flyoutActions == 2);
-        var replacement = Find<CheckBox>(_inline, "Layer.replacement");
+        var replacement = Find<ToggleButton>(_inline, "Layer.replacement");
         _inline.UseSharedLabels = true;
         _flyoutControl.UseSharedLabels = true;
         _selection.ReplaceOptions([new("replacement", DocumentText.Resource("Layers.ShowAll"),
             description: DocumentText.Resource("Layers.Empty"))], retainSelection: true);
         _inline.SetLocalization(null);
         _inline.SetLocalization(_localization);
-        Check("shared-labels-and-localization-rebinding-retain-state", ReferenceEquals(replacement, Find<CheckBox>(_inline, "Layer.replacement")) &&
+        Check("shared-labels-and-localization-rebinding-retain-state", ReferenceEquals(replacement, Find<ToggleButton>(_inline, "Layer.replacement")) &&
             AutomationProperties.GetName(replacement) == (string)Find<Button>(_inline, "All").Content &&
             !AutomationProperties.GetHelpText(replacement).Contains("Layers.Empty", StringComparison.Ordinal) &&
             _selection.SelectedCount == 1 && _modelChanges == 9 && _inlineActions == 3 && _flyoutActions == 2);
         var retainedName = AutomationProperties.GetName(replacement);
-        var retainedFly = Find<CheckBox>(_flyoutControl, "Layer.replacement");
+        var retainedFly = Find<ToggleButton>(_flyoutControl, "Layer.replacement");
         _inline.Dispose();
         _flyoutControl.Dispose();
         Toggle(replacement);
@@ -240,10 +241,10 @@ internal sealed class LayerSelectionProbeWindow : Window, IAsyncDisposable
         throw new InvalidOperationException("Missing native layer element: " + identity);
     }
 
-    /// <summary>Requests a real native checkbox toggle through the accessibility provider.</summary>
-    /// <param name="box">An actual retained or retired production checkbox.</param>
-    private static void Toggle(CheckBox box) =>
-        ((IToggleProvider)new CheckBoxAutomationPeer(box).GetPattern(PatternInterface.Toggle)).Toggle();
+    /// <summary>Requests a real native toggle of a layer row through the accessibility provider.</summary>
+    /// <param name="box">An actual retained or retired production layer row.</param>
+    private static void Toggle(ToggleButton box) =>
+        ((IToggleProvider)new ToggleButtonAutomationPeer(box).GetPattern(PatternInterface.Toggle)).Toggle();
 
     /// <summary>Invokes a production bulk button through native automation and observes its dispatched action.</summary>
     /// <param name="button">An enabled actual bulk command.</param>

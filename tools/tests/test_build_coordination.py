@@ -45,7 +45,9 @@ class BuildCoordinationTests(unittest.TestCase):
     def setUp(self):
         """Create isolated checkout identities and track only this test's child processes."""
         self.temp = tempfile.TemporaryDirectory(prefix="multitool-build-")
-        self.root = Path(self.temp.name)
+        # Hosted runners give TEMP as an 8.3 short path (C:\Users\RUNNER~1\...), while the module reports
+        # the long form, so expected paths start from the long form.
+        self.root = Path(os.path.realpath(self.temp.name))
         self.children = []
         self.env = {**os.environ, "CI": "", "ContinuousIntegrationBuild": "",
                     "CODEX_THREAD_ID": "", "MULTITOOL_BUILD_SESSION_ID": "",

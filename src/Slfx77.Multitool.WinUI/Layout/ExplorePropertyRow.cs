@@ -43,16 +43,16 @@ public sealed partial class ExplorePropertyRow : UserControl
     }
 
     /// <summary>The label's width against the value's 1.3; a panel of short labels can lower it to leave its values more room.</summary>
-    public double LabelShare { get; init; } = .9;
+    public double LabelShare { get; set; } = .9;
 
     /// <summary>A fixed label column for a wide page, so the rows of all its sections line up; null shares the width instead.</summary>
-    public double? LabelWidth { get; init; }
+    public double? LabelWidth { get; set; }
 
     /// <summary>A color shown before the label, as in a map's key, or null for text alone.</summary>
     public Color? Swatch
     {
         get;
-        init
+        set
         {
             field = value;
             if (value is not { } color)

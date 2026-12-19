@@ -68,7 +68,7 @@ public sealed partial class OutputFolderControl : UserControl
     public bool ShowsLabel
     {
         get;
-        init
+        set
         {
             field = value;
             if (value)

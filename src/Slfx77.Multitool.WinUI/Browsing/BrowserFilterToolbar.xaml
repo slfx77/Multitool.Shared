@@ -63,12 +63,12 @@
                     <MenuFlyout x:Name="SortMenu" Opening="OnSortMenuOpening" />
                 </DropDownButton.Flyout>
             </DropDownButton>
-            <DropDownButton x:Name="FiltersButton"
-                            MinWidth="0" MinHeight="32" Padding="8,0"
-                            HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed"
-                            AutomationProperties.AutomationId="Browser.Filters">
-                <FontIcon Glyph="&#xE71C;" FontSize="16" />
-                <DropDownButton.Flyout>
+            <Button x:Name="FiltersButton"
+                    MinWidth="0" MinHeight="32"
+                    HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed"
+                    AutomationProperties.AutomationId="Browser.Filters">
+                <TextBlock x:Name="FiltersLabel" />
+                <Button.Flyout>
                     <Flyout x:Name="FiltersFlyout">
                         <StackPanel MinWidth="0" MaxWidth="320" Spacing="8">
                             <TextBlock x:Name="FiltersHeading" TextWrapping="Wrap"
@@ -77,8 +77,8 @@
                                             HorizontalContentAlignment="Stretch" />
                         </StackPanel>
                     </Flyout>
-                </DropDownButton.Flyout>
-            </DropDownButton>
+                </Button.Flyout>
+            </Button>
         </Grid>
     </Grid>
 </UserControl>

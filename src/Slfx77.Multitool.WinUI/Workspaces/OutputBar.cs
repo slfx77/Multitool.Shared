@@ -25,7 +25,7 @@ public sealed partial class OutputBar : UserControl
     public bool IsAtTop
     {
         get;
-        init
+        set
         {
             field = value;
             if (!value)

@@ -9,4 +9,8 @@ public sealed record RecordSection(string Title, IReadOnlyList<RecordField> Fiel
 {
     /// <summary>Gets the optional item count shown after the title, at the end of the heading band.</summary>
     public int? Count { get; init; }
+
+    /// <summary>Gets whether the section starts folded until the reader opens it.</summary>
+    /// <remarks>A title the reader opened stays open on the next record, as a title folded by hand stays folded.</remarks>
+    public bool IsFoldedByDefault { get; init; }
 }

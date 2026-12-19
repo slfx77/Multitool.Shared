@@ -96,6 +96,9 @@ public sealed partial class ToolWorkspace : UserControl, IDisposable
         Content = _columns;
     }
 
+    /// <summary>The folding panel at the right, or null for a page without one; its fold tells a preview when to stop.</summary>
+    public WorkspacePane? Panel => _columns.Panel;
+
     /// <summary>The commands that run the tool, the main one last.</summary>
     public StackPanel Actions { get; } = new() { Orientation = Orientation.Horizontal, Spacing = WorkspaceMetrics.Gap };
 

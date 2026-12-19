@@ -10,6 +10,9 @@ public sealed class RecordWorkspaceParts
     /// <summary>The record types on the left.</summary>
     public required IReadOnlyList<RecordTypeFamily> Types { get; init; }
 
+    /// <summary>Whether the list starts with All types, whose search finds records of every type.</summary>
+    public bool HasAllTypes { get; init; }
+
     /// <summary>The comparison table, usually an <see cref="Tables.ItemTable" /> filled through <see cref="RecordTable{TRow}" />.</summary>
     public required UIElement Table { get; init; }
 

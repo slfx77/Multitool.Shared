@@ -10,6 +10,7 @@ using Microsoft.UI.Xaml.Markup;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Worlds;
 using Slfx77.Multitool.WinUI.Browsing;
+using Slfx77.Multitool.WinUI.Workspaces;
 using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Worlds;
@@ -31,7 +32,7 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     private readonly WorldCatalogThumbnails _thumbnails;
     private readonly TextBlock _count = new() { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly DispatcherQueueTimer _debounce;
-    private readonly TextBlock _empty = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4) };
+    private readonly TextBlock _empty = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12, 6, 12, 0) };
     private readonly Dictionary<string, TreeViewNode> _entryNodes = new(StringComparer.Ordinal);
     private readonly TextBlock _heading = new() { FontWeight = FontWeights.SemiBold };
     private readonly Dictionary<TreeViewNode, object> _items = new(ReferenceEqualityComparer.Instance);
@@ -41,24 +42,36 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     private IStringCatalog? _groupStrings;
     private string? _selectedEntryId;
     private IStringCatalog _strings = SharedStrings.Create();
+    private string? _captionsKey;
 
     /// <summary>Creates an empty pane.</summary>
     /// <param name="requestEntry">Called when the user activates an entry.</param>
     internal WorldCatalogPane(Action<WorldEntry> requestEntry)
     {
         _requestEntry = requestEntry;
-        var layout = new Grid { RowSpacing = 6 };
+        var layout = new Grid();
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         Grid.SetRow(SearchBox, 1);
-        Grid.SetRow(_count, 2);
+        // The count is the list's footer, as on every workspace list.
+        var footer = new ContentPresenter { Style = (Style)Application.Current.Resources["WorkspaceFooterStyle"], Content = _count };
+        _count.VerticalAlignment = VerticalAlignment.Center;
+        Grid.SetRow(footer, 4);
         Grid.SetRow(Tree, 3);
         Grid.SetRow(_empty, 3);
-        layout.Children.Add(_heading);
+        // The pane's bar, as on every workspace pane; the thumbnail choice joins it at its end.
+        var bar = new Grid { Style = (Style)Application.Current.Resources["WorkspaceBarStyle"] };
+        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        _heading.Style = (Style)Application.Current.Resources["WorkspaceTitleStyle"];
+        bar.Children.Add(_heading);
+        layout.Children.Add(bar);
+        SearchBox.Margin = new Thickness(WorkspaceMetrics.Inset, WorkspaceMetrics.Gap, WorkspaceMetrics.Inset, WorkspaceMetrics.Gap);
         layout.Children.Add(SearchBox);
-        layout.Children.Add(_count);
+        layout.Children.Add(footer);
         layout.Children.Add(Tree);
         layout.Children.Add(_empty);
         Content = layout;
@@ -156,8 +169,18 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     }
 
     /// <summary>Applies a display catalog to every label and accessible name.</summary>
-    /// <param name="strings">The Shared display catalog.</param>
-    /// <param name="groupStrings">The window catalog for consumer-supplied group labels, when mounted.</param>
+    /// <param name="key">The window catalog key of the list's words, or null for Shared's.</param>
+    internal void SetCaptions(string? key)
+    {
+        _captionsKey = key;
+        RefreshText();
+        UpdateSummary();
+    }
+
+    /// <summary>The list's own words: the application's, under its key, once its catalog is mounted.</summary>
+    private (IStringCatalog Strings, string Key) Captions =>
+        _captionsKey is { } key && _groupStrings is { } own ? (own, key) : (_strings, "World.Catalog");
+
     internal void SetStrings(IStringCatalog strings, IStringCatalog? groupStrings)
     {
         _strings = strings;
@@ -427,11 +450,12 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     /// <summary>Refreshes the heading, search captions and accessible names.</summary>
     private void RefreshText()
     {
-        _heading.Text = _strings.GetString("World.Catalog");
+        var (strings, key) = Captions;
+        _heading.Text = strings.GetString(key);
         AutomationProperties.SetName(this, _heading.Text);
         AutomationProperties.SetName(Tree, _heading.Text);
-        AutomationProperties.SetName(SearchBox, _strings.GetString("World.Catalog.Search"));
-        SearchBox.PlaceholderText = _strings.GetString("World.Catalog.SearchPlaceholder");
+        AutomationProperties.SetName(SearchBox, strings.GetString(key + ".Search"));
+        SearchBox.PlaceholderText = strings.GetString(key + ".SearchPlaceholder");
     }
 
     /// <summary>Shows the entry or match count and the empty-state text.</summary>
@@ -446,9 +470,10 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
         }
 
         var total = _catalog.Entries.Count;
+        var (strings, key) = Captions;
         _count.Text = Filter.IsActive
-            ? _strings.Format("World.Catalog.Matches", Filter.MatchCount, total)
-            : _strings.Format("World.Catalog.Count", total);
+            ? strings.Format(key + ".Matches", Filter.MatchCount, total)
+            : strings.Format(key + ".Count", total);
         string? emptyKey = null;
         if (total == 0)
         {

@@ -517,7 +517,7 @@ public sealed partial class AssetBrowserLayout : UserControl, IAsyncDisposable
         Rail.Width = collapsed ? AssetPaneLayout.StripWidth : PanelRail.DefaultWidth;
         Rail.CornerRadius = collapsed ? new CornerRadius(8) : new CornerRadius(0, 8, 8, 0);
         PreviewPane.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
-        Rail.Visibility = collapsed || _pageTabs is null ? Visibility.Visible : Visibility.Collapsed;
+        Rail.Visibility = collapsed || RailShownWhileOpen ? Visibility.Visible : Visibility.Collapsed;
         if (moveFocus)
         {
             Rail.FocusOpenPageToggle();
@@ -525,6 +525,12 @@ public sealed partial class AssetBrowserLayout : UserControl, IAsyncDisposable
 
         Rail.SetCollapsed(collapsed);
     }
+
+    /// <summary>
+    /// Whether the rail stays beside the open preview pane: always outside the Explore layout, and there only while it
+    /// holds pages that are not offered as tabs. A pane with no pages of its own folds with its header button.
+    /// </summary>
+    private bool RailShownWhileOpen => !UseExploreLayout || (_pageTabs is null && _railPages.Count > 0);
 
     private void RefreshPageTabs()
     {
@@ -541,6 +547,7 @@ public sealed partial class AssetBrowserLayout : UserControl, IAsyncDisposable
         if (PreviewHeader is not null || _railPages.Count == 0)
         {
             PreviewPane.HeaderContent = PreviewHeader ?? PageTitle;
+            Rail.Visibility = PreviewPane.IsCollapsed || RailShownWhileOpen ? Visibility.Visible : Visibility.Collapsed;
             return;
         }
 

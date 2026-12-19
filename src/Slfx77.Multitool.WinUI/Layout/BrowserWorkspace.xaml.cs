@@ -73,6 +73,13 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
     public BrowserWorkspace()
     {
         InitializeComponent();
+        // Every pane is a workspace pane: bars and dividers of neighbors meet, and the content brings its insets.
+        LeftPanel.UseWorkspaceFrame();
+        CenterPanel.UseWorkspaceFrame();
+        RightPanel.UseWorkspaceFrame();
+        PreviewCard.Padding = new Thickness(0);
+        PreviewHeaderRow.Style = (Style)Application.Current.Resources["WorkspaceBarStyle"];
+        PreviewHeaderRow.Padding = new Thickness(Workspaces.WorkspaceMetrics.Inset, 0, Workspaces.WorkspaceMetrics.Inset, 0);
         _initialBrowserWidth = LeftColumn.Width;
         _browserMinimumWidth = LeftColumn.MinWidth;
         _previewMinimumWidth = CenterColumn.MinWidth;
@@ -105,7 +112,10 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
 
         var contentWidth = available - LeftGapColumn.ActualWidth - RightGapColumn.ActualWidth;
         var inspector = Math.Min(preferred, contentWidth - LeftColumn.MinWidth - CenterColumn.MinWidth);
-        if (inspector <= 0) return;
+        if (inspector <= 0)
+        {
+            return;
+        }
         var share = (LeftColumn.Width.Value + CenterColumn.Width.Value) * inspector / (contentWidth - inspector);
         var target = Math.Max(_initialInspectorWidth.Value, share);
         if (Math.Abs(RightColumn.Width.Value - target) > .001)
@@ -536,7 +546,7 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
         try
         {
             LeftPanel.Initialize(LeftColumn, LeftSplitter, localization, browserTitleKey,
-                _browserPanelAutomationId ?? automationPrefix + ".BrowserPanel");
+                _browserPanelAutomationId ?? automationPrefix + ".BrowserPanel", stripWidth: Workspaces.WorkspaceMetrics.FoldedWidth);
             if (_hasCollapsiblePreview)
             {
                 // Move the one presenter once, before presentation; content bindings remain on the same instance.
@@ -546,13 +556,13 @@ public sealed partial class BrowserWorkspace : UserControl, IDisposable
                 PreviewCard.Visibility = Visibility.Collapsed;
                 CenterPanel.Visibility = Visibility.Visible;
                 CenterPanel.Initialize(CenterColumn, null, localization, previewTitleKey!,
-                    _previewPanelAutomationId ?? automationPrefix + ".PreviewPanel");
+                    _previewPanelAutomationId ?? automationPrefix + ".PreviewPanel", stripWidth: Workspaces.WorkspaceMetrics.FoldedWidth);
             }
 
             if (_hasInspector)
             {
                 RightPanel.Initialize(RightColumn, null, localization, inspectorTitleKey!,
-                    _inspectorPanelAutomationId ?? automationPrefix + ".InspectorPanel", true);
+                    _inspectorPanelAutomationId ?? automationPrefix + ".InspectorPanel", true, Workspaces.WorkspaceMetrics.FoldedWidth);
             }
 
             if (_hasPreview)

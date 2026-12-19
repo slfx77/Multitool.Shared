@@ -57,6 +57,41 @@ public sealed class RecordChildCapTests
         Assert.Equal("Records.MoreRows", RecordChildCap.MoreRowsKey);
     }
 
+    /// <summary>Each page draws up to the cap more, and the final row counts what is still left.</summary>
+    [Theory]
+    [InlineData(2500, 1000, 1000, "left 1,500, shown 1,000")]
+    [InlineData(2500, 2000, 500, "left 500, shown 2,000")]
+    [InlineData(1001, 1000, 1, "left 1, shown 1,000")]
+    public void EveryPageDrawsUpToTheCapMore(int total, int shown, int next, string text)
+    {
+        var catalog = new TemplateCatalog("left {0:N0}, shown {1:N0}", CultureInfo.InvariantCulture);
+
+        Assert.Equal(next, RecordChildCap.NextPage(total, shown));
+        Assert.Equal(text, RecordChildCap.Describe(catalog, total, shown));
+    }
+
+    /// <summary>A page past the end, or a negative count, is a caller error.</summary>
+    [Fact]
+    public void PagesPastTheEndAreRefused()
+    {
+        var catalog = new TemplateCatalog("{0} {1}", CultureInfo.InvariantCulture);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => RecordChildCap.NextPage(10, 11));
+        Assert.Throws<ArgumentOutOfRangeException>(() => RecordChildCap.NextPage(10, -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => RecordChildCap.Describe(catalog, 10, 11));
+        Assert.Equal(0, RecordChildCap.NextPage(10, 10));
+    }
+
+    /// <summary>The new texts are Shared's catalog keys, and a list gets its filter from 100 rows.</summary>
+    [Fact]
+    public void TheKeysAndTheFilterThresholdAreStated()
+    {
+        Assert.Equal("Records.ShowMoreRows", RecordChildCap.ShowMoreKey);
+        Assert.Equal("Records.FilterRows", RecordChildCap.FilterKey);
+        Assert.Equal("Records.NoRowsMatch", RecordChildCap.NoMatchKey);
+        Assert.Equal(100, RecordChildCap.FilterFrom);
+    }
+
     /// <summary>The numbers take the catalog's culture, which is the display language's.</summary>
     [Fact]
     public void TheNumbersTakeTheCatalogsCulture()

@@ -86,7 +86,8 @@ public sealed class ItemTableBinding<TRow> : IDisposable where TRow : class
         _tiles = new ItemTableGallery<TRow>(gallery, styles, options, _checks, tileOf);
         _copy = new ItemTableCopy<TRow>(gallery.ItemsView, Projection, () => _factory.Columns, localization, prefix,
             () => !_disposed, () => _tiles.ShowsList, RaiseContextRequested);
-        _keyboard = new ItemTableKeyboard<TRow>(gallery.ItemsView, Projection, options.Selection, _checks, _expansion);
+        _keyboard = new ItemTableKeyboard<TRow>(gallery.ItemsView, Projection, options.Selection, _checks, _expansion,
+            () => _factory.Columns);
         ViewSettings = _view.CreateViewModeSettings();
         if (options.PageSize > 0)
         {

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: 0BSD
 // Owned BMT adaptation; see NOTICE.md in this folder for source provenance.
 
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Presentation.DataTabs;
 
 namespace Slfx77.Multitool.WinUI.Data;
@@ -12,6 +15,45 @@ namespace Slfx77.Multitool.WinUI.Data;
 /// </summary>
 internal static class DataTabStrip
 {
+    /// <summary>Creates the strip every row of tabs on an Explore page uses, without tabs.</summary>
+    /// <returns>The strip; tabs take <c>ExploreDataTabStyle</c>.</returns>
+    public static TabView Create()
+    {
+        var tabs = new TabView
+        {
+            VerticalAlignment = VerticalAlignment.Stretch,
+            IsAddTabButtonVisible = false,
+            Padding = new Thickness(0),
+            CornerRadius = new CornerRadius(0),
+            TabWidthMode = TabViewWidthMode.SizeToContent,
+            CanDragTabs = false,
+            CanReorderTabs = false
+        };
+        tabs.Resources["TabViewHeaderPadding"] = new Thickness(0);
+        tabs.Style = (Style)Application.Current.Resources["ExploreDataStripStyle"];
+        tabs.Loaded += AlignStrip;
+        return tabs;
+    }
+
+    // The platform keeps 8 free before the first tab for its edge lines, which this strip doesn't show.
+    private static void AlignStrip(object sender, RoutedEventArgs args)
+    {
+        var pending = new Queue<DependencyObject>([(DependencyObject)sender]);
+        while (pending.TryDequeue(out var element))
+        {
+            if (element is TabViewListView strip)
+            {
+                strip.Margin = new Thickness(-8, 0, 0, 0);
+                return;
+            }
+
+            for (var child = 0; child < VisualTreeHelper.GetChildrenCount(element); child++)
+            {
+                pending.Enqueue(VisualTreeHelper.GetChild(element, child));
+            }
+        }
+    }
+
     /// <summary>Checks every spec before the strip changes, so a refused set leaves the strip as it was.</summary>
     /// <param name="tabs">The tabs in display order.</param>
     /// <returns>The specs as an array.</returns>

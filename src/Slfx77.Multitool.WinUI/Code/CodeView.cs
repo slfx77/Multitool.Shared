@@ -54,7 +54,7 @@ public sealed partial class CodeView : UserControl
     public bool ShowsFrame
     {
         get => _frame.BorderThickness.Left > 0;
-        init
+        set
         {
             if (!value)
             {

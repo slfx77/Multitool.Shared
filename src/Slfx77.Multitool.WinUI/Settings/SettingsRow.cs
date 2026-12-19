@@ -57,16 +57,16 @@ public sealed partial class SettingsRow : Panel
     }
 
     /// <summary>Gives the controls three fifths of the row, for a slider or a path.</summary>
-    public bool Stretches { get; init; }
+    public bool Stretches { get; set; }
 
     /// <summary>Loads the setting's state when the page is initialized.</summary>
-    public Func<CancellationToken, Task>? Initialize { get; init; }
+    public Func<CancellationToken, Task>? Initialize { get; set; }
 
     /// <summary>Refreshes the state when the page is shown again.</summary>
-    public Func<CancellationToken, Task>? Refresh { get; init; }
+    public Func<CancellationToken, Task>? Refresh { get; set; }
 
     /// <summary>Drains the setting's accepted work before the page goes away.</summary>
-    public Func<ValueTask>? Retire { get; init; }
+    public Func<ValueTask>? Retire { get; set; }
 
     /// <summary>The short line below the name.</summary>
     internal TextBlock Hint { get; } = Line();

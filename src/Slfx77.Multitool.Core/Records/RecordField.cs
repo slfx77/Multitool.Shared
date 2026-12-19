@@ -39,6 +39,10 @@ public sealed record RecordField(string Name, string Value)
     /// <summary>The columns of a table row, the first holding the link, or null for an ordinary row of a name and a value.</summary>
     public IReadOnlyList<string>? Cells { get; init; }
 
+    /// <summary>The links of a table row's columns, by column; a null or missing entry draws that column as text.</summary>
+    /// <remarks>The first column takes <see cref="LinkTarget" /> when its own entry is missing or null.</remarks>
+    public IReadOnlyList<object?>? CellLinks { get; init; }
+
     /// <summary>Whether the name is the link and the value a fact about it, such as a count or a rank in a list of records.</summary>
     public bool IsNameLink { get; init; }
 
@@ -50,4 +54,23 @@ public sealed record RecordField(string Name, string Value)
 
     /// <summary>The color shown beside the text as 0xRRGGBB, or null for text alone.</summary>
     public int? Color { get; init; }
+
+    /// <summary>The number of items the row holds, drawn at the row's right edge, or null for none.</summary>
+    public int? Count { get; init; }
+
+    /// <summary>Whether the row is a heading line inside a list: its name in strong text, with its <see cref="Count" /> if any.</summary>
+    public bool IsHeading { get; init; }
+
+    /// <summary>Finds the link of one column of a table row.</summary>
+    /// <param name="column">The column's index in <see cref="Cells" />.</param>
+    /// <returns>The column's own link, the row's link for the first column, or null.</returns>
+    public object? CellLink(int column)
+    {
+        if (CellLinks is { } links && column >= 0 && column < links.Count && links[column] is { } own)
+        {
+            return own;
+        }
+
+        return column == 0 ? LinkTarget : null;
+    }
 }

@@ -52,6 +52,7 @@ public sealed partial class FileWorkspace : UserControl, IAsyncDisposable
         Gallery.ListItemTemplate = _rows.Row;
         Gallery.RowContainerStyle = (Style)resources["WorkspaceRowContainerStyle"];
         Toolbar.UseLabeledViews();
+        Toolbar.UseFilterIcon();
         Toolbar.Filters = parts.Filters;
         _status.Style = (Style)resources["ExploreMetadataStyle"];
         AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
@@ -78,7 +79,12 @@ public sealed partial class FileWorkspace : UserControl, IAsyncDisposable
         Grid.SetColumn(_command, 1);
         head.Children.Add(_heading);
         head.Children.Add(_command);
-        var main = new WorkspacePane { Header = head, Body = new Grid { Children = { _viewer, _empty } } };
+        var body = new Grid { Children = { _viewer, _empty } };
+        if (parts.ViewOverlay is { } over)
+        {
+            body.Children.Add(over);
+        }
+        var main = new WorkspacePane { Header = head, Body = body };
         main.UseCanvas();
 
         _tabs = new PanelTabs(localization, automationPrefix + ".Panel");
@@ -175,6 +181,10 @@ public sealed partial class FileWorkspace : UserControl, IAsyncDisposable
         return true;
     }
 
+    /// <summary>Offers only some of the panel's pages, as when Settings turns one on.</summary>
+    /// <param name="ids">The pages' ids. The open page stays when it is among them.</param>
+    public void ShowPages(IReadOnlyCollection<string> ids) => _tabs.ShowOnly(ids);
+
     /// <summary>Enables Select all and Deselect all.</summary>
     /// <param name="canSelect">Whether a file shown is unchecked.</param>
     /// <param name="canDeselect">Whether any file is checked.</param>
@@ -202,6 +212,11 @@ public sealed partial class FileWorkspace : UserControl, IAsyncDisposable
         page.Children.Add(new Border { Child = Toolbar, Padding = new Thickness(WorkspaceMetrics.Inset) });
         Grid.SetRow(Gallery, 1);
         page.Children.Add(Gallery);
+        if (parts.ListOverlay is { } over)
+        {
+            Grid.SetRow(over, 1);
+            page.Children.Add(over);
+        }
         _localization.BindShared(_selectAll, ContentControl.ContentProperty, "Selection.All");
         _localization.BindShared(_deselectAll, ContentControl.ContentProperty, "Actors.DeselectAll");
         AutomationProperties.SetAutomationId(_selectAll, automationPrefix + ".SelectAll");

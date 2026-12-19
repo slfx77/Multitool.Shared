@@ -4,8 +4,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
-using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Presentation.DataTabs;
 using Slfx77.Multitool.WinUI.Localization;
 using WinRT;
@@ -61,16 +59,7 @@ public sealed partial class DataTabHost : UserControl
     private readonly DataTabFills _fills = new();
     private readonly Dictionary<string, DataTabPage> _pages = new(StringComparer.Ordinal);
 
-    private readonly TabView _tabs = new()
-    {
-        VerticalAlignment = VerticalAlignment.Stretch,
-        IsAddTabButtonVisible = false,
-        Padding = new Thickness(0),
-        CornerRadius = new CornerRadius(0),
-        TabWidthMode = TabViewWidthMode.SizeToContent,
-        CanDragTabs = false,
-        CanReorderTabs = false
-    };
+    private readonly TabView _tabs = DataTabStrip.Create();
 
     private bool _configuring;
     private LocalizationController? _localization;
@@ -85,29 +74,7 @@ public sealed partial class DataTabHost : UserControl
         AutomationProperties.SetAutomationId(_tabs, "Data.Tabs");
         DataText.BindShared(null, _tabs, AutomationProperties.NameProperty, "Data.Tabs");
         _tabs.SelectionChanged += OnTabsSelectionChanged;
-        _tabs.Resources["TabViewHeaderPadding"] = new Thickness(0);
-        _tabs.Style = (Style)Application.Current.Resources["ExploreDataStripStyle"];
-        _tabs.Loaded += AlignStrip;
         Content = _tabs;
-    }
-
-    // The platform keeps 8 free before the first tab for its edge lines, which this strip doesn't show.
-    private static void AlignStrip(object sender, RoutedEventArgs args)
-    {
-        var pending = new Queue<DependencyObject>([(DependencyObject)sender]);
-        while (pending.TryDequeue(out var element))
-        {
-            if (element is TabViewListView strip)
-            {
-                strip.Margin = new Thickness(-8, 0, 0, 0);
-                return;
-            }
-
-            for (var child = 0; child < VisualTreeHelper.GetChildrenCount(element); child++)
-            {
-                pending.Enqueue(VisualTreeHelper.GetChild(element, child));
-            }
-        }
     }
 
     /// <summary>Content at the strip's right end, such as BMT's load order command; null leaves it empty.</summary>

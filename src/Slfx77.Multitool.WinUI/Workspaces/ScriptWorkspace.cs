@@ -82,6 +82,9 @@ public sealed partial class ScriptWorkspace : UserControl, IDisposable
         Content = root;
     }
 
+    /// <summary>The inspector's pages: which one shows, its changes, and which pages apply to the open file.</summary>
+    public PanelTabs Pages => _tabs;
+
     /// <summary>The name filter over the files.</summary>
     public TextBox FileSearch { get; } = new() { MinWidth = 0 };
 

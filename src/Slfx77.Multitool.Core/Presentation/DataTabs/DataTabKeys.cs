@@ -3,7 +3,7 @@
 
 namespace Slfx77.Multitool.Core.Presentation.DataTabs;
 
-/// <summary>The standard Explore &gt; Data tabs in BethesdaMultitool's order, and the rule every tab key follows.</summary>
+/// <summary>The standard Explore &gt; Data tabs in display order, and the rule every tab key follows.</summary>
 /// <remarks>
 ///     Keys are invariant strings rather than an enumeration, so Shared stays general purpose: an application maps
 ///     its own tab identities onto these keys and adds keys of its own, such as BMT's DialogueViews, RawView and
@@ -27,16 +27,19 @@ public static class DataTabKeys
     /// <summary>Content drawn as its game draws it, such as a book's pages; shown only when the source offers some.</summary>
     public const string Layouts = "Layouts";
 
+    /// <summary>Valid content the source still holds but no longer uses; captioned Unused Content.</summary>
+    public const string Unused = "Unused";
+
     /// <summary>The generated reports.</summary>
     public const string Reports = "Reports";
 
     private const string Prefix = "Data.Tab.";
 
-    /// <summary>The six standard keys in BMT's display order: Overview, Records, Dialogue, Actors, Layouts, Reports.</summary>
+    /// <summary>The seven standard keys in display order: Overview, Records, Dialogue, Actors, Layouts, Unused, Reports.</summary>
     public static IReadOnlyList<string> StandardOrder { get; } =
-        Array.AsReadOnly(new[] { Overview, Records, Dialogue, Actors, Layouts, Reports });
+        Array.AsReadOnly(new[] { Overview, Records, Dialogue, Actors, Layouts, Unused, Reports });
 
-    /// <summary>Whether a key is one of the six standard keys, compared exactly.</summary>
+    /// <summary>Whether a key is one of the seven standard keys, compared exactly.</summary>
     /// <param name="key">The key, or null.</param>
     /// <returns>True for a standard key.</returns>
     public static bool IsStandard(string? key)
@@ -76,7 +79,7 @@ public static class DataTabKeys
     }
 
     /// <summary>The Shared caption resource of a standard key, <c>Data.Tab.&lt;Key&gt;</c>.</summary>
-    /// <param name="key">One of the six standard keys.</param>
+    /// <param name="key">One of the seven standard keys.</param>
     /// <returns>The resource key of its caption.</returns>
     /// <exception cref="ArgumentException">
     ///     The key is not standard; an application supplies the caption resource of its own keys.

@@ -2,7 +2,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media.Imaging;
 using Slfx77.Multitool.Core.Documents;
 using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.WinUI.Controls;
@@ -11,8 +10,6 @@ using Slfx77.Multitool.WinUI.Localization;
 using Slfx77.Multitool.WinUI.Shell;
 using Slfx77.Multitool.WinUI.Workspaces;
 using Windows.Graphics;
-using Windows.Graphics.Imaging;
-using Windows.Storage.Streams;
 
 namespace Slfx77.Multitool.ControlGallery;
 
@@ -65,9 +62,7 @@ internal sealed class WorkspaceWindow : Window
             Activate();
             return;
         }
-        AppWindow.IsShownInSwitchers = false;
-        AppWindow.Move(new PointInt32(-32000, -32000));
-        AppWindow.Show(activateWindow: false);
+        WindowPicture.ShowOutsideDesktop(this);
     }
 
     private NavigationViewItem Tool(string key, string glyph)
@@ -348,31 +343,7 @@ internal sealed class WorkspaceWindow : Window
         }
     }
 
-    private async Task SaveAsync(string path)
-    {
-        var bitmap = new RenderTargetBitmap();
-        await bitmap.RenderAsync(_shell, _options.Width, 0);
-        var pixels = await bitmap.GetPixelsAsync();
-        byte[] bytes = new byte[pixels.Length];
-        using (var reader = DataReader.FromBuffer(pixels)) reader.ReadBytes(bytes);
-        // The window material isn't part of the XAML tree: lay the page over the material's neutral tone.
-        int material = _options.Light ? 0xF3 : 0x20;
-        for (int i = 0; i < bytes.Length; i += 4)
-        {
-            int rest = 255 - bytes[i + 3];
-            for (int c = 0; c < 3; c++) bytes[i + c] = (byte)Math.Min(255, bytes[i + c] + (material * rest + 127) / 255);
-            bytes[i + 3] = 255;
-        }
-        using var stream = new InMemoryRandomAccessStream();
-        var encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, stream);
-        encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied, (uint)bitmap.PixelWidth,
-            (uint)bitmap.PixelHeight, 96, 96, bytes);
-        await encoder.FlushAsync();
-        stream.Seek(0);
-        using var input = stream.AsStreamForRead();
-        await using var output = File.Create(path);
-        await input.CopyToAsync(output);
-    }
+    private Task SaveAsync(string path) => WindowPicture.SaveAsync(_shell, path, _options.Width, _options.Light);
 
     private async void OnClosed(object sender, WindowEventArgs args)
     {

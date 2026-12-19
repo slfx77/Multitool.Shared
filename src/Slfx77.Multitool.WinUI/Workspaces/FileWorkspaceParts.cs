@@ -15,6 +15,12 @@ public sealed class FileWorkspaceParts
     /// <summary>The pages of the panel at the right, such as Details and Export.</summary>
     public required IReadOnlyList<WorkspacePage> Pages { get; init; }
 
+    /// <summary>Shown over the list, such as commands that open a source while nothing is open; the application shows and hides it.</summary>
+    public FrameworkElement? ListOverlay { get; init; }
+
+    /// <summary>Shown over the open file's views, such as progress while a file loads; the application shows and hides it.</summary>
+    public FrameworkElement? ViewOverlay { get; init; }
+
     /// <summary>Further commands beside Select all and Deselect all.</summary>
     public IReadOnlyList<UIElement> Commands { get; init; } = [];
 

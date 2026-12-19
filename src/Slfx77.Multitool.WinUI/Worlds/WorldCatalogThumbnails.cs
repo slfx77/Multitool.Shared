@@ -322,14 +322,12 @@ internal sealed class WorldCatalogThumbnails : IDisposable
         _thumbnailSelector = new WorldCatalogSelector();
         var selector = _thumbnailSelector.View;
         selector.Initialize(gallery, _pane.Strings);
-        var header = new Grid { ColumnSpacing = 8 };
-        header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        layout.Children.Remove(_heading);
-        header.Children.Add(_heading);
+        // The heading stands in the pane's bar, whose second column is kept for this choice.
+        var header = (Grid)_heading.Parent;
         Grid.SetColumn(selector, 1);
+        selector.VerticalAlignment = VerticalAlignment.Center;
+        selector.Margin = new Thickness(0, 0, Workspaces.WorkspaceMetrics.Inset, 0);
         header.Children.Add(selector);
-        layout.Children.Add(header);
     }
 
     /// <summary>

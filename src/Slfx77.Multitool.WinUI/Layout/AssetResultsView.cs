@@ -239,6 +239,7 @@ public sealed partial class AssetResultsView : UserControl
 public sealed partial class AssetLocationBar : UserControl
 {
     private readonly TextBlock _note = new() { Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
+    private readonly ContentPresenter _commands = new() { VerticalAlignment = VerticalAlignment.Center };
 
     /// <summary>The parent location command.</summary>
     public Button Up { get; } = new()
@@ -261,6 +262,13 @@ public sealed partial class AssetLocationBar : UserControl
             _note.Text = value;
             _note.Visibility = string.IsNullOrEmpty(value) ? Visibility.Collapsed : Visibility.Visible;
         }
+    }
+
+    /// <summary>Commands at the bar's end, such as a tab's own Open command; null, the default, shows none.</summary>
+    public UIElement? Commands
+    {
+        get => _commands.Content as UIElement;
+        set => _commands.Content = value;
     }
 
     /// <summary>Shows the steps from the source's root to the open location; every step opens its location. Up is off at the root.</summary>
@@ -305,7 +313,10 @@ public sealed partial class AssetLocationBar : UserControl
         var row = new Grid { ColumnSpacing = 10 };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition());
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.Children.Add(Up);
+        Grid.SetColumn(_commands, 2);
+        row.Children.Add(_commands);
         _note.Style = AssetResultsView.ResolveStyle("ExploreMetadataStyle");
         var scroll = new ScrollViewer
         {

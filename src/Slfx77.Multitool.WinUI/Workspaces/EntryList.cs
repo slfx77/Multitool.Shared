@@ -20,7 +20,7 @@ public sealed partial class EntryList : UserControl
     private IReadOnlyList<WorkspaceEntry> _entries = [];
     private WorkspaceEntry? _selected;
     private readonly StackPanel _top;
-    private readonly bool _showsPictures;
+    private bool _showsPictures;
     private readonly KeepRowInView _keep;
     private bool _updating;
 
@@ -84,7 +84,7 @@ public sealed partial class EntryList : UserControl
     public bool HasSearch
     {
         get => _search.Visibility == Visibility.Visible;
-        init
+        set
         {
             _search.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
             _top.Visibility = value || _kinds.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
@@ -122,7 +122,7 @@ public sealed partial class EntryList : UserControl
     public IReadOnlyList<UIElement> Options
     {
         get;
-        init
+        set
         {
             ArgumentNullException.ThrowIfNull(value);
             field = value;
@@ -143,7 +143,7 @@ public sealed partial class EntryList : UserControl
     public bool ShowsPictures
     {
         get => _showsPictures;
-        init
+        set
         {
             _showsPictures = value;
             if (value)
@@ -157,7 +157,7 @@ public sealed partial class EntryList : UserControl
     public bool WrapsTitles
     {
         get;
-        init
+        set
         {
             field = value;
             if (value)

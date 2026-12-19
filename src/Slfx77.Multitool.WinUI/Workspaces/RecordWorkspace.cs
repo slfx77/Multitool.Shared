@@ -22,6 +22,8 @@ public sealed partial class RecordWorkspace : UserControl, IDisposable
     private readonly WorkspaceColumns _columns;
     private readonly TextBlock _status = new();
     private readonly bool _hasHistory;
+    private readonly List<string> _panels = ["Details"];
+    private bool _openingPanel;
 
     /// <summary>Composes the page.</summary>
     /// <param name="localization">The window's display language.</param>
@@ -33,7 +35,7 @@ public sealed partial class RecordWorkspace : UserControl, IDisposable
         ArgumentNullException.ThrowIfNull(parts);
         ArgumentException.ThrowIfNullOrWhiteSpace(automationPrefix);
         _hasHistory = parts.HasHistory;
-        _types = new RecordTypeList(localization, parts.Types, automationPrefix + ".Types");
+        _types = new RecordTypeList(localization, parts.Types, automationPrefix + ".Types", parts.HasAllTypes);
         _types.SelectionChanged += (_, _) => TypeChanged?.Invoke(this, EventArgs.Empty);
         var title = WorkspacePane.Title(string.Empty);
         var listName = parts.ListTitle ?? Text("Records.Types");
@@ -72,15 +74,24 @@ public sealed partial class RecordWorkspace : UserControl, IDisposable
         if (parts.Links is not null)
         {
             _tabs.Add("Links", Text("Records.Panel.Links"), parts.Links);
+            _panels.Add("Links");
         }
         if (parts.Columns is not null)
         {
             _tabs.Add("Columns", Text("Records.Panel.Columns"), parts.Columns);
+            _panels.Add("Columns");
         }
         foreach (var page in parts.Pages)
         {
             _tabs.Add(page.Id, catalog => catalog.GetString(page.NameKey), page.Content);
         }
+        _tabs.SelectionChanged += (_, _) =>
+        {
+            if (!_openingPanel && _tabs.SelectedId is { } id)
+            {
+                PanelPicked?.Invoke(this, id);
+            }
+        };
         // A panel with one page needs a title, not a strip with one tab.
         var name = WorkspacePane.Title(string.Empty);
         localization.BindShared(name, TextBlock.TextProperty, "Records.Panel.Details");
@@ -112,6 +123,10 @@ public sealed partial class RecordWorkspace : UserControl, IDisposable
 
     /// <summary>Raised by the Forward button and Alt+Right.</summary>
     public event EventHandler? ForwardRequested;
+
+    /// <summary>Raised with the page's identity when the person opens another page of the record's pane.</summary>
+    /// <remarks>Not raised by <see cref="ShowPanel" /> or <see cref="ShowPages" />, so an application can remember the person's choice.</remarks>
+    public event EventHandler<string>? PanelPicked;
 
     /// <summary>The open record type. Setting it selects the row without raising <see cref="TypeChanged" />.</summary>
     public string? SelectedType
@@ -172,12 +187,36 @@ public sealed partial class RecordWorkspace : UserControl, IDisposable
     /// <returns>False when the application left that page out.</returns>
     public bool ShowPanel(string page)
     {
-        if (!_tabs.Select(page))
+        _openingPanel = true;
+        try
         {
-            return false;
+            if (!_tabs.Select(page))
+            {
+                return false;
+            }
+        }
+        finally
+        {
+            _openingPanel = false;
         }
         _columns.Panel!.IsOpen = true;
         return true;
+    }
+
+    /// <summary>Offers only some of the application's own pages beside Details, Links and Columns, for the open record.</summary>
+    /// <param name="pages">The identities of the application's pages that apply to the open record.</param>
+    public void ShowPages(IEnumerable<string> pages)
+    {
+        ArgumentNullException.ThrowIfNull(pages);
+        _openingPanel = true;
+        try
+        {
+            _tabs.ShowOnly([.. _panels, .. pages]);
+        }
+        finally
+        {
+            _openingPanel = false;
+        }
     }
 
     /// <summary>Shows the top of Details again, after another record filled it.</summary>

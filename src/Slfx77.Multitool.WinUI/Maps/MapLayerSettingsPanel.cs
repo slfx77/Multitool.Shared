@@ -176,8 +176,11 @@ public sealed partial class MapLayerSettingsPanel : UserControl, IDisposable
             _layers.Children.Add(Toggle(new CheckBox(), "Map.Settings.Layer." + layer.Id, layer));
         }
 
-        foreach (var group in layers.Select(static candidate => candidate.ExclusiveGroupId).OfType<string>()
-                     .Distinct(StringComparer.Ordinal))
+        // A map that offers its background groups as lists in its bar leaves them out here.
+        string[] groups = _map is { LayersInSettings: true }
+            ? []
+            : [.. layers.Select(static candidate => candidate.ExclusiveGroupId).OfType<string>().Distinct(StringComparer.Ordinal)];
+        foreach (var group in groups)
         {
             var heading = new TextBlock();
             AutomationProperties.SetHeadingLevel(heading, AutomationHeadingLevel.Level3);

@@ -21,17 +21,17 @@ public sealed class DataTabPolicyTests
     private const string DialogueViews = "DialogueViews";
     private const string RawView = "RawView";
 
-    /// <summary>The six standard keys come in BMT's order, whatever order they are given in.</summary>
+    /// <summary>The seven standard keys come in display order, whatever order they are given in.</summary>
     /// <remarks>Near miss: keeping the input order would put Reports first.</remarks>
     [Fact]
     public void StandardKeysFollowBmtOrder()
     {
-        string[] given = ["Reports", "Layouts", "Actors", "Dialogue", "Records", "Overview"];
+        string[] given = ["Reports", "Unused", "Layouts", "Actors", "Dialogue", "Records", "Overview"];
 
         var ordered = DataTabPolicy.Order(given, DataTabKeys.StandardOrder);
 
-        Assert.Equal(["Overview", "Records", "Dialogue", "Actors", "Layouts", "Reports"], ordered);
-        Assert.Equal(["Overview", "Records", "Dialogue", "Actors", "Layouts", "Reports"], DataTabKeys.StandardOrder);
+        Assert.Equal(["Overview", "Records", "Dialogue", "Actors", "Layouts", "Unused", "Reports"], ordered);
+        Assert.Equal(["Overview", "Records", "Dialogue", "Actors", "Layouts", "Unused", "Reports"], DataTabKeys.StandardOrder);
     }
 
     /// <summary>An application's own keys follow the standard ones, in the order the application gave them.</summary>
@@ -209,10 +209,10 @@ public sealed class DataTabPolicyTests
         Assert.Throws<ArgumentException>(() => DataTabPolicy.ForHost([key!], static _ => true));
     }
 
-    /// <summary>Only the six standard keys are standard, compared exactly.</summary>
+    /// <summary>Only the seven standard keys are standard, compared exactly.</summary>
     /// <remarks>Near miss: a case-insensitive check would take "overview" for a standard key with a Shared caption.</remarks>
     [Fact]
-    public void OnlyTheSixKeysAreStandard()
+    public void OnlyTheSevenKeysAreStandard()
     {
         Assert.All(DataTabKeys.StandardOrder, static key => Assert.True(DataTabKeys.IsStandard(key)));
         Assert.False(DataTabKeys.IsStandard("overview"));
@@ -231,6 +231,7 @@ public sealed class DataTabPolicyTests
     [InlineData("Dialogue", "Dialogue")]
     [InlineData("Actors", "Actors")]
     [InlineData("Layouts", "Layouts")]
+    [InlineData("Unused", "Unused Content")]
     [InlineData("Reports", "Reports")]
     public void StandardCaptionsResolveInSharedStrings(string key, string caption)
     {

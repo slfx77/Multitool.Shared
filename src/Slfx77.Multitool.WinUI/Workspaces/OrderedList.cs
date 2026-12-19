@@ -54,7 +54,7 @@ public sealed partial class OrderedList : UserControl
     public IReadOnlyList<string> Names => [.. _rows.Items.Select(NameOf)];
 
     /// <summary>Whether a check stands in the place of each row's number, for a list whose rows can be left out without removing them.</summary>
-    public bool ShowsChecks { get; init; }
+    public bool ShowsChecks { get; set; }
 
     /// <summary>The names of the checked rows in their order, or every name in a list without checks.</summary>
     public IReadOnlyList<string> CheckedNames => ShowsChecks ? [.. _rows.Items.Where(row => ((CheckBox)((Grid)row).Children[0]).IsChecked == true).Select(NameOf)] : Names;

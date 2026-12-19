@@ -2,6 +2,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Slfx77.Multitool.WinUI.Layout;
 using Slfx77.Multitool.WinUI.Localization;
 using Slfx77.Multitool.WinUI.Workspaces;
@@ -181,7 +182,7 @@ internal static class WorkspaceWorld
     private static StackPanel Settings(WorkspacePlaces places) => Page(
         new PanelSection("Lighting", true, true, PanelRow.Field("Lighting", Switch(true)),
             PanelRow.Field("Time of day", new TimePicker { SelectedTime = TimeSpan.FromHours(12) }),
-            Slide("Time of day", 0, 1439, 720)),
+            Slide("Time of day", 0, 1439, 720), PanelRow.Above("Weather", Choices("(Climate default)", SampleNames.Get("world.weather")))),
         new PanelSection("Layers", true, false, Check("Cell grid", true), Check("Nav mesh", false)),
         new PanelSection("Visibility", true, false, Check("Water", true), Check("Map markers", true), Check("Marker labels", false),
             Check("Initially disabled", false), Check("Rendered models", true)),
@@ -225,9 +226,40 @@ internal static class WorkspaceWorld
         Inset(new Button { Content = "Save render plan" }));
 
     private static StackPanel Export(bool is3d) => Page(
-        is3d ? Inset(new Button { Content = "Render PNG" }) : Page(Inset(new Button { Content = "Map image PNG" }), Inset(new Button { Content = "Current view PNG" })),
+        is3d ? Inset(new Button { Content = "Render PNG" }) : MapImage(), is3d ? new StackPanel() : Inset(new Button { Content = "Current view PNG" }),
         Inset(new Button { Content = "Cell terrain GLB", IsEnabled = false }), Inset(PanelRow.Note("Select an exterior cell to export its terrain.")),
         Inset(new Button { Content = "Save visible markers" }), Inset(new Button { Content = "Save render plan" }));
+
+    // The map image keeps every control the app's export has, with the lighting and trimming the owner asked for on 2026-12-18.
+    private static StackPanel MapImage()
+    {
+        var edge = new NumberBox { Value = 4096, Minimum = 256, Maximum = 16384, SpinButtonPlacementMode = NumberBoxSpinButtonPlacementMode.Compact, MinWidth = 0 };
+        AutomationProperties.SetName(edge, "Long edge in pixels");
+        var scales = Row(4, Scale("0.25x"), Scale("0.5x"), Scale("1x", true), Scale("2x"), Scale("4x"));
+        var folder = new TextBox { Text = @"C:\Exports", MinWidth = 0 };
+        Grid.SetColumn(folder, 0);
+        var browse = new Button { Content = "Browse…" };
+        Grid.SetColumn(browse, 1);
+        var where = new Grid { ColumnSpacing = 8, ColumnDefinitions = { new ColumnDefinition(), new ColumnDefinition { Width = GridLength.Auto } }, Children = { folder, browse } };
+        return Page(
+            new PanelSection("Image", true, true, PanelRow.Above("Map data layer", Choices("Terrain textures", "Heightmap", "Vertex colors", "Terrain regions", "Slope")),
+                PanelRow.Above("Resolution", scales), PanelRow.Field("Long edge", edge), PanelRow.Note("4,096 × 3,342 px · 104 × 85 cells")),
+            new PanelSection("Bounds", true, true, PanelRow.Choice("bounds", "Whole worldspace", "Every cell inside the worldspace's bounds.", true),
+                PanelRow.Choice("bounds", "Cells with landscape", "Leaves out the empty cells at the edges.")),
+            new PanelSection("Include", true, true, Check("Map markers", true), Check("Nav mesh", false), Check("Water", true), Check("Cell grid", false), Check("Rendered models", true)),
+            new PanelSection("Lighting", true, true, PanelRow.Field("Lighting", Switch(true)), PanelRow.Field("Time of day", new TimePicker { SelectedTime = TimeSpan.FromHours(12) }),
+                PanelRow.Above("Weather", Choices("(Climate default)", SampleNames.Get("world.weather")))),
+            new PanelSection("Output", true, true, Check("Tiled high-res (several PNGs and a manifest)", false), PanelRow.Above("Folder", where),
+                PanelRow.Above("File name", new TextBox { Text = "worldmap", MinWidth = 0 })),
+            Inset(new Button { Content = "Export…", Style = (Style)Application.Current.Resources["AccentButtonStyle"] }));
+    }
+
+    private static ToggleButton Scale(string text, bool on = false)
+    {
+        var button = new ToggleButton { Content = text, IsChecked = on, MinWidth = 0 };
+        AutomationProperties.SetName(button, "Scale " + text);
+        return button;
+    }
 
     private static TextBlock Heading(string text) => new()
     {

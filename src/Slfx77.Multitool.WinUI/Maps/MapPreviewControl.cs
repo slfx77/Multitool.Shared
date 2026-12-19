@@ -48,6 +48,9 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
 {
     private readonly Button _actualSize = new() { MinWidth = 0 };
 
+    /// <summary>A list per background group at the start of the bar, when a settings panel lists the other layers.</summary>
+    private readonly StackPanel _barChoices = new() { Orientation = Orientation.Horizontal, Spacing = 4 };
+
     /// <summary>
     ///     The clip of the application's viewport cover: the drawing surface (<see cref="SetViewportCover" />).
     /// </summary>
@@ -90,8 +93,8 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     private readonly HashSet<IMapTileSourceStatus> _tileStatusSources = new(ReferenceEqualityComparer.Instance);
     private readonly MapTileStreamer _tiles;
     private readonly TextBlock _zoom = new() { VerticalAlignment = VerticalAlignment.Center, MinWidth = 44 };
-    private readonly Button _zoomIn = new() { Content = "+", MinWidth = 32 };
-    private readonly Button _zoomOut = new() { Content = "−", MinWidth = 32 };
+    private readonly Button _zoomIn = new() { MinWidth = 0 };
+    private readonly Button _zoomOut = new() { MinWidth = 0 };
     private bool _active = true;
     private CanvasControl? _canvas;
     private FrozenSet<string> _categoryIds = FrozenSet<string>.Empty;
@@ -138,11 +141,21 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         Resources.MergedDictionaries.Add(new ResourceDictionary
             { Source = new Uri("ms-appx:///Slfx77.Multitool.WinUI/Styles/AwtTheme.xaml") });
         _inspection = new MapInspectionPanel(Back, ClearSelection);
-        var toolbar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4 };
-        foreach (var control in new UIElement[] { _fit, _actualSize, _zoomOut, _zoomIn, _zoom, _layers, _filtering })
+        // The view's own choices at the start; the scale and the zoom commands at the end, as Shared's ZoomBar draws them.
+        var start = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { _barChoices, _layers, _filtering } };
+        var end = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { _zoom, _zoomOut, _zoomIn, _actualSize, _fit } };
+        foreach (var (button, glyph) in new[] { (_zoomOut, "\uE71F"), (_zoomIn, "\uE8A3"), (_fit, "\uE740") })
         {
-            toolbar.Children.Add(control);
+            button.Content = new FontIcon { Glyph = glyph, FontSize = 14 };
+            (button.Width, button.Height, button.Padding) = (32, 32, new Thickness(0));
         }
+        Grid.SetColumn(end, 1);
+        var toolbar = new Grid
+        {
+            ColumnSpacing = 8,
+            ColumnDefinitions = { new ColumnDefinition(), new ColumnDefinition { Width = GridLength.Auto } },
+            Children = { start, end }
+        };
 
         // Horizontal overflow remains keyboard accessible at narrow widths and under pseudo-localization.
         var toolbarScroll = new ScrollViewer
@@ -151,6 +164,8 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled,
             VerticalScrollMode = ScrollMode.Disabled
         };
+        // At least as wide as the bar, so the zoom commands keep to its right end until the bar is too narrow and scrolls.
+        toolbarScroll.SizeChanged += (_, args) => toolbar.MinWidth = args.NewSize.Width;
         _frame = new Border
             { Style = (Style)Resources["MultitoolCardBorderStyle"], Child = _surface, Padding = new Thickness(1) };
         // Over the canvas (mounted at index 0), under the placeholder, the loading ring and the legend.
@@ -204,6 +219,12 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
 
     /// <summary>Gets shared inspection content for the caller's existing native sidebar.</summary>
     public FrameworkElement InspectionPanel => _inspection;
+
+    /// <summary>
+    ///     Whether a settings panel beside the map lists its layers (<see cref="MapLayerSettingsPanel" />): the bar then
+    ///     leaves out its Layers menu and offers each background group as a list at its start. Set it before the first map.
+    /// </summary>
+    public bool LayersInSettings { get; init; }
 
     /// <summary>
     ///     Gets the bordered frame around the drawing surface, between the toolbar and the coordinates line, which the
@@ -1560,7 +1581,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         }
 
         RebuildExclusiveChoices();
-        _layers.Visibility = _document.Layers.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
+        _layers.Visibility = _document.Layers.Count > 1 && !LayersInSettings ? Visibility.Visible : Visibility.Collapsed;
         VisibleLayers = ComputeVisibleLayers();
     }
 
@@ -1629,6 +1650,19 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
 
             _exclusiveChoices.Children.Add(heading);
             _exclusiveChoices.Children.Add(buttons);
+            if (LayersInSettings)
+            {
+                var list = new ComboBox { Tag = group, MinWidth = 160 };
+                AutomationProperties.SetAutomationId(list, "Map.LayerGroup." + group);
+                foreach (var layer in document.Layers.Where(candidate =>
+                             string.Equals(candidate.ExclusiveGroupId, group, StringComparison.Ordinal)))
+                {
+                    list.Items.Add(new ComboBoxItem { Tag = layer });
+                }
+
+                list.SelectionChanged += ExclusiveListChanged;
+                _barChoices.Children.Add(list);
+            }
         }
 
         _exclusiveChoices.Visibility = Visibility.Visible;
@@ -1644,7 +1678,13 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
             radio.Checked -= ExclusiveChoiceChecked;
         }
 
+        foreach (var list in _barChoices.Children.OfType<ComboBox>())
+        {
+            list.SelectionChanged -= ExclusiveListChanged;
+        }
+
         _exclusiveChoices.Children.Clear();
+        _barChoices.Children.Clear();
     }
 
     /// <summary>Lists the radio buttons of the exclusive layer groups.</summary>
@@ -1667,6 +1707,13 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
                 radio.IsChecked = string.Equals(_exclusiveSelection.GetValueOrDefault(layer.ExclusiveGroupId!),
                     layer.Id, StringComparison.Ordinal);
             }
+
+            foreach (var list in _barChoices.Children.OfType<ComboBox>())
+            {
+                var chosen = _exclusiveSelection.GetValueOrDefault((string)list.Tag);
+                list.SelectedItem = list.Items.OfType<ComboBoxItem>()
+                    .FirstOrDefault(item => string.Equals(((MapLayer)item.Tag).Id, chosen, StringComparison.Ordinal));
+            }
         }
         finally
         {
@@ -1678,6 +1725,17 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     private void ExclusiveChoiceChecked(object sender, RoutedEventArgs args)
     {
         if (_updatingChoices || !IsCurrent || sender is not RadioButton { Tag: MapLayer layer })
+        {
+            return;
+        }
+
+        SetLayerVisibility(layer.Id, true);
+    }
+
+    /// <summary>Applies a user's choice of background layer from a list at the start of the bar.</summary>
+    private void ExclusiveListChanged(object sender, SelectionChangedEventArgs args)
+    {
+        if (_updatingChoices || !IsCurrent || sender is not ComboBox { SelectedItem: ComboBoxItem { Tag: MapLayer layer } })
         {
             return;
         }
@@ -1700,6 +1758,16 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
             var label = layer.LabelResourceKey is { } key ? documentStrings.GetString(key) : layer.Label;
             radio.Content = label;
             AutomationProperties.SetName(radio, label);
+        }
+
+        foreach (var list in _barChoices.Children.OfType<ComboBox>())
+        {
+            AutomationProperties.SetName(list, _strings.GetString("Map.Layers.Background"));
+            foreach (var item in list.Items.OfType<ComboBoxItem>())
+            {
+                var layer = (MapLayer)item.Tag;
+                item.Content = layer.LabelResourceKey is { } key ? documentStrings.GetString(key) : layer.Label;
+            }
         }
     }
 
@@ -1769,13 +1837,17 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     {
         _strings = SharedStrings.Create(_localization?.Language.Culture,
             _localization?.Language.IsPseudoLocalized ?? false);
-        _fit.Content = _strings.GetString("Image.ZoomToFit");
+        foreach (var (button, textKey) in new[] { (_fit, "Image.ZoomToFit"), (_zoomIn, "Map.ZoomIn"), (_zoomOut, "Map.ZoomOut") })
+        {
+            var name = _strings.GetString(textKey);
+            AutomationProperties.SetName(button, name);
+            ToolTipService.SetToolTip(button, name);
+        }
+
         _actualSize.Content = _strings.GetString("Map.ActualSize");
         _layers.Content = _strings.GetString("Map.Layers");
         _filtering.Content = _strings.GetString("Image.Filtering");
         ToolTipService.SetToolTip(_filtering, _strings.GetString("Map.FilteringHelp"));
-        AutomationProperties.SetName(_zoomIn, _strings.GetString("Map.ZoomIn"));
-        AutomationProperties.SetName(_zoomOut, _strings.GetString("Map.ZoomOut"));
         if (_canvas is { } canvas)
         {
             AutomationProperties.SetName(canvas, _strings.GetString("Map.NavigationHelp"));
@@ -1795,7 +1867,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// </summary>
     private void UpdateStatus()
     {
-        _zoom.Text = ViewState is { } view ? (view.Scale * 100).ToString("0.#", _strings.Culture) + "%" : "";
+        _zoom.Text = ViewState is { } view ? view.Scale.ToString("P0", _strings.Culture) : "";
         var tileStatus = TileStatusPrefix();
         if (_inspectionError is { } error)
         {
@@ -1845,6 +1917,11 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         foreach (var radio in ExclusiveRadios())
         {
             radio.IsEnabled = usable && _active;
+        }
+
+        foreach (var list in _barChoices.Children.OfType<ComboBox>())
+        {
+            list.IsEnabled = usable && _active;
         }
 
         if (_document is null)

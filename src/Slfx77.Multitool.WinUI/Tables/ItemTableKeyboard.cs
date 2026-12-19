@@ -30,9 +30,11 @@ internal sealed class ItemTableKeyboard<TRow> where TRow : class
         [VirtualKey.Shift, VirtualKey.Control, VirtualKey.Menu, VirtualKey.LeftWindows, VirtualKey.RightWindows];
 
     private readonly ItemTableCheckCells<TRow> _checks;
+    private readonly Func<IReadOnlyList<TableColumn<TRow>>> _columns;
     private readonly ItemTableExpansion<TRow> _expansion;
     private readonly TableProjection<TRow> _projection;
     private readonly TableSelection _selection;
+    private readonly TableTypeAhead _typeAhead = new();
     private readonly GridView _view;
 
     /// <summary>Creates the keys of one binding; they listen once attached.</summary>
@@ -41,9 +43,11 @@ internal sealed class ItemTableKeyboard<TRow> where TRow : class
     /// <param name="selection">Whether rows can be selected.</param>
     /// <param name="checks">The check cells, which check or clear a row.</param>
     /// <param name="expansion">The expansion commands.</param>
+    /// <param name="columns">The columns as shown, whose first text column type-ahead reads.</param>
     internal ItemTableKeyboard(GridView view, TableProjection<TRow> projection, TableSelection selection,
-        ItemTableCheckCells<TRow> checks, ItemTableExpansion<TRow> expansion)
+        ItemTableCheckCells<TRow> checks, ItemTableExpansion<TRow> expansion, Func<IReadOnlyList<TableColumn<TRow>>> columns)
     {
+        _columns = columns;
         _view = view;
         _projection = projection;
         _selection = selection;
@@ -52,10 +56,18 @@ internal sealed class ItemTableKeyboard<TRow> where TRow : class
     }
 
     /// <summary>Starts reading the item view's keys.</summary>
-    internal void Attach() => _view.PreviewKeyDown += View_PreviewKeyDown;
+    internal void Attach()
+    {
+        _view.PreviewKeyDown += View_PreviewKeyDown;
+        _view.CharacterReceived += View_CharacterReceived;
+    }
 
     /// <summary>Stops reading the item view's keys.</summary>
-    internal void Detach() => _view.PreviewKeyDown -= View_PreviewKeyDown;
+    internal void Detach()
+    {
+        _view.PreviewKeyDown -= View_PreviewKeyDown;
+        _view.CharacterReceived -= View_CharacterReceived;
+    }
 
     /// <summary>Whether a modifier key is held, which leaves the key to the item view.</summary>
     private static bool HasModifier()
@@ -85,6 +97,12 @@ internal sealed class ItemTableKeyboard<TRow> where TRow : class
             return;
         }
 
+        // A space inside a typed name belongs to type-ahead; only a leading one checks the row.
+        if (args.Key == VirtualKey.Space && _typeAhead.IsTyping(Environment.TickCount64))
+        {
+            return;
+        }
+
         var key = args.Key;
         if (_view.FlowDirection == FlowDirection.RightToLeft && key is (VirtualKey.Left or VirtualKey.Right))
         {
@@ -98,6 +116,35 @@ internal sealed class ItemTableKeyboard<TRow> where TRow : class
             VirtualKey.Right => Right(row),
             _ => Left(row)
         };
+    }
+
+    /// <summary>
+    ///     Moves to the next row whose first text column, as shown, starts with the letters typed on a row within a second
+    ///     of each other. A character typed into a cell's editor, or into a search or filter box, never reaches it.
+    /// </summary>
+    /// <param name="sender">The item view.</param>
+    /// <param name="args">The character; only one typed on a row's own container is read.</param>
+    private void View_CharacterReceived(UIElement sender, CharacterReceivedRoutedEventArgs args)
+    {
+        var now = Environment.TickCount64;
+        if (args.Handled || char.IsControl(args.Character) || (args.Character == ' ' && !_typeAhead.IsTyping(now)) ||
+            _projection.IsUpdating || _projection.Options.PageSize > 0 || args.OriginalSource is not GridViewItem container ||
+            _view.ItemFromContainer(container) is not TableRow<TRow> row ||
+            _columns().FirstOrDefault(column => column.Kind == TableColumnKind.Text) is not { } column)
+        {
+            return;
+        }
+
+        var prefix = _typeAhead.Add(args.Character, now);
+        var index = TableTypeAhead.Find(_projection.Count,
+            at => _projection.RowAt(at) is { } shown && !IsSectionHeader(shown) ? column.GetText(shown.Item) : null,
+            _projection.IndexOf(row), prefix);
+        if (index >= 0)
+        {
+            MoveTo(_projection.RowAt(index));
+        }
+
+        args.Handled = true;
     }
 
     /// <summary>Opens or closes a section header's section; Enter on any other row is left to activation.</summary>

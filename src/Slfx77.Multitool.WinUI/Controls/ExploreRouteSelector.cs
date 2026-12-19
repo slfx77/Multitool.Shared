@@ -3,12 +3,13 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Slfx77.Multitool.WinUI.Data;
 using Slfx77.Multitool.WinUI.Localization;
 
 namespace Slfx77.Multitool.WinUI.Controls;
 
 /// <summary>
-///     The in-view route selector of an <see cref="ExploreShell" />: one native SelectorBar per parent holding that
+///     The in-view route selector of an <see cref="ExploreShell" />: one strip of tabs per parent, drawn like the Data tabs, holding that
 ///     parent's in-view routes, shown under the source header while its parent is presented and offers more than one.
 /// </summary>
 /// <remarks>
@@ -18,8 +19,8 @@ namespace Slfx77.Multitool.WinUI.Controls;
 /// </remarks>
 internal sealed class ExploreRouteSelector
 {
-    private readonly Dictionary<string, SelectorBar> _bars = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, SelectorBarItem> _items = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, TabView> _bars = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, TabViewItem> _items = new(StringComparer.Ordinal);
     private readonly Grid _row = new() { Visibility = Visibility.Collapsed };
     private readonly Action<string> _select;
     private bool _publishing;
@@ -73,7 +74,8 @@ internal sealed class ExploreRouteSelector
     {
         if (!_bars.TryGetValue(route.View, out var bar))
         {
-            bar = new SelectorBar { Visibility = Visibility.Collapsed };
+            bar = DataTabStrip.Create();
+            bar.Visibility = Visibility.Collapsed;
             AutomationProperties.SetAutomationId(bar, "Explore." + route.View + ".Routes");
             localization.Bind(bar, AutomationProperties.NameProperty, ParentCaptionKey(route.View));
             bar.SelectionChanged += OnSelectionChanged;
@@ -81,11 +83,16 @@ internal sealed class ExploreRouteSelector
             _bars.Add(route.View, bar);
         }
 
-        var item = new SelectorBarItem { Tag = route.Id, Style = (Style)Application.Current.Resources["ExploreChoiceStyle"] };
-        localization.Bind(item, SelectorBarItem.TextProperty, route.LabelKey!);
+        var item = new TabViewItem
+        {
+            IsClosable = false,
+            Tag = route.Id,
+            Style = (Style)Application.Current.Resources["ExploreDataTabStyle"]
+        };
+        localization.Bind(item, TabViewItem.HeaderProperty, route.LabelKey!);
         localization.Bind(item, AutomationProperties.NameProperty, route.LabelKey!);
         AutomationProperties.SetAutomationId(item, route.AutomationId);
-        bar.Items.Add(item);
+        bar.TabItems.Add(item);
         _items.Add(route.Id, item);
     }
 
@@ -110,8 +117,8 @@ internal sealed class ExploreRouteSelector
             {
                 var route = currentRoute(view);
                 var available = 0;
-                SelectorBarItem? current = null;
-                foreach (var item in bar.Items)
+                TabViewItem? current = null;
+                foreach (var item in bar.TabItems.Cast<TabViewItem>())
                 {
                     var id = (string)item.Tag;
                     var visible = isAvailable(id);
@@ -156,9 +163,9 @@ internal sealed class ExploreRouteSelector
     /// </summary>
     /// <param name="sender">The parent's selector.</param>
     /// <param name="args">The native change.</param>
-    private void OnSelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+    private void OnSelectionChanged(object sender, SelectionChangedEventArgs args)
     {
-        if (_publishing || sender.Visibility != Visibility.Visible || sender.SelectedItem is not { Tag: string route })
+        if (_publishing || sender is not TabView { Visibility: Visibility.Visible, SelectedItem: TabViewItem { Tag: string route } })
         {
             return;
         }

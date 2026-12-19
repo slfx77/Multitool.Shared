@@ -26,7 +26,7 @@ public sealed partial class ReplyList : UserControl
     }
 
     /// <summary>Whether the replies that can be given are counted from one.</summary>
-    public bool IsNumbered { get; init; }
+    public bool IsNumbered { get; set; }
 
     /// <summary>Raised with the reply's place in the list when the person gives it.</summary>
     public event EventHandler<int>? Chosen;

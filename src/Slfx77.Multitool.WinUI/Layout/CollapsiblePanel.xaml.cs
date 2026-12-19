@@ -52,6 +52,19 @@ public sealed partial class CollapsiblePanel : UserControl, IDisposable
         PaneBody.Margin = new Thickness(0, tree ? 6 : 0, 0, 0);
     }
 
+    /// <summary>Draws the pane as a workspace pane: its bar with the plain fold buttons, no card, the content under a gap.</summary>
+    /// <remarks>The content brings its own side insets, as a search box at 12 or a list that runs to the edges.</remarks>
+    internal void UseWorkspaceFrame()
+    {
+        SetAssetInsets(false);
+        HeaderPresenter.Margin = new Thickness(Workspaces.WorkspaceMetrics.Inset, 0, 0, 0);
+        PaneBody.Margin = new Thickness(0, Workspaces.WorkspaceMetrics.Gap, 0, 0);
+        CollapsedStrip.Padding = new Thickness(0);
+        ExpandButton.Style = (Style)Application.Current.Resources["WorkspaceFoldButtonStyle"];
+        ExpandButton.MinWidth = 0;
+        ExpandButton.Height = Workspaces.WorkspaceMetrics.BarHeight;
+    }
+
     /// <summary>Puts the pane's own commands behind a button at the end of its title.</summary>
     internal Button SetMenu(FlyoutBase menu)
     {

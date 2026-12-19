@@ -123,6 +123,32 @@ public sealed partial class MapWorkspace : UserControl, IDisposable
         return true;
     }
 
+    /// <summary>Whether the list is unfolded; false when the application has no list.</summary>
+    public bool IsListOpen
+    {
+        get => _columns.List?.IsOpen ?? false;
+        set
+        {
+            if (_columns.List is { } list)
+            {
+                list.IsOpen = value;
+            }
+        }
+    }
+
+    /// <summary>Whether the side panel is unfolded; false when the application has no side panel.</summary>
+    public bool IsPanelOpen
+    {
+        get => _columns.Panel?.IsOpen ?? false;
+        set
+        {
+            if (_columns.Panel is { } panel)
+            {
+                panel.IsOpen = value;
+            }
+        }
+    }
+
     /// <summary>Whether a list of places stands in the map's place.</summary>
     public bool IsBrowsing => _browser is not null;
 

@@ -16,7 +16,7 @@ namespace Slfx77.Multitool.WinUI.Browsing;
 ///     The caller owns filtering, actions and their content localization. All access occurs on the owning UI thread.
 ///     Source replacement and navigation never reset the query or recreate the gallery.
 /// </remarks>
-public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
+public sealed partial class BrowserFilterToolbar : UserControl, IGalleryFilterHeader
 {
     private readonly PresentationActivity _activity;
     private Task? _disposeTask;
@@ -160,6 +160,24 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
     public event EventHandler<MenuFlyout>? SortMenuOpening;
 
     internal void UseLabeledViews() => ViewSelector.UseLabels();
+
+    /// <summary>Draws Filters as a funnel with a menu arrow, so it fits beside labeled view buttons; its name becomes the tooltip.</summary>
+    internal void UseFilterIcon()
+    {
+        FiltersButton.Content = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 6,
+            Children =
+            {
+                new FontIcon { Glyph = "\uE71C", FontSize = 14 },
+                new FontIcon { Glyph = "\uE70D", FontSize = 10 },
+            },
+        };
+        FiltersButton.Padding = new Thickness(8, 0, 8, 0);
+        FiltersButton.HorizontalAlignment = HorizontalAlignment.Left;
+        ToolTipService.SetToolTip(FiltersButton, FiltersLabel);
+    }
 
     /// <summary>Names what the search field searches, such as Search NPCs, in place of the common caption.</summary>
     /// <param name="caption">The caption in the application's catalog.</param>
@@ -323,7 +341,7 @@ public sealed partial class BrowserFilterToolbar : UserControl, IAsyncDisposable
         Bind(SearchBox, TextBox.PlaceholderTextProperty, "Browser.Search", localization);
         Bind(SearchBox, AutomationProperties.NameProperty, "Browser.Search", localization);
         Bind(FiltersButton, AutomationProperties.NameProperty, "Browser.Filters", localization);
-        Bind(FiltersButton, ToolTipService.ToolTipProperty, "Browser.Filters", localization);
+        Bind(FiltersLabel, TextBlock.TextProperty, "Browser.Filters", localization);
         Bind(FiltersHeading, TextBlock.TextProperty, "Browser.Filters", localization);
         Bind(ActionsButton, AutomationProperties.NameProperty, "Browser.Actions", localization);
         Bind(ActionsButton, ToolTipService.ToolTipProperty, "Browser.Actions", localization);

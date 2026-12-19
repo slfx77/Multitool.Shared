@@ -157,6 +157,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Records/RecordRowBanding.cs" Link="Records/RecordRowBanding.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Records/RecordRowExpansion.cs" Link="Records/RecordRowExpansion.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Records/RecordChildCap.cs" Link="Records/RecordChildCap.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Records/RecordSectionFold.cs" Link="Records/RecordSectionFold.cs" />
     <!-- Read the hex view's sources and the en-US catalog as text: no partial type, no app namespace, catalog keys
          only, automation ids under the host's prefix, the offset box and the match status on the layout's offset
          base, no stated color, and the column styles and theme kept right under a Windows contrast theme. -->

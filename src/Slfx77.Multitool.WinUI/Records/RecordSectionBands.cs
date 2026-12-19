@@ -22,6 +22,27 @@ internal sealed class RecordSectionBands
         _bands.Add((node, band));
     }
 
+    /// <summary>Forgets rows and every row built under them, before they are drawn again or replaced.</summary>
+    /// <param name="nodes">The rows to forget; the caller takes them out of their parent's rows.</param>
+    internal void Remove(IEnumerable<RecordBandNode> nodes)
+    {
+        var gone = new HashSet<RecordBandNode>();
+        var pending = new Stack<RecordBandNode>(nodes);
+        while (pending.Count > 0)
+        {
+            var node = pending.Pop();
+            if (gone.Add(node))
+            {
+                foreach (var child in node.Children)
+                {
+                    pending.Push(child);
+                }
+            }
+        }
+
+        _bands.RemoveAll(entry => gone.Contains(entry.Node));
+    }
+
     /// <summary>Shades every second visible row again, after the section is built and after every fold.</summary>
     /// <param name="shade">The brush of a shaded row; unshaded rows are cleared.</param>
     internal void Apply(Brush shade)

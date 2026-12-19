@@ -122,6 +122,13 @@ internal sealed partial class RecordToolbar : UserControl
             item.Measure(free);
             needed += item.DesiredSize.Width;
         }
+        // DesiredSize includes Views' margin, which is the gap on one row and 0 when wrapped. Count the one-row gap
+        // in both states, so the choice depends on the width alone; otherwise widths within one gap of the limit
+        // flip between the two layouts on every size change (a layout cycle that closed the app).
+        if (Views.Visibility == Visibility.Visible)
+        {
+            needed += WorkspaceMetrics.Gap - Views.Margin.Left;
+        }
         if (needed > width != _wrapped)
         {
             Wrap(needed > width);

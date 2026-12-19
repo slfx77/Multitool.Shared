@@ -37,6 +37,23 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore Multitool.Shared.slnx -p:AnalyzerProfile=Full -p:Platform=x64
 
+      # The single-file fixture restores offline and needs the SDK's implicit ILLink package in the
+      # local cache. A fresh runner has none, so restore one single-file project inside the checkout
+      # (this SDK, this NuGet.Config) to put the matching version there.
+      - name: Cache the SDK's ILLink package for the offline fixtures
+        shell: pwsh
+        run: |
+          $directory = Join-Path $env:GITHUB_WORKSPACE 'TestOutput/illink-cache'
+          New-Item -ItemType Directory -Force -Path $directory | Out-Null
+          # Empty build files stop the repository's own build policy from applying to this project.
+          foreach ($name in 'Directory.Build.props', 'Directory.Build.targets', 'Directory.Packages.props') {
+            Set-Content -LiteralPath (Join-Path $directory $name) -Value '<Project />'
+          }
+          $project = Join-Path $directory 'IlLinkCache.csproj'
+          Set-Content -LiteralPath $project -Value '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework><RuntimeIdentifier>win-x64</RuntimeIdentifier><SelfContained>true</SelfContained><PublishSingleFile>true</PublishSingleFile></PropertyGroup></Project>'
+          dotnet restore $project
+          if ($LASTEXITCODE -ne 0) { throw 'Could not cache the ILLink package.' }
+
       - name: Verify analyzer policy with SDK fixtures
         shell: pwsh
         env:

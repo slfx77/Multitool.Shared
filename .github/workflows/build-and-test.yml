@@ -70,6 +70,11 @@ jobs:
 
       - name: Run shared tests
         shell: pwsh
+        # The runner's TEMP is on C: and the checkout on D:; tests that build relative paths from the working
+        # directory into temporary folders need both on one drive, as on a developer machine.
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
         run: |
           $projects = @(
             'Slfx77.Multitool.Core.Tests',
@@ -81,6 +86,7 @@ jobs:
           )
           $results = Join-Path $PWD 'TestResults'
           New-Item -ItemType Directory -Path $results -Force | Out-Null
+          $failed = @()
           foreach ($project in $projects) {
             # Resolve the Full-profile executable through MSBuild instead of assuming a bin path.
             # These are xUnit v3 executables; runner options follow dotnet run's separator.
@@ -96,9 +102,11 @@ jobs:
               --minimum-expected-tests 1
             if ($LASTEXITCODE -ne 0) {
               Write-Host "::error::$project failed with exit code $LASTEXITCODE"
-              exit $LASTEXITCODE
+              $failed += $project
             }
           }
+          # Every project runs, so one run reports every failing project.
+          if ($failed.Count -gt 0) { exit 1 }
 
       - name: Upload Test Results
         uses: actions/upload-artifact@v7

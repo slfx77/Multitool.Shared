@@ -141,6 +141,8 @@ public sealed class ExternalToolLocatorTests
         using var tree = new ExternalToolTestTree();
         var relative = Path.GetRelativePath(Environment.CurrentDirectory,
             Path.GetDirectoryName(tree.CreateExecutable("relative-candidate"))!);
+        Assert.SkipWhen(Path.IsPathRooted(relative),
+            "The temporary folder and the working directory are on different drives, so no relative PATH entry reaches the candidate.");
         var known = tree.CreateExecutable("known");
         var lookup = new ExternalToolLocator(tree.Settings).Locate(Tool, new ExternalToolSearchOptions
         {

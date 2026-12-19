@@ -224,7 +224,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     ///     Whether a settings panel beside the map lists its layers (<see cref="MapLayerSettingsPanel" />): the bar then
     ///     leaves out its Layers menu and offers each background group as a list at its start. Set it before the first map.
     /// </summary>
-    public bool LayersInSettings { get; init; }
+    public bool LayersInSettings { get; set; }
 
     /// <summary>
     ///     Gets the bordered frame around the drawing surface, between the toolbar and the coordinates line, which the

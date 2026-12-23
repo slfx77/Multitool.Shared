@@ -43,6 +43,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailSessionRegistry.cs" Link="Images/ThumbnailSessionRegistry.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailDecode.cs" Link="Images/ThumbnailDecode.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailItem.cs" Link="Images/ThumbnailItem.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailArtworkMode.cs" Link="Images/ThumbnailArtworkMode.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailTile.cs" Link="Images/ThumbnailTile.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailCheckReveal.cs" Link="Images/ThumbnailCheckReveal.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailViewRange.cs" Link="Images/ThumbnailViewRange.cs" />

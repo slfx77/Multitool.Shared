@@ -253,7 +253,10 @@ public sealed partial class OverviewView : UserControl
         }
     }
 
-    private static StackPanel BuildFact(OverviewFact fact, int index, LocalizationController localization)
+    // The label takes its own width and the value the rest of its column, so a long value (a source path) ends in
+    // an ellipsis and shows whole in its tooltip. Side by side in a horizontal stack the value was never narrowed
+    // and the column's edge cut it mid-word.
+    private static Grid BuildFact(OverviewFact fact, int index, LocalizationController localization)
     {
         var id = "Data.Overview.Fact." + index.ToString(CultureInfo.InvariantCulture);
         var label = new TextBlock { FontWeight = FontWeights.SemiBold }.Paint(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
@@ -264,7 +267,13 @@ public sealed partial class OverviewView : UserControl
         AutomationProperties.SetAutomationId(label, id + ".Label");
         AutomationProperties.SetAutomationId(value, id);
         AutomationProperties.SetLabeledBy(value, label);
-        return new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { label, value } };
+        var row = new Grid { ColumnSpacing = 8 };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        Grid.SetColumn(value, 1);
+        row.Children.Add(label);
+        row.Children.Add(value);
+        return row;
     }
 
     private Border BuildCard(OverviewGroup group, int index, LocalizationController localization)

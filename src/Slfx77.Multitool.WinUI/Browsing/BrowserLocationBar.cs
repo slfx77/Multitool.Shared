@@ -51,6 +51,9 @@ public sealed partial class BrowserLocationBar : UserControl
     };
 
     private readonly BrowserLocationChips _children = new();
+    private readonly Grid _row = new() { ColumnSpacing = 8, MinWidth = 0 };
+    private readonly StackPanel _layout = new() { Spacing = 4, MinWidth = 0 };
+    private bool _inlineSelection;
 
     private UIElement? _acceleratorScope;
     private LocalizationController? _localization;
@@ -64,20 +67,18 @@ public sealed partial class BrowserLocationBar : UserControl
         MinWidth = 0;
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         KeyboardAcceleratorPlacementMode = KeyboardAcceleratorPlacementMode.Hidden;
-        var row = new Grid { ColumnSpacing = 8, MinWidth = 0 };
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        row.Children.Add(_up);
+        _row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        _row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        _row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        _row.Children.Add(_up);
         Grid.SetColumn(_location, 1);
-        row.Children.Add(_location);
+        _row.Children.Add(_location);
         Grid.SetColumn(_includeSubfolders, 2);
-        row.Children.Add(_includeSubfolders);
-        var layout = new StackPanel { Spacing = 4, MinWidth = 0 };
-        layout.Children.Add(row);
-        layout.Children.Add(_children);
-        layout.Children.Add(_selectFolderContents);
-        Content = layout;
+        _row.Children.Add(_includeSubfolders);
+        _layout.Children.Add(_row);
+        _layout.Children.Add(_children);
+        _layout.Children.Add(_selectFolderContents);
+        Content = _layout;
         Visibility = Visibility.Collapsed;
         AutomationProperties.SetAutomationId(_up, "Browser.Up");
         AutomationProperties.SetAutomationId(_location, "Browser.Location");
@@ -142,6 +143,32 @@ public sealed partial class BrowserLocationBar : UserControl
         {
             _includeSubfolders.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
             UpdateVisibility();
+        }
+    }
+
+    /// <summary>Places the recursive selection command in the location row when the bar spans a wider workspace.</summary>
+    /// <remarks>Configure this once when composing the workspace; the default keeps the separate row for narrow hosts.</remarks>
+    public bool InlineSelection
+    {
+        get => _inlineSelection;
+        set
+        {
+            if (_inlineSelection == value) return;
+            _inlineSelection = value;
+
+            if (value)
+            {
+                _layout.Children.Remove(_selectFolderContents);
+                _row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                Grid.SetColumn(_selectFolderContents, 3);
+                _row.Children.Add(_selectFolderContents);
+            }
+            else
+            {
+                _row.Children.Remove(_selectFolderContents);
+                _row.ColumnDefinitions.RemoveAt(3);
+                _layout.Children.Add(_selectFolderContents);
+            }
         }
     }
 

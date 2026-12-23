@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Slfx77.Multitool.Core.Localization;
+using Slfx77.Multitool.WinUI.Layout;
 using Slfx77.Multitool.WinUI.Localization;
 using Slfx77.Multitool.WinUI.Styles;
 
@@ -15,9 +16,9 @@ public sealed partial class SourceBar : UserControl
 {
     private readonly LocalizationController _localization;
     private readonly TextBox _path = new() { IsReadOnly = true, MinWidth = 0 };
-    private readonly StackPanel _commands = new() { Orientation = Orientation.Horizontal, Spacing = WorkspaceMetrics.Gap };
+    private readonly WrappingRowPanel _commands = new() { HorizontalSpacing = WorkspaceMetrics.Gap, MinimumLeadingWidth = 180 };
     private readonly TextBlock _detected = new();
-    private readonly StackPanel _detection = new() { Orientation = Orientation.Horizontal, Spacing = 6 };
+    private readonly WrappingRowPanel _detection = new() { HorizontalSpacing = WorkspaceMetrics.Gap };
     private readonly TextBlock _game = new();
     private readonly TextBlock _platform = new();
     private readonly TextBlock _detail = new();
@@ -47,23 +48,30 @@ public sealed partial class SourceBar : UserControl
         _detail.VerticalAlignment = VerticalAlignment.Center;
         _badge.Style = (Style)resources["WorkspaceBadgeStyle"];
         _badge.Child = _platform;
+        foreach (var text in new[] { _game, _platform, _detail })
+        {
+            text.TextWrapping = TextWrapping.Wrap;
+        }
+
+        // Keep the same button instances, focus order and automation identities as the window resizes.
+        label.VerticalAlignment = _detected.VerticalAlignment = VerticalAlignment.Top;
+        label.Margin = new Thickness(0, 5, 0, 0);
+        _commands.Children.Add(_path);
         _detection.Children.Add(_game);
         _detection.Children.Add(_badge);
         _detection.Children.Add(_detail);
 
         var grid = new Grid { Style = (Style)resources["WorkspaceSourceBarStyle"] };
-        foreach (var width in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto })
+        foreach (var width in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star) })
         {
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = width });
         }
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         Place(grid, label, 0, 0);
-        Place(grid, _path, 0, 1);
-        Place(grid, _commands, 0, 2);
+        Place(grid, _commands, 0, 1);
         Place(grid, _detected, 1, 0);
         Place(grid, _detection, 1, 1);
-        Grid.SetColumnSpan(_detection, 2);
 
         localization.Bind(label, TextBlock.TextProperty, catalog => Shared(catalog, "Explore.SourceLabel"));
         localization.Bind(_detected, TextBlock.TextProperty, catalog => Shared(catalog, "Explore.DetectedLabel"));

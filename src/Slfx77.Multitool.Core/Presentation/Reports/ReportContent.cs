@@ -27,12 +27,20 @@ public static class ReportContent
     }
 
     /// <summary>
-    ///     Prepares a seekable source. Small compressed reports stay in memory. Larger reports are regenerated in a
-    ///     private temporary snapshot, deleted when the preview retires.
+    ///     Opens the application's existing report when available. Otherwise compresses small generated reports
+    ///     in memory or regenerates larger ones in a private temporary snapshot. The caller owns the returned source.
     /// </summary>
     public static IByteSource Prepare(ReportEntry entry, CancellationToken sourceCancellation = default,
         CancellationToken cancellationToken = default)
     {
+        ArgumentNullException.ThrowIfNull(entry);
+        if (entry.OpenPreview is { } open)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            sourceCancellation.ThrowIfCancellationRequested();
+            return open(sourceCancellation) ?? throw new InvalidOperationException("The report preview reader is missing.");
+        }
+
         using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(sourceCancellation, cancellationToken);
         var token = lifetime.Token;
         using var buffer = new CompressedWriter(token);

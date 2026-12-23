@@ -30,7 +30,15 @@ class SharedConsumerTests(unittest.TestCase):
         source = donor / relative
         source.parent.mkdir(parents=True)
         source.write_text('<Project Sdk="Microsoft.NET.Sdk" />', encoding="utf-8")
-        self.run_git(donor, "add", "--", relative)
+        build = donor / "build"
+        build.mkdir()
+        (build / "Multitool.Dependencies.props").write_text(
+            '<Project><ItemGroup><PackageVersion Include="Example.Runtime" Version="[1.2.3]" />'
+            '</ItemGroup></Project>', encoding="utf-8")
+        (build / "Multitool.Analyzers.Versions.props").write_text(
+            '<Project><ItemGroup><PackageVersion Include="Example.Analyzer" Version="4.0.0" />'
+            '</ItemGroup></Project>', encoding="utf-8")
+        self.run_git(donor, "add", "--", relative, "build")
         self.run_git(donor, "-c", "user.name=Validation Fixture", "-c", "user.email=fixture@example.invalid",
                      "commit", "-qm", "Create test source")
         self.consumer = self.root / "consumer"
@@ -40,6 +48,11 @@ class SharedConsumerTests(unittest.TestCase):
                      "--name", "Multitool.Shared", str(donor), CHECKER.SUBMODULE)
         self.run_git(self.consumer, "config", "-f", ".gitmodules", "submodule.Multitool.Shared.url",
                      "https://github.com/slfx77/Multitool.Shared.git")
+        self.catalog = self.consumer / "Directory.Packages.props"
+        self.catalog.write_text(
+            f'<Project><Import Project="{CHECKER.SUBMODULE}/build/Multitool.Dependencies.props"/>'
+            f'<Import Project="{CHECKER.SUBMODULE}/build/Multitool.Analyzers.Versions.props"/></Project>',
+            encoding="utf-8")
         self.project = self.consumer / "src/Example/Example.csproj"
         self.project.parent.mkdir(parents=True)
         self.reference = "../../shared/Multitool.Shared/" + relative
@@ -64,6 +77,71 @@ class SharedConsumerTests(unittest.TestCase):
         result = CHECKER.check(self.consumer, require_assets=True)
         self.assertEqual(1, len(result["projects"]))
         self.assertTrue(result["sourceClean"])
+
+    def test_common_package_needs_both_catalogs(self) -> None:
+        self.catalog.write_text("<Project/>", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "must import"):
+            CHECKER.check(self.consumer)
+
+    def test_app_cannot_redeclare_even_the_same_package_version(self) -> None:
+        self.catalog.write_text(self.catalog.read_text().replace(
+            "</Project>", '<ItemGroup><PackageVersion Update="example.runtime" Version="1.2.3"/>'
+            '</ItemGroup></Project>'), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Application pins.*Directory.Packages.props"):
+            CHECKER.check(self.consumer)
+
+    def test_inline_overrides_and_imported_overrides_are_rejected(self) -> None:
+        for declaration in ('<PackageReference Include="Example.Runtime" Version="1.2.3"/>',
+                            '<PackageReference Update="Example.Analyzer"><VersionOverride>4.0.0'
+                            '</VersionOverride></PackageReference>'):
+            with self.subTest(declaration=declaration):
+                self.project.with_suffix(".targets").write_text(
+                    f"<Project><ItemGroup>{declaration}</ItemGroup></Project>", encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "Application pins.*Example.targets"):
+                    CHECKER.check(self.consumer)
+
+    def test_common_transitive_package_must_match_in_every_target(self) -> None:
+        targets = {"net10.0": {"Example.Runtime": {"type": "Transitive", "resolved": "1.2.3"},
+                               "Other": {"type": "Direct", "resolved": "3.4.5"},
+                               "Example.Analyzer": {"type": "Project"}}}
+        self.lock.write_text(json.dumps({"dependencies": targets}), encoding="utf-8")
+        self.assertEqual("1.2.3", CHECKER.check(self.consumer)["commonPackageVersions"]["example.runtime"])
+        targets["net10.0/win-x64"] = {"example.runtime": {"type": "Transitive", "resolved": "1.0.0"}}
+        self.lock.write_text(json.dumps({"dependencies": targets}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "drift.*win-x64.*expected 1.2.3"):
+            CHECKER.check(self.consumer)
+
+    def test_framework_specific_lock_is_checked(self) -> None:
+        self.lock.with_name("packages.net10.0.lock.json").write_text(json.dumps({"dependencies": {
+            "net10.0": {"Example.Runtime": {"type": "Direct", "resolved": "1.1.0"}}}}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "drift.*packages.net10.0.lock"):
+            CHECKER.check(self.consumer)
+
+    def test_archived_restore_must_use_its_own_projects_and_packages(self) -> None:
+        archive = self.root / "extracted"
+        with self.assertRaisesRegex(ValueError, "Restored graph is missing"):
+            CHECKER.check(self.consumer, restore_root=archive)
+        restored = archive / self.assets.relative_to(self.consumer)
+        restored.parent.mkdir(parents=True)
+        restored.write_bytes(self.assets.read_bytes())
+        with self.assertRaisesRegex(ValueError, "outside the submodule"):
+            CHECKER.check(self.consumer, restore_root=archive)
+        dependency = (restored.parent.parent / self.reference).resolve()
+        dependency.parent.mkdir(parents=True)
+        dependency.write_text("<Project/>", encoding="utf-8")
+        CHECKER.check(self.consumer, restore_root=archive)
+        graph = json.loads(restored.read_bytes())
+        graph["libraries"]["Example.Runtime/1.1.0"] = {"type": "package"}
+        restored.write_text(json.dumps(graph), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Shared package drift"):
+            CHECKER.check(self.consumer, restore_root=archive)
+
+    def test_stale_restored_version_is_rejected_even_with_clean_lock(self) -> None:
+        graph = json.loads(self.assets.read_bytes())
+        graph["libraries"]["Example.Analyzer/3.0.0"] = {"type": "package"}
+        self.assets.write_text(json.dumps(graph), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "drift.*project.assets.json.*expected 4.0.0"):
+            CHECKER.check(self.consumer, require_assets=True)
 
     def test_dirty_shared_source_is_rejected(self) -> None:
         """Uncommitted shared changes cannot masquerade as the pinned source revision."""

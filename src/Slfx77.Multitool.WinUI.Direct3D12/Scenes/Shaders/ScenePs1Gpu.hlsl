@@ -51,6 +51,7 @@ SamplerState SourceSampler : register(s0);
 #define PS1_DITHER 128u
 #define PS1_DISPLAY_TARGET 256u
 #define PS1_INSPECTION_FILL 512u
+#define PS1_FULL_COLOR 1024u
 
 // The corner channels (ScenePs1CornerChannels).
 #define PS1_CORNER_CLIP 1u
@@ -307,18 +308,22 @@ float4 PSPs1GpuColor(PixelInput input PS1_ORDER_COLOR_ARGS) : SV_Target
     // control.
     float fill = (SurfaceFlags & PS1_INSPECTION_FILL) != 0u ? Ps1InspectionFill(input.SurfacePosition) : 0.0;
     float4 texel = Ps1SampleSurface(input);
-    float3 packet8 = floor(saturate(input.PacketColor.rgb) * 255.0 + 0.0001);
-    float dither = (SurfaceFlags & PS1_DITHER) != 0u ? Ps1DitherValue(input.Position.xy) : 0.0;
+    float3 packetFull = saturate(input.PacketColor.rgb) * 255.0;
+    float3 packet8 = floor(packetFull + 0.0001);
+    bool fullColor = (SurfaceFlags & PS1_FULL_COLOR) != 0u;
+    float dither = !fullColor && (SurfaceFlags & PS1_DITHER) != 0u ? Ps1DitherValue(input.Position.xy) : 0.0;
+    // 248 = 8 * 31. Keep the same white point before the hardware's five-bit cut.
     float3 display;
     if (input.PrimitiveFlags.x >= 0.5)
     {
         float3 texel5 = floor(saturate(texel.rgb) * 31.0 + 0.5);
         float3 modulated8 = floor(texel5 * packet8 / 16.0);
-        display = Ps1Quantize5(modulated8, dither);
+        display = fullColor ? saturate(texel5 * packetFull / 16.0 / 248.0) : Ps1Quantize5(modulated8, dither);
     }
     else
     {
-        display = Ps1Quantize5(packet8, input.PrimitiveFlags.y >= 0.5 ? dither : 0.0);
+        display = fullColor ? saturate(packetFull / 248.0)
+            : Ps1Quantize5(packet8, input.PrimitiveFlags.y >= 0.5 ? dither : 0.0);
     }
 
     if ((SurfaceFlags & PS1_INSPECTION_FILL) != 0u)

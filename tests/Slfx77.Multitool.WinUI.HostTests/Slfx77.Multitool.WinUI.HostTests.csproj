@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Checks of native controls whose own behavior matters, in a window placed outside the desktop. They link the exact
+    sources under test, so they need neither the renderer nor a GPU. Slfx77.Multitool.WinUI.Tests keeps everything that
+    needs no control.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Platforms>AnyCPU;x64</Platforms>
+    <OutputType>Exe</OutputType>
+    <UseWinUI>true</UseWinUI>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsTestProject>true</IsTestProject>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" PrivateAssets="all" />
+    <ProjectReference Include="../../src/Slfx77.Multitool.Core/Slfx77.Multitool.Core.csproj" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Browsing/AssetTreeBinding.cs" Link="Linked/AssetTreeBinding.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Browsing/AssetTreeProjection.cs" Link="Linked/AssetTreeProjection.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Browsing/AssetTreeRow.cs" Link="Linked/AssetTreeRow.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Shell/WindowSynchronizationContext.cs" Link="Linked/WindowSynchronizationContext.cs" />
+  </ItemGroup>
+</Project>

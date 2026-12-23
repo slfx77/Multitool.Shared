@@ -251,7 +251,7 @@ internal sealed class WorkspaceAssets : IAsyncDisposable
         {
             // The recording itself stays with the concept: the sample hums one of the same length.
             string[] length = sound.Split('/')[1].Trim().Split(':');
-            _sound = WorkspaceVoice.Create(_localization, int.Parse(length[0], CultureInfo.InvariantCulture) * 60 + double.Parse(length[1], CultureInfo.InvariantCulture), volume: true);
+            _sound = WorkspaceVoice.Create(_localization, int.Parse(length[0], CultureInfo.InvariantCulture) * 60 + double.Parse(length[1], CultureInfo.InvariantCulture));
             _sound.View.Volume = .8;
             page.Body.Children.Add(_sound.View);
         }

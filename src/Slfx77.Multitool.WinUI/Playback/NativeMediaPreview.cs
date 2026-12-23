@@ -76,7 +76,6 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     private IStringCatalog _strings = SharedStrings.Create();
     private double _volume = 1;
     private bool _waveformSeekSuppressed;
-    private PanelTransport? _panel;
 
     /// <summary>
     ///     Configures stock inline controls without copying their template, commands, clock or accessibility
@@ -152,36 +151,6 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
     {
         get => (bool)GetValue(IsAudioOnlyProperty);
         set => SetValue(IsAudioOnlyProperty, value);
-    }
-
-    /// <summary>Whether an audio preview shows a low waveform with Play, the position and Loop below it, as a side panel has room for.</summary>
-    /// <remarks>Set it before the first player. The stock transport stays the default.</remarks>
-    public bool FitsPanel
-    {
-        get => _panel is not null;
-        set
-        {
-            if (!value || _panel is not null)
-            {
-                return;
-            }
-            _panel = new PanelTransport { Margin = new Thickness(0, 6, 0, 0) };
-            Grid.SetRow(_panel, 2);
-            ((Grid)Content).Children.Add(_panel);
-            ArrangePanel();
-        }
-    }
-
-    /// <summary>Whether the panel layout of <see cref="FitsPanel" /> has a volume slider and a higher waveform, as a file preview does.</summary>
-    /// <remarks>Set it before the first player.</remarks>
-    public bool ShowsVolume
-    {
-        get;
-        set
-        {
-            field = value;
-            ArrangePanel();
-        }
     }
 
     /// <summary>Enables waveform presentation in an audio host that allows its additional measured height.</summary>
@@ -463,7 +432,6 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         _playbackSession = player?.PlaybackSession;
         AudioWaveform.SetSession(_playbackSession);
         NativeElement.SetMediaPlayer(player);
-        _panel?.SetPlayer(player);
         if (NativeElement.TransportControls is PreviewMediaTransportControls controls)
         {
             controls.SetTimelineSession(_playbackSession);
@@ -822,18 +790,12 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
             return;
         }
 
-        bool panel = IsAudioOnly && FitsPanel;
-        NativeElement.Visibility = panel ? Visibility.Collapsed : Visibility.Visible;
-        NativeElement.MinHeight = IsAudioOnly && !panel ? 72 : 0;
-        if (_panel is not null)
-        {
-            _panel.Visibility = panel ? Visibility.Visible : Visibility.Collapsed;
-        }
+        NativeElement.MinHeight = IsAudioOnly ? 72 : 0;
         _filtering.Visibility = !IsAudioOnly && ShowFilteringToggle ? Visibility.Visible : Visibility.Collapsed;
         var toolbar = _filtering.Visibility == Visibility.Visible || _trackSelector.HasChoices
             ? Visibility.Visible
             : Visibility.Collapsed;
-        MinHeight = IsAudioOnly ? (panel ? 0 : 72) + (toolbar == Visibility.Visible ? Math.Max(32, _toolbar.ActualHeight) : 0) : 0;
+        MinHeight = IsAudioOnly ? 72 + (toolbar == Visibility.Visible ? Math.Max(32, _toolbar.ActualHeight) : 0) : 0;
         if (_toolbar.Visibility != toolbar)
         {
             _toolbar.Visibility = toolbar;
@@ -879,19 +841,6 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
         _waveformSeekSuppressed = suppress;
     }
 
-    private void ArrangePanel()
-    {
-        if (_panel is null)
-        {
-            return;
-        }
-        AudioWaveform.UsePanelLayout(ShowsVolume ? NativeWaveformDrawing.FileHeight : NativeWaveformDrawing.LowHeight);
-        if (ShowsVolume)
-        {
-            _panel.AddVolume(this);
-        }
-    }
-
     /// <summary>Updates language metadata without replacing the source or the platform transport template.</summary>
     private void OnLanguageChanged(object? sender, EventArgs args)
     {
@@ -904,7 +853,6 @@ public sealed partial class NativeMediaPreview : UserControl, IDisposable
             _localization?.Language.IsPseudoLocalized ?? false);
         RefreshFilteringText();
         _trackSelector.SetStrings(_strings);
-        _panel?.SetStrings(_strings);
         if (_localization is null)
         {
             return;

@@ -76,8 +76,8 @@ public sealed class ConversationModelTests
     [Fact]
     public void LocationUnitMatchesRange()
     {
-        Assert.Throws<ArgumentException>(() => new ConversationMediaLocation("clip", Start: 1));
-        Assert.Throws<ArgumentException>(() => new ConversationMediaLocation("clip", ConversationMediaUnit.Sector, 2));
+        Assert.Throws<ArgumentException>("Unit", () => new ConversationMediaLocation("clip", Start: 1));
+        Assert.Throws<ArgumentException>("Unit", () => new ConversationMediaLocation("clip", ConversationMediaUnit.Sector, 2));
         var range = new ConversationMediaLocation("clip", ConversationMediaUnit.Byte, 2, 8);
         Assert.Equal(2L, range.Start);
         Assert.Equal(8L, range.Length);

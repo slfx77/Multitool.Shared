@@ -58,7 +58,7 @@ public sealed record ConversationMediaLocation(
     }
 
     /// <summary>Gets the unit of the range; <see cref="ConversationMediaUnit.Whole" /> for no range.</summary>
-    public ConversationMediaUnit Unit { get; } = CheckedUnit(Unit, Start, Length);
+    public ConversationMediaUnit Unit { get; } = CheckedUnit(Unit, Start, Length, nameof(Unit));
 
     /// <summary>Gets the range's first unit, or null for the whole file.</summary>
     public long? Start { get; } = NotNegative(Start, nameof(Start));
@@ -75,13 +75,13 @@ public sealed record ConversationMediaLocation(
     private static ConversationMediaUnit Defined(ConversationMediaUnit value, string name) =>
         Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(name, value, null);
 
-    private static ConversationMediaUnit CheckedUnit(ConversationMediaUnit unit, long? start, long? length)
+    private static ConversationMediaUnit CheckedUnit(ConversationMediaUnit unit, long? start, long? length, string name)
     {
-        var hasRange = Defined(unit, nameof(Unit)) != ConversationMediaUnit.Whole;
+        var hasRange = Defined(unit, name) != ConversationMediaUnit.Whole;
         if (hasRange != start.HasValue || hasRange != length.HasValue)
         {
             throw new ArgumentException(
-                hasRange ? "A range needs a start and a length." : "A whole file has no range.", nameof(Unit));
+                hasRange ? "A range needs a start and a length." : "A whole file has no range.", name);
         }
 
         return unit;

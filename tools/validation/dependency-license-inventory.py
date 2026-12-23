@@ -5,6 +5,8 @@ import argparse
 import hashlib
 import json
 import os
+import re
+from collections.abc import Iterable
 from pathlib import Path
 import subprocess
 import xml.etree.ElementTree as ET
@@ -49,33 +51,39 @@ def read_metadata(cache: Path, name: str, version: str) -> dict:
     return result
 
 
+def is_lockfile(path: str) -> bool:
+    """Include both default and project- or framework-specific NuGet locks."""
+    return re.fullmatch(r"packages(?:\.[^/]+)?\.lock\.json", path.rsplit("/", 1)[-1]) is not None
+
+
 def inventory(roots: list[Path], cache: Path) -> dict:
-    """Collect resolved lockfile package identities and every project/target that references them."""
+    """Inventory checkouts for the standalone command."""
+    return inventory_from_locks(((root.name, relative, (root / relative).read_bytes())
+                                 for root in roots for relative in catalog(root)
+                                 if is_lockfile(relative) and (root / relative).is_file()), cache)
+
+
+def inventory_from_locks(inputs: Iterable[tuple[str, str, bytes]], cache: Path | None = None) -> dict:
+    """Index exact lock bytes by origin. Verification can reproduce the uses without a NuGet cache."""
     packages = {}
     lockfiles = []
-    for root in roots:
-        for relative in catalog(root):
-            if Path(relative).name != "packages.lock.json":
-                continue
-            path = root / relative
-            if not path.is_file():
-                continue
-            payload = path.read_bytes()
-            lockfiles.append({"root": root.name, "path": relative, "sha256": hashlib.sha256(payload).hexdigest()})
-            lock = json.loads(payload)
-            for framework, dependencies in lock.get("dependencies", {}).items():
-                for name, dependency in dependencies.items():
-                    if dependency.get("type", "").lower() == "project":
-                        continue
-                    version = dependency.get("resolved")
-                    if not version:
-                        continue
-                    key = name.lower(), version.lower()
-                    if key not in packages:
-                        packages[key] = {"name": name, "version": version,
-                                         "metadata": read_metadata(cache, name, version), "uses": []}
-                    packages[key]["uses"].append({"root": root.name, "lockfile": relative, "framework": framework,
-                                                   "kind": dependency.get("type"), "contentHash": dependency.get("contentHash")})
+    for root, relative, payload in inputs:
+        lockfiles.append({"root": root, "path": relative, "sha256": hashlib.sha256(payload).hexdigest()})
+        lock = json.loads(payload.decode("utf-8-sig"))
+        for framework, dependencies in lock.get("dependencies", {}).items():
+            for name, dependency in dependencies.items():
+                if dependency.get("type", "").lower() == "project":
+                    continue
+                version = dependency.get("resolved")
+                if not version:
+                    continue
+                key = name.lower(), version.lower()
+                if key not in packages:
+                    packages[key] = {"name": name, "version": version, "uses": []}
+                    if cache is not None:
+                        packages[key]["metadata"] = read_metadata(cache, name, version)
+                packages[key]["uses"].append({"root": root, "lockfile": relative, "framework": framework,
+                                               "kind": dependency.get("type"), "contentHash": dependency.get("contentHash")})
     return {"schemaVersion": 1, "scope": "Exact restored package declarations; not a source ownership or distribution-obligation review",
             "lockfiles": lockfiles, "packages": [packages[key] for key in sorted(packages)]}
 

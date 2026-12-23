@@ -90,6 +90,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
             { DisplayFiltering = NativeSceneDisplayFiltering.Recommended };
 
     private readonly WorldSceneBackgroundCounter _backgroundCounter = new();
+    private bool _showControlsHelp = true;
     private readonly NativeSceneCameraControls _cameraControls = new();
     private readonly TextBlock _cameraHeading = new() { FontWeight = FontWeights.SemiBold };
     private readonly WorldSceneCompositionOwner _compositionOwner = new();
@@ -170,6 +171,7 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
         SceneView.HorizontalAlignment = HorizontalAlignment.Stretch;
         SceneView.VerticalAlignment = VerticalAlignment.Stretch;
         _overlay = new NativeSceneOverlayStage(SceneView, SetOverlayVisibility);
+        _overlay.HelpTextChanged += OnOverlayHelpTextChanged;
         _overlay.SetPresentationActive(false);
         // Worlds currently expose no adopted draw-statistics snapshot. Do not invent counts or a second query.
         _overlay.SetVisibility(new SceneOverlayVisibility(false, true));
@@ -414,6 +416,25 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
 
     /// <inheritdoc />
     public event EventHandler? StateChanged;
+
+    /// <summary>
+    ///     Gets or sets whether the controls help strip over the bottom of the picture is shown; true by default. A host
+    ///     that shows <see cref="ControlsHelpText" /> in its own layout turns it off; the Overlays menu can show it again.
+    /// </summary>
+    public bool ShowControlsHelp
+    {
+        get => _showControlsHelp;
+        set => SetOverlayVisibility(new SceneOverlayVisibility(false, value));
+    }
+
+    /// <summary>
+    ///     Gets the controls help for the current camera mode, authored camera and inspection in the current language:
+    ///     the text of the help strip, kept while the world is not presented.
+    /// </summary>
+    public string ControlsHelpText => _overlay.ControlsHelpText.Text;
+
+    /// <summary>Raised after <see cref="ControlsHelpText" /> changed: another camera mode, inspection or language.</summary>
+    public event EventHandler? ControlsHelpChanged;
 
     /// <summary>Retires the camera controls, the input and the native view, waiting for native retirement.</summary>
     /// <returns>The current attempt while pending or successful; a failed attempt permits an explicit retry.</returns>
@@ -1725,7 +1746,16 @@ public sealed class NativeWorldScenePresenter : IWorldScenePresenter
     /// <param name="visibility">The requested strip visibility.</param>
     private void SetOverlayVisibility(SceneOverlayVisibility visibility)
     {
+        _showControlsHelp = visibility.ShowControlsHelp;
         _overlay.SetVisibility(visibility);
+    }
+
+    /// <summary>Passes a new help text on to the host.</summary>
+    /// <param name="sender">The overlay stage.</param>
+    /// <param name="args">Unused.</param>
+    private void OnOverlayHelpTextChanged(object? sender, EventArgs args)
+    {
+        ControlsHelpChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Pairs a message key with its arguments.</summary>

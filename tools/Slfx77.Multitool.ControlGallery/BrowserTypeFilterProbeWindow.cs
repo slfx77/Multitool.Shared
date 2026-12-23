@@ -17,7 +17,7 @@ namespace Slfx77.Multitool.ControlGallery;
 internal sealed class BrowserTypeFilterProbeWindow : Window, IAsyncDisposable
 {
     private readonly string _receipt;
-    private readonly BrowserTypeFilterControl _control = new();
+    private readonly BrowserTypeFilterControl _control = new() { ShowFolderOption = true };
     private readonly BrowserTypeFilterSelection _selection = new();
     private readonly DisplayLanguage _language = new(GalleryStrings.Create, language: "en-US");
     private readonly LocalizationController _localization;
@@ -62,12 +62,22 @@ internal sealed class BrowserTypeFilterProbeWindow : Window, IAsyncDisposable
             Check("detached-shared-caption-translated", AutomationProperties.GetName(image).StartsWith("[Images", StringComparison.Ordinal));
             Check("detached-domain-caption-translated", AutomationProperties.GetName(custom).Contains("Grouped audio browser", StringComparison.Ordinal));
             Check("initial-all-without-echo", all.IsChecked == true && _changes == 0);
+            var folders = Find("Folders");
+            var folderChanges = 0;
+            _control.FoldersChanged += (_, _) => folderChanges++;
+            Check("folders-visible-at-start", folders.IsChecked == true && _control.IncludeFolders && folderChanges == 0);
+            Toggle(folders);
+            Check("folders-independent-of-types", !_control.IncludeFolders && folderChanges == 1
+                && all.IsChecked == true && _changes == 0);
             Toggle(image);
             Check("one-toggle-one-change", !_selection.IsSelected("Image") && _changes == 1 && all.IsChecked is null);
             _selection.SelectAll(false);
             Check("external-selection-without-echo", image.IsChecked == false && custom.IsChecked == false && _changes == 2);
             Toggle(all);
             Check("aggregate-native-toggle", _selection.AllSelected == true && _changes == 3);
+            Check("type-changes-keep-folders-hidden", !_control.IncludeFolders && folderChanges == 1);
+            Toggle(folders);
+            Check("folders-visible-again", _control.IncludeFolders && folderChanges == 2 && _changes == 3);
             image.Focus(FocusState.Programmatic);
             _selection.ReplaceOptions([new("Image", "Browser.AssetType.Image", 1234), new("Custom", "Gallery.AudioGroups", 1)]);
             Check("count-refresh-retains-control", ReferenceEquals(image, Find("Image")) && AutomationProperties.GetName(image).Contains("1,234", StringComparison.Ordinal));
@@ -83,6 +93,8 @@ internal sealed class BrowserTypeFilterProbeWindow : Window, IAsyncDisposable
             _control.Dispose();
             // Retired native input is disabled; changing its property cannot command the borrowed state.
             video.IsChecked = false;
+            folders.IsChecked = false;
+            Check("retired-folders-silent", folderChanges == 2);
             _selection.SelectAll(false);
             _language.SetLanguage(DisplayLanguage.PseudoLanguage);
             Check("borrowed-services-survive-retirement", _changes == 6 && _selection.AllSelected == false
@@ -99,7 +111,7 @@ internal sealed class BrowserTypeFilterProbeWindow : Window, IAsyncDisposable
     }
 
     /// <summary>Finds an actual realized checkbox by its public automation identity.</summary>
-    /// <param name="id">Type identity or the aggregate All identifier.</param>
+    /// <param name="id">Type identity or the independent All and Folders identifiers.</param>
     /// <returns>The realized checkbox.</returns>
     /// <exception cref="InvalidOperationException">The requested control is absent from the native tree.</exception>
     private CheckBox Find(string id)
@@ -109,7 +121,7 @@ internal sealed class BrowserTypeFilterProbeWindow : Window, IAsyncDisposable
         while (pending.TryPop(out var node))
         {
             if (node is CheckBox box && AutomationProperties.GetAutomationId(box)
-                == (id == "All" ? "Probe.Types.All" : "Probe.Types.Type." + id)) return box;
+                == (id is "All" or "Folders" ? "Probe.Types." + id : "Probe.Types.Type." + id)) return box;
             for (var index = 0; index < VisualTreeHelper.GetChildrenCount(node); index++)
                 pending.Push(VisualTreeHelper.GetChild(node, index));
         }

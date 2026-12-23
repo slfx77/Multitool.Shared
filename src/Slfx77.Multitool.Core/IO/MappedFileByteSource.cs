@@ -46,11 +46,15 @@ public sealed class MappedFileByteSource : IByteSource
     /// <summary>Always <see cref="ByteSourceAccess.RandomAccess" />.</summary>
     public ByteSourceAccess Access => ByteSourceAccess.RandomAccess;
 
-    /// <summary>The borrowed mapping's retirement token; never canceled for a file this source opened itself.</summary>
+    /// <summary>The caller's retirement token, if supplied when opening or borrowing the mapping.</summary>
     public CancellationToken SourceCancellation { get; }
+
+    /// <summary>Opens an owned read-only mapping without an external lifetime.</summary>
+    public static MappedFileByteSource Open(string path) => Open(path, CancellationToken.None);
 
     /// <summary>Maps a file read-only and owns the mapping and its view.</summary>
     /// <param name="path">The file to map.</param>
+    /// <param name="sourceCancellation">Cancels reads when the source retires. The caller still disposes the reader.</param>
     /// <returns>A source whose length is the file's length when it was opened. An empty file maps nothing.</returns>
     /// <exception cref="ArgumentException">The path is empty or invalid.</exception>
     /// <exception cref="ArgumentNullException">The path is null.</exception>
@@ -69,9 +73,10 @@ public sealed class MappedFileByteSource : IByteSource
     /// </remarks>
     [SuppressMessage("Reliability", "CA2000:Dispose objects before losing scope",
         Justification = "The finally block disposes an untransferred stream or mapping. The mapping takes the stream (leaveOpen is false) and the returned source takes the mapping, each before its local is cleared.")]
-    public static MappedFileByteSource Open(string path)
+    public static MappedFileByteSource Open(string path, CancellationToken sourceCancellation)
     {
         ArgumentException.ThrowIfNullOrEmpty(path);
+        sourceCancellation.ThrowIfCancellationRequested();
         FileStream? stream = null;
         MemoryMappedFile? file = null;
         try
@@ -82,7 +87,7 @@ public sealed class MappedFileByteSource : IByteSource
             if (length == 0)
             {
                 // Windows cannot map an empty file, so an empty source holds nothing at all.
-                return new MappedFileByteSource(null, null, false, 0, CancellationToken.None);
+                return new MappedFileByteSource(null, null, false, 0, sourceCancellation);
             }
 
             MemoryMappedViewAccessor view;
@@ -99,7 +104,7 @@ public sealed class MappedFileByteSource : IByteSource
                 throw new IOException("The file changed length while it was being mapped.", exception);
             }
 
-            var source = new MappedFileByteSource(file, view, true, length, CancellationToken.None);
+            var source = new MappedFileByteSource(file, view, true, length, sourceCancellation);
             file = null;
             return source;
         }

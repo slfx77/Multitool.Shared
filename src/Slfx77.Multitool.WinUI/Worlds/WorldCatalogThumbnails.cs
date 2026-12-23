@@ -16,7 +16,7 @@ internal sealed class WorldCatalogThumbnails : IDisposable
 {
     private readonly WorldCatalogPane _pane;
     private readonly Grid _layout;
-    private readonly TextBlock _heading;
+    private readonly Panel _top;
     private readonly TextBlock _empty;
 
     private readonly Dictionary<string, WorldCatalogThumbnailItem> _thumbnailItems = new(StringComparer.Ordinal);
@@ -42,11 +42,11 @@ internal sealed class WorldCatalogThumbnails : IDisposable
 
     private IWorldCatalogThumbnailProvider? _unadoptedThumbnailProvider;
 
-    internal WorldCatalogThumbnails(WorldCatalogPane pane, Grid layout, TextBlock heading, TextBlock empty)
+    internal WorldCatalogThumbnails(WorldCatalogPane pane, Grid layout, Panel top, TextBlock empty)
     {
         _pane = pane;
         _layout = layout;
-        _heading = heading;
+        _top = top;
         _empty = empty;
     }
 
@@ -317,17 +317,14 @@ internal sealed class WorldCatalogThumbnails : IDisposable
         AutomationProperties.SetAutomationId(gallery, "World.Catalog.Thumbnails");
         AutomationProperties.SetAutomationId(gallery.ItemsView, "World.Catalog.ThumbnailItems");
         AutomationProperties.SetName(gallery.ItemsView, _pane.Strings.GetString("World.Catalog"));
-        Grid.SetRow(gallery, 3);
+        Grid.SetRow(gallery, 1);
         layout.Children.Insert(layout.Children.IndexOf(_empty), gallery);
         _thumbnailSelector = new WorldCatalogSelector();
         var selector = _thumbnailSelector.View;
         selector.Initialize(gallery, _pane.Strings);
-        // The heading stands in the pane's bar, whose second column is kept for this choice.
-        var header = (Grid)_heading.Parent;
-        Grid.SetColumn(selector, 1);
-        selector.VerticalAlignment = VerticalAlignment.Center;
-        selector.Margin = new Thickness(0, 0, Workspaces.WorkspaceMetrics.Inset, 0);
-        header.Children.Add(selector);
+        // The choice stands under the search, as on every workspace list with thumbnails.
+        selector.HorizontalAlignment = HorizontalAlignment.Left;
+        _top.Children.Add(selector);
     }
 
     /// <summary>

@@ -27,7 +27,7 @@ internal static class ShaderInventoryCompilation
         if (permutation.Compiler == ShaderCompilerFamily.Dxc)
         {
             return DxcCompilation.Compile(inventory.LoadRoot(permutation), permutation.EntryPoint, permutation.Profile,
-                permutation.Definitions, permutation.Options, cancellationToken);
+                inventory.Sources, permutation.Definitions, permutation.Options, cancellationToken);
         }
 
         return ShaderCompiler.CompileSource(inventory.LoadRoot(permutation), permutation.EntryPoint,

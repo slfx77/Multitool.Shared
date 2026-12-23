@@ -128,6 +128,21 @@ else:
 PY
 )
     build+=("-p:CompilerResponseFile=$compiler_serial")
+    # Source archives have no Git metadata. Use the same per-project revision
+    # target as Windows. Older archives did not capture this helper.
+    stamp_app=""
+    case "$phase" in
+        otv|awt|nmt|bmt) stamp_app=$phase;;
+        awt-dialogue|awt-archive) stamp_app=awt;;
+        bmt-publish) stamp_app=bmt;;
+        workflow) stamp_app=nmt;;
+    esac
+    if [[ -n "$stamp_app" && -f validation/ArchiveRevisions.targets ]]; then
+        python3 validation/verify-source-snapshot.py --root "$validation_root" --archive-properties "$stamp_app" \
+            > "evidence/$phase-archive-properties.log"
+        mapfile -t stamp < "evidence/$phase-archive-properties.log"
+        build+=("${stamp[@]}")
+    fi
     corpus_inputs=()
     case "$phase" in
     awt|awt-dialogue|awt-archive) corpus_inputs+=(awt);;
@@ -203,6 +218,20 @@ corpus_root() {
         *) return 2;;
         esac
     fi
+}
+
+# Inspect the compressed assemblies in the executable itself. The preflight
+# checks the archived verifier against its manifest before it can run here.
+verify_published_revisions() {
+    if [[ "$dependency_mode" != source-only || ! -s "evidence/$phase-archive-properties.log" ]]; then
+        return 0
+    fi
+    if [[ ! -f validation/verify-linux-bundle.cs ]]; then
+        echo "Historical archive without a bundle verifier. Check published revisions separately." >&2
+        return 0
+    fi
+    dotnet run --file validation/verify-linux-bundle.cs -- "$1" "evidence/$phase-archive-properties.log" \
+        | tee "evidence/$phase-bundle-versions.log"
 }
 
 # Validate the neutral public API with a fresh cache and no source project references.
@@ -330,6 +359,7 @@ PY
         --explicit on --show-live-output on --no-ansi | tee evidence/awt-archive-tests.log
     dotnet publish awt/src/AweMultitool "${build[@]}" --no-restore -f net10.0 -r linux-x64 --self-contained true \
         -o "$validation_root/publish/awt" | tee evidence/awt-archive-publish.log
+    verify_published_revisions "$validation_root/publish/awt/AweMultitool"
     python3 "$validation_root/validation/awt-archive-smoke.py" "$validation_root/publish/awt/AweMultitool" \
         "$validation_root/archive-smoke" --corpus "$validation_root/awt/Sample/Builds" | tee evidence/awt-archive-published-summary.json
     verify_awt_committed_locks | tee evidence/awt-archive-locks-after-publish.json
@@ -374,6 +404,7 @@ PY
     fi
     dotnet publish bmt/src/BethesdaMultitool "${build[@]}" --no-restore -f net10.0 -r linux-x64 --self-contained true \
         -p:PublishSingleFile=true -o "$validation_root/publish/bmt" | tee evidence/bmt-publish.log
+    verify_published_revisions "$validation_root/publish/bmt/BethesdaMultitool"
     python3 "$validation_root/validation/bmt-published-smoke.py" \
         "$validation_root/publish/bmt/BethesdaMultitool" "$validation_root/bmt-smoke" \
         | tee evidence/bmt-published-summary.json
@@ -470,6 +501,7 @@ PYLOCKS
     dotnet publish otv/src/OregonTrailViewer "${build[@]}" --no-restore -f net10.0 -r linux-x64 --self-contained true -p:PublishSingleFile=true -o "$validation_root/publish/otv" | tee evidence/otv-publish.log
     verify_otv_committed_locks | tee evidence/otv-locks-after-publish.json
     binary="$validation_root/publish/otv/OregonTrailViewer"
+    verify_published_revisions "$binary"
     corpus="$(corpus_root otv)/Oregon Trail CD/OTWIN32"
     if [ "$dependency_mode" = source-only ]; then
         dls=$(python3 validation/verify-source-snapshot.py --root "$validation_root" --external otv-dls --fixture)
@@ -504,6 +536,7 @@ awt)
     dotnet awt/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.dll --progress off --explicit on --filter-class '*SkinnedExportTests' '*GltfExportCorpusTests' '*Gr2ModelBuilderTests' '*GrnModelBuilderTests' '*Gr2AnimationReaderTests' '*GrnAnimationTests' '*ExploreWorkspaceTests' '*PreferencesCommandTests' '*LatestOnlyJobTests' | tee evidence/awt-focused-tests.log
     dotnet publish awt/src/AweMultitool "${build[@]}" -f net10.0 -r linux-x64 --self-contained true -o "$validation_root/publish/awt" | tee evidence/awt-publish.log
     binary="$validation_root/publish/awt/AweMultitool"
+    verify_published_revisions "$binary"
     "$binary" --no-gui --help > evidence/awt-help.log
     "$binary" preferences --help > evidence/awt-preferences-help.log
     corpus="$(corpus_root awt)/Builds"
@@ -543,6 +576,7 @@ awt-dialogue)
     dotnet awt/tests/AweMultitool.Tests/bin/Release/net10.0/AweMultitool.Tests.dll --progress off --explicit on --filter-class '*DialogueAudioResolverTests' '*DialogueAudioCorpusTests' | tee evidence/awt-dialogue-tests.log
     dotnet publish awt/src/AweMultitool "${build[@]}" -f net10.0 -r linux-x64 --self-contained true -o "$validation_root/publish/awt" | tee evidence/awt-dialogue-publish.log
     binary="$validation_root/publish/awt/AweMultitool"
+    verify_published_revisions "$binary"
     fixture="$(corpus_root awt)/Builds/SpongeBob SquarePants Lights Camera Pants (2005-9-16, PC - Final)/DATA1/Dialogue/BM_Front.sbt"
     "$binary" dialogue-audio "$fixture" --row 1 -o "$validation_root/converted/dialogue" > evidence/awt-dialogue-export.json
     if "$binary" dialogue-audio "$fixture" --row 1 -o "$validation_root/converted/dialogue" > evidence/awt-dialogue-overwrite.json; then
@@ -573,10 +607,18 @@ nmt)
     dotnet nmt/tests/NeversoftMultitool.Tests/bin/Release/net10.0/NeversoftMultitool.Tests.dll --progress off --filter-class '*ExploreArchiveSourceTests' '*GltfModelExporterTests' '*GltfAuthoredNormalTests' '*GltfCollisionGroupExtrasTests' '*GltfSingularBindTests' '*GltfSkinnedTopologyTests' '*ModelExportServiceSkinningTests' | tee evidence/nmt-focused-tests.log
     dotnet publish nmt/src/NeversoftMultitool "${build[@]}" -f net10.0 -r linux-x64 --self-contained true -o "$validation_root/publish/nmt" | tee evidence/nmt-publish.log
     binary="$validation_root/publish/nmt/NeversoftMultitool"
+    verify_published_revisions "$binary"
     "$binary" --no-gui --help > evidence/nmt-help.log
+    records_checked=false
+    if [[ "$(python3 -c 'import json; print(json.load(open("source-manifest.json")).get("nmtRecords", False))')" == True ]]; then
+        # The documents contain original data. Only the counts and hashes go to host evidence.
+        python3 -I -B validation/nmt-original-records-smoke.py "$binary" "$validation_root/converted/nmt-records" \
+            --builds "$(corpus_root nmt)/Builds" | tee evidence/nmt-original-records.log
+        records_checked=true
+    fi
     corpus="$(corpus_root nmt)/Builds/Tony Hawk's Underground 2 (2004-10-5, PC - Final)/Installed/Tony Hawk's Underground 2/Game/Data/models/Animals/Anl_Pigeon"
     "$binary" mesh "$corpus/Anl_Pigeon.skin.xbx" --format glb -o "$validation_root/converted/nmt-pigeon" > evidence/nmt-published-mesh.log
-    python3 - "$validation_root" "$corpus" <<'PY' | tee evidence/nmt-published-summary.json
+    python3 - "$validation_root" "$corpus" "$records_checked" <<'PY' | tee evidence/nmt-published-summary.json
 import hashlib,json,struct,sys
 from pathlib import Path
 root=Path(sys.argv[1]); corpus=Path(sys.argv[2])
@@ -595,7 +637,8 @@ assert 'bufferView' in model['images'][0],model['images'][0]
 sha=hashlib.sha256(data).hexdigest()
 fixtures={path.name:hashlib.sha256(path.read_bytes()).hexdigest() for path in [corpus/'Anl_Pigeon.skin.xbx',corpus/'Anl_Pigeon.tex.xbx']}
 print(json.dumps({'GlbFiles':len(outputs),'GlbBytes':len(data),'Triangles':triangles,'Materials':len(model['materials']),
-    'EmbeddedImages':len(model['images']),'GlbSha256':sha,'MatchesWindowsExport':sha=='1ff16db1ebdcb694296e3018c6df7be1f7a9c2bdd26cf05b392255df7a189e6f',
+    'EmbeddedImages':len(model['images']),'GlbSha256':sha,'MatchesSeptember2026WindowsExport':sha=='1ff16db1ebdcb694296e3018c6df7be1f7a9c2bdd26cf05b392255df7a189e6f',
+    'OriginalRecordsChecked':sys.argv[3]=='true',
     'FixtureSha256':fixtures,'BinarySha256':hashlib.sha256((root/'publish/nmt/NeversoftMultitool').read_bytes()).hexdigest()},indent=2))
 PY
     ;;

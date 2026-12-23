@@ -171,6 +171,7 @@ public sealed class NativeSceneInput : IAsyncDisposable
     /// <param name="displayBlends">Optional stock display-blend declaration for the exact scene.</param>
     /// <param name="layerVisibility">Optional initial layer-set states, carried to preparation unchanged.</param>
     /// <param name="surfaceAnimation">Optional vertex surface sampler for this exact input.</param>
+    /// <param name="collisionOverlay">Optional collision lines for this presentation only.</param>
     /// <returns>An input owning its observed lease after successful validation; direct arrays acquire no lease.</returns>
     /// <exception cref="AggregateException">Input construction and its first source-cleanup attempt both failed.</exception>
     /// <remarks>
@@ -187,7 +188,8 @@ public sealed class NativeSceneInput : IAsyncDisposable
         NativeSceneDrawSchedule? drawSchedule = null,
         NativeSceneDepthFormat depthFormat = NativeSceneDepthFormat.D32Float,
         NativeSceneTextureDeclarations? applicationTextures = null, NativeSceneDisplayBlends? displayBlends = null,
-        IReadOnlyDictionary<string, bool>? layerVisibility = null, NativeSceneSurfaceAnimation? surfaceAnimation = null)
+        IReadOnlyDictionary<string, bool>? layerVisibility = null, NativeSceneSurfaceAnimation? surfaceAnimation = null,
+        NativeSceneCollisionOverlay? collisionOverlay = null)
     {
         token.ThrowIfCancellationRequested();
         _ = NativeSceneDepthPolicy.TargetFormat(depthFormat);
@@ -201,14 +203,22 @@ public sealed class NativeSceneInput : IAsyncDisposable
 
         ArgumentNullException.ThrowIfNull(failedAcquisitionCleanup);
         NativeSceneColorPolicy.ValidateProgram(colorDomain, drawRouteFactory is not null);
+        NativeSceneInput CreateInput(ObservedBrowserLease? owner) => new(document, sceneIndex, owner)
+        {
+            DrawRouteFactory = drawRouteFactory,
+            ColorDomain = colorDomain,
+            DrawSchedule = drawSchedule,
+            DepthFormat = depthFormat,
+            ApplicationTextures = applicationTextures,
+            DisplayBlends = displayBlends,
+            LayerVisibility = layerVisibility,
+            SurfaceAnimation = surfaceAnimation,
+            CollisionOverlay = collisionOverlay
+        };
+
         if (snapshot is null)
         {
-            return new NativeSceneInput(document, sceneIndex)
-            {
-                DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain, DrawSchedule = drawSchedule,
-                DepthFormat = depthFormat, ApplicationTextures = applicationTextures, DisplayBlends = displayBlends,
-                LayerVisibility = layerVisibility, SurfaceAnimation = surfaceAnimation
-            };
+            return CreateInput(null);
         }
 
         var lease = snapshot.AcquireLease();
@@ -216,12 +226,7 @@ public sealed class NativeSceneInput : IAsyncDisposable
         try
         {
             observed = new ObservedBrowserLease(lease, trace);
-            return new NativeSceneInput(document, sceneIndex, observed)
-            {
-                DrawRouteFactory = drawRouteFactory, ColorDomain = colorDomain, DrawSchedule = drawSchedule,
-                DepthFormat = depthFormat, ApplicationTextures = applicationTextures, DisplayBlends = displayBlends,
-                LayerVisibility = layerVisibility, SurfaceAnimation = surfaceAnimation
-            };
+            return CreateInput(observed);
         }
         catch (Exception failure)
         {

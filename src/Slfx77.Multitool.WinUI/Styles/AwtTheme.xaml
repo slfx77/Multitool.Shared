@@ -10,11 +10,14 @@
         <ResourceDictionary Source="ms-appx:///Slfx77.Multitool.WinUI/Styles/ExploreNavigation.xaml" />
         <ResourceDictionary Source="ms-appx:///Slfx77.Multitool.WinUI/Styles/WorkspaceStyles.xaml" />
     </ResourceDictionary.MergedDictionaries>
-    <!-- One desktop backdrop spans the window. Translucent surface tints preserve it across
-         adjacent panels. Artwork wells remain solid to keep preview colors independent of the desktop. -->
+    <!-- One desktop acrylic backdrop spans the window and shows on most surfaces (owner, December 21): the window
+         itself adds no tint, and the rail, panes, bars and canvas are tints of at most 56 percent over the acrylic,
+         so it shows through each of them. A window-wide tint of 71 percent, with a pane's 41 percent on top, had
+         left about a sixth of the acrylic and it read as flat color. Artwork wells remain solid to keep
+         preview colors independent of the desktop. In high contrast every surface is the system's window color. -->
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Dark">
-            <SolidColorBrush x:Key="ExploreWindowTintBrush" Color="#B51D1D1D" />
+            <SolidColorBrush x:Key="ExploreWindowTintBrush" Color="#001D1D1D" />
             <SolidColorBrush x:Key="ExploreAccentBrush" Color="#71D2FF" />
             <SolidColorBrush x:Key="ExploreMutedBrush" Color="#BABABA" />
             <SolidColorBrush x:Key="ExploreHeaderBrush" Color="#48222222" />
@@ -26,6 +29,7 @@
             <SolidColorBrush x:Key="ExploreStageBrush" Color="#292B2D" />
             <SolidColorBrush x:Key="ExploreTileBrush" Color="#99373737" />
             <SolidColorBrush x:Key="ExploreTileWellBrush" Color="#252525" />
+            <SolidColorBrush x:Key="ExploreModelWellBrush" Color="#3C3C3C" />
             <SolidColorBrush x:Key="ExploreTileSelectedBrush" Color="#253941" />
             <SolidColorBrush x:Key="ExploreDividerBrush" Color="#15FFFFFF" />
             <SolidColorBrush x:Key="ExploreRailRuleBrush" Color="#323232" />
@@ -35,7 +39,7 @@
             <SolidColorBrush x:Key="MultitoolSceneOverlayScrimBrush" Color="#99000000" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
-            <SolidColorBrush x:Key="ExploreWindowTintBrush" Color="#B5F8F8F8" />
+            <SolidColorBrush x:Key="ExploreWindowTintBrush" Color="#00F8F8F8" />
             <SolidColorBrush x:Key="ExploreAccentBrush" Color="#006A9E" />
             <SolidColorBrush x:Key="ExploreMutedBrush" Color="#545454" />
             <SolidColorBrush x:Key="ExploreHeaderBrush" Color="#60F5F5F6" />
@@ -47,6 +51,7 @@
             <SolidColorBrush x:Key="ExploreStageBrush" Color="#F0F1F2" />
             <SolidColorBrush x:Key="ExploreTileBrush" Color="#AAFFFFFF" />
             <SolidColorBrush x:Key="ExploreTileWellBrush" Color="#ECECEC" />
+            <SolidColorBrush x:Key="ExploreModelWellBrush" Color="#D4D4D4" />
             <SolidColorBrush x:Key="ExploreTileSelectedBrush" Color="#C4E1F0" />
             <SolidColorBrush x:Key="ExploreDividerBrush" Color="#D2D2D2" />
             <SolidColorBrush x:Key="ExploreRailRuleBrush" Color="#D2D2D2" />
@@ -68,6 +73,7 @@
             <SolidColorBrush x:Key="ExploreStageBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="ExploreTileBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="ExploreTileWellBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="ExploreModelWellBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="ExploreTileSelectedBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="ExploreDividerBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="ExploreRailRuleBrush" Color="{ThemeResource SystemColorWindowTextColor}" />

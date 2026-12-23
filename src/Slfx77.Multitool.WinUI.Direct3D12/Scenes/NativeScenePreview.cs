@@ -60,8 +60,15 @@ public sealed class NativeScenePreview : UserControl
         new PropertyMetadata(true, OnOverlayVisibilityChanged));
 
     private readonly ResponsiveCommandPanel _commands = new() { Margin = new Thickness(0, 0, 0, 8) };
+    private readonly ContentControl _inlineAnimationHost = new()
+    {
+        HorizontalContentAlignment = HorizontalAlignment.Stretch,
+        IsTabStop = false
+    };
+    private ContentControl _animationHost;
     private bool _changingOverlays;
     private ResponsiveCommandPanel? _corner;
+    private ResponsiveCommandPanel? _hostCommands;
     private bool _showsMap;
     private bool _watchesCommandRow;
     private FrameworkElement? _wireframe;
@@ -69,6 +76,7 @@ public sealed class NativeScenePreview : UserControl
     /// <summary>Creates the retained native layout without opening a source or allocating a graphics device.</summary>
     public NativeScenePreview()
     {
+        _animationHost = _inlineAnimationHost;
         var layout = new Grid { RowSpacing = 4 };
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -96,7 +104,8 @@ public sealed class NativeScenePreview : UserControl
         // Kept for hosts that place the unplaced diagnostic summary in their own layout.
         DiagnosticControls.Margin = new Thickness(0, 0, 0, 8);
         Grid.SetRow(Overlay, 1);
-        Grid.SetRow(AnimationControls, 2);
+        _inlineAnimationHost.Content = AnimationControls;
+        Grid.SetRow(_inlineAnimationHost, 2);
         Grid.SetRow(InspectionControls, 3);
         Grid.SetRow(Map.InspectionPanel, 3);
         Map.InspectionPanel.Visibility = Visibility.Collapsed;
@@ -109,12 +118,13 @@ public sealed class NativeScenePreview : UserControl
         layout.Children.Add(_commands);
         layout.Children.Add(Overlay);
         layout.Children.Add(MessagePanel.Root);
-        layout.Children.Add(AnimationControls);
+        layout.Children.Add(_inlineAnimationHost);
         layout.Children.Add(InspectionControls);
         layout.Children.Add(Map.InspectionPanel);
         layout.Children.Add(messages);
         Content = layout;
         Overlay.KeyDown += OnOverlayKeyDown;
+        Overlay.HelpTextChanged += OnOverlayHelpTextChanged;
         ApplyAutomationPrefix();
     }
 
@@ -129,6 +139,36 @@ public sealed class NativeScenePreview : UserControl
 
     /// <summary>The shared animation controls bound to the adopted native source.</summary>
     public NativeSceneAnimationControls AnimationControls { get; } = new();
+
+    /// <summary>Places the retained animation controls in an empty host, or returns them below the viewport.</summary>
+    /// <param name="host">An empty content slot on this UI thread, or null for inline placement.</param>
+    /// <remarks>The control, bindings, visibility and automation identities follow it. Leave the active slot's content
+    /// owned by this preview until it has been restored or moved again.</remarks>
+    /// <exception cref="InvalidOperationException">Either content slot is owned by someone else.</exception>
+    public void SetAnimationHost(ContentControl? host)
+    {
+        var destination = host ?? _inlineAnimationHost;
+        if (ReferenceEquals(destination, _animationHost))
+        {
+            return;
+        }
+        if (destination.Content is not null || !ReferenceEquals(_animationHost.Content, AnimationControls))
+        {
+            throw new InvalidOperationException("The animation content slots must be owned by this preview.");
+        }
+
+        _animationHost.Content = null;
+        try
+        {
+            destination.Content = AnimationControls;
+        }
+        catch
+        {
+            _animationHost.Content = AnimationControls;
+            throw;
+        }
+        _animationHost = destination;
+    }
 
     /// <summary>The retained shared inspection panel borrowing the view's selection and history.</summary>
     /// <remarks>
@@ -180,6 +220,12 @@ public sealed class NativeScenePreview : UserControl
         get => (bool)GetValue(ShowControlsHelpProperty);
         set => SetValue(ShowControlsHelpProperty, value);
     }
+
+    /// <summary>
+    ///     Gets the controls help for the current camera in the current language: the text of the help strip, which a
+    ///     host that turns <see cref="ShowControlsHelp" /> off may show in its own layout instead.
+    /// </summary>
+    public string ControlsHelpText => Overlay.ControlsHelpText.Text;
 
     /// <summary>Gets the ordinary 3D mode item without using its localized caption as an identifier.</summary>
     internal ComboBoxItem SceneModeItem { get; } = new();
@@ -246,6 +292,9 @@ public sealed class NativeScenePreview : UserControl
     /// </remarks>
     public event EventHandler? OverlayVisibilityChanged;
 
+    /// <summary>Raised after <see cref="ControlsHelpText" /> changed, as for an authored camera or another language.</summary>
+    public event EventHandler? ControlsHelpChanged;
+
     /// <summary>
     ///     Moves the wireframe toggle and the Overlays button out of the row above the viewport and onto the picture:
     ///     over the viewport's top right corner, below the Statistics strip.
@@ -266,6 +315,11 @@ public sealed class NativeScenePreview : UserControl
         if (_corner is not null)
         {
             return;
+        }
+        if (_hostCommands is not null)
+        {
+            throw new InvalidOperationException(
+                "The wireframe toggle and the Overlays button already lie in the host's command row.");
         }
 
         var wireframe = RenderControls.DetachWireframeToggle();
@@ -307,6 +361,72 @@ public sealed class NativeScenePreview : UserControl
         return CameraControls;
     }
 
+    /// <summary>
+    ///     Moves the wireframe toggle and the Overlays button out of the row above the viewport, for a host that places
+    ///     them at the end of its own command row rather than over the picture.
+    /// </summary>
+    /// <returns>A panel holding the toggle, then the button; repeated calls return the same panel.</returns>
+    /// <remarks>
+    ///     The toggle and the button keep their owners, captions and state, and the preview hides the panel while the
+    ///     map shows. The toggle's automation identifier becomes the prefix with .Wireframe and the panel's the prefix
+    ///     with .PictureCommands. Place the returned panel once; it is not returned to this preview. From this call on
+    ///     the row above the viewport takes room only while one of the commands left in it is shown.
+    /// </remarks>
+    /// <exception cref="InvalidOperationException">
+    ///     <see cref="MoveCommandsOntoPicture" /> already placed them over the viewport, or the host already took the
+    ///     wireframe toggle with <see cref="NativeSceneRenderControls.DetachWireframeToggle" />.
+    /// </exception>
+    public FrameworkElement DetachPictureCommands()
+    {
+        if (_hostCommands is not null)
+        {
+            return _hostCommands;
+        }
+        if (_corner is not null)
+        {
+            throw new InvalidOperationException(
+                "The wireframe toggle and the Overlays button already lie over the picture.");
+        }
+
+        var wireframe = RenderControls.DetachWireframeToggle();
+        if (wireframe.Parent is not null)
+        {
+            throw new InvalidOperationException(
+                "The wireframe toggle already lies in the host's layout and cannot move with the Overlays button.");
+        }
+
+        _commands.Children.Remove(Overlay.OptionsButton);
+        var commands = new ResponsiveCommandPanel
+        {
+            Visibility = _showsMap ? Visibility.Collapsed : Visibility.Visible
+        };
+        commands.Children.Add(wireframe);
+        commands.Children.Add(Overlay.OptionsButton);
+        _wireframe = wireframe;
+        _hostCommands = commands;
+        ApplyAutomationPrefix();
+        WatchCommandRow();
+        return commands;
+    }
+
+    /// <summary>
+    ///     Moves the choice between the scene and the map out of the row above the viewport, for a host whose own
+    ///     controls already make that choice, such as a page with its own 2D and 3D tabs.
+    /// </summary>
+    /// <returns><see cref="ViewMode" />; repeated calls return the same control.</returns>
+    /// <remarks>
+    ///     The presenter keeps the control bound, localized and shown or hidden as before, and resets it to the scene for
+    ///     each new source. A host may place it once or leave it out of its layout; left out, the preview stays on the
+    ///     scene. From this call on the row above the viewport takes room only while one of the commands left in it is
+    ///     shown.
+    /// </remarks>
+    public ComboBox DetachViewMode()
+    {
+        _commands.Children.Remove(ViewMode);
+        WatchCommandRow();
+        return ViewMode;
+    }
+
     /// <summary>Switches retained native controls without replacing the scene, map or their owners.</summary>
     /// <param name="showMap">True presents the map and its inspector; false presents the existing scene controls.</param>
     /// <param name="hasAnimation">Whether this adopted scene has implemented animation controls.</param>
@@ -322,6 +442,10 @@ public sealed class NativeScenePreview : UserControl
         if (_corner is not null)
         {
             _corner.Visibility = CameraControls.Visibility;
+        }
+        if (_hostCommands is not null)
+        {
+            _hostCommands.Visibility = CameraControls.Visibility;
         }
 
         AnimationControls.Visibility = !showMap && hasAnimation ? Visibility.Visible : Visibility.Collapsed;
@@ -385,6 +509,14 @@ public sealed class NativeScenePreview : UserControl
     private static void OnOverlayVisibilityChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)
     {
         ((NativeScenePreview)sender).ApplyOverlayVisibility();
+    }
+
+    /// <summary>Passes a new help text on to the host.</summary>
+    /// <param name="sender">The overlay stage.</param>
+    /// <param name="args">Unused.</param>
+    private void OnOverlayHelpTextChanged(object? sender, EventArgs args)
+    {
+        ControlsHelpChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>
@@ -492,6 +624,11 @@ public sealed class NativeScenePreview : UserControl
         if (_corner is not null && _wireframe is not null)
         {
             AutomationProperties.SetAutomationId(_corner, prefix + ".Corner");
+            AutomationProperties.SetAutomationId(_wireframe, prefix + ".Wireframe");
+        }
+        if (_hostCommands is not null && _wireframe is not null)
+        {
+            AutomationProperties.SetAutomationId(_hostCommands, prefix + ".PictureCommands");
             AutomationProperties.SetAutomationId(_wireframe, prefix + ".Wireframe");
         }
     }

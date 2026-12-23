@@ -211,7 +211,8 @@ internal sealed class ScenePs1GpuDraw : IDisposable
         var program = material.Source!.Ps1Gpu!;
         var sky = _plan.SkyNodes[node];
         Span<ScenePs1GpuDrawStep> steps = stackalloc ScenePs1GpuDrawStep[ScenePs1GpuDrawStep.MaximumSteps];
-        var count = ScenePs1GpuDrawStep.Plan(material, program, false, false, false, steps);
+        var count = ScenePs1GpuDrawStep.Plan(material, program, false, false, false, steps,
+            _plan.ViewerSettings?.Flags ?? 0u);
         Span<uint> words = stackalloc uint[ScenePs1GpuConstants.Count];
         words.Clear();
         ScenePs1GpuConstants.WriteDraw(words, viewProjection, 1, 0, material.AlphaCutoff);

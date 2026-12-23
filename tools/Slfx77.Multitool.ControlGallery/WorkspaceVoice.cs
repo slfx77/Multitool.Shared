@@ -12,9 +12,9 @@ internal sealed class WorkspaceVoice : IAsyncDisposable
     private const int Rate = 16000;
     private readonly NativeMediaSession _session;
 
-    private WorkspaceVoice(LocalizationController localization, bool volume)
+    private WorkspaceVoice(LocalizationController localization)
     {
-        View = new NativeMediaPreview { FitsPanel = true, ShowsVolume = volume, IsAudioOnly = true, ShowAudioWaveform = true, ShowFilteringToggle = false };
+        View = new NativeMediaPreview { IsAudioOnly = true, ShowAudioWaveform = true, ShowFilteringToggle = false, Volume = 0.8 };
         View.SetLocalization(localization);
         _session = new NativeMediaSession(View);
     }
@@ -22,9 +22,9 @@ internal sealed class WorkspaceVoice : IAsyncDisposable
     internal NativeMediaPreview View { get; }
 
     /// <summary>Prepares the recording, paused at its start.</summary>
-    internal static WorkspaceVoice Create(LocalizationController localization, double seconds, bool volume = false)
+    internal static WorkspaceVoice Create(LocalizationController localization, double seconds)
     {
-        var voice = new WorkspaceVoice(localization, volume);
+        var voice = new WorkspaceVoice(localization);
         byte[] wave = Hum(seconds);
         _ = voice._session.ReplaceAsync(async token =>
         {

@@ -57,7 +57,9 @@ internal sealed class ThumbnailSession<TReference> : IDisposable, IAsyncDisposab
         _workers = selectWorkClass is null
             ? [dedicatedThread
                 ? new NewestFirstWorker<WorkItem>(
-                    (item, _) => work(this, item).GetAwaiter().GetResult(), QueueCapacity,
+                    // A source-backed ValueTask may reject GetResult until it completes. Keep the
+                    // dedicated worker and its decoder alive through that completion.
+                    (item, _) => work(this, item).AsTask().GetAwaiter().GetResult(), QueueCapacity,
                     item => _drop(item.Item), static item => item.Item.ViewRank)
                 : CreateWorker(QueueCapacity)]
             : [CreateWorker(QueueCapacity / 2), CreateWorker(QueueCapacity / 4), CreateWorker(QueueCapacity / 4)];

@@ -26,6 +26,7 @@ import ast
 import fnmatch
 import gzip
 import hashlib
+import importlib.util
 import io
 import json
 import os
@@ -36,10 +37,20 @@ import struct
 import subprocess
 import sys
 import tarfile
+import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 MANIFEST_NAME = "MANIFEST.json"
+INVENTORY = "notices/package-license-inventory.json"
+REVISION_TARGETS = "source/ArchiveRevisions.targets"
+WINUI_PROPERTIES = ("WindowsAppSDKSelfContained=false", "PublishSingleFile=false")
+LICENSE_SPEC = importlib.util.spec_from_file_location("dependency_licenses", HERE / "dependency-license-inventory.py")
+licenses = importlib.util.module_from_spec(LICENSE_SPEC)
+LICENSE_SPEC.loader.exec_module(licenses)
+RUNTIME_SPEC = importlib.util.spec_from_file_location("runtime_notices", HERE / "runtime_notice_inventory.py")
+runtime = importlib.util.module_from_spec(RUNTIME_SPEC)
+RUNTIME_SPEC.loader.exec_module(runtime)
 SHA256 = re.compile(r"[0-9a-f]{64}")
 COMMIT = re.compile(r"[0-9a-f]{40}")
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -106,7 +117,7 @@ def tar_commit_id(stream) -> str | None:
     return comment if comment and COMMIT.fullmatch(comment) else None
 
 
-def tar_member_summary(stream, prefix: str) -> dict:
+def tar_member_summary(stream, prefix: str, *, locks: dict[str, bytes] | None = None) -> dict:
     """Member count, bytes and names outside the expected prefix (must be none), again without extracting."""
     files = size = 0
     outside = []
@@ -117,6 +128,11 @@ def tar_member_summary(stream, prefix: str) -> dict:
             if member.isfile():
                 files += 1
                 size += member.size
+                if locks is not None and member.name.startswith(prefix) and licenses.is_lockfile(member.name):
+                    name = member.name[len(prefix):]
+                    if name in locks:
+                        raise ValueError(f"duplicate archive lock: {prefix}{name}")
+                    locks[name] = archive.extractfile(member).read()
     return {"files": files, "bytes": size, "outside_prefix": outside}
 
 
@@ -125,9 +141,14 @@ def tar_file_entries(stream, prefix: str) -> dict[str, tuple[str, int]]:
     result = {}
     with tarfile.open(fileobj=stream, mode="r:*") as archive:
         for member in archive:
+            # write_linux_tar emits exactly one regular file per guest path.
+            if not member.name.startswith(prefix):
+                raise ValueError(f"unexpected archive root for {member.name}")
             if not member.isfile():
-                continue
-            name = member.name[len(prefix):] if member.name.startswith(prefix) else "../" + member.name
+                raise ValueError(f"expected a regular file for {member.name}")
+            name = portable_name(member.name[len(prefix):])
+            if name in result:
+                raise ValueError(f"duplicate archive path {member.name}")
             digest = hashlib.sha256()
             reader = archive.extractfile(member)
             for chunk in iter(lambda: reader.read(1 << 20), b""):
@@ -480,7 +501,7 @@ def required_parts(app: dict, commits: dict) -> list[str]:
     name = app["name"]
     parts = [f"{p['folder']}/{p['platform']}/{p['exe']}" for p in programs(app)]
     parts += [f"{name}-CLI/{name}-linux-x64.tar.gz", "README.md", "NOTICES.md", "source/APPLICATION-SOURCE.md",
-              "relink/RELINK.md", "notices/package-license-inventory.json", *app["texts"]]
+              "relink/RELINK.md", INVENTORY, REVISION_TARGETS, *app["texts"]]
     parts += [item["file"] for item in archive_plan(app, commits, "")]
     return parts
 
@@ -496,7 +517,6 @@ def application_source_text(app: dict, identity: dict, table: dict) -> str:
     commits, name = identity["commits"], app["name"]
     archives = archive_plan(app, commits, "")
     c8 = commits["application"][:8]
-    property_args = "".join(f" -p:{item}" for item in app.get("properties", []))
     lines = [f"# Source of {name}", "",
              "Made with `git archive` from the exact commits below (tracked files only, line endings as committed: "
              "`-c core.autocrlf=false -c core.eol=lf`). No working tree was copied.", "",
@@ -521,13 +541,64 @@ def application_source_text(app: dict, identity: dict, table: dict) -> str:
               + (" and with only the Shared paths above." if included else "."), "", "```",
               f"mkdir {name}-src"]
     lines += [f"tar -xzf {item['file'].split('/', 1)[1]} -C {name}-src" for item in archives]
-    lines += ["```", "", "## Build", "",
-              f"With the .NET SDK {identity['sdk']['windows']} (the rehearsal used exactly this version), from "
-              f"`{name}-src/{name}-{c8}`:", "", "```",
-              f"dotnet restore {app['solution']} --locked-mode --configfile NuGet.Config -p:Configuration=Release -p:AnalyzerProfile=Full",
-              f"dotnet publish {app['project']} --no-restore -c Release -f {app['gui_framework']} -r win-x64 --self-contained"
-              f"{property_args} -p:AnalyzerProfile=Full -o out/win-x64", "```", ""]
+    lines += ["```", "", "## Windows rebuild", "",
+              f"Use PowerShell with .NET SDK {identity['sdk']['windows']}. Keep `ArchiveRevisions.targets` "
+              "beside the archives. It assigns the original revision of each project when Git metadata is absent.",
+              "", "```powershell", f"Set-Location {name}-src/{name}-{c8}",
+              f"dotnet restore {app['solution']} --locked-mode --configfile NuGet.Config -p:Configuration=Release -p:AnalyzerProfile=Full"]
+    if "ddxconv" in commits:
+        lines.append("dotnet restore src/DDXConv/DDXConv/DDXConv.csproj --runtime win-x64 --locked-mode "
+                     "--configfile NuGet.Config -p:Configuration=Release -p:AnalyzerProfile=Full")
+    lines += ["$stamp = @(", '    "-p:CustomAfterMicrosoftCommonTargets=$((Resolve-Path ../../ArchiveRevisions.targets).Path)"',
+              '    "-p:MultitoolArchiveRoot=$PWD"', f"    '-p:MultitoolAppRevision={commits['application']}'",
+              f"    '-p:MultitoolSharedRevision={commits['shared']}'"]
+    if "ddxconv" in commits:
+        lines.append(f"    '-p:MultitoolDdxRevision={commits['ddxconv']}'")
+    lines.append(")")
+    for program in programs(app):
+        if program["platform"] != "win-x64":
+            continue
+        cli = program["id"] == "cli"
+        framework = "net10.0" if cli else app["gui_framework"]
+        properties = app.get("cli_properties", []) if cli else WINUI_PROPERTIES
+        args = "".join(f" -p:{prop}" for prop in [*app.get("properties", []), *properties])
+        lines.append(f"dotnet publish {program.get('project', app['project'])} -c Release -f {framework} "
+                     f"-r win-x64 --self-contained --no-restore -p:RestoreLockedMode=true -p:AnalyzerProfile=Full "
+                     f"@stamp{args} -o out/{program['folder']}/win-x64")
+    lines += ["```", "", "Keep each GUI publish directory intact. These commands include .NET and use the "
+              "separately installed Windows App Runtime for WinUI.", ""]
+    lines += linux_rebuild_lines(app, identity)
     return "\n".join(lines)
+
+
+def linux_rebuild_lines(app: dict, identity: dict) -> list[str]:
+    """Rebuild the portable CLI from the same source archives with per-project revision stamps."""
+    name, project = app["name"], app["project"]
+    commits = identity["commits"]
+    sdk = identity["sdk"].get("linux")
+    technology = f".NET SDK {sdk}" if sdk else "the SDK selected by global.json"
+    lines = ["## Linux x64 CLI rebuild", "",
+             f"Use Bash with {technology} on Linux x64. Unpack a fresh copy on a Linux filesystem using the commands "
+             "above. Start in the source folder alongside the archives and keep `ArchiveRevisions.targets` there. "
+             "Windows targeting lets NuGet restore the full locked project graph. The publish builds only the portable CLI.",
+             "", "```bash", "(", "set -euo pipefail", f"cd {name}-src/{name}-{commits['application'][:8]}",
+             'common=(-m:1 -nodeReuse:false -p:Configuration=Release -p:EnableWindowsTargeting=true',
+             '        -p:AnalyzerProfile=Full -p:UseSharedCompilation=false -p:BuildInParallel=false)',
+             f'dotnet restore {project} --locked-mode --configfile NuGet.Config "${{common[@]}}" -p:RestoreAdditionalProjectSources=',
+             'publish=("-p:CustomAfterMicrosoftCommonTargets=$PWD/../../ArchiveRevisions.targets"',
+             '         "-p:MultitoolArchiveRoot=$PWD"',
+             f'         -p:MultitoolAppRevision={commits["application"]}',
+             f'         -p:MultitoolSharedRevision={commits["shared"]}',
+             '         "-p:CompilerResponseFile=$PWD/shared/Multitool.Shared/build/compiler-serial.rsp")']
+    if "ddxconv" in commits:
+        lines.append(f'publish+=(-p:MultitoolDdxRevision={commits["ddxconv"]} -p:BuildTestsOnly=true)')
+    if app["key"] in ("bmt", "otv"):
+        lines.append("publish+=(-p:PublishSingleFile=true)")
+    output = f"out/{name}-CLI/linux-x64"
+    lines += [f'dotnet publish {project} -f net10.0 -r linux-x64 --self-contained true --no-restore '
+              f'"${{common[@]}}" "${{publish[@]}}" -o {output}', ")", "```", "",
+              f"Keep the entire `{output}/` directory, including the native libraries next to `{app['exe']}`.", ""]
+    return lines
 
 
 def relink_text(app: dict, identity: dict, bound: bool, table: dict) -> str:
@@ -559,7 +630,9 @@ def readme_text(app: dict, identity: dict) -> str:
              f"Commit {commits['application']}; Shared {commits['shared']}"
              + "".join(f"; {tag} {commit}" for tag, commit in commits.items() if tag not in ("application", "shared")) + ".",
              f"Built with the .NET SDK {identity['sdk']['windows']} on Windows and {identity['sdk'].get('linux') or 'not recorded'} "
-             "in the Linux guest.", "", "| Folder | What it is |", "| --- | --- |",
+             "in the Linux guest.", "",
+             "Keep each Windows program in its own folder. The GUI programs require the Windows App Runtime "
+             "on the machine. These Windows publishes include .NET.", "", "| Folder | What it is |", "| --- | --- |",
              f"| `{name}-GUI/win-x64/` | Windows program with its window: run `{exe}.exe` |",
              f"| `{name}-CLI/win-x64/` | Windows command line: `{exe}.exe` |",
              f"| `{name}-CLI/linux-x64/` and `{name}-CLI/{name}-linux-x64.tar.gz` | Linux command line; unpack the tar "
@@ -568,14 +641,32 @@ def readme_text(app: dict, identity: dict) -> str:
     lines += ["| `source/` | The source archives and `APPLICATION-SOURCE.md` (how to unpack and rebuild) |",
               "| `NOTICES.md`, `notices/` | Every notice file in the programs, and the package licence inventory |",
               "| `relink/RELINK.md` | What can be rebuilt or relinked, from which files |",
-              "| `MANIFEST.json` | Every file with its size and SHA-256, and the commands that made them |", ""]
+              "| `MANIFEST.json` | File sizes, SHA-256 hashes and recorded build commands |", ""]
     return "\n".join(lines)
 
 
-def notices_text(app: dict, listing: dict[str, list[tuple[str, int, str]]], findings: list[str], notes: list[str]) -> str:
+def notices_text(app: dict, listing: dict[str, list[tuple[str, int, str]]], findings: list[str],
+                 notes: list[str], report: dict) -> str:
+    """List the delivered notices and distinguish source lock coverage from runtime contents."""
     lines = [f"# Notices of {app['name']}", "",
-             "Each publish carries its own notices (the project files copy them beside the program). This index lists them; "
-             "`notices/package-license-inventory.json` lists every locked package with its declared licence.", ""]
+             "Each program carries its own notices. The tables below identify the files included with each program.", "",
+             f"See [included runtime packs]({runtime.INDEX}) for each program's runtime versions and exact package "
+             "texts, including runtime dependencies that are absent from source lockfiles.", "",
+             "## Source dependencies", "",
+             f"The [package inventory]({INVENTORY}) covers {len(report['packages'])} package versions across "
+             f"{len(report['lockfiles'])} archived lockfiles. This includes development and test dependencies. "
+             "A lockfile entry alone does not establish that a package ships in the program.", ""]
+    pending = [p for p in report["packages"] if p["metadata"]["status"] != "declared"]
+    if pending:
+        lines += ["### Declarations to review", "", "| Package | Evidence | Lockfiles |", "| --- | --- | --- |"]
+        labels = {"legacyUrlOnly": "Licence URL only", "metadataUnavailable": "Package metadata unavailable",
+                  "invalidMetadata": "Invalid package metadata", "licenseUnavailable": "No licence declaration",
+                  "licenseFileUnavailable": "Referenced licence file unavailable"}
+        for package in pending:
+            paths = sorted({f"`{use['root']}/{use['lockfile']}`" for use in package["uses"]})
+            status = package["metadata"]["status"]
+            lines.append(f"| {package['name']} {package['version']} | {labels.get(status, status)} | {', '.join(paths)} |")
+        lines.append("")
     for folder, files in listing.items():
         lines += [f"## {folder}", "", "| File | Bytes | SHA-256 |", "| --- | ---: | --- |"]
         lines += [f"| {path} | {size:,} | {digest[:16]} |" for path, size, digest in files] or ["| (none) | | |"]
@@ -583,6 +674,42 @@ def notices_text(app: dict, listing: dict[str, list[tuple[str, int, str]]], find
     lines += ["## Findings", ""] + ([f"- {item}" for item in findings] or ["- none"])
     lines += ["", "## Notes (recorded, not failures)", ""] + ([f"- {item}" for item in notes] or ["- none"]) + [""]
     return "\n".join(lines)
+
+
+def archive_locks(root: Path, plan: list[dict], failures: list[str]) -> list[tuple[str, str, bytes]]:
+    """Validate source archives and read their exact lockfiles, including filtered Shared and legacy inputs."""
+    inputs = []
+    for item in plan:
+        path = root / item["file"]
+        if not path.is_file():
+            failures.append(f"missing source archive: {item['file']}")
+            continue
+        with path.open("rb") as stream:
+            commit = tar_commit_id(stream)
+        if commit != item["commit"]:
+            failures.append(f"{item['file']} holds commit {commit}, not {item['commit']}")
+        locks = {}
+        with path.open("rb") as stream:
+            summary = tar_member_summary(stream, item["prefix"], locks=locks)
+        if summary["outside_prefix"]:
+            failures.append(f"{item['file']}: {len(summary['outside_prefix'])} members outside {item['prefix']}")
+        inputs.extend((item["tag"], name, locks[name]) for name in sorted(locks))
+    return inputs
+
+
+def inventory_findings(path: Path, inputs: list[tuple[str, str, bytes]]) -> list[str]:
+    """Reproduce the coverage of the package report without relying on the packager's NuGet cache."""
+    expected = licenses.inventory_from_locks(inputs)
+    actual = json.loads(path.read_bytes())
+    if not isinstance(actual, dict) or actual.get("lockfiles") != expected["lockfiles"]:
+        return ["package inventory lock paths or hashes differ from the source archives"]
+    packages = actual.get("packages")
+    if not isinstance(packages, list) or not all(isinstance(p, dict) and isinstance(p.get("metadata"), dict)
+                                                and p["metadata"].get("status") for p in packages):
+        return ["package inventory has missing metadata records"]
+    if [{k: v for k, v in p.items() if k != "metadata"} for p in packages] != expected["packages"]:
+        return ["package inventory identities or uses differ from the source archives"]
+    return []
 
 
 def check_application(root: Path, app: dict, table: dict, identity: dict, *, locks: dict | None = None,
@@ -632,30 +759,30 @@ def check_application(root: Path, app: dict, table: dict, identity: dict, *, loc
                      for name in missing_promised_notices(app, program, present)]
         if locks is not None and program.get("notices"):
             notes += [f"{prefix}: {item}" for item in notice_version_findings(locks, sorted(present))]
-    for item in archive_plan(app, identity["commits"], ""):
-        if item["file"] in by_path:
-            with (root / item["file"]).open("rb") as stream:
-                commit = tar_commit_id(stream)
-            if commit != item["commit"]:
-                failures.append(f"{item['file']} holds commit {commit}, not {item['commit']}")
-            with (root / item["file"]).open("rb") as stream:
-                summary = tar_member_summary(stream, item["prefix"])
-            if summary["outside_prefix"]:
-                failures.append(f"{item['file']}: {len(summary['outside_prefix'])} members outside {item['prefix']}")
+    try:
+        inputs = archive_locks(root, archive_plan(app, identity["commits"], ""), failures)
+        if INVENTORY in by_path:
+            failures += inventory_findings(root / INVENTORY, inputs)
+    except (ValueError, tarfile.TarError, OSError) as error:
+        failures.append(f"source archive inventory: {error}")
     tar_path = f"{name}-CLI/{name}-linux-x64.tar.gz"
     if tar_path in by_path:
-        with (root / tar_path).open("rb") as stream:
-            members = tar_file_entries(stream, f"{name}-linux-x64/")
-        if {path: value[0] for path, value in members.items()} != linux_hashes:
-            failures.append(f"{tar_path} does not hold exactly the files of {linux_prefix} with their hashes")
-        if members.get(exe, ("", 0))[1] != 0o755:
-            failures.append(f"{tar_path}: {exe} does not have mode 755")
-        mode_list = root / f"{name}-CLI/linux-x64.executables.txt"
-        if mode_list.is_file():
-            executables = parse_path_list(mode_list.read_text(encoding="utf-8"))
-            if (executables - members.keys()
-                    or any(mode != linux_tar_mode(path, executables) for path, (_, mode) in members.items())):
-                failures.append(f"{tar_path} does not preserve the guest's executable modes")
+        try:
+            with (root / tar_path).open("rb") as stream:
+                members = tar_file_entries(stream, f"{name}-linux-x64/")
+        except (OSError, EOFError, ValueError, tarfile.TarError) as error:
+            failures.append(f"{tar_path}: {error}")
+        else:
+            if {path: value[0] for path, value in members.items()} != linux_hashes:
+                failures.append(f"{tar_path} does not hold exactly the files of {linux_prefix} with their hashes")
+            if members.get(exe, ("", 0))[1] != 0o755:
+                failures.append(f"{tar_path}: {exe} does not have mode 755")
+            mode_list = root / f"{name}-CLI/linux-x64.executables.txt"
+            if mode_list.is_file():
+                executables = parse_path_list(mode_list.read_text(encoding="utf-8"))
+                if (executables - members.keys()
+                        or any(mode != linux_tar_mode(path, executables) for path, (_, mode) in members.items())):
+                    failures.append(f"{tar_path} does not preserve the guest's executable modes")
     everywhere = table["delivery"]["forbidden_everywhere"]
     failures += forbidden_findings([*folders, *by_path], [*everywhere, *app.get("forbidden", [])])
     failures += [f"a link or reparse point: {path}" for path in links]
@@ -1259,7 +1386,8 @@ def command_assemble(arguments) -> int:
     root, delivery, tag = Path(arguments.root), Path(context["delivery_root"]), arguments.tag
     tree = f"{arguments.workspace}/{app['folder']}"
     head = identity["commits"]["application"]
-    done = {}
+    done = {REVISION_TARGETS: place_bytes(root / REVISION_TARGETS,
+                                           (HERE / "ArchiveRevisions.targets").read_bytes(), delivery, tag)}
     for text in app["texts"]:
         done[text] = place_bytes(root / text, git_bytes(tree, "show", f"{head}:{text}"), delivery, tag)
     for program in programs(app):
@@ -1278,12 +1406,20 @@ def command_assemble(arguments) -> int:
     done["linux tar"] = write_linux_tar(linux, executables, tar_path, f"{name}-linux-x64/", commit_time,
                                        guest_hashes=guest_hashes, windows_transport=os.name == "nt",
                                        with_bound_notice=True)
-    inventory = root / "notices" / "package-license-inventory.json"
+    listing, findings, notes = {}, [], []
+    inputs = archive_locks(root, archive_plan(app, identity["commits"], ""), findings)
+    if findings:
+        for finding in findings:
+            print(f"ASSEMBLE: {finding}", file=sys.stderr)
+        return 1
+    cache = Path(os.environ.get("NUGET_PACKAGES", Path.home() / ".nuget" / "packages"))
+    for relative, payload in runtime.materials(root, programs(app), cache).items():
+        done[relative] = place_bytes(root / relative, payload, delivery, tag)
+    report = licenses.inventory_from_locks(inputs, cache)
+    inventory = root / INVENTORY
     move_aside(inventory, delivery, tag)
     inventory.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run([sys.executable, "-I", "-B", str(HERE / "dependency-license-inventory.py"), "--root", tree,
-                    "--output", str(inventory)], check=True, timeout=900, creationflags=NO_WINDOW)
-    listing, findings, notes = {}, [], []
+    inventory.write_bytes((json.dumps(report, indent=2) + "\n").encode("utf-8"))
     everywhere = [*table["delivery"]["forbidden_everywhere"], *app.get("forbidden", [])]
     for program in programs(app):
         folder = root / program["folder"] / program["platform"]
@@ -1301,7 +1437,7 @@ def command_assemble(arguments) -> int:
             locks = committed_locks(tree, head, program.get("project", app["project"]))
             notes += [f"{program['folder']}/{program['platform']}: {item}" for item in notice_version_findings(locks, names)]
     bound = (root / table["delivery"]["materials_folder"] / "inventory-provenance.json").is_file()
-    documents = {"NOTICES.md": notices_text(app, listing, findings, notes), "README.md": readme_text(app, identity),
+    documents = {"NOTICES.md": notices_text(app, listing, findings, notes, report), "README.md": readme_text(app, identity),
                  "source/APPLICATION-SOURCE.md": application_source_text(app, identity, table),
                  "relink/RELINK.md": relink_text(app, identity, bound, table)}
     for relative, text in documents.items():
@@ -1335,6 +1471,8 @@ def command_check(arguments) -> int:
     except (OSError, subprocess.SubprocessError, ValueError):
         locks = None
     result = check_application(Path(arguments.root), app, table, identity, locks=locks, binding_check=binding_check_command)
+    if not result["failures"]:
+        result["failures"].extend(runtime.findings(Path(arguments.root), programs(app)))
     write_evidence(arguments.evidence, result)
     for item in result["failures"]:
         print(f"CHECK: {item}", file=sys.stderr)
@@ -1374,6 +1512,111 @@ def command_check_root(arguments) -> int:
     return 1 if result["failures"] else 0
 
 
+def shared_module_versions(build: Path, publish: Path, expected: str) -> tuple[dict, list[str]]:
+    """Check the referenced assemblies before bundling, plus any shipped as loose files."""
+    failures, versions = [], {}
+    for stage, folder in (("build", build), ("publish", publish)):
+        files = sorted(folder.glob("Slfx77.Multitool.*.dll"))
+        versions[stage] = {}
+        for dll in files:
+            if dll.is_symlink() or not dll.is_file():
+                failures.append(f"invalid Shared assembly path: {dll}")
+                continue
+            version = product_version(dll)
+            versions[stage][dll.name] = version
+            if version_commit(version) != expected:
+                failures.append(f"{stage} {dll.name} names {version!r}, expected Shared +{expected}")
+    if "Slfx77.Multitool.Core.dll" not in versions["build"]:
+        failures.append("missing Shared Core DLL beside the built application")
+    return versions, failures
+
+
+def shader_pack_findings(app: dict, program: str, build: Path, publish: Path) -> tuple[dict, list[str]]:
+    """Compare shader sidecars to the same invocation's build, including its source fingerprint."""
+    def packs(folder):
+        return {p.name: p for p in folder.iterdir() if p.suffix.lower() in (".dxbcpack", ".shaderpack")}
+
+    source, output = packs(build), packs(publish)
+    expected = set(app.get("windows_shader_packs", {}).get(program, []))
+    failures, hashes = [], {}
+    for name in sorted(expected | source.keys() | output.keys()):
+        if name not in source or name not in output:
+            missing = [kind for kind, files in (("build", source), ("publish", output)) if name not in files]
+            failures.append(f"{name}: missing from {' and '.join(missing)}")
+            continue
+        if any(is_link(p) or not p.is_file() for p in (source[name], output[name])):
+            failures.append(f"{name}: expected regular shader pack files")
+            continue
+        with output[name].open("rb") as stream:
+            header = stream.read(12)
+        wanted = b"BMTDXBC1\x01\0\0\0" if name.lower().endswith(".dxbcpack") else b"MTSHPACK\x02\0\0\0"
+        if header != wanted or output[name].stat().st_size <= len(header):
+            failures.append(f"{name}: unrecognized or empty shader pack")
+        hashes[name] = file_sha256(output[name])
+        if hashes[name] != file_sha256(source[name]):
+            failures.append(f"{name}: published bytes differ from the pack beside the built assembly")
+    return hashes, failures
+
+
+WEBVIEW_FILES = (
+    "runtimes/win-x64/native/WebView2Loader.dll",
+    "runtimes/win-x64/native_uap/Microsoft.Web.WebView2.Core.dll",
+    "lib_manual/net8.0-windows10.0.17763.0/Microsoft.Web.WebView2.Core.Projection.dll",
+    "LICENSE.txt", "NOTICE.txt",
+)
+
+
+def check_webview_package(project: Path, exe: Path, cache: Path, ready_to_run: Path | None = None) -> dict:
+    """Match the WinUI payload against the SDK archive identified by its project lock."""
+    lock = json.loads(project.with_name("packages.lock.json").read_bytes())
+    package = "Microsoft.Web.WebView2"
+    locked = {(item["resolved"], item["contentHash"])
+              for target, entries in lock["dependencies"].items() if target.endswith("/win-x64")
+              for name, item in entries.items() if name.lower() == package.lower()}
+    if len(locked) != 1:
+        raise ValueError(f"{project.name} needs one locked win-x64 WebView2 SDK")
+    version, expected = locked.pop()
+    if not re.fullmatch(r"\d+(?:\.\d+){3}", version):
+        raise ValueError(f"unexpected WebView2 SDK version {version}")
+    deps = json.loads(exe.with_suffix(".deps.json").read_bytes())
+    target = deps["runtimeTarget"]["name"]
+    key = f"{package}/{version}"
+    active = [n for n in deps["targets"][target] if n.partition("/")[0].lower() == package.lower()]
+    if (not target.endswith("/win-x64") or active != [key]
+            or deps["libraries"][key].get("sha512") != "sha512-" + expected):
+        raise ValueError(f"{exe.name} dependency manifest differs from locked {key}")
+    folder = cache / package.lower() / version
+    # The lock records the NuGet content hash, distinct from the archive's .sha512 sidecar.
+    if json.loads((folder / ".nupkg.metadata").read_bytes())["contentHash"] != expected:
+        raise ValueError(f"NuGet metadata differs from the lock for {key}")
+    hashes = {}
+    with runtime.checked_package(cache, package, version) as (sdk, _):
+        for member in WEBVIEW_FILES:
+            name = Path(member).name
+            text = name.endswith(".txt")
+            relative = f"LICENSES/nuget/{package.lower()}/{version}/{name}" if text else name
+            payload = (exe.parent / relative).read_bytes()
+            original = sdk.read(member)
+            # Git and Windows publish checkouts may use different text line endings.
+            if text:
+                original = original.replace(b"\r\n", b"\n")
+                payload = payload.replace(b"\r\n", b"\n")
+            if ready_to_run is not None and name == "Microsoft.Web.WebView2.Core.Projection.dll":
+                # The managed projection is precompiled for Bethesda's main program.
+                configuration = ready_to_run.relative_to(project.parent / "bin")
+                if (ready_to_run / name).read_bytes() != original:
+                    raise ValueError(f"ReadyToRun input differs from {key}/{member}")
+                original = (project.parent / "obj" / configuration / "R2R" / name).read_bytes()
+                if payload != original:
+                    raise ValueError(f"{relative} differs from ReadyToRun output")
+            elif original != payload:
+                raise ValueError(f"{relative} differs from {key}/{member}")
+            if not text:
+                hashes[name] = hashlib.sha256(payload).hexdigest()
+    return {"version": version, "dll_sha256": hashes, "notices": ["LICENSE.txt", "NOTICE.txt"],
+            "ready_to_run": ready_to_run is not None}
+
+
 def command_check_publish(arguments) -> int:
     table = json.loads(Path(arguments.table).read_text(encoding="utf-8"))
     app = app_entry(table, arguments.app)
@@ -1401,10 +1644,25 @@ def command_check_publish(arguments) -> int:
     if not assembly or not Path(assembly).is_file():
         failures.append(f"the build log names no existing {program['exe'].removesuffix('.exe')}.dll")
     else:
+        if program["id"] != "cli":
+            project = Path(arguments.source_root) / program.get("project", app["project"])
+            cache = Path(os.environ.get("NUGET_PACKAGES", Path.home() / ".nuget" / "packages"))
+            compiled = program["id"] in app.get("webview_ready_to_run", [])
+            try:
+                evidence["webview2"] = check_webview_package(
+                    project, exe, cache, Path(assembly).parent if compiled else None)
+            except (KeyError, ValueError, OSError, zipfile.BadZipFile) as error:
+                failures.append(f"WebView2 SDK check failed: {error}")
         version = product_version(Path(assembly))
         evidence["product_version"] = version
         if version_commit(version) != arguments.commit:
             failures.append(f"the product version {version!r} does not end with +{arguments.commit}")
+        evidence["shared_versions"], findings = shared_module_versions(
+            Path(assembly).parent, folder, arguments.shared_commit)
+        failures.extend(findings)
+        evidence["shader_packs"], findings = shader_pack_findings(
+            app, program["id"], Path(assembly).parent, folder)
+        failures.extend(findings)
         pdb_out = Path(arguments.evidence).with_name("pdb-check.json") if arguments.evidence else None
         pdb = subprocess.run([arguments.pwsh, "-NoProfile", "-NonInteractive", "-File", f"{arguments.tools}/verify-build-pdb.ps1",
                               "-AssemblyPath", assembly, "-SourceRoot", arguments.source_root,
@@ -1477,7 +1735,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_argument("--evidence")
     sub.set_defaults(function=command_check_root)
     sub = commands.add_parser("check-publish")
-    for option in ("--table", "--app", "--program", "--folder", "--log", "--source-root", "--commit", "--pwsh", "--tools"):
+    for option in ("--table", "--app", "--program", "--folder", "--log", "--source-root", "--commit", "--shared-commit", "--pwsh", "--tools"):
         sub.add_argument(option, required=True)
     sub.add_argument("--evidence")
     sub.set_defaults(function=command_check_publish)

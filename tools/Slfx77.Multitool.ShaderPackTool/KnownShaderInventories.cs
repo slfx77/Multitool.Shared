@@ -12,8 +12,8 @@ namespace Slfx77.Multitool.ShaderPackTool;
 /// <remarks>
 ///     Shared's <c>neutral</c> set, which every drawing application ships, and the development gallery's and sample's
 ///     sets. Each is created over texts compiled into this tool from the same files the applications compile, so a pack
-///     written here passes the application's fingerprint check. A consumer's own inventory reaches the tool through the
-///     work list of design 3.2 step 1, which RC1 does not have yet.
+///     written here passes the application's fingerprint check. An application's own inventory reaches the tool through
+///     a work list (<see cref="ShaderInventoryWorkList" />).
 /// </remarks>
 internal static class KnownShaderInventories
 {
@@ -38,5 +38,20 @@ internal static class KnownShaderInventories
             _ => null
         };
         return inventory is not null;
+    }
+
+    /// <summary>Reads the inventory an application wrote for this build.</summary>
+    /// <param name="path">The work list, named after its inventory's identifier.</param>
+    /// <returns>The inventory.</returns>
+    /// <exception cref="InvalidDataException">The file is damaged, or holds an inventory of another name.</exception>
+    /// <exception cref="IOException">The file cannot be read.</exception>
+    internal static ShaderInventory ReadWorkList(string path)
+    {
+        using var input = File.OpenRead(path);
+        var inventory = ShaderInventoryWorkList.Read(input);
+        return string.Equals(Path.GetFileNameWithoutExtension(path), inventory.Identifier, StringComparison.Ordinal)
+            ? inventory
+            : throw new InvalidDataException(
+                $"The file holds the inventory '{inventory.Identifier}', and its pack takes the file's name.");
     }
 }

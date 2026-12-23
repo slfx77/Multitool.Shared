@@ -24,6 +24,7 @@ public sealed class WorkflowStatusController
     private long _publicationRevision;
     private WorkflowStatusMessage? _published;
     private WorkflowStatusMessage? _windowMessage;
+    private bool _transient;
 
     /// <summary>Captures registered pane identities and borrowed execution/display callbacks.</summary>
     /// <param name="registeredPaneIds">Unique nonblank invariant pane IDs; copied once to bound retained status slots.</param>
@@ -95,6 +96,11 @@ public sealed class WorkflowStatusController
                 return;
             }
 
+            if (_transient && _activePane != paneId)
+            {
+                _windowMessage = null;
+                _transient = false;
+            }
             _activePane = paneId;
             PruneExpired();
             PublishCurrent();
@@ -123,7 +129,15 @@ public sealed class WorkflowStatusController
     ///     The window explicitly clears its message when appropriate. Navigation, source refresh and pane updates do not
     ///     erase it.
     /// </remarks>
-    public void SetWindowMessage(WorkflowStatusMessage? message)
+    public void SetWindowMessage(WorkflowStatusMessage? message) => SetMessage(message, transient: false);
+
+    /// <summary>
+    /// Shows a brief window status until the active pane reports more detail or navigation changes.
+    /// Clearing it leaves a newer explicit window message intact.
+    /// </summary>
+    public void SetTransientMessage(WorkflowStatusMessage? message) => SetMessage(message, transient: true);
+
+    private void SetMessage(WorkflowStatusMessage? message, bool transient)
     {
         _dispatch(() =>
         {
@@ -132,6 +146,12 @@ public sealed class WorkflowStatusController
                 return;
             }
 
+            if (transient && message is null && !_transient)
+            {
+                return;
+            }
+
+            _transient = transient && message is not null;
             _windowMessage = message;
             PublishCurrent();
         });
@@ -149,6 +169,11 @@ public sealed class WorkflowStatusController
                 return;
             }
 
+            if (_transient && _activePane == reporter.PaneId)
+            {
+                _windowMessage = null;
+                _transient = false;
+            }
             _entries[reporter.PaneId] = new WorkflowStatusEntry(message, reporter);
             PublishCurrent();
         });

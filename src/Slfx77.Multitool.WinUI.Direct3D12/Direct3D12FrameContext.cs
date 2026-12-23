@@ -54,6 +54,16 @@ public readonly ref struct Direct3D12FrameContext
         _frame = frame;
     }
 
+    /// <summary>Monotonic per-device identity of this recording, unlike the reusable frame slot.</summary>
+    internal long RecordingId
+    {
+        get
+        {
+            VerifyActive();
+            return _callbackToken;
+        }
+    }
+
     /// <summary>Gets the borrowed native device for the active frame callback.</summary>
     /// <exception cref="InvalidOperationException">This context has no matching active callback on the current thread.</exception>
     public ID3D12Device Device

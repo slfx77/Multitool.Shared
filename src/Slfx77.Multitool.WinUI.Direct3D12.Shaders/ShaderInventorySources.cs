@@ -17,7 +17,9 @@ internal sealed class ShaderInventorySources
         RegexOptions.Multiline | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     private readonly Dictionary<string, IReadOnlyList<string>> _closures = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, IReadOnlyDictionary<string, string>> _includes = new(StringComparer.Ordinal);
     private readonly List<string> _problems = [];
+    private readonly SortedDictionary<string, string> _roots = new(StringComparer.Ordinal);
     private readonly SortedDictionary<string, string> _texts = new(StringComparer.Ordinal);
 
     /// <summary>Starts an empty result.</summary>
@@ -33,6 +35,26 @@ internal sealed class ShaderInventorySources
 
     /// <summary>Gets, per root name the permutations use, the canonical names of the root and of every include it reaches.</summary>
     internal IReadOnlyDictionary<string, IReadOnlyList<string>> Closures => _closures;
+
+    /// <summary>Gets each root name the permutations use, to the canonical name it resolved to.</summary>
+    internal IReadOnlyDictionary<string, string> Roots => _roots;
+
+    /// <summary>Gets, per canonical name, that text's include operands to the canonical names they lead to.</summary>
+    internal IReadOnlyDictionary<string, IReadOnlyDictionary<string, string>> Includes => _includes;
+
+    /// <summary>Loads an inventory's texts and requires every root and include to resolve.</summary>
+    /// <param name="inventory">The inventory.</param>
+    /// <returns>The texts, with no problem.</returns>
+    /// <exception cref="InvalidDataException">A root or include does not resolve; the message names it.</exception>
+    internal static ShaderInventorySources LoadComplete(ShaderInventory inventory)
+    {
+        var walk = Load(inventory);
+        return walk.Problems.Count == 0
+            ? walk
+            : throw new InvalidDataException(
+                $"The inventory '{inventory.Identifier}' has sources that do not resolve: " +
+                string.Join(" ; ", walk.Problems));
+    }
 
     /// <summary>Loads every root the inventory's permutations name and every include those roots reach.</summary>
     /// <param name="inventory">The inventory.</param>
@@ -56,10 +78,19 @@ internal sealed class ShaderInventorySources
                 continue;
             }
 
+            result._roots.Add(rootName, root.Name);
             result._closures.Add(rootName, result.Walk(inventory.Sources, root));
         }
 
         return result;
+    }
+
+    /// <summary>Reads every <c>#include</c> line's operand, also in branches the preprocessor would skip.</summary>
+    /// <param name="text">A source text.</param>
+    /// <returns>The operands in directive order.</returns>
+    internal static IEnumerable<string> ReadIncludes(string text)
+    {
+        return IncludeDirective.Matches(text).Select(static directive => directive.Groups[1].Value);
     }
 
     /// <summary>Records a root and everything it includes, depth first in directive order.</summary>
@@ -82,13 +113,15 @@ internal sealed class ShaderInventorySources
 
             Record(source);
             reached.Add(source.Name);
-            var includes = IncludeDirective.Matches(source.Text);
-            for (var index = includes.Count - 1; index >= 0; index--)
+            var resolved = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            _includes.TryAdd(source.Name, resolved);
+            foreach (var operand in ReadIncludes(source.Text).Reverse())
             {
-                var operand = includes[index].Groups[1].Value;
                 try
                 {
-                    pending.Push(sources.Load(operand, source.Name));
+                    var included = sources.Load(operand, source.Name);
+                    resolved[operand] = included.Name;
+                    pending.Push(included);
                 }
                 catch (FileNotFoundException exception)
                 {

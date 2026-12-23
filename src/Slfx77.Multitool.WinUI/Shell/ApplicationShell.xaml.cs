@@ -152,8 +152,8 @@ public sealed partial class ApplicationShell : UserControl
         MainNavigation.OpenPaneLength = 216;
     }
 
-    /// <summary>Uses the Assets workspace layout thresholds for its registered navigation destinations.</summary>
-    public bool UseAssetsNavigationThresholds { get; set; }
+    /// <summary>Keeps the rail compact on Assets at snapped widths. Other destinations keep their original thresholds.</summary>
+    public bool UseAssetsNavigationThresholds { get; set; } = true;
 
     /// <summary>The shared Explore group accepting persistent Data, Maps and Assets items.</summary>
     public NavigationViewItem ExploreNavigationItem => ExploreGroup;
@@ -243,6 +243,30 @@ public sealed partial class ApplicationShell : UserControl
         _leadingTitleRow.Children.Add(_recordHistory.Panel);
         _leadingTitleRow.Children.Add(_titleActionsPresenter);
         ApplyTitleActions();
+    }
+
+    /// <summary>
+    ///     The Records pages on screen in this window, once <see cref="ShowRecordHistory" /> gave their Back and
+    ///     Forward to the title bar; null while pages keep the buttons in their own toolbar.
+    /// </summary>
+    internal RecordPageHistory? RecordPages { get; private set; }
+
+    /// <summary>
+    ///     Puts the Records page's Back and Forward in the title bar, where BMT has them, instead of in the page's
+    ///     toolbar (owner, December 21: "Title bar like BMT"). Call once while building the window; every Records
+    ///     page shown in this window afterwards uses the title bar by itself.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The application attached a record history of its own.</exception>
+    public void ShowRecordHistory()
+    {
+        if (RecordPages is not null)
+        {
+            return;
+        }
+
+        var pages = new RecordPageHistory();
+        AttachRecordHistory(pages);
+        RecordPages = pages;
     }
 
     /// <summary>

@@ -136,9 +136,12 @@ internal sealed class HexMinimap : UserControl
             _zoom.Width = 96;
             _zoomLabel.FontSize = 12;
             _zoomLabel.MinWidth = 24;
+            // In a row the caption, the slider and the level stand apart by the row's spacing alone.
+            _zoom.Margin = new Thickness(0);
             ZoomCommands = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
+                Spacing = 8,
                 Children = { _caption, _zoom, _zoomLabel }
             };
             Content = _well;

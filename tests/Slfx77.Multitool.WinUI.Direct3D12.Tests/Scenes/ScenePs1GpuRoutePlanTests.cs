@@ -19,6 +19,37 @@ public sealed class ScenePs1GpuRoutePlanTests
         new(new Vector3(0, 1, 0), new Vector2(0, 1), (128, 128, 128), true, false)
     ];
 
+    /// <summary>Two viewers of the same packet can change either effect without changing coverage or each other.</summary>
+    [Fact]
+    public void LiveViewerFlagsReachBothBlendStepsAndPicking()
+    {
+        var program = Program(SceneTextureCoordinateInterpolation.ScreenLinear, true, true, ScenePs1GpuBlendRate.Add);
+        var material = Material("masked", program, 0, SceneAlphaMode.Mask);
+        var viewer = new ScenePs1GpuViewerSettings();
+        var other = new ScenePs1GpuViewerSettings();
+        const uint both = ScenePs1GpuConstants.PerspectiveTexels | ScenePs1GpuConstants.FullColor;
+        var original = ScenePs1GpuConstants.SurfaceFlags(material, program);
+        Assert.Equal(both, viewer.Flags);
+        Check(false, true, ScenePs1GpuConstants.PerspectiveTexels);
+        Check(true, false, ScenePs1GpuConstants.FullColor);
+        Check(true, true, 0);
+        Check(false, false, both);
+        Assert.Equal(both, other.Flags);
+        Assert.Equal(original, ScenePs1GpuConstants.SurfaceFlags(material, program));
+
+        void Check(bool warped, bool reduced, uint expected)
+        {
+            viewer.SetOriginalHardware(warped, reduced);
+            Assert.Equal(both, other.Flags);
+            Span<ScenePs1GpuDrawStep> steps = stackalloc ScenePs1GpuDrawStep[ScenePs1GpuDrawStep.MaximumSteps];
+            Assert.Equal(2, ScenePs1GpuDrawStep.Plan(material, program, false, false, false, steps, viewer.Flags));
+            Assert.Equal(original | expected | ScenePs1GpuConstants.SolidTexelsOnly, steps[0].SurfaceFlags);
+            Assert.Equal(original | expected | ScenePs1GpuConstants.MarkedTexelsOnly, steps[1].SurfaceFlags);
+            Assert.Equal(1, ScenePs1GpuDrawStep.Plan(material, program, true, false, false, steps, viewer.Flags));
+            Assert.Equal(original | expected, steps[0].SurfaceFlags);
+        }
+    }
+
     /// <summary>A document without programs gets an empty plan: nothing declared, the default colour domain.</summary>
     [Fact]
     public void DocumentWithoutProgramsGetsAnEmptyRoute()

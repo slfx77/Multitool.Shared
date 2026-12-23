@@ -33,6 +33,13 @@ internal sealed class AssetTreeProjection
     private readonly HashSet<object> _listed = new(ReferenceEqualityComparer.Instance);
 
     private readonly Dictionary<object, TreeViewNode> _nodes = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The open rows a filter left without children, which open again when it lists some.</summary>
+    private readonly HashSet<TreeViewNode> _emptied = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The rows whose children are being listed again now.</summary>
+    private readonly HashSet<TreeViewNode> _relisting = new(ReferenceEqualityComparer.Instance);
+
     private readonly TreeView _tree;
     private AssetTreeBinding? _binding;
 
@@ -53,6 +60,7 @@ internal sealed class AssetTreeProjection
         _tree.RootNodes.Clear();
         _nodes.Clear();
         _listed.Clear();
+        _emptied.Clear();
         _binding = null;
     }
 
@@ -101,7 +109,8 @@ internal sealed class AssetTreeProjection
     /// <summary>
     ///     Lists a row's children as the source answers now, reusing their rows; nothing changes when they are the same
     ///     objects in the same order. A row with no children listed keeps an expander while the source says more will come.
-    ///     The rows of children the source no longer contains are released (see the class remarks).
+    ///     The rows of children the source no longer contains are released (see the class remarks). An open row stays open,
+    ///     and one the filter leaves without children opens again when it has some.
     /// </summary>
     /// <param name="parent">The row.</param>
     /// <param name="node">Its node.</param>
@@ -115,23 +124,63 @@ internal sealed class AssetTreeProjection
         var children = binding.Children(node);
         if (!SameChildren(parent.Children, children))
         {
-            var expanded = parent.IsExpanded;
-            var dropped = Unlist(binding, parent);
-            parent.Children.Clear();
-            Forget(binding, dropped);
-            foreach (var child in children)
+            var expanded = _emptied.Remove(parent) || parent.IsExpanded;
+            _relisting.Add(parent);
+            try
             {
-                parent.Children.Add(NodeFor(binding, child));
-                _listed.Add(child);
+                Relist(binding, parent, children);
+                if (expanded && children.Count > 0)
+                {
+                    parent.IsExpanded = true;
+                }
+            }
+            finally
+            {
+                _relisting.Remove(parent);
             }
 
-            if (expanded && children.Count > 0)
+            if (expanded && children.Count == 0)
             {
-                parent.IsExpanded = true;
+                _emptied.Add(parent);
             }
         }
 
         parent.HasUnrealizedChildren = children.Count == 0 && binding.HasChildren(node);
+    }
+
+    /// <summary>
+    ///     Lists an opening row's children, for the tree's Expanding event. WinUI also raises that event for an open row
+    ///     while its children are cleared, and when it is opened again after they are listed. Listing them from there
+    ///     would add every child twice and never end, so a row that is being listed again is left alone.
+    /// </summary>
+    /// <param name="row">The row the event names.</param>
+    /// <param name="node">Its node.</param>
+    /// <returns>False when the row is being listed again and nobody opened it.</returns>
+    internal bool ListOpening(TreeViewNode row, object node)
+    {
+        if (_relisting.Contains(row))
+        {
+            return false;
+        }
+
+        Populate(row, node);
+        return true;
+    }
+
+    /// <summary>Replaces a row's child rows; WinUI closes an open row when its children are cleared.</summary>
+    /// <param name="binding">The current binding.</param>
+    /// <param name="parent">The row.</param>
+    /// <param name="children">The children the source lists now.</param>
+    private void Relist(AssetTreeBinding binding, TreeViewNode parent, IReadOnlyList<object> children)
+    {
+        var dropped = Unlist(binding, parent);
+        parent.Children.Clear();
+        Forget(binding, dropped);
+        foreach (var child in children)
+        {
+            parent.Children.Add(NodeFor(binding, child));
+            _listed.Add(child);
+        }
     }
 
     /// <summary>
@@ -153,7 +202,7 @@ internal sealed class AssetTreeProjection
                 continue;
             }
 
-            if (item.IsExpanded || item.Children.Count > 0)
+            if (item.IsExpanded || item.Children.Count > 0 || _emptied.Contains(item))
             {
                 Populate(item, node);
             }
@@ -211,6 +260,7 @@ internal sealed class AssetTreeProjection
             {
                 item.IsExpanded = false;
             }
+            _emptied.Clear();
             return;
         }
 
@@ -431,6 +481,7 @@ internal sealed class AssetTreeProjection
         {
             if (IsUnder(binding, node, dropped))
             {
+                _emptied.Remove(_nodes[node]);
                 _nodes.Remove(node);
                 _listed.Remove(node);
             }

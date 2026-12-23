@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
 using System.Text;
+using Slfx77.Multitool.Core.IO;
 using Slfx77.Multitool.Core.Presentation.Reports;
 using Xunit;
 
@@ -8,6 +9,51 @@ namespace Slfx77.Multitool.Core.Tests.Presentation.Reports;
 
 public sealed class ReportContentTests
 {
+    [Fact]
+    public async Task CachedPreviewPreservesBytesAndReopensIndependentlyOfSelectionAndExport()
+    {
+        var bytes = Encoding.UTF8.GetBytes("\uFEFFRésumé\r\n🌎\r\n");
+        var writes = 0;
+        var entry = new ReportEntry("cached", "cached.txt", "TXT", (writer, _) =>
+        {
+            writes++;
+            writer.Write("Export");
+        }) { OpenPreview = token => new MemoryByteSource(bytes, token) };
+        using var lifetime = new CancellationTokenSource();
+        using var selection = new CancellationTokenSource();
+        var token = TestContext.Current.CancellationToken;
+        await using var current = ReportContent.Prepare(entry, lifetime.Token, selection.Token);
+        await using (var other = ReportContent.Prepare(entry, lifetime.Token, token))
+        {
+            Assert.NotSame(current, other);
+        }
+
+        selection.Cancel();
+        var buffer = new byte[bytes.Length];
+        Assert.Equal(bytes.Length, await current.ReadAsync(0, buffer, token));
+        Assert.Equal(bytes, buffer);
+        Assert.Equal(0, writes);
+        lifetime.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => current.ReadAsync(0, buffer, token).AsTask());
+
+        using var output = new MemoryStream();
+        ReportContent.WriteUtf8(entry, output, token);
+        Assert.Equal(1, writes);
+        Assert.Equal("Export", Encoding.UTF8.GetString(output.ToArray()));
+    }
+
+    [Fact]
+    public void CanceledPreviewNeverOpensACachedReaderOrRegenerates()
+    {
+        var entry = new ReportEntry("cached", "cached.txt", "TXT", (_, _) => throw new InvalidOperationException())
+        {
+            OpenPreview = _ => throw new InvalidOperationException()
+        };
+        var canceled = new CancellationToken(true);
+        Assert.Throws<OperationCanceledException>(() => ReportContent.Prepare(entry, canceled));
+        Assert.Throws<OperationCanceledException>(() => ReportContent.Prepare(entry, cancellationToken: canceled));
+    }
+
     [Fact]
     public async Task CompressedReportReadsAcrossBlocksWithoutWritingTwice()
     {

@@ -9,6 +9,27 @@ namespace Slfx77.Multitool.Media.Tests;
 /// <summary>Checks the extracted gallery policy against independently specified pixels and ownership boundaries.</summary>
 public sealed class ImageThumbnailFitterTests
 {
+    [Theory]
+    [InlineData(8, 32)]
+    [InlineData(32, 8)]
+    [InlineData(96, 96)]
+    [InlineData(208, 208)]
+    public void GalleryDefersEnlargementToTheRealizedTile(int width, int height)
+    {
+        var image = new DecodedImage(width, height, new byte[width * height * 4]);
+        Assert.Same(image, ImageThumbnailFitter.FitForGallery(image, 208, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public void GalleryPreservesReductionAndChecksCancellationOnTheFastPath()
+    {
+        var image = new DecodedImage(2, 1, new byte[] { 255, 0, 0, 0, 0, 80, 160, 255 });
+        var reduced = ImageThumbnailFitter.FitForGallery(image, 1, TestContext.Current.CancellationToken);
+        Assert.Equal<byte>([0, 80, 160, 127], reduced.Pixels.ToArray());
+        Assert.Throws<OperationCanceledException>(() =>
+            ImageThumbnailFitter.FitForGallery(image, 208, new CancellationToken(canceled: true)));
+    }
+
     /// <summary>Uneven boxes cover every source pixel once and preserve the original integer averaging.</summary>
     [Fact]
     public void UnevenWideReductionUsesDisjointIntegerBoxes()

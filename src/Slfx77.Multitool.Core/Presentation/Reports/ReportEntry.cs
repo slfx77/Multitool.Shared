@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 
+using Slfx77.Multitool.Core.IO;
+
 namespace Slfx77.Multitool.Core.Presentation.Reports;
 
 /// <summary>An application-generated UTF-8 report with a stable key and suggested export name.</summary>
@@ -14,4 +16,12 @@ public sealed record ReportEntry(string Key, string FileName, string Type, Actio
 {
     /// <summary>The exact UTF-8 size if the application already knows it.</summary>
     public long? SizeBytes { get; init; }
+
+    /// <summary>
+    ///     Opens a fresh, independently disposable reader for an existing immutable UTF-8 report on a worker thread.
+    ///     The preview owns the reader. It must remain readable until disposal or cancellation of the supplied
+    ///     source lifetime, even after opening completes. The application retains its cache and controls exports.
+    ///     Leave unset to prepare a preview from <see cref="Write"/>.
+    /// </summary>
+    public Func<CancellationToken, IByteSource>? OpenPreview { get; init; }
 }

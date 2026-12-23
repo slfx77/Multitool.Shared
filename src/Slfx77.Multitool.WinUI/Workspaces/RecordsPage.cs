@@ -361,18 +361,27 @@ public sealed class RecordsPage : IAsyncDisposable
         string[] chosen = _data.Compared(type) is { } curated
             ? [.. curated.Where(names.Contains)]
             : [.. names.Where(name => records.Select(record => record.Fields.GetValueOrDefault(name)).Distinct().Count() >= 2).Take(5)];
-        bool Numeric(string name) => records.All(record => record.Fields.GetValueOrDefault(name) is not { Length: > 0 } text
-            || double.TryParse(text, CultureInfo.InvariantCulture, out _));
+        TableColumn<WorkspaceRecord> FieldColumn(string name)
+        {
+            // Classify once for this type. Sorting and copying call Value repeatedly for individual rows.
+            var numeric = records.All(record => record.Fields.GetValueOrDefault(name) is not { Length: > 0 } text
+                || double.TryParse(text, CultureInfo.InvariantCulture, out _));
+            return new TableColumn<WorkspaceRecord>(name, name,
+                name == "Level" || numeric ? TableColumnKind.Number : TableColumnKind.Text,
+                record =>
+                {
+                    var value = record.Fields.GetValueOrDefault(name);
+                    return numeric && value is { Length: > 0 } ? double.Parse(value, CultureInfo.InvariantCulture) : value;
+                })
+            {
+                Width = double.NaN, Visible = chosen.Contains(name), Text = record => record.Fields.GetValueOrDefault(name) is { Length: > 0 } text ? text : "—"
+            };
+        }
+
         return
         [
             new("name", Text("Records.Column.Name"), TableColumnKind.Text, record => record.Name) { Width = double.NaN, MinWidth = 140 },
-            .. chosen.Concat(names.Except(chosen)).Select(name => new TableColumn<WorkspaceRecord>(name, name,
-                name == "Level" || Numeric(name) ? TableColumnKind.Number : TableColumnKind.Text,
-                record => Numeric(name) && record.Fields.TryGetValue(name, out string? value) && value.Length > 0
-                    ? double.Parse(value, CultureInfo.InvariantCulture) : record.Fields.GetValueOrDefault(name))
-            {
-                Width = double.NaN, Visible = chosen.Contains(name), Text = record => record.Fields.GetValueOrDefault(name) is { Length: > 0 } text ? text : "—"
-            }),
+            .. chosen.Concat(names.Except(chosen)).Select(FieldColumn),
             .. _data.Keys
         ];
     }

@@ -1,0 +1,28 @@
+<Project>
+  <!-- An archive has no .git directories. Keep SourceRevisionId project-local:
+       a global /p:SourceRevisionId would stamp the app SHA on every referenced DLL. -->
+  <PropertyGroup Condition="'$(MultitoolArchiveRoot)' != ''">
+    <_ArchiveTree>$([MSBuild]::NormalizeDirectory('$(MultitoolArchiveRoot)'))</_ArchiveTree>
+    <_ArchiveShared>$([MSBuild]::NormalizeDirectory('$(_ArchiveTree)', 'shared', 'Multitool.Shared'))</_ArchiveShared>
+    <_ArchiveDdx>$([MSBuild]::NormalizeDirectory('$(_ArchiveTree)', 'src', 'DDXConv'))</_ArchiveDdx>
+    <_ArchiveProject>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)'))</_ArchiveProject>
+  </PropertyGroup>
+  <Choose>
+    <When Condition="'$(_ArchiveTree)' == ''" />
+    <When Condition="$(_ArchiveProject.StartsWith('$(_ArchiveShared)'))">
+      <PropertyGroup>
+        <SourceRevisionId>$(MultitoolSharedRevision)</SourceRevisionId>
+      </PropertyGroup>
+    </When>
+    <When Condition="$(_ArchiveProject.StartsWith('$(_ArchiveDdx)'))">
+      <PropertyGroup>
+        <SourceRevisionId>$(MultitoolDdxRevision)</SourceRevisionId>
+      </PropertyGroup>
+    </When>
+    <When Condition="$(_ArchiveProject.StartsWith('$(_ArchiveTree)'))">
+      <PropertyGroup>
+        <SourceRevisionId>$(MultitoolAppRevision)</SourceRevisionId>
+      </PropertyGroup>
+    </When>
+  </Choose>
+</Project>

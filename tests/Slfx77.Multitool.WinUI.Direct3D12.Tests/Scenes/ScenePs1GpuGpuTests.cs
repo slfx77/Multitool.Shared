@@ -2,6 +2,7 @@
 
 using System.Numerics;
 using Slfx77.Multitool.Core.Models;
+using Slfx77.Multitool.WinUI.Direct3D12.Scenes;
 using Xunit;
 using static Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.ScenePs1GpuGpuChecks;
 using static Slfx77.Multitool.WinUI.Direct3D12.Tests.Scenes.ScenePs1GpuTestScenes;
@@ -28,17 +29,22 @@ public sealed class ScenePs1GpuGpuTests
     ///     of the compared pixels, so each reference is checked against the right one.
     /// </summary>
     /// <param name="warpOnly">Whether WARP is selected explicitly.</param>
-    /// <param name="perspective">Whether the program is v3's perspective-correct one.</param>
+    /// <param name="perspective">Whether the expected interpolation is perspective-correct.</param>
+    /// <param name="overrideAffine">Force perspective sampling on an affine program using the viewer.</param>
     [Theory(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
-    [InlineData(true, true)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    [InlineData(false, false)]
-    public void TexelAddressesFollowTheProgram(bool warpOnly, bool perspective)
+    [InlineData(true, true, false)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    [InlineData(false, false, false)]
+    [InlineData(true, true, true)]
+    [InlineData(false, true, true)]
+    public void TexelAddressesFollowTheProgram(bool warpOnly, bool perspective, bool overrideAffine)
     {
         var image = Png(4, 4, static (x, y) =>
             new ScenePaletteEntry(Expand5(x * 8 + 3), Expand5(y * 8 + 5), Expand5((x + y) * 3 + 1), 255));
-        var program = Program(perspective
+        var viewer = overrideAffine ? new ScenePs1GpuViewerSettings() : null;
+        viewer?.SetOriginalHardware(warpedTextures: false, reducedColors: true);
+        var program = Program(perspective && !overrideAffine
             ? SceneTextureCoordinateInterpolation.PerspectiveCorrect
             : SceneTextureCoordinateInterpolation.ScreenLinear, true, !perspective);
         // Corners in NDC with their clip w; the view maps (x, y, z) to clip (x, y, z - 0.5, z).
@@ -57,7 +63,7 @@ public sealed class ScenePs1GpuGpuTests
         view.M34 = 1;
         view.M44 = 0;
         var (color, _) = Render(warpOnly, document, (draw, _) =>
-            draw.Draw(0, 0, 0, view, [.. primitive.Vertices.Select(static vertex => vertex.Position)]));
+            draw.Draw(0, 0, 0, view, [.. primitive.Vertices.Select(static vertex => vertex.Position)]), viewer: viewer);
 
         var texels = Texels(image);
         var compared = 0;
@@ -102,6 +108,37 @@ public sealed class ScenePs1GpuGpuTests
                 Reference.Byte5(Reference.Channel(true, false, true, texel.G, 128, x, y)),
                 Reference.Byte5(Reference.Channel(true, false, true, texel.R, 128, x, y)), 255);
         }
+    }
+
+    /// <summary>The viewer retains fractional modulation and skips dither on both kinds of packet.</summary>
+    /// <param name="warpOnly">Whether to use WARP.</param>
+    /// <param name="textured">Whether the draw modulates a five-bit texel.</param>
+    [Theory(Skip = WindowsReason, SkipUnless = nameof(IsWindows))]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void ViewerStartsWithFullColor(bool warpOnly, bool textured)
+    {
+        var image = Png(1, 1, static (_, _) => new ScenePaletteEntry(Expand5(19), Expand5(13), Expand5(31), 255));
+        var primitive = Primitive(0, [.. PixelQuad(Size, Size, 0, 0, Size, Size, 0.5f).Select(corner =>
+            new Corner(corner.Position, corner.TexCoord, (131, 61, 203), textured, true))], QuadIndices(1));
+        var program = Program(SceneTextureCoordinateInterpolation.ScreenLinear, true, true);
+        var document = Document([Material("full color", program, textured ? 0 : null)], textured ? [image] : [],
+            [new SceneMesh("quad", [primitive])], [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)]);
+        var (color, _) = Render(warpOnly, document, (draw, _) =>
+            draw.Draw(0, 0, 0, Matrix4x4.Identity, [.. primitive.Vertices.Select(static vertex => vertex.Position)]),
+            viewer: new ScenePs1GpuViewerSettings());
+        var expected = (Channel(31, 203), Channel(13, 61), Channel(19, 131), (byte)255);
+        for (var y = 0; y < Size; y++)
+        {
+            for (var x = 0; x < Size; x++)
+            {
+                AssertPixel(warpOnly, expected, color, x, y);
+            }
+        }
+
+        byte Channel(int texel, int packet) => Reference.Unorm((textured ? texel * packet / 16.0 : packet) / 248.0);
     }
 
     /// <summary>

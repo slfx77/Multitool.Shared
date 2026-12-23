@@ -1746,6 +1746,24 @@ internal sealed class NativeSceneController : IAsyncDisposable
         return request;
     }
 
+    /// <summary>Expires the old frame after an external route change without resampling or rebinding input.</summary>
+    internal void RequestRedraw()
+    {
+        InvalidatePresentation(RequirePrepared());
+        QueueState();
+    }
+
+    private void InvalidatePresentation(NativeSceneRequest request)
+    {
+        if (ReferenceEquals(_current, request))
+        {
+            InvalidateInspectionEvidence();
+        }
+
+        request.Viewport!.ResetPresentation();
+        request.Viewport.Invalidate();
+    }
+
     /// <summary>Invalidates proof only after a successful complete CPU sample and queues current state reporting.</summary>
     /// <param name="request">Exact owner that attempted the sample.</param>
     /// <param name="succeeded">Whether the paired sample or explicit play transition succeeded.</param>
@@ -1754,13 +1772,7 @@ internal sealed class NativeSceneController : IAsyncDisposable
     {
         if (succeeded)
         {
-            if (ReferenceEquals(_current, request))
-            {
-                InvalidateInspectionEvidence();
-            }
-
-            request.Viewport!.ResetPresentation();
-            request.Viewport.Invalidate();
+            InvalidatePresentation(request);
         }
 
         QueueState();

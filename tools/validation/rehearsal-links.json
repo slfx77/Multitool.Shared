@@ -51,6 +51,7 @@
   "apps": [
     {
       "key": "awe", "label": "awt", "name": "AweMultitool", "folder": "AweMultitool", "profile": "Application",
+      "windows_shader_packs": {"gui": ["neutral.shaderpack"], "cli": ["neutral.shaderpack"]},
       "solution": "AweMultitool.slnx", "project": "src/AweMultitool/AweMultitool.csproj", "exe": "AweMultitool",
       "version": "0.1.0",
       "gui_framework": "net10.0-windows10.0.26100.0", "properties": [], "cli_properties": [], "full": false, "extra": [],
@@ -59,7 +60,7 @@
       "smoke": [
         {"argv": ["{exe}", "--no-gui", "--help"]},
         {"argv": ["{exe}", "preferences", "--help"]},
-        {"argv": ["{python}", "-I", "-B", "{tools}/awt-archive-smoke.py", "{exe}", "{attempt}/archive-smoke", "--fixture-only"]}
+        {"argv": ["{python}", "-I", "-B", "{tools}/awt-archive-smoke.py", "{exe}", "{attempt}/archive-smoke", "--corpus", "{sample}/Builds"], "stdout": "{attempt}/archive-summary.json"}
       ],
       "texts": ["LICENSE", "THIRD-PARTY-NOTICES.md", "DISTRIBUTION-NOTICE.md"],
       "notices": {
@@ -83,7 +84,8 @@
       "smoke": [
         {"argv": ["{exe}", "help"]},
         {"argv": ["{exe}", "capabilities", "--json"], "stdout": "{attempt}/capabilities.json"},
-        {"argv": ["{python}", "-I", "-B", "{tools}/rehearsal_chain.py", "check-json", "--path", "{attempt}/capabilities.json"]}
+        {"argv": ["{python}", "-I", "-B", "{tools}/rehearsal_chain.py", "check-json", "--path", "{attempt}/capabilities.json"]},
+        {"argv": ["{python}", "-I", "-B", "{tools}/otv-original-resources-smoke.py", "{exe}", "{sample}/Oregon Trail CD/OTWIN32", "{attempt}/resources"], "stdout": "{attempt}/resource-summary.log"}
       ],
       "texts": ["LICENSE", "THIRD-PARTY-NOTICES.md", "DISTRIBUTION-NOTICE.md"],
       "notices": {
@@ -100,14 +102,16 @@
     },
     {
       "key": "nmt", "label": "nmt", "name": "NeversoftMultitool", "folder": "NeversoftMultitool", "profile": "Application",
+      "windows_shader_packs": {"gui": ["neutral.shaderpack"], "cli": ["neutral.shaderpack"]},
       "solution": "NeversoftMultitool.slnx", "project": "src/NeversoftMultitool/NeversoftMultitool.csproj", "exe": "NeversoftMultitool",
       "version": "1.3.4",
       "gui_framework": "net10.0-windows10.0.19041.0", "properties": [], "cli_properties": [], "full": false, "extra": [],
       "windows_source": "archive",
-      "phase": "nmt", "corpus": true, "fixtures": [],
+      "phase": "nmt", "corpus": true, "fixtures": [], "nmt_records": true,
       "summary": {"file": "nmt-published-summary.json", "key": "BinarySha256"},
       "smoke": [
-        {"argv": ["{exe}", "--no-gui", "--help"]}
+        {"argv": ["{exe}", "--no-gui", "--help"]},
+        {"argv": ["{python}", "-I", "-B", "{tools}/nmt-original-records-smoke.py", "{exe}", "{attempt}/records", "--builds", "{sample}/Builds"]}
       ],
       "texts": ["LICENSE.md", "THIRD-PARTY-NOTICES.md", "DISTRIBUTION-NOTICE.md"],
       "notices": {
@@ -138,7 +142,9 @@
       "minutes": {"restore": [1, 2], "build": [8, 14], "publish-gui": [6, 11], "publish-cli": [6, 11], "linux-phase": [10, 25]}
     },
     {
+      "webview_ready_to_run": ["gui"],
       "key": "bmt", "label": "bmt", "name": "BethesdaMultitool", "folder": "BethesdaMultitool", "profile": "Bethesda",
+      "windows_shader_packs": {"gui": ["neutral.shaderpack", "BethesdaMultitool.Shaders.dxbcpack"], "cli": ["neutral.shaderpack"]},
       "solution": "BethesdaMultitool.slnx", "project": "src/BethesdaMultitool/BethesdaMultitool.csproj", "exe": "BethesdaMultitool",
       "version": null,
       "gui_framework": "net10.0-windows10.0.19041.0", "properties": ["Platform=x64"], "cli_properties": [], "full": true,
@@ -181,15 +187,16 @@
     "tools/validation/prepare-linux-acceptance.py", "tools/validation/run-linux-acceptance.ps1", "tools/validation/linux-acceptance.sh",
     "tools/validation/verify-source-snapshot.py", "tools/validation/check-shared-consumer.py", "tools/validation/verify-build-pdb.ps1",
     "tools/validation/dependency-license-inventory.py", "tools/validation/native_image_delivery.py",
-    "tools/validation/awt-archive-smoke.py", "tools/validation/bmt-published-smoke.py", "tools/validation/actor-published-smoke.py",
-    "tools/validation/tri-published-smoke.py",
-    "tools/validation/Invoke-RehearsalLink.ps1", "tools/validation/rehearsal_chain.py", "tools/validation/build_log_warnings.py",
+    "tools/validation/runtime_notice_inventory.py", "tools/validation/verify-linux-bundle.cs",
+    "tools/validation/awt-archive-smoke.py", "tools/validation/otv-original-resources-smoke.py", "tools/validation/bmt-published-smoke.py", "tools/validation/actor-published-smoke.py",
+    "tools/validation/tri-published-smoke.py", "tools/validation/nmt-original-records-smoke.py",
+    "tools/validation/Invoke-RehearsalLink.ps1", "tools/validation/ArchiveRevisions.targets", "tools/validation/rehearsal_chain.py", "tools/validation/build_log_warnings.py",
     "tools/validation/rehearsal_delivery.py", "tools/validation/export-linux-publish.sh", "tools/validation/rehearsal-links.json"
   ],
   "tooling_compare": ["tools/validation", "tools/scripts", "build", "third_party/Win2D/packages"],
   "tooling_ignore": ["tools/scripts/inter-session*", "tools/scripts/test_inter_session.py"],
   "tooling_own": [
-    "tools/validation/Invoke-RehearsalLink.ps1", "tools/validation/rehearsal_chain.py", "tools/validation/build_log_warnings.py",
+    "tools/validation/Invoke-RehearsalLink.ps1", "tools/validation/ArchiveRevisions.targets", "tools/validation/rehearsal_chain.py", "tools/validation/build_log_warnings.py",
     "tools/validation/rehearsal_delivery.py", "tools/validation/export-linux-publish.sh", "tools/validation/rehearsal-links.json",
     "tools/validation/test_rehearsal_chain.py", "tools/validation/test_build_log_warnings.py", "tools/validation/test_rehearsal_delivery.py",
     "tools/validation/prepare-linux-acceptance.py", "tools/validation/test_prepare_linux_acceptance.py"

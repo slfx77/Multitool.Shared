@@ -46,7 +46,6 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
     private readonly Grid _captions = new() { ColumnSpacing = 8 };
     private readonly StackPanel _layout = new() { Spacing = 4, Margin = new Thickness(12, 0, 12, 0) };
     private bool _available;
-    private bool _fitsPanel;
     private double _displayDuration;
     private bool _disposed;
     private TimeSpan _dragDuration;
@@ -132,19 +131,6 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
         Unloaded -= OnUnloaded;
         SeekOverlayAvailabilityChanged = null;
         SeekRequested = null;
-    }
-
-    /// <summary>Draws the waveform in a low frame over the panel's width; its line of text shows only a failure.</summary>
-    internal void UsePanelLayout(double height)
-    {
-        _fitsPanel = true;
-        _layout.Margin = new Thickness(0);
-        _drawing.PanelHeight = height;
-        _plot.BorderThickness = new Thickness(1);
-        _plot.Paint(Grid.BorderBrushProperty, "ExploreDividerBrush");
-        _plot.Paint(Panel.BackgroundProperty, "ExploreSceneBrush");
-        _plot.MinHeight = height;
-        ArrangePanel();
     }
 
     /// <summary>Moves all native state observation to a new player before the old player can be disposed.</summary>
@@ -470,18 +456,5 @@ public sealed partial class NativeAudioWaveform : UserControl, IDisposable
             : Envelope.IsFinal ? _strings.Format("Playback.Waveform.Complete", Envelope.Channels)
             : _strings.Format("Playback.Waveform.Progress", Envelope.Channels);
         AutomationProperties.SetName(this, _status.Text);
-        ArrangePanel();
-    }
-
-    // The frame stays while the waveform is prepared, so nothing below it moves.
-    private void ArrangePanel()
-    {
-        if (!_fitsPanel)
-        {
-            return;
-        }
-        bool failed = _failure is not null || (!_available && _session is not null);
-        _plot.Visibility = failed && Envelope is null ? Visibility.Collapsed : Visibility.Visible;
-        _captions.Visibility = failed ? Visibility.Visible : Visibility.Collapsed;
     }
 }

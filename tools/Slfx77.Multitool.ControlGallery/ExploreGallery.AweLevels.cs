@@ -218,7 +218,7 @@ internal sealed partial class ExploreGallery
 
         public FrameworkElement? GetPanel(WorldViewerPanelSlot slot, WorldViewerMode mode, WorldEntry? entry) =>
             entry?.Id == "level1" && mode == WorldViewerMode.Scene3D
-                ? slot == WorldViewerPanelSlot.Export ? _export : _settings
+                ? slot switch { WorldViewerPanelSlot.Export => _export, WorldViewerPanelSlot.Settings => _settings, _ => null }
                 : null;
 
         public void Cancel() => _job?.Cancel();

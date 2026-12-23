@@ -23,6 +23,9 @@
                  TextChanged="OnSearchTextChanged" />
         <Grid x:Name="Commands" Grid.Column="1" Margin="8,0,0,0"
               RowSpacing="8" VerticalAlignment="Center">
+            <ContentControl x:Name="LeadingCommandHost" Visibility="Collapsed" IsTabStop="False"
+                            HorizontalContentAlignment="Left" VerticalContentAlignment="Center"
+                            HorizontalAlignment="Left" VerticalAlignment="Center" />
             <browsing:BrowserViewSelector x:Name="ViewSelector"
                                           HorizontalAlignment="Left" VerticalAlignment="Center" />
             <StackPanel x:Name="SelectionCommands" Orientation="Horizontal" Spacing="4"
@@ -79,6 +82,9 @@
                     </Flyout>
                 </Button.Flyout>
             </Button>
+            <ContentControl x:Name="TrailingCommandHost" Visibility="Collapsed" IsTabStop="False"
+                            HorizontalContentAlignment="Left" VerticalContentAlignment="Center"
+                            HorizontalAlignment="Left" VerticalAlignment="Center" />
         </Grid>
     </Grid>
 </UserControl>

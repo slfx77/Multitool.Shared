@@ -1662,7 +1662,7 @@ internal sealed class TableState : IDisposable
             case null:
                 return null;
             case TextBlock textBlock:
-                return textBlock.Text;
+                return FileNameLabel.CopyText(textBlock);
             case TextBox textBox:
                 return textBox.Text;
             case ToggleButton { Content: string content }:
@@ -1696,7 +1696,7 @@ internal sealed class TableState : IDisposable
     {
         return element switch
         {
-            TextBlock textBlock => textBlock.Text,
+            TextBlock textBlock => FileNameLabel.CopyText(textBlock),
             TextBox textBox => textBox.Text,
             ContentControl { Content: string content } => content,
             _ => null

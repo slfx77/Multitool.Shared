@@ -635,3 +635,24 @@ receive compiled bytecode in their packs.
 Use on the build machine needs no notice in a delivery. Shipping either library
 with an application would need these terms reviewed first, the Microsoft terms
 in particular.
+
+## Shipped Direct3D 12 runtime, December 22
+
+Every drawing application ships Microsoft's redistributable Direct3D 12 runtime
+from `Microsoft.Direct3D.D3D12` 1.621.0, because shader model 6.6 needs a newer
+runtime than Windows 10 has. The owner approved the package on December 22.
+`build/Multitool.Direct3D12Runtime.targets` publishes `D3D12Core.dll` with the
+package's `LICENSE.txt` in the folder `D3D12` beside the executable. A build
+output also holds the debug layer `d3d12SDKLayers.dll` for developers, which no
+publish carries. The package's own list names both files as distributable. The
+binaries are unmodified.
+
+| Package file | SHA-256 | Identification |
+| --- | --- | --- |
+| `LICENSE.txt` (the nuspec's license file) | `c30b054818f141f016901bbb6260069bed3bdb0ee30bbad52f389258ec1a50af` | Microsoft Software License Terms, Microsoft DirectX |
+| `distributable files.txt` | `18be111795af241547e17596a010cb7606aa8670d9a26096425ba46a0f76ef9e` | The files the terms allow to be distributed |
+| `LICENSE-CODE.txt` | `903df5512f7d02609fed0c780a9b704f5a3eeb6e4d84ebe42a29845c81899a3c` | MIT, for the package's headers, which are not used |
+
+The terms ask that an application's own terms protect the distributable code at
+least as much as they do. The Windows App SDK's terms ask the same, so an
+application's distribution notice covers both.

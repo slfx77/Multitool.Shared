@@ -349,9 +349,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
         }
 
         var candidate = await _view.PrepareReplacementAsync(
-            token => AcquireAsync(sceneDocument, admitted.SceneIndex, snapshot, admitted.DrawRouteFactory,
-                admitted.ColorDomain, admitted.DrawSchedule, admitted.DepthFormat, admitted.ApplicationTextures,
-                admitted.DisplayBlends, admitted.LayerVisibility, admitted.SurfaceAnimation, token),
+            token => AcquireAsync(admitted, snapshot, token),
             new NativeScenePreparationOptions(256L * 1024 * 1024, 16 * 1024 * 1024, 256L * 1024 * 1024),
             cancellationToken, requested);
         var committed = false;
@@ -379,7 +377,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
 
             // Leave headroom for the directional term so white lit geometry retains visible surface shape.
             // Explicitly unlit materials bypass this preview illumination in the shader.
-            var appearance = new NativeSceneAppearance(camera.Pose, camera.Lens, new Vector3(0.04f),
+            var appearance = new NativeSceneAppearance(camera.Pose, camera.Lens, admitted.Background,
                 admitted.InitialLightDirection ?? new Vector3(-0.4f, 0.8f, -0.6f), 0.75f, new Vector3(0.2f),
                 _renderControls?.Wireframe == true);
 
@@ -438,7 +436,7 @@ public sealed class NativeScenePresenter : IAsyncDisposable
                     radius * 4f, 2_000_000, cancellationToken);
             if (retained is null)
             {
-                _input.Bind(camera, motion, collision, cancellationToken);
+                _input.BindInitial(camera, motion, collision, admitted.InitialCameraMode, cancellationToken);
             }
             else
             {
@@ -781,29 +779,17 @@ public sealed class NativeScenePresenter : IAsyncDisposable
     }
 
     /// <summary>Acquires source retention only after shared preparation actually invokes this factory.</summary>
-    /// <param name="document">The exact admitted normalized document.</param>
-    /// <param name="sceneIndex">The admitted scene's root ordinal, also used for capture and inspection.</param>
+    /// <param name="scene">The admission and all rendering options for this replacement generation.</param>
     /// <param name="snapshot">The borrowed current source, or null for prepared independent arrays.</param>
-    /// <param name="drawRouteFactory">Optional resource-free application route factory retained by the exact input.</param>
-    /// <param name="colorDomain">Immutable whole-scene color arithmetic admitted by the application.</param>
-    /// <param name="drawSchedule">Immutable placement schedule for this exact replacement generation.</param>
-    /// <param name="depthFormat">Exact depth representation of this replacement generation.</param>
-    /// <param name="applicationTextures">Exact source texture uses for this replacement generation.</param>
-    /// <param name="displayBlends">Exact stock display-blend materials for this replacement generation.</param>
-    /// <param name="layerVisibility">Initial layer-set states of this replacement generation, or null for defaults.</param>
-    /// <param name="surfaceAnimation">Surface sampler retained by the selected source.</param>
     /// <param name="token">Cancellation checked before acquiring the source.</param>
     /// <returns>An owned input whose lease retires after preparation and native dependents finish.</returns>
-    private Task<NativeSceneInput> AcquireAsync(ModelDocument document, int sceneIndex, BrowserSnapshot? snapshot,
-        Func<INativeSceneDrawRoute>? drawRouteFactory, NativeSceneColorDomain colorDomain,
-        NativeSceneDrawSchedule? drawSchedule, NativeSceneDepthFormat depthFormat,
-        NativeSceneTextureDeclarations? applicationTextures, NativeSceneDisplayBlends? displayBlends,
-        IReadOnlyDictionary<string, bool>? layerVisibility, NativeSceneSurfaceAnimation? surfaceAnimation,
+    private Task<NativeSceneInput> AcquireAsync(NativeScenePresentation scene, BrowserSnapshot? snapshot,
         CancellationToken token)
     {
-        return NativeSceneInput.AcquireAsync(document, sceneIndex, snapshot, _failedAcquisitionCleanup, _trace, token,
-            drawRouteFactory, colorDomain, drawSchedule, depthFormat, applicationTextures, displayBlends,
-            layerVisibility, surfaceAnimation);
+        return NativeSceneInput.AcquireAsync(scene.Document, scene.SceneIndex, snapshot, _failedAcquisitionCleanup,
+            _trace, token, scene.DrawRouteFactory, scene.ColorDomain, scene.DrawSchedule, scene.DepthFormat,
+            scene.ApplicationTextures, scene.DisplayBlends, scene.LayerVisibility, scene.SurfaceAnimation,
+            scene.CollisionOverlay);
     }
 
     /// <summary>Awaits normal WinUI measurement without forcing native layout during renderer transitions.</summary>

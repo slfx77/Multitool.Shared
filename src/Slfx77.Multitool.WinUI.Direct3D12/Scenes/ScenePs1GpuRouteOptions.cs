@@ -16,4 +16,10 @@ public sealed record ScenePs1GpuRouteOptions
     ///     on revision-4 packets only.
     /// </summary>
     public bool InspectionFill { get; init; }
+
+    /// <summary>
+    ///     Gets the viewer's live packet settings. Null leaves the original program intact for reference renders.
+    ///     Display surfaces already use perspective interpolation and full colour and ignore these settings.
+    /// </summary>
+    public ScenePs1GpuViewerSettings? ViewerSettings { get; init; }
 }

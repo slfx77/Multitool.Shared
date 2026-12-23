@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: 0BSD
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Markup;
 using Slfx77.Multitool.Core.Tables;
@@ -53,6 +54,8 @@ public sealed partial class PanelSection : UserControl
             VerticalAlignment = VerticalAlignment.Center,
             TextWrapping = TextWrapping.Wrap
         };
+        // A group's title is a heading for assistive technology, below the panel's own title.
+        AutomationProperties.SetHeadingLevel(caption, AutomationHeadingLevel.Level3);
         _detail.Style = (Style)resources["ExploreMetadataStyle"];
         (_detail.TextWrapping, _detail.TextTrimming, _detail.HorizontalAlignment) = (TextWrapping.NoWrap, TextTrimming.CharacterEllipsis, HorizontalAlignment.Right);
         var row = new Grid
@@ -74,6 +77,7 @@ public sealed partial class PanelSection : UserControl
             row.Children.Add(_arrow);
             var button = new Button { Content = row, Style = (Style)resources["WorkspaceSectionButtonStyle"] };
             AutomationProperties.SetName(button, title);
+            AutomationProperties.SetHeadingLevel(button, AutomationHeadingLevel.Level3);
             button.Click += (_, _) => IsOpen = !IsOpen;
             heading = button;
         }

@@ -52,6 +52,24 @@ public sealed class MappedFileByteSourceTests
             await source.ReadAsync(-1, destination, TestContext.Current.CancellationToken));
     }
 
+    /// <summary>Each cached file preview can be retired without affecting other readers, even for an empty file.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task OwnedMappingHonorsSourceRetirement(bool empty)
+    {
+        using var file = new MappedFileTestFile(empty ? [] : FiveBytes);
+        using var lifetime = new CancellationTokenSource();
+        await using var preview = MappedFileByteSource.Open(file.FilePath, lifetime.Token);
+        await using var independent = MappedFileByteSource.Open(file.FilePath);
+        var buffer = new byte[5];
+        var token = TestContext.Current.CancellationToken;
+        lifetime.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => preview.ReadAsync(0, buffer, token).AsTask());
+        Assert.Equal(empty ? 0 : 5, await independent.ReadAsync(0, buffer, token));
+        Assert.Throws<OperationCanceledException>(() => MappedFileByteSource.Open(file.FilePath, lifetime.Token));
+    }
+
     /// <summary>An empty file, which Windows cannot map, opens with length zero and reads nothing.</summary>
     [Fact]
     public async Task AnEmptyFileOpensWithLengthZero()

@@ -4,7 +4,9 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Slfx77.Multitool.Core.Navigation;
 using Slfx77.Multitool.WinUI.Localization;
+using Slfx77.Multitool.WinUI.Shell;
 using Windows.System;
 
 namespace Slfx77.Multitool.WinUI.Workspaces;
@@ -14,7 +16,7 @@ namespace Slfx77.Multitool.WinUI.Workspaces;
 ///     The application fills the table and the record for the type and row a person opens. Simple list narrows the table
 ///     to names and gives the selected record the remaining width.
 /// </remarks>
-public sealed partial class RecordWorkspace : UserControl, IDisposable
+public sealed partial class RecordWorkspace : UserControl, IRecordHistoryOwner, IDisposable
 {
     private readonly RecordToolbar _toolbar;
     private readonly RecordTypeList _types;
@@ -23,6 +25,8 @@ public sealed partial class RecordWorkspace : UserControl, IDisposable
     private readonly TextBlock _status = new();
     private readonly bool _hasHistory;
     private readonly List<string> _panels = ["Details"];
+    private readonly TitleBarRecordHistory? _titleBar;
+    private EventHandler? _historyChanged;
     private bool _openingPanel;
 
     /// <summary>Composes the page.</summary>
@@ -104,6 +108,12 @@ public sealed partial class RecordWorkspace : UserControl, IDisposable
         if (_hasHistory)
         {
             KeyDown += OnKeyDown;
+            // While the page is on screen in a window whose title bar takes Back and Forward, the buttons stand
+            // there, as in BMT, and the toolbar has none. Hidden, closed or in a window without them, the toolbar
+            // keeps its own.
+            var titleBar = _titleBar = new TitleBarRecordHistory(this, this);
+            titleBar.Changed += (_, _) => _toolbar.ShowHistory(!titleBar.InTitleBar);
+            _toolbar.ShowHistory(!titleBar.InTitleBar);
         }
 
         Func<Core.Localization.IStringCatalog, string> Text(string key) => localization.Shared(key);
@@ -176,11 +186,46 @@ public sealed partial class RecordWorkspace : UserControl, IDisposable
     /// <summary>The chosen order of the simple list, by position.</summary>
     public int SimpleOrder => Math.Max(0, _toolbar.Order.SelectedIndex);
 
-    /// <summary>Enables Back and Forward.</summary>
+    /// <summary>Enables Back and Forward, in the window's title bar or, without one that takes them, in the toolbar.</summary>
     public void SetHistory(bool canGoBack, bool canGoForward)
     {
         _toolbar.Back.IsEnabled = canGoBack;
         _toolbar.Forward.IsEnabled = canGoForward;
+        _historyChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>True: the title bar reads the page's history only while the page is on screen.</summary>
+    bool IRecordHistoryOwner.OwnsRecordNavigation => true;
+
+    /// <inheritdoc />
+    bool IRecordHistoryOwner.CanGoBack => _toolbar.Back.IsEnabled;
+
+    /// <inheritdoc />
+    bool IRecordHistoryOwner.CanGoForward => _toolbar.Forward.IsEnabled;
+
+    /// <inheritdoc />
+    event EventHandler? IRecordHistoryOwner.HistoryChanged
+    {
+        add => _historyChanged += value;
+        remove => _historyChanged -= value;
+    }
+
+    /// <summary>The title bar's Back: asks the page for the record opened before.</summary>
+    void IRecordHistoryOwner.GoBack()
+    {
+        if (_toolbar.Back.IsEnabled)
+        {
+            BackRequested?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>The title bar's Forward: asks the page for the record opened after.</summary>
+    void IRecordHistoryOwner.GoForward()
+    {
+        if (_toolbar.Forward.IsEnabled)
+        {
+            ForwardRequested?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Unfolds the record's pane and opens Details, Links or Columns.</summary>
@@ -222,8 +267,12 @@ public sealed partial class RecordWorkspace : UserControl, IDisposable
     /// <summary>Shows the top of Details again, after another record filled it.</summary>
     public void ScrollDetailsToTop() => _tabs.ScrollToTop("Details");
 
-    /// <summary>Stops the page's resizing; the application keeps its parts.</summary>
-    public void Dispose() => _columns.Dispose();
+    /// <summary>Stops the page's resizing and releases the title bar's Back and Forward; the application keeps its parts.</summary>
+    public void Dispose()
+    {
+        _titleBar?.Dispose();
+        _columns.Dispose();
+    }
 
     private void OnViewChanged()
     {
@@ -235,7 +284,9 @@ public sealed partial class RecordWorkspace : UserControl, IDisposable
 
     private void OnKeyDown(object sender, KeyRoutedEventArgs args)
     {
-        if (args.Key is not (VirtualKey.Left or VirtualKey.Right) || !args.KeyStatus.IsMenuKeyDown)
+        // The title bar's buttons answer Alt+Left and Alt+Right themselves.
+        if (_titleBar is { InTitleBar: true } || args.Key is not (VirtualKey.Left or VirtualKey.Right) ||
+            !args.KeyStatus.IsMenuKeyDown)
         {
             return;
         }

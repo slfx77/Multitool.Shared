@@ -13,6 +13,31 @@ public sealed class WorkflowStatusControllerTests
     private static readonly string[] ModelAudioPanes = ["Models", "Audio"];
     private static readonly string[] DuplicateModelPanes = ["Models", "Models"];
 
+    [Fact]
+    public void LoadingSummaryYieldsOnlyToCurrentProgressAndCannotClearNewerStatus()
+    {
+        var host = new WorkflowStatusTestHost();
+        var models = host.Controller.CreateReporter("Models", static () => true, TestContext.Current.CancellationToken);
+        var audio = host.Controller.CreateReporter("Audio", static () => true, TestContext.Current.CancellationToken);
+        host.Controller.SetActivePane("Models");
+        host.Controller.SetTransientMessage(WorkflowStatusMessage.Raw("Opening"));
+        audio.SetStatus("Audio complete");
+        host.Drain();
+        Assert.Equal("Opening", host.Last!.Text);
+        models.SetStatus("12 of 35");
+        host.Drain();
+        Assert.Equal("12 of 35", host.Last!.Text);
+        host.Controller.SetTransientMessage(WorkflowStatusMessage.Raw("Loading"));
+        host.Controller.SetActivePane("Audio");
+        host.Drain();
+        Assert.Equal("Audio complete", host.Last!.Text);
+        host.Controller.SetWindowMessage(WorkflowStatusMessage.Raw("Save failed"));
+        host.Controller.SetTransientMessage(null);
+        audio.SetStatus("Updated");
+        host.Drain();
+        Assert.Equal("Save failed", host.Last!.Text);
+    }
+
     /// <summary>An inactive catalog completion remains available on return without replacing another pane's visible status.</summary>
     [Fact]
     public void InactiveCompletionIsRetainedWithoutReplacingActiveStatus()

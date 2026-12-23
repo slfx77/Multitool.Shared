@@ -56,7 +56,12 @@ internal sealed partial class ExploreGallery
             {
                 return null;
             }
-            return slot == WorldViewerPanelSlot.Export ? Export(item) : Settings(item);
+            return slot switch
+            {
+                WorldViewerPanelSlot.Export => Export(item),
+                WorldViewerPanelSlot.Settings => Settings(item),
+                _ => null
+            };
         }
 
         private static ComboBox Choice(string key, string header, string[] items, int selected = 0)

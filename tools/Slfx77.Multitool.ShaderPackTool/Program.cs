@@ -9,8 +9,9 @@ namespace Slfx77.Multitool.ShaderPackTool;
 /// <summary>Compiles shader inventories into packs: <c>Slfx77.Multitool.ShaderPackTool output-folder inventory...</c>.</summary>
 /// <remarks>
 ///     Started by <c>build/Multitool.ShaderPack.targets</c> after an application's build, with the application's output
-///     folder and the inventories it draws with. Each inventory is compiled in full and its pack written atomically; the
-///     first failure stops the run and leaves earlier packs as they were. Errors are written in MSBuild's canonical form,
+///     folder and the inventories it draws with: the identifier of one the tool knows, or <c>@</c> and the path of a
+///     work list the application wrote. Each inventory is compiled in full and its pack written atomically; the first
+///     failure stops the run and leaves earlier packs as they were. Errors are written in MSBuild's canonical form,
 ///     one line each, so the build lists them as errors. Exit codes: 0 every pack written, 1 a pack could not be
 ///     written, 2 the command line is wrong.
 /// </remarks>
@@ -19,20 +20,36 @@ internal static class Program
     private const string Origin = "Slfx77.Multitool.ShaderPackTool";
 
     /// <summary>Packs every inventory named on the command line into the output folder.</summary>
-    /// <param name="args">The output folder, then one or more inventory identifiers.</param>
+    /// <param name="args">The output folder, then one or more inventory identifiers or work lists.</param>
     /// <returns>The exit code.</returns>
     private static int Main(string[] args)
     {
         var known = string.Join(", ", KnownShaderInventories.Identifiers);
         if (args.Length < 2 || string.IsNullOrWhiteSpace(args[0]))
         {
-            Fail("MTSP0002", $"usage: {Origin} output-folder inventory...; known inventories: {known}");
+            Fail("MTSP0002", $"usage: {Origin} output-folder inventory|@work-list...; known inventories: {known}");
             return 2;
         }
 
         var inventories = new List<ShaderInventory>();
         foreach (var identifier in args.Skip(1).Distinct(StringComparer.Ordinal))
         {
+            if (identifier.StartsWith('@'))
+            {
+                try
+                {
+                    inventories.Add(KnownShaderInventories.ReadWorkList(identifier[1..]));
+                }
+                catch (Exception failure) when (failure is InvalidDataException or IOException or
+                                                UnauthorizedAccessException)
+                {
+                    Fail("MTSP0005", $"work list '{identifier[1..]}': {failure.Message}");
+                    return 2;
+                }
+
+                continue;
+            }
+
             if (!KnownShaderInventories.TryGet(identifier, out var inventory))
             {
                 Fail("MTSP0002", $"unknown inventory '{identifier}'; known inventories: {known}");

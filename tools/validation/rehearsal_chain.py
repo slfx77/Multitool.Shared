@@ -53,6 +53,7 @@ import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path, PureWindowsPath
+from uuid import UUID
 
 HERE = Path(__file__).resolve().parent
 TABLE_PATH = HERE / "rehearsal-links.json"
@@ -303,6 +304,8 @@ def compose_links(table: dict, context: dict, attempts: dict | None = None) -> l
                    "--repository", f"{app['label']}={workspace}/{app['folder']}"]
         if app.get("corpus"):
             prepare += ["--corpus", f"{app['label']}={workspace}/{app['folder']}/Sample"]
+        if app.get("nmt_records"):
+            prepare.append("--nmt-records")
         for fixture in app.get("fixtures", []):
             prepare += ["--fixture", fixture]
         check = [*chain_py, "check-archive", "--manifest", f"{evidence}/source-manifest.json", "--label", app["label"],
@@ -353,26 +356,35 @@ def compose_links(table: dict, context: dict, attempts: dict | None = None) -> l
                               "--attempt", "{attempt}", *effective_table_args]}],
                 outputs=[{"path": manifest}, {"path": root, "listed_in": manifest}], source_root=root, manifest=manifest)
             first, marks = [f"{key}.windows-source"], {"source_link": f"{key}.windows-source"}
-            stamp = [f"SourceRevisionId={{fact:head:{key}}}"]
+            # A global SourceRevisionId also marks each Shared DLL with the app's
+            # commit. Apply the two identities locally in each archived project.
+            stamp = [f"CustomAfterMicrosoftCommonTargets={tools}/ArchiveRevisions.targets",
+                     f"MultitoolArchiveRoot={root}", f"MultitoolAppRevision={{fact:head:{key}}}",
+                     f"MultitoolSharedRevision={context['shared_commit']}"]
             source = [f"head:{key}", f"pin:{key}", f"result:{key}.windows-source", "sdk", "tooling"]
             lock_check = lambda: {"argv": [*chain_py, "check-locks", "--root", root, "--manifest", manifest]}
             restore_inputs = source
+        consumer["argv"] += ["--require-assets"]
+        if root != checkout:
+            consumer["argv"] += ["--restore-root", root]
         add(f"{key}.restore", "restore", first, restore_inputs, entry=app, app=key,
             runner=_runner(table, context, app, "restore", full=full, root=root), commands=[lock_check(), consumer],
             cwd=root, scope_root=root, scope_shared=True, **marks)
         add(f"{key}.build", "build", [f"{key}.restore"], [*source, f"result:{key}.restore"], entry=app, app=key,
             runner=_runner(table, context, app, "build", full=full, root=root, properties=stamp), cwd=root, scope_root=root,
             scope_shared=True, **marks)
-        publishes = [("gui", f"{name}-GUI", app["gui_framework"], list(app.get("properties", [])), full, app["project"], [], None),
+        gui_properties = [*app.get("properties", []), *delivery_tools.WINUI_PROPERTIES]
+        publishes = [("gui", f"{name}-GUI", app["gui_framework"], gui_properties, full, app["project"], [], None),
                      ("cli", f"{name}-CLI", "net10.0", [*app.get("properties", []), *app.get("cli_properties", [])], False,
                       app["project"], [], None)]
-        publishes += [(extra["id"], extra["name"], None, list(app.get("properties", [])), full, extra["project"],
+        publishes += [(extra["id"], extra["name"], None, gui_properties, full, extra["project"],
                        list(extra.get("texts", [])), extra.get("minutes")) for extra in app.get("extra", [])]
         for publish_id, folder, framework, properties, publish_full, project, added_texts, estimate in publishes:
             output = f"{delivery}/{name}/{folder}/win-x64"
             verify = {"argv": [*delivery_py, "check-publish", "--table", table_path, "--app", key, "--program", publish_id,
                                "--folder", output, "--log", "{attempt}/msbuild.log", "--source-root", root,
-                               "--commit", f"{{fact:head:{key}}}", "--pwsh", "{pwsh}", "--tools", tools,
+                               "--commit", f"{{fact:head:{key}}}", "--shared-commit", context["shared_commit"],
+                               "--pwsh", "{pwsh}", "--tools", tools,
                                "--evidence", "{attempt}/publish-check.json"]}
             add(f"{key}.publish-{publish_id}", f"publish-{publish_id}", [f"{key}.restore"], [*source, f"result:{key}.restore"],
                 entry=app, app=key, minutes=estimate, output=output, cwd=root, scope_root=root, scope_shared=True,
@@ -381,7 +393,8 @@ def compose_links(table: dict, context: dict, attempts: dict | None = None) -> l
                 commands=[lock_check(), verify],
                 outputs=[{"path": output, "exclude": [sidecar, *added_texts]}], **marks)
         exe = f"{delivery}/{name}/{name}-CLI/win-x64/{app['exe']}.exe"
-        place = lambda text: text.replace("{exe}", exe).replace("{tools}", tools)
+        sample = f"{workspace}/{app['folder']}/Sample"
+        place = lambda text: text.replace("{exe}", exe).replace("{tools}", tools).replace("{sample}", sample)
         smoke = [{name_: (place(value) if isinstance(value, str) else [place(part) for part in value]
                           if isinstance(value, list) else value) for name_, value in item.items()} for item in app["smoke"]]
         add(f"{key}.smoke-cli", "smoke-cli", [f"{key}.publish-cli"], [f"result:{key}.publish-cli", "tooling"], entry=app,
@@ -401,6 +414,8 @@ def compose_links(table: dict, context: dict, attempts: dict | None = None) -> l
         summary = app["summary"]
         phase_check = {"argv": [*chain_py, "check-phase", "--evidence", evidence, "--phase", app["phase"],
                                 "--summary", summary["file"]]}
+        if app.get("nmt_records"):
+            phase_check["argv"].append("--nmt-records")
         add(f"{key}.linux-phase", "linux-phase", [f"{key}.linux-prepare"],
             [f"result:{key}.linux-prepare", f"guest_sdk:{key}", "guest_memory"], entry=app, app=key,
             commands=[{"argv": [*launcher, "-Phase", app["phase"]]}, phase_check], label=label, unavailable=missing,
@@ -1079,6 +1094,22 @@ def preflight_findings(observations: dict, context: dict, dry_runs: dict | None 
     return findings
 
 
+def external_input_notes(table: dict, context: dict) -> list[str]:
+    """Flag missing local media before archiving, without blocking independent Windows builds."""
+    notes = []
+    for app in table["apps"]:
+        link = app["key"] + ".linux-archive"
+        if app.get("corpus"):
+            folder = Path(context["workspace"]) / app["folder"] / "Sample"
+            if not folder.is_dir():
+                notes.append(f"{link}: missing original game folder {folder}. Attach the external Sample folder before archiving.")
+        for declaration in app.get("fixtures", []):
+            name, _, path = declaration.partition("=")
+            if not Path(path).is_file():
+                notes.append(f"{link}: missing external fixture {name} at {path}.")
+    return notes
+
+
 def lock_notes(observations: dict) -> list[str]:
     """Lock files whose ILLink version differs from HEAD's: a locked restore with the exact SDK will refuse them."""
     notes = []
@@ -1136,6 +1167,8 @@ def linux_archive_findings(manifest: dict, label: str, head: str, shared: str, a
     if source.get("baseCommit") != head:
         findings.append(f"baseCommit {source.get('baseCommit')} is not HEAD {head}")
     if app is not None:
+        if app.get("nmt_records") and manifest.get("nmtRecords") is not True:
+            findings.append("the archive omits the original Neversoft Records check")
         allowlist = source.get("releaseAllowlist") or {}
         shared_paths = load_sibling("rehearsal_delivery").shared_archive_paths(app)
         if allowlist.get("applicationExcluded") != list(app.get("source_exclude", [])) or allowlist.get("sharedIncluded") != shared_paths:
@@ -1561,6 +1594,26 @@ def launch_link(link: dict, spec: dict, spec_path: Path, attempt_dir: Path, cont
 
 # ---------------------------------------------------------------------------------------------- the run
 
+def build_session_id(value: str | None) -> str:
+    """Refuse permanent identity errors before a build request enters the retry queue."""
+    token = (value or "").strip()
+    origin = "--session-id"
+    if not token:
+        origin = "MULTITOOL_BUILD_SESSION_ID"
+        token = os.environ.get(origin, "").strip()
+    if not token:
+        return ""  # The PowerShell gate resolves an ambient CODEX_THREAD_ID or admits anonymously.
+    if token.startswith("(") and token.endswith(")"):
+        token = token[1:-1]
+    try:
+        session = UUID(token)
+    except ValueError:
+        session = None
+    if not session or not session.int or token.lower() not in (session.hex, str(session), "{" + str(session) + "}"):
+        raise SystemExit(f"{origin} must be a nonempty root-thread GUID.")
+    return str(session)
+
+
 def make_context(arguments, table: dict, stored: dict | None) -> dict:
     """The parameters of one rehearsal; a run folder keeps its Shared commit, SDK, delivery root and date."""
     def normal(path: str) -> str:
@@ -1595,7 +1648,7 @@ def make_context(arguments, table: dict, stored: dict | None) -> dict:
     context = {"workspace": normal(arguments.workspace), "run_root": run_root, "delivery_root": normal(arguments.delivery_root),
                "build_sources_root": normal(sources), "shared_commit": arguments.shared_commit, "sdk_version": arguments.sdk_version,
                "dotnet_root": normal(arguments.dotnet_root), "distribution": arguments.distribution or "",
-               "user": arguments.user or "", "session_id": arguments.session_id or "",
+               "user": arguments.user or "", "session_id": build_session_id(arguments.session_id),
                "materials": normal(arguments.relink_materials) if arguments.relink_materials else "",
                "inventory_sha256": arguments.inventory_sha256 or "", "revisions": revisions,
                "date": arguments.date or datetime.now().strftime("%Y%m%d"),
@@ -2017,7 +2070,7 @@ def command_preflight(arguments) -> int:
     differences = run_dry_runs([link for link in links if link["runner"] and not link.get("source_link")], context, table,
                                attempt)
     findings = preflight_findings(observations, context, differences)
-    notes = lock_notes(observations)
+    notes = lock_notes(observations) + external_input_notes(table, context)
     if later:
         print("Dry runs after the extraction of the build folder (in the windows-source links): " + ", ".join(later) + ".")
     write_json(attempt / "preflight.json", {"findings": findings, "notes": notes, "dry_runs": differences,
@@ -2077,6 +2130,10 @@ def command_check_guest(arguments) -> int:
 def command_check_phase(arguments) -> int:
     evidence = Path(arguments.evidence)
     missing = [name for name in (f"source-only-{arguments.phase}-final.json", arguments.summary) if not (evidence / name).is_file()]
+    if not missing and arguments.nmt_records:
+        summary = json.loads((evidence / arguments.summary).read_bytes())
+        if summary.get("OriginalRecordsChecked") is not True:
+            missing.append("original Neversoft Records check")
     for name in missing:
         print(f"PHASE: missing evidence {name}", file=sys.stderr)
     return 1 if missing else 0
@@ -2107,7 +2164,7 @@ def driver_parser() -> argparse.ArgumentParser:
     parser.add_argument("--workspace", default="C:/dev/Multitool")
     parser.add_argument("--distribution", default="", help="WSL distribution for the Linux links.")
     parser.add_argument("--user", default="", help="WSL user for the Linux links.")
-    parser.add_argument("--session-id", default="", help="MULTITOOL_BUILD_SESSION_ID for the build admission queue.")
+    parser.add_argument("--session-id", default="", help="Root-thread GUID for the build admission queue (MULTITOOL_BUILD_SESSION_ID).")
     parser.add_argument("--relink-materials", default="", help="Folder of the native image material set.")
     parser.add_argument("--inventory-sha256", default="", help="Trusted SHA-256 of that set's inventory-provenance.json.")
     parser.add_argument("--revision", action="append", default=[], metavar="KEY=COMMIT",
@@ -2166,6 +2223,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = commands.add_parser("check-phase")
     for name in ("--evidence", "--phase", "--summary"):
         sub.add_argument(name, required=True)
+    sub.add_argument("--nmt-records", action="store_true")
     sub.set_defaults(function=command_check_phase)
     sub = commands.add_parser("check-json")
     sub.add_argument("--path", required=True)

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: 0BSD
 
 using Microsoft.UI.Dispatching;
-using Microsoft.UI.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
@@ -23,18 +22,17 @@ namespace Slfx77.Multitool.WinUI.Worlds;
 ///     result when it has at most 500 matches. Activating an entry (click or Enter) asks the host to open it; arrow keys
 ///     only move the focus, so browsing never loads a world. Labels show the name and count; entries that offer no view
 ///     are marked as having no map. A label is one line, trimmed with an ellipsis at the pane's edge, with the whole
-///     label as its tooltip (<see cref="WorldCatalogRowMarkup" />). Use on the UI thread.
+///     label as its tooltip (<see cref="WorldCatalogRowMarkup" />). The pane is the body of the Maps page's list: the
+///     page's list bar carries its <see cref="Title" /> and the list's footer its <see cref="Count" />. Use on the UI thread.
 /// </remarks>
 [GeneratedWinRTExposedType]
 internal sealed partial class WorldCatalogPane : UserControl, IDisposable
 {
     private const int AutoExpandLimit = 500;
     private readonly WorldCatalogThumbnails _thumbnails;
-    private readonly TextBlock _count = new() { FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis };
     private readonly DispatcherQueueTimer _debounce;
     private readonly TextBlock _empty = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12, 6, 12, 0) };
     private readonly Dictionary<string, TreeViewNode> _entryNodes = new(StringComparer.Ordinal);
-    private readonly TextBlock _heading = new() { FontWeight = FontWeights.SemiBold };
     private readonly Dictionary<TreeViewNode, object> _items = new(ReferenceEqualityComparer.Instance);
     private readonly Action<WorldEntry> _requestEntry;
     private WorldCatalog? _catalog;
@@ -51,31 +49,17 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
         _requestEntry = requestEntry;
         var layout = new Grid();
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        Grid.SetRow(SearchBox, 1);
-        // The count is the list's footer, as on every workspace list.
-        var footer = new ContentPresenter { Style = (Style)Application.Current.Resources["WorkspaceFooterStyle"], Content = _count };
-        _count.VerticalAlignment = VerticalAlignment.Center;
-        Grid.SetRow(footer, 4);
-        Grid.SetRow(Tree, 3);
-        Grid.SetRow(_empty, 3);
-        // The pane's bar, as on every workspace pane; the thumbnail choice joins it at its end.
-        var bar = new Grid { Style = (Style)Application.Current.Resources["WorkspaceBarStyle"] };
-        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        _heading.Style = (Style)Application.Current.Resources["WorkspaceTitleStyle"];
-        bar.Children.Add(_heading);
-        layout.Children.Add(bar);
-        SearchBox.Margin = new Thickness(WorkspaceMetrics.Inset, WorkspaceMetrics.Gap, WorkspaceMetrics.Inset, WorkspaceMetrics.Gap);
-        layout.Children.Add(SearchBox);
-        layout.Children.Add(footer);
+        // The search stands at the top of the list as on every workspace list; the thumbnail choice joins it below.
+        var top = new StackPanel { Spacing = WorkspaceMetrics.Inset, Padding = new Thickness(WorkspaceMetrics.Inset), Children = { SearchBox } };
+        layout.Children.Add(top);
+        Grid.SetRow(Tree, 1);
+        Grid.SetRow(_empty, 1);
         layout.Children.Add(Tree);
         layout.Children.Add(_empty);
+        Count.VerticalAlignment = VerticalAlignment.Center;
         Content = layout;
-        _thumbnails = new WorldCatalogThumbnails(this, layout, _heading, _empty);
+        _thumbnails = new WorldCatalogThumbnails(this, layout, top, _empty);
         _debounce = DispatcherQueue.CreateTimer();
         _debounce.Interval = TimeSpan.FromMilliseconds(200);
         _debounce.IsRepeating = false;
@@ -84,10 +68,9 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
         Tree.Expanding += OnExpanding;
         Tree.ItemInvoked += OnItemInvoked;
         AutomationProperties.SetAutomationId(this, "World.Catalog");
-        AutomationProperties.SetHeadingLevel(_heading, AutomationHeadingLevel.Level2);
         AutomationProperties.SetAutomationId(SearchBox, "World.Catalog.Search");
-        AutomationProperties.SetAutomationId(_count, "World.Catalog.Count");
-        AutomationProperties.SetLiveSetting(_count, AutomationLiveSetting.Polite);
+        AutomationProperties.SetAutomationId(Count, "World.Catalog.Count");
+        AutomationProperties.SetLiveSetting(Count, AutomationLiveSetting.Polite);
         AutomationProperties.SetAutomationId(Tree, "World.Catalog.Tree");
         AutomationProperties.SetAutomationId(_empty, "World.Catalog.Empty");
         RefreshText();
@@ -96,6 +79,23 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
 
     /// <summary>Gets the search box, for hosts and probes that drive it through its automation peer.</summary>
     internal TextBox SearchBox { get; } = new();
+
+    /// <summary>The entry or match count, which the host shows as the list's footer.</summary>
+    internal TextBlock Count { get; } = new()
+    {
+        Style = (Style)Application.Current.Resources["ExploreMetadataStyle"],
+        TextTrimming = TextTrimming.CharacterEllipsis,
+        TextWrapping = TextWrapping.NoWrap
+    };
+
+    /// <summary>The list's title in the current words, as its accessible name reads it.</summary>
+    internal string Title { get; private set; } = string.Empty;
+
+    /// <summary>Reads the list's title from a window catalog, before or after this pane has adopted it.</summary>
+    /// <param name="own">The window's catalog, which holds an application's list words under its captions key; null without a window.</param>
+    /// <param name="shared">Shared's catalog in the same language.</param>
+    internal string TitleIn(IStringCatalog? own, IStringCatalog shared) =>
+        _captionsKey is { } key && own is not null ? own.GetString(key + ".Title") : shared.GetString("World.Catalog");
 
     /// <summary>Gets the tree, whose root nodes are the shown root groups; each row is one trimmed line.</summary>
     internal TreeView Tree { get; } = new()
@@ -178,8 +178,13 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     }
 
     /// <summary>The list's own words: the application's, under its key, once its catalog is mounted.</summary>
-    private (IStringCatalog Strings, string Key) Captions =>
-        _captionsKey is { } key && _groupStrings is { } own ? (own, key) : (_strings, "World.Catalog");
+    /// <remarks>
+    ///     The application's five strings all sit under its key (<c>.Title</c> for the heading), so a resource file
+    ///     compiled by makepri holds the key only as a scope: a key that is both a resource and a scope is refused
+    ///     (PRI175). The shared words keep their own title key.
+    /// </remarks>
+    private (IStringCatalog Strings, string Title, string Key) Captions =>
+        _captionsKey is { } key && _groupStrings is { } own ? (own, key + ".Title", key) : (_strings, "World.Catalog", "World.Catalog");
 
     internal void SetStrings(IStringCatalog strings, IStringCatalog? groupStrings)
     {
@@ -447,13 +452,13 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
         }
     }
 
-    /// <summary>Refreshes the heading, search captions and accessible names.</summary>
+    /// <summary>Refreshes the title, search captions and accessible names.</summary>
     private void RefreshText()
     {
-        var (strings, key) = Captions;
-        _heading.Text = strings.GetString(key);
-        AutomationProperties.SetName(this, _heading.Text);
-        AutomationProperties.SetName(Tree, _heading.Text);
+        var (strings, title, key) = Captions;
+        Title = strings.GetString(title);
+        AutomationProperties.SetName(this, Title);
+        AutomationProperties.SetName(Tree, Title);
         AutomationProperties.SetName(SearchBox, strings.GetString(key + ".Search"));
         SearchBox.PlaceholderText = strings.GetString(key + ".SearchPlaceholder");
     }
@@ -463,15 +468,15 @@ internal sealed partial class WorldCatalogPane : UserControl, IDisposable
     {
         if (_catalog is null || Filter is null)
         {
-            _count.Text = "";
+            Count.Text = "";
             _empty.Text = "";
             _empty.Visibility = Visibility.Collapsed;
             return;
         }
 
         var total = _catalog.Entries.Count;
-        var (strings, key) = Captions;
-        _count.Text = Filter.IsActive
+        var (strings, _, key) = Captions;
+        Count.Text = Filter.IsActive
             ? strings.Format(key + ".Matches", Filter.MatchCount, total)
             : strings.Format(key + ".Count", total);
         string? emptyKey = null;

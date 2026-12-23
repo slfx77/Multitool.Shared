@@ -28,6 +28,7 @@ public sealed class ConversationStringsTests
         [
             .. ConversationLinesText.Keys,
             "Dialogue.Audio",
+            "Dialogue.LineDetails",
             "Dialogue.Browse.Search",
             "Dialogue.Browse.Topics",
             ConversationBrowseTree.UnassignedKey,

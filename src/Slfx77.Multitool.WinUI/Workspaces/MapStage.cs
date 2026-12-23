@@ -27,7 +27,12 @@ public sealed partial class MapStage : UserControl
     /// <param name="commands">The commands over it, from the left.</param>
     /// <param name="views">The tabs that switch between views, for example 2D and 3D, or null.</param>
     /// <param name="viewCommands">The few commands at the right end of the tabs, for example a <see cref="ZoomBar" />, or null.</param>
-    public MapStage(UIElement map, IReadOnlyList<UIElement> commands, SelectorBar? views = null, FrameworkElement? viewCommands = null)
+    /// <param name="endCommands">
+    ///     The commands at the right end of the first line over the picture, for example a view's wireframe and
+    ///     overlay toggles, or null. The other commands wrap in the space to their left.
+    /// </param>
+    public MapStage(UIElement map, IReadOnlyList<UIElement> commands, SelectorBar? views = null, FrameworkElement? viewCommands = null,
+        IReadOnlyList<UIElement>? endCommands = null)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(commands);
@@ -35,7 +40,7 @@ public sealed partial class MapStage : UserControl
         _hint.Style = (Style)resources["ExploreMetadataStyle"];
         AutomationProperties.SetLiveSetting(_hint, AutomationLiveSetting.Polite);
         _stage = new Grid();
-        var tools = commands.Count > 0 ? ModelStage.Commands(commands) : null;
+        var tools = CommandLine(commands, endCommands);
         if (tools is not null)
         {
             tools.Margin = new Thickness(0, 0, 0, WorkspaceMetrics.Inset);
@@ -102,6 +107,34 @@ public sealed partial class MapStage : UserControl
             _below.Content = value;
             _below.Visibility = value is null ? Visibility.Collapsed : Visibility.Visible;
         }
+    }
+
+    /// <summary>The commands over the picture from the left, with the end commands at the right of the first line.</summary>
+    /// <param name="commands">The commands from the left.</param>
+    /// <param name="endCommands">The commands at the right end, or null.</param>
+    /// <returns>The line, or null when there is no command at all.</returns>
+    private static FrameworkElement? CommandLine(IReadOnlyList<UIElement> commands, IReadOnlyList<UIElement>? endCommands)
+    {
+        var start = commands.Count > 0 ? ModelStage.Commands(commands) : null;
+        if (endCommands is not { Count: > 0 })
+        {
+            return start;
+        }
+
+        var end = ModelStage.Commands(endCommands);
+        (end.HorizontalAlignment, end.VerticalAlignment) = (HorizontalAlignment.Right, VerticalAlignment.Top);
+        Grid.SetColumn(end, 1);
+        var line = new Grid
+        {
+            ColumnSpacing = WorkspaceMetrics.Gap,
+            ColumnDefinitions = { new ColumnDefinition(), new ColumnDefinition { Width = GridLength.Auto } }
+        };
+        if (start is not null)
+        {
+            line.Children.Add(start);
+        }
+        line.Children.Add(end);
+        return line;
     }
 
     // The picture keeps the pane's inset; the hint under it stands closer to the edge.

@@ -58,6 +58,7 @@ internal sealed partial class ExploreGallery
         {
             if (_catalog.FirstOrDefault(i => i.Id == entry?.Id) is not { } item) return null;
             if (slot == WorldViewerPanelSlot.Export) return ExportPanel(item);
+            if (slot != WorldViewerPanelSlot.Settings) return null;
             _entry = item.Id;
             _settings = new StackPanel { Spacing = 8 };
             OnDocumentChanged(this, EventArgs.Empty);

@@ -52,6 +52,9 @@ internal static class ScenePs1GpuConstants
     /// <summary>The colour pass adds the inspection fill (O8, <see cref="ScenePs1GpuRouteOptions.InspectionFill" />).</summary>
     internal const uint InspectionFill = 512;
 
+    /// <summary>Keep the modulated colour before dithering and the final five-bit channel cut.</summary>
+    internal const uint FullColor = 1024;
+
     /// <summary>The word of the surface flags.</summary>
     internal const uint SurfaceFlagsWord = 18;
 

@@ -1,6 +1,6 @@
 # Multitool view matrix
 
-[Open the private design review](https://claude.ai/artifact/DbgKBcmAnR2AWgT9yeHtWD). Its index shows the same record with the owner's notes and accepted designs. Updated 17 Dec 2026. The layouts are in Shared; the applications adopt them page by page.
+[Open the private design review](https://claude.ai/artifact/DbgKBcmAnR2AWgT9yeHtWD). Its index shows the same record with the owner's notes and accepted designs. Updated 19 Dec 2026. The layouts are in Shared; the applications adopt them page by page.
 
 | Application | Pages | Web concepts | Shared samples | Samples with a picture | Pages with app pictures |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -10,6 +10,19 @@
 | Oregon Trail Viewer | 10 | 10 | 10 | 10 | 4 |
 | Document Multitool | 3 | 3 | 3 | 3 | 0 |
 | **Total** | **73** | **73** | **73** | **73** | **21** |
+
+## Native follow-up on 19 Dec
+
+The 18 Dec pictures below predate the new folder rows, thumbnail sizing and filtered tabs. The AWE and Neversoft pictures show the root while their concepts show a subfolder. Only the Oregon comparison shows the same folder. The app and concept captures use different pane widths. Check them again at matching sizes before signing off.
+
+| View | Observed in the app on 18 Dec | Still to check in a running app |
+| --- | --- | --- |
+| AWE Files | Model cards at the archive root, including placeholders. No preview selected. | Open a child folder, select a texture and return from the specialist tools. |
+| Neversoft Files | The saved Details preference shows the file list. | Check thumbnail cards and Models scope inside an archive. Check skeleton and animation commands in Model converter. |
+| Oregon Files | DLL and EXE cards, recorded audio waveforms, player and extraction button. | Check Textures and Audio alongside Files. Check embedded resources and selection across tabs. |
+| Oregon Trail | Route and filtering at the start of the toolbar, zoom commands at the end. | Play and the route diagram remain proposals. |
+
+For all four game browsers, verify the Folders switch without changing the tree or checked files. Open a folder from both layouts. Shrink thumbnails to Details, then restore them. Confirm search, preview and selection survive. Check that the bottom-left status gives way to more specific progress and that changing pages prevents late updates from taking over.
 
 ## Reviewing revisions
 
@@ -66,8 +79,8 @@ Source paths start at `src/NeversoftMultitool/App/`.
 
 | Area | Page | Concept | Shared sample | Sample picture | App pictures | App source | Differences and open questions |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Assets | Files (Textures and Audio are the same page, scoped) | NA3 | `#assets/t2/files` | 2026-12-17 | 2026-12-11 | `Tabs/Files/FilesTab.xaml`, `Tabs/Files/FilesExtractionPane.xaml`, `Tabs/Files/FilesAudioSurface.xaml` | Not in the mockup: One full build (THPS2 for PlayStation), with models drawn for a sample of its files; two phone games hold their sprite sequences and a posed rider for three of 69 clips.<br>Proposed: Original hardware: the checks Warped textures and Reduced colors, both off. NMT's renderer has the two switches since 3447c12a, but no control for them. |
-| Assets | Models (the app's Meshes) | NA3 | `#assets/t2/models` | 2026-12-17 | 2026-12-11 | `Tabs/MeshConverterTab.xaml` | Proposed: Meshes as a tab of Assets with the shared name Models; in the app it is its own page.<br>Not in the mockup: Visibility groups are a made-up example and the conversion details hold no report; skeletons and animation banks from other files cannot be chosen. |
+| Assets | Files | NA3 | `#assets/t2/files` | 2026-12-17 | 2026-12-18 | `Tabs/Files/FilesTab.xaml`, `Tabs/Files/FilesExtractionPane.xaml`, `Tabs/Files/FilesAudioSurface.xaml` | Not in the mockup: One full build (THPS2 for PlayStation), with models drawn for a sample of its files; two phone games hold their sprite sequences and a posed rider for three of 69 clips.<br>Proposed: Original hardware: the checks Warped textures and Reduced colors, both off. NMT's renderer has the two switches since 3447c12a, but no control for them. |
+| Assets | Models | NA3 | `#assets/t2/models` | 2026-12-17 | 2026-12-11 | `Tabs/Files/FilesTab.xaml.cs`, `Tabs/MeshConverterTab.xaml` | Models filters Files. Model converter retains specialist commands.<br>Not in the mockup: Visibility groups are a made-up example and the conversion details hold no report; skeletons and animation banks from other files cannot be chosen. |
 | Assets | Batch Export | NA3 | `#assets/t2/batch` | 2026-12-17 | — | `Tabs/Files/FilesExtractionPane.xaml`, `Tabs/Files/FilesExtractionRun.cs` | Proposed: Its own tab here; the app reaches it as a filter or pane of the Assets browser. |
 | Data | Overview | NO2 | `#overview/t2` | 2026-12-17 | — | `Tabs/GameDataTab.cs` | — |
 | Data | Records | NR1 | `#records/t2` | 2026-12-17 | 2026-12-11 | `Tabs/GameDataTab.cs` | Not in the mockup: The app draws only the rows in view and caps a group at 1,000; the parts table here draws all 1,113.<br>Proposed: Pictures the app names without a link are linked and shown. |
@@ -87,10 +100,10 @@ Source paths start at `src/AweMultitool/App/`.
 
 | Area | Page | Concept | Shared sample | Sample picture | App pictures | App source | Differences and open questions |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Assets | Files | AA2 | `#assets/jimmy/files` | 2026-12-17 | 2026-12-11 | `Tabs/ArchiveTab.cs`, `Tabs/ArchiveGalleryItem.cs` | Not in the mockup: A few small models are drawn in 3D; sounds are near the original, not equal. |
-| Assets | Models | AA3 | `#assets/jimmy/models` | 2026-12-17 | 2026-12-11 | `Tabs/ModelsTab.xaml`, `Controls/ModelViewerControl.xaml` | Not in the mockup: Source checks, source JSON, the Blender package and texture export are simulated. The outfit choice of Battle for Bikini Bottom is missing: no such game is held. |
-| Assets | Textures | AA2 | `#assets/jimmy/textures` | 2026-12-17 | 2026-12-11 | `Tabs/TexturesTab.xaml` | — |
-| Assets | Audio | AA2 | `#assets/jimmy/audio` | 2026-12-17 | — | `Tabs/AudioTab.xaml` | — |
+| Assets | Files | AA2 | `#assets/jimmy/files` | 2026-12-17 | 2026-12-18 | `Tabs/ArchiveTab.cs`, `Tabs/ArchiveGalleryItem.cs` | Not in the mockup: A few small models are drawn in 3D; sounds are near the original, not equal. |
+| Assets | Models | AA3 | `#assets/jimmy/models` | 2026-12-17 | 2026-12-11 | `Tabs/ArchiveTab.cs`, `Tabs/ModelsTab.xaml`, `Controls/ModelViewerControl.xaml` | Filtered Files view. The dedicated tools remain available. Not in the mockup: Source checks, source JSON, the Blender package and texture export are simulated. The outfit choice of Battle for Bikini Bottom is missing: no such game is held. |
+| Assets | Textures | AA2 | `#assets/jimmy/textures` | 2026-12-17 | 2026-12-11 | `Tabs/ArchiveTab.cs`, `Tabs/TexturesTab.xaml` | Filtered Files view. The dedicated tools remain available. |
+| Assets | Audio | AA2 | `#assets/jimmy/audio` | 2026-12-17 | — | `Tabs/ArchiveTab.cs`, `Tabs/AudioTab.xaml` | Filtered Files view. The dedicated tools remain available. |
 | Assets | Batch Export | AA2 | `#assets/jimmy/batch` | 2026-12-17 | — | `Tabs/ArchiveTab.ModelExport.cs`, `Tabs/ArchiveTab.ImageExport.cs` | Proposed: Its own tab here; the app reaches it as a filter or pane of the Assets browser. |
 | Folder Data | Overview | AO1 | `#overview/jimmy` | 2026-12-17 | — | `Data/OverviewTabAdapter.cs`, `Data/DataWorkspace.cs` | Proposed: Find in counts and Copy summary. |
 | Folder Data | Records | ARE1 | `#records/jimmy/lights` | 2026-12-17 | — | `Tabs/ScriptsTab.xaml`, `Tabs/ScriptsTab.Contents.cs` | Not in the mockup: Items are held for 5 of 138 files; the rest are listed. |
@@ -111,15 +124,15 @@ Source paths start at `src/OregonTrailViewer/App/`.
 
 | Area | Page | Concept | Shared sample | Sample picture | App pictures | App source | Differences and open questions |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Assets | Files | OA2 | `#assets/ot/files` | 2026-12-17 | 2026-12-11 | `Pages/BatchConverterPage.xaml`, `Pages/BatchConverterPage.Conversion.cs` | Not in the mockup: The three songs and most recordings play as a silent clock. |
-| Assets | Textures | OA2 | `#assets/ot/textures` | 2026-12-17 | — | `Pages/BatchConverterPage.Thumbnails.cs` | Proposed: Its own tab here; the app reaches it as a filter or pane of the Assets browser. |
-| Assets | Audio | OA2 | `#assets/ot/audio` | 2026-12-17 | — | `Pages/BatchConverterPage.Midi.cs` | Proposed: Its own tab here; the app reaches it as a filter or pane of the Assets browser. |
+| Assets | Files | OA2 | `#assets/ot/files` | 2026-12-17 | 2026-12-18 | `Pages/BatchConverterPage.xaml`, `Pages/BatchConverterPage.Conversion.cs` | Not in the mockup: The three songs and most recordings play as a silent clock. |
+| Assets | Textures | OA2 | `#assets/ot/textures` | 2026-12-17 | — | `Pages/BatchConverterPage.Thumbnails.cs` | Filtered Files view. Reuses the open catalog and its extraction checks. |
+| Assets | Audio | OA2 | `#assets/ot/audio` | 2026-12-17 | — | `Pages/BatchConverterPage.Midi.cs` | Filtered Files view. Reuses the open catalog and its extraction checks. |
 | Assets | Batch Export | OA2 | `#assets/ot/batch` | 2026-12-17 | — | `Controls/ConversionResultsView.xaml` | Proposed: Its own tab here; the app reaches it as a filter or pane of the Assets browser.<br>Proposed: The type filter with Select all in place of the app's twelve category switches. |
 | Data | Overview | OO1 | `#overview/ot` | 2026-12-17 | — | `Data/CatalogDataView.cs`, `Data/CatalogExtractionPanel.cs`, `Controls/CatalogTableView.xaml` | Not in the mockup: The byte view holds the first 256 bytes of a resource. |
 | Data | Records | OD1 | `#records/ot` | 2026-12-17 | 2026-12-11 | `Data/DialogRecordsPage.cs` | Not in the mockup: A module opened alone, and the Windows 3.1 text records, are on the v17 site. |
 | Data | Layouts | OL1 | `#layouts/ot` | 2026-12-17 | 2026-12-11 | `Data/CatalogDataView.cs` | Proposed: The page list with search, the page text, details and button pictures; the app turns pages. |
 | Data | Reports | OR1 | `#reports/ot` | 2026-12-17 | — | `Data/OregonReportsPage.cs` | — |
-| Maps | Trail | OM1 | `#maps/ot` | 2026-12-17 | 2026-12-11 | `Data/TrailMapsPane.cs`, `Data/TrailMapPreview.cs` | Proposed: Play, the strip of stops, the other routes as dashed lines, playback speed, and the Landmarks layer with Landmark names, Color scheme and Image brightness. |
+| Maps | Trail | OM1 | `#maps/ot` | 2026-12-17 | 2026-12-18 | `Data/TrailMapsPane.cs`, `Data/TrailMapPreview.cs` | Proposed: Play, the strip of stops, the other routes as dashed lines, playback speed, and the Landmarks layer with Landmark names, Color scheme and Image brightness. |
 | Settings | Preferences | S2 | `#settings/ot` | 2026-12-17 | — | `MainWindow.xaml.cs` | Not in the mockup: Changes last until the page reloads; cache sizes are sample figures. |
 
 ## Document Multitool

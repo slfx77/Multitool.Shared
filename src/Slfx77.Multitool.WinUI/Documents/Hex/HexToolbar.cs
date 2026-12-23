@@ -213,7 +213,7 @@ internal sealed class HexToolbar : UserControl
         }
         _offset.FontFamily = new FontFamily("Consolas");
         _previous.Padding = _next.Padding = _go.Padding = new Thickness(4, 3, 4, 4);
-        var address = new Grid();
+        var address = new Grid { ColumnSpacing = 6 };
         address.ColumnDefinitions.Add(new ColumnDefinition());
         address.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         _offsetFormat.Items.Add(new ComboBoxItem());

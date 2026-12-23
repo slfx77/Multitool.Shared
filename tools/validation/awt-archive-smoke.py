@@ -88,14 +88,27 @@ def main() -> None:
     assert run('implicit-selection', [str(header), '-o', str(out)], 2) is None
     assert not out.exists()
     assert run('invalid-selection', [str(header), '--entry', 'wrong', '-o', str(out)], 2) is None
+    assert not out.exists()
     report = run('selected-export', [str(header), '--entry', *entries, '-o', str(out)])
     expected = json.loads((header.parent / 'expected.json').read_text())
-    for actual, original in zip(report['exports'], expected):
-        assert actual['id'] == original['id'] and actual['sha256'] == original['sha256']
-        assert hashlib.sha256(Path(actual['path']).read_bytes()).hexdigest() == original['sha256']
-    refusal = run('overwrite-refused', [str(header), '--entry', *entries, '-o', str(out)], 1)
+    occupied = args.output / 'occupied'
+    occupied.mkdir()
+    sentinels = {}
+    for actual, original in zip(report['exports'], expected, strict=True):
+        assert not actual['error'] and actual['id'] == original['id'] and actual['sha256'] == original['sha256']
+        path = Path(actual['path']).resolve()
+        target = occupied / path.relative_to(out.resolve())
+        assert target not in sentinels
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == original['sha256']
+        # Distinct contents make an accidental rewrite with the same archive bytes detectable.
+        target.parent.mkdir(parents=True, exist_ok=True)
+        sentinels[target] = b'keep-' + original['id'].encode('ascii')
+        target.write_bytes(sentinels[target])
+    assert sum(p.is_file() for p in out.rglob('*')) == len(expected)
+    refusal = run('overwrite-refused', [str(header), '--entry', *entries, '-o', str(occupied)], 1)
+    assert [row['id'] for row in refusal['exports']] == entries
     assert all(row['error'] for row in refusal['exports'])
-    assert len(list(out.rglob('*.*'))) == 4
+    assert {p: p.read_bytes() for p in occupied.rglob('*') if p.is_file()} == sentinels
     corpora = []
     if args.corpus:
         for directory in sorted(args.corpus.iterdir()):
@@ -105,6 +118,9 @@ def main() -> None:
             if not headers:
                 continue
             catalog = run(f'corpus-{len(corpora)}', [str(headers[0])])
+            assert catalog['headerSha256'] == hashlib.sha256(headers[0].read_bytes()).hexdigest()
+            assert catalog['totalEntries'] == len(catalog['entries']) > 0
+            assert len({row['id'] for row in catalog['entries']}) == catalog['totalEntries']
             corpora.append({'build': directory.name, 'version': catalog['majorVersion'], 'records': catalog['totalEntries'],
                             'decodedBytes': sum(row['bytes'] for row in catalog['entries']), 'headerSha256': catalog['headerSha256']})
         assert {item['version'] for item in corpora} == {5, 7}

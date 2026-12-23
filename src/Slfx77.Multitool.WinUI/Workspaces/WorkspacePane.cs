@@ -35,6 +35,7 @@ public sealed partial class WorkspacePane : UserControl
     private readonly ToolTip _tip = new();
     private bool _foldsRight;
     private bool _open = true;
+    private Action? _nameFold;
 
     /// <summary>Creates a pane whose bar lines up with every other pane's bar.</summary>
     public WorkspacePane()
@@ -142,9 +143,16 @@ public sealed partial class WorkspacePane : UserControl
             localization.Bind(_tip, ContentControl.ContentProperty, Render);
         }
         Name();
+        _nameFold = Name;
         OpenChanged += (_, _) => Name();
         Show();
     }
+
+    /// <summary>The fold button, for a host that keeps automation identities of its own on it.</summary>
+    internal Button FoldButton => _fold;
+
+    /// <summary>Reads the pane's name again for the fold button, after the name it reads has changed.</summary>
+    internal void RenameFold() => _nameFold?.Invoke();
 
     /// <summary>Lets the page hide the whole pane with a command of its own, instead of folding it to its edge.</summary>
     public void EnableHide()

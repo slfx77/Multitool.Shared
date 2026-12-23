@@ -5,6 +5,7 @@ WindowsSourceTests alone start git, on two small repositories it makes in a temp
 """
 from __future__ import annotations
 
+import base64
 import contextlib
 import gzip
 import hashlib
@@ -19,6 +20,8 @@ import sys
 import tarfile
 import tempfile
 import unittest
+import zipfile
+from unittest.mock import patch
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -57,6 +60,84 @@ IDENTITY = {"application": "NeversoftMultitool", "version": "1.3.4", "commits": 
 ENTRIES = [entry("source/NeversoftMultitool-7911c0bd.tar.gz", b"archive"),
            entry("NeversoftMultitool-GUI/win-x64/NeversoftMultitool.exe", b"MZ gui"),
            entry("NeversoftMultitool-CLI/linux-x64/NeversoftMultitool", b"\x7fELF cli")]
+
+
+class RuntimePackTests(unittest.TestCase):
+    """Runtime documents come from release programs and their exact NuGet archives."""
+
+    def setUp(self):
+        self.rt = delivery.runtime
+        self.rid = "linux-x64"
+        self.target = f".NETCoreApp,Version=v10.0/{self.rid}"
+        self.package = f"Microsoft.NETCore.App.Runtime.{self.rid}"
+        self.key = f"runtimepack.{self.package}/10.0.12"
+        self.deps = {"runtimeTarget": {"name": self.target}, "targets": {self.target: {self.key: {}}},
+                     "libraries": {self.key: {"type": "runtimepack"}}}
+        self.config = {"runtimeOptions": {"includedFrameworks": [{"name": "Microsoft.NETCore.App",
+                                                                 "version": "10.0.12"}]}}
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+
+    def bundle(self):
+        start = 8 + len(self.rt.MARKER)
+        a, b = json.dumps(self.deps).encode(), json.dumps(self.config).encode()
+        return (struct.pack("<q", start + len(a + b)) + self.rt.MARKER + a + b
+                + struct.pack("<IIIb1s5q", 6, 0, 2, 1, b"x", start, len(a), start + len(a), len(b), 0))
+
+    def test_metadata_spans_must_precede_the_bundle_header(self):
+        data = self.bundle()
+        self.assertEqual(self.rt.embedded_documents(data), [self.deps, self.config])
+        for bad in (data[:-1], data[:-40] + struct.pack("<q", len(data)) + data[-32:], b"no bundle"):
+            with self.assertRaises(ValueError):
+                self.rt.embedded_documents(bad)
+
+    def test_reject_wrong_rid_inactive_pack_or_different_framework_version(self):
+        with self.assertRaisesRegex(ValueError, "platform"):
+            self.rt.runtime_packs(self.deps, self.config, "win-x64")
+        self.config["runtimeOptions"]["includedFrameworks"][0]["version"] = "10.0.11"
+        with self.assertRaisesRegex(ValueError, "metadata mismatch"):
+            self.rt.runtime_packs(self.deps, self.config, self.rid)
+        self.deps["targets"][self.target].clear()
+        with self.assertRaisesRegex(ValueError, "inactive"):
+            self.rt.runtime_packs(self.deps, self.config, self.rid)
+
+    def test_source_archive_and_offline_coverage(self):
+        import base64
+        import zipfile
+
+        folder = self.root / "cache" / self.package.lower() / "10.0.12"
+        folder.mkdir(parents=True)
+        archive = folder / f"{self.package.lower()}.10.0.12.nupkg"
+        with zipfile.ZipFile(archive, "w") as z:
+            z.writestr("runtime.nuspec", f"<package><metadata><id>{self.package}</id>"
+                       "<version>10.0.12</version></metadata></package>")
+            z.writestr("LICENSE.TXT", b"license\r\n")
+            z.writestr("THIRD-PARTY-NOTICES.TXT", b"notices\n")
+        archive.with_suffix(".nupkg.sha512").write_bytes(base64.b64encode(hashlib.sha512(archive.read_bytes()).digest()))
+        program = dict(platform=self.rid, folder="app-CLI", id="linux", exe="app")
+        exe = self.root / program["folder"] / self.rid / "app"
+        exe.parent.mkdir(parents=True)
+        exe.write_bytes(self.bundle())
+        for name, content in self.rt.materials(self.root, [program], self.root / "cache").items():
+            destination = self.root / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(content)
+        archive.write_bytes(b"wrong")
+        with self.assertRaisesRegex(ValueError, "file hash mismatch"):
+            self.rt.materials(self.root, [program], self.root / "cache")
+        self.assertEqual(self.rt.findings(self.root, [program]), [])
+        license_path = self.root / "notices/runtime" / self.package / "10.0.12/LICENSE.TXT"
+        self.assertEqual(license_path.read_bytes(), b"license\r\n")
+        license_path.unlink()
+        self.assertTrue(self.rt.findings(self.root, [program]))
+
+    def test_desktop_and_projection_packs_keep_their_own_identities(self):
+        packs = self.rt.required_texts
+        self.assertEqual(packs("Microsoft.WindowsDesktop.App.Runtime.win-x64"), ("LICENSE",))
+        self.assertEqual(packs("Microsoft.Windows.SDK.NET.Ref"), ())
+        with self.assertRaisesRegex(ValueError, "unreviewed"):
+            packs("New.Pack")
 
 
 class ManifestTests(unittest.TestCase):
@@ -130,6 +211,41 @@ class ArchiveTests(unittest.TestCase):
         self.assertIn("tar -xzf BethesdaMultitool-f28ba3d9.ddxconv-ef1ca649.tar.gz -C BethesdaMultitool-src", text)
         self.assertIn("dotnet restore BethesdaMultitool.slnx --locked-mode --configfile NuGet.Config", text)
         self.assertIn("-p:Platform=x64", text)
+        self.assertIn("dotnet restore src/DDXConv/DDXConv/DDXConv.csproj --runtime win-x64 --locked-mode", text)
+        self.assertIn("MultitoolDdxRevision=" + commits["ddxconv"], text)
+        self.assertIn("MultitoolSharedRevision=" + commits["shared"], text)
+        self.assertIn("MultitoolAppRevision=" + commits["application"], text)
+        self.assertIn("Resolve-Path ../../ArchiveRevisions.targets", text)
+        publishes = [line for line in text.split("```powershell")[1].split("```")[0].splitlines() if line.startswith("dotnet publish")]
+        self.assertEqual(len(publishes), 3)
+        for line in publishes:
+            self.assertIn("@stamp", line)
+            self.assertEqual("-p:WindowsAppSDKSelfContained=false" in line, "-CLI/" not in line)
+            self.assertEqual("-p:PublishSingleFile=false" in line, "-CLI/" not in line)
+        self.assertIn("out/BethesdaAudioTranscriber/win-x64", text)
+
+    def test_linux_rebuild_restores_the_locked_graph_and_stamps_each_archive(self):
+        for app in TABLE["apps"]:
+            with self.subTest(app=app["key"]):
+                commits = {"application": "a" * 40, "shared": SHARED}
+                if app["key"] == "bmt":
+                    commits["ddxconv"] = "d" * 40
+                identity = {"commits": commits, "sdk": {"windows": "10.0.401", "linux": "10.0.402"}}
+                text = delivery.application_source_text(app, identity, TABLE)
+                self.assertIn("Bash with .NET SDK 10.0.402", text)
+                script = text.split("```bash")[1].split("```")[0]
+                self.assertIn(f"cd {app['name']}-src/{app['name']}-aaaaaaaa", script)
+                self.assertIn(f"dotnet restore {app['project']} --locked-mode --configfile NuGet.Config", script)
+                self.assertIn("-p:EnableWindowsTargeting=true", script)
+                self.assertIn("-p:MultitoolAppRevision=" + commits["application"], script)
+                self.assertIn("-p:MultitoolSharedRevision=" + SHARED, script)
+                self.assertIn("$PWD/../../ArchiveRevisions.targets", script)
+                self.assertEqual("-p:MultitoolDdxRevision=" in script, app["key"] == "bmt")
+                self.assertEqual("-p:BuildTestsOnly=true" in script, app["key"] == "bmt")
+                self.assertEqual("-p:PublishSingleFile=true" in script, app["key"] in ("otv", "bmt"))
+                self.assertIn(f"dotnet publish {app['project']} -f net10.0 -r linux-x64 --self-contained true --no-restore", script)
+                self.assertIn(f"out/{app['name']}-CLI/linux-x64", script)
+                self.assertNotIn("win-x64", script)
 
     def test_left_out_paths_reach_both_archive_runs_and_the_source_note(self):
         # The owner's answer of November 24 (licensing question 5): the archive leaves these out; Shared's keeps all.
@@ -250,6 +366,97 @@ class NoticeTests(unittest.TestCase):
                                  changed if program["platform"] == "linux-x64" else [])
 
 
+class WebViewPublishTests(unittest.TestCase):
+    """A matching version label alone is insufficient for the loose browser SDK."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        self.project = root / "App.csproj"
+        self.exe = root / "out" / "App.exe"
+        self.cache = root / "cache"
+        self.version = "1.0.3967.48"
+        package = "Microsoft.Web.WebView2"
+        relative = f"{package.lower()}/{self.version}"
+        folder = self.cache / relative
+        folder.mkdir(parents=True)
+        self.archive = folder / f"{package.lower()}.{self.version}.nupkg"
+        self.notice = self.exe.parent / "LICENSES/nuget" / relative
+        self.notice.mkdir(parents=True)
+        with zipfile.ZipFile(self.archive, "w") as sdk:
+            sdk.writestr("Sdk.nuspec", "<package><metadata>"
+                         f"<id>{package}</id><version>{self.version}</version></metadata></package>")
+            for member in delivery.WEBVIEW_FILES:
+                data = member.encode() + b"\n"
+                sdk.writestr(member, data)
+                if member.endswith(".txt"):
+                    (self.notice / member).write_bytes(data.replace(b"\n", b"\r\n"))
+                else:
+                    (self.exe.parent / Path(member).name).write_bytes(data)
+        digest = base64.b64encode(hashlib.sha512(self.archive.read_bytes()).digest())
+        self.archive.with_suffix(".nupkg.sha512").write_bytes(digest)
+        self.metadata = folder / ".nupkg.metadata"
+        self.metadata.write_text(json.dumps({"contentHash": "lock-value"}))
+        tfm = "net10.0-windows10.0.19041/win-x64"
+        self.project.with_name("packages.lock.json").write_text(json.dumps({"dependencies": {
+            tfm: {package: {"resolved": self.version, "contentHash": "lock-value"}}}}))
+        self.deps = self.exe.with_suffix(".deps.json")
+        key = f"{package}/{self.version}"
+        self.deps.write_text(json.dumps({"runtimeTarget": {"name": tfm}, "targets": {tfm: {key: {}}},
+                                         "libraries": {key: {"sha512": "sha512-lock-value"}}}))
+
+    def check(self, build=None):
+        return delivery.check_webview_package(self.project, self.exe, self.cache, build)
+
+    def test_projection_inputs_and_precompiled_outputs_are_separate(self):
+        result = self.check()
+        self.assertEqual(len(result["dll_sha256"]), 3)
+        self.assertFalse(result["ready_to_run"])
+        path = self.exe.parent / "Microsoft.Web.WebView2.Core.Projection.dll"
+        build = self.project.parent / "bin/x64/Release"
+        compiled = self.project.parent / "obj/x64/Release/R2R"
+        build.mkdir(parents=True)
+        compiled.mkdir(parents=True)
+        shutil.copyfile(path, build / path.name)
+        path.write_bytes(b"precompiled")
+        shutil.copyfile(path, compiled / path.name)
+        self.assertTrue(self.check(build)["ready_to_run"])
+        with self.assertRaisesRegex(ValueError, "Projection.dll differs"):
+            self.check()
+        path.write_bytes(b"stale")
+        with self.assertRaisesRegex(ValueError, "ReadyToRun output"):
+            self.check(build)
+        (build / path.name).write_bytes(b"wrong origin")
+        with self.assertRaisesRegex(ValueError, "ReadyToRun input"):
+            self.check(build)
+
+    def test_reject_changed_sdk_files_and_texts(self):
+        for folder in (self.exe.parent, self.notice):
+            for file in folder.iterdir():
+                if file.is_file() and file != self.deps:
+                    with self.subTest(name=file.name):
+                        before = file.read_bytes()
+                        file.write_bytes(before + b"changed")
+                        with self.assertRaisesRegex(ValueError, "differs from Microsoft.Web.WebView2"):
+                            self.check()
+                        file.write_bytes(before)
+
+    def test_manifest_content_hash_and_package_digest_are_all_checked(self):
+        graph = self.deps.read_text()
+        self.deps.write_text(graph.replace(self.version, "1.0.3719.77"))
+        with self.assertRaisesRegex(ValueError, "dependency manifest"):
+            self.check()
+        self.deps.write_text(graph)
+        self.metadata.write_text('{"contentHash":"different"}')
+        with self.assertRaisesRegex(ValueError, "metadata differs"):
+            self.check()
+        self.metadata.write_text('{"contentHash":"lock-value"}')
+        self.archive.write_bytes(self.archive.read_bytes() + b"change")
+        with self.assertRaisesRegex(ValueError, "file hash mismatch"):
+            self.check()
+
+
 class BinaryTests(unittest.TestCase):
     def test_executable_kinds(self):
         self.assertEqual(delivery.executable_kind(pe(0x8664)), "pe-x64")
@@ -260,6 +467,40 @@ class BinaryTests(unittest.TestCase):
         self.assertEqual(delivery.executable_kind(b"MZ" + bytes(0x60)), "mz-without-pe")
         self.assertEqual(delivery.executable_kind(b"#!/bin/sh\n"), "unknown")
         self.assertEqual(delivery.executable_kind(b""), "unknown")
+
+    def test_shader_sidecars_must_match_the_build_including_their_fingerprint(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            build, output = Path(temporary) / "build", Path(temporary) / "publish"
+            build.mkdir()
+            output.mkdir()
+            app = delivery.app_entry(TABLE, "bmt")
+            name = "BethesdaMultitool.Shaders.dxbcpack"
+            pack = b"BMTDXBC1\x01\0\0\0" + bytes(32) + b"entry"
+            neutral = b"MTSHPACK\x02\0\0\0" + b"entry"
+            check = lambda: delivery.shader_pack_findings(app, "gui", build, output)
+            self.assertEqual(2, len(check()[1]))
+            for folder in (build, output):
+                (folder / "neutral.shaderpack").write_bytes(neutral)
+            self.assertEqual(({"neutral.shaderpack": hashlib.sha256(neutral).hexdigest()}, []),
+                             delivery.shader_pack_findings(app, "cli", build, output))
+            (build / name).write_bytes(pack)
+            self.assertIn("missing from publish", check()[1][0])
+            (output / name).write_bytes(pack)
+            self.assertEqual([], check()[1])
+            (output / name).write_bytes(pack[:12] + b"X" + pack[13:])
+            self.assertIn("published bytes differ", check()[1][0])
+            for folder in (build, output):
+                (folder / name).write_bytes(b"")
+            self.assertIn("empty shader pack", check()[1][0])
+
+    def test_neutral_pack_is_required_only_on_the_three_consuming_apps(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            for app in TABLE["apps"]:
+                for program in ("gui", "cli"):
+                    _, failures = delivery.shader_pack_findings(app, program, Path(temporary), Path(temporary))
+                    self.assertEqual(app["key"] != "otv", any("neutral.shaderpack" in f for f in failures))
+                    self.assertEqual(app["key"] == "bmt" and program == "gui",
+                                     any("dxbcpack" in f for f in failures))
 
     def test_commit_in_the_product_version(self):
         self.assertEqual(delivery.version_commit("1.3.4+" + COMMIT), COMMIT)
@@ -275,6 +516,27 @@ class BinaryTests(unittest.TestCase):
             plain = Path(folder) / "plain.dll"
             plain.write_bytes(pe())
             self.assertIsNone(delivery.product_version(plain))
+
+    def test_shared_versions_before_bundling_and_in_loose_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            build, publish = Path(tmp) / "build", Path(tmp) / "publish"
+            build.mkdir()
+            publish.mkdir()
+            name = "Slfx77.Multitool.Core.dll"
+            self.assertTrue(delivery.shared_module_versions(build, publish, COMMIT)[1])
+            (build / name).touch()
+            (build / "Unrelated.dll").touch()
+            with patch.object(delivery, "product_version", return_value="1.0+" + COMMIT):
+                versions, failures = delivery.shared_module_versions(build, publish, COMMIT)
+                self.assertEqual(failures, [])
+                self.assertEqual(versions, {"build": {name: "1.0+" + COMMIT}, "publish": {}})
+            (publish / name).touch()
+            wrong = "0" * 40 if COMMIT != "0" * 40 else "1" * 40
+            with patch.object(delivery, "product_version", side_effect=["1.0+" + wrong, None]):
+                _, failures = delivery.shared_module_versions(build, publish, COMMIT)
+                self.assertEqual(len(failures), 2)
+                self.assertIn("build " + name, failures[0])
+                self.assertIn("publish " + name, failures[1])
 
     def test_the_assembly_the_log_names(self):
         log = ("  Restore complete.\r\n"
@@ -352,6 +614,23 @@ class ExportTests(unittest.TestCase):
             delivery.linux_archive_paths(copied, guest, windows_transport=False)
 
 
+def windows_fixture_paths():
+    """Model a local drive only at the Windows path-policy boundary for POSIX temporary directories."""
+    if os.name == "nt":
+        return contextlib.nullcontext()
+    check = delivery.delivery_root_findings
+
+    def on_drive(path):
+        return "C:" + path if path.startswith("/") and not path.startswith("//") else path
+
+    def check_fixture(root, repositories, synced=()):
+        findings = check(on_drive(root), [on_drive(p) for p in repositories], [on_drive(p) for p in synced])
+        # Report temporary paths as the fixture sees them, without the synthetic drive.
+        return [message.replace(" C:/", " /") for message in findings]
+
+    return patch.object(delivery, "delivery_root_findings", check_fixture)
+
+
 class RootTests(unittest.TestCase):
     REPOSITORIES = ["C:/dev/Multitool/Multitool.Shared", "C:/dev/Multitool/BethesdaMultitool"]
 
@@ -414,8 +693,9 @@ class SyntheticFolderTests(unittest.TestCase):
             self.write(item["file"], gzip.compress(delivery.make_tar([(item["prefix"] + "README.md", b"x")], item["commit"]), mtime=0))
         for text in app["texts"]:
             self.write(text, b"text")
-        for relative in ("README.md", "NOTICES.md", "source/APPLICATION-SOURCE.md", "relink/RELINK.md",
-                         "notices/package-license-inventory.json"):
+        self.write(delivery.REVISION_TARGETS, (HERE / "ArchiveRevisions.targets").read_bytes())
+        self.write(delivery.INVENTORY, json.dumps(delivery.licenses.inventory_from_locks([])).encode())
+        for relative in ("README.md", "NOTICES.md", "source/APPLICATION-SOURCE.md", "relink/RELINK.md"):
             self.write(relative, b"document")
         entries, _, _ = delivery.walk(self.root)
         manifest = delivery.build_manifest(entries, self.identity, [], [])
@@ -429,6 +709,57 @@ class SyntheticFolderTests(unittest.TestCase):
         self.assertEqual(result["failures"], [])
         self.assertEqual(result["notes"], ["relink materials absent: the native image library is not bound in this folder"])
 
+    def test_inventory_tracks_archive_parts_named_locks_and_every_use(self):
+        plan = delivery.archive_plan(self.app, self.identity["commits"], "")
+        lock = json.dumps({"dependencies": {"net10.0": {
+            "Sample.Package": {"type": "Direct", "resolved": "2.1.0", "contentHash": "one"},
+            "Shared.Library": {"type": "Project"}}}}).encode()
+        for item in plan:
+            paths = [(item["prefix"] + "src/packages.lock.json", lock),
+                     (item["prefix"] + "other/packages.lock.json.bak", b"ignored")]
+            if item["tag"] == "application":
+                paths.append((item["prefix"] + "src/packages.net10.0.lock.json", lock))
+            self.write(item["file"], gzip.compress(delivery.make_tar(paths, item["commit"]), mtime=0))
+        issues = []
+        inputs = delivery.archive_locks(self.root, plan, issues)
+        self.assertEqual(issues, [])
+        report = delivery.licenses.inventory_from_locks(inputs, Path(self.temporary.name) / "empty-cache")
+        self.assertEqual([(r["root"], r["path"]) for r in report["lockfiles"]],
+                         [("application", "src/packages.lock.json"), ("application", "src/packages.net10.0.lock.json"),
+                          ("shared", "src/packages.lock.json")])
+        self.assertEqual(len(report["packages"]), 1)
+        package = report["packages"][0]
+        self.assertEqual(len(package["uses"]), 3)
+        self.assertEqual(package["metadata"]["status"], "metadataUnavailable")
+        text = delivery.notices_text(self.app, {}, [], [], report)
+        self.assertIn("Package metadata unavailable", text)
+        self.assertIn("shared/src/packages.lock.json", text)
+        self.assertIn("application/src/packages.net10.0.lock.json", text)
+
+        def recheck():
+            self.write(delivery.INVENTORY, json.dumps(report).encode())
+            rows, _, _ = delivery.walk(self.root)
+            payload = [row for row in rows if row["path"] != delivery.MANIFEST_NAME]
+            self.write(delivery.MANIFEST_NAME, json.dumps(delivery.build_manifest(payload, self.identity, [], [])).encode())
+            return self.check()["failures"]
+
+        self.assertEqual(recheck(), [])
+        package["version"] = "9.9.9"
+        self.assertEqual(recheck(), ["package inventory identities or uses differ from the source archives"])
+        package["version"] = "2.1.0"
+        package["uses"].pop()
+        self.assertEqual(recheck(), ["package inventory identities or uses differ from the source archives"])
+        report["packages"].clear()
+        self.assertEqual(recheck(), ["package inventory identities or uses differ from the source archives"])
+        report["lockfiles"].pop()
+        self.assertEqual(recheck(), ["package inventory lock paths or hashes differ from the source archives"])
+
+    def test_repeated_lockfile_member_is_rejected(self):
+        item = delivery.archive_plan(self.app, self.identity["commits"], "")[0]
+        entry = (item["prefix"] + "packages.lock.json", b"{}")
+        self.write(item["file"], gzip.compress(delivery.make_tar([entry, entry], item["commit"]), mtime=0))
+        self.assertTrue(any("duplicate archive lock" in reason for reason in self.check()["failures"]))
+
     def test_the_linux_tar_keeps_the_guest_modes_and_is_reproducible(self):
         name = self.app["name"]
         tar = self.root / f"{name}-CLI/{name}-linux-x64.tar.gz"
@@ -441,6 +772,25 @@ class SyntheticFolderTests(unittest.TestCase):
         self.assertEqual(again.read_bytes(), tar.read_bytes())
         with self.assertRaises(FileExistsError):
             delivery.write_linux_tar(self.root / f"{name}-CLI/linux-x64", set(), again, "x/", 0)
+
+    def test_linux_tar_cannot_hide_additional_members(self):
+        name = self.app["name"]
+        path = f"{name}-CLI/{name}-linux-x64.tar.gz"
+        prefix = f"{name}-linux-x64/"
+        for reason, member in (("duplicate archive path", prefix + "LICENSE.md"),
+                               ("unexpected archive root", "other/file"),
+                               ("Not a portable relative path", prefix + "../file")):
+            with self.subTest(reason=reason):
+                self.write(path, delivery.make_tar([(prefix + "LICENSE.md", b"x"), (member, b"x")]))
+                self.assertTrue(any(item.startswith(f"{path}: {reason}") for item in self.check()["failures"]))
+        buffer = io.BytesIO()
+        with tarfile.open(fileobj=buffer, mode="w:gz") as archive:
+            link = tarfile.TarInfo(prefix + "link")
+            link.type = tarfile.SYMTYPE
+            link.linkname = "LICENSE.md"
+            archive.addfile(link)
+        self.write(path, buffer.getvalue())
+        self.assertIn(f"{path}: expected a regular file for {prefix}link", self.check()["failures"])
 
     def test_the_linux_tar_check_uses_the_guest_executable_inventory(self):
         name = self.app["name"]
@@ -504,6 +854,7 @@ class SyntheticFolderTests(unittest.TestCase):
         self.assertIn("a link or reparse point: link.md", self.check()["failures"])
 
     def test_the_whole_delivery_root(self):
+        self.enterContext(windows_fixture_paths())
         for name in TABLE["delivery"]["root_entries"]:
             path = self.delivery_root / name
             if name.endswith((".md", ".json")):
@@ -673,7 +1024,7 @@ class WindowsSourceTests(unittest.TestCase):
         folder = self.run_root / "links" / "nmt.windows-source" / attempt
         folder.mkdir(parents=True)
         printed = io.StringIO()
-        with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(printed):
+        with windows_fixture_paths(), contextlib.redirect_stdout(printed), contextlib.redirect_stderr(printed):
             code = delivery.main(["windows-source", "--table", str(self.table), "--app", "nmt", "--workspace", self.workspace.as_posix(),
                                   "--root", root.as_posix(), "--run-root", str(self.run_root), "--manifest", root.as_posix() + ".manifest.json",
                                   "--attempt", folder.as_posix(), "--evidence", (folder / "windows-source.json").as_posix()])

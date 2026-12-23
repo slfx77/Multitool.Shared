@@ -20,6 +20,14 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
     /// <summary>The source-art cell size in device-independent pixels, before label and container spacing.</summary>
     public const int ThumbnailCellDips = 96;
 
+    /// <summary>Largest ordinary file tile in DIPs. Picture producers can decode once for all slider positions.</summary>
+    public static double MaximumFileArtworkDips => ThumbnailSize.Width(ThumbnailSize.FileWidth, ThumbnailSize.MaximumStep);
+
+    /// <summary>Decode bound for still pictures across all Files slider sizes, capped at 4 MiB of RGBA.</summary>
+    /// <param name="scale">The gallery's current rasterization scale.</param>
+    /// <returns>The longest decoded edge in physical pixels.</returns>
+    public static int FileArtworkPixels(double scale) => ThumbnailSize.FileArtworkPixels(scale);
+
     private readonly ThumbnailGalleryFocus _focus;
     private readonly ThumbnailGalleryScale _scale;
     private bool _disposed;
@@ -127,6 +135,17 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         Table.ApplyMode(ViewMode);
     }
 
+    internal int ThumbnailSizeStep { get; private set; } = 4;
+
+    internal void SetThumbnailSize(int step)
+    {
+        ThumbnailSizeStep = step;
+        if (Tiles.ItemsPanelRoot is ItemsWrapGrid panel)
+        {
+            FitPortraitColumns(panel);
+        }
+    }
+
     private void OnPortraitPanelLoaded(object sender, RoutedEventArgs args) =>
         FitPortraitColumns((ItemsWrapGrid)sender);
 
@@ -141,19 +160,25 @@ public sealed partial class ThumbnailGallery : UserControl, IDisposable
         {
             return;
         }
-        var columns = Math.Max(1, Math.Floor(width / _minimumTileWidth));
-        var cell = Math.Floor(width / columns);
-        if (panel.ItemWidth == cell)
+        var normal = UsesPortraitTiles ? _minimumTileWidth : ThumbnailSize.FileWidth;
+        var target = ThumbnailSize.Width(normal, ThumbnailSizeStep);
+        var columns = Math.Max(1, Math.Floor(width / target));
+        var cell = UsesPortraitTiles ? Math.Floor(width / columns) : target;
+        var height = (UsesPortraitTiles, _wideArtwork, _squareArtwork) switch
         {
-            return;
-        }
-        panel.ItemWidth = cell;
-        panel.ItemHeight = (_wideArtwork, _squareArtwork) switch
-        {
-            (true, true) => cell + SquareCardText,
-            (true, false) => 196,
-            _ => cell + 40
+            (false, _, _) => cell + 24,
+            (_, false, _) => cell + 40,
+            (_, _, true) => cell + SquareCardText,
+            _ => Math.Max(116, 196 + target - normal)
         };
+        if (panel.ItemWidth != cell)
+        {
+            panel.ItemWidth = cell;
+        }
+        if (panel.ItemHeight != height)
+        {
+            panel.ItemHeight = height;
+        }
     }
 
     internal ThumbnailGalleryTable Table { get; }

@@ -62,6 +62,12 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
     /// <summary>Fuller metadata for the native list row; compact thumbnail captions remain independent.</summary>
     public virtual string ListCaption => Caption;
 
+    /// <summary>File metadata for the Details column when size has its own cell.</summary>
+    public virtual string ListDetails => ListCaption;
+
+    /// <summary>Size in the file table. Folder and action rows can leave it empty.</summary>
+    public virtual string ListSize => Detail;
+
     /// <summary>Whether the file opens like a folder, such as an archive. Without a picture its tile then shows an archive's card.</summary>
     public virtual bool IsContainer => false;
 
@@ -214,6 +220,9 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
 
     /// <summary>Whether the provenance marker occupies space.</summary>
     public Visibility BadgeVisibility => Badge.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>Optional presentation for model and pixel artwork. Never used for actor portraits or Details.</summary>
+    public virtual ThumbnailArtworkMode ArtworkMode => ThumbnailArtworkMode.Default;
 
     /// <summary>The decoded visual, published only on the owning UI thread.</summary>
     public ImageSource? Thumbnail { get; private set; }
@@ -377,8 +386,11 @@ public abstract class ThumbnailTile : INotifyPropertyChanged
         OnPropertyChanged(nameof(DisplayName));
         OnPropertyChanged(nameof(Caption));
         OnPropertyChanged(nameof(ListCaption));
+        OnPropertyChanged(nameof(ListDetails));
+        OnPropertyChanged(nameof(ListSize));
         OnPropertyChanged(nameof(Detail));
         OnPropertyChanged(nameof(TypeLabel));
+        OnPropertyChanged(nameof(ArtworkMode));
         OnPropertyChanged(nameof(NoArtworkGlyph));
         OnPropertyChanged(nameof(DeclinedGlyph));
         OnPropertyChanged(nameof(WaitingGlyph));

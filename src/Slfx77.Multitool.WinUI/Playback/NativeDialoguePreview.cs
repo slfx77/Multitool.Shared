@@ -49,6 +49,13 @@ public sealed partial class NativeDialoguePreview : UserControl, IAsyncDisposabl
         _media.Failed += OnMediaFailed;
     }
 
+    /// <summary>Whether the section's own heading shows. A pane that already names the audio turns this off.</summary>
+    public bool ShowsHeading
+    {
+        get => _heading.Visibility == Visibility.Visible;
+        set => _heading.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+    }
+
     /// <summary>Gets the borrowed native transport and waveform; this control owns their disposal.</summary>
     public NativeMediaPreview Playback { get; }
 

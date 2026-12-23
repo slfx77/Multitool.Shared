@@ -117,6 +117,8 @@ internal sealed class HexLegendBar : UserControl
         void Fit(double width)
         {
             bool stack = width < 600;
+            // On a row of their own the commands start at the row's edge, as the rows above them do.
+            commands.HorizontalAlignment = stack ? HorizontalAlignment.Left : HorizontalAlignment.Right;
             Grid.SetColumnSpan(_panel, stack ? 2 : 1);
             Grid.SetRow(commands, stack ? 1 : 0);
             Grid.SetColumn(commands, stack ? 0 : 1);

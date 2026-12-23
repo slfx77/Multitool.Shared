@@ -338,7 +338,7 @@ internal sealed class WorkspaceDocuments : IAsyncDisposable
     private void Play(LocalizationController localization)
     {
         if (_view.View != "Media" || _sound is not null) return;
-        _sound = WorkspaceVoice.Create(localization, 20, volume: true);
+        _sound = WorkspaceVoice.Create(localization, 20);
         _sound.View.Volume = .8;
         _play.Children.Add(new StackPanel { Spacing = WorkspaceMetrics.Gap, Children = { PanelRow.Note("44,100 Hz · 16-bit · Stereo"), _sound.View } });
     }

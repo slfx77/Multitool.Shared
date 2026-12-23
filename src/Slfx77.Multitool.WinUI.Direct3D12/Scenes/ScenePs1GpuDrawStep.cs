@@ -26,14 +26,15 @@ internal readonly record struct ScenePs1GpuDrawStep(int Variant, uint SurfaceFla
     /// <param name="clockwise">Whether clockwise triangles are front-facing.</param>
     /// <param name="wireframe">Whether the draw is wireframe.</param>
     /// <param name="steps">Receives the steps, at least <see cref="MaximumSteps" /> long.</param>
+    /// <param name="viewerFlags">The recording's packet overrides, shared by both passes and picking.</param>
     /// <returns>The step count, one or two.</returns>
     internal static int Plan(SceneMaterial material, ScenePs1GpuProgram program, bool inspection, bool clockwise,
-        bool wireframe, Span<ScenePs1GpuDrawStep> steps)
+        bool wireframe, Span<ScenePs1GpuDrawStep> steps, uint viewerFlags = 0)
     {
         ArgumentNullException.ThrowIfNull(material);
         ArgumentNullException.ThrowIfNull(program);
         ArgumentOutOfRangeException.ThrowIfLessThan(steps.Length, MaximumSteps, nameof(steps));
-        var surface = ScenePs1GpuConstants.SurfaceFlags(material, program);
+        var surface = ScenePs1GpuConstants.SurfaceFlags(material, program) | viewerFlags;
         var variant = ScenePs1GpuPipelines.Variant(inspection, clockwise, material.DoubleSided, wireframe);
         // Picking and wireframe cover a semi-transparent surface once, like a solid one.
         if (inspection || wireframe || program.BlendRate is not { } rate)

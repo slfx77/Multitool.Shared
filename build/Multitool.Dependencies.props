@@ -4,6 +4,7 @@
        select its dependencies. Application-only versions stay in the app catalog. -->
   <ItemGroup Label="Multitool common runtime dependencies">
     <PackageVersion Include="Microsoft.WindowsAppSDK" Version="2.4.0" />
+    <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.3967.48" />
     <PackageVersion Include="Microsoft.Graphics.Win2D" Version="[1.4.0-multitool.source.x64.20261024.2]" />
     <PackageVersion Include="CommunityToolkit.WinUI.Controls.Primitives" Version="8.2.251219" />
     <PackageVersion Include="CommunityToolkit.WinUI.Controls.Sizers" Version="8.2.251219" />

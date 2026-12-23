@@ -16,7 +16,8 @@ SHARED_SUBMODULE = "shared/Multitool.Shared"
 SHARED_URL = "https://github.com/slfx77/Multitool.Shared.git"
 EXCLUDED_ROOTS = {"sample", "corpus", "testoutput", "artifacts", ".worktrees", ".git"}
 VALIDATION_HELPERS = ("bmt-published-smoke.py", "awt-archive-smoke.py", "actor-published-smoke.py",
-                      "tri-published-smoke.py", "neutral-published-smoke.py", "verify-source-snapshot.py")
+                      "tri-published-smoke.py", "neutral-published-smoke.py", "verify-source-snapshot.py",
+                      "ArchiveRevisions.targets", "verify-linux-bundle.cs", "nmt-original-records-smoke.py")
 TOOLING_FILES = ("tools/workspace.py", "tools/validation/prepare-linux-acceptance.py",
                  "tools/validation/linux-acceptance.sh", "tools/validation/run-linux-acceptance.ps1",
                  *("tools/validation/" + name for name in VALIDATION_HELPERS))
@@ -43,9 +44,15 @@ def resolve_commit(repository: Path, read: str) -> str:
         raise ValueError(f"{read} is not a commit of {repository}") from None
 
 
-def under(name: str, paths) -> bool:
-    """Whether a committed path is one of these paths or inside one of them (git pathspec prefixes, case kept)."""
-    return any(name == path or name.startswith(path.rstrip("/") + "/") for path in paths)
+def release_filter(repository: Path, commit: str, *, include=(), exclude=()):
+    """Select the same paths as git archive, including wildcard exclusions, without reading the index."""
+    if not include and not exclude:
+        return None
+    # Compare against Git's empty tree so unchanged files are included even for a non-root commit.
+    empty_tree = hashlib.sha1(b"tree 0\0").hexdigest()
+    selected = git(repository, "diff-tree", "--no-commit-id", "--no-renames", "--name-only", "-r", "-z",
+                   empty_tree, commit, "--", *(include or ["."]), *(f":(exclude){path}" for path in exclude))
+    return {name.decode("utf-8") for name in selected.split(b"\0") if name}.__contains__
 
 
 def portable_relative(path: str) -> bool:
@@ -285,11 +292,12 @@ def add_repository(archive: tarfile.TarFile, label: str, repository: Path, works
         legacy = committed_legacy_gitlinks(repository, head)
         entries, omissions = add_committed_tree(archive, repository, head, label, module["commit"],
                                                 {item["path"]: item["commit"] for item in legacy},
-                                                **({"keep": lambda name: not under(name, exclude)} if exclude else {}))
+                                                keep=release_filter(repository, head, exclude=exclude))
         application_files = len(entries)
         files, module_omissions = add_committed_tree(archive, repository / SHARED_SUBMODULE, module["commit"],
                                                     f"{label}/{SHARED_SUBMODULE}",
-                                                    **({"keep": lambda name: under(name, include)} if include else {}))
+                                                    keep=release_filter(repository / SHARED_SUBMODULE, module["commit"],
+                                                                        include=include))
         entries.extend({**entry, "path": SHARED_SUBMODULE + "/" + entry["path"]} for entry in files)
         legacy_gitlinks = []
         for item in legacy:
@@ -410,6 +418,7 @@ def main() -> None:
     parser.add_argument("--source-only", action="store_true", help="Capture clean pinned shared source; omit historical packages and package-consumer artifacts")
     parser.add_argument("--committed-app", action="append", default=[], choices=["otv", "awt", "nmt", "bmt"],
                         metavar="APP", help="Capture this selected source-only application's HEAD blobs instead of working edits; repeat per app")
+    parser.add_argument("--nmt-records", action="store_true", help="Check the published Neversoft CLI on four original US PlayStation discs")
     parser.add_argument("--corpus", action="append", default=[], metavar="APP=ABSOLUTE_PATH", help="Record an explicitly selected external corpus; its bytes are never archived")
     parser.add_argument("--fixture", action="append", default=[], metavar="NAME=ABSOLUTE_FILE", help="Record an external named fixture and SHA-256; currently otv-dls supplies the MIDI gate")
     parser.add_argument("--apps", nargs="+", choices=["otv", "awt", "nmt", "bmt", "shared"], default=["otv", "awt"])
@@ -417,7 +426,7 @@ def main() -> None:
     parser.add_argument("--commit", action="append", default=[], metavar="APP=COMMIT",
                         help="Capture this full commit id of a --committed-app instead of its HEAD; nothing is checked out")
     parser.add_argument("--app-exclude", action="append", default=[], metavar="APP=PATH",
-                        help="Leave this committed file or folder of a --committed-app out (its release allowlist); repeat per path")
+                        help="Exclude a Git pathspec from a --committed-app (its release allowlist); repeat per path")
     parser.add_argument("--shared-include", action="append", default=[], metavar="APP=PATH",
                         help="Capture only these paths of a --committed-app's pinned Shared (its release allowlist); repeat per path")
     args = parser.parse_args()
@@ -449,7 +458,6 @@ def main() -> None:
     workspace = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(workspace)
     output = root / "TestOutput/linux-acceptance" / args.label
-    output.mkdir(parents=True, exist_ok=False)
     manifest = {"label": args.label, "createdUtc": datetime.now(timezone.utc).isoformat(), "sources": {}, "packages": [],
                 "dependencyMode": "source-only" if args.source_only else "historical-packages", "externalCorpora": {}, "externalFixtures": {},
                 "toolingRevision": tooling_revision}
@@ -460,11 +468,17 @@ def main() -> None:
         if not Path(name).is_dir():
             raise ValueError(f"Explicit corpus directory is missing: {name}")
         manifest["externalCorpora"][application] = str(Path(name).resolve())
+    if args.nmt_records:
+        if "nmt" not in args.committed_app or "nmt" not in manifest["externalCorpora"]:
+            raise ValueError("--nmt-records requires --committed-app nmt and --corpus nmt=PATH")
+        manifest["nmtRecords"] = True
     for declaration in args.fixture:
         identifier, separator, name = declaration.partition("=")
         if not separator or identifier != "otv-dls" or identifier in manifest["externalFixtures"] or not Path(name).is_absolute() or not Path(name).is_file():
             raise ValueError("Each fixture requires a distinct supported NAME=ABSOLUTE_FILE (otv-dls).")
         manifest["externalFixtures"][identifier] = {"path": str(Path(name).resolve()), "sha256": workspace.digest(Path(name))}
+    # An absent external input must not consume the requested label. Keep existing output protected.
+    output.mkdir(parents=True, exist_ok=False)
     with tarfile.open(output / "source.tar", "w") as archive:
         for label, repository in repositories.items():
             baseline = repository.parent / f"{repository.name}.baseline.json"

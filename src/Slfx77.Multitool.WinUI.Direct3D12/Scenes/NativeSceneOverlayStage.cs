@@ -154,6 +154,9 @@ internal sealed class NativeSceneOverlayStage : Panel
     /// <summary>Gets the controls help: the text explaining the camera's mouse actions.</summary>
     internal TextBlock ControlsHelpText { get; } = new();
 
+    /// <summary>Raised after <see cref="ControlsHelpText" /> changed, for an owner that shows the help outside the picture.</summary>
+    internal event EventHandler? HelpTextChanged;
+
     /// <summary>
     ///     Gets the Overlays button and its menu, which the preview places at the end of its command row, or over the
     ///     viewport's corner once its commands moved onto the picture.
@@ -480,6 +483,7 @@ internal sealed class NativeSceneOverlayStage : Panel
     private void OnHelpTextChanged(DependencyObject sender, DependencyProperty property)
     {
         ApplyHelpText();
+        HelpTextChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Gives a newly mounted viewport the help text and shows or hides the help strip with it.</summary>

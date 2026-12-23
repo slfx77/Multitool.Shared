@@ -16,6 +16,7 @@ namespace Slfx77.Multitool.WinUI.Browsing;
 [GeneratedWinRTExposedType]
 public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
 {
+    private readonly CheckBox _folders = new() { Visibility = Visibility.Collapsed, IsChecked = true };
     private readonly CheckBox _all = new();
     private readonly TextBlock _empty = new() { TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel _options = new() { Spacing = 2 };
@@ -32,7 +33,10 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
     {
         var panel = new StackPanel { Spacing = 4, MinWidth = 220, MaxWidth = 400 };
         panel.Children.Add(_title);
+        panel.Children.Add(_folders);
         panel.Children.Add(_all);
+        _folders.Checked += OnFoldersChanged;
+        _folders.Unchecked += OnFoldersChanged;
         panel.Children.Add(_empty);
         panel.Children.Add(new ScrollViewer
         {
@@ -48,6 +52,21 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
         _all.Unchecked += OnAllChanged;
         IsEnabled = false;
     }
+
+    /// <summary>Offer navigation rows independently of the available file kinds.</summary>
+    public bool ShowFolderOption
+    {
+        get => _folders.Visibility == Visibility.Visible;
+        set => _folders.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>Show folder rows by default. Hiding them leaves the tree, recursion and file types unchanged.</summary>
+    public bool IncludeFolders => _folders.IsChecked == true;
+
+    /// <summary>Raised when the user toggles folder visibility.</summary>
+    public event EventHandler? FoldersChanged;
+
+    private void OnFoldersChanged(object sender, RoutedEventArgs args) => FoldersChanged?.Invoke(this, EventArgs.Empty);
 
     /// <summary>Detaches presentation events and bindings; borrowed services and decisions remain usable.</summary>
     /// <exception cref="InvalidOperationException">Called off the owning UI thread.</exception>
@@ -65,6 +84,10 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
             _selection.Changed -= OnSelectionChanged;
         }
 
+        _folders.Checked -= OnFoldersChanged;
+        _folders.Unchecked -= OnFoldersChanged;
+        FoldersChanged = null;
+        Unbind(_folders, ContentControl.ContentProperty);
         _all.Checked -= OnAllChanged;
         _all.Unchecked -= OnAllChanged;
         foreach (var row in _rows.Values)
@@ -114,6 +137,8 @@ public sealed partial class BrowserTypeFilterControl : UserControl, IDisposable
         _localization = localization;
         _automationId = automationId;
         AutomationProperties.SetAutomationId(this, automationId);
+        AutomationProperties.SetAutomationId(_folders, automationId + ".Folders");
+        BindShared(_folders, ContentControl.ContentProperty, "Browser.AssetType.Folder");
         AutomationProperties.SetAutomationId(_all, automationId + ".All");
         BindShared(_title, TextBlock.TextProperty, "Browser.AssetTypes.Title");
         BindShared(_all, ContentControl.ContentProperty, "Browser.AssetTypes.All");

@@ -24,6 +24,7 @@ using Slfx77.Multitool.WinUI.Localization;
 using Slfx77.Multitool.WinUI.Maps;
 using Slfx77.Multitool.WinUI.Rendering;
 using Slfx77.Multitool.WinUI.Shell;
+using Slfx77.Multitool.WinUI.Workspaces;
 using Slfx77.Multitool.WinUI.Worlds;
 using Windows.Graphics;
 
@@ -57,12 +58,22 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         WorldViewerProbeContent.VariantBSetId + ":hidden", WorldViewerProbeContent.EmptySetId + ":drawn"
     ];
 
+    // The side panel's fold button carries World.InspectorPanel.Collapse or .Expand by its state; the automation
+    // check adds the one that applies.
     private static readonly string[] RequiredIds =
     [
         "World.Host", "World.Catalog", "World.Catalog.Search", "World.Catalog.Tree", "World.CatalogSplitter",
-        "World.PanelSplitter", "World.ViewMode", "World.Status", "World.Map", "World.Panels", "World.Scene",
-        "WorldScene.Viewport", "World.SceneCover", "World.InspectorPanel", "World.InspectorPanel.Expand", "World.InspectorPanel.Collapse"
+        "World.PanelSplitter", "World.ViewMode", "World.Status", "World.Map", "World.Panel.Tabs", "World.Scene",
+        "WorldScene.Viewport", "World.SceneCover", "World.InspectorPanel", "World.Panel.Content", "World.List.Fold"
     ];
+
+    // The panel pages the host always offers, and those it offers only with an application's content.
+    private static readonly string[] OfferedPages = ["World.Panel.Settings", "World.Panel.Inspection", "World.Panel.Export"];
+
+    private static readonly string[] EmptyPages = ["World.Panel.Filters", "World.Panel.Performance"];
+
+    // Narrower than the open list, the main pane and the open panel at their minima, wide enough for either one folded.
+    private const double NarrowWidth = 680;
 
     private static readonly IStringCatalog English = SharedStrings.Create(CultureInfo.GetCultureInfo("en-US"));
 
@@ -239,109 +250,215 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
             Require<ComboBox>("World.ViewMode").Visibility == Visibility.Visible);
     }
 
-    /// <summary>Exercises retained inspector commands, real column width, localization and constrained resize.</summary>
-    /// <returns>Completion after restoring the host width and opening the existing settings for subsequent stages.</returns>
+    /// <summary>
+    ///     Exercises the side panel of the shared Maps page: its retained pages, its real column, the one fold button whose
+    ///     identity follows its state, localization, and which side pane yields when the minima do not fit.
+    /// </summary>
+    /// <returns>Completion after restoring the host width, the open list and the open panel for subsequent stages.</returns>
     private async Task CheckInspectorAsync()
     {
-        var columns = (Grid)_host.Content;
-        var column = columns.ColumnDefinitions[^1];
-        var card = Require<Border>("World.InspectorPanel.Content");
-        var strip = Require<Border>("World.InspectorPanel.Strip");
-        var splitter = Require<FrameworkElement>("World.PanelSplitter");
-        var slot = Require<ContentControl>("World.Panel.Content");
-        var retained = slot.Content;
+        var page = MapsPage();
+        var sizes = WorldViewerFrame.DefaultSizes;
+        var pane = Require<WorkspacePane>("World.InspectorPanel");
+        var columns = pane.Parent as Grid ??
+                      throw new InvalidOperationException("The side panel does not stand in the page's columns.");
+        var column = columns.ColumnDefinitions[Grid.GetColumn(pane)];
+        var list = page.Columns.List ?? throw new InvalidOperationException("The Maps page has no list.");
+        var listColumn = columns.ColumnDefinitions[Grid.GetColumn(list)];
+        var mainColumn = columns.ColumnDefinitions[Grid.GetColumn((FrameworkElement)page.Columns.Main)];
+        var pages = Require<Panel>("World.Panel.Content");
+        var tabs = Require<SelectorBar>("World.Panel.Tabs");
+        var splitter = Require<Control>("World.PanelSplitter");
+        var retained = Retained(pages);
         var presentation = _host.MapPresentation;
         var entry = _host.CurrentEntry;
         var width = _host.Width;
         var language = _localization.Language.Language;
         // The inspector opens at start (169e48ad, after the side-panels card of November 25); only a window too
-        // narrow for every column collapses it.
+        // narrow for every column folds a side pane.
         _trace.Check("inspector-default-open-at-start",
-            await WaitUntilAsync(() => card.Visibility == Visibility.Visible && strip.Visibility == Visibility.Collapsed &&
-                column.ActualWidth >= 380) && splitter.Visibility == Visibility.Visible &&
-            ReferenceEquals(slot.Content, retained));
-        var viewer = Require<Grid>("World.Viewer");
+            await WaitUntilAsync(() => IsShown(pages) && IsShown(tabs) && column.ActualWidth >= sizes.PanelMinimum - .5) &&
+            splitter.IsEnabled && Find<Button>(_host, "World.InspectorPanel.Collapse") is not null &&
+            SameContent(pages, retained),
+            Format($"width={column.ActualWidth:0.#}; minimum={sizes.PanelMinimum}; splitter={splitter.IsEnabled}"));
+        var missingPages = OfferedPages.Where(id => Find<SelectorBarItem>(tabs, id) is null).ToArray();
+        var emptyPages = EmptyPages.Where(id => Find<SelectorBarItem>(tabs, id) is not null).ToArray();
+        _trace.Check("panel-offers-its-pages-and-no-empty-ones", missingPages.Length == 0 && emptyPages.Length == 0,
+            "missing=" + string.Join(',', missingPages) + "; empty=" + string.Join(',', emptyPages));
+        var openWidth = column.ActualWidth;
+        var viewer = Require<FrameworkElement>("World.Viewer");
         await SetInspectorCollapsedAsync(true);
+        // A folded pane keeps only its fold button on a narrow edge; the divider stays as a rule but no longer resizes.
         _trace.Check("inspector-collapse-releases-width",
-            Math.Abs(column.ActualWidth - 36) < .5 && column.MinWidth == 36 && column.MaxWidth == 36 &&
-            splitter.Visibility == Visibility.Collapsed && strip.Visibility == Visibility.Visible);
+            Math.Abs(column.ActualWidth - WorkspaceMetrics.FoldedWidth) < .5 && column.MinWidth == WorkspaceMetrics.FoldedWidth &&
+            column.Width == new GridLength(WorkspaceMetrics.FoldedWidth) && !splitter.IsEnabled && !IsShown(tabs) &&
+            Find<Button>(_host, "World.InspectorPanel.Expand") is { } expand && IsShown(expand),
+            Format($"width={column.ActualWidth:0.#}; min={column.MinWidth}; splitter={splitter.IsEnabled}"));
         var collapsedViewerWidth = viewer.ActualWidth;
         try
         {
             await SetInspectorCollapsedAsync(false);
             _trace.Check("inspector-expands-with-native-command",
-                column.ActualWidth >= 380 && splitter.Visibility == Visibility.Visible &&
-                viewer.ActualWidth < collapsedViewerWidth && ReferenceEquals(slot.Content, retained));
-            // This is the same column property the existing splitter updates.
+                column.ActualWidth >= sizes.PanelMinimum - .5 && splitter.IsEnabled && IsShown(tabs) &&
+                viewer.ActualWidth < collapsedViewerWidth && SameContent(pages, retained));
+            // This is the same column property the divider updates when it is dragged.
             column.Width = new GridLength(400);
             _trace.Check("inspector-user-width-is-laid-out", await WaitUntilAsync(() => Math.Abs(column.ActualWidth - 400) < .5));
             await SetInspectorCollapsedAsync(true);
             _trace.Check("inspector-collapse-returns-space-to-viewer",
-                Math.Abs(column.ActualWidth - 36) < .5 && viewer.ActualWidth > collapsedViewerWidth - .5 &&
-                ReferenceEquals(slot.Content, retained) && ReferenceEquals(_host.MapPresentation, presentation) &&
+                Math.Abs(column.ActualWidth - WorkspaceMetrics.FoldedWidth) < .5 && viewer.ActualWidth > collapsedViewerWidth - .5 &&
+                SameContent(pages, retained) && ReferenceEquals(_host.MapPresentation, presentation) &&
                 ReferenceEquals(_host.CurrentEntry, entry));
             await SetInspectorCollapsedAsync(false);
-            _trace.Check("inspector-restores-user-width-and-minimum",
-                column.Width.Value == 400 && column.MinWidth == 380 && Math.Abs(column.ActualWidth - 400) < .5);
+            _trace.Skip("inspector-restores-user-width-and-minimum",
+                "The page keeps a width only when the person chose it on the divider (a drag or the arrow keys), which needs real input; a width set on the column follows the window again after a fold.");
+            _trace.Check("inspector-restores-window-width-and-minimum",
+                await WaitUntilAsync(() => Math.Abs(column.ActualWidth - openWidth) < .5) && column.MinWidth == sizes.PanelMinimum,
+                Format($"width={column.ActualWidth:0.#}; expected={openWidth:0.#}; min={column.MinWidth}"));
             await SetInspectorCollapsedAsync(true);
             _localization.Language.SetLanguage(DisplayLanguage.PseudoLanguage);
             var pseudo = SharedStrings.Create(_localization.Language.Culture, true);
+            var expandName = AutomationProperties.GetName(Require<Button>("World.InspectorPanel.Expand"));
+            var foldedPages = !IsShown(pages);
+            await SetInspectorCollapsedAsync(false);
+            var collapseName = AutomationProperties.GetName(Require<Button>("World.InspectorPanel.Collapse"));
+            await SetInspectorCollapsedAsync(true);
+            // The fold button reads the panel's name; the pages keep the "World.Panels" words as their own name.
+            var panelName = pseudo.GetString("World.Panel.Name");
             _trace.Check("inspector-commands-follow-display-language",
-                AutomationProperties.GetName(Require<Button>("World.InspectorPanel.Expand")) ==
-                    pseudo.Format("Layout.Panel.Expand", pseudo.GetString("World.Panels")) &&
-                AutomationProperties.GetName(Require<Button>("World.InspectorPanel.Collapse")) ==
-                    pseudo.Format("Layout.Panel.Collapse", pseudo.GetString("World.Panels")) &&
-                card.Visibility == Visibility.Collapsed);
+                expandName == pseudo.Format("Layout.Panel.Expand", panelName) &&
+                collapseName == pseudo.Format("Layout.Panel.Collapse", panelName) &&
+                AutomationProperties.GetName(pages) == pseudo.GetString("World.Panels") && foldedPages,
+                Format($"expand={expandName}; collapse={collapseName}; pages={AutomationProperties.GetName(pages)}"));
             _localization.Language.SetLanguage(language);
-            _host.Width = 900;
+            _host.Width = NarrowWidth;
             _host.UpdateLayout();
+            // The page folds the side pane opened longest ago, so expanding the panel folds the list instead.
             InvokeInspectorCommand("Expand");
             await Task.Delay(50);
-            _trace.Check("inspector-yields-when-expanded-minima-do-not-fit",
-                await WaitUntilAsync(() => card.Visibility == Visibility.Collapsed && Math.Abs(column.ActualWidth - 36) < .5) &&
-                ReferenceEquals(_host.MapPresentation, presentation) && ReferenceEquals(_host.CurrentEntry, entry));
+            _trace.Check("inspector-expand-folds-the-list-opened-before-it",
+                await WaitUntilAsync(() => !page.IsListOpen && IsShown(pages) &&
+                                           Math.Abs(listColumn.ActualWidth - WorkspaceMetrics.FoldedWidth) < .5) &&
+                column.ActualWidth >= sizes.PanelMinimum - .5 && mainColumn.ActualWidth >= sizes.MainMinimum - .5 &&
+                ReferenceEquals(_host.MapPresentation, presentation) && ReferenceEquals(_host.CurrentEntry, entry),
+                Format($"list={listColumn.ActualWidth:0.#}; main={mainColumn.ActualWidth:0.#}; panel={column.ActualWidth:0.#}"));
+            _trace.Skip("inspector-yields-when-expanded-minima-do-not-fit",
+                "The page keeps the pane just expanded open and folds the one opened longest ago; the inspector yields when the list opens after it (inspector-yields-to-a-later-opened-list).");
+            Invoke("World.List.Fold");
+            await Task.Delay(50);
+            _trace.Check("inspector-yields-to-a-later-opened-list",
+                await WaitUntilAsync(() => page.IsListOpen && !IsShown(pages) &&
+                                           Math.Abs(column.ActualWidth - WorkspaceMetrics.FoldedWidth) < .5) &&
+                _host.IsInspectorPanelCollapsed && Find<Button>(_host, "World.InspectorPanel.Expand") is not null &&
+                mainColumn.ActualWidth >= sizes.MainMinimum - .5 &&
+                ReferenceEquals(_host.MapPresentation, presentation) && ReferenceEquals(_host.CurrentEntry, entry),
+                Format($"list={listColumn.ActualWidth:0.#}; main={mainColumn.ActualWidth:0.#}; panel={column.ActualWidth:0.#}"));
             _host.Width = width;
             _host.UpdateLayout();
-            _trace.Check("inspector-does-not-reopen-on-window-growth", card.Visibility == Visibility.Collapsed);
+            await Task.Delay(50);
+            _host.UpdateLayout();
+            _trace.Check("inspector-does-not-reopen-on-window-growth",
+                !IsShown(pages) && _host.IsInspectorPanelCollapsed && page.IsListOpen);
         }
         finally
         {
             _host.Width = width;
             _localization.Language.SetLanguage(language);
             _host.UpdateLayout();
+            page.IsListOpen = true;
             await SetInspectorCollapsedAsync(false);
         }
     }
 
-    /// <summary>Invokes an existing inspector button through its real native automation peer.</summary>
-    /// <param name="command">The stable Expand or Collapse action suffix.</param>
+    /// <summary>Invokes the side panel's fold button through its real native automation peer.</summary>
+    /// <param name="command">The stable Expand or Collapse action suffix, which the button carries while that is its action.</param>
     private void InvokeInspectorCommand(string command)
     {
-        var button = Require<Button>("World.InspectorPanel." + command);
+        Invoke("World.InspectorPanel." + command);
+    }
+
+    /// <summary>Invokes an existing button through its real native automation peer.</summary>
+    /// <param name="automationId">The button's automation identity.</param>
+    private void Invoke(string automationId)
+    {
+        var button = Require<Button>(automationId);
         if (FrameworkElementAutomationPeer.CreatePeerForElement(button).GetPattern(PatternInterface.Invoke) is
             not IInvokeProvider invoke)
         {
-            throw new InvalidOperationException("The inspector command has no invoke provider.");
+            throw new InvalidOperationException("The button " + automationId + " has no invoke provider.");
         }
         invoke.Invoke();
     }
 
-    /// <summary>Changes inspector state using its button and waits for native layout, without replacing its contents.</summary>
+    /// <summary>Folds or unfolds the side panel with its button and waits for native layout, without replacing its pages.</summary>
     /// <param name="collapsed">The requested state.</param>
-    /// <returns>Completion after the retained card and strip have exchanged visibility.</returns>
+    /// <returns>Completion after the retained pages have left or returned to the screen.</returns>
     private async Task SetInspectorCollapsedAsync(bool collapsed)
     {
-        var card = Require<Border>("World.InspectorPanel.Content");
-        if ((card.Visibility == Visibility.Collapsed) != collapsed)
+        var pages = Require<FrameworkElement>("World.Panel.Content");
+        if (_host.IsInspectorPanelCollapsed != collapsed)
         {
             InvokeInspectorCommand(collapsed ? "Collapse" : "Expand");
         }
         await Task.Delay(50);
         _host.UpdateLayout();
-        if (!await WaitUntilAsync(() => (card.Visibility == Visibility.Collapsed) == collapsed))
+        if (!await WaitUntilAsync(() => _host.IsInspectorPanelCollapsed == collapsed && IsShown(pages) != collapsed))
         {
             throw new InvalidOperationException("The inspector did not reach the requested collapse state.");
         }
+    }
+
+    /// <summary>Whether the side panel is folded, by the host's state and by its pages being off screen.</summary>
+    /// <returns>True while folded.</returns>
+    private bool IsInspectorFolded()
+    {
+        return _host.IsInspectorPanelCollapsed && !IsShown(Require<FrameworkElement>("World.Panel.Content"));
+    }
+
+    /// <summary>The shared Maps page the host composed when it was first loaded.</summary>
+    /// <returns>The page.</returns>
+    private MapWorkspace MapsPage()
+    {
+        return _host.Content as MapWorkspace ??
+               throw new InvalidOperationException("The host has not composed the shared Maps page.");
+    }
+
+    /// <summary>Whether an element is on screen: it and every ancestor up to the host are visible.</summary>
+    /// <param name="element">The element.</param>
+    /// <returns>False when it, or an ancestor, is collapsed or when it is not under the host.</returns>
+    private bool IsShown(DependencyObject element)
+    {
+        for (DependencyObject? current = element; current is not null; current = VisualTreeHelper.GetParent(current))
+        {
+            if (current is UIElement { Visibility: Visibility.Collapsed })
+            {
+                return false;
+            }
+
+            if (ReferenceEquals(current, _host))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>The side panel's retained pages and their contents, in order.</summary>
+    /// <param name="pages">The pages' container.</param>
+    /// <returns>The pages, then each page's content.</returns>
+    private static object?[] Retained(Panel pages)
+    {
+        return [.. pages.Children, .. pages.Children.OfType<ScrollViewer>().Select(static scroll => scroll.Content)];
+    }
+
+    /// <summary>Whether the side panel still holds the same pages with the same contents.</summary>
+    /// <param name="pages">The pages' container.</param>
+    /// <param name="retained">What <see cref="Retained" /> read before.</param>
+    /// <returns>True when every page and content is the same instance.</returns>
+    private static bool SameContent(Panel pages, object?[] retained)
+    {
+        return Retained(pages).SequenceEqual(retained, ReferenceEqualityComparer.Instance);
     }
 
     /// <summary>Searches the catalog through its text input and waits for the production debounce.</summary>
@@ -529,8 +646,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
                                                scene.CaptureCamera() is { } eye &&
                                                Math.Abs(eye.Pose.Position.X - mapCenter.X) <= 1e-3);
         var camera = _host.Scene?.CaptureCamera();
-        _trace.Check("inspector-stays-collapsed-on-3d-switch",
-            ready && Require<Border>("World.InspectorPanel.Content").Visibility == Visibility.Collapsed);
+        _trace.Check("inspector-stays-collapsed-on-3d-switch", ready && IsInspectorFolded());
         _trace.Check("switch-to-3d-puts-eye-over-map-center",
             switched && ready && camera is not null && Math.Abs(camera.Pose.Position.X - mapCenter.X) <= 1e-3 &&
             Math.Abs(-camera.Pose.Position.Y - mapCenter.Y) <= 1e-3 && Math.Abs(camera.Pose.Position.Z - 600) <= 1e-3,
@@ -584,8 +700,7 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         var mapped = _host.MapPresentation?.ResolveElements() is { } elements &&
                      elements.TryGetElementId(map.SelectedTarget, out var mapElement) && mapElement == otherElement;
         _trace.Check("selection-follows-into-2d", mapped && _host.SelectedElementId == otherElement);
-        _trace.Check("inspector-stays-collapsed-on-2d-return",
-            back && Require<Border>("World.InspectorPanel.Content").Visibility == Visibility.Collapsed);
+        _trace.Check("inspector-stays-collapsed-on-2d-return", back && IsInspectorFolded());
         await SetInspectorCollapsedAsync(false);
     }
 
@@ -654,8 +769,8 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
                 Format($"ownedBefore={ownedBefore}; refused={refused}; ownedAfter={ownedAfter}; children={parent.Children.Count}; ") +
                 Format($"logicalParentIsGrid={ReferenceEquals(logicalParentAfter, parent)}; visualParentIsGrid={ReferenceEquals(visualParentAfter, parent)}; ") +
                 Format($"coverRetained={ReferenceEquals(slot.Child, cover)}"));
-            var liveRoot = _host.Content as Panel
-                ?? throw new InvalidOperationException("The cover probe requires the mounted host root panel.");
+            var liveRoot = MapsPage().Content as Panel
+                ?? throw new InvalidOperationException("The cover probe requires the mounted Maps page's root panel.");
             var liveParent = new Grid { Width = 0, Height = 0, IsHitTestVisible = false };
             var liveChild = new Border();
             liveParent.Children.Add(liveChild);
@@ -1443,8 +1558,13 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
         Collect(_host, elements);
         var ids = elements.Select(static element => AutomationProperties.GetAutomationId(element))
             .ToHashSet(StringComparer.Ordinal);
-        var missing = RequiredIds.Where(id => !ids.Contains(id)).ToArray();
+        var (fold, other) = _host.IsInspectorPanelCollapsed
+            ? ("World.InspectorPanel.Expand", "World.InspectorPanel.Collapse")
+            : ("World.InspectorPanel.Collapse", "World.InspectorPanel.Expand");
+        var missing = RequiredIds.Append(fold).Where(id => !ids.Contains(id)).ToArray();
         _trace.Check("automation-ids-present", missing.Length == 0, "missing=" + string.Join(',', missing));
+        // One fold button carries the identity of its next action, never both.
+        _trace.Check("inspector-fold-identity-follows-state", !ids.Contains(other), "state=" + fold);
         // WinUI creates no automation peer for a collapsed control, which is outside the automation tree until it is
         // shown: such a control is judged by its attached name, the name its peer reports once shown (the view
         // splitter is collapsed until both views are shown; the cover stage checks its peer then).
@@ -1461,7 +1581,9 @@ internal sealed class WorldViewerProbeWindow : Window, IAsyncDisposable
                        $"{element.Visibility}; width {element.ActualWidth:0}; loaded {element.IsLoaded})";
             }).ToArray();
         _trace.Check("interactive-controls-named", unnamed.Length == 0, "unnamed=" + string.Join(',', unnamed));
-        var unnamedSlots = elements.Where(static element => element.GetType() == typeof(ContentControl) &&
+        // The side panel's pages were a ContentControl and are a panel of retained pages now; they keep their name.
+        var unnamedSlots = elements.Where(static element => (element.GetType() == typeof(ContentControl) ||
+                                                             AutomationProperties.GetAutomationId(element) == "World.Panel.Content") &&
                                                             string.IsNullOrWhiteSpace(AutomationProperties.GetName(element)))
             .Select(static element => AutomationProperties.GetAutomationId(element)).ToArray();
         _trace.Check("content-slots-have-attached-names", unnamedSlots.Length == 0,

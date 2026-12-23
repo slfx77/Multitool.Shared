@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: 0BSD
 
-using CommunityToolkit.WinUI.Controls;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
@@ -11,7 +10,6 @@ using Slfx77.Multitool.Core.Localization;
 using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Core.Worlds;
-using Slfx77.Multitool.WinUI.Layout;
 using Slfx77.Multitool.WinUI.Localization;
 using Slfx77.Multitool.WinUI.Maps;
 using Slfx77.Multitool.WinUI.Workspaces;
@@ -25,12 +23,16 @@ namespace Slfx77.Multitool.WinUI.Worlds;
 /// </summary>
 /// <remarks>
 ///     This is the shared host of Bethesda Multitool's World tab (2D <c>WorldMapControl</c>, 3D
-///     <c>WorldView3DControl</c>), driven by an <see cref="IWorldDocumentSource" /> adapter. Three columns: the catalog
-///     (300 DIPs, at least 200, hideable), the viewer (at least 400) and the side panel (520, at least 380 when expanded),
-///     with
-///     splitters between them. The side panel starts open unless the app requests its accessible 36-DIP strip via
-///     <see cref="IsInspectorPanelCollapsed" />. It retains its content and expanded width across toggles and never
-///     persists its layout. Opening an entry cancels the previous load, loads its
+///     <c>WorldView3DControl</c>), driven by an <see cref="IWorldDocumentSource" /> adapter, laid out as every
+///     application's Maps page (<see cref="MapWorkspace" />, the gallery's design): the catalog as the list, with its
+///     count under it; the 2D/3D choice and the application's <see cref="Modes" /> in the modes row; the map's own
+///     choices and zoom over the views and the status, loading ring and coordinates under them; the application's
+///     <see cref="Below" /> part under the map; and the Settings, Filters, Performance, Inspection and Export pages in
+///     the side panel, which folds to its edge. Filters and Performance are the application's
+///     (<see cref="IWorldViewerPanelProvider" />) and have no tab without content. The page is composed when the host is
+///     first loaded, in its window's display language, and keeps every control after that. The side panel starts open
+///     unless the app folds it via <see cref="IsInspectorPanelCollapsed" />; a window too narrow for every column folds a
+///     side pane. Nothing of the layout is persisted. Opening an entry cancels the previous load, loads its
 ///     map first and its scene when the 3D pane is shown (immediately in a preferred split), and keeps both while the entry stays open;
 ///     every result is checked against
 ///     the request and the source's current generation before it is shown. The 2D/3D choice appears only for entries
@@ -50,70 +52,16 @@ namespace Slfx77.Multitool.WinUI.Worlds;
 [GeneratedWinRTExposedType]
 public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
 {
-    private const double CatalogMinimumWidth = 190;
-    private const double CatalogWidth = 234;
-    private const double PanelMinimumWidth = 255;
-    private const double PanelWidth = 255;
-    private const double ViewerMinimumWidth = 400;
-
     private readonly WorldCatalogPane _catalog;
-    private readonly Border _catalogCard = new();
+    private readonly TextBlock _exportPlaceholder = new() { TextWrapping = TextWrapping.Wrap };
 
-    private readonly ColumnDefinition _catalogColumn = new()
-        { Width = new GridLength(CatalogWidth), MinWidth = CatalogMinimumWidth };
+    /// <summary>The Maps page the host's parts are composed into, once the host knows its window's language.</summary>
+    private readonly WorldViewerFrame _frame;
 
-    private readonly ColumnDefinition _catalogGap = new() { Width = new GridLength(1) };
-    private readonly GridSplitter _catalogSplitter = new();
-    private readonly PanelWidthClamp _clamp;
-
-    private readonly Button _collapsePanelButton = new()
-    {
-        MinWidth = 28,
-        Width = 28,
-        Height = 32,
-        Padding = new Thickness(0),
-        VerticalAlignment = VerticalAlignment.Top,
-        Content = new FontIcon { Glyph = "\uE76C", FontSize = 12 }
-    };
-
-    private readonly Grid _columns = new();
-    private readonly ContentControl _consumerSettings = Slot();
-    private readonly ContentControl _defaultSettings = Slot();
-
-    private readonly Button _expandPanelButton = new()
-    {
-        MinWidth = 28,
-        Height = 32,
-        Padding = new Thickness(0),
-        HorizontalAlignment = HorizontalAlignment.Stretch,
-        VerticalAlignment = VerticalAlignment.Top,
-        Content = new FontIcon { Glyph = "\uE76B", FontSize = 12 }
-    };
-
-    private readonly ContentControl _exportHost = Slot();
-    private readonly SelectorBarItem _exportItem = new();
-
-    private readonly TextBlock _exportPlaceholder =
-        new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4) };
-
-    private readonly ScrollViewer _exportPresenter = new();
-    private readonly SelectorBarItem _inspectionItem = new();
     private readonly ContentControl _inspectionPresenter = Slot();
-    private readonly ProgressRing _loading = new() { Width = 20, Height = 20, Visibility = Visibility.Collapsed };
+    private readonly ProgressRing _loading = new() { Width = 16, Height = 16, Visibility = Visibility.Collapsed };
     private readonly MapLayerSettingsPanel _mapSettings = new();
     private readonly HashSet<Task> _operations = [];
-
-    private readonly Border _panelCard = new();
-    private readonly PanelCollapseController _panelCollapse;
-
-    private readonly ColumnDefinition _panelColumn = new()
-        { Width = new GridLength(PanelWidth), MinWidth = PanelMinimumWidth };
-
-    private readonly ContentControl _panelContent = Slot();
-    private readonly SelectorBar _panelSelector = new();
-
-    private readonly GridSplitter _panelSplitter = new();
-    private readonly Border _panelStrip = new() { Padding = new Thickness(2), Visibility = Visibility.Collapsed };
     private readonly Dictionary<(WorldViewerPanelSlot Slot, WorldViewerMode Mode), FrameworkElement?> _panels = [];
 
     private readonly TextBlock _placeholder = new()
@@ -130,8 +78,6 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private readonly MapInspectionPanel _sceneInspection;
     private readonly WorldViewerSession _session = new();
     private readonly WorldViewerSplitPane _viewPanes;
-    private readonly SelectorBarItem _settingsItem = new();
-    private readonly ScrollViewer _settingsPresenter = new();
 
     private readonly TextBlock _status = new()
     {
@@ -141,13 +87,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     };
 
     private readonly WorldViewModeChoice _viewMode;
-
-    /// <summary>The row over the views: the 2D and 3D choice, the loading ring and the status, folded while all are empty.</summary>
-    private readonly Grid _bar = new() { ColumnSpacing = 8 };
     private readonly Dictionary<WorldCapabilities, (string Key, object?[] Arguments)> _viewStatuses = [];
-
-    private readonly ColumnDefinition _viewerColumn = new()
-        { Width = new GridLength(1, GridUnitType.Star), MinWidth = ViewerMinimumWidth };
 
     private bool _active = true;
     private Func<IWorldDocumentSource, IWorldCatalogThumbnailProvider?>? _catalogThumbnailFactory;
@@ -180,6 +120,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     private WorldSceneCoverMode? _coverMode;
     private bool? _focusCoverOnSettle;
     private bool _applyingSceneFocus;
+    private bool _forgetPages;
 
     /// <summary>Creates the host and its retained controls without a source.</summary>
     public WorldViewerHost()
@@ -195,34 +136,21 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         _viewPanes = new WorldViewerSplitPane(Map, _sceneCover, _placeholder,
             (Style)Resources["ExploreColumnSplitterStyle"], ActivateSplitPane);
         _viewMode = new WorldViewModeChoice(CommitViewChoice);
-        BuildLayout();
-        _panelCollapse = new PanelCollapseController(_panelColumn, _panelSplitter, _panelCard, _panelStrip,
-            _collapsePanelButton, _expandPanelButton, WorkspaceMetrics.FoldedWidth);
-        // The inspector starts open, as the owner asked of every side panel (November 25); only too narrow a window
-        // collapses it (OnMinimumWidthExceeded).
-        _clamp = new PanelWidthClamp(_columns, _catalogColumn, _viewerColumn, _panelColumn);
-        _clamp.MinimumWidthExceeded += OnMinimumWidthExceeded;
+        // The map's own choices and zoom stand in the page's command bar, its coordinates in the status line. The
+        // inspector starts open, as the owner asked of every side panel (November 25); only too narrow a window folds it.
+        _frame = new WorldViewerFrame(_catalog, _viewPanes.View, _viewMode.Control, _loading, _status, Map.TakeBars(),
+            _inspectionPresenter);
         Map.SelectionChanged += OnMapSelectionChanged;
-        _panelSelector.SelectionChanged += OnPanelSelected;
         Loaded += OnLoaded;
+        HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        VerticalContentAlignment = VerticalAlignment.Stretch;
         AutomationProperties.SetAutomationId(this, "World.Host");
-        AutomationProperties.SetAutomationId(_catalogSplitter, "World.CatalogSplitter");
-        AutomationProperties.SetAutomationId(_panelSplitter, "World.PanelSplitter");
-        AutomationProperties.SetAutomationId(_panelCard, "World.InspectorPanel.Content");
-        AutomationProperties.SetAutomationId(_panelStrip, "World.InspectorPanel.Strip");
-        AutomationProperties.SetAutomationId(_collapsePanelButton, "World.InspectorPanel.Collapse");
-        AutomationProperties.SetAutomationId(_expandPanelButton, "World.InspectorPanel.Expand");
         AutomationProperties.SetAutomationId(_status, "World.Status");
         AutomationProperties.SetLiveSetting(_status, AutomationLiveSetting.Polite);
         AutomationProperties.SetAutomationId(_loading, "World.Loading");
         AutomationProperties.SetAutomationId(_placeholder, "World.Empty");
         AutomationProperties.SetAutomationId(_sceneHost, "World.Scene");
         AutomationProperties.SetAutomationId(Map, "World.Map");
-        AutomationProperties.SetAutomationId(_panelSelector, "World.Panels");
-        AutomationProperties.SetAutomationId(_settingsItem, "World.Panel.Settings");
-        AutomationProperties.SetAutomationId(_inspectionItem, "World.Panel.Inspection");
-        AutomationProperties.SetAutomationId(_exportItem, "World.Panel.Export");
-        AutomationProperties.SetAutomationId(_panelContent, "World.Panel.Content");
         AutomationProperties.SetAutomationId(_exportPlaceholder, "World.Export.Unavailable");
         RefreshText();
         UpdateView();
@@ -301,9 +229,10 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     }
 
     /// <summary>
-    ///     The application's catalog key for the list's own words, such as AMT's levels: the key is the title, and
-    ///     <c>.Search</c>, <c>.SearchPlaceholder</c>, <c>.Count</c> and <c>.Matches</c> after it the search name, its
-    ///     placeholder and the two counts. Null, the default, keeps the shared words for worlds.
+    ///     The application's catalog key for the list's own words, such as AMT's levels: <c>.Title</c>,
+    ///     <c>.Search</c>, <c>.SearchPlaceholder</c>, <c>.Count</c> and <c>.Matches</c> after it are the heading, the
+    ///     search name, its placeholder and the two counts. The key itself names no string, so a .resw catalog
+    ///     compiles it. Null, the default, keeps the shared words for worlds.
     /// </summary>
     public string? CatalogCaptionsKey
     {
@@ -312,6 +241,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         {
             _catalogCaptionsKey = value;
             _catalog.SetCaptions(value);
+            _frame.RenameList();
         }
     }
 
@@ -327,21 +257,69 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             }
 
             _showCatalog = value;
-            _catalogCard.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
-            _catalogSplitter.Visibility = _catalogCard.Visibility;
-            _catalogColumn.MinWidth = value ? CatalogMinimumWidth : 0;
-            _catalogColumn.Width = new GridLength(value ? CatalogWidth : 0);
-            _catalogGap.Width = new GridLength(value ? 1 : 0);
+            // The page leaves out a hidden list with its divider and fold button.
+            _catalog.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
         }
     }
 
-    /// <summary>Gets or sets whether the Settings, Inspection and Export panel shows its collapsed strip.</summary>
+    /// <summary>Gets or sets whether the side panel is folded to its edge.</summary>
     /// <remarks>The panel starts open. Hosts can set this at construction and leave later changes to the user.</remarks>
     public bool IsInspectorPanelCollapsed
     {
-        get => _panelCollapse.IsCollapsed;
-        set => _panelCollapse.SetCollapsed(value);
+        get => !_frame.IsPanelOpen;
+        set => _frame.IsPanelOpen = !value;
     }
+
+    /// <summary>
+    ///     Gets or sets the application's part of the modes row, after the 2D/3D choice, such as a choice of editions or
+    ///     of what the map draws; null, the default, for none.
+    /// </summary>
+    /// <remarks>
+    ///     The row is shown while the 2D/3D choice or this part is visible: collapse the part to take it out without
+    ///     replacing it. The host keeps the element and never disposes it.
+    /// </remarks>
+    public FrameworkElement? Modes
+    {
+        get => _frame.Modes;
+        set => _frame.Modes = value;
+    }
+
+    /// <summary>
+    ///     Gets or sets the application's part under the map and the side panel, such as a route strip or a timeline;
+    ///     null, the default, for none.
+    /// </summary>
+    /// <remarks>
+    ///     It scrolls when it is taller than about half the page, and takes no room while it is collapsed. The host keeps
+    ///     the element and never disposes it.
+    /// </remarks>
+    public FrameworkElement? Below
+    {
+        get => _frame.Below;
+        set => _frame.Below = value;
+    }
+
+    /// <summary>
+    ///     Gets or sets the widths of the list, the map and the side panel; null restores the widths every application's
+    ///     Maps page starts with (list 234, panel 255).
+    /// </summary>
+    /// <remarks>Read when the host is first loaded; later changes have no effect.</remarks>
+    public WorkspaceColumnSizes? ColumnSizes
+    {
+        get => _frame.Sizes;
+        set => _frame.Sizes = value;
+    }
+
+    /// <summary>Unfolds the side panel and opens one of its pages.</summary>
+    /// <param name="slot">The page.</param>
+    /// <returns>False when the page has no tab now, such as Filters without the application's content.</returns>
+    public bool ShowPanel(WorldViewerPanelSlot slot) => _frame.Show(slot switch
+    {
+        WorldViewerPanelSlot.Filters => MapPanelPage.Filters,
+        WorldViewerPanelSlot.Performance => MapPanelPage.Performance,
+        WorldViewerPanelSlot.Inspection => MapPanelPage.Inspection,
+        WorldViewerPanelSlot.Export => MapPanelPage.Export,
+        _ => MapPanelPage.Settings
+    });
 
     /// <summary>Retires loads, the map, the panels and the 3D presenter; waits for native retirement.</summary>
     /// <returns>The same retirement for repeated calls, including any cleanup failure.</returns>
@@ -544,6 +522,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
 
         _panelProvider = provider;
         _panels.Clear();
+        _forgetPages = true;
         _inspectionContent = null;
         UpdatePanels();
     }
@@ -1020,100 +999,6 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         UpdateView();
     }
 
-    /// <summary>Builds the three columns, the viewer area and the side panel.</summary>
-    private void BuildLayout()
-    {
-        _columns.ColumnDefinitions.Add(_catalogColumn);
-        _columns.ColumnDefinitions.Add(_catalogGap);
-        _columns.ColumnDefinitions.Add(_viewerColumn);
-        _columns.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1) });
-        _columns.ColumnDefinitions.Add(_panelColumn);
-        // The shared column splitter style supplies the rule, keyboard resizing and a localized default name.
-        var splitterStyle = (Style)Resources["ExploreColumnSplitterStyle"];
-        _catalogSplitter.Style = splitterStyle;
-        _panelSplitter.Style = (Style)Resources["ExploreInspectorSplitterStyle"];
-        _catalogCard.Style = (Style)Resources["ExplorePaneStyle"];
-        _catalogCard.Padding = new Thickness(0);
-        _catalogCard.Child = _catalog;
-        Grid.SetColumn(_catalogSplitter, 1);
-        var toolbar = _bar;
-        toolbar.Style = (Style)Resources["WorkspaceBarStyle"];
-        toolbar.Padding = new Thickness(WorkspaceMetrics.Inset, 0, WorkspaceMetrics.Inset, 0);
-        toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        toolbar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        Grid.SetColumn(_loading, 1);
-        Grid.SetColumn(_status, 2);
-        toolbar.Children.Add(_viewMode.Control);
-        toolbar.Children.Add(_loading);
-        toolbar.Children.Add(_status);
-        var views = _viewPanes.View;
-        var viewer = new Grid();
-        viewer.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        viewer.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        Grid.SetRow(views, 1);
-        viewer.Children.Add(toolbar);
-        viewer.Children.Add(views);
-        Grid.SetColumn(viewer, 2);
-        AutomationProperties.SetAutomationId(viewer, "World.Viewer");
-        Grid.SetColumn(_panelSplitter, 3);
-        var choiceStyle = (Style)Resources["WorkspacePanelTabStyle"];
-        _panelSelector.Style = (Style)Resources["WorkspacePanelTabsStyle"];
-        _settingsItem.Style = choiceStyle;
-        _inspectionItem.Style = choiceStyle;
-        _exportItem.Style = choiceStyle;
-        _panelSelector.Items.Add(_settingsItem);
-        _panelSelector.Items.Add(_inspectionItem);
-        _panelSelector.Items.Add(_exportItem);
-        _panelSelector.SelectedItem = _settingsItem;
-        var settings = new StackPanel { Spacing = 12 };
-        settings.Children.Add(_defaultSettings);
-        settings.Children.Add(_consumerSettings);
-        _settingsPresenter.Content = settings;
-        _settingsPresenter.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
-        _settingsPresenter.Padding = _exportPresenter.Padding = new Thickness(WorkspaceMetrics.Inset);
-        _exportPresenter.Content = _exportHost;
-        _exportPresenter.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
-        _panelContent.Content = _settingsPresenter;
-        var panel = new Grid();
-        panel.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        panel.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        Grid.SetRow(_panelContent, 1);
-        var panelCommands = new Grid { Style = (Style)Resources["WorkspaceBarStyle"] };
-        foreach (var fold in new[] { _collapsePanelButton, _expandPanelButton })
-        {
-            fold.Style = (Style)Resources["WorkspaceFoldButtonStyle"];
-            fold.MinWidth = 0;
-        }
-        (_collapsePanelButton.Width, _collapsePanelButton.Height) = (WorkspaceMetrics.FoldedWidth, double.NaN);
-        _collapsePanelButton.VerticalAlignment = VerticalAlignment.Stretch;
-        _expandPanelButton.Height = WorkspaceMetrics.BarHeight;
-        panelCommands.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        panelCommands.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        Grid.SetColumn(_collapsePanelButton, 1);
-        panelCommands.Children.Add(_panelSelector);
-        panelCommands.Children.Add(_collapsePanelButton);
-        panel.Children.Add(panelCommands);
-        panel.Children.Add(_panelContent);
-        _panelCard.Style = (Style)Resources["ExplorePaneStyle"];
-        _panelCard.Padding = new Thickness(0);
-        _panelCard.Child = panel;
-        _panelStrip.Style = (Style)Resources["ExplorePaneStyle"];
-        _panelStrip.Padding = new Thickness(0);
-        _panelStrip.Child = _expandPanelButton;
-        var inspector = new Grid();
-        inspector.Children.Add(_panelCard);
-        inspector.Children.Add(_panelStrip);
-        AutomationProperties.SetAutomationId(inspector, "World.InspectorPanel");
-        Grid.SetColumn(inspector, 4);
-        _columns.Children.Add(_catalogCard);
-        _columns.Children.Add(_catalogSplitter);
-        _columns.Children.Add(viewer);
-        _columns.Children.Add(_panelSplitter);
-        _columns.Children.Add(inspector);
-        Content = _columns;
-    }
-
     /// <summary>Creates a stretching content slot.</summary>
     /// <returns>The slot.</returns>
     private static ContentControl Slot()
@@ -1245,6 +1130,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         var token = cancellation.Token;
         _catalog.SelectEntry(entry.Id);
         _panels.Clear();
+        _forgetPages = true;
         _inspectionContent = null;
         UpdateView();
         EntryChanged?.Invoke(this, new WorldEntryChangedEventArgs(entry, previous, Mode));
@@ -1771,8 +1657,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         UpdatePanels();
         if (selection.Origin == MapSelectionOrigin.Click)
         {
-            _panelCollapse.SetCollapsed(false);
-            _panelSelector.SelectedItem = _inspectionItem;
+            _frame.Show(MapPanelPage.Inspection);
         }
 
         SelectionChanged?.Invoke(this, selection);
@@ -1892,48 +1777,33 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         }
     }
 
-    /// <summary>Shows the side-panel tab the user chose.</summary>
-    /// <param name="sender">The tab bar.</param>
-    /// <param name="args">The change.</param>
-    private void OnPanelSelected(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
-    {
-        if (!_disposed)
-        {
-            UpdatePanels();
-        }
-    }
-
-    /// <summary>Releases the inspector's expanded minimum when the retained columns cannot fit the window.</summary>
-    /// <param name="sender">The host's existing width clamp after its shrink calculation.</param>
-    /// <param name="args">The insufficient-width notification.</param>
-    /// <remarks>O(H) focus-ancestry work and O(1) retained state, excluding native layout. Widening never reopens the panel.</remarks>
-    private void OnMinimumWidthExceeded(object? sender, EventArgs args)
-    {
-        if (!_disposed && ReferenceEquals(sender, _clamp) && !_panelCollapse.IsCollapsed)
-        {
-            _panelCollapse.SetCollapsed(true);
-        }
-    }
-
-    /// <summary>Adopts the window's language owner once mounted.</summary>
+    /// <summary>Adopts the window's language owner once mounted, and composes the page in its language the first time.</summary>
     /// <param name="sender">This host.</param>
     /// <param name="args">The load notification.</param>
     private void OnLoaded(object sender, RoutedEventArgs args)
     {
-        if (_disposed || Localization.Localization.GetContext(this) is not { } owner ||
-            ReferenceEquals(owner, _localization))
+        if (_disposed)
         {
             return;
         }
 
-        if (_localization is not null)
+        var owner = Localization.Localization.GetContext(this);
+        if (owner is not null && !ReferenceEquals(owner, _localization))
         {
-            _localization.Language.Changed -= OnLanguageChanged;
+            if (_localization is not null)
+            {
+                _localization.Language.Changed -= OnLanguageChanged;
+            }
+
+            _localization = owner;
+            owner.Language.Changed += OnLanguageChanged;
+            RefreshText();
         }
 
-        _localization = owner;
-        owner.Language.Changed += OnLanguageChanged;
-        RefreshText();
+        if (_frame.Workspace is null)
+        {
+            Content = _frame.Compose(owner);
+        }
     }
 
     /// <summary>Refreshes every caption in the new display language.</summary>
@@ -1960,41 +1830,42 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         Scene?.SetPresentationActive(_active && sceneVisible);
         _placeholder.Visibility = entry is null ? Visibility.Visible : Visibility.Collapsed;
         _viewMode.Update(_session, _sceneFactory is not null, OffersCover(entry), _coverMode?.OffersSplit == true);
-
+        _frame.ShowsMapBars = mapVisible;
         UpdatePanels();
         RenderStatus();
-        FitBar();
     }
 
-    /// <summary>Fills the side panel for the selected tab and the current view.</summary>
+    /// <summary>Fills the side panel's pages for the current entry and view.</summary>
+    /// <remarks>Content a provider already gave another page of the same view is not shown twice.</remarks>
     private void UpdatePanels()
     {
         var mode = Mode;
         var scene = _session.View == WorldCapabilities.Scene3D;
+        FrameworkElement? own = _session.Entry is null ? null : _mapSettings;
         if (scene)
         {
-            _defaultSettings.Content = Scene?.SettingsPanel;
-        }
-        else
-        {
-            _defaultSettings.Content = _session.Entry is null ? null : _mapSettings;
+            own = Scene?.SettingsPanel;
         }
 
-        _consumerSettings.Content = Panel(WorldViewerPanelSlot.Settings, mode);
-        _exportHost.Content = Panel(WorldViewerPanelSlot.Export, mode) ?? _exportPlaceholder;
+        var settings = Panel(WorldViewerPanelSlot.Settings, mode);
+        var export = Panel(WorldViewerPanelSlot.Export, mode);
+        var filters = Panel(WorldViewerPanelSlot.Filters, mode);
+        var performance = Panel(WorldViewerPanelSlot.Performance, mode);
+        filters = Distinct(filters, settings, export);
+        performance = Distinct(performance, settings, export, filters);
+        _frame.Settings.Show(own, settings);
+        _frame.Filters.Show(filters);
+        _frame.Performance.Show(performance);
+        _frame.Export.Show(export ?? _exportPlaceholder);
         _inspectionPresenter.Content = _inspectionContent ?? (scene ? _sceneInspection : Map.InspectionPanel);
-        if (ReferenceEquals(_panelSelector.SelectedItem, _inspectionItem))
+        if (_forgetPages)
         {
-            _panelContent.Content = _inspectionPresenter;
+            _forgetPages = false;
+            _frame.ForgetPages();
         }
-        else if (ReferenceEquals(_panelSelector.SelectedItem, _exportItem))
-        {
-            _panelContent.Content = _exportPresenter;
-        }
-        else
-        {
-            _panelContent.Content = _settingsPresenter;
-        }
+
+        static FrameworkElement? Distinct(FrameworkElement? content, params FrameworkElement?[] shown) =>
+            content is not null && shown.Contains(content) ? null : content;
     }
 
     /// <summary>Gets the consumer's content for a slot and view, asking the provider once per entry.</summary>
@@ -2128,14 +1999,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         }
 
         ToolTipService.SetToolTip(_status, _status.Text.Length == 0 ? null : _status.Text);
-        FitBar();
     }
-
-    /// <summary>Folds the row over the views while it has nothing to offer, so a map's own bar stands at the top, as the designs draw it.</summary>
-    private void FitBar() =>
-        _bar.Visibility = _viewMode.Control.Visibility == Visibility.Visible || _loading.IsActive || _status.Text.Length > 0
-            ? Visibility.Visible
-            : Visibility.Collapsed;
 
     /// <summary>Shows or hides the loading indicator.</summary>
     /// <param name="loading">Whether a load is running.</param>
@@ -2143,7 +2007,6 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
     {
         _loading.IsActive = loading;
         _loading.Visibility = loading ? Visibility.Visible : Visibility.Collapsed;
-        FitBar();
     }
 
     /// <summary>Refreshes captions, accessible names and the status line from the shared catalog.</summary>
@@ -2155,37 +2018,15 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         AutomationProperties.SetName(Map, _strings.GetString("World.ViewMode.Map2D"));
         AutomationProperties.SetName(_sceneHost, _strings.GetString("World.ViewMode.Scene3D"));
         AutomationProperties.SetName(_loading, _strings.GetString("World.Progress"));
-        var panelTitle = _strings.GetString("World.Panels");
-        AutomationProperties.SetName(_panelContent, panelTitle);
-        var collapse = _strings.Format("Layout.Panel.Collapse", panelTitle);
-        var expand = _strings.Format("Layout.Panel.Expand", panelTitle);
-        AutomationProperties.SetName(_collapsePanelButton, collapse);
-        AutomationProperties.SetName(_expandPanelButton, expand);
-        ToolTipService.SetToolTip(_collapsePanelButton, collapse);
-        ToolTipService.SetToolTip(_expandPanelButton, expand);
-        AutomationProperties.SetName(_catalogSplitter, _strings.GetString("World.CatalogSplitter"));
-        AutomationProperties.SetName(_panelSplitter, _strings.GetString("World.PanelSplitter"));
         _viewMode.SetStrings(_strings, _coverMode);
         _viewPanes.SetSplitterName(_strings.GetString("World.ViewSplitter"));
-        AutomationProperties.SetName(_panelSelector, _strings.GetString("World.Panels"));
-        Caption(_settingsItem, "World.Panel.Settings");
-        Caption(_inspectionItem, "World.Panel.Inspection");
-        Caption(_exportItem, "World.Panel.Export");
+        _frame.SetStrings(_strings);
         _placeholder.Text = _strings.GetString("World.Empty");
         _exportPlaceholder.Text = _strings.GetString("World.Export.Unavailable");
         _catalog.SetStrings(_strings, _localization?.Language.Catalog);
         RenderStatus();
     }
 
-    /// <summary>Sets a tab's caption and accessible name.</summary>
-    /// <param name="item">The tab.</param>
-    /// <param name="key">The resource key.</param>
-    private void Caption(SelectorBarItem item, string key)
-    {
-        var text = _strings.GetString(key);
-        item.Text = text;
-        AutomationProperties.SetName(item, text);
-    }
 
     /// <summary>Tests whether a catalog load is still current.</summary>
     /// <param name="source">The source it loads from.</param>
@@ -2265,6 +2106,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
             _markers = null;
             _inspectionContent = null;
             _panels.Clear();
+            _forgetPages = true;
             Map.Clear();
             _sceneInspection.Present(null, null, null, false, _strings, CancellationToken.None);
             if (Scene is { } scene)
@@ -2395,8 +2237,6 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         Loaded -= OnLoaded;
         Map.SelectionChanged -= OnMapSelectionChanged;
         _viewMode.Dispose();
-        _panelSelector.SelectionChanged -= OnPanelSelected;
-        _clamp.MinimumWidthExceeded -= OnMinimumWidthExceeded;
         _viewPanes.Dispose();
         if (_localization is not null)
         {
@@ -2434,7 +2274,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
 
         try
         {
-            _panelCollapse.Dispose();
+            _frame.Dispose();
         }
         catch (Exception failure)
         {
@@ -2452,8 +2292,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
 
         foreach (var retire in new[]
                  {
-                     () => _mapSettings.Dispose(), () => _sceneInspection.Dispose(),
-                     () => _clamp.Dispose(), () => Map.Dispose()
+                     () => _mapSettings.Dispose(), () => _sceneInspection.Dispose(), () => Map.Dispose()
                  })
         {
             try
@@ -2467,7 +2306,7 @@ public sealed partial class WorldViewerHost : UserControl, IAsyncDisposable
         }
 
         _sceneHost.Content = null;
-        _panelContent.Content = null;
+        _inspectionPresenter.Content = null;
         if (scene is not null)
         {
             try

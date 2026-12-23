@@ -13,7 +13,8 @@ namespace Slfx77.Multitool.WinUI.Workspaces;
 /// <summary>The page frame of every workspace: an optional list, the main pane and an optional side panel.</summary>
 /// <remarks>
 ///     Panes meet at one-pixel dividers that resize them. When the window gets too narrow the pane that was opened
-///     longest ago folds, so the main pane keeps its minimum width.
+///     longest ago folds, so the main pane keeps its minimum width. A side pane whose Visibility is Collapsed takes no
+///     room and has no divider until it is shown again.
 /// </remarks>
 public sealed partial class WorkspaceColumns : UserControl, IDisposable
 {
@@ -36,6 +37,7 @@ public sealed partial class WorkspaceColumns : UserControl, IDisposable
     private readonly RowDefinition _panelRow = new() { Height = new GridLength(0) };
     private bool _stacked;
     private bool _disposed;
+    private readonly List<(WorkspacePane Pane, long Token)> _shown = [];
 
     /// <summary>Lays out the panes a page has. A pane left out takes no space and has no divider.</summary>
     /// <param name="list">The pane at the left, or null.</param>
@@ -83,13 +85,13 @@ public sealed partial class WorkspaceColumns : UserControl, IDisposable
             Grid.SetRow(rule, 1);
             Add(rule, 2);
         }
-        if (list is not null)
+        foreach (var pane in new[] { list, panel })
         {
-            list.OpenChanged += OnOpenChanged;
-        }
-        if (panel is not null)
-        {
-            panel.OpenChanged += OnOpenChanged;
+            if (pane is not null)
+            {
+                pane.OpenChanged += OnOpenChanged;
+                _shown.Add((pane, pane.RegisterPropertyChangedCallback(VisibilityProperty, OnShownChanged)));
+            }
         }
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         VerticalContentAlignment = VerticalAlignment.Stretch;
@@ -112,6 +114,12 @@ public sealed partial class WorkspaceColumns : UserControl, IDisposable
 
     /// <summary>The pane at the right, or null when the page has none.</summary>
     public WorkspacePane? Panel { get; }
+
+    /// <summary>The divider between the list and the main pane, for a host that names it.</summary>
+    internal GridSplitter ListSplitter => _listSplitter;
+
+    /// <summary>The divider between the main pane and the side panel, for a host that names it.</summary>
+    internal GridSplitter PanelSplitter => _panelSplitter;
 
     /// <summary>Whether the side panel takes the remaining width and the main pane stays at its minimum, as for a list of names.</summary>
     public bool FavorsPanel
@@ -146,6 +154,11 @@ public sealed partial class WorkspaceColumns : UserControl, IDisposable
         {
             Panel.OpenChanged -= OnOpenChanged;
         }
+        foreach (var (pane, token) in _shown)
+        {
+            pane.UnregisterPropertyChangedCallback(VisibilityProperty, token);
+        }
+        _shown.Clear();
     }
 
     private void Add(UIElement? element, int column)
@@ -158,8 +171,19 @@ public sealed partial class WorkspaceColumns : UserControl, IDisposable
         _grid.Children.Add(element);
     }
 
-    /// <summary>The panel while it stands at the side.</summary>
-    private WorkspacePane? SidePanel => _stacked ? null : Panel;
+    /// <summary>The list while it is shown.</summary>
+    private WorkspacePane? ShownList => List is { Visibility: Visibility.Visible } ? List : null;
+
+    /// <summary>The panel while it is shown and stands at the side.</summary>
+    private WorkspacePane? SidePanel => _stacked || Panel is not { Visibility: Visibility.Visible } ? null : Panel;
+
+    private void OnShownChanged(DependencyObject sender, DependencyProperty property)
+    {
+        if (!_disposed)
+        {
+            Arrange();
+        }
+    }
 
     private void OnOpenChanged(object? sender, EventArgs args)
     {
@@ -187,9 +211,9 @@ public sealed partial class WorkspaceColumns : UserControl, IDisposable
 
     private void Arrange()
     {
-        Size(List, _listColumn, _listRule, _listSplitter, _listWidth, _sizes.ListMinimum);
+        Size(ShownList, _listColumn, _listRule, _listSplitter, _listWidth, _sizes.ListMinimum);
         Size(SidePanel, _panelColumn, _panelRule, _panelSplitter, _panelWidth, _sizes.PanelMinimum);
-        bool below = _stacked && Panel is { IsOpen: true };
+        bool below = _stacked && Panel is { IsOpen: true, Visibility: Visibility.Visible };
         _ruleRow.Height = new GridLength(below ? 1 : 0);
         _panelRow.Height = below ? new GridLength(.6, GridUnitType.Star) : new GridLength(0);
         double width = _grid.ActualWidth;
@@ -263,19 +287,20 @@ public sealed partial class WorkspaceColumns : UserControl, IDisposable
         {
             return;
         }
-        double total = (List is null ? 0 : _sizes.List) + share + (SidePanel is null ? 0 : _sizes.Panel);
-        double list = Wanted(List, _listSized, _listWidth, _listColumn, _sizes.List / total, _sizes.ListMinimum, _sizes.ListMaximum);
+        var shownList = ShownList;
+        double total = (shownList is null ? 0 : _sizes.List) + share + (SidePanel is null ? 0 : _sizes.Panel);
+        double list = Wanted(shownList, _listSized, _listWidth, _listColumn, _sizes.List / total, _sizes.ListMinimum, _sizes.ListMaximum);
         double panel = Wanted(SidePanel, _panelSized, _panelWidth, _panelColumn, _sizes.Panel / total, _sizes.PanelMinimum, _sizes.PanelMaximum);
         if (FavorsPanel && SidePanel is { IsOpen: true })
         {
-            Follow(List, _listColumn, ref _listWidth, list);
+            Follow(shownList, _listColumn, ref _listWidth, list);
             Set(_mainColumn, new GridLength(Math.Clamp(available * .3, 336, 420)));
             return;
         }
 
-        (double listNow, double panelNow) = PaneWidths.Fit(available, _sizes.MainMinimum, (Shown(List, list), Least(List, _sizes.ListMinimum)),
+        (double listNow, double panelNow) = PaneWidths.Fit(available, _sizes.MainMinimum, (Shown(shownList, list), Least(shownList, _sizes.ListMinimum)),
             (Shown(SidePanel, panel), Least(SidePanel, _sizes.PanelMinimum)));
-        Follow(List, _listColumn, ref _listWidth, List is { IsOpen: true } ? listNow : list);
+        Follow(shownList, _listColumn, ref _listWidth, shownList is { IsOpen: true } ? listNow : list);
         Follow(SidePanel, _panelColumn, ref _panelWidth, SidePanel is { IsOpen: true } ? panelNow : panel);
         Set(_mainColumn, new GridLength(1, GridUnitType.Star));
 
@@ -333,7 +358,7 @@ public sealed partial class WorkspaceColumns : UserControl, IDisposable
         {
             return;
         }
-        bool list = List is { IsOpen: true, CanFold: true }, panel = SidePanel is { IsOpen: true, CanFold: true };
+        bool list = ShownList is { IsOpen: true, CanFold: true }, panel = SidePanel is { IsOpen: true, CanFold: true };
         if (list && (!panel || !ReferenceEquals(_lastOpened, List)))
         {
             List!.IsOpen = false;

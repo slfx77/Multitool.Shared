@@ -355,6 +355,16 @@ public sealed class NativeSceneView : ContentControl, IAsyncDisposable
         CameraController.SetWireframe(wireframe);
     }
 
+    /// <summary>
+    ///     Requests another frame after a live draw-route setting changes. Retains the camera, sample, selection and
+    ///     playback clock. The current frame and its inspection evidence expire until the next presentation.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">There is no usable prepared scene.</exception>
+    public void RequestRedraw()
+    {
+        CameraController.RequestRedraw();
+    }
+
     /// <summary>Gets the state of every layer set of the shown scene by identity, or an empty table; a snapshot.</summary>
     public IReadOnlyDictionary<string, bool> LayerSetStates => CameraController.LayerSetStates;
 

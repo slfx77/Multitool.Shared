@@ -24,6 +24,50 @@ public sealed class ScenePs1GpuHostTests
     /// <summary>Gets whether native Windows calls can execute; device failures are test failures.</summary>
     public static bool IsWindows => OperatingSystem.IsWindows();
 
+    /// <summary>A retained factory follows its viewer on the native route and preserves the inspected face.</summary>
+    /// <returns>The three headless captures and their checks.</returns>
+    [Fact(Skip = "Requires Windows and a hardware Direct3D 12 adapter.", SkipUnless = nameof(IsWindows))]
+    public async Task PacketViewerCanRestoreFullColor()
+    {
+        var program = Program(SceneTextureCoordinateInterpolation.ScreenLinear, false, true);
+        var quad = PixelQuad(Size, Size, 8, 8, 56, 56, 0);
+        var primitive = Primitive(0, [.. quad.Select(static vertex =>
+            new Corner(vertex.Position, vertex.TexCoord, (135, 63, 207), false, false))], QuadIndices(1));
+        var document = Document([Material("packet", program, null)], [], [new SceneMesh("quad", [primitive])],
+            [new SceneNode("node", Matrix4x4.Identity, meshIndex: 0)]);
+        var viewer = new ScenePs1GpuViewerSettings();
+        var factory = ScenePs1GpuRouteFactory.ForDocument(document, null,
+            new ScenePs1GpuRouteOptions { ViewerSettings = viewer });
+        var appearance = new NativeSceneAppearance(new CameraPose(new Vector3(0, 0, 10), -Vector3.UnitZ, Vector3.UnitY),
+            CameraLens.Orthographic(2, 1, 100), Vector3.Zero, Vector3.UnitZ, 1, Vector3.Zero);
+        var request = new NativeSceneCaptureRequest(Size, Size, appearance)
+        {
+            ColorDomain = ScenePs1GpuRouteFactory.ColorDomain(document),
+            IgnoreOutputAlpha = true,
+            DepthFormat = NativeSceneDepthFormat.D32Float
+        };
+        await using var capture = new NativeSceneCapture();
+        var full = (ScenePs1GpuReference.Unorm(135 / 248.0), ScenePs1GpuReference.Unorm(63 / 248.0),
+            ScenePs1GpuReference.Unorm(207 / 248.0));
+        await Check(full);
+        viewer.SetOriginalHardware(false, true);
+        await Check((ScenePs1GpuReference.Byte5(16), ScenePs1GpuReference.Byte5(7), ScenePs1GpuReference.Byte5(25)));
+        viewer.SetOriginalHardware(false, false);
+        await Check(full);
+
+        async Task Check((byte R, byte G, byte B) expected)
+        {
+            var result = await capture.CaptureWithInspectionAsync(_ => Task.FromResult(new NativeSceneInput(document, 0)
+            {
+                DrawRouteFactory = factory,
+                ColorDomain = request.ColorDomain
+            }), request, TestContext.Current.CancellationToken);
+            AssertPixel(result.Color.Image.Pixels.ToArray(), 22, 32, expected);
+            Assert.Equal(1u, result.Inspection.InstancePlusOne[32 * Size + 22]);
+            Assert.InRange(result.Inspection.TrianglePlusOne[32 * Size + 22], 1u, 2u);
+        }
+    }
+
     /// <summary>
     ///     A rate-0 window placed by the first node blends over the solid wall behind it, which the second node
     ///     places and Shared draws first by the window's packet blend draw order (priority 1, back to front). The

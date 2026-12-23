@@ -35,6 +35,7 @@ public sealed partial class AssetResultsView : UserControl
         _bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         _bar.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         _bar.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        _bar.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         var filter = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 7 };
         // The funnel's baseline sits below the visual center of the adjacent pane glyph.
         var funnel = Icon("\uE71C");
@@ -183,23 +184,22 @@ public sealed partial class AssetResultsView : UserControl
             return;
         }
         width -= _bar.Padding.Left + _bar.Padding.Right;
-        bool narrow = width < 470;
+        _filterLabel.Visibility = Visibility.Visible;
+        bool narrow = width < 470 || width < 160 + CommandsWidth();
         _bar.RowSpacing = narrow ? 5 : 0;
         Grid.SetRow(Search, narrow ? 1 : 0);
         Grid.SetColumn(Search, narrow ? 0 : 1);
         Grid.SetColumnSpan(Search, narrow ? 4 : 1);
-        // The label goes first, then the view buttons move beside the search box.
-        _filterLabel.Visibility = Visibility.Visible;
+        // Drop the label first, retaining the funnel and its accessible name.
         if (narrow && CommandsWidth() > width)
         {
             _filterLabel.Visibility = Visibility.Collapsed;
         }
         bool tight = narrow && CommandsWidth() > width;
-        Grid.SetRow(_modes, tight ? 1 : 0);
-        if (tight)
-        {
-            Grid.SetColumnSpan(Search, 3);
-        }
+        // Keep search usable even when the size slider and two view buttons need their own line.
+        Grid.SetRow(_modes, tight ? 2 : 0);
+        Grid.SetColumn(_modes, tight ? 0 : 3);
+        Grid.SetColumnSpan(_modes, tight ? 4 : 1);
     }
 
     private double CommandsWidth()

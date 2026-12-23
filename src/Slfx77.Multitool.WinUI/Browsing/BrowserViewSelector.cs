@@ -12,7 +12,7 @@ using WinRT;
 
 namespace Slfx77.Multitool.WinUI.Browsing;
 
-/// <summary>Provides two compact native view buttons for an existing browser toolbar.</summary>
+/// <summary>Provides a thumbnail size slider and view buttons for an existing browser toolbar.</summary>
 /// <remarks>The caller drains disposal before closing the window so explicit layout choices reach disk.</remarks>
 [GeneratedWinRTExposedType]
 public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
@@ -38,6 +38,21 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
         BorderThickness = new Thickness(1, 1, 1, 2)
     };
 
+    private readonly Slider _size = new()
+    {
+        Minimum = 0,
+        Maximum = ThumbnailSize.MaximumStep,
+        StepFrequency = 1,
+        SmallChange = 1,
+        LargeChange = 2,
+        Value = 4,
+        Width = 96,
+        MinWidth = 0,
+        Height = 32,
+        MinHeight = 0,
+        Margin = new Thickness(0, 0, 6, 0)
+    };
+    private bool _syncing;
     private readonly bool _thumbnailsFirst;
     private bool _useLabels;
 
@@ -64,6 +79,9 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
             Source = new Uri("ms-appx:///Slfx77.Multitool.WinUI/Styles/ExploreChoiceResources.xaml"),
         });
     }
+
+    /// <summary>Leaves the size control out of a bar too narrow for it; the two view buttons still switch the view.</summary>
+    internal void HideSize() => _size.Visibility = Visibility.Collapsed;
 
     private static void Underline(ToggleButton button) => button.BorderThickness = new Thickness(1, 1, 1, button.IsChecked == true ? 2 : 1);
 
@@ -98,6 +116,9 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
             }
             _list.Content = new FontIcon { Glyph = "\uE80A", FontSize = 14 };
         }
+        AutomationProperties.SetAutomationId(_size, "Browser.View.ThumbnailSize");
+        buttons.Children.Add(_size);
+        _size.ValueChanged += OnSizeChanged;
         buttons.Children.Add(thumbnailsFirst ? _thumbnails : _list);
         buttons.Children.Add(thumbnailsFirst ? _list : _thumbnails);
         Content = buttons;
@@ -115,6 +136,7 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
         {
             _disposed = true;
             IsEnabled = false;
+            _size.ValueChanged -= OnSizeChanged;
             _list.Click -= OnListClick;
             _thumbnails.Click -= OnThumbnailsClick;
             if (_gallery is not null)
@@ -159,6 +181,9 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
     public void SetStrings(IStringCatalog strings)
     {
         ArgumentNullException.ThrowIfNull(strings);
+        var sizeCaption = strings.GetString("Browser.View.ThumbnailSize");
+        AutomationProperties.SetName(_size, sizeCaption);
+        ToolTipService.SetToolTip(_size, sizeCaption);
         foreach (var (button, key) in new[] { (_list, "Browser.View.Details"), (_thumbnails, "Browser.View.Thumbnails") })
         {
             var caption = strings.GetString(key);
@@ -199,6 +224,7 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
             localization.Bind(_thumbnails, ContentControl.ContentProperty, "Browser.View.ThumbnailsLabel");
         }
 
+        Bind(_size, "Browser.View.ThumbnailSize", localization);
         Bind(_list, _useLabels || _thumbnailsFirst ? "Browser.View.Details" : "Browser.View.List", localization);
         Bind(_thumbnails, "Browser.View.Thumbnails", localization);
         gallery.ViewModeChanged += OnViewModeChanged;
@@ -228,12 +254,37 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
     }
 
     /// <summary>Binds tooltip and assistive text through the common catalog and the window's existing language selection.</summary>
-    private static void Bind(ToggleButton button, string key, LocalizationController localization)
+    private static void Bind(Control button, string key, LocalizationController localization)
     {
         localization.Bind(button, AutomationProperties.NameProperty,
             catalog => SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString(key));
         localization.Bind(button, ToolTipService.ToolTipProperty,
             catalog => SharedStrings.Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString(key));
+    }
+
+    private void OnSizeChanged(object sender, RangeBaseValueChangedEventArgs args)
+    {
+        if (_syncing || _disposed || _gallery is null)
+        {
+            return;
+        }
+
+        var step = (int)Math.Round(args.NewValue);
+        if (step > 0)
+        {
+            _gallery.SetThumbnailSize(step);
+        }
+
+        var mode = step == 0 ? BrowserViewMode.List : BrowserViewMode.Thumbnails;
+        if (_gallery.ViewMode != mode)
+        {
+            Choose(mode);
+        }
+        else
+        {
+            // A late settings read must not undo a drag. Don't write a preference on every tick.
+            ++_choiceRevision;
+        }
     }
 
     /// <summary>Applies the list button's explicit choice; clicking the active choice keeps it selected.</summary>
@@ -293,6 +344,15 @@ public sealed partial class BrowserViewSelector : UserControl, IAsyncDisposable
     /// <summary>Maintains exactly one checked button after native ToggleButton input.</summary>
     private void RefreshChecks()
     {
+        _syncing = true;
+        try
+        {
+            _size.Value = _gallery?.ViewMode == BrowserViewMode.Thumbnails ? _gallery.ThumbnailSizeStep : 0;
+        }
+        finally
+        {
+            _syncing = false;
+        }
         _list.IsChecked = _gallery?.ViewMode == BrowserViewMode.List;
         _thumbnails.IsChecked = _gallery?.ViewMode == BrowserViewMode.Thumbnails;
     }

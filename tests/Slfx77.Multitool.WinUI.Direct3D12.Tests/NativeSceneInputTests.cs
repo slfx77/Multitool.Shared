@@ -29,6 +29,22 @@ namespace Slfx77.Multitool.WinUI.Direct3D12.Tests;
 /// </remarks>
 public sealed class NativeSceneInputTests
 {
+    /// <summary>Direct acquisition keeps the requested lines local to this presentation.</summary>
+    [Fact]
+    public async Task CollisionOverlayIsExplicitForEachAcquisition()
+    {
+        var token = TestContext.Current.CancellationToken;
+        var document = Document();
+        var cleanup = new RetainedAsyncDisposal();
+        var overlay = new NativeSceneCollisionOverlay([Vector3.Zero, Vector3.UnitX], Vector3.UnitY);
+        await using var enabled = await NativeSceneInput.AcquireAsync(document, 0, null, cleanup,
+            null, token, collisionOverlay: overlay);
+        await using var plain = await NativeSceneInput.AcquireAsync(document, 0, null, cleanup, null, token);
+
+        Assert.Same(overlay, enabled.CollisionOverlay);
+        Assert.Null(plain.CollisionOverlay);
+    }
+
     /// <summary>The actual factory retains its exact source until the successful input's claimant releases it.</summary>
     [Fact]
     public async Task AcquisitionTransfersObservedLeaseThroughSourceReplacementAndClaimantRelease()
@@ -42,10 +58,12 @@ public sealed class NativeSceneInputTests
         var cleanup = new RetainedAsyncDisposal();
         var events = new List<string>();
         var document = Document(2);
+        var overlay = new NativeSceneCollisionOverlay([Vector3.Zero, Vector3.UnitX], Vector3.UnitY);
 
         var input = await NativeSceneInput.AcquireAsync(document, 1, snapshot, cleanup,
-            (name, _) => events.Add(name), token);
+            (name, _) => events.Add(name), token, collisionOverlay: overlay);
 
+        Assert.Same(overlay, input.CollisionOverlay);
         Assert.Same(document, input.Document);
         Assert.Equal(1, input.SceneIndex);
         Assert.False(input.UsesSourceCoordinates);

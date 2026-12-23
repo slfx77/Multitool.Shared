@@ -30,7 +30,10 @@ public enum MapPanelPage
 }
 
 /// <summary>The Maps page of every application: an optional list, the map with its bars, and the tabbed side panel.</summary>
-/// <remarks>The application supplies each part and leaves out what it doesn't have; the parts keep their own state.</remarks>
+/// <remarks>
+///     The application supplies each part and leaves out what it doesn't have; the parts keep their own state. A part
+///     the application collapses takes no room until it is shown again, and a collapsed page loses its tab meanwhile.
+/// </remarks>
 public sealed partial class MapWorkspace : UserControl, IDisposable
 {
     private readonly PanelTabs? _tabs;
@@ -42,6 +45,11 @@ public sealed partial class MapWorkspace : UserControl, IDisposable
     private readonly Grid _stage;
     private Control? _before;
     private WorkspacePane? _browser;
+    private readonly List<(UIElement Part, long Token)> _followed = [];
+    private readonly HashSet<string> _offered = [];
+    private readonly TextBlock? _listTitle;
+    private readonly string _listFallback = string.Empty;
+    private Func<IStringCatalog, string>? _listName;
 
     /// <summary>Composes the page.</summary>
     /// <param name="localization">The window's display language.</param>
@@ -56,6 +64,14 @@ public sealed partial class MapWorkspace : UserControl, IDisposable
         _stage = new Grid { Children = { parts.Map } };
         var main = new WorkspacePane { Header = parts.Commands, Body = _stage, Footer = parts.Status };
         main.UseCanvas();
+        if (parts.Commands is { } commands)
+        {
+            Follow(commands, shown => main.Header = shown ? commands : null);
+        }
+        if (parts.Status is { } status)
+        {
+            Follow(status, shown => main.Footer = shown ? status : null);
+        }
         WorkspacePane? panel = null;
         if (parts.Pages.Count > 0)
         {
@@ -64,29 +80,44 @@ public sealed partial class MapWorkspace : UserControl, IDisposable
             {
                 if (parts.Pages.TryGetValue(page, out var content))
                 {
-                    _tabs.Add(page.ToString(), Shared("World.Panel." + page), content, scrolls: content is not MarkerInspection);
+                    _tabs.Add(page.ToString(), Shared("World.Panel." + page), content,
+                        scrolls: content is not MarkerInspection && !parts.FilledPages.Contains(page));
+                    _offered.Add(page.ToString());
                 }
+            }
+            foreach (var content in parts.Pages.Values)
+            {
+                Follow(content, _ => Offer(parts.Pages));
             }
             panel = new WorkspacePane { Header = _tabs.Strip, Body = _tabs.Pages };
             panel.EnableFold(localization, Shared("World.Panel.Name"), automationPrefix + ".Panel.Fold", foldsRight: true);
         }
         WorkspacePane? list = null;
-        if (parts.List is not null)
+        if (parts.List is { } entries)
         {
-            list = new WorkspacePane { Header = WorkspacePane.Title(parts.ListTitle), Body = List(parts.List, parts.ListCommands), Footer = parts.ListFooter };
-            list.EnableFold(localization, _ => parts.ListTitle, automationPrefix + ".List.Fold", foldsRight: false);
+            (_listTitle, _listFallback) = (WorkspacePane.Title(parts.ListTitle), parts.ListTitle);
+            if (parts.ListName is { } name)
+            {
+                _listName = name;
+                localization.Bind(_listTitle, TextBlock.TextProperty, ListName);
+            }
+            var pane = list = new WorkspacePane { Header = _listTitle, Body = List(entries, parts.ListCommands), Footer = parts.ListFooter };
+            list.EnableFold(localization, ListName, automationPrefix + ".List.Fold", foldsRight: false);
+            Follow(entries, shown => pane.Visibility = shown ? Visibility.Visible : Visibility.Collapsed);
         }
         _columns = new WorkspaceColumns(list, main, panel, parts.Sizes);
         var root = new Grid();
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         root.RowDefinitions.Add(new RowDefinition());
-        if (parts.Modes is not null)
+        if (parts.Modes is { } modes)
         {
-            root.Children.Add(new ContentPresenter
+            var bar = new ContentPresenter
             {
-                Content = parts.Modes,
+                Content = modes,
                 Style = (Style)Application.Current.Resources["WorkspaceModeBarStyle"]
-            });
+            };
+            root.Children.Add(bar);
+            Follow(modes, shown => bar.Visibility = shown ? Visibility.Visible : Visibility.Collapsed);
         }
         Grid.SetRow(_columns, 1);
         root.Children.Add(_columns);
@@ -99,6 +130,7 @@ public sealed partial class MapWorkspace : UserControl, IDisposable
             Grid.SetRow(below, 2);
             root.Children.Add(below);
             root.SizeChanged += (_, size) => scroll.MaxHeight = Math.Floor(size.NewSize.Height * MostBelow);
+            Follow(parts.Below, shown => below.Visibility = shown ? Visibility.Visible : Visibility.Collapsed);
         }
         HorizontalContentAlignment = HorizontalAlignment.Stretch;
         VerticalContentAlignment = VerticalAlignment.Stretch;
@@ -107,6 +139,29 @@ public sealed partial class MapWorkspace : UserControl, IDisposable
         Func<IStringCatalog, string> Shared(string key) => catalog => SharedStrings
             .Create(catalog.Culture, localization.Language.IsPseudoLocalized).GetString(key);
     }
+
+    /// <summary>The panes, for a host that names their dividers and panes.</summary>
+    internal WorkspaceColumns Columns => _columns;
+
+    /// <summary>The side panel's tabs and pages, or null without a side panel.</summary>
+    internal PanelTabs? Tabs => _tabs;
+
+    /// <summary>Gives the list another title, for example after the application changed the list's words.</summary>
+    /// <param name="name">Reads the title in the display language; it follows language changes.</param>
+    /// <remarks>Changes nothing when the application has no list.</remarks>
+    public void RenameList(Func<IStringCatalog, string> name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        if (_listTitle is null || _columns.List is not { } list)
+        {
+            return;
+        }
+        _listName = name;
+        _localization.Bind(_listTitle, TextBlock.TextProperty, ListName);
+        list.RenameFold();
+    }
+
+    private string ListName(IStringCatalog catalog) => _listName?.Invoke(catalog) ?? _listFallback;
 
     /// <summary>The open side panel page, or null when the application has no side panel.</summary>
     public MapPanelPage? SelectedPage => _tabs?.SelectedId is { } id ? Enum.Parse<MapPanelPage>(id) : null;
@@ -214,7 +269,35 @@ public sealed partial class MapWorkspace : UserControl, IDisposable
     public event EventHandler? BrowserClosed;
 
     /// <summary>Stops the page's resizing; the application keeps its parts.</summary>
-    public void Dispose() => _columns.Dispose();
+    public void Dispose()
+    {
+        foreach (var (part, token) in _followed)
+        {
+            part.UnregisterPropertyChangedCallback(VisibilityProperty, token);
+        }
+        _followed.Clear();
+        _columns.Dispose();
+    }
+
+    /// <summary>Keeps a piece of the page in step with its part: a collapsed part takes no room until it is shown again.</summary>
+    private void Follow(UIElement part, Action<bool> show)
+    {
+        show(part.Visibility == Visibility.Visible);
+        _followed.Add((part, part.RegisterPropertyChangedCallback(VisibilityProperty, (_, _) => show(part.Visibility == Visibility.Visible))));
+    }
+
+    /// <summary>Offers a tab for each page that is shown, in the common order.</summary>
+    private void Offer(IReadOnlyDictionary<MapPanelPage, UIElement> pages)
+    {
+        string[] shown = [.. Enum.GetValues<MapPanelPage>().Where(page => pages.TryGetValue(page, out var content) && content.Visibility == Visibility.Visible).Select(page => page.ToString())];
+        if (_tabs is null || _offered.SetEquals(shown))
+        {
+            return;
+        }
+        _offered.Clear();
+        _offered.UnionWith(shown);
+        _tabs.ShowOnly(shown);
+    }
 
     private static FrameworkElement List(FrameworkElement list, FrameworkElement? commands)
     {

@@ -5,17 +5,24 @@
     imports it after its items:
 
       <ItemGroup>
-        <ShaderPackInventory Include="control-gallery" />   (only inventories beyond Shared's own "neutral")
+        <ShaderPackInventory Include="control-gallery" />   (inventories the tool knows, beyond Shared's own "neutral")
+        <ShaderPackWorkList Include="$(IntermediateOutputPath)my-app.shaderwork" />   (the application's own inventory)
       </ItemGroup>
       <Import Project="path/to/Multitool.Shared/build/Multitool.ShaderPack.targets" />
 
+    A work list carries an inventory the application states in its own code. The application writes it itself, with
+    ShaderInventoryWorkList.Write, from a target of its own named in the property ShaderPackWorkListTargets, and names
+    it after the inventory's identifier. The application loads no compiler; the tool compiles the list.
+
     On a Windows host, after Build, it builds Shared's pack tool as a build of its own (never a reference, so the tool
     enters no application's lock file) and runs it once for every inventory listed; the tool writes
-    "{identifier}.shaderpack" beside the output. It runs again only when the tool, a library the tool ships or one of
-    Shared's programs is newer than a pack. On Publish the packs go into the publish folder, and a publish for Windows
-    that ends without them fails. Nothing turns this off: a drawing application reads its bytecode only from its packs
-    and never compiles. Packs are written on Windows only, as FXC is part of Windows. A project with several target
-    frameworks writes them in each framework's build; its outer build has no output folder and writes none.
+    "{identifier}.shaderpack" beside the output. It runs again only when the tool, a library the tool ships, a work list
+    or one of Shared's programs is newer than a pack. On Publish the packs go into the publish folder, and a publish for
+    Windows that ends without them fails. A drawing application reads its bytecode only from its packs and never compiles.
+    For a build machine that cannot run the pack tool, set MultitoolPrebuiltShaderPackDirectory to an absolute
+    directory containing the required packs generated from the same shader sources and declarations on a Windows
+    build host. The renderer still validates each pack against its running inventory. FXC is part of Windows.
+    A multi-targeted project writes packs in each framework's build. Its outer build has no output folder.
   -->
   <PropertyGroup>
     <_MultitoolShaderPackToolProject>$(MSBuildThisFileDirectory)../tools/Slfx77.Multitool.ShaderPackTool/Slfx77.Multitool.ShaderPackTool.csproj</_MultitoolShaderPackToolProject>
@@ -28,12 +35,18 @@
     <ShaderPackInventory Include="neutral" />
   </ItemGroup>
 
-  <!-- The packs this project writes, the folder they go to and the files that make them stale. -->
+  <!-- What the programs run on: the Direct3D 12 runtime that ships beside them. -->
+  <Import Project="Multitool.Direct3D12Runtime.targets" />
+
+  <!-- The packs this project writes, the folder they go to and the files that make each of them stale. -->
   <Target Name="_MultitoolShaderPackItems">
     <ItemGroup>
-      <_MultitoolShaderPackInventory Include="@(ShaderPackInventory->Distinct())" />
-      <_MultitoolShaderPack Include="@(_MultitoolShaderPackInventory->'$(TargetDir)%(Identity).shaderpack')" />
       <_MultitoolShaderPackSource Include="$(_MultitoolShaderPackNeutralSources)*.hlsl" />
+      <_MultitoolShaderPackInventory Include="@(ShaderPackInventory->Distinct())" Argument="%(Identity)"
+                                     Sources="@(_MultitoolShaderPackSource)" />
+      <_MultitoolShaderPackInventory Include="@(ShaderPackWorkList->'%(Filename)')"
+                                     Argument="&quot;@%(FullPath)&quot;" Sources="%(FullPath)" />
+      <_MultitoolShaderPack Include="@(_MultitoolShaderPackInventory->'$(TargetDir)%(Identity).shaderpack')" />
     </ItemGroup>
     <PropertyGroup>
       <_MultitoolShaderPackFolder>$(TargetDir.TrimEnd('\').TrimEnd('/'))</_MultitoolShaderPackFolder>
@@ -64,18 +77,33 @@
     </ItemGroup>
   </Target>
 
-  <!-- Writes every listed inventory's pack beside the output when the tool or a program is newer than a pack. -->
-  <Target Name="WriteShaderPacks" AfterTargets="Build"
-          DependsOnTargets="_MultitoolShaderPackItems;_MultitoolBuildShaderPackTool"
-          Condition="$([MSBuild]::IsOSPlatform('Windows')) and '$(IsCrossTargetingBuild)' != 'true'"
-          Inputs="@(_MultitoolShaderPackToolFile);@(_MultitoolShaderPackSource)"
-          Outputs="@(_MultitoolShaderPack)">
-    <Exec Command="&quot;$(_MultitoolShaderPackHost)&quot; &quot;@(_MultitoolShaderPackTool->'%(FullPath)')&quot; &quot;$(_MultitoolShaderPackFolder)&quot; @(_MultitoolShaderPackInventory->'%(Identity)', ' ')" />
+  <!-- Writes a listed inventory's pack beside the output when the tool or one of its sources is newer than the pack. -->
+  <Target Name="_MultitoolGenerateShaderPacks"
+          DependsOnTargets="$(ShaderPackWorkListTargets);_MultitoolShaderPackItems;_MultitoolBuildShaderPackTool"
+          Condition="'$(MultitoolPrebuiltShaderPackDirectory)' == ''"
+          Inputs="@(_MultitoolShaderPackToolFile);%(_MultitoolShaderPackInventory.Sources)"
+          Outputs="$(TargetDir)%(_MultitoolShaderPackInventory.Identity).shaderpack">
+    <Exec Command="&quot;$(_MultitoolShaderPackHost)&quot; &quot;@(_MultitoolShaderPackTool->'%(FullPath)')&quot; &quot;$(_MultitoolShaderPackFolder)&quot; %(_MultitoolShaderPackInventory.Argument)" />
   </Target>
+
+  <!-- Copies packs written elsewhere, all of them or none. -->
+  <Target Name="_MultitoolStagePrebuiltShaderPacks" DependsOnTargets="_MultitoolShaderPackItems"
+          Condition="'$(MultitoolPrebuiltShaderPackDirectory)' != ''">
+    <ItemGroup>
+      <_MultitoolPrebuiltShaderPack Include="@(_MultitoolShaderPackInventory->'$(MultitoolPrebuiltShaderPackDirectory)/%(Identity).shaderpack')" />
+    </ItemGroup>
+    <Error Condition="!Exists('%(_MultitoolPrebuiltShaderPack.Identity)')" Code="MTSP0004"
+           Text="The prebuilt shader pack '%(_MultitoolPrebuiltShaderPack.Identity)' is missing." />
+    <Copy SourceFiles="@(_MultitoolPrebuiltShaderPack)" DestinationFiles="@(_MultitoolShaderPack)" />
+  </Target>
+
+  <Target Name="WriteShaderPacks" AfterTargets="Build"
+          DependsOnTargets="_MultitoolGenerateShaderPacks;_MultitoolStagePrebuiltShaderPacks"
+          Condition="$([MSBuild]::IsOSPlatform('Windows')) and '$(IsCrossTargetingBuild)' != 'true'" />
 
   <!-- Publishes the packs beside the executable, outside a single-file bundle. -->
   <Target Name="_MultitoolPublishShaderPacks" AfterTargets="ComputeResolvedFilesToPublishList"
-          DependsOnTargets="_MultitoolShaderPackItems"
+          DependsOnTargets="_MultitoolShaderPackItems;_MultitoolStagePrebuiltShaderPacks"
           Condition="$([MSBuild]::IsOSPlatform('Windows')) and '$(IsCrossTargetingBuild)' != 'true'">
     <ItemGroup>
       <ResolvedFileToPublish Include="@(_MultitoolShaderPack)" RelativePath="%(Filename)%(Extension)"

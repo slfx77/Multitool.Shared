@@ -6,6 +6,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:images="using:Slfx77.Multitool.WinUI.Images"
     xmlns:browsing="using:Slfx77.Multitool.WinUI.Browsing"
+    xmlns:tables="using:Slfx77.Multitool.WinUI.Tables"
     xmlns:controls="using:Slfx77.Multitool.WinUI.Controls">
     <UserControl.Resources>
         <DataTemplate x:Key="GroupHeaderTemplate" x:DataType="browsing:ThumbnailGroup">
@@ -58,7 +59,8 @@
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
         </Style>
         <ItemsPanelTemplate x:Key="ThumbnailPanel">
-            <ItemsWrapGrid Orientation="Horizontal" ItemWidth="112" ItemHeight="136" CacheLength="2.0" />
+            <ItemsWrapGrid Orientation="Horizontal" ItemWidth="112" ItemHeight="136" CacheLength="2.0"
+                           Loaded="OnPortraitPanelLoaded" SizeChanged="OnPortraitPanelSizeChanged" />
         </ItemsPanelTemplate>
         <ItemsPanelTemplate x:Key="PortraitPanel">
             <ItemsWrapGrid Orientation="Horizontal" ItemWidth="134" ItemHeight="174" CacheLength="2.0"
@@ -86,13 +88,8 @@
                               FontSize="16"
                               Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                               Visibility="{x:Bind PlaceholderVisibility, Mode=OneWay}" />
-                    <!--  Sized rather than capped: the thumbnail is already scaled by a whole
-          number, and refitting it would blur every pixel-art glyph.  -->
-                    <Image Source="{x:Bind Thumbnail, Mode=OneWay}"
-                           Stretch="Uniform"
-                           Width="{x:Bind ThumbnailWidth, Mode=OneWay}"
-                           Height="{x:Bind ThumbnailHeight, Mode=OneWay}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <browsing:ThumbnailArtwork Source="{x:Bind Thumbnail, Mode=OneWay}"
+                                               Mode="{x:Bind ArtworkMode, Mode=OneWay}" />
                     <CheckBox controls:CheckBoxState.Value="{x:Bind ExportCheckState, Mode=OneWay}"
                               Loaded="OnCheckLoaded" Click="OnCheckClick"
                               Visibility="{x:Bind CheckVisibility, Mode=OneWay}"
@@ -118,7 +115,8 @@
                 </Grid>
 
                 <StackPanel Grid.Row="1">
-                    <TextBlock Text="{x:Bind DisplayName, Mode=OneWay}"
+                    <TextBlock browsing:FileNameLabel.Source="{x:Bind DisplayName, Mode=OneWay}"
+                               AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
                                Style="{StaticResource CaptionTextBlockStyle}"
                                TextAlignment="Center" TextTrimming="CharacterEllipsis" MaxLines="1" />
                     <TextBlock Text="{x:Bind Caption, Mode=OneWay}"
@@ -208,11 +206,8 @@
                                        Foreground="{ThemeResource FileKindArchiveTextBrush}" AutomationProperties.AccessibilityView="Raw" />
                         </Grid>
                     </Border>
-                    <!--  Only larger pictures are refitted; a small one keeps its whole-number scale.  -->
-                    <Viewbox StretchDirection="DownOnly">
-                        <Image Source="{x:Bind Thumbnail, Mode=OneWay}" Stretch="Uniform"
-                               Width="{x:Bind ThumbnailWidth, Mode=OneWay}" Height="{x:Bind ThumbnailHeight, Mode=OneWay}" />
-                    </Viewbox>
+                    <browsing:ThumbnailArtwork Source="{x:Bind Thumbnail, Mode=OneWay}"
+                                               Mode="{x:Bind ArtworkMode, Mode=OneWay}" />
                     <CheckBox controls:CheckBoxState.Value="{x:Bind ExportCheckState, Mode=OneWay}"
                               Loaded="OnCheckLoaded" Click="OnCheckClick"
                               Visibility="{x:Bind CheckVisibility, Mode=OneWay}"
@@ -245,10 +240,52 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.ColumnSpan="2" Text="{x:Bind DisplayName, Mode=OneWay}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.ColumnSpan="2" browsing:FileNameLabel.Source="{x:Bind DisplayName, Mode=OneWay}"
+                               AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
+                               FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                     <TextBlock Grid.Row="1" Text="{x:Bind Caption, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind Detail, Mode=OneWay}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </Grid>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="FileDetailsTemplate" x:DataType="images:ThumbnailTile">
+            <Grid Style="{StaticResource MultitoolListItemRowGridStyle}" Padding="8,4"
+                  tables:FileTableBehavior.IsRow="True"
+                  AutomationProperties.AutomationId="{x:Bind AutomationKey}"
+                  AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
+                  AutomationProperties.HelpText="{x:Bind PresentationMetadata, Mode=OneWay}"
+                  ToolTipService.ToolTip="{x:Bind PresentationMetadata, Mode=OneWay}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" MinWidth="112" />
+                    <ColumnDefinition Width="*" MinWidth="80" />
+                    <ColumnDefinition Width="80" MinWidth="80" />
+                </Grid.ColumnDefinitions>
+                <Grid Margin="0,0,8,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="32" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <CheckBox controls:CheckBoxState.Value="{x:Bind ExportCheckState, Mode=OneWay}"
+                              Loaded="OnCheckLoaded" Click="OnCheckClick"
+                              Visibility="{x:Bind CheckVisibility, Mode=OneWay}"
+                              Width="32" MinWidth="0" Padding="0" VerticalAlignment="Center"
+                              AutomationProperties.AutomationId="Gallery.Check"
+                              AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
+                              AutomationProperties.HelpText="{x:Bind PresentationMetadata, Mode=OneWay}" />
+                    <TextBlock Grid.Column="1" browsing:FileNameLabel.Source="{x:Bind DisplayName, Mode=OneWay}"
+                               AutomationProperties.Name="{x:Bind DisplayName, Mode=OneWay}"
+                               Style="{StaticResource MultitoolTableCellTextStyle}" />
+                    <TextBlock Grid.Column="2" Margin="4,0,0,0" MaxWidth="62"
+                               Text="{x:Bind Badge, Mode=OneWay}" Visibility="{x:Bind BadgeVisibility, Mode=OneWay}"
+                               Style="{StaticResource MultitoolTableCellTextStyle}" />
+                </Grid>
+                <TextBlock Grid.Column="1" Margin="0,0,8,0" Text="{x:Bind ListDetails, Mode=OneWay}"
+                           Style="{StaticResource MultitoolTableCellTextStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Grid.Column="2" Text="{x:Bind ListSize, Mode=OneWay}" TextAlignment="Right"
+                           Style="{StaticResource MultitoolTableCellTextStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </Grid>
         </DataTemplate>
         <DataTemplate x:Key="ListTemplate" x:DataType="images:ThumbnailTile">

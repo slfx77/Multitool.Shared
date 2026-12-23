@@ -52,6 +52,8 @@ public sealed partial class FileWorkspace : UserControl, IAsyncDisposable
         Gallery.ListItemTemplate = _rows.Row;
         Gallery.RowContainerStyle = (Style)resources["WorkspaceRowContainerStyle"];
         Toolbar.UseLabeledViews();
+        // The list is the first of three panels, so its bar holds the two views and Filters and no size control.
+        Toolbar.HideThumbnailSize();
         Toolbar.UseFilterIcon();
         Toolbar.Filters = parts.Filters;
         _status.Style = (Style)resources["ExploreMetadataStyle"];

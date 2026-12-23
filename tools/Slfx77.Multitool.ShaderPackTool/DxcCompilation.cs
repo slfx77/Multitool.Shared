@@ -3,6 +3,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.Marshalling;
 using System.Text;
 using Slfx77.Multitool.WinUI.Direct3D12.Shaders;
 using Vortice.Direct3D;
@@ -21,9 +22,8 @@ namespace Slfx77.Multitool.ShaderPackTool;
 ///         declares them. Only the build-time tool and its compile tests load DXC; an application never does.
 ///     </para>
 ///     <para>
-///         Includes are not resolved: the root is compiled with no include handler, so an <c>#include</c> fails with
-///         DXC's own message. The first shader model 6 inventory whose programs include another file adds a handler that
-///         resolves through the inventory's provider, as FXC's does.
+///         Includes resolve through the inventory's provider, as FXC's do (<see cref="DxcIncludeHandler" />). One that
+///         does not resolve fails with DXC's own message, which names the directive's line.
 ///     </para>
 /// </remarks>
 internal static unsafe class DxcCompilation
@@ -40,6 +40,9 @@ internal static unsafe class DxcCompilation
     private static readonly Guid BlobInterface = new("8BA5FB08-5195-40e2-AC58-0D989C3A0102");
     private static readonly Guid BlobUtf8Interface = new("3DA636C9-BA71-4024-A301-30CBF125305B");
     private static readonly Guid VersionInfo2Interface = new("fb6904c4-42f0-4b62-9c46-983af7da7c83");
+    private static readonly Guid UtilsClass = new("6245d6af-66e0-48fd-80b4-4d271796748c");
+    private static readonly Guid UtilsInterface = new("4605C4CB-2019-492A-ADA4-65F20BB7D67F");
+    private static readonly StrategyBasedComWrappers ComWrappers = new();
 
     // The address of DxcCreateInstance; a function pointer type cannot be a type argument.
     private static readonly Lazy<IntPtr> CreateInstance =
@@ -49,17 +52,20 @@ internal static unsafe class DxcCompilation
     /// <param name="source">The root text under its canonical name, prepended definitions included.</param>
     /// <param name="entryPoint">The exact entry point.</param>
     /// <param name="profile">The target, for example <c>vs_6_0</c>.</param>
+    /// <param name="includes">The borrowed provider that resolves the root's includes.</param>
     /// <param name="definitions">Macros passed in this order.</param>
     /// <param name="options">The permutation's compile options.</param>
     /// <param name="cancellationToken">Observed before and after the native compiler runs.</param>
     /// <returns>The DXIL container, independent of any native memory.</returns>
     /// <exception cref="InvalidOperationException">The compiler fails; DXC's diagnostics are included.</exception>
     internal static byte[] Compile(ShaderSource source, string entryPoint, string profile,
-        IReadOnlyList<ShaderMacro> definitions, ShaderCompileOptions options, CancellationToken cancellationToken)
+        IShaderSourceProvider includes, IReadOnlyList<ShaderMacro> definitions, ShaderCompileOptions options,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(source);
         ArgumentException.ThrowIfNullOrWhiteSpace(entryPoint);
         ArgumentException.ThrowIfNullOrWhiteSpace(profile);
+        ArgumentNullException.ThrowIfNull(includes);
         ArgumentNullException.ThrowIfNull(definitions);
         ArgumentNullException.ThrowIfNull(options);
         cancellationToken.ThrowIfCancellationRequested();
@@ -67,6 +73,8 @@ internal static unsafe class DxcCompilation
         var arguments = BuildArguments(source.Name, entryPoint, profile, definitions, options);
         var text = Encoding.UTF8.GetBytes(source.Text);
         var argumentPointers = new IntPtr[arguments.Count];
+        var handler = new DxcIncludeHandler(includes, source);
+        void* includeHandler = null;
         void* compiler = null;
         void* result = null;
         try
@@ -76,6 +84,7 @@ internal static unsafe class DxcCompilation
                 argumentPointers[index] = Marshal.StringToHGlobalUni(arguments[index]);
             }
 
+            includeHandler = ToNative(handler);
             compiler = Create(CompilerClass, Compiler3Interface);
             fixed (byte* textPointer = text)
             fixed (IntPtr* argumentArray = argumentPointers)
@@ -85,8 +94,8 @@ internal static unsafe class DxcCompilation
                 // IDxcCompiler3::Compile, slot 3: source, arguments, count, include handler, riid, result.
                 var compile = (delegate* unmanaged[Stdcall]<void*, DxcBuffer*, IntPtr*, uint, void*, Guid*, void**, int>)
                     VirtualMethod(compiler, 3);
-                Check(compile(compiler, &buffer, argumentArray, (uint)argumentPointers.Length, null, &resultInterface,
-                    &result), "IDxcCompiler3::Compile");
+                Check(compile(compiler, &buffer, argumentArray, (uint)argumentPointers.Length, includeHandler,
+                    &resultInterface, &result), "IDxcCompiler3::Compile");
             }
 
             int status;
@@ -94,10 +103,11 @@ internal static unsafe class DxcCompilation
             var getStatus = (delegate* unmanaged[Stdcall]<void*, int*, int>)VirtualMethod(result, 3);
             Check(getStatus(result, &status), "IDxcResult::GetStatus");
             var diagnostics = ReadErrors(result);
-            if (status < 0)
+            if (status < 0 || handler.Failure is not null)
             {
                 throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture,
-                    $"DXC failed to compile '{source.Name}' ({entryPoint}, {profile}), 0x{status:X8}: {diagnostics}"));
+                    $"DXC failed to compile '{source.Name}' ({entryPoint}, {profile}), 0x{status:X8}: {diagnostics}"),
+                    handler.Failure);
             }
 
             var bytecode = ReadObject(result);
@@ -108,6 +118,7 @@ internal static unsafe class DxcCompilation
         {
             Release(result);
             Release(compiler);
+            Release(includeHandler);
             foreach (var pointer in argumentPointers)
             {
                 if (pointer != IntPtr.Zero)
@@ -183,6 +194,55 @@ internal static unsafe class DxcCompilation
         {
             Release(version);
             Release(compiler);
+        }
+    }
+
+    /// <summary>Copies a text into a new blob DXC reads as UTF-8.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>An <c>IDxcBlobEncoding</c> with one reference, which the receiver releases.</returns>
+    internal static IntPtr CreateTextBlob(string text)
+    {
+        var bytes = Encoding.UTF8.GetBytes(text);
+        void* utils = Create(UtilsClass, UtilsInterface);
+        try
+        {
+            void* blob = null;
+            // IDxcUtils::CreateBlob, slot 6: data, size, code page, blob. An empty text still needs an address.
+            byte empty = 0;
+            fixed (byte* data = bytes)
+            {
+                var create = (delegate* unmanaged[Stdcall]<void*, void*, uint, uint, void**, int>)
+                    VirtualMethod(utils, 6);
+                Check(create(utils, data is null ? &empty : data, (uint)bytes.Length, CodePageUtf8, &blob),
+                    "IDxcUtils::CreateBlob");
+            }
+
+            return (IntPtr)blob;
+        }
+        finally
+        {
+            Release(utils);
+        }
+    }
+
+    /// <summary>Exposes an include handler to DXC.</summary>
+    /// <param name="handler">The handler; the returned reference keeps it alive.</param>
+    /// <returns>Its <c>IDxcIncludeHandler</c> interface, which the caller releases.</returns>
+    private static void* ToNative(DxcIncludeHandler handler)
+    {
+        var unknown = (void*)ComWrappers.GetOrCreateComInterfaceForObject(handler, CreateComInterfaceFlags.None);
+        try
+        {
+            var handlerInterface = typeof(IDxcIncludeHandler).GUID;
+            void* native = null;
+            // IUnknown::QueryInterface, slot 0.
+            var query = (delegate* unmanaged[Stdcall]<void*, Guid*, void**, int>)VirtualMethod(unknown, 0);
+            Check(query(unknown, &handlerInterface, &native), "QueryInterface(IDxcIncludeHandler)");
+            return native;
+        }
+        finally
+        {
+            Release(unknown);
         }
     }
 

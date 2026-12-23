@@ -45,7 +45,7 @@ public sealed class SeekableInputSnapshot : IDisposable
     public string Sha256 { get; }
 
     /// <summary>Closes the borrowed cursor and private temporary file; repeated disposal is harmless.</summary>
-    /// <remarks>The input supplied to <see cref="Create" /> is never closed. Do not dispose while a snapshot read is pending.</remarks>
+    /// <remarks>The input supplied to <see cref="Create(Stream, long, CancellationToken)" /> is never closed. Do not dispose while a snapshot read is pending.</remarks>
     public void Dispose()
     {
         _stream.Dispose();

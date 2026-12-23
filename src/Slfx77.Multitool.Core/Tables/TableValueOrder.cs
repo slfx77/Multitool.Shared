@@ -18,7 +18,8 @@ namespace Slfx77.Multitool.Core.Tables;
 ///     (none, working, success, warning, error), then by its caption the same way. Other known values compare through
 ///     <see cref="DisplayValueComparer" />, whose own null-first rule is never reached because unknown values are placed
 ///     here first. Numbers compare as numbers even when they differ in type, and in a
-///     <see cref="TableColumnKind.Number" /> column even when they are shown as text.
+///     <see cref="TableColumnKind.Number" /> column even when they are shown as text; there they come before any other
+///     text, whose decimals compare by value.
 /// </remarks>
 internal static class TableValueOrder
 {
@@ -161,12 +162,95 @@ internal static class TableValueOrder
             return DisplayValueComparer.Instance.Compare(left, right);
         }
 
-        if (TryNumber(left, kind, out var leftNumber) && TryNumber(right, kind, out var rightNumber))
+        var leftIsNumber = TryNumber(left, kind, out var leftNumber);
+        var rightIsNumber = TryNumber(right, kind, out var rightNumber);
+        if (leftIsNumber && rightIsNumber)
         {
             return leftNumber.CompareTo(rightNumber);
         }
 
+        if (kind == TableColumnKind.Number)
+        {
+            // A number column can mix numbers with words, as BMT's Level shows a fixed 20 beside 0.75 times the
+            // player's level. Numbers come first, so the order stays total; the words compare with their decimals by
+            // value.
+            if (leftIsNumber != rightIsNumber)
+            {
+                return leftIsNumber ? -1 : 1;
+            }
+
+            if (left is string leftWords && right is string rightWords)
+            {
+                return CompareQuantityText(leftWords, rightWords);
+            }
+        }
+
         return DisplayValueComparer.Instance.Compare(left, right);
+    }
+
+    /// <summary>
+    ///     Compares two texts of a number column that are not numbers, such as BMT's player-relative levels: a run of
+    ///     digits with an optional decimal fraction compares by its value, so 0.25 comes before 0.5, and other characters
+    ///     compare ignoring case. A run compares with a character as its first digit does.
+    /// </summary>
+    /// <param name="left">The first text.</param>
+    /// <param name="right">The second text.</param>
+    /// <returns>A negative value when <paramref name="left" /> comes first; zero when the texts read the same.</returns>
+    private static int CompareQuantityText(string left, string right)
+    {
+        var leftIndex = 0;
+        var rightIndex = 0;
+        while (leftIndex < left.Length && rightIndex < right.Length)
+        {
+            int comparison;
+            if (char.IsAsciiDigit(left[leftIndex]) && char.IsAsciiDigit(right[rightIndex]))
+            {
+                comparison = NumberRun(left, ref leftIndex).CompareTo(NumberRun(right, ref rightIndex));
+            }
+            else
+            {
+                comparison = char.ToUpperInvariant(left[leftIndex]).CompareTo(char.ToUpperInvariant(right[rightIndex]));
+                leftIndex++;
+                rightIndex++;
+            }
+
+            if (comparison != 0)
+            {
+                return comparison;
+            }
+        }
+
+        if (leftIndex < left.Length)
+        {
+            return 1;
+        }
+
+        return rightIndex < right.Length ? -1 : 0;
+    }
+
+    /// <summary>Reads the run of digits at an index, with a decimal fraction if one follows, and moves past it.</summary>
+    /// <param name="text">The text.</param>
+    /// <param name="index">The run's first digit; receives the index after the run.</param>
+    /// <returns>The run's value.</returns>
+    private static double NumberRun(string text, ref int index)
+    {
+        var start = index;
+        while (index < text.Length && char.IsAsciiDigit(text[index]))
+        {
+            index++;
+        }
+
+        if (index + 1 < text.Length && text[index] == '.' && char.IsAsciiDigit(text[index + 1]))
+        {
+            index++;
+            while (index < text.Length && char.IsAsciiDigit(text[index]))
+            {
+                index++;
+            }
+        }
+
+        return double.Parse(text.AsSpan(start, index - start), NumberStyles.AllowDecimalPoint,
+            CultureInfo.InvariantCulture);
     }
 
     /// <summary>

@@ -133,13 +133,6 @@ public sealed class ShaderInventory
     /// </remarks>
     public IReadOnlyDictionary<string, string> LoadSourceTexts()
     {
-        var walk = ShaderInventorySources.Load(this);
-        if (walk.Problems.Count > 0)
-        {
-            throw new InvalidDataException(
-                $"The inventory '{Identifier}' has sources that do not resolve: {string.Join(" ; ", walk.Problems)}");
-        }
-
-        return walk.Texts;
+        return ShaderInventorySources.LoadComplete(this).Texts;
     }
 }

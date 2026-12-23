@@ -362,7 +362,10 @@ public sealed partial class AssetTreePane : UserControl
     /// <summary>Shows the source label and its custom count or file counts, or the no-source message.</summary>
     private void UpdateStatus()
     {
-        NoMatches.Visibility = _binding is { FileCount: > 0, ShownFileCount: 0 } ? Visibility.Visible : Visibility.Collapsed;
+        // The source's own row stays listed without a match; the message takes the tree's place rather than cover it.
+        var nothingShown = _binding is { FileCount: > 0, ShownFileCount: 0 };
+        NoMatches.Visibility = nothingShown ? Visibility.Visible : Visibility.Collapsed;
+        AssetTreeView.Visibility = nothingShown ? Visibility.Collapsed : Visibility.Visible;
         if (_binding is not { } binding)
         {
             AssetTreeCommands.SetDisplay(_localization, AssetTreeSourceText, TextBlock.TextProperty, string.Empty);
@@ -437,8 +440,10 @@ public sealed partial class AssetTreePane : UserControl
             return;
         }
 
-        _projection.Populate(args.Node, row.Node);
-        NodeExpanding?.Invoke(this, new AssetTreeEventArgs(row.Node));
+        if (_projection.ListOpening(args.Node, row.Node))
+        {
+            NodeExpanding?.Invoke(this, new AssetTreeEventArgs(row.Node));
+        }
     }
 
     /// <summary>

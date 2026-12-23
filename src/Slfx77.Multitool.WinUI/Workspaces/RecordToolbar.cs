@@ -6,8 +6,12 @@ using Slfx77.Multitool.WinUI.Localization;
 
 namespace Slfx77.Multitool.WinUI.Workspaces;
 
-/// <summary>The bar over the records table: Back and Forward, search, the two views and the application's commands.</summary>
-/// <remarks>When one row is too narrow the views move to a second row, where the list's order lines up with the commands.</remarks>
+/// <summary>The bar over the records table: search, the two views and the application's commands.</summary>
+/// <remarks>
+///     Back and Forward belong to the window's title bar. They stand here only in a window without one that takes
+///     them (see <see cref="ShowHistory" />). When one row is too narrow the views move to a second row, where the
+///     list's order lines up with the commands.
+/// </remarks>
 internal sealed partial class RecordToolbar : UserControl
 {
     private const double SearchMinimum = 110;
@@ -100,6 +104,19 @@ internal sealed partial class RecordToolbar : UserControl
     internal SelectorBar Views { get; } = new();
 
     internal ComboBox Order { get; } = new() { MinWidth = 0 };
+
+    /// <summary>Shows Back and Forward in this bar, or leaves them to the window's title bar.</summary>
+    /// <param name="visible">False while the title bar has the buttons.</param>
+    internal void ShowHistory(bool visible)
+    {
+        var visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        if (_history.Children.Count == 0 || _history.Visibility == visibility)
+        {
+            return;
+        }
+        _history.Visibility = visibility;
+        Fit();
+    }
 
     /// <summary>Shows or hides the simple list's order.</summary>
     internal void ShowOrder(bool visible)

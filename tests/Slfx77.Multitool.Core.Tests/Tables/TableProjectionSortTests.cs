@@ -65,6 +65,51 @@ public sealed class TableProjectionSortTests
         }
     }
 
+    /// <summary>
+    ///     A number column whose values mix numbers and words, as the Records page's Level holds fixed levels beside
+    ///     BMT's player-relative words, such as 0.75 times the player's level: the fixed levels sort by value, the
+    ///     relative ones stay words (never read as their multiplier) and sort after them by their decimals' values, and
+    ///     blanks stay last in both directions.
+    /// </summary>
+    [Fact]
+    public void MixedFixedAndPlayerRelativeLevelsSortApart()
+    {
+        var culture = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        try
+        {
+            var rows = new TableTestRows(new TableTestRow("fixed-20", "20"), new TableTestRow("half", "\u00D70.5 player"),
+                new TableTestRow("blank", ""), new TableTestRow("fixed-5", "5"),
+                new TableTestRow("one-and-a-quarter", "\u00D71.25 player"), new TableTestRow("quarter", "\u00D70.25 player"),
+                new TableTestRow("fixed-1", "1"), new TableTestRow("one-and-a-half", "\u00D71.5 player"),
+                new TableTestRow("same", "\u00D71 player"), new TableTestRow("fixed-10", "10"));
+            using var projection =
+                new TableProjection<TableTestRow>(TableTestRows.Columns(), rows, new TableOptions());
+
+            projection.SetSort(new TableSort("size", true));
+            Assert.Equal(
+                new[]
+                {
+                    "fixed-1", "fixed-5", "fixed-10", "fixed-20", "quarter", "half", "same", "one-and-a-quarter",
+                    "one-and-a-half", "blank"
+                },
+                TableTestRows.Names(projection));
+
+            projection.SetSort(new TableSort("size", false));
+            Assert.Equal(
+                new[]
+                {
+                    "one-and-a-half", "one-and-a-quarter", "same", "half", "quarter", "fixed-20", "fixed-10", "fixed-5",
+                    "fixed-1", "blank"
+                },
+                TableTestRows.Names(projection));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = culture;
+        }
+    }
+
     /// <summary>Each sibling list sorts on its own, so children stay directly under their parent in both directions.</summary>
     [Fact]
     public async Task ChildrenFollowTheirParentUnderSort()

@@ -7,6 +7,7 @@ using Slfx77.Multitool.Core.Inspection;
 using Slfx77.Multitool.Core.Maps;
 using Slfx77.Multitool.Core.Presentation;
 using Slfx77.Multitool.Core.Worlds;
+using Slfx77.Multitool.WinUI.Workspaces;
 using Slfx77.Multitool.WinUI.Worlds;
 
 namespace Slfx77.Multitool.ControlGallery.Worlds;
@@ -16,8 +17,11 @@ internal static class WorldViewerProbeCoverRecovery
 {
     internal static async Task CheckAsync(WorldViewerHost parent, WorldViewerProbeTrace trace)
     {
-        var panel = (Grid)parent.Content;
+        // The second host covers the whole shared Maps page the parent composed, as it covered the parent's columns.
+        var panel = (parent.Content as MapWorkspace)?.Content as Grid ??
+                    throw new InvalidOperationException("The cover recovery probe requires the parent's composed Maps page.");
         await using var host = new WorldViewerHost();
+        Grid.SetRowSpan(host, Math.Max(1, panel.RowDefinitions.Count));
         Grid.SetColumnSpan(host, Math.Max(1, panel.ColumnDefinitions.Count));
         var presenter = new RecoveryPresenter();
         host.SetScenePresenterFactory(_ => presenter);

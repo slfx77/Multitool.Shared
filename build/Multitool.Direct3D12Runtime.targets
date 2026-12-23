@@ -1,0 +1,57 @@
+<!-- SPDX-License-Identifier: 0BSD -->
+<Project>
+  <!--
+    The Direct3D 12 runtime that every drawing application ships (Direct3D12Runtime.UseShipped).
+    Multitool.ShaderPack.targets imports this file. Shader model 6.6 needs a newer runtime than Windows 10 has, and one
+    version on every PC draws the same way everywhere.
+
+    The build puts Microsoft's redistributable D3D12Core.dll into the folder D3D12 beside the output, with its debug
+    layer for developers. A publish carries D3D12Core.dll and its licence, outside a single-file bundle, because Windows
+    loads it by path; one for Linux or macOS carries neither, as the licence allows the files on Windows alone. The
+    package is a download, not a reference: it enters no lock file and adds no build steps.
+  -->
+  <PropertyGroup>
+    <_MultitoolDirect3D12RuntimeVersion>1.621.0</_MultitoolDirect3D12RuntimeVersion>
+    <_MultitoolDirect3D12RuntimeArchitecture>x64</_MultitoolDirect3D12RuntimeArchitecture>
+    <_MultitoolDirect3D12RuntimeArchitecture Condition="$(RuntimeIdentifier.EndsWith('arm64'))">arm64</_MultitoolDirect3D12RuntimeArchitecture>
+    <_MultitoolDirect3D12RuntimeArchitecture Condition="$(RuntimeIdentifier.EndsWith('x86'))">win32</_MultitoolDirect3D12RuntimeArchitecture>
+    <_MultitoolDirect3D12RuntimeShips>false</_MultitoolDirect3D12RuntimeShips>
+    <_MultitoolDirect3D12RuntimeShips Condition="'$(RuntimeIdentifier)' == '' or $(RuntimeIdentifier.StartsWith('win'))">true</_MultitoolDirect3D12RuntimeShips>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageDownload Include="Microsoft.Direct3D.D3D12" Version="[$(_MultitoolDirect3D12RuntimeVersion)]" />
+  </ItemGroup>
+
+  <Target Name="_MultitoolDirect3D12RuntimeItems">
+    <PropertyGroup>
+      <_MultitoolDirect3D12Package>$(NuGetPackageRoot)microsoft.direct3d.d3d12/$(_MultitoolDirect3D12RuntimeVersion)/</_MultitoolDirect3D12Package>
+      <_MultitoolDirect3D12Binaries>$(_MultitoolDirect3D12Package)build/native/bin/$(_MultitoolDirect3D12RuntimeArchitecture)/</_MultitoolDirect3D12Binaries>
+    </PropertyGroup>
+    <ItemGroup>
+      <_MultitoolDirect3D12Runtime Include="$(_MultitoolDirect3D12Binaries)D3D12Core.dll" />
+      <_MultitoolDirect3D12Runtime Include="$(_MultitoolDirect3D12Package)LICENSE.txt" />
+      <_MultitoolDirect3D12DebugLayer Include="$(_MultitoolDirect3D12Binaries)d3d12SDKLayers.dll" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CopyMultitoolDirect3D12Runtime" AfterTargets="Build"
+          DependsOnTargets="_MultitoolDirect3D12RuntimeItems"
+          Condition="$([MSBuild]::IsOSPlatform('Windows')) and '$(IsCrossTargetingBuild)' != 'true' and
+                     $(_MultitoolDirect3D12RuntimeShips)">
+    <Copy SourceFiles="@(_MultitoolDirect3D12Runtime);@(_MultitoolDirect3D12DebugLayer)"
+          DestinationFolder="$(TargetDir)D3D12" SkipUnchangedFiles="true">
+      <Output TaskParameter="CopiedFiles" ItemName="FileWrites" />
+    </Copy>
+  </Target>
+
+  <Target Name="_MultitoolPublishDirect3D12Runtime" AfterTargets="ComputeResolvedFilesToPublishList"
+          DependsOnTargets="_MultitoolDirect3D12RuntimeItems"
+          Condition="'$(IsCrossTargetingBuild)' != 'true' and $(_MultitoolDirect3D12RuntimeShips) and
+                     ($([MSBuild]::IsOSPlatform('Windows')) or '$(TargetPlatformIdentifier)' == 'windows')">
+    <ItemGroup>
+      <ResolvedFileToPublish Include="@(_MultitoolDirect3D12Runtime)" RelativePath="D3D12/%(Filename)%(Extension)"
+                             CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
+</Project>

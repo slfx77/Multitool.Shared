@@ -103,6 +103,9 @@ internal sealed class ScenePs1GpuRoutePlan
     /// <summary>Whether the colour pass adds the inspection fill (O8, <see cref="ScenePs1GpuRouteOptions.InspectionFill" />).</summary>
     internal bool InspectionFill { get; private set; }
 
+    /// <summary>The packet viewer's live overrides, if any.</summary>
+    internal ScenePs1GpuViewerSettings? ViewerSettings { get; private set; }
+
     /// <summary>The colour domain a document's scene input declares, read from its programs without planning.</summary>
     /// <param name="document">The document.</param>
     /// <returns>
@@ -138,6 +141,7 @@ internal sealed class ScenePs1GpuRoutePlan
         }
 
         plan.InspectionFill = options.InspectionFill;
+        plan.ViewerSettings = plan.Kind == ScenePs1GpuSurfaceKind.Display ? null : options.ViewerSettings;
         if (corners is not null)
         {
             var targets = ScenePs1CornerStreams.ReadTargets(document, corners.Targets, !plan.IsEmpty);

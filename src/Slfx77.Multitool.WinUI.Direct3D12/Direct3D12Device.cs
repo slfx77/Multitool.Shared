@@ -196,6 +196,7 @@ internal sealed class Direct3D12Device : IDisposable
         }
 
         _initializationAttempted = true;
+        Direct3D12Runtime.UseShipped();
         Factory = DXGI.CreateDXGIFactory2<IDXGIFactory4>(false);
         _resources.Add(Factory, "DXGI factory", 3);
         for (uint index = 0; Factory.EnumAdapters1(index, out var adapter).Success && adapter is not null; index++)

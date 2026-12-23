@@ -65,6 +65,19 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     /// <summary>The bordered frame around the drawing surface, between the toolbar and the coordinates line.</summary>
     private readonly Border _frame;
 
+    /// <summary>The toolbar, the frame and the coordinates line, top to bottom.</summary>
+    private readonly Grid _layout;
+
+    /// <summary>The view's own choices at the toolbar's start.</summary>
+    private readonly StackPanel _barStart;
+
+    /// <summary>The scale and zoom commands at the toolbar's end.</summary>
+    private readonly StackPanel _barEnd;
+
+    /// <summary>The toolbar's row, which scrolls sideways when it is too narrow.</summary>
+    private readonly ScrollViewer _toolbarScroll;
+    private readonly Grid _toolbar;
+
     private readonly MapInspectionPanel _inspection;
 
     private readonly LayerSelectionControl _layerChoices = new()
@@ -142,15 +155,15 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
             { Source = new Uri("ms-appx:///Slfx77.Multitool.WinUI/Styles/AwtTheme.xaml") });
         _inspection = new MapInspectionPanel(Back, ClearSelection);
         // The view's own choices at the start; the scale and the zoom commands at the end, as Shared's ZoomBar draws them.
-        var start = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { _barChoices, _layers, _filtering } };
-        var end = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { _zoom, _zoomOut, _zoomIn, _actualSize, _fit } };
+        var start = _barStart = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { _barChoices, _layers, _filtering } };
+        var end = _barEnd = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { _zoom, _zoomOut, _zoomIn, _actualSize, _fit } };
         foreach (var (button, glyph) in new[] { (_zoomOut, "\uE71F"), (_zoomIn, "\uE8A3"), (_fit, "\uE740") })
         {
             button.Content = new FontIcon { Glyph = glyph, FontSize = 14 };
             (button.Width, button.Height, button.Padding) = (32, 32, new Thickness(0));
         }
         Grid.SetColumn(end, 1);
-        var toolbar = new Grid
+        var toolbar = _toolbar = new Grid
         {
             ColumnSpacing = 8,
             ColumnDefinitions = { new ColumnDefinition(), new ColumnDefinition { Width = GridLength.Auto } },
@@ -158,7 +171,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         };
 
         // Horizontal overflow remains keyboard accessible at narrow widths and under pseudo-localization.
-        var toolbarScroll = new ScrollViewer
+        var toolbarScroll = _toolbarScroll = new ScrollViewer
         {
             Content = toolbar, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled, HorizontalScrollMode = ScrollMode.Enabled,
@@ -177,7 +190,7 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
         _legendHost.VerticalAlignment = VerticalAlignment.Bottom;
         _legendHost.Margin = new Thickness(8, 8, 8, 8);
         _surface.Children.Add(_legendHost);
-        var layout = new Grid { RowSpacing = 8 };
+        var layout = _layout = new Grid { RowSpacing = 8 };
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
         layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -231,6 +244,27 @@ public sealed partial class MapPreviewControl : UserControl, IDisposable
     ///     world viewer's side-by-side layout lines the 3D view up with.
     /// </summary>
     internal FrameworkElement ViewportFrame => _frame;
+
+    /// <summary>
+    ///     Hands the toolbar's two ends and the coordinates line to a host that shows them in its own bars, as the Maps
+    ///     page does, and lets the drawing surface fill the control without its card. The commands keep their handlers,
+    ///     names and automation identities.
+    /// </summary>
+    /// <returns>The view's own choices, the scale and zoom commands and the coordinates line, each without a parent.</returns>
+    internal (FrameworkElement Start, FrameworkElement End, TextBlock Coordinates) TakeBars()
+    {
+        // Removed from the bar's own grid by reference: Parent can be null for an element not yet in the live tree,
+        // and the frame cannot take a bar that still has a parent.
+        _toolbar.Children.Remove(_barStart);
+        _toolbar.Children.Remove(_barEnd);
+        _layout.Children.Remove(_toolbarScroll);
+        _layout.Children.Remove(_status);
+        _layout.RowSpacing = 0;
+        Grid.SetColumn(_barEnd, 0);
+        _frame.Style = null;
+        _frame.Padding = new Thickness(0);
+        return (_barStart, _barEnd, _status);
+    }
 
     /// <summary>Gets the retained map transform, or null before a document has been installed.</summary>
     public MapViewportState? ViewState { get; private set; }

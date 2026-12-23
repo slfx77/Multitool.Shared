@@ -12,6 +12,24 @@ namespace Slfx77.Multitool.Media.Images;
 /// </remarks>
 public static class ImageThumbnailFitter
 {
+    /// <summary>
+    /// Bounds a Files gallery bitmap without baking in an enlargement. The realized tile chooses a
+    /// whole-pixel zoom after slider changes, including when the well is smaller than the default cell.
+    /// </summary>
+    /// <param name="image">Straight-alpha pixels owned by the caller.</param>
+    /// <param name="maximumPixels">Maximum physical edge across all slider positions at this display scale.</param>
+    /// <param name="cancellationToken">Cancels even when the input already fits.</param>
+    /// <returns>The original image when it fits, or an alpha-weighted reduction.</returns>
+    public static DecodedImage FitForGallery(DecodedImage image, int maximumPixels, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(image);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumPixels);
+        cancellationToken.ThrowIfCancellationRequested();
+        return image.Width <= maximumPixels && image.Height <= maximumPixels
+            ? image
+            : Fit(image, maximumPixels, cancellationToken);
+    }
+
     /// <summary>Fits an image inside a square while preserving the gallery's pixel-art scaling policy.</summary>
     /// <param name="image">Validated tightly packed pixels, borrowed and unchanged throughout the operation.</param>
     /// <param name="cellPixels">The positive maximum output width and height.</param>

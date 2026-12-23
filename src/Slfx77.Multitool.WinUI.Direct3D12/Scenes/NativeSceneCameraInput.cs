@@ -235,7 +235,14 @@ public sealed class NativeSceneCameraInput : IDisposable
     public void Bind(CameraNavigationState state, CameraMotionOptions motionOptions,
         ICameraCollisionProvider? collision = null, CancellationToken sourceCancellation = default)
     {
-        BindCore(state, motionOptions, collision, CameraMotionMode.Orbit, false, sourceCancellation);
+        BindInitial(state, motionOptions, collision, CameraMotionMode.Orbit, sourceCancellation);
+    }
+
+    /// <summary>Apply the presentation's mode with all initial framing checks still enabled.</summary>
+    internal void BindInitial(CameraNavigationState state, CameraMotionOptions motionOptions,
+        ICameraCollisionProvider? collision, CameraMotionMode mode, CancellationToken sourceCancellation)
+    {
+        BindCore(state, motionOptions, collision, mode, false, sourceCancellation);
     }
 
     /// <summary>Rebinds a previously captured valid camera, including named poles, after a source recomposition.</summary>

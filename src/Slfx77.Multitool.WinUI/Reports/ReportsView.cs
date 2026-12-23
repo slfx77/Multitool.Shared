@@ -260,7 +260,8 @@ public sealed class ReportsView : UserControl, IAsyncDisposable
             await _previewJobs.RunOwnedRetainedOnContextAsync(async token =>
             {
                 await retired;
-                var prepared = await Task.Run(() => ReportContent.Prepare(report, token, token), token);
+                // The viewer can keep reading after this selection job has finished.
+                var prepared = await Task.Run(() => ReportContent.Prepare(report, snapshot.CancellationToken, token), token);
                 if (token.IsCancellationRequested)
                 {
                     await prepared.DisposeAsync();

@@ -64,6 +64,8 @@ public sealed class ScenePs1GpuRoute : IDirect3D12NativeSceneDrawRoute
     private ShaderPipelineResources? _pipelines;
     private ID3D12Resource? _records;
     private uint _sampleCount;
+    private long _viewerRecording;
+    private uint _viewerFlags;
 
     /// <summary>Retains a planned route without native allocation.</summary>
     /// <param name="plan">The plan.</param>
@@ -305,9 +307,20 @@ public sealed class ScenePs1GpuRoute : IDirect3D12NativeSceneDrawRoute
             cornerView = staged;
         }
 
+        // A UI change between primitives must not split a scene between two looks.
+        if (_plan.ViewerSettings is { } viewer)
+        {
+            var recording = context.Frame.RecordingId;
+            if (recording != _viewerRecording)
+            {
+                _viewerFlags = viewer.Flags;
+                _viewerRecording = recording;
+            }
+        }
+
         Span<ScenePs1GpuDrawStep> steps = stackalloc ScenePs1GpuDrawStep[ScenePs1GpuDrawStep.MaximumSteps];
         var count = ScenePs1GpuDrawStep.Plan(material, program, inspection, context.WindingClockwise,
-            context.Wireframe, steps);
+            context.Wireframe, steps, _viewerFlags);
         Span<uint> words = stackalloc uint[ScenePs1GpuConstants.Count];
         words.Clear();
         ScenePs1GpuConstants.WriteDraw(words, context.ViewProjection, checked((uint)context.InstanceIndex + 1),

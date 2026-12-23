@@ -31,6 +31,8 @@ public sealed partial class DialogueWorkspace : UserControl, IDisposable
     {
         ColumnDefinitions = { new ColumnDefinition(), new ColumnDefinition { Width = GridLength.Auto } }
     };
+    private TextBlock? _speechTitle;
+    private bool _hasVoices = true;
     private double? _browseWidth;
     private object? _opened;
 
@@ -109,6 +111,17 @@ public sealed partial class DialogueWorkspace : UserControl, IDisposable
         }
     }
 
+    /// <summary>Whether the open source has recorded lines. Without them the pane beside the lines is headed as the line's details, not as audio.</summary>
+    public bool HasVoices
+    {
+        get => _hasVoices;
+        set
+        {
+            _hasVoices = value;
+            NameSpeechPane();
+        }
+    }
+
     /// <summary>Shows the selected line's state at the end of the speech pane's head, such as "Matched".</summary>
     /// <param name="text">The localized state, or null for none.</param>
     /// <param name="severity">Colors the state: success in green, a warning or failure in amber, anything else plain.</param>
@@ -145,9 +158,9 @@ public sealed partial class DialogueWorkspace : UserControl, IDisposable
         UiLocalization.SetContext(this, localization);
         UiLocalization.BindShared(BrowseSearch, TextBox.PlaceholderTextProperty, "Dialogue.Browse.Search");
         UiLocalization.BindShared(BrowseSearch, AutomationProperties.NameProperty, "Dialogue.Browse.Search");
-        var speech = WorkspacePane.Title(string.Empty);
-        localization.BindShared(speech, TextBlock.TextProperty, "Dialogue.Audio");
-        _speechHead.Children.Add(speech);
+        _speechTitle = WorkspacePane.Title(string.Empty);
+        NameSpeechPane();
+        _speechHead.Children.Add(_speechTitle);
         SpeechPane.Header = _speechHead;
         _columns.Initialize(localization);
         var topics = WorkspacePane.Title(string.Empty);
@@ -276,6 +289,14 @@ public sealed partial class DialogueWorkspace : UserControl, IDisposable
 
         Lines.Dispose();
         SpeechContent = null;
+    }
+
+    private void NameSpeechPane()
+    {
+        if (_localization is { } localization && _speechTitle is { } title)
+        {
+            localization.BindShared(title, TextBlock.TextProperty, _hasVoices ? "Dialogue.Audio" : "Dialogue.LineDetails");
+        }
     }
 
     private void OnBrowseSearchChanged(object sender, TextChangedEventArgs args)

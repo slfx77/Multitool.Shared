@@ -97,7 +97,7 @@ Register providers against the opened source. A provider returns null from `TryP
 | Actor assembled from records | The app resolves the actor record, appearance, equipment, pose and face region where available. An authored sprite portrait can supply the rendition with source attribution. Bethesda’s Actors tab requests portraits by actor record identity. Assembled actors have no standalone asset occurrence. |
 | Audio | For the waveform shown on the Assets board, request bounded peak-envelope artwork. Consumers that use covers request embedded or game-provided audio art. The app declares its preferred order for Auto. Preserve duration and the audio glyph when neither is available. |
 | Video | Select a representative frame through the admitted video-poster path. Return a still and any known duration, dimensions and track metadata. Thumbnail creation never starts playback. |
-| Archive or other file-backed container | Keep the asset in the results and show its container glyph immediately. When it also represents a recognized level or model, the app can advertise that rendition independently of navigation into its members. Ordinary folders appear in the tree and location shortcuts. |
+| Archive or other file-backed container | Keep the asset in the results and show its container glyph immediately. When it also represents a recognized level or model, the app can advertise that rendition independently of navigation into its members. Ordinary folders have their own **Folders** filter. |
 | Unknown binary or unsupported file | Deliver the binary/type glyph immediately. Opening the file routes to the hex preview. The thumbnail request does no speculative bulk parse. |
 
 ## From request to screen
@@ -152,7 +152,11 @@ Reuse the Shared shell's 224-DIP labeled pane, 48-DIP compact rail and hamburger
 
 ### Navigation, selection and inspection
 
-One click on a folder or archive chip opens that location. Show ordinary folders and virtual navigation directories in the tree and in location shortcuts above Assets. Details and Thumbnails list files and asset entries, including file-backed archives that can be exported whole. Apply the same row rules in both result modes and when Include subfolders is enabled. **Select folder and all contents** explicitly checks every descendant, including members of nested containers and descendants hidden by the current filter. Keep the existing extraction choice for expanding a checked archive or exporting it whole. In a native check, open a location with a subfolder and a nested archive. Verify that the subfolder is reachable from the tree and its shortcut, that both result modes show the archive without directory rows, and that filtered recursion and both export modes still find the expected file occurrences.
+In all four apps, **Explore → Assets → Files** starts with **Folders** checked in the filter menu. Details and Thumbnails show immediate subfolders alongside files and assets. Double-click a folder to open it. The tree remains available without a separate row of folder shortcuts.
+
+Clear **Folders** to hide folder rows in both views. Leave the tree, file-type selection, file-backed archives and **Include subfolders** unchanged. Recursion adds files from descendants. **Select folder and all contents** checks every descendant, including members of nested containers and descendants hidden by the current filter. Keep the existing choice of expanding a checked archive or exporting it whole.
+
+For a native check, open a location with a subfolder and a nested archive. Verify both appear by default in Details and Thumbnails. Hide folders, switch views, change file types and toggle recursion. Verify that folder rows stay hidden, the tree still opens the subfolder, and the archive follows its own filter. Recheck **Folders** and open the subfolder from the results. Verify that both export modes still find the expected files.
 
 The four applications use the Shared framework. The current shell path is Explore → Assets, Data, Maps. Data contains Records, Layouts, Dialogue and Actors tabs where supported. Separate destinations remain an open design option.
 

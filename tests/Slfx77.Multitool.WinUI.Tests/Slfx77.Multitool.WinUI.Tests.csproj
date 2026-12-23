@@ -8,6 +8,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Browsing/ThumbnailSize.cs" Link="Browsing/ThumbnailSize.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Browsing/FileNameFit.cs" Link="Browsing/FileNameFit.cs" />
     <!-- Exercise the actual lazy row lookup and sizing gate without constructing native controls. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Tables/TableSourceItems.cs" Link="Tables/TableSourceItems.cs" />
     <!-- Exercise the exact native ownership implementation without constructing XAML or a GPU. -->
@@ -134,6 +136,8 @@
     <Compile Include="../../src/Slfx77.Multitool.Core/Documents/Hex/HexRegionSet.cs"
              Link="Documents/Hex/HexRegionSet.cs" />
     <!-- Pin the legend's wrapping rule, the toolbar's choice lists and the search bar's result line without XAML. -->
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Images/ThumbnailArtworkMode.cs" Link="Images/ThumbnailArtworkMode.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI/Layout/WrappingRowSizing.cs" Link="Layout/WrappingRowSizing.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexLegendFlow.cs"
              Link="Documents/Hex/HexLegendFlow.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI/Documents/Hex/HexDocumentOffset.cs"
@@ -165,8 +169,34 @@
                       Link="HexSources/%(Filename)%(Extension)" LogicalName="HexSource.%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../src/Slfx77.Multitool.Core/Resources/en-US.json"
                       Link="HexSources/en-US.json" LogicalName="HexStrings.en-US.json" />
-    <!-- Read the waveform drawing as text: the played layer in the accent theme brush, the unplayed in the foreground. -->
+    <!-- Read the world viewer, its Maps page frame and the gallery's AMT Maps page as text: the shared page composed,
+         the gallery's widths, the pages' order, the ids the World tab's checks use. -->
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI/Worlds/WorldViewerHost.cs;
+                               ../../src/Slfx77.Multitool.WinUI/Worlds/WorldViewerFrame.cs;
+                               ../../src/Slfx77.Multitool.WinUI/Worlds/WorldPanelPage.cs;
+                               ../../src/Slfx77.Multitool.WinUI/Worlds/WorldViewerPanelSlot.cs;
+                               ../../src/Slfx77.Multitool.WinUI/Worlds/WorldCatalogPane.cs;
+                               ../../src/Slfx77.Multitool.WinUI/Workspaces/MapWorkspace.cs;
+                               ../../tools/Slfx77.Multitool.ControlGallery/WorkspaceAweMaps.cs"
+                      Link="WorldSources/%(Filename)%(Extension)" LogicalName="WorldSource.%(Filename)%(Extension)" />
+    <!-- Read the waveform drawing as text: each channel is one shape in the accent theme brush with a smooth outline. -->
     <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeWaveformDrawing.cs"
                       Link="PlaybackSources/NativeWaveformDrawing.cs" LogicalName="PlaybackSource.NativeWaveformDrawing.cs" />
+    <!-- Read the dialogue preview as text: its heading shows unless a host turns it off. -->
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI/Playback/NativeDialoguePreview.cs"
+                      Link="PlaybackSources/NativeDialoguePreview.cs" LogicalName="DialoguePreviewSource.cs" />
+    <!-- Read the Records page and the shell as text: Back and Forward stand in the title bar, as in BMT. -->
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI/Workspaces/RecordWorkspace.cs;../../src/Slfx77.Multitool.WinUI/Workspaces/RecordToolbar.cs;../../src/Slfx77.Multitool.WinUI/Shell/RecordPageHistory.cs;../../src/Slfx77.Multitool.WinUI/Shell/TitleBarRecordHistory.cs;../../src/Slfx77.Multitool.WinUI/Shell/ApplicationShell.xaml.cs"
+                      Link="RecordHistorySources/%(Filename)%(Extension)" LogicalName="RecordHistorySource.%(Filename)%(Extension)" />
+    <!-- Read the theme as text: the window adds no tint and the large surfaces let the acrylic backdrop through. -->
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI/Styles/AwtTheme.xaml"
+                      Link="Styles/AwtTheme.xaml" LogicalName="AwtTheme.xaml" />
+    <!-- Read the overview page as text: a fact's value takes the rest of its column and trims with an ellipsis. -->
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI/Data/OverviewView.cs"
+                      Link="DataSources/OverviewView.cs" LogicalName="DataSource.OverviewView.cs" />
+    <!-- Read the file page and its view buttons as text: the narrow list bar has no thumbnail size control. -->
+    <EmbeddedResource Include="../../src/Slfx77.Multitool.WinUI/Workspaces/FileWorkspace.cs;
+                               ../../src/Slfx77.Multitool.WinUI/Browsing/BrowserViewSelector.cs"
+                      Link="FileWorkspaceSources/%(Filename)%(Extension)" LogicalName="FileWorkspaceSource.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

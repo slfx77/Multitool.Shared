@@ -24,12 +24,14 @@ internal static class ScenePs1GpuGpuChecks
     /// <param name="document">The document.</param>
     /// <param name="record">Records the draws on the harness.</param>
     /// <param name="clear">The clear colour; opaque black when null.</param>
+    /// <param name="viewer">Live viewer choices, or null for the console reference.</param>
     /// <returns>The BGRA colour bytes and the depth values, row by row.</returns>
     internal static (byte[] Color, float[] Depth) Render(bool warpOnly, ModelDocument document,
-        Action<ScenePs1GpuDraw, ScenePs1GpuRoutePlan> record, Color4? clear = null)
+        Action<ScenePs1GpuDraw, ScenePs1GpuRoutePlan> record, Color4? clear = null,
+        ScenePs1GpuViewerSettings? viewer = null)
     {
         _ = ScenePoseEvaluator.CreateRetainingSourceGeometry(document, false, TestContext.Current.CancellationToken);
-        var plan = ScenePs1GpuRoutePlan.Create(document);
+        var plan = ScenePs1GpuRoutePlan.Create(document, null, new ScenePs1GpuRouteOptions { ViewerSettings = viewer });
         Assert.False(plan.IsEmpty);
         using var draw = new ScenePs1GpuDraw(warpOnly, plan, Size, Size, clear ?? new Color4(0, 0, 0, 1));
         record(draw, plan);

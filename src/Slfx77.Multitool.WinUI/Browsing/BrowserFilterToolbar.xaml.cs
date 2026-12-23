@@ -19,8 +19,10 @@ namespace Slfx77.Multitool.WinUI.Browsing;
 public sealed partial class BrowserFilterToolbar : UserControl, IGalleryFilterHeader
 {
     private readonly PresentationActivity _activity;
+    private readonly List<CommandPlacement> _placements = [];
     private Task? _disposeTask;
     private bool _disposed;
+    private HorizontalAlignment _filtersAlignment = HorizontalAlignment.Right;
     private LocalizationController? _localization;
 
     /// <summary>Creates retained native controls without reading settings or acquiring a browser source.</summary>
@@ -49,6 +51,30 @@ public sealed partial class BrowserFilterToolbar : UserControl, IGalleryFilterHe
             ArgumentNullException.ThrowIfNull(value);
             SearchBox.Text = value;
         }
+    }
+
+    /// <summary>Optional caller-owned command before the existing browser commands, included in the same responsive rows.</summary>
+    public UIElement? LeadingCommand
+    {
+        get => LeadingCommandHost.Content as UIElement;
+        set => SetCommandContent(LeadingCommandHost, value);
+    }
+
+    /// <summary>Optional caller-owned command after the existing browser commands, included in the same responsive rows.</summary>
+    public UIElement? TrailingCommand
+    {
+        get => TrailingCommandHost.Content as UIElement;
+        set => SetCommandContent(TrailingCommandHost, value);
+    }
+
+    private void SetCommandContent(ContentControl host, UIElement? command)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        if (ReferenceEquals(host.Content, command)) return;
+
+        host.Content = command;
+        host.Visibility = command is null ? Visibility.Collapsed : Visibility.Visible;
+        InvalidateMeasure();
     }
 
     /// <summary>Optional application-owned filter controls; null removes the dropdown without changing the query.</summary>
@@ -161,6 +187,9 @@ public sealed partial class BrowserFilterToolbar : UserControl, IGalleryFilterHe
 
     internal void UseLabeledViews() => ViewSelector.UseLabels();
 
+    /// <summary>Leaves the thumbnail size control out, for a bar in a narrow panel.</summary>
+    internal void HideThumbnailSize() => ViewSelector.HideSize();
+
     /// <summary>Draws Filters as a funnel with a menu arrow, so it fits beside labeled view buttons; its name becomes the tooltip.</summary>
     internal void UseFilterIcon()
     {
@@ -175,8 +204,10 @@ public sealed partial class BrowserFilterToolbar : UserControl, IGalleryFilterHe
             },
         };
         FiltersButton.Padding = new Thickness(8, 0, 8, 0);
-        FiltersButton.HorizontalAlignment = HorizontalAlignment.Left;
+        _filtersAlignment = HorizontalAlignment.Left;
+        FiltersButton.HorizontalAlignment = _filtersAlignment;
         ToolTipService.SetToolTip(FiltersButton, FiltersLabel);
+        InvalidateMeasure();
     }
 
     /// <summary>Names what the search field searches, such as Search NPCs, in place of the common caption.</summary>
@@ -252,7 +283,8 @@ public sealed partial class BrowserFilterToolbar : UserControl, IGalleryFilterHe
                 commandWidth += 8;
             }
 
-            commandWidth += command.DesiredSize.Width - ((FrameworkElement)command).Margin.Left;
+            var commandMargin = ((FrameworkElement)command).Margin;
+            commandWidth += command.DesiredSize.Width - commandMargin.Left - commandMargin.Right;
         }
 
         var width = availableSize.Width - Padding.Left - Padding.Right - BorderThickness.Left - BorderThickness.Right;
@@ -277,6 +309,7 @@ public sealed partial class BrowserFilterToolbar : UserControl, IGalleryFilterHe
     /// </remarks>
     private void ArrangeCommandRows(double availableWidth)
     {
+        _placements.Clear();
         var row = 0;
         var rowWidth = 0.0;
         foreach (var child in Commands.Children)
@@ -287,7 +320,7 @@ public sealed partial class BrowserFilterToolbar : UserControl, IGalleryFilterHe
                 continue;
             }
 
-            var desiredWidth = Math.Max(0, command.DesiredSize.Width - command.Margin.Left);
+            var desiredWidth = Math.Max(0, command.DesiredSize.Width - command.Margin.Left - command.Margin.Right);
             var left = rowWidth > 0 ? rowWidth + 8 : 0;
             if (left > 0 && left + desiredWidth > availableWidth)
             {
@@ -295,10 +328,11 @@ public sealed partial class BrowserFilterToolbar : UserControl, IGalleryFilterHe
                 left = 0;
             }
 
-            Grid.SetRow(command, row);
-            command.Margin = new Thickness(left, 0, 0, 0);
+            _placements.Add(new CommandPlacement(command, row, left, desiredWidth));
             rowWidth = left + desiredWidth;
         }
+
+        PlaceCommands();
 
         while (Commands.RowDefinitions.Count <= row)
         {
@@ -308,6 +342,51 @@ public sealed partial class BrowserFilterToolbar : UserControl, IGalleryFilterHe
         while (Commands.RowDefinitions.Count > row + 1)
         {
             Commands.RowDefinitions.RemoveAt(Commands.RowDefinitions.Count - 1);
+        }
+    }
+
+    /// <summary>Positions the planned groups, packing Filters and any later group on its row against the row's end.</summary>
+    /// <remarks>
+    ///     A captioned Filters ends its row. An application command that follows it on the same row, such as BMT's sort
+    ///     menu, is packed beside it at the end, so the right-aligned Filters is never drawn over that command. Every
+    ///     group keeps its leading offset too, so the compact single-row toolbar column still reserves the whole row.
+    /// </remarks>
+    private void PlaceCommands()
+    {
+        var anchor = -1;
+        if (_filtersAlignment == HorizontalAlignment.Right)
+        {
+            for (var index = 0; index < _placements.Count; index++)
+            {
+                if (ReferenceEquals(_placements[index].Command, FiltersButton))
+                {
+                    anchor = index;
+                    break;
+                }
+            }
+        }
+
+        for (var index = 0; index < _placements.Count; index++)
+        {
+            var placement = _placements[index];
+            Grid.SetRow(placement.Command, placement.Row);
+            if (anchor < 0 || index < anchor || placement.Row != _placements[anchor].Row)
+            {
+                placement.Command.HorizontalAlignment = ReferenceEquals(placement.Command, FiltersButton)
+                    ? _filtersAlignment
+                    : HorizontalAlignment.Left;
+                placement.Command.Margin = new Thickness(placement.Left, 0, 0, 0);
+                continue;
+            }
+
+            var trailing = 0.0;
+            for (var next = index + 1; next < _placements.Count && _placements[next].Row == placement.Row; next++)
+            {
+                trailing += 8 + _placements[next].Width;
+            }
+
+            placement.Command.HorizontalAlignment = HorizontalAlignment.Right;
+            placement.Command.Margin = new Thickness(placement.Left, 0, trailing, 0);
         }
     }
 
@@ -480,4 +559,11 @@ public sealed partial class BrowserFilterToolbar : UserControl, IGalleryFilterHe
         _localization = null;
         await ViewSelector.DisposeAsync();
     }
+
+    /// <summary>One visible command group's planned native row, leading offset and natural width.</summary>
+    /// <param name="Command">The retained command group.</param>
+    /// <param name="Row">Its command-grid row.</param>
+    /// <param name="Left">Its leading offset on that row.</param>
+    /// <param name="Width">Its desired width without the toolbar's margins.</param>
+    private readonly record struct CommandPlacement(FrameworkElement Command, int Row, double Left, double Width);
 }

@@ -56,6 +56,14 @@ class ComposeTests(unittest.TestCase):
         self.links = compose()
         self.index = by_id(self.links)
 
+    def test_delivery_checks_include_runtime_inputs_in_the_tooling_fingerprint(self):
+        for verifier in ("runtime_notice_inventory.py", "verify-linux-bundle.cs"):
+            self.assertIn("tools/validation/" + verifier, TABLE["tooling"])
+        for key in ("awe", "otv", "nmt", "bmt"):
+            self.assertIn("tooling", self.index[f"{key}.publish-gui"]["inputs"])
+            self.assertIn("tooling", self.index[f"{key}.linux-archive"]["inputs"])
+            self.assertIn(f"result:{key}.linux-archive", self.index[f"{key}.linux-prepare"]["inputs"])
+
     def test_order_and_unique_ids(self):
         ids = [link["id"] for link in self.links]
         self.assertEqual(len(ids), len(set(ids)))
@@ -107,11 +115,15 @@ class ComposeTests(unittest.TestCase):
         self.assertEqual(restore[5:8], ["--locked-mode", "--configfile", "NuGet.Config"])
         self.assertFalse(any(item in ("-r", "-c") or item.startswith("-p:TargetFramework") for item in restore))
         publish = self.index["nmt.publish-gui"]["runner"]["dotnet"]
-        self.assertEqual(publish[:12], [
+        self.assertEqual(publish[:17], [
             "publish", root + r"\src\NeversoftMultitool\NeversoftMultitool.csproj", "-m:1",
             "-nodeReuse:false", "-c", "Release", "-p:TargetFramework=net10.0-windows10.0.19041.0",
-            "-p:SourceRevisionId={fact:head:nmt}", "-r", "win-x64", "--self-contained", "--no-restore"])
-        self.assertEqual(publish[12:14], ["-o", CONTEXT["delivery_root"] + "/NeversoftMultitool/NeversoftMultitool-GUI/win-x64"])
+            "-p:WindowsAppSDKSelfContained=false", "-p:PublishSingleFile=false",
+            "-p:CustomAfterMicrosoftCommonTargets=C:/dev/Multitool/Multitool.Shared/tools/validation/ArchiveRevisions.targets",
+            "-p:MultitoolArchiveRoot=" + self.index["nmt.publish-gui"]["cwd"],
+            "-p:MultitoolAppRevision={fact:head:nmt}", "-p:MultitoolSharedRevision=" + SHARED,
+            "-r", "win-x64", "--self-contained", "--no-restore"])
+        self.assertEqual(publish[17:19], ["-o", CONTEXT["delivery_root"] + "/NeversoftMultitool/NeversoftMultitool-GUI/win-x64"])
         self.assertEqual(publish[-3:], ["-p:AnalyzerProfile=Full", "-p:SkipAnalyzers=false", "-p:UseSharedCompilation=false"])
         self.assertNotIn("--locked-mode", publish)
 
@@ -131,6 +143,9 @@ class ComposeTests(unittest.TestCase):
             self.assertEqual(arguments[:4], ["-r", "win-x64", "--self-contained", "--no-restore"], link["id"])
             self.assertEqual(link["depends"], [link["id"].split(".")[0] + ".restore"])
             self.assertTrue(link["output"].startswith(CONTEXT["delivery_root"] + "/"))
+            for setting in ("WindowsAppSDKSelfContained=false", "PublishSingleFile=false"):
+                expected = 0 if link["id"].endswith("-cli") else 1
+                self.assertEqual(link["runner"]["dotnet"].count("-p:" + setting), expected, link["id"])
 
     def test_bethesda_differences(self):
         self.assertTrue(self.index["bmt.restore"]["runner"]["parameters"]["Full"])
@@ -174,6 +189,32 @@ class ComposeTests(unittest.TestCase):
         retry = by_id(compose(attempts={"awe": 2}))
         self.assertIn("reh20261201-awt-a2", retry["awe.linux-archive"]["commands"][0]["argv"])
         self.assertIn("reh20261201-otv-a1", retry["otv.linux-archive"]["commands"][0]["argv"])
+
+    def test_rehearsal_requires_original_records_on_both_platforms(self):
+        spec = chain.link_spec(self.index["nmt.smoke-cli"], attempt_dir="C:/r/private", attempt=1, tools=TOOLS,
+                               facts={}, context=CONTEXT, table=TABLE)
+        help_exe = spec["commands"][0]["argv"][0]
+        check = spec["commands"][1]["argv"]
+        self.assertTrue(check[3].endswith("/nmt-original-records-smoke.py"))
+        self.assertEqual(check[4:], [help_exe, "C:/r/private/records", "--builds",
+                                     "C:/dev/Multitool/NeversoftMultitool/Sample/Builds"])
+        for key in ("nmt", "awe", "otv", "bmt"):
+            archive = self.index[key + ".linux-archive"]["commands"][0]["argv"]
+            phase = self.index[key + ".linux-phase"]["commands"][-1]["argv"]
+            for argv in (archive, phase):
+                self.assertEqual("--nmt-records" in argv, key == "nmt")
+
+    def test_linux_rehearsal_rejects_mesh_only_neversoft_result(self):
+        with tempfile.TemporaryDirectory() as root:
+            options = types.SimpleNamespace(evidence=root, summary="summary.json", phase="nmt", nmt_records=True)
+            (Path(root) / "source-only-nmt-final.json").write_text("{}")
+            summary = Path(root) / options.summary
+            for document in ({}, {"OriginalRecordsChecked": False}, {"OriginalRecordsChecked": "true"}):
+                summary.write_text(json.dumps(document))
+                with patch("sys.stderr", io.StringIO()):
+                    self.assertEqual(chain.command_check_phase(options), 1)
+            summary.write_text('{"OriginalRecordsChecked":true}')
+            self.assertEqual(chain.command_check_phase(options), 0)
 
     def test_linux_links_are_not_run_without_a_guest(self):
         links = by_id(compose({**CONTEXT, "distribution": "", "user": ""}))
@@ -260,6 +301,28 @@ class SpecTests(unittest.TestCase):
                                   context=CONTEXT, table=TABLE)
         self.assertIsNone(archive["gate"])
         self.assertIn("a2", archive["commands"][0]["argv"])
+
+    def test_awe_smoke_exercises_published_archive_command_and_original_catalogs(self):
+        smoke = chain.link_spec(self.index["awe.smoke-cli"], attempt_dir="C:/r/a2", attempt=2, tools=TOOLS,
+                                facts={}, context=CONTEXT, table=TABLE)
+        probe, = (cmd for cmd in smoke["commands"]
+                  if any(arg.endswith("/awt-archive-smoke.py") for arg in cmd["argv"]))
+        self.assertNotIn("--fixture-only", probe["argv"])
+        self.assertEqual(probe["argv"][-4:], [
+            CONTEXT["delivery_root"] + "/AweMultitool/AweMultitool-CLI/win-x64/AweMultitool.exe",
+            "C:/r/a2/archive-smoke", "--corpus", CONTEXT["workspace"] + "/AweMultitool/Sample/Builds"])
+        self.assertEqual(probe["stdout"], "C:/r/a2/archive-summary.json")
+
+    def test_oregon_smoke_uses_both_original_modules_and_an_isolated_export_folder(self):
+        spec = chain.link_spec(self.index["otv.smoke-cli"], attempt_dir="C:/r/a3", attempt=3, tools=TOOLS,
+                               facts={}, context=CONTEXT, table=TABLE)
+        helper = "tools/validation/otv-original-resources-smoke.py"
+        self.assertIn(helper, TABLE["tooling"])
+        probe, = (cmd for cmd in spec["commands"] if any(arg.endswith(helper) for arg in cmd["argv"]))
+        self.assertEqual(probe["argv"][-3:], [
+            spec["commands"][0]["argv"][0], CONTEXT["workspace"] + "/OTWINRe/Sample/Oregon Trail CD/OTWIN32",
+            "C:/r/a3/resources"])
+        self.assertEqual(probe["stdout"], "C:/r/a3/resource-summary.log")
 
     def test_child_environment_puts_the_sdk_first(self):
         environment = chain.child_environment(CONTEXT, base={"PATH": r"C:\Program Files\dotnet", "OTHER": "x"})
@@ -487,6 +550,25 @@ class FactTests(unittest.TestCase):
                 "guest": {"sdk": {"awe": "not prepared"}, "memory": "8GB"}, "materials": "absent", "bindings": {"awe": "absent"},
                 "delivery_findings": []}
 
+    def test_preflight_lists_missing_external_inputs_without_requiring_them_for_a_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            context = {**CONTEXT, "workspace": str(root)}
+            fixture = root / "original sound bank.dls"
+            apps = [{**app, "fixtures": [f"otv-dls={fixture}"] if app["key"] == "otv" else []}
+                    for app in TABLE["apps"]]
+            table = {**TABLE, "apps": apps}
+            notes = chain.external_input_notes(table, context)
+            self.assertEqual([note.split(":")[0] for note in notes],
+                             ["awe.linux-archive", "otv.linux-archive", "otv.linux-archive", "nmt.linux-archive"])
+            self.assertIn(str(fixture), notes[2])
+            for app in apps:
+                if app.get("corpus"):
+                    (root / app["folder"] / "Sample").mkdir(parents=True)
+            fixture.write_bytes(b"sample")
+            self.assertEqual(chain.external_input_notes(table, context), [])
+            self.assertEqual(chain.preflight_findings(self.observations(), context), [])
+
     def test_a_clean_preflight_and_its_findings(self):
         observations = self.observations()
         self.assertEqual(chain.preflight_findings(observations, CONTEXT, {"awe.restore": ""}), [])
@@ -589,17 +671,24 @@ class ArchiveRootTests(unittest.TestCase):
             self.assertIn("result:nmt.windows-source", link["inputs"], name)
             self.assertFalse({"dirty:nmt", "locks:nmt"} & set(link["inputs"]), name)
             self.assertEqual(link["source_link"], "nmt.windows-source")
-            stamped = "-p:SourceRevisionId={fact:head:nmt}" in link["runner"]["dotnet"]
-            self.assertEqual(stamped, name != "nmt.restore", name)
+            args = link["runner"]["dotnet"]
+            self.assertFalse(any(a.startswith("-p:SourceRevisionId=") for a in args), name)
+            for stamp in ("-p:MultitoolAppRevision={fact:head:nmt}", "-p:MultitoolSharedRevision=" + SHARED,
+                          "-p:MultitoolArchiveRoot=" + self.ROOT):
+                self.assertEqual(stamp in args, name != "nmt.restore", name)
         self.assertEqual(self.index["nmt.restore"]["depends"], ["nmt.windows-source"])
         locks, consumer = (command["argv"] for command in self.index["nmt.restore"]["commands"])
         self.assertEqual(locks[4:], ["check-locks", "--root", self.ROOT, "--manifest", self.ROOT + ".manifest.json"])
         self.assertEqual(consumer[consumer.index("--root") + 1], "C:/dev/Multitool/NeversoftMultitool")
+        self.assertEqual(consumer[consumer.index("--restore-root") + 1], self.ROOT)
+        for key in ("nmt", "awe", "bmt", "otv"):
+            self.assertIn("--require-assets", self.index[f"{key}.restore"]["commands"][1]["argv"])
         for name in ("nmt.publish-gui", "nmt.publish-cli"):
             locks, verify = (command["argv"] for command in self.index[name]["commands"])
             self.assertEqual(locks[-2:], ["--manifest", self.ROOT + ".manifest.json"])
             self.assertEqual(verify[verify.index("--source-root") + 1], self.ROOT)
             self.assertEqual(verify[verify.index("--commit") + 1], "{fact:head:nmt}")
+            self.assertEqual(verify[verify.index("--shared-commit") + 1], SHARED)
         other = self.index["otv.restore"]
         self.assertEqual(other["depends"], ["preflight"])
         self.assertIn("dirty:otv", other["inputs"])
@@ -613,7 +702,10 @@ class ArchiveRootTests(unittest.TestCase):
         link = self.index["nmt.publish-cli"]
         spec = chain.link_spec(link, attempt_dir="C:/r/a1", attempt=1, tools=TOOLS, facts=facts, context=CONTEXT, table=TABLE)
         self.assertEqual((spec["cwd"], spec["runner"]["wrapper"]), (folder, folder + "/tools/scripts/build.ps1"))
-        self.assertIn(f"SourceRevisionId={head}", spec["runner"]["parameters"]["Property"])
+        props = spec["runner"]["parameters"]["Property"]
+        self.assertIn(f"MultitoolAppRevision={head}", props)
+        self.assertIn(f"MultitoolArchiveRoot={folder}", props)
+        self.assertIn(f"MultitoolSharedRevision={SHARED}", props)
         self.assertEqual(spec["commands"][1]["argv"][spec["commands"][1]["argv"].index("--source-root") + 1], folder)
         dry = chain.dry_run_spec(link, "C:/r/dryrun/nmt.publish-cli", facts)
         self.assertEqual(dry["runner"]["wrapper"], folder + "/tools/scripts/build.ps1")
@@ -744,6 +836,9 @@ class ArchiveRootTests(unittest.TestCase):
                   "releaseAllowlist": {"applicationExcluded": list(app["source_exclude"]),
                                        "sharedIncluded": list(app["shared_include"])}}
         manifest = {"sources": {"nmt": source}, "archiveSha256": "d" * 64}
+        self.assertEqual(chain.linux_archive_findings(manifest, "nmt", "c" * 40, SHARED, app),
+                         ["the archive omits the original Neversoft Records check"])
+        manifest["nmtRecords"] = True
         self.assertEqual(chain.linux_archive_findings(manifest, "nmt", "c" * 40, SHARED, app), [])
         self.assertEqual(chain.linux_archive_findings(manifest, "nmt", "c" * 40, SHARED), [])
         source["releaseAllowlist"]["sharedIncluded"] = source["releaseAllowlist"]["sharedIncluded"][1:]
@@ -893,6 +988,25 @@ class DriverTests(unittest.TestCase):
         second = FakeLauncher()
         self.assertEqual(self.drive(second), 0)
         self.assertEqual(second.ran, [])
+
+    def test_bad_build_identity_stops_before_observation_or_queueing(self):
+        for invalid in ("foundation-codex", "00000000-0000-0000-0000-000000000000", "1-2-3"):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(SystemExit, "--session-id.*root-thread GUID"):
+                chain.run_chain(self.arguments(session_id=invalid), table=TABLE,
+                                observe_fn=lambda *_: self.fail("unexpected observation"),
+                                launch_fn=lambda *_: self.fail("unexpected launch"))
+
+    def test_explicit_build_identity_takes_priority_over_environment(self):
+        guid = CONTEXT["session_id"]
+        with patch.object(chain.os, "environ", {**chain.os.environ, "MULTITOOL_BUILD_SESSION_ID": "bad"}):
+            with self.assertRaisesRegex(SystemExit, "MULTITOOL_BUILD_SESSION_ID.*root-thread GUID"):
+                chain.make_context(self.arguments(), TABLE, None)
+            actual = chain.make_context(self.arguments(session_id="{" + guid.upper() + "}"), TABLE, None)
+            self.assertEqual(actual["session_id"], guid)
+        with patch.object(chain.os, "environ", {**chain.os.environ, "MULTITOOL_BUILD_SESSION_ID": guid}):
+            self.assertEqual(chain.build_session_id(""), guid)
+        with patch.object(chain.os, "environ", {**chain.os.environ, "MULTITOOL_BUILD_SESSION_ID": ""}):
+            self.assertEqual(chain.build_session_id(None), "")
 
     def test_a_revision_is_only_for_an_archive_build_with_a_full_commit_and_stays_with_its_run_folder(self):
         candidate = "72ec6414d7788ea805ad96d9b31f07d6f801e633"

@@ -19,7 +19,7 @@ namespace Slfx77.Multitool.WinUI.Maps;
 ///     Reproduces the generic toggles of the World tab's settings panel (Bethesda Multitool
 ///     <c>WorldMapSettingsPanel.xaml</c>): one checkbox per layer, a radio group per exclusive (background) layer group,
 ///     "Cell grid", optional category checkboxes such as the World tab's "Map markers", and "Initially disabled", off by
-///     default. Game-specific toggles stay in the consumer's own panel content. Every control writes through the bound
+///     default and offered only when a layer can hold a disabled marker. Game-specific toggles stay in the consumer's own panel content. Every control writes through the bound
 ///     <see cref="MapPreviewControl" /> and follows its <see cref="MapPreviewControl.VisibilityChanged" />, so this
 ///     panel, the legend and the canvas never disagree. Use on the UI thread; dispose to detach from the map.
 /// </remarks>
@@ -208,8 +208,10 @@ public sealed partial class MapLayerSettingsPanel : UserControl, IDisposable
             ? Visibility.Visible
             : Visibility.Collapsed;
         _grid.Visibility = document?.Grid is null ? Visibility.Collapsed : Visibility.Visible;
-        _disabled.Visibility = layers.Any(static candidate =>
-            candidate.Markers.Count > 0 || candidate.MarkerSource is not null)
+        // Offered only where a marker can be disabled: a kept source may hold some, a materialized set says so itself.
+        _disabled.Visibility = layers.Any(static candidate => candidate.MarkerSource is not null ||
+                                                             candidate.Markers.Any(static marker =>
+                                                                 (marker.Flags & MapMarkerStates.Disabled) != 0))
             ? Visibility.Visible
             : Visibility.Collapsed;
         RefreshText();

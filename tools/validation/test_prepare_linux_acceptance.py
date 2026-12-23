@@ -195,6 +195,38 @@ class SourceSnapshotTests(unittest.TestCase):
         self.write(destination / "otv/src/Example/obj/project.assets.json", json.dumps(graph))
         return graph
 
+    def test_revision_properties_follow_distinct_committed_inputs_only(self) -> None:
+        """Do not attribute local edits to HEAD or propagate the app SHA to referenced projects."""
+        source, _ = self.capture()
+        self.assertEqual([], VERIFY.archive_properties(self.root, "otv", source))
+        source, _ = self.capture(committed_app=True)
+        props = VERIFY.archive_properties(self.root, "otv", source)
+        self.assertEqual([
+            f"-p:CustomAfterMicrosoftCommonTargets={self.root / 'validation/ArchiveRevisions.targets'}",
+            f"-p:MultitoolArchiveRoot={self.root / 'otv'}",
+            f"-p:MultitoolAppRevision={source['baseCommit']}",
+            f"-p:MultitoolSharedRevision={source['submodules'][0]['commit']}",
+        ], props)
+        self.assertNotEqual(source["baseCommit"], source["submodules"][0]["commit"])
+        source["selectedCommit"] = "0" * 40
+        with self.assertRaisesRegex(ValueError, "application revision"):
+            VERIFY.archive_properties(self.root, "otv", source)
+
+    def test_revision_properties_require_matching_ddx_gitlink(self) -> None:
+        """Never substitute the application revision for the DDX project embedded in Bethesda."""
+        source, _ = self.capture(committed_app=True)
+        source["files"].append({"path": "src/DDXConv/DDXConv/DDXConv.csproj"})
+        with self.assertRaises(ValueError):
+            VERIFY.archive_properties(self.root, "bmt", source)
+        link = dict(source["submodules"][0], path="src/DDXConv", gitlinkCommit="f" * 40, commit="f" * 40)
+        source["legacyGitlinks"].append(link)
+        self.assertIn("-p:MultitoolDdxRevision=" + link["commit"],
+                      VERIFY.archive_properties(self.root, "bmt", source))
+        for key in ("commit", "gitlinkCommit", "gitlinkOwnerCommit"):
+            with self.subTest(key=key), patch.dict(link, {key: "0" * 40}):
+                with self.assertRaisesRegex(ValueError, "archived gitlink"):
+                    VERIFY.archive_properties(self.root, "bmt", source)
+
     def test_exact_shared_blobs_survive_without_original_checkout(self) -> None:
         """Captured relative source references work after both original repositories become unavailable."""
         source, data = self.capture()
@@ -492,9 +524,9 @@ class SourceSnapshotTests(unittest.TestCase):
         module = self.legacy_module()
         original = SNAPSHOT.add_committed_tree
 
-        def change_child(archive, repository, commit, prefix, shared_commit=None, legacy_commits=None):
+        def change_child(archive, repository, *args, **kwargs):
             """Advance the owned child only after its original source was archived."""
-            result = original(archive, repository, commit, prefix, shared_commit, legacy_commits)
+            result = original(archive, repository, *args, **kwargs)
             if repository == module:
                 self.write(module / "literal.txt", "new child checkpoint")
                 self.git(module, "add", ".")
@@ -509,9 +541,9 @@ class SourceSnapshotTests(unittest.TestCase):
         """The captured commit cannot silently become a different active checkpoint during the operation."""
         original = SNAPSHOT.add_committed_tree
 
-        def change_head(archive, repository, commit, prefix, shared_commit=None, legacy_commits=None):
+        def change_head(archive, repository, *args, **kwargs):
             """Advance only the fixture checkpoint after reading its original application blobs."""
-            result = original(archive, repository, commit, prefix, shared_commit, legacy_commits)
+            result = original(archive, repository, *args, **kwargs)
             if repository == self.application:
                 self.write(self.application / "new-checkpoint.txt", "next checkpoint")
                 self.git(self.application, "add", "new-checkpoint.txt")
@@ -792,6 +824,9 @@ class SourceSnapshotTests(unittest.TestCase):
         with tarfile.open(output / "source.tar") as archive:
             self.assertFalse(any(item.name.endswith(("wrong-checkout.txt", "private.bin")) for item in archive))
             self.assertIsNotNone(archive.getmember("otv/" + self.project_name))
+            verifier = "verify-linux-bundle.cs"
+            recorded = {entry["path"]: entry["sha256"] for entry in manifest["sources"]["validation"]["files"]}
+            self.assertEqual(recorded[verifier], hashlib.sha256(archive.extractfile("validation/" + verifier).read()).hexdigest())
 
         self.write(root / "INTER-SESSION.md", "canonical coordination draft; not an app input")
         self.write(root / "src/quality.cs", "canonical uncommitted candidate; must not be admitted")
@@ -804,6 +839,33 @@ class SourceSnapshotTests(unittest.TestCase):
         self.assertEqual("committed-validation-tools", manifest["toolingRevision"]["snapshotKind"])
         with tarfile.open(root / "TestOutput/linux-acceptance/unrelated-root/source.tar") as archive:
             self.assertFalse(any(item.name.startswith("shared/") or item.name.endswith("quality.cs") for item in archive))
+
+    def test_records_rehearsal_captures_verifier_and_requires_external_discs(self) -> None:
+        root = self.tooling_repository()
+        script = root / "tools/validation/prepare-linux-acceptance.py"
+        launch = [sys.executable, str(script), "--source-only", "--apps", "nmt", "--committed-app", "nmt",
+                  "--nmt-records", "--repository", f"nmt={self.application}"]
+        run = subprocess.run([*launch, "--label", "absent"], capture_output=True)
+        self.assertNotEqual(0, run.returncode)
+        self.assertIn(b"--corpus nmt=PATH", run.stderr)
+        self.assertFalse((root / "TestOutput/linux-acceptance/absent").exists())
+        sample = self.root / "external disc files"
+        run = subprocess.run([*launch, "--label", "records", "--corpus", f"nmt={sample}"], capture_output=True)
+        self.assertNotEqual(0, run.returncode)
+        self.assertIn(b"Explicit corpus directory is missing", run.stderr)
+        self.assertFalse((root / "TestOutput/linux-acceptance/records").exists())
+        self.write(sample / "private.bin", "external")
+        run = subprocess.run([*launch, "--label", "records", "--corpus", f"nmt={sample}"], capture_output=True)
+        self.assertEqual(0, run.returncode, run.stderr.decode(errors="replace"))
+        output = root / "TestOutput/linux-acceptance/records"
+        manifest = json.loads((output / "source-manifest.json").read_text())
+        self.assertIs(manifest["nmtRecords"], True)
+        self.assertEqual(str(sample.resolve()), manifest["externalCorpora"]["nmt"])
+        with tarfile.open(output / "source.tar") as archive:
+            verifier = "nmt-original-records-smoke.py"
+            entries = {item["path"]: item["sha256"] for item in manifest["sources"]["validation"]["files"]}
+            self.assertEqual(entries[verifier], hashlib.sha256(archive.extractfile("validation/" + verifier).read()).hexdigest())
+            self.assertFalse(any(name.endswith("private.bin") for name in archive.getnames()))
 
     def test_repository_overrides_reject_ambiguous_or_unused_paths(self) -> None:
         """Reject misspelled, duplicate, unselected, relative and absent candidates without mutating the repositories."""
@@ -909,6 +971,27 @@ class SourceSnapshotTests(unittest.TestCase):
         self.assertNotIn("releaseAllowlist", plain)
         self.assertIn("tools/run.sh", {path[len(prefix):] for path in (entry["path"] for entry in plain["files"])
                                        if path.startswith(prefix)})
+
+    def test_release_wildcard_matches_git_archive_at_the_selected_revision(self) -> None:
+        """Oregon excludes the function tables but keeps similarly named and unrelated inputs."""
+        paths = ["tools/otmatch/functions.csv", "tools/otmatch/functions.coverage-50pct.csv",
+                 "tools/otmatch/functions.csv.txt", "tools/other/functions.csv"]
+        for name in paths:
+            self.write(self.application / name, "fixture\n")
+        self.git(self.application, "add", "tools")
+        self.commit(self.application)
+        candidate = self.git(self.application, "rev-parse", "HEAD").decode().strip()
+        self.git(self.application, "rm", paths[-1])
+        self.commit(self.application)
+        pattern = "tools/otmatch/functions*.csv"
+        result, data = self.committed(candidate, [pattern])
+        reference = self.git(self.application, "archive", candidate, "--", ".", f":(exclude){pattern}")
+        with tarfile.open(fileobj=io.BytesIO(reference)) as archive:
+            expected = {item.name for item in archive if item.isfile() and item.name.startswith("tools/")}
+        self.assertEqual(expected, set(paths[2:]))
+        self.assertEqual(expected, {row["path"] for row in result["files"] if row["path"].startswith("tools/")})
+        with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+            self.assertEqual(expected, {p[4:] for p in archive.getnames() if p.startswith("nmt/tools/")})
 
     def test_commit_and_allowlist_cli_name_a_committed_app_and_portable_paths(self) -> None:
         """The options reach the capture, and a bad selection is refused before anything is written."""

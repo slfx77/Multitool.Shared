@@ -86,6 +86,19 @@ public sealed class NativeScenePresentation
     /// <summary>The borrowed initial framing policy; preserved cameras do not invoke it.</summary>
     public Func<Bounds3, float, CameraNavigationState> FrameCamera { get; }
 
+    /// <summary>Linear RGB clear color in the unit interval, applied even when preserving the camera.</summary>
+    public Vector3 Background { get; init; } = new(0.04f);
+
+    /// <summary>Navigation for a freshly framed view. A retained camera keeps its own mode.</summary>
+    public CameraMotionMode InitialCameraMode
+    {
+        get;
+        init => field = Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(value));
+    } = CameraMotionMode.Orbit;
+
+    /// <summary>Optional immutable collision lines for this presentation. Omit to draw the scene alone.</summary>
+    public NativeSceneCollisionOverlay? CollisionOverlay { get; init; }
+
     /// <summary>Gets an optional initial studio-light direction from the surface toward the light in document coordinates.</summary>
     /// <remarks>
     ///     Null retains the existing preview direction. The presenter validates and normalizes an override through

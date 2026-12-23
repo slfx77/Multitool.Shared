@@ -210,6 +210,37 @@ def inspect_assets(root: Path, project_name: str, sources: dict) -> dict:
             "sharedProjects": shared, "allProjects": all_projects, "packageSources": list(feed_sources)}
 
 
+def archive_properties(root: Path, label: str, source: dict) -> list[str]:
+    """Give an archived application build the revision of each repository without stamping working edits."""
+    if label not in APPLICATIONS:
+        raise ValueError(f"Unknown application: {label}")
+    if source.get("snapshotKind") != "committed-app-and-pinned-submodule":
+        return []
+    app = source["revision"]["commit"]
+    if (not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", app)
+            or source["baseCommit"] != app or source.get("selectedCommit", app) != app):
+        raise ValueError(f"Invalid application revision: {label}")
+
+    def pinned(link: dict, path: str) -> str:
+        commit = link["commit"]
+        if (link["path"] != path or not link["sourceClean"] or link["gitlinkCommit"] != commit
+                or link.get("gitlinkOwnerCommit") != app
+                or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit)):
+            raise ValueError(f"Invalid archived gitlink: {label}/{path}")
+        return commit
+
+    shared, = source["submodules"]
+    root = root.resolve()
+    properties = [f"-p:CustomAfterMicrosoftCommonTargets={root / 'validation/ArchiveRevisions.targets'}",
+                  f"-p:MultitoolArchiveRoot={root / label}", f"-p:MultitoolAppRevision={app}",
+                  f"-p:MultitoolSharedRevision={pinned(shared, SUBMODULE)}"]
+    ddx = [link for link in source.get("legacyGitlinks", []) if link["path"] == "src/DDXConv"]
+    if ddx or any(entry["path"].startswith("src/DDXConv/") for entry in source["files"]):
+        link, = ddx
+        properties.append(f"-p:MultitoolDdxRevision={pinned(link, 'src/DDXConv')}")
+    return properties
+
+
 def verify(root: Path, required_projects: tuple[str, ...] = ()) -> dict:
     """Verify provenance, unchanged captured inputs and optional actual restored project graphs."""
     root = root.resolve()
@@ -273,9 +304,15 @@ def main() -> None:
     parser.add_argument("--project", action="append", default=[])
     parser.add_argument("--prepare", action="store_true")
     parser.add_argument("--external")
+    parser.add_argument("--archive-properties", choices=sorted(APPLICATIONS))
     parser.add_argument("--fixture", action="store_true")
     arguments = parser.parse_args()
-    if arguments.external:
+    if arguments.archive_properties:
+        manifest = json.loads((arguments.root / "source-manifest.json").read_text(encoding="utf-8-sig"))
+        label = arguments.archive_properties
+        for prop in archive_properties(arguments.root, label, manifest["sources"][label]):
+            print(prop)
+    elif arguments.external:
         manifest = json.loads((arguments.root / "source-manifest.json").read_text(encoding="utf-8-sig"))
         print(external_path(manifest, arguments.external, arguments.fixture))
     else:

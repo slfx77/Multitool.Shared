@@ -34,6 +34,7 @@ internal sealed partial class ExploreGallery
         {
             if (entry is null || _source is null) return null;
             if (slot == WorldViewerPanelSlot.Export) return ExportPanel();
+            if (slot != WorldViewerPanelSlot.Settings) return null;
             var settings = _source.Settings;
             var markers = new CheckBox { Content = "Landmarks", IsChecked = settings.Markers };
             var names = Options("Oregon.Maps.Names", "Landmark names", ["Auto", "On", "Off"]);

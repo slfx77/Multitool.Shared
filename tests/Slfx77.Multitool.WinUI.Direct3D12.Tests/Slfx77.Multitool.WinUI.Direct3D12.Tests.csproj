@@ -139,6 +139,7 @@
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1CornerStreams.cs" Link="Scenes/ScenePs1CornerStreams.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1CornerTarget.cs" Link="Scenes/ScenePs1CornerTarget.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuRouteOptions.cs" Link="Scenes/ScenePs1GpuRouteOptions.cs" />
+    <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Scenes/ScenePs1GpuViewerSettings.cs" Link="Scenes/ScenePs1GpuViewerSettings.cs" />
     <!-- The world presenter's model loading, layer lowering and composition are portable Core policy; the presenter itself needs a window. -->
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneModelComposer.cs" Link="Worlds/WorldSceneModelComposer.cs" />
     <Compile Include="../../src/Slfx77.Multitool.WinUI.Direct3D12/Worlds/WorldSceneBackgroundCounter.cs" Link="Worlds/WorldSceneBackgroundCounter.cs" />
@@ -156,6 +157,7 @@
     <!-- The pack tool's compile mapping and atomic writer, linked rather than referenced: the tool is an executable. -->
     <Compile Include="../../tools/Slfx77.Multitool.ShaderPackTool/ShaderInventoryCompilation.cs" Link="ShaderPackTool/ShaderInventoryCompilation.cs" />
     <Compile Include="../../tools/Slfx77.Multitool.ShaderPackTool/DxcCompilation.cs" Link="ShaderPackTool/DxcCompilation.cs" />
+    <Compile Include="../../tools/Slfx77.Multitool.ShaderPackTool/DxcIncludeHandler.cs" Link="ShaderPackTool/DxcIncludeHandler.cs" />
     <Compile Include="../../tools/Slfx77.Multitool.ShaderPackTool/ShaderPackFile.cs" Link="ShaderPackTool/ShaderPackFile.cs" />
   </ItemGroup>
   <!-- The linked DXC call needs the tool's DXC package and native libraries beside the tests. -->
